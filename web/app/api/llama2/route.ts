@@ -1,3 +1,4 @@
+import { Config } from "@/types/common";
 import { ModelFusionTextStream } from "@modelfusion/vercel-ai";
 import { Message, StreamingTextResponse } from "ai";
 import { Llama2Prompt, TextChatMessage, ollama, streamText } from "modelfusion";
@@ -5,22 +6,21 @@ import { Llama2Prompt, TextChatMessage, ollama, streamText } from "modelfusion";
 export const runtime = "edge";
 
 export async function POST(req: Request) {
-    const { messages }: { messages: Message[] } = await req.json();
+    const { messages, instructions }: { messages: Message[], instructions: string } = await req.json();
+
 
     // Use ModelFusion to call Ollama:
     const textStream = await streamText(
         ollama
             .TextGenerator({
                 model: "llama2:chat",
-                maxCompletionTokens: 10000, // infinite generation
+                maxCompletionTokens: 10000,
                 temperature: 0,
                 raw: true, // use raw inputs and map to prompt template below
             })
             .withPromptTemplate(Llama2Prompt.chat()),
         {
-            system:
-                "You are an average crypto enjoyer. " +
-                "Answer accordingly, wgmi",
+            system: instructions,
 
             // map Vercel AI SDK Message to ModelFusion TextChatMessage:
             messages: messages.filter(

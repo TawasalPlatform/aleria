@@ -1,11 +1,9 @@
-// context.tsx
 import React, {
   createContext,
   useContext,
   useReducer,
   useEffect,
   ReactNode,
-  ReducerAction,
 } from "react";
 import reducer from "./reducer";
 import { Config, ConfigAction } from "@/types/common";
@@ -19,7 +17,10 @@ const ConfigContext = createContext<State | undefined>(undefined);
 
 const ConfigProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [configs, dispatch] = useReducer(reducer, [], () => {
-    const storedData = localStorage.getItem("configs");
+    let storedData;
+    if (typeof window !== "undefined") {
+      storedData = localStorage.getItem("configs");
+    }
     return storedData ? JSON.parse(storedData) : [];
   });
 

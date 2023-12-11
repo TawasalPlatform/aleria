@@ -1,7 +1,15 @@
+"use client";
+
+import { Config } from "@/types/common";
 import { useChat } from "ai/react";
 
-export default function Chat() {
+interface ChatProps {
+  config?: Config;
+}
+
+export default function Chat({ config }: ChatProps) {
   const { messages, input, handleInputChange, handleSubmit } = useChat({
+    body: config,
     api: "/api/llama2",
   });
 
