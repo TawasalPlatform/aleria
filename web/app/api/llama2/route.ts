@@ -1,54 +1,59 @@
 import { Config } from "@/types/common";
 import { ModelFusionTextStream } from "@modelfusion/vercel-ai";
 import { Message, StreamingTextResponse } from "ai";
-import { Llama2Prompt, TextChatMessage, ollama, streamText } from "modelfusion";
+import { BaseUrlApiConfiguration, Llama2Prompt, TextChatMessage, ollama, openaicompatible, streamText } from "modelfusion";
+import { OpenAILikeStream } from "./openAiCompatibleStream";
 
 export const runtime = "edge";
 
 export async function POST(req: Request) {
     const { messages, instructions }: { messages: Message[], instructions: string } = await req.json();
 
+    console.log("MESSAGESSSS", messages)
 
-    // Use ModelFusion to call Ollama:
-    const textStream = await streamText(
-        ollama
-            .TextGenerator({
-                model: "llama2:chat",
-                maxCompletionTokens: 10000,
-                temperature: 0,
-                raw: true, // use raw inputs and map to prompt template below
-            })
-            .withPromptTemplate(Llama2Prompt.chat()),
-        {
-            system: instructions,
+    // const textStream = await streamText(
+    //     openaicompatible
+    //         .ChatTextGenerator({
+    //             api: new BaseUrlApiConfiguration({
+    //                 baseUrl: "http://localhost:8000/v1",
+    //                 headers: {
+    //                 },
 
-            // map Vercel AI SDK Message to ModelFusion TextChatMessage:
-            messages: messages.filter(
-                // only user and assistant roles are supported:
-                (message) => message.role === "user" || message.role === "assistant"
-            ) as TextChatMessage[],
-        }
-    );
+    //             }),
+    //             model: "private-gpt",
+    //         }),
+    //     messages.filter(
+    //         (message) => message.role === "user" || message.role === "assistant"
+    //     ) as TextChatMessage[],
+    // );
+
+    const body = { stream: true, messages }
+
+    const fetchResponse = await fetch('http://localhost:8001/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+    });
+
+    const textStream = OpenAILikeStream(fetchResponse, {
+        onStart: async () => {
+            console.log('Stream started');
+        },
+        onCompletion: async completion => {
+            console.log('Completion completed', completion);
+        },
+        onFinal: async completion => {
+            console.log('Stream completed', completion);
+        },
+        onToken: async token => {
+            console.log('Token received', token);
+        },
+    });
 
     // Return the result using the Vercel AI SDK:
     return new StreamingTextResponse(
-        ModelFusionTextStream(
-            textStream,
-            // optional callbacks:
-            {
-                onStart() {
-                    console.log("onStart");
-                },
-                onToken(token) {
-                    console.log("onToken", token);
-                },
-                onCompletion: () => {
-                    console.log("onCompletion");
-                },
-                onFinal(completion) {
-                    console.log("onFinal", completion);
-                },
-            }
-        )
+        textStream,
     );
 }

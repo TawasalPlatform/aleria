@@ -19,6 +19,7 @@ import Chat from "@/components/Chat";
 import { useConfigs } from "@/store/configContext";
 import { useToast } from "@/components/ui/use-toast";
 import { v4 } from "uuid";
+import { useState } from "react";
 
 export const configSchema = z.object({
   name: z.string().min(2, {
@@ -33,6 +34,7 @@ export const configSchema = z.object({
 
 export default function Create() {
   const { dispatch } = useConfigs();
+  const { configs } = useConfigs();
 
   const { toast } = useToast();
 
@@ -51,103 +53,149 @@ export default function Create() {
     console.log(values);
     dispatch({ type: "ADD_CONFIG", payload: values });
     toast({
-      title: "Done!",
-      description: "You've added new agent config",
+      title: "Saved!",
     });
   }
 
-  return (
-    <div className="flex w-full p-8">
-      <div className="flex-grow flex-1">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Name your AI" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="Add short description about what it does"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="instructions"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Instructions</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      {...field}
-                      placeholder="What does it do? What it should behave like? What it should avoid doing?"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="knowledge"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Knowledge</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="file"
-                      id="knowledge"
-                      {...field}
-                      value={field.value?.name}
-                      onChange={(event) => {
-                        event.target.files &&
-                          console.log(event.target.files[0]);
-                      }}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="id"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <Input {...field} className="hidden" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit">Submit</Button>
-          </form>
-        </Form>
-      </div>
+  const agent = configs.find((cfg) => cfg.id === form.getValues("id"));
 
-      <div className="flex-grow flex-1">
-        <Chat />
-      </div>
+  return (
+    <div className="flex w-full h-screen">
+      <section className={`md:flex md:bg-card w-full justify-center md:w-1/2`}>
+        <div className="h-full grow overflow-hidden">
+          <div className="flex h-full flex-col px-2 pt-2">
+            <p className="w-full mx-auto text-center text-lg font-medium pt-2 hidden md:inline">
+              Configure
+            </p>
+            <div className="grow overflow-hidden">
+              <div className="flex h-full grow flex-col overflow-y-auto px-2 pt-5 text-sm">
+                <div className="flex-grow flex-1">
+                  <Form {...form}>
+                    <form
+                      onSubmit={form.handleSubmit(onSubmit)}
+                      className="space-y-8"
+                    >
+                      <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Name</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Name your AI" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="description"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Description</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="Add short description about what it does"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="instructions"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Instructions</FormLabel>
+                            <FormControl>
+                              <Textarea
+                                {...field}
+                                placeholder="What does it do? What it should behave like? What it should avoid doing?"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="knowledge"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Knowledge</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="file"
+                                id="knowledge"
+                                {...field}
+                                value={field.value?.name}
+                                onChange={(event) => {
+                                  event.target.files &&
+                                    console.log(event.target.files[0]);
+                                }}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="id"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input {...field} className="hidden" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button type="submit">Save</Button>
+                    </form>
+                  </Form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className={`md:w-1/2 justify-center border-l border-token-border-medium bg-slate-100 pt-4 md:flex grow`}
+      >
+        <div className="flex-grow pb-5">
+          <div className="h-full">
+            <div className="flex h-full w-full">
+              <div className="flex grow flex-col">
+                <div className="relative mb-2 flex-shrink-0">
+                  <div className="flex justify-center py-1">
+                    <div className="group flex items-center gap-2 text-lg font-medium">
+                      <div className="icon-md"></div>
+                      <p className="text-center text-lg font-medium hidden md:flex">
+                        Preview
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="relative grow overflow-auto px-2">
+                  <div
+                    role="presentation"
+                    className="flex h-full flex-col px-4 justify-center"
+                  >
+                    <div className="flex-grow flex-1">
+                      <Chat config={agent} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

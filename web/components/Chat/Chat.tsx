@@ -2,6 +2,9 @@
 
 import { Config } from "@/types/common";
 import { useChat } from "ai/react";
+import { Button } from "../ui/button";
+import { ChevronUp } from "lucide-react";
+import { Input } from "../ui/input";
 
 interface ChatProps {
   config?: Config;
@@ -14,28 +17,37 @@ export default function Chat({ config }: ChatProps) {
   });
 
   return (
-    <div className="flex flex-col w-full max-w-md py-24 mx-auto stretch">
-      {messages.map((message) => (
-        <div
-          key={message.id}
-          className="whitespace-pre-wrap"
-          style={{ color: message.role === "user" ? "black" : "green" }}
-        >
-          <strong>{`${message.role}: `}</strong>
-          {message.content}
-          <br />
-          <br />
-        </div>
-      ))}
+    <div className="flex flex-col w-full max-w-md mx-auto stretch h-full">
+      <div>
+        {messages.map((message) => (
+          <div
+            key={message.id}
+            className="whitespace-pre-wrap"
+            style={{ color: message.role === "user" ? "black" : "green" }}
+          >
+            <strong>{`${message.role}: `}</strong>
+            {message.content}
+            <br />
+            <br />
+          </div>
+        ))}
+      </div>
 
-      <form onSubmit={handleSubmit}>
-        <input
-          className="fixed bottom-0 w-full max-w-md p-2 mb-8 border border-gray-300 rounded shadow-xl"
-          value={input}
-          placeholder="Say something...!"
-          onChange={handleInputChange}
-        />
-      </form>
+      <div className="fixed w-[400px] bottom-0 p-4">
+        <form onSubmit={handleSubmit}>
+          <div className="flex items-center">
+            <Input
+              type="text"
+              placeholder="Message…"
+              value={input}
+              onChange={handleInputChange}
+            />
+            <Button size="icon" type="submit" className="absolute right-0">
+              <ChevronUp className="h-4 w-4" />
+            </Button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
