@@ -1,5 +1,8 @@
 "use client";
 
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+
 import { Config } from "@/types/common";
 import { useChat } from "ai/react";
 import { Button } from "@/components/ui/button";
@@ -115,11 +118,11 @@ export default function Chat({ config, preview }: ChatProps) {
             <div
               key={m.content}
               className={cn(
-                "flex w-max max-w-[40%] flex-col gap-2 rounded-lg px-3 py-2 text-sm bg-muted whitespace-pre-wrap",
+                "flex w-max max-w-fit flex-col gap-2 rounded-lg px-3 py-2 text-sm bg-muted whitespace-pre-wrap",
                 m.role === "user" && userCn
               )}
             >
-              {m.content}
+              <Markdown remarkPlugins={[remarkGfm]}>{m.content}</Markdown>
             </div>
           ))}
           {isLoading && (
