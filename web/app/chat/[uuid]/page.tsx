@@ -3,6 +3,7 @@
 import Chat from "@/components/Chat";
 import { Button } from "@/components/ui/button";
 import { useConfigs } from "@/store/configContext";
+import { Trash2 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 
 export default function ChatPage() {
@@ -23,14 +24,18 @@ export default function ChatPage() {
           </p>
         </div>
         <Button
-          variant="destructive"
+          size="sm"
+          variant="outline"
           onClick={() => {
-            if (agent) {
-              dispatch({ type: "DELETE_CONFIG", payload: agent?.id });
-              router.push("/");
+            if (confirm("Do you really want to delete?")) {
+              if (agent) {
+                dispatch({ type: "DELETE_CONFIG", payload: agent?.id });
+                router.push("/");
+              }
             }
           }}
         >
+          <Trash2 size={16} className="mr-1" />
           Delete
         </Button>
       </div>
