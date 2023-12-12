@@ -11,8 +11,7 @@ export async function create(id: string, formData: FormData) {
   const files = formData.getAll("file");
   let knowledge: string[] = []
 
-
-  files.forEach(async (file) => {
+  const uploadPromises = files.map(async (file) => {
     const newFormData = new FormData()
     newFormData.append("file", file)
 
@@ -25,8 +24,10 @@ export async function create(id: string, formData: FormData) {
     })
 
     const data = await res.json() as Document[]
-    knowledge.concat(data.map((doc) => doc.doc_id))
+    knowledge = knowledge.concat(data.map((doc) => doc.doc_id))
   })
+
+  await Promise.all(uploadPromises);
 
   const values = {
     id,
@@ -41,6 +42,7 @@ export async function create(id: string, formData: FormData) {
 
   revalidatePath("/");
 }
+
 
 export async function get(id: string) {
   return kv.get<Config>(id);
