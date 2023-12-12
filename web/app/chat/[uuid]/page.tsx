@@ -14,9 +14,14 @@ export default function ChatPage() {
   const agent = configs.find((cfg) => cfg.id === uuid);
 
   return (
-    <div className="p-8">
-      <div className="w-full flex justify-between">
-        <h1 className="font-bold">Using agent: {agent?.name}</h1>
+    <div className="p-4 w-7/12">
+      <div className="flex justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">{agent?.name}</h1>
+          <p className="text-sm text-muted-foreground mt-4">
+            {agent?.instructions}
+          </p>
+        </div>
         <Button
           variant="destructive"
           onClick={() => {
