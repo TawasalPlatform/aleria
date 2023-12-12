@@ -137,9 +137,9 @@ export default function Create() {
       <section
         className={`${
           tabState === "preview" ? "hidden" : "flex"
-        } flex-col md:flex border-l w-full md:w-1/2 items-center pt-8 dark:bg-gray-800`}
+        } flex-col md:flex border-l w-full md:w-1/2 items-center pt-8`}
       >
-        <h1 className="w-full mx-auto text-center text-lg font-semibold mb-2 hidden md:inline ">
+        <h1 className="w-full mx-auto text-center text-lg font-semibold mb-2 hidden md:inline">
           Preview
         </h1>
         <Chat config={config} preview />

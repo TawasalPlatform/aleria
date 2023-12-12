@@ -2,7 +2,7 @@
 
 import { Config } from "@/types/common";
 import { useChat } from "ai/react";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 import {
   AlertCircle,
   ChevronRight,
@@ -59,47 +59,58 @@ export default function Chat({ config, preview }: ChatProps) {
   return (
     <div
       className={cn(
-        "h-full w-full flex flex-col justify-between bg-no-repeat bg-center transition-all dark:bg-gray-800"
+        "h-full w-full flex flex-col justify-between bg-no-repeat bg-center transition-all"
       )}
       style={{
         backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
         backgroundSize: 300,
       }}
     >
-      <div className="px-4 pt-4">
-        <div className="flex justify-between">
-          <h1 className="text-3xl font-bold">{config?.name}</h1>
-          <div>
-            {messages.length > 0 && (
-              <Button
-                disabled={isLoading}
-                size="sm"
-                variant="outline"
-                className="text-muted-foreground mr-2"
-                onClick={onClear}
-              >
-                <X size={16} className="mr-1" />
-                Clear Chat
-              </Button>
-            )}
-            {!preview && (
-              <Button
-                disabled={isLoading}
-                size="sm"
-                variant="outline"
-                className="text-muted-foreground"
-                onClick={onDelete}
-              >
-                <Trash2 size={16} className="mr-1" />
-                Delete Agent
-              </Button>
-            )}
+      <div>
+        <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
+          <div className="flex justify-between">
+            <h1 className="text-3xl font-bold">{config?.name}</h1>
+            <div>
+              {messages.length > 0 && (
+                <Button
+                  disabled={isLoading}
+                  size="sm"
+                  variant="ghost"
+                  className="text-muted-foreground mr-2"
+                  onClick={onClear}
+                >
+                  <X size={16} className="mr-1" />
+                  Clear Chat
+                </Button>
+              )}
+              {!preview && (
+                <Button
+                  disabled={isLoading}
+                  size="sm"
+                  variant="ghost"
+                  className="text-muted-foreground"
+                  onClick={onDelete}
+                >
+                  <Trash2 size={16} className="mr-1" />
+                  Delete Agent
+                </Button>
+              )}
+            </div>
           </div>
+          <p className="text-sm text-muted-foreground mt-4 whitespace-pre-wrap">
+            {config?.instructions}
+          </p>
+          {messages.length > 1 && preview && (
+            <Alert className="flex gap-2 max-w-fit">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle className="p-0 m-0">
+                Don't forget to save your agent!
+              </AlertTitle>
+            </Alert>
+          )}
         </div>
-        <p className="text-sm text-muted-foreground mt-4 whitespace-pre-wrap">
-          {config?.instructions}
-        </p>
-        <div className="space-y-4 pb-24 mt-6">
+
+        <div className="space-y-2 px-4">
           {messages.map((m) => (
             <div
               key={m.content}
@@ -121,16 +132,7 @@ export default function Chat({ config, preview }: ChatProps) {
         </div>
       </div>
 
-      {messages.length > 1 && (
-        <Alert className="flex gap-2">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle className="p-0 m-0">
-            Don't forget to save your agent!
-          </AlertTitle>
-        </Alert>
-      )}
-
-      <div className="px-4 pt-3 pb-3 bg-card">
+      <div className="px-4 pt-3 pb-3 bg-card sticky bottom-0">
         <form
           onSubmit={handleSubmit}
           className="min-w-[30rem] flex items-center"

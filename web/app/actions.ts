@@ -17,7 +17,7 @@ export async function create(id: string, formData: FormData) {
         const newFormData = new FormData();
         newFormData.append("file", file);
 
-        const res = await fetch("https://aleria2.stage.twl.ae/ v1/ingest", {
+        const res = await fetch("https://aleria2.stage.twl.ae/v1/ingest", {
           method: "POST",
           body: newFormData,
           headers: {
