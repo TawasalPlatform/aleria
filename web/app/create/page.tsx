@@ -66,7 +66,7 @@ export default function Create() {
   }
 
   return (
-    <div className="flex flex-col md:flex-row w-full h-screen relative">
+    <div className="flex flex-col md:flex-row w-full relative">
       <Tabs
         defaultValue="configure"
         className={`flex justify-center pt-4 md:hidden`}
@@ -87,107 +87,62 @@ export default function Create() {
       <section
         className={`${
           tabState === "preview" ? "hidden" : "flex"
-        } md:flex md:bg-card w-full justify-center md:w-1/2`}
+        } flex-col md:flex md:bg-card w-full md:w-1/2 p-8`}
       >
-        <div className="h-full grow overflow-hidden">
-          <div className="flex h-full flex-col px-2 pt-2">
-            <p className="w-full mx-auto text-center text-lg font-medium pt-2 hidden md:inline">
-              Create New Agent
-            </p>
-            <div className="grow overflow-hidden">
-              <div className="flex h-full grow flex-col overflow-y-auto px-2 pt-5 text-sm">
-                <div className="flex-grow flex-1">
-                  <form action={onSubmit} className="space-y-8">
-                    <div className="flex flex-col gap-2">
-                      <Label>Name</Label>
-                      <Input
-                        onChange={(e) => {
-                          handleSearch("name", e.target.value);
-                        }}
-                        defaultValue={searchParams.get("name")?.toString()}
-                        name="name"
-                        placeholder="Name your AI"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <Label>Description</Label>
-                      <Input
-                        onChange={(e) => {
-                          handleSearch("description", e.target.value);
-                        }}
-                        defaultValue={searchParams
-                          .get("description")
-                          ?.toString()}
-                        name="description"
-                        placeholder="Add short description about what it does"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <Label>Instructions</Label>
-                      <Textarea
-                        onChange={(e) => {
-                          handleSearch("instructions", e.target.value);
-                        }}
-                        defaultValue={searchParams
-                          .get("instructions")
-                          ?.toString()}
-                        name="instructions"
-                        placeholder="What does it do? What it should behave like? What it should avoid doing?"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <Label>Knowledge</Label>
-                      <Input
-                        type="file"
-                        name="file"
-                        accept="application/pdf"
-                        multiple
-                      />
-                    </div>
-                    <SubmitButton />
-                  </form>
-                </div>
-              </div>
-            </div>
+        <h1 className="w-full mx-auto text-center text-lg font-semibold mb-2 hidden md:inline">
+          Create New Agent
+        </h1>
+        <form action={onSubmit} className="space-y-8">
+          <div className="flex flex-col gap-2">
+            <Label>Name</Label>
+            <Input
+              onChange={(e) => {
+                handleSearch("name", e.target.value);
+              }}
+              defaultValue={searchParams.get("name")?.toString()}
+              name="name"
+              placeholder="Name your AI"
+            />
           </div>
-        </div>
+          <div className="flex flex-col gap-2">
+            <Label>Description</Label>
+            <Input
+              onChange={(e) => {
+                handleSearch("description", e.target.value);
+              }}
+              defaultValue={searchParams.get("description")?.toString()}
+              name="description"
+              placeholder="Add short description about what it does"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label>Instructions</Label>
+            <Textarea
+              onChange={(e) => {
+                handleSearch("instructions", e.target.value);
+              }}
+              defaultValue={searchParams.get("instructions")?.toString()}
+              name="instructions"
+              placeholder="What does it do? What it should behave like? What it should avoid doing?"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label>Knowledge</Label>
+            <Input type="file" name="file" accept="application/pdf" multiple />
+          </div>
+          <SubmitButton />
+        </form>
       </section>
 
       <section
         className={`${
-          tabState === "preview" ? "flex" : "hidden"
-        } md:w-1/2 justify-center border-l border-token-border-medium pt-4 md:flex grow`}
+          tabState === "preview" ? "hidden" : "flex"
+        } flex-col md:flex border-l w-full md:w-1/2 items-center pt-8 dark:bg-gray-800`}
       >
-        <div className="flex-grow pb-5">
-          <div className="h-full">
-            <div className="flex h-full w-full">
-              <div className="flex grow flex-col">
-                <div className="relative mb-2 flex-shrink-0">
-                  <div className="flex justify-center py-1">
-                    <div className="group flex items-center gap-2 text-lg font-medium">
-                      <div className="icon-md"></div>
-                      <p className="text-center text-lg font-medium hidden md:flex">
-                        Preview
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <ScrollArea>
-                  <div className="relative grow px-2">
-                    <div
-                      role="presentation"
-                      className="flex h-full flex-col px-4 justify-center"
-                    >
-                      <div className="flex-grow flex-1">
-                        <Chat config={config} preview />
-                      </div>
-                    </div>
-                  </div>
-                </ScrollArea>
-              </div>
-            </div>
-          </div>
-        </div>
+        <h1 className="w-full mx-auto text-center text-lg font-semibold mb-2 hidden md:inline ">
+          Preview
+        </h1>
+        <Chat config={config} preview />
       </section>
     </div>
   );

@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import logo from "@/app/logo.png";
+import logo from "@/public/aleria.png";
 
 export default function Chat() {
   return (
