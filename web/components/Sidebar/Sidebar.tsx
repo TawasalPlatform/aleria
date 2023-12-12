@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Button } from "../ui/button";
+import { ScrollArea } from "../ui/scroll-area";
 
 async function Sidebar() {
   const links = await kv.lrange<{ name: string; id: string }>("agents", 0, 100);
@@ -17,18 +18,21 @@ async function Sidebar() {
         Create
         <ChevronRight className="group-hover:translate-x-1 transition-transform" />
       </Link>
-
-      {links.map(({ name, id }) => (
-        <Button
-          variant="secondary"
-          asChild
-          size="lg"
-          className="justify-start rounded-sm py-3 px-4 mb-2 bg-card"
-          key={id}
-        >
-          <Link href={`/chat/${id}`}>{name}</Link>
-        </Button>
-      ))}
+      <ScrollArea>
+        <div className="flex flex-col">
+          {links.map(({ name, id }) => (
+            <Button
+              variant="secondary"
+              asChild
+              size="lg"
+              className="justify-start rounded-sm py-3 px-4 mb-2 bg-card"
+              key={id}
+            >
+              <Link href={`/chat/${id}`}>{name}</Link>
+            </Button>
+          ))}
+        </div>
+      </ScrollArea>
     </div>
   );
 }
