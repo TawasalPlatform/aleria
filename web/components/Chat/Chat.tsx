@@ -3,7 +3,14 @@
 import { Config } from "@/types/common";
 import { useChat } from "ai/react";
 import { Button } from "../ui/button";
-import { ChevronRight, Dot, Loader2, Trash2, X } from "lucide-react";
+import {
+  AlertCircle,
+  ChevronRight,
+  Dot,
+  Loader2,
+  Trash2,
+  X,
+} from "lucide-react";
 import { Input } from "../ui/input";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +19,7 @@ import Image from "next/image";
 import logo from "@/app/logo.png";
 import { useParams, useRouter } from "next/navigation";
 import { del } from "@/app/actions";
+import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 
 interface ChatProps {
   config?: Config;
@@ -53,7 +61,17 @@ export default function Chat({ config, preview }: ChatProps) {
   return (
     <>
       <div className="flex justify-between">
-        <h1 className="text-3xl font-bold">{config?.name}</h1>
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl font-bold">{config?.name}</h1>
+          {messages.length > 1 && (
+            <Alert className="flex gap-2">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle className="p-0 m-0">
+                Don't forget to save your agent!
+              </AlertTitle>
+            </Alert>
+          )}
+        </div>
         <div className="flex">
           <Button
             disabled={isLoading}

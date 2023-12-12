@@ -52,7 +52,7 @@ export async function POST(req: Request) {
 
 
         const chunksResponse = await fetch(
-            "http://localhost:8001/v1/chunks", {
+            "https://aleria2.stage.twl.ae/ v1/chunks", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -78,7 +78,7 @@ export async function POST(req: Request) {
 
 
     const chatResponse = await fetch(
-        "http://localhost:8001/v1/chat/completions",
+        "https://aleria2.stage.twl.ae/ v1/chat/completions",
         {
             method: "POST",
             headers: {
