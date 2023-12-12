@@ -1,7 +1,12 @@
-import { configSchema } from "@/app/create/page"
-import { z } from "zod"
+export type Config = {
+    name: string;
+    description: string;
+    instructions: string;
+    starters: string[];
+    knowledge: string[];
+    id: string;
+}
 
-export type Config = z.infer<typeof configSchema>
 
 export type ConfigAction =
     | { type: 'ADD_CONFIG'; payload: Config }

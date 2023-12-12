@@ -1,6 +1,6 @@
 "use server";
 
-import { Document } from "@/types/common";
+import { Config, Document } from "@/types/common";
 import { kv } from "@vercel/kv";
 import { revalidatePath } from "next/cache";
 
@@ -43,5 +43,9 @@ export async function create(id: string, formData: FormData) {
 }
 
 export async function get(id: string) {
-  return kv.get(id);
+  return kv.get<Config>(id);
+}
+
+export async function del(id: string) {
+  return kv.del(id);
 }

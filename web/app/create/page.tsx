@@ -23,13 +23,11 @@ export default function Create() {
 
     await create(id, formData);
 
-    // bring back when done
+    toast({
+      title: "Saved " + formData.get("name"),
+    });
 
-    // toast({
-    //   title: "Saved " + formData.get("name"),
-    // });
-
-    // redirect("/chat/" + id);
+    redirect("/chat/" + id);
   }
 
   return (
