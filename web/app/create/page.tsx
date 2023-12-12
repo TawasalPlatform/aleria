@@ -49,7 +49,7 @@ export default function Create() {
       description: "",
       instructions: "",
       starters: [""],
-      knowledge: [""],
+      knowledge: [],
       id: v4(),
     },
   });

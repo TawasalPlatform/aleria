@@ -19,13 +19,12 @@ const MultiFileUpload = ({ form }: { form?: UseFormReturn<Config> }) => {
   const handleUpload = () => {
     setIsLoading(true);
 
-    // Using Promise.all to wait for all fetch requests to complete
     Promise.all(
       selectedFiles.map((file, index) => {
         const formData = new FormData();
         formData.append("file", file);
 
-        return fetch("http://localhost:8001/v1/ingest", {
+        return fetch("/api/upload", {
           method: "POST",
           body: formData,
           headers: {
@@ -38,8 +37,12 @@ const MultiFileUpload = ({ form }: { form?: UseFormReturn<Config> }) => {
             if (form) {
               form.setValue(
                 "knowledge",
-                form.getValues("knowledge").concat(data.stri)
+                form
+                  .getValues("knowledge")
+                  .concat(data.map((doc) => doc.doc_id))
               );
+
+              console.log(form.getValues("knowledge"), "KNOWLEDGE");
             }
           })
           .catch((error) => {
@@ -47,7 +50,7 @@ const MultiFileUpload = ({ form }: { form?: UseFormReturn<Config> }) => {
           });
       })
     ).finally(() => {
-      setIsLoading(false); // This will be executed after all files are processed
+      setIsLoading(false);
     });
   };
 
