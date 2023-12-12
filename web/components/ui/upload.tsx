@@ -39,7 +39,7 @@ export function UploadForm() {
         name="file"
         onChange={(e) => setFile(e.target.files?.[0])}
       />
-      <Button type="submit">Upload</Button>
+      {/* <Button type="submit">Upload</Button> */}
     </form>
   );
 }

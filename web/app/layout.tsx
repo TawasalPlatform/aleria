@@ -18,7 +18,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className={cn(inter.className, "grid grid-cols-[20%_60%]")}>
+      <body className={cn(inter.className, "grid grid-cols-[20%_80%]")}>
         <Providers>
           <Header />
 
