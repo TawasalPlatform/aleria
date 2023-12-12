@@ -5,16 +5,53 @@ import { useState } from "react";
 import { Input, Label } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
+import Chat from "@/components/Chat";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { nanoid } from "ai";
-import { redirect } from "next/navigation";
+import {
+  redirect,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
+import { useDebouncedCallback } from "use-debounce";
 
 import { create } from "@/app/actions";
 import { SubmitButton } from "./SumbitButton";
+import { Config } from "@/types/common";
+
+const initialConfig: Config = {
+  name: "",
+  description: "",
+  instructions: "",
+  id: "0",
+  knowledge: [],
+  starters: [""],
+} as const;
 
 export default function Create() {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const { replace } = useRouter();
+
   const [tabState, setTabState] = useState<string>("configure");
+  const [config, setConfig] = useState<Config>(initialConfig);
   const { toast } = useToast();
+
+  const handleSearch = useDebouncedCallback(
+    (key: keyof Config, term: string) => {
+      const params = new URLSearchParams(searchParams);
+      if (term) {
+        params.set(key, term);
+        setConfig({ ...config, [key]: term });
+      } else {
+        params.delete(key);
+        setConfig({ ...config, [key]: initialConfig[key] });
+      }
+      replace(`${pathname}?${params.toString()}`);
+    },
+    300
+  );
 
   async function onSubmit(formData: FormData) {
     const id = nanoid();
@@ -63,11 +100,24 @@ export default function Create() {
                   <form action={onSubmit} className="space-y-8">
                     <div className="flex flex-col gap-2">
                       <Label>Name</Label>
-                      <Input name="name" placeholder="Name your AI" />
+                      <Input
+                        onChange={(e) => {
+                          handleSearch("name", e.target.value);
+                        }}
+                        defaultValue={searchParams.get("name")?.toString()}
+                        name="name"
+                        placeholder="Name your AI"
+                      />
                     </div>
                     <div className="flex flex-col gap-2">
                       <Label>Description</Label>
                       <Input
+                        onChange={(e) => {
+                          handleSearch("description", e.target.value);
+                        }}
+                        defaultValue={searchParams
+                          .get("description")
+                          ?.toString()}
                         name="description"
                         placeholder="Add short description about what it does"
                       />
@@ -75,6 +125,12 @@ export default function Create() {
                     <div className="flex flex-col gap-2">
                       <Label>Instructions</Label>
                       <Textarea
+                        onChange={(e) => {
+                          handleSearch("instructions", e.target.value);
+                        }}
+                        defaultValue={searchParams
+                          .get("instructions")
+                          ?.toString()}
                         name="instructions"
                         placeholder="What does it do? What it should behave like? What it should avoid doing?"
                       />
@@ -122,7 +178,7 @@ export default function Create() {
                     className="flex h-full flex-col px-4 justify-center"
                   >
                     <div className="flex-grow flex-1">
-                      {/* <Chat config={agent} /> */}
+                      <Chat config={config} preview />
                     </div>
                   </div>
                 </div>

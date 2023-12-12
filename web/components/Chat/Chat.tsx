@@ -3,20 +3,22 @@
 import { Config } from "@/types/common";
 import { useChat } from "ai/react";
 import { Button } from "../ui/button";
-import { ChevronRight, Dot, Loader2 } from "lucide-react";
+import { ChevronRight, Dot, Loader2, Trash2, X } from "lucide-react";
 import { Input } from "../ui/input";
 import { cn } from "@/lib/utils";
 
 import Image from "next/image";
 
 import logo from "@/app/logo.png";
-import AgentButtons from "./ChatButtons";
+import { useParams, useRouter } from "next/navigation";
+import { del } from "@/app/actions";
 
 interface ChatProps {
   config?: Config;
+  preview?: boolean;
 }
 
-export default function Chat({ config }: ChatProps) {
+export default function Chat({ config, preview }: ChatProps) {
   const {
     messages,
     input,
@@ -31,15 +33,52 @@ export default function Chat({ config }: ChatProps) {
 
   const userCn = "ml-auto bg-primary text-green dark:text-primary-foreground";
 
+  const { id } = useParams<{ id: string }>();
+
+  const router = useRouter();
+
+  async function onDelete() {
+    if (confirm("Do you really want to delete?")) {
+      await del(id);
+      router.push("/");
+    }
+  }
+
+  function onClear() {
+    if (confirm("Do you really want to clear?")) {
+      setMessages([]);
+    }
+  }
+
   return (
     <>
-      {config && (
-        <AgentButtons
-          isLoading={isLoading}
-          agent={config}
-          setMessages={setMessages}
-        />
-      )}
+      <div className="flex justify-between">
+        <h1 className="text-3xl font-bold">{config?.name}</h1>
+        <div className="flex">
+          <Button
+            disabled={isLoading}
+            size="sm"
+            variant="outline"
+            className="text-muted-foreground mr-2"
+            onClick={onClear}
+          >
+            <X size={16} className="mr-1" />
+            Clear Chat
+          </Button>
+          {!preview && (
+            <Button
+              disabled={isLoading}
+              size="sm"
+              variant="outline"
+              className="text-muted-foreground"
+              onClick={onDelete}
+            >
+              <Trash2 size={16} className="mr-1" />
+              Delete Agent
+            </Button>
+          )}
+        </div>
+      </div>
       <p className="text-sm text-muted-foreground mt-4">
         {config?.instructions}
       </p>

@@ -41,7 +41,7 @@ export async function POST(req: Request) {
 
     let docs_ids: string[] = []
 
-    if (knowledge.length > 0) {
+    if (knowledge && knowledge.length > 0) {
         const chunksBody = {
             context_filter: {
                 docs_ids: knowledge
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
         stream: true,
         messages,
         include_sources: true,
-        use_context: knowledge.length > 0 ? true : false,
+        use_context: knowledge && knowledge.length > 0 ? true : false,
         context_filter: {
             docs_ids
         }
