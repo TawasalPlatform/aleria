@@ -35,8 +35,8 @@ export default function Chat({ config }: ChatProps) {
         </div>
       </div>
 
-      <div className="fixed bottom-0 p-4 left-0 right-0">
-        <form onSubmit={handleSubmit} className="w-7/12 flex items-center">
+      <div className="fixed bottom-0 right-[20%] left-[20%] p-4">
+        <form onSubmit={handleSubmit} className="min-w-full flex items-center">
           <Input
             type="text"
             placeholder="Message…"

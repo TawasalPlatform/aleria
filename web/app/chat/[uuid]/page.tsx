@@ -29,14 +29,9 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="p-4 w-7/12">
+    <div className="p-6">
       <div className="flex justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">{agent?.name}</h1>
-          <p className="text-sm text-muted-foreground mt-4">
-            {agent?.instructions}
-          </p>
-        </div>
+        <h1 className="text-3xl font-bold">{agent?.name}</h1>
         <div className="flex">
           <Button
             size="sm"
@@ -58,6 +53,10 @@ export default function ChatPage() {
           </Button>
         </div>
       </div>
+      <p className="text-sm text-muted-foreground mt-4">
+        {agent?.instructions}
+      </p>
+
       <Chat config={agent} />
     </div>
   );
