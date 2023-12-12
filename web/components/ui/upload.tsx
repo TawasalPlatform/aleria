@@ -51,8 +51,6 @@ const MultiFileUpload = ({ form }: { form?: UseFormReturn<Config> }) => {
     });
   };
 
-  console.log(isLoading);
-
   return (
     <div className="flex gap-2">
       <Input
