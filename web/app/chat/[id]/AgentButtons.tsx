@@ -4,15 +4,17 @@ import { del } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Config } from "@/types/common";
 import { Trash2, X } from "lucide-react";
-import { redirect, useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 
 const AgentButtons = ({ agent }: { agent: Config }) => {
   const { id } = useParams<{ id: string }>();
 
+  const router = useRouter();
+
   async function onDelete() {
     if (confirm("Do you really want to delete?")) {
       await del(id);
-      redirect("/");
+      router.push("/");
     }
   }
 

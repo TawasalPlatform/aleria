@@ -18,7 +18,7 @@ interface ChatProps {
 export default function Chat({ config }: ChatProps) {
   const { messages, input, handleInputChange, handleSubmit } = useChat({
     body: config,
-    api: "/api/llama2",
+    api: "/api/chat",
   });
 
   const userCn = "ml-auto bg-primary text-green dark:text-primary-foreground";

@@ -1,7 +1,6 @@
 import "./globals.css";
 import { Inter } from "next/font/google";
-import { Providers } from "./providers";
-import Header from "@/components/Header";
+import Sidebar from "@/components/Sidebar";
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 
@@ -19,12 +18,8 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className={cn(inter.className, "grid grid-cols-[20%_80%]")}>
-        <Providers>
-          <Header />
-
-          {children}
-        </Providers>
-
+        <Sidebar />
+        {children}
         <Toaster />
       </body>
     </html>
