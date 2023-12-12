@@ -1,31 +1,45 @@
 "use server";
 
+import { Document } from "@/types/common";
 import { kv } from "@vercel/kv";
 import { revalidatePath } from "next/cache";
 
 export async function create(id: string, formData: FormData) {
-  const name = formData.get("names");
+  const name = formData.get("name");
   const description = formData.get("descriptions");
   const instructions = formData.get("instructions");
-  const file = formData.get("file");
+  const files = formData.getAll("file");
+  let knowledge: string[] = []
+
+
+  files.forEach(async (file) => {
+    const newFormData = new FormData()
+    newFormData.append("file", file)
+
+    const res = await fetch("http://localhost:8001/v1/ingest", {
+      method: "POST",
+      body: newFormData,
+      headers: {
+        Accept: "application/json",
+      },
+    })
+
+    const data = await res.json() as Document[]
+    knowledge.concat(data.map((doc) => doc.doc_id))
+  })
 
   const values = {
     id,
     name,
     description,
     instructions,
+    knowledge
   };
 
-  // короче у тебя есть файл
-  // с ним можно делать что угодно тут
-  // = загрузить в /ingest
-  // and please use async await lol
-  console.log(file);
+  await kv.set(values.id, values);
+  await kv.lpush("agents", { id: values.id, name: values.name });
 
-  // await kv.set(values.id, values);
-  // await kv.lpush("agents", { id: values.id, name: values.name });
-
-  // revalidatePath("/");
+  revalidatePath("/");
 }
 
 export async function get(id: string) {
