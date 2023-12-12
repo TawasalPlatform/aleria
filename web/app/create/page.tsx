@@ -153,19 +153,15 @@ export default function Create() {
                           </FormItem>
                         )}
                       />
-                      <FormLabel>Knowledge</FormLabel>
+
                       <MultiFileUpload form={form} />
-                      <FormMessage />
+                      {/* <FormMessage /> */}
+
                       <FormField
                         control={form.control}
                         name="id"
                         render={({ field }) => (
-                          <FormItem>
-                            <FormControl>
-                              <Input {...field} className="hidden" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
+                          <Input {...field} className="hidden" />
                         )}
                       />
                       <Button type="submit">Save</Button>

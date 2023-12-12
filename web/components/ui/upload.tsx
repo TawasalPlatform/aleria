@@ -6,6 +6,7 @@ import { Button } from "./button";
 import { Loader } from "lucide-react";
 import { UseFormReturn } from "react-hook-form";
 import { Config, Document } from "@/types/common";
+import { FormLabel } from "@/components/ui/form";
 
 const MultiFileUpload = ({ form }: { form?: UseFormReturn<Config> }) => {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -55,20 +56,25 @@ const MultiFileUpload = ({ form }: { form?: UseFormReturn<Config> }) => {
   };
 
   return (
-    <div className="flex gap-2">
-      <Input
-        type="file"
-        accept="application/pdf"
-        onChange={handleFileChange}
-        multiple
-      />
-      <Button
-        type="button"
-        onClick={handleUpload}
-        disabled={selectedFiles.length === 0 || isLoading}
-      >
-        {isLoading ? <Loader className="animate-spin" /> : "Upload"}
-      </Button>
+    <div className="flex flex-col gap-2">
+      <FormLabel>Knowledge</FormLabel>
+
+      <div className="flex gap-2">
+        <Input
+          type="file"
+          accept="application/pdf"
+          onChange={handleFileChange}
+          multiple
+        />
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={handleUpload}
+          disabled={selectedFiles.length === 0 || isLoading}
+        >
+          {isLoading ? <Loader className="animate-spin" /> : "Upload"}
+        </Button>
+      </div>
     </div>
   );
 };
