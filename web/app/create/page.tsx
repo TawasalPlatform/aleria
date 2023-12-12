@@ -19,7 +19,6 @@ import { useDebouncedCallback } from "use-debounce";
 import { create } from "@/app/actions";
 import { SubmitButton } from "./SumbitButton";
 import { Config } from "@/types/common";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 const initialConfig: Config = {
   name: "",

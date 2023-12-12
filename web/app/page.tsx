@@ -1,17 +1,15 @@
 import Image from "next/image";
 
-import logo from "@/public/aleria.png";
+import bg from "@/public/aleria.png";
 
 export default function Chat() {
   return (
-    <section>
-      <Image
-        src={logo}
-        width={1024 / 6}
-        height={768 / 6}
-        alt="logo"
-        className="text-center mx-auto mt-72"
-      />
-    </section>
+    <div
+      className="h-full w-full flex flex-col justify-between bg-no-repeat bg-center transition-all dark:saturate-200"
+      style={{
+        backgroundImage: `url(${bg.src})`,
+        backgroundSize: 300,
+      }}
+    />
   );
 }
