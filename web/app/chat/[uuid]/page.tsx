@@ -29,7 +29,7 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6 w-9/12 mx-auto">
       <div className="flex justify-between">
         <h1 className="text-3xl font-bold">{agent?.name}</h1>
         <div className="flex">
