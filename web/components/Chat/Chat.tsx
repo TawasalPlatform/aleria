@@ -42,9 +42,10 @@ export default function Chat({ config }: ChatProps) {
             placeholder="Message…"
             value={input}
             onChange={handleInputChange}
+            className="text-md"
           />
-          <Button size="icon" type="submit" className="ml-4">
-            <ChevronRight className="h-4 w-4" />
+          <Button type="submit" className="ml-4">
+            Send <ChevronRight className="h-4 w-4" />
           </Button>
         </form>
       </div>
