@@ -47,5 +47,6 @@ export async function get(id: string) {
 }
 
 export async function del(id: string) {
-  return kv.del(id);
+  await kv.del(id);
+  revalidatePath("/");
 }
