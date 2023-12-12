@@ -1,24 +1,15 @@
-"use client";
-
+import { get } from "@/app/actions";
 import Chat from "@/components/Chat";
 import { Button } from "@/components/ui/button";
-import { useConfigs } from "@/store/configContext";
 import { Trash2, X } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
+import { redirect } from "next/navigation";
 
-export default function ChatPage() {
-  const { uuid } = useParams();
-  const router = useRouter();
-
-  const { configs, dispatch } = useConfigs();
-  const agent = configs.find((cfg) => cfg.id === uuid);
+export default async function ChatPage({ params }: { params: { id: string } }) {
+  const agent = await get(params.id);
 
   function onDelete() {
     if (confirm("Do you really want to delete?")) {
-      if (agent) {
-        dispatch({ type: "DELETE_CONFIG", payload: agent?.id });
-        router.push("/");
-      }
+      redirect("/");
     }
   }
 
@@ -33,7 +24,7 @@ export default function ChatPage() {
       <div className="flex justify-between">
         <h1 className="text-3xl font-bold">{agent?.name}</h1>
         <div className="flex">
-          <Button
+          {/* <Button
             size="sm"
             variant="outline"
             className="text-muted-foreground mr-2"
@@ -50,7 +41,7 @@ export default function ChatPage() {
           >
             <Trash2 size={16} className="mr-1" />
             Delete Agent
-          </Button>
+          </Button> */}
         </div>
       </div>
       <p className="text-sm text-muted-foreground mt-4">

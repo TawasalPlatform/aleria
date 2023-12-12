@@ -1,68 +1,54 @@
 "use client";
 
+import { useState } from "react";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import Chat from "@/components/Chat";
-import { useConfigs } from "@/store/configContext";
 import { useToast } from "@/components/ui/use-toast";
-import { v4 } from "uuid";
 import MultiFileUpload from "@/components/ui/upload";
-import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { nanoid } from "ai";
+import { redirect } from "next/navigation";
 
-export const configSchema = z.object({
-  name: z.string().min(2, {
-    message: "Name must be at least 2 characters.",
-  }),
-  description: z.string(),
-  instructions: z.string(),
-  starters: z.string().array(),
-  knowledge: z.string().array(),
-  id: z.string(),
-});
+import { createAgent } from "@/app/actions";
+
+function Label({ children, ...props }: { children: React.ReactNode }) {
+  return (
+    <label className="font-bold" {...props}>
+      {children}
+    </label>
+  );
+}
 
 export default function Create() {
-  const { dispatch } = useConfigs();
-  const { configs } = useConfigs();
-
+  const [tabState, setTabState] = useState<string>("configure");
   const { toast } = useToast();
 
-  const [tabState, setTabState] = useState<string>("configure");
+  async function onSubmit(formData: FormData) {
+    const entries = formData.entries();
 
-  const form = useForm<z.infer<typeof configSchema>>({
-    resolver: zodResolver(configSchema),
-    defaultValues: {
-      name: "",
-      description: "",
-      instructions: "",
-      starters: [""],
-      knowledge: [],
-      id: v4(),
-    },
-  });
+    let pairs = {
+      id: nanoid(),
+    } as { [key]: string };
 
-  function onSubmit(values: z.infer<typeof configSchema>) {
-    console.log(values);
-    dispatch({ type: "ADD_CONFIG", payload: values });
+    for (const [key, value] of entries) {
+      pairs[key] = value;
+    }
+
+    await createAgent(pairs);
+
     toast({
-      title: "Saved!",
+      title: "Saved " + pairs.name,
     });
-  }
 
-  const agent = configs.find((cfg) => cfg.id === form.getValues("id"));
+    redirect("/chat/" + pairs.id);
+  }
 
   return (
     <div className="flex flex-col md:flex-row w-full h-screen relative">
@@ -73,18 +59,11 @@ export default function Create() {
         <TabsList>
           <TabsTrigger
             value="configure"
-            onClick={() => {
-              setTabState("configure");
-            }}
+            onClick={() => setTabState("configure")}
           >
             Configure
           </TabsTrigger>
-          <TabsTrigger
-            value="preview"
-            onClick={() => {
-              setTabState("preview");
-            }}
-          >
+          <TabsTrigger value="preview" onClick={() => setTabState("preview")}>
             Preview
           </TabsTrigger>
         </TabsList>
@@ -103,70 +82,30 @@ export default function Create() {
             <div className="grow overflow-hidden">
               <div className="flex h-full grow flex-col overflow-y-auto px-2 pt-5 text-sm">
                 <div className="flex-grow flex-1">
-                  <Form {...form}>
-                    <form
-                      onSubmit={form.handleSubmit(onSubmit)}
-                      className="space-y-8"
-                    >
-                      <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Name</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Name your AI" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
+                  <form action={onSubmit} className="space-y-8">
+                    <div className="flex flex-col gap-2">
+                      <Label>Name</Label>
+                      <Input name="name" placeholder="Name your AI" />
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <Label>Description</Label>
+                      <Input
                         name="description"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Description</FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder="Add short description about what it does"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
+                        placeholder="Add short description about what it does"
                       />
-                      <FormField
-                        control={form.control}
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <Label>Instructions</Label>
+                      <Textarea
                         name="instructions"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Instructions</FormLabel>
-                            <FormControl>
-                              <Textarea
-                                {...field}
-                                placeholder="What does it do? What it should behave like? What it should avoid doing?"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
+                        placeholder="What does it do? What it should behave like? What it should avoid doing?"
                       />
+                    </div>
 
-                      <MultiFileUpload form={form} />
-                      {/* <FormMessage /> */}
+                    {/* <MultiFileUpload /> */}
 
-                      <FormField
-                        control={form.control}
-                        name="id"
-                        render={({ field }) => (
-                          <Input {...field} className="hidden" />
-                        )}
-                      />
-                      <Button type="submit">Save</Button>
-                    </form>
-                  </Form>
+                    <Button type="submit">Save</Button>
+                  </form>
                 </div>
               </div>
             </div>
@@ -198,9 +137,9 @@ export default function Create() {
                     role="presentation"
                     className="flex h-full flex-col px-4 justify-center"
                   >
-                    {/* <div className="flex-grow flex-1">
-                      <Chat config={agent} />
-                    </div> */}
+                    <div className="flex-grow flex-1">
+                      {/* <Chat config={agent} /> */}
+                    </div>
                   </div>
                 </div>
               </div>

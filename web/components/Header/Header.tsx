@@ -1,12 +1,13 @@
-"use client";
+import { kv } from "@vercel/kv";
 
 import React from "react";
 import Link from "next/link";
-import { useConfigs } from "@/store/configContext";
 import { ChevronRight } from "lucide-react";
 
-const Header = () => {
-  const { configs } = useConfigs();
+async function Header() {
+  const links = await kv.lrange<{ name: string; id: string }>("agents", 0, 100);
+
+  console.log(links);
 
   return (
     <div className="w-full sticky top-0 h-screen flex flex-col border-r py-6 px-4">
@@ -18,7 +19,7 @@ const Header = () => {
         <ChevronRight />
       </Link>
 
-      {configs.map(({ name, id }) => (
+      {links.map(({ name, id }) => (
         <Link
           href={`/chat/${id}`}
           className="rounded-sm py-3 px-4 mb-2 bg-card"
@@ -29,6 +30,6 @@ const Header = () => {
       ))}
     </div>
   );
-};
+}
 
 export default Header;
