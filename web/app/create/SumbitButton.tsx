@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Loader } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useFormStatus } from "react-dom";
 
 export function SubmitButton() {
@@ -9,7 +9,7 @@ export function SubmitButton() {
 
   return (
     <Button disabled={pending} type="submit" aria-disabled={pending}>
-      {pending ? <Loader className="animate-spin" /> : "Save"}
+      {pending ? <Loader2 className="animate-spin" /> : "Save"}
     </Button>
   );
 }

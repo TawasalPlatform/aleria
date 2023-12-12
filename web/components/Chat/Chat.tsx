@@ -3,7 +3,7 @@
 import { Config } from "@/types/common";
 import { useChat } from "ai/react";
 import { Button } from "../ui/button";
-import { ChevronRight, Dot, Loader } from "lucide-react";
+import { ChevronRight, Dot, Loader2 } from "lucide-react";
 import { Input } from "../ui/input";
 import { cn } from "@/lib/utils";
 
@@ -82,7 +82,7 @@ export default function Chat({ config }: ChatProps) {
             />
             <Button type="submit" className="ml-4" disabled={isLoading}>
               {isLoading ? (
-                <Loader className="animate-spin" />
+                <Loader2 className="animate-spin" />
               ) : (
                 <>
                   Send <ChevronRight className="h-4 w-4" />
