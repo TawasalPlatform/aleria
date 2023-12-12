@@ -35,8 +35,11 @@ export default function Chat({ config }: ChatProps) {
         </div>
       </div>
 
-      <div className="fixed bottom-0 right-[20%] left-[20%] p-4">
-        <form onSubmit={handleSubmit} className="min-w-full flex items-center">
+      <div className="fixed bottom-0 mx-auto px-4 pb-6">
+        <form
+          onSubmit={handleSubmit}
+          className="min-w-[30rem] flex items-center"
+        >
           <Input
             type="text"
             placeholder="Message…"
@@ -48,6 +51,9 @@ export default function Chat({ config }: ChatProps) {
             Send <ChevronRight className="h-4 w-4" />
           </Button>
         </form>
+        <p className="text-sm text-muted-foreground mt-2">
+          Can be inaccurate. Proceed with caution. Alpha software.
+        </p>
       </div>
     </div>
   );
