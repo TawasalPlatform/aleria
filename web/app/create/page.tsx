@@ -19,7 +19,8 @@ import Chat from "@/components/Chat";
 import { useConfigs } from "@/store/configContext";
 import { useToast } from "@/components/ui/use-toast";
 import { v4 } from "uuid";
-import { useState } from "react";
+import { UploadForm } from "@/components/ui/upload";
+import { MultiSelect } from "@/components/ui/multi-select";
 
 export const configSchema = z.object({
   name: z.string().min(2, {
@@ -28,7 +29,7 @@ export const configSchema = z.object({
   description: z.string(),
   instructions: z.string(),
   starters: z.string().array(),
-  knowledge: z.instanceof(File).optional(),
+  knowledge: z.string().array(),
   id: z.string(),
 });
 
@@ -45,6 +46,7 @@ export default function Create() {
       description: "",
       instructions: "",
       starters: [""],
+      knowledge: [""],
       id: v4(),
     },
   });
@@ -127,15 +129,40 @@ export default function Create() {
                           <FormItem>
                             <FormLabel>Knowledge</FormLabel>
                             <FormControl>
-                              <Input
-                                type="file"
-                                id="knowledge"
+                              <MultiSelect
+                                selected={field.value}
+                                options={[
+                                  {
+                                    value: "next.js",
+                                    label: "Next.js",
+                                  },
+                                  {
+                                    value: "sveltekit",
+                                    label: "SvelteKit",
+                                  },
+                                  {
+                                    value: "nuxt.js",
+                                    label: "Nuxt.js",
+                                  },
+                                  {
+                                    value: "remix",
+                                    label: "Remix",
+                                  },
+                                  {
+                                    value: "astro",
+                                    label: "Astro",
+                                  },
+                                  {
+                                    value: "wordpress",
+                                    label: "WordPress",
+                                  },
+                                  {
+                                    value: "express.js",
+                                    label: "Express.js",
+                                  },
+                                ]}
                                 {...field}
-                                value={field.value?.name}
-                                onChange={(event) => {
-                                  event.target.files &&
-                                    console.log(event.target.files[0]);
-                                }}
+                                className="sm:w-[510px]"
                               />
                             </FormControl>
                             <FormMessage />
@@ -156,6 +183,9 @@ export default function Create() {
                       />
                       <Button type="submit">Save</Button>
                     </form>
+                    <div className="mt-10">
+                      <UploadForm />
+                    </div>
                   </Form>
                 </div>
               </div>
