@@ -19,8 +19,7 @@ import Chat from "@/components/Chat";
 import { useConfigs } from "@/store/configContext";
 import { useToast } from "@/components/ui/use-toast";
 import { v4 } from "uuid";
-import { UploadForm } from "@/components/ui/upload";
-import { MultiSelect } from "@/components/ui/multi-select";
+import MultiFileUpload from "@/components/ui/upload";
 
 export const configSchema = z.object({
   name: z.string().min(2, {
@@ -122,53 +121,9 @@ export default function Create() {
                           </FormItem>
                         )}
                       />
-                      <FormField
-                        control={form.control}
-                        name="knowledge"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Knowledge</FormLabel>
-                            <FormControl>
-                              <MultiSelect
-                                selected={field.value}
-                                options={[
-                                  {
-                                    value: "next.js",
-                                    label: "Next.js",
-                                  },
-                                  {
-                                    value: "sveltekit",
-                                    label: "SvelteKit",
-                                  },
-                                  {
-                                    value: "nuxt.js",
-                                    label: "Nuxt.js",
-                                  },
-                                  {
-                                    value: "remix",
-                                    label: "Remix",
-                                  },
-                                  {
-                                    value: "astro",
-                                    label: "Astro",
-                                  },
-                                  {
-                                    value: "wordpress",
-                                    label: "WordPress",
-                                  },
-                                  {
-                                    value: "express.js",
-                                    label: "Express.js",
-                                  },
-                                ]}
-                                {...field}
-                                className="sm:w-[510px]"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                      <FormLabel>Knowledge</FormLabel>
+                      <MultiFileUpload form={form} />
+                      <FormMessage />
                       <FormField
                         control={form.control}
                         name="id"
@@ -183,9 +138,6 @@ export default function Create() {
                       />
                       <Button type="submit">Save</Button>
                     </form>
-                    <div className="mt-10">
-                      <UploadForm />
-                    </div>
                   </Form>
                 </div>
               </div>

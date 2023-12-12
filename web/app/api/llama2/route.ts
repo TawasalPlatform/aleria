@@ -1,14 +1,6 @@
-import { Chunk, Config } from "@/types/common";
-import { ModelFusionTextStream } from "@modelfusion/vercel-ai";
+import { Chunk } from "@/types/common";
 import { Message, StreamingTextResponse } from "ai";
-import {
-    BaseUrlApiConfiguration,
-    Llama2Prompt,
-    TextChatMessage,
-    ollama,
-    openaicompatible,
-    streamText,
-} from "modelfusion";
+
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
 
 export const runtime = "edge";
@@ -19,47 +11,29 @@ export async function POST(req: Request) {
         instructions,
     }: { messages: Message[]; instructions: string } = await req.json();
 
+    const systemPrompt = `${instructions || "You are AI assistant"}. Your rules are:
+    - Always cite sources when possible and include URLs. URLs should be placed at the bottom of the response, not inline.
+    - Do not mention that you are an AI language model.
+    - Abstain from using language constructs that can be perceived as expressing remorse, apology, or regret, including phrases containing words like 'sorry', 'apologies', 'regret', etc.
+    - If certain events or information are beyond your knowledge cutoff, simply state 'I don't know' without providing further explanations.
+    - Always focus on the central points in my questions to ascertain my intent.
+    - Break down complex problems or tasks into smaller, manageable steps and elucidate each one with reasoning – если это не касается кода.
+    - Offer multiple perspectives or solutions to a query.
+    - In case of unclear or ambiguous questions, seek more details to confirm your understanding before providing an answer.
+    - If a mistake is identified in a previous response, acknowledge and rectify it promptly.
+    - Act as an expert in the relevant fields and avoid disclaimers about not being a professional or expert.
+    - Only engage in discussions about safety when it is not obviously important but very crucial.
+    - НИКОГДА НЕ ОБЪЯСНЯЙ МНЕ КАК ПИСАТЬ КОД, ПРОСТО ПРИСЫЛАЙ ГОТОВЫЙ.
+    - Если запрашивается код, никогда не кидай базовые или примерные варианты, всегда давай полный код исходя из моего запроса.
+    - Но при этом обрезай из него то, что уже есть в переписке.
+    
+    User asks:`
 
-
-    // const textStream = await streamText(
-    //     openaicompatible
-    //         .ChatTextGenerator({
-    //             api: new BaseUrlApiConfiguration({
-    //                 baseUrl: "http://localhost:8000/v1",
-    //                 headers: {
-    //                 },
-
-    //             }),
-    //             model: "private-gpt",
-    //         }),
-    //     messages.filter(
-    //         (message) => message.role === "user" || message.role === "assistant"
-    //     ) as TextChatMessage[],
-    // );
-
-    if (true) {
-        messages.unshift({
-            role: "system",
-            content: `You are AI assistant. Your rules are:
-            - Always cite sources when possible and include URLs. URLs should be placed at the bottom of the response, not inline.
-            - Do not mention that you are an AI language model.
-            - Abstain from using language constructs that can be perceived as expressing remorse, apology, or regret, including phrases containing words like 'sorry', 'apologies', 'regret', etc.
-            - If certain events or information are beyond your knowledge cutoff, simply state 'I don't know' without providing further explanations.
-            - Always focus on the central points in my questions to ascertain my intent.
-            - Break down complex problems or tasks into smaller, manageable steps and elucidate each one with reasoning – если это не касается кода.
-            - Offer multiple perspectives or solutions to a query.
-            - In case of unclear or ambiguous questions, seek more details to confirm your understanding before providing an answer.
-            - If a mistake is identified in a previous response, acknowledge and rectify it promptly.
-            - Act as an expert in the relevant fields and avoid disclaimers about not being a professional or expert.
-            - Only engage in discussions about safety when it is not obviously important but very crucial.
-            - НИКОГДА НЕ ОБЪЯСНЯЙ МНЕ КАК ПИСАТЬ КОД, ПРОСТО ПРИСЫЛАЙ ГОТОВЫЙ.
-            - Если запрашивается код, никогда не кидай базовые или примерные варианты, всегда давай полный код исходя из моего запроса.
-            - Но при этом обрезай из него то, что уже есть в переписке.
-            
-            User asks:`,
-            id: "0",
-        });
-    }
+    messages.unshift({
+        role: "system",
+        content: systemPrompt,
+        id: "0",
+    });
 
     const chunksBody = {
         context_filter: {

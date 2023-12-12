@@ -1,45 +1,75 @@
 "use client";
 
-import { useState } from "react";
+import { ChangeEvent, useState } from "react";
 import { Input } from "./input";
-import { FormLabel } from "./form";
 import { Button } from "./button";
+import { Loader } from "lucide-react";
+import { UseFormReturn } from "react-hook-form";
+import { Config, Document } from "@/types/common";
 
-export function UploadForm() {
-  const [file, setFile] = useState<File>();
+const MultiFileUpload = ({ form }: { form?: UseFormReturn<Config> }) => {
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!file) return;
-
-    try {
-      const data = new FormData();
-      data.set("file", file);
-
-      const res = await fetch("http://localhost:8001/v1/ingest", {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-        },
-        body: data,
-      });
-      // handle the error
-      if (!res.ok) throw new Error(await res.text());
-    } catch (e: any) {
-      // Handle errors here
-      console.error(e);
-    }
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files || [];
+    setSelectedFiles(Array.from(files));
   };
 
+  const handleUpload = () => {
+    setIsLoading(true);
+
+    // Using Promise.all to wait for all fetch requests to complete
+    Promise.all(
+      selectedFiles.map((file, index) => {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        return fetch("http://localhost:8001/v1/ingest", {
+          method: "POST",
+          body: formData,
+          headers: {
+            Accept: "application/json",
+          },
+        })
+          .then((response) => response.json())
+          .then(({ data }: { data: Document[] }) => {
+            console.log(`File ${index + 1} uploaded successfully:`, data);
+            if (form) {
+              form.setValue(
+                "knowledge",
+                form.getValues("knowledge").concat(data.stri)
+              );
+            }
+          })
+          .catch((error) => {
+            console.error(`Error uploading file ${index + 1}:`, error);
+          });
+      })
+    ).finally(() => {
+      setIsLoading(false); // This will be executed after all files are processed
+    });
+  };
+
+  console.log(isLoading);
+
   return (
-    <form onSubmit={onSubmit} className="space-y-2">
-      <FormLabel>Add files to knowledge list</FormLabel>
+    <div className="flex gap-2">
       <Input
         type="file"
-        name="file"
-        onChange={(e) => setFile(e.target.files?.[0])}
+        accept="application/pdf"
+        onChange={handleFileChange}
+        multiple
       />
-      <Button type="submit">Upload</Button>
-    </form>
+      <Button
+        type="button"
+        onClick={handleUpload}
+        disabled={selectedFiles.length === 0 || isLoading}
+      >
+        {isLoading ? <Loader className="animate-spin" /> : "Upload"}
+      </Button>
+    </div>
   );
-}
+};
+
+export default MultiFileUpload;
