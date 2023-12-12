@@ -2,17 +2,15 @@
 
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import Chat from "@/components/Chat";
 import { useToast } from "@/components/ui/use-toast";
-import MultiFileUpload from "@/components/ui/upload";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { nanoid } from "ai";
 import { redirect } from "next/navigation";
 
 import { create } from "@/app/actions";
+import { SubmitButton } from "./SumbitButton";
 
 export default function Create() {
   const [tabState, setTabState] = useState<string>("configure");
@@ -90,8 +88,7 @@ export default function Create() {
                         multiple
                       />
                     </div>
-
-                    <Button type="submit">Save</Button>
+                    <SubmitButton />
                   </form>
                 </div>
               </div>

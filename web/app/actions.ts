@@ -23,7 +23,7 @@ export async function create(id: string, formData: FormData) {
       },
     })
 
-    const data = await res.json() as Document[]
+    const { data }: { data: Document[] } = await res.json()
     knowledge = knowledge.concat(data.map((doc) => doc.doc_id))
   })
 
