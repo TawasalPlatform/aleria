@@ -19,6 +19,7 @@ import { useDebouncedCallback } from "use-debounce";
 import { create } from "@/app/actions";
 import { SubmitButton } from "./SumbitButton";
 import { Config } from "@/types/common";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const initialConfig: Config = {
   name: "",
@@ -172,16 +173,18 @@ export default function Create() {
                     </div>
                   </div>
                 </div>
-                <div className="relative grow overflow-auto px-2">
-                  <div
-                    role="presentation"
-                    className="flex h-full flex-col px-4 justify-center"
-                  >
-                    <div className="flex-grow flex-1">
-                      <Chat config={config} preview />
+                <ScrollArea>
+                  <div className="relative grow px-2">
+                    <div
+                      role="presentation"
+                      className="flex h-full flex-col px-4 justify-center"
+                    >
+                      <div className="flex-grow flex-1">
+                        <Chat config={config} preview />
+                      </div>
                     </div>
                   </div>
-                </div>
+                </ScrollArea>
               </div>
             </div>
           </div>
