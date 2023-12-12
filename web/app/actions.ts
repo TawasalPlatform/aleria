@@ -9,13 +9,13 @@ export async function create(id: string, formData: FormData) {
   const description = formData.get("descriptions");
   const instructions = formData.get("instructions");
   const files = formData.getAll("file") as File[];
-  let knowledge: string[] = []
+  let knowledge: string[] = [];
 
   if (files.length > 0) {
     const uploadPromises = files.map(async (file) => {
       if (file.size > 0) {
-        const newFormData = new FormData()
-        newFormData.append("file", file)
+        const newFormData = new FormData();
+        newFormData.append("file", file);
 
         const res = await fetch("http://localhost:8001/v1/ingest", {
           method: "POST",
@@ -23,37 +23,31 @@ export async function create(id: string, formData: FormData) {
           headers: {
             Accept: "application/json",
           },
-        })
+        });
 
-        const { data }: { data: Document[] } = await res.json()
-        knowledge = knowledge.concat(data.map((doc) => doc.doc_id))
+        const { data }: { data: Document[] } = await res.json();
+        knowledge = knowledge.concat(data.map((doc) => doc.doc_id));
       }
-
-    })
+    });
 
     await Promise.all(uploadPromises);
   }
-
-
 
   const values = {
     id,
     name,
     description,
     instructions,
-    knowledge
+    knowledge,
   };
-
 
   await kv.set(values.id, values);
   await kv.lpush("agents", { id: values.id, name: values.name });
 
-  console.log("CREATED AGENT", values)
-
+  console.log("CREATED AGENT", values);
 
   revalidatePath("/");
 }
-
 
 export async function get(id: string) {
   return kv.get<Config>(id);
@@ -61,5 +55,16 @@ export async function get(id: string) {
 
 export async function del(id: string) {
   await kv.del(id);
+
+  const agents = await kv.lrange<{ name: string; id: string }>("agents", 0, -1);
+  const agentToDelete = agents.find((agent) => agent.id === id);
+
+  console.log({ agents, agentToDelete });
+
+  if (agentToDelete) {
+    await kv.lrem("agents", 0, agentToDelete);
+  }
+
+  revalidatePath("/chat/" + id);
   revalidatePath("/");
 }

@@ -21,6 +21,7 @@ const AgentButtons = ({
   async function onDelete() {
     if (confirm("Do you really want to delete?")) {
       await del(id);
+
       router.push("/");
     }
   }
