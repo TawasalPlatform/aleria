@@ -25,10 +25,9 @@ const initialConfig: Config = {
   name: "",
   description: "",
   instructions: "",
-  id: "0",
+  id: nanoid(),
   knowledge: [],
-  starters: [""],
-} as const;
+};
 
 export default function Create() {
   const searchParams = useSearchParams();
