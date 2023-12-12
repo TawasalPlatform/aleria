@@ -20,6 +20,8 @@ import { useConfigs } from "@/store/configContext";
 import { useToast } from "@/components/ui/use-toast";
 import { v4 } from "uuid";
 import MultiFileUpload from "@/components/ui/upload";
+import { useState } from "react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const configSchema = z.object({
   name: z.string().min(2, {
@@ -37,6 +39,8 @@ export default function Create() {
   const { configs } = useConfigs();
 
   const { toast } = useToast();
+
+  const [tabState, setTabState] = useState<string>("configure");
 
   const form = useForm<z.infer<typeof configSchema>>({
     resolver: zodResolver(configSchema),
@@ -61,12 +65,40 @@ export default function Create() {
   const agent = configs.find((cfg) => cfg.id === form.getValues("id"));
 
   return (
-    <div className="flex w-full h-screen">
-      <section className={`md:flex md:bg-card w-full justify-center md:w-1/2`}>
+    <div className="flex flex-col md:flex-row w-full h-screen relative">
+      <Tabs
+        defaultValue="configure"
+        className={`flex justify-center pt-4 md:hidden`}
+      >
+        <TabsList>
+          <TabsTrigger
+            value="configure"
+            onClick={() => {
+              setTabState("configure");
+            }}
+          >
+            Configure
+          </TabsTrigger>
+          <TabsTrigger
+            value="preview"
+            onClick={() => {
+              setTabState("preview");
+            }}
+          >
+            Preview
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      <section
+        className={`${
+          tabState === "preview" ? "hidden" : "flex"
+        } md:flex md:bg-card w-full justify-center md:w-1/2`}
+      >
         <div className="h-full grow overflow-hidden">
           <div className="flex h-full flex-col px-2 pt-2">
             <p className="w-full mx-auto text-center text-lg font-medium pt-2 hidden md:inline">
-              Configure
+              Create New Agent
             </p>
             <div className="grow overflow-hidden">
               <div className="flex h-full grow flex-col overflow-y-auto px-2 pt-5 text-sm">
@@ -147,7 +179,9 @@ export default function Create() {
       </section>
 
       <section
-        className={`md:w-1/2 justify-center border-l border-token-border-medium bg-slate-100 pt-4 md:flex grow`}
+        className={`${
+          tabState === "preview" ? "flex" : "hidden"
+        } md:w-1/2 justify-center border-l border-token-border-medium pt-4 md:flex grow`}
       >
         <div className="flex-grow pb-5">
           <div className="h-full">
@@ -168,9 +202,9 @@ export default function Create() {
                     role="presentation"
                     className="flex h-full flex-col px-4 justify-center"
                   >
-                    <div className="flex-grow flex-1">
+                    {/* <div className="flex-grow flex-1">
                       <Chat config={agent} />
-                    </div>
+                    </div> */}
                   </div>
                 </div>
               </div>

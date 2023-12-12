@@ -1,16 +1,27 @@
+"use client";
+
 import React from "react";
-import { Button } from "../ui/button";
 import Link from "next/link";
+import { useConfigs } from "@/store/configContext";
 
 const Header = () => {
+  const { configs } = useConfigs();
+
   return (
-    <div className="w-full h-[40px] border-b-[1px]">
-      <Button variant="link">
-        <Link href="/">Browse</Link>
-      </Button>
-      <Button variant="link" asChild>
-        <Link href="/create">Create</Link>
-      </Button>
+    <div className="w-full h-screen flex flex-col border-r py-6 px-4">
+      <Link href="/create" className="bg-card rounded-sm py-3 px-4 mb-2">
+        Create
+      </Link>
+
+      {configs.map(({ name, id }) => (
+        <Link
+          href={`/chat/${id}`}
+          className="rounded-sm py-3 px-4 mb-2"
+          key={id}
+        >
+          {name}
+        </Link>
+      ))}
     </div>
   );
 };

@@ -3,7 +3,7 @@
 import { Config } from "@/types/common";
 import { useChat } from "ai/react";
 import { Button } from "../ui/button";
-import { ChevronUp } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Input } from "../ui/input";
 
 interface ChatProps {
@@ -17,35 +17,36 @@ export default function Chat({ config }: ChatProps) {
   });
 
   return (
-    <div className="flex flex-col w-full max-w-md mx-auto stretch h-full">
-      <div>
-        {messages.map((message) => (
-          <div
-            key={message.id}
-            className="whitespace-pre-wrap"
-            style={{ color: message.role === "user" ? "black" : "green" }}
-          >
-            <strong>{`${message.role}: `}</strong>
-            {message.content}
-            <br />
-            <br />
-          </div>
-        ))}
+    <div className="relative">
+      <div className="flex flex-col w-full max-w-md mx-auto stretch h-full">
+        <div>
+          {messages.map((message) => (
+            <div
+              key={message.id}
+              className="whitespace-pre-wrap"
+              style={{ color: message.role === "user" ? "black" : "green" }}
+            >
+              <strong>{`${message.role}: `}</strong>
+              {message.content}
+              <br />
+              <br />
+            </div>
+          ))}
+        </div>
       </div>
 
-      <div className="fixed w-[400px] bottom-0 p-4">
-        <form onSubmit={handleSubmit}>
-          <div className="flex items-center">
-            <Input
-              type="text"
-              placeholder="Message…"
-              value={input}
-              onChange={handleInputChange}
-            />
-            <Button size="icon" type="submit" className="absolute right-0">
-              <ChevronUp className="h-4 w-4" />
-            </Button>
-          </div>
+      <div className="fixed bottom-0 right-[20%] left-[20%] p-4">
+        <form onSubmit={handleSubmit} className="min-w-full flex items-center">
+          <Input
+            type="text"
+            placeholder="Message…"
+            value={input}
+            onChange={handleInputChange}
+            className="text-md"
+          />
+          <Button type="submit" className="ml-4">
+            Send <ChevronRight className="h-4 w-4" />
+          </Button>
         </form>
       </div>
     </div>
