@@ -3,10 +3,17 @@
 import { del } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Config } from "@/types/common";
+import { Message } from "ai";
 import { Trash2, X } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 
-const AgentButtons = ({ agent }: { agent: Config }) => {
+const AgentButtons = ({
+  agent,
+  setMessages,
+}: {
+  agent: Config;
+  setMessages: (messages: Message[]) => void;
+}) => {
   const { id } = useParams<{ id: string }>();
 
   const router = useRouter();
@@ -20,7 +27,7 @@ const AgentButtons = ({ agent }: { agent: Config }) => {
 
   function onClear() {
     if (confirm("Do you really want to clear?")) {
-      // TODO
+      setMessages([]);
     }
   }
   return (
