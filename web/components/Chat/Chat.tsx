@@ -33,7 +33,13 @@ export default function Chat({ config }: ChatProps) {
 
   return (
     <>
-      {config && <AgentButtons agent={config} setMessages={setMessages} />}
+      {config && (
+        <AgentButtons
+          isLoading={isLoading}
+          agent={config}
+          setMessages={setMessages}
+        />
+      )}
       <p className="text-sm text-muted-foreground mt-4">
         {config?.instructions}
       </p>

@@ -10,9 +10,11 @@ import { useParams, useRouter } from "next/navigation";
 const AgentButtons = ({
   agent,
   setMessages,
+  isLoading,
 }: {
   agent: Config;
   setMessages: (messages: Message[]) => void;
+  isLoading: boolean;
 }) => {
   const { id } = useParams<{ id: string }>();
 
@@ -36,6 +38,7 @@ const AgentButtons = ({
       <h1 className="text-3xl font-bold">{agent?.name}</h1>
       <div className="flex">
         <Button
+          disabled={isLoading}
           size="sm"
           variant="outline"
           className="text-muted-foreground mr-2"
@@ -45,6 +48,7 @@ const AgentButtons = ({
           Clear Chat
         </Button>
         <Button
+          disabled={isLoading}
           size="sm"
           variant="outline"
           className="text-muted-foreground"
