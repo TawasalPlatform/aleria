@@ -5,6 +5,11 @@ import { useChat } from "ai/react";
 import { Button } from "../ui/button";
 import { ChevronRight } from "lucide-react";
 import { Input } from "../ui/input";
+import { cn } from "@/lib/utils";
+
+import Image from "next/image";
+
+import logo from "@/app/logo.png";
 
 interface ChatProps {
   config?: Config;
@@ -16,26 +21,34 @@ export default function Chat({ config }: ChatProps) {
     api: "/api/llama2",
   });
 
+  const userCn = "ml-auto bg-primary text-green dark:text-primary-foreground";
+
   return (
     <div className="relative">
-      <div className="flex flex-col w-full max-w-md mx-auto stretch h-full">
-        <div>
-          {messages.map((message) => (
-            <div
-              key={message.id}
-              className="whitespace-pre-wrap"
-              style={{ color: message.role === "user" ? "black" : "green" }}
-            >
-              <strong>{`${message.role}: `}</strong>
-              {message.content}
-              <br />
-              <br />
-            </div>
-          ))}
-        </div>
+      <div className="space-y-4 pb-24 mt-6">
+        {messages.length === 0 && (
+          <Image
+            src={logo}
+            width={1024 / 6}
+            height={768 / 6}
+            alt="logo"
+            className="text-center mx-auto mt-48"
+          />
+        )}
+        {messages.map((m) => (
+          <div
+            key={m.content}
+            className={cn(
+              "flex w-max max-w-[75%] flex-col gap-2 rounded-lg px-3 py-2 text-sm bg-muted",
+              m.role === "user" && userCn
+            )}
+          >
+            {m.content}
+          </div>
+        ))}
       </div>
 
-      <div className="fixed bottom-0 mx-auto px-4 pb-6">
+      <div className="fixed bottom-0 mx-auto px-4 pt-3 pb-3 ml-[20%] bg-card right-0 left-0">
         <form
           onSubmit={handleSubmit}
           className="min-w-[30rem] flex items-center"
@@ -51,7 +64,7 @@ export default function Chat({ config }: ChatProps) {
             Send <ChevronRight className="h-4 w-4" />
           </Button>
         </form>
-        <p className="text-sm text-muted-foreground mt-2">
+        <p className="text-xs text-muted-foreground mt-2">
           Can be inaccurate. Proceed with caution. Alpha software.
         </p>
       </div>
