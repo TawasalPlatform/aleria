@@ -1,4 +1,4 @@
-import { Chunk } from "@/types/common";
+import { Chunk, ChunksResponse } from "@/types/common";
 import { Message, StreamingTextResponse } from "ai";
 
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
@@ -36,33 +36,41 @@ export async function POST(req: Request) {
         id: "0",
     });
 
-    const chunksBody = {
-        context_filter: {
-            docs_ids: knowledge
-        },
-        text: messages[messages.length - 1].content,
-        limit: 3
+
+    console.log("KNOWLEDGE", knowledge)
+
+    let docs_ids: string[] = []
+
+    if (knowledge.length > 0) {
+        const chunksBody = {
+            context_filter: {
+                docs_ids: knowledge
+            },
+            text: messages[messages.length - 1].content,
+            limit: 3
+        }
+
+
+        const chunksResponse = await fetch(
+            "http://localhost:8001/v1/chunks", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(chunksBody),
+        })
+
+        const chunks = await chunksResponse.json() as ChunksResponse
+        docs_ids = chunks.data.map((chunk: Chunk) => chunk.document.doc_id)
     }
-
-
-    const chunksResponse = await fetch(
-        "http://localhost:8001/v1/chunks", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify(chunksBody),
-    })
-
-    const docs_ids = await chunksResponse.json()
 
     const chatBody = {
         stream: true,
         messages,
         include_sources: true,
-        use_context: true,
+        use_context: knowledge.length > 0 ? true : false,
         context_filter: {
-            docs_ids: docs_ids.data.map((chunk: Chunk) => chunk.document.doc_id)
+            docs_ids
         }
     };
 

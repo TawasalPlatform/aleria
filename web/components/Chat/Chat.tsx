@@ -3,7 +3,7 @@
 import { Config } from "@/types/common";
 import { useChat } from "ai/react";
 import { Button } from "../ui/button";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Dot, Loader } from "lucide-react";
 import { Input } from "../ui/input";
 import { cn } from "@/lib/utils";
 
@@ -16,10 +16,11 @@ interface ChatProps {
 }
 
 export default function Chat({ config }: ChatProps) {
-  const { messages, input, handleInputChange, handleSubmit } = useChat({
-    body: config,
-    api: "/api/chat",
-  });
+  const { messages, input, handleInputChange, handleSubmit, isLoading } =
+    useChat({
+      body: config,
+      api: "/api/chat",
+    });
 
   const userCn = "ml-auto bg-primary text-green dark:text-primary-foreground";
 
@@ -46,6 +47,13 @@ export default function Chat({ config }: ChatProps) {
             {m.content}
           </div>
         ))}
+        {isLoading && (
+          <div className="flex">
+            <Dot className="animate-pulse" />
+            <Dot className="animate-pulse" />
+            <Dot className="animate-pulse" />
+          </div>
+        )}
       </div>
 
       <div className="fixed bottom-0 mx-auto px-4 pt-3 pb-3 ml-[20%] bg-card right-0 left-0">
@@ -60,8 +68,14 @@ export default function Chat({ config }: ChatProps) {
             onChange={handleInputChange}
             className="text-md"
           />
-          <Button type="submit" className="ml-4">
-            Send <ChevronRight className="h-4 w-4" />
+          <Button type="submit" className="ml-4" disabled={isLoading}>
+            {isLoading ? (
+              <Loader className="animate-spin" />
+            ) : (
+              <>
+                Send <ChevronRight className="h-4 w-4" />
+              </>
+            )}
           </Button>
         </form>
         <p className="text-xs text-muted-foreground mt-2">

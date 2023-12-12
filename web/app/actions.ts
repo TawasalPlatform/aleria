@@ -8,26 +8,33 @@ export async function create(id: string, formData: FormData) {
   const name = formData.get("name");
   const description = formData.get("descriptions");
   const instructions = formData.get("instructions");
-  const files = formData.getAll("file");
+  const files = formData.getAll("file") as File[];
   let knowledge: string[] = []
 
-  const uploadPromises = files.map(async (file) => {
-    const newFormData = new FormData()
-    newFormData.append("file", file)
+  if (files.length > 0) {
+    const uploadPromises = files.map(async (file) => {
+      if (file.size > 0) {
+        const newFormData = new FormData()
+        newFormData.append("file", file)
 
-    const res = await fetch("http://localhost:8001/v1/ingest", {
-      method: "POST",
-      body: newFormData,
-      headers: {
-        Accept: "application/json",
-      },
+        const res = await fetch("http://localhost:8001/v1/ingest", {
+          method: "POST",
+          body: newFormData,
+          headers: {
+            Accept: "application/json",
+          },
+        })
+
+        const { data }: { data: Document[] } = await res.json()
+        knowledge = knowledge.concat(data.map((doc) => doc.doc_id))
+      }
+
     })
 
-    const { data }: { data: Document[] } = await res.json()
-    knowledge = knowledge.concat(data.map((doc) => doc.doc_id))
-  })
+    await Promise.all(uploadPromises);
+  }
 
-  await Promise.all(uploadPromises);
+
 
   const values = {
     id,
@@ -37,8 +44,12 @@ export async function create(id: string, formData: FormData) {
     knowledge
   };
 
+
   await kv.set(values.id, values);
   await kv.lpush("agents", { id: values.id, name: values.name });
+
+  console.log("CREATED AGENT", values)
+
 
   revalidatePath("/");
 }

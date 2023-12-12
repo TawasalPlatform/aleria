@@ -29,3 +29,9 @@ export interface Chunk {
     previous_texts: string[];
     next_texts: string[];
 };
+
+export interface ChunksResponse {
+    object: unknown,
+    model: unknown,
+    data: Chunk[]
+}
