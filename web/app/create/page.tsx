@@ -2,12 +2,8 @@
 
 import { useState } from "react";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import * as z from "zod";
-
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, Label } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import Chat from "@/components/Chat";
 import { useToast } from "@/components/ui/use-toast";
@@ -16,38 +12,24 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { nanoid } from "ai";
 import { redirect } from "next/navigation";
 
-import { createAgent } from "@/app/actions";
-
-function Label({ children, ...props }: { children: React.ReactNode }) {
-  return (
-    <label className="font-bold" {...props}>
-      {children}
-    </label>
-  );
-}
+import { create } from "@/app/actions";
 
 export default function Create() {
   const [tabState, setTabState] = useState<string>("configure");
   const { toast } = useToast();
 
   async function onSubmit(formData: FormData) {
-    const entries = formData.entries();
+    const id = nanoid();
 
-    let pairs = {
-      id: nanoid(),
-    } as { [key]: string };
+    await create(id, formData);
 
-    for (const [key, value] of entries) {
-      pairs[key] = value;
-    }
+    // bring back when done
 
-    await createAgent(pairs);
+    // toast({
+    //   title: "Saved " + formData.get("name"),
+    // });
 
-    toast({
-      title: "Saved " + pairs.name,
-    });
-
-    redirect("/chat/" + pairs.id);
+    // redirect("/chat/" + id);
   }
 
   return (
@@ -101,8 +83,15 @@ export default function Create() {
                         placeholder="What does it do? What it should behave like? What it should avoid doing?"
                       />
                     </div>
-
-                    {/* <MultiFileUpload /> */}
+                    <div className="flex flex-col gap-2">
+                      <Label>Knowledge</Label>
+                      <Input
+                        type="file"
+                        name="file"
+                        accept="application/pdf"
+                        multiple
+                      />
+                    </div>
 
                     <Button type="submit">Save</Button>
                   </form>
