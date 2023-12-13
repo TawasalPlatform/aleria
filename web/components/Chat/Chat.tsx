@@ -4,7 +4,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import _uniqBy from "lodash.uniqby";
 
-import { Config } from "@/types/common";
+import { Agent } from "@/types/common";
 import { useChat } from "ai/react";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,16 +21,17 @@ import { Input } from "../ui/input";
 import { cn } from "@/lib/utils";
 
 import { useParams, useRouter } from "next/navigation";
-import { del } from "@/app/actions";
+import { del, pushAgentHistory } from "@/app/actions";
 import { Alert, AlertTitle } from "../ui/alert";
 import bg from "@/public/aleria.png";
+import { useEffect } from "react";
 
 interface ChatProps {
-  config?: Config;
+  agent?: Agent;
   preview?: boolean;
 }
 
-export default function Chat({ config, preview }: ChatProps) {
+export default function Chat({ agent, preview }: ChatProps) {
   const {
     messages,
     input,
@@ -41,11 +42,20 @@ export default function Chat({ config, preview }: ChatProps) {
     error,
     reload,
   } = useChat({
-    body: config,
+    body: agent,
     api: "/api/chat",
+    initialMessages: agent?.history,
+    async onFinish(message) {
+      if (agent) {
+        console.log("presend", message);
+        await pushAgentHistory(agent?.id, message);
+      }
+    },
   });
 
-  console.log(error);
+  useEffect(() => {
+    console.log("AGENT", agent);
+  }, [agent]);
 
   const userCn =
     "ml-auto bg-primary text-green-900 dark:text-primary-foreground";
@@ -81,10 +91,10 @@ export default function Chat({ config, preview }: ChatProps) {
         <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
           <div className="flex justify-between">
             <div className="flex items-center">
-              <h1 className="text-3xl font-bold">{config?.name}</h1>
+              <h1 className="text-3xl font-bold">{agent?.name}</h1>
               <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
                 <Info className="mr-1" size={16} />{" "}
-                {_uniqBy(config?.knowledge, "name").length} docs
+                {_uniqBy(agent?.knowledge, "name").length} docs
               </p>
             </div>
             <div>
@@ -127,7 +137,7 @@ export default function Chat({ config, preview }: ChatProps) {
             </div>
           </div>
           <p className="text-sm text-muted-foreground mt-4 whitespace-pre-wrap">
-            {config?.instructions}
+            {agent?.instructions}
           </p>
           {messages.length > 0 && preview && (
             <Alert className="flex mt-2 gap-2 max-w-fit" variant="destructive">

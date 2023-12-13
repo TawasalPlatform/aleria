@@ -1,7 +1,8 @@
-import { Chunk, ChunksResponse, Knowledge } from "@/types/common";
+import { Chunk, ChunksResponse, Agent } from "@/types/common";
 import { Message, StreamingTextResponse, nanoid } from "ai";
 
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
+import { pushAgentHistory, setAgentHistory } from "@/app/actions";
 
 export const runtime = "edge";
 
@@ -21,29 +22,33 @@ const prompt = `Your rules are:
 - Act as an expert in the relevant fields and avoid disclaimers about not being a professional or expert.
 - Only engage in discussions about safety when it is not obviously important but very crucial.`;
 
+interface RequestBody extends Agent {
+  messages: Message[]
+}
+
 export async function POST(req: Request) {
   const {
     messages,
-    instructions,
-    name,
-    knowledge,
-  }: {
-    messages: Message[];
-    instructions: string;
-    name: string;
-    knowledge: Knowledge[];
-  } = await req.json();
+    ...agent
+  }: RequestBody = await req.json();
+
+  const { instructions, name, knowledge, id, history } = agent;
 
   const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
     }. ${prompt}`;
 
-  messages.unshift({
-    role: "system",
-    content: systemPrompt,
-    id: nanoid(),
-  });
 
-  // console.log("KNOWLEDGE", knowledge);
+  if (history.length === 0) {
+    messages.unshift({
+      role: "system",
+      content: systemPrompt,
+      id: nanoid(),
+    });
+  }
+
+  console.log("HISTORY", history);
+
+  await pushAgentHistory(id, messages[messages.length - 1])
 
   let docs_ids: string[] = [];
 
@@ -56,16 +61,13 @@ export async function POST(req: Request) {
       limit: 3,
     };
 
-    const chunksResponse = await fetch(
-      "https://aleria2.stage.twl.ae/v1/chunks",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(chunksBody),
-      }
-    );
+    const chunksResponse = await fetch("https://aleria2.stage.twl.ae/v1/chunks", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(chunksBody),
+    });
 
     const chunks = (await chunksResponse.json()) as ChunksResponse;
     docs_ids = chunks.data.map((chunk: Chunk) => chunk.document.doc_id);
@@ -81,7 +83,7 @@ export async function POST(req: Request) {
     },
   };
 
-  // console.log("CHAT BODY", chatBody);
+  console.log("CHAT BODY", chatBody);
 
   const chatResponse = await fetch(
     "https://aleria2.stage.twl.ae/v1/chat/completions",
@@ -92,7 +94,7 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify(chatBody),
     }
-  );
+  )
 
   const textStream = OpenAILikeStream(chatResponse, {
     // onStart: async () => {

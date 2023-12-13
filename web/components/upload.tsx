@@ -4,17 +4,17 @@ import { ChangeEvent, Dispatch, SetStateAction, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
-import { Config, Document } from "@/types/common";
+import { Agent, Document } from "@/types/common";
 
 interface MultiFileUploadProps {
-  config: Config;
-  setConfig: Dispatch<SetStateAction<Config>>;
+  agent: Agent;
+  setAgent: Dispatch<SetStateAction<Agent>>;
   isLoading: boolean;
   setIsLoading: Dispatch<SetStateAction<boolean>>;
 }
 
 const MultiFileUpload = ({
-  setConfig,
+  setAgent,
   isLoading,
   setIsLoading,
 }: MultiFileUploadProps) => {
@@ -61,10 +61,10 @@ const MultiFileUpload = ({
 
       const { data }: { data: Document[] } = await response.json();
       console.log(`File ${index + 1} uploaded successfully:`, data);
-      setConfig((prevConfig) => ({
-        ...prevConfig,
+      setAgent((prevAgent) => ({
+        ...prevAgent,
         knowledge: [
-          ...prevConfig.knowledge,
+          ...prevAgent.knowledge,
           ...data.map(({ doc_id, doc_metadata }) => ({
             name: doc_metadata.file_name,
             doc_id,

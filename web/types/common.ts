@@ -1,17 +1,15 @@
-export type Config = {
+import { Message } from "ai";
+
+export type Agent = {
   name: string;
   description: string;
   instructions: string;
   knowledge: Knowledge[];
   id: string;
+  history: Message[];
 };
 
 export type Knowledge = { name: string, doc_id: string }
-
-export type ConfigAction =
-  | { type: "ADD_CONFIG"; payload: Config }
-  | { type: "DELETE_CONFIG"; payload: string }
-  | { type: "INIT"; payload: Config[] };
 
 export type Document = {
   object: {};

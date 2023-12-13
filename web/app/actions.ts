@@ -1,36 +1,14 @@
 "use server";
 
-import { Config, Document, Knowledge } from "@/types/common";
+import { Agent, Document, Knowledge } from "@/types/common";
 import { kv } from "@vercel/kv";
+import { Message } from "ai";
 import { revalidatePath } from "next/cache";
 
 export async function create(id: string, formData: FormData, knowledge: Knowledge[]) {
   const name = formData.get("name");
   const description = formData.get("descriptions");
   const instructions = formData.get("instructions");
-  // const files = formData.getAll("file") as File[];
-
-  // if (files.length > 0) {
-  //   const uploadPromises = files.map(async (file) => {
-  //     if (file.size > 0) {
-  //       const newFormData = new FormData();
-  //       newFormData.append("file", file);
-
-  //       const res = await fetch("https://aleria2.stage.twl.ae/v1/ingest", {
-  //         method: "POST",
-  //         body: newFormData,
-  //         headers: {
-  //           Accept: "application/json",
-  //         },
-  //       });
-
-  //       const { data }: { data: Document[] } = await res.json();
-  //       knowledge = knowledge.concat(data.map((doc) => doc.doc_id));
-  //     }
-  //   });
-
-  //   await Promise.all(uploadPromises);
-  // }
 
   const values = {
     id,
@@ -38,6 +16,7 @@ export async function create(id: string, formData: FormData, knowledge: Knowledg
     description,
     instructions,
     knowledge,
+    history: []
   };
 
   await kv.set(values.id, values);
@@ -49,7 +28,17 @@ export async function create(id: string, formData: FormData, knowledge: Knowledg
 }
 
 export async function get(id: string) {
-  return kv.get<Config>(id);
+  return kv.get<Agent>(id);
+}
+
+export async function pushAgentHistory(id: string, message: Message) {
+  await kv.rpush(`${id}:history`, message);
+  revalidatePath("/chat/" + id);
+  revalidatePath("/");
+}
+
+export async function setAgentHistory(id: string, messages: Message[]) {
+  await kv.set(`${id}:history`, messages);
 }
 
 export async function del(id: string) {

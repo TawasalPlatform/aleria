@@ -18,7 +18,7 @@ import { useDebouncedCallback } from "use-debounce";
 
 import { create } from "@/app/actions";
 import { SubmitButton } from "./SumbitButton";
-import { Config } from "@/types/common";
+import { Agent } from "@/types/common";
 import MultiFileUpload from "@/components/upload";
 import { File } from "lucide-react";
 import _uniqBy from "lodash.uniqby";
@@ -30,27 +30,28 @@ export default function Create() {
 
   const [isFilesLoading, setIsFilesLoading] = useState(false);
 
-  const initialConfig: Config = {
+  const initialAgent: Agent = {
     name: searchParams.get("name") || "",
     description: searchParams.get("description") || "",
     instructions: searchParams.get("instructions") || "",
     id: nanoid(),
     knowledge: [],
+    history: [],
   };
 
   const [tabState, setTabState] = useState<string>("configure");
-  const [config, setConfig] = useState<Config>(initialConfig);
+  const [agent, setAgent] = useState<Agent>(initialAgent);
   const { toast } = useToast();
 
   const handleSearch = useDebouncedCallback(
-    (key: keyof Config, term: string) => {
+    (key: keyof Agent, term: string) => {
       const params = new URLSearchParams(searchParams);
       if (term) {
         params.set(key, term);
-        setConfig({ ...config, [key]: term });
+        setAgent({ ...agent, [key]: term });
       } else {
         params.delete(key);
-        setConfig({ ...config, [key]: initialConfig[key] });
+        setAgent({ ...agent, [key]: initialAgent[key] });
       }
       replace(`${pathname}?${params.toString()}`);
     },
@@ -59,7 +60,7 @@ export default function Create() {
 
   async function onSubmit(formData: FormData) {
     const id = nanoid();
-    await create(id, formData, config.knowledge);
+    await create(id, formData, agent.knowledge);
 
     toast({
       title: "Saved " + formData.get("name"),
@@ -79,7 +80,7 @@ export default function Create() {
             value="configure"
             onClick={() => setTabState("configure")}
           >
-            Configure
+            Agenture
           </TabsTrigger>
           <TabsTrigger value="preview" onClick={() => setTabState("preview")}>
             Preview
@@ -134,11 +135,11 @@ export default function Create() {
             <MultiFileUpload
               isLoading={isFilesLoading}
               setIsLoading={setIsFilesLoading}
-              setConfig={setConfig}
-              config={config}
+              setAgent={setAgent}
+              agent={agent}
             />
 
-            {_uniqBy(config.knowledge, "name").map((item) => (
+            {_uniqBy(agent.knowledge, "name").map((item) => (
               <span
                 className="text-xs p-1 py-2 border rounded inline-flex text-muted-foreground items-center whitespace-nowrap"
                 key={item.doc_id}
@@ -159,7 +160,7 @@ export default function Create() {
         <h1 className="w-full mx-auto text-center text-lg font-semibold mb-2 hidden md:inline">
           Preview
         </h1>
-        <Chat config={config} preview />
+        <Chat agent={agent} preview />
       </section>
     </div>
   );
