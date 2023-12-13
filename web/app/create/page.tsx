@@ -20,6 +20,7 @@ import { create } from "@/app/actions";
 import { SubmitButton } from "./SumbitButton";
 import { Config } from "@/types/common";
 import MultiFileUpload from "@/components/upload";
+import { File } from "lucide-react";
 
 export default function Create() {
   const searchParams = useSearchParams();
@@ -135,6 +136,17 @@ export default function Create() {
               setConfig={setConfig}
               config={config}
             />
+
+            {JSON.stringify(config, null, 2)}
+
+            {config.knowledge.map((item) => (
+              <span
+                className="mr-2 text-xs p-1 border rounded flex text-muted-foreground items-center"
+                key={item.doc_id}
+              >
+                <File size={16} className="mr-1" /> {item.name}
+              </span>
+            ))}
           </div>
           <SubmitButton isFilesLoading={isFilesLoading} />
         </form>
