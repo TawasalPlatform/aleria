@@ -12,14 +12,18 @@ async function Sidebar() {
   const links = await kv.lrange<{ name: string; id: string }>("agents", 0, 100);
 
   return (
-    <div className="w-full sticky top-0 h-screen flex flex-col border-r py-6 px-4">
+    <div className="w-full sticky top-0 h-screen flex flex-col border-r py-4 px-4">
       <div className="flex flex-col gap-2">
-        <ModeToggle />
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-xl font-bold">Aleria AI</h1>
+          <ModeToggle />
+        </div>
+
         <Link
           href="/create"
-          className="rounded-sm py-3 px-4 mb-6 flex justify-between border group"
+          className="rounded-sm py-3 px-4 mb-4 flex justify-between border group"
         >
-          Create
+          Create Agent
           <ChevronRight className="group-hover:translate-x-1 transition-transform" />
         </Link>
       </div>

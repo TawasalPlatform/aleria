@@ -59,8 +59,6 @@ export async function del(id: string) {
   const agents = await kv.lrange<{ name: string; id: string }>("agents", 0, -1);
   const agentToDelete = agents.find((agent) => agent.id === id);
 
-  console.log({ agents, agentToDelete });
-
   if (agentToDelete) {
     await kv.lrem("agents", 0, agentToDelete);
   }

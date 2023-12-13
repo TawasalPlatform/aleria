@@ -20,18 +20,18 @@ import { create } from "@/app/actions";
 import { SubmitButton } from "./SumbitButton";
 import { Config } from "@/types/common";
 
-const initialConfig: Config = {
-  name: "",
-  description: "",
-  instructions: "",
-  id: nanoid(),
-  knowledge: [],
-};
-
 export default function Create() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { replace } = useRouter();
+
+  const initialConfig: Config = {
+    name: searchParams.get("name") || "",
+    description: searchParams.get("description") || "",
+    instructions: searchParams.get("instructions") || "",
+    id: nanoid(),
+    knowledge: [],
+  };
 
   const [tabState, setTabState] = useState<string>("configure");
   const [config, setConfig] = useState<Config>(initialConfig);
@@ -86,12 +86,12 @@ export default function Create() {
       <section
         className={`${
           tabState === "preview" ? "hidden" : "flex"
-        } flex-col md:flex md:bg-card w-full md:w-1/2 p-8`}
+        } flex-col md:flex md:bg-card w-full md:w-1/2 p-4`}
       >
         <h1 className="w-full mx-auto text-center text-lg font-semibold mb-2 hidden md:inline">
           Create New Agent
         </h1>
-        <form action={onSubmit} className="space-y-8">
+        <form action={onSubmit} className="space-y-4">
           <div className="flex flex-col gap-2">
             <Label>Name</Label>
             <Input
@@ -122,7 +122,7 @@ export default function Create() {
               }}
               defaultValue={searchParams.get("instructions")?.toString()}
               name="instructions"
-              placeholder="What does it do? What it should behave like? What it should avoid doing?"
+              placeholder="What does it do? What it should behave like? What it should avoid doing? Better to start with You are..."
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -136,7 +136,7 @@ export default function Create() {
       <section
         className={`${
           tabState === "preview" ? "hidden" : "flex"
-        } flex-col md:flex border-l w-full md:w-1/2 items-center pt-8`}
+        } flex-col md:flex border-l w-full md:w-1/2 items-center pt-4`}
       >
         <h1 className="w-full mx-auto text-center text-lg font-semibold mb-2 hidden md:inline">
           Preview

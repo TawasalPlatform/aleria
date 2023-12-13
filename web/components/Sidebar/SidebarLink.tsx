@@ -22,7 +22,7 @@ export function SidebarLink({
       size="lg"
       className={cn(
         "justify-start rounded-sm py-3 px-4 mb-2",
-        isActive && "bg-card"
+        isActive && "bg-secondary"
       )}
     >
       <Link href={href}>{children}</Link>

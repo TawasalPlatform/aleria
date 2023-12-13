@@ -40,7 +40,8 @@ export default function Chat({ config, preview }: ChatProps) {
     api: "/api/chat",
   });
 
-  const userCn = "ml-auto bg-primary text-green dark:text-primary-foreground";
+  const userCn =
+    "ml-auto bg-primary text-green-900 dark:text-primary-foreground";
 
   const { id } = useParams<{ id: string }>();
 
@@ -103,11 +104,11 @@ export default function Chat({ config, preview }: ChatProps) {
           <p className="text-sm text-muted-foreground mt-4 whitespace-pre-wrap">
             {config?.instructions}
           </p>
-          {messages.length > 1 && preview && (
-            <Alert className="flex gap-2 max-w-fit">
+          {messages.length > 0 && preview && (
+            <Alert className="flex gap-2 max-w-fit" variant="destructive">
               <AlertCircle className="h-4 w-4" />
               <AlertTitle className="p-0 m-0">
-                Don't forget to save your agent!
+                It's only preview. Don't forget to save your agent.
               </AlertTitle>
             </Alert>
           )}
@@ -115,15 +116,16 @@ export default function Chat({ config, preview }: ChatProps) {
 
         <div className="space-y-2 px-4">
           {messages.map((m) => (
-            <div
-              key={m.content}
+            <Markdown
+              remarkPlugins={[remarkGfm]}
+              key={m.id}
               className={cn(
-                "flex w-max max-w-fit flex-col gap-2 rounded-lg px-3 py-2 text-sm bg-muted whitespace-pre-wrap",
+                "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
                 m.role === "user" && userCn
               )}
             >
-              <Markdown remarkPlugins={[remarkGfm]}>{m.content}</Markdown>
-            </div>
+              {m.content}
+            </Markdown>
           ))}
           {isLoading && (
             <div className="flex">

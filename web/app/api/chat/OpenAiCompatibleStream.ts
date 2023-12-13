@@ -1,35 +1,38 @@
-import { AIStream, type AIStreamCallbacksAndOptions, type AIStreamParser } from 'ai';
+import {
+  AIStream,
+  type AIStreamCallbacksAndOptions,
+  type AIStreamParser,
+} from "ai";
 
 function parseOpenAILikeStream(): AIStreamParser {
-
-    return data => {
-        const json = JSON.parse(data) as {
-            id: string;
-            object: string;
-            created: number;
-            model: string;
-            system_fingerprint: string;
-            choices: {
-                index: number;
-                delta: {
-                    role: string;
-                    content: string;
-                };
-                finish_reason: string | null;
-            }[];
+  return (data) => {
+    const json = JSON.parse(data) as {
+      id: string;
+      object: string;
+      created: number;
+      model: string;
+      system_fingerprint: string;
+      choices: {
+        index: number;
+        delta: {
+          role: string;
+          content: string;
         };
-
-        const delta = json.choices[0].delta.content;
-
-        return delta;
+        finish_reason: string | null;
+      }[];
     };
+
+    const delta = json.choices[0].delta.content;
+
+    return delta;
+  };
 }
 
 export function OpenAILikeStream(
-    res: Response,
-    cb?: AIStreamCallbacksAndOptions,
+  res: Response,
+  cb?: AIStreamCallbacksAndOptions
 ): ReadableStream {
-    return AIStream(res, parseOpenAILikeStream(), cb);
+  return AIStream(res, parseOpenAILikeStream(), cb);
 }
 
 // // Then you can use AnthropicStream like this:
