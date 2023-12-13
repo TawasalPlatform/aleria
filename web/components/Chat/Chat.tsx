@@ -2,6 +2,7 @@
 
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import _uniqBy from "lodash.uniqby";
 
 import { Config } from "@/types/common";
 import { useChat } from "ai/react";
@@ -10,6 +11,7 @@ import {
   AlertCircle,
   ChevronRight,
   Dot,
+  Info,
   Loader2,
   Trash2,
   X,
@@ -73,7 +75,13 @@ export default function Chat({ config, preview }: ChatProps) {
       <div>
         <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
           <div className="flex justify-between">
-            <h1 className="text-3xl font-bold">{config?.name}</h1>
+            <div className="flex items-center">
+              <h1 className="text-3xl font-bold">{config?.name}</h1>
+              <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
+                <Info className="mr-1" size={16} />{" "}
+                {_uniqBy(config?.knowledge, "name").length} docs
+              </p>
+            </div>
             <div>
               {messages.length > 0 && (
                 <Button

@@ -3,7 +3,7 @@
 import { ChangeEvent, Dispatch, SetStateAction, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Loader } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Config, Document } from "@/types/common";
 
 interface MultiFileUploadProps {
@@ -71,8 +71,8 @@ const MultiFileUpload = ({
           multiple
         />
         {isLoading && (
-          <Button type="button" disabled>
-            <Loader className="animate-spin" />
+          <Button type="button" variant="ghost" disabled>
+            <Loader2 className="animate-spin" />
           </Button>
         )}
       </div>
