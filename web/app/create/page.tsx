@@ -140,7 +140,7 @@ export default function Create() {
 
             {_uniqBy(config.knowledge, "name").map((item) => (
               <span
-                className="mr-2 text-xs p-1 border rounded flex text-muted-foreground items-center"
+                className="text-xs p-1 py-2 border rounded inline-flex text-muted-foreground items-center whitespace-nowrap"
                 key={item.doc_id}
               >
                 <File size={16} className="mr-1" /> {item.name}
