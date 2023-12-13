@@ -14,19 +14,22 @@ interface MultiFileUploadProps {
 }
 
 const MultiFileUpload = ({
-  config,
   setConfig,
   isLoading,
   setIsLoading,
 }: MultiFileUploadProps) => {
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files || [];
-    setSelectedFiles(Array.from(files));
+    const filesArray = Array.from(files);
+
+    filesArray.forEach((file, index) => {
+      uploadFile(file, index);
+    });
   };
 
   const uploadFile = async (file: File, index: number) => {
+    setIsLoading(true);
+
     const formData = new FormData();
     formData.append("file", file);
 
@@ -41,30 +44,18 @@ const MultiFileUpload = ({
 
       const { data }: { data: Document[] } = await response.json();
       console.log(`File ${index + 1} uploaded successfully:`, data);
-      setConfig({
-        ...config,
+      setConfig((prevConfig) => ({
+        ...prevConfig,
         knowledge: [
-          ...config.knowledge,
+          ...prevConfig.knowledge,
           ...data.map(({ doc_id, doc_metadata }) => ({
             name: doc_metadata.file_name,
             doc_id,
           })),
         ],
-      });
+      }));
     } catch (error) {
       console.error(`Error uploading file ${index + 1}:`, error);
-    }
-  };
-
-  const handleUpload = async () => {
-    setIsLoading(true);
-
-    try {
-      await Promise.all(
-        selectedFiles.map(async (file, index) => {
-          await uploadFile(file, index);
-        })
-      );
     } finally {
       setIsLoading(false);
     }
@@ -79,13 +70,11 @@ const MultiFileUpload = ({
           onChange={handleFileChange}
           multiple
         />
-        <Button
-          type="button"
-          onClick={handleUpload}
-          disabled={selectedFiles.length === 0 || isLoading}
-        >
-          {isLoading ? <Loader className="animate-spin" /> : "Upload"}
-        </Button>
+        {isLoading && (
+          <Button type="button" disabled>
+            <Loader className="animate-spin" />
+          </Button>
+        )}
       </div>
     </div>
   );

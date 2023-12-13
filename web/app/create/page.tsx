@@ -21,6 +21,7 @@ import { SubmitButton } from "./SumbitButton";
 import { Config } from "@/types/common";
 import MultiFileUpload from "@/components/upload";
 import { File } from "lucide-react";
+import _uniqBy from "lodash.uniqby";
 
 export default function Create() {
   const searchParams = useSearchParams();
@@ -137,9 +138,7 @@ export default function Create() {
               config={config}
             />
 
-            {JSON.stringify(config, null, 2)}
-
-            {config.knowledge.map((item) => (
+            {_uniqBy(config.knowledge, "name").map((item) => (
               <span
                 className="mr-2 text-xs p-1 border rounded flex text-muted-foreground items-center"
                 key={item.doc_id}
