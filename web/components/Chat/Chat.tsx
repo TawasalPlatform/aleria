@@ -13,6 +13,7 @@ import {
   Dot,
   Info,
   Loader2,
+  RefreshCcw,
   Trash2,
   X,
 } from "lucide-react";
@@ -37,10 +38,14 @@ export default function Chat({ config, preview }: ChatProps) {
     handleSubmit,
     isLoading,
     setMessages,
+    error,
+    reload,
   } = useChat({
     body: config,
     api: "/api/chat",
   });
+
+  console.log(error);
 
   const userCn =
     "ml-auto bg-primary text-green-900 dark:text-primary-foreground";
@@ -83,6 +88,18 @@ export default function Chat({ config, preview }: ChatProps) {
               </p>
             </div>
             <div>
+              {error && (
+                <Button
+                  disabled={isLoading}
+                  size="sm"
+                  variant="outline"
+                  className="text-muted-foreground mr-2"
+                  onClick={() => reload()}
+                >
+                  <RefreshCcw size={16} className="mr-1" />
+                  Reload
+                </Button>
+              )}
               {messages.length > 0 && (
                 <Button
                   disabled={isLoading}
