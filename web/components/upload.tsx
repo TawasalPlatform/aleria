@@ -18,18 +18,35 @@ const MultiFileUpload = ({
   isLoading,
   setIsLoading,
 }: MultiFileUploadProps) => {
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    setIsLoading(true); // Set loading to true when the file upload process starts
+
     const files = event.target.files || [];
     const filesArray = Array.from(files);
 
-    filesArray.forEach((file, index) => {
-      uploadFile(file, index);
-    });
+    try {
+      await Promise.all(
+        filesArray.map(async (file, index) => {
+          try {
+            await uploadFile(file, index);
+          } catch (error) {
+            // Handle errors during file upload
+            console.error(`Error uploading file ${index + 1}:`, error);
+            throw error; // Re-throw the error to be caught outside the Promise.all
+          }
+        })
+      );
+
+      // All files are uploaded successfully
+    } catch (error) {
+      // Handle errors if any of the file uploads failed
+      console.error("Error uploading files:", error);
+    } finally {
+      setIsLoading(false); // Set loading to false when the file upload process completes (either success or failure)
+    }
   };
 
   const uploadFile = async (file: File, index: number) => {
-    setIsLoading(true);
-
     const formData = new FormData();
     formData.append("file", file);
 
@@ -56,8 +73,7 @@ const MultiFileUpload = ({
       }));
     } catch (error) {
       console.error(`Error uploading file ${index + 1}:`, error);
-    } finally {
-      setIsLoading(false);
+      throw error;
     }
   };
 
