@@ -19,11 +19,14 @@ import { useDebouncedCallback } from "use-debounce";
 import { create } from "@/app/actions";
 import { SubmitButton } from "./SumbitButton";
 import { Config } from "@/types/common";
+import MultiFileUpload from "@/components/upload";
 
 export default function Create() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { replace } = useRouter();
+
+  const [isFilesLoading, setIsFilesLoading] = useState(false);
 
   const initialConfig: Config = {
     name: searchParams.get("name") || "",
@@ -54,8 +57,7 @@ export default function Create() {
 
   async function onSubmit(formData: FormData) {
     const id = nanoid();
-
-    await create(id, formData);
+    await create(id, formData, config.knowledge);
 
     toast({
       title: "Saved " + formData.get("name"),
@@ -127,9 +129,14 @@ export default function Create() {
           </div>
           <div className="flex flex-col gap-2">
             <Label>Knowledge</Label>
-            <Input type="file" name="file" accept="application/pdf" multiple />
+            <MultiFileUpload
+              isLoading={isFilesLoading}
+              setIsLoading={setIsFilesLoading}
+              setConfig={setConfig}
+              config={config}
+            />
           </div>
-          <SubmitButton />
+          <SubmitButton isFilesLoading={isFilesLoading} />
         </form>
       </section>
 

@@ -1,4 +1,4 @@
-import { Chunk, ChunksResponse } from "@/types/common";
+import { Chunk, ChunksResponse, Knowledge } from "@/types/common";
 import { Message, StreamingTextResponse, nanoid } from "ai";
 
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
@@ -31,12 +31,11 @@ export async function POST(req: Request) {
     messages: Message[];
     instructions: string;
     name: string;
-    knowledge: string[];
+    knowledge: Knowledge[];
   } = await req.json();
 
-  const systemPrompt = `Your name is ${name}. You act this: ${
-    instructions || "You are AI assistant"
-  }. ${prompt}`;
+  const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
+    }. ${prompt}`;
 
   messages.unshift({
     role: "system",
@@ -51,7 +50,7 @@ export async function POST(req: Request) {
   if (knowledge && knowledge.length > 0) {
     const chunksBody = {
       context_filter: {
-        docs_ids: knowledge,
+        docs_ids: knowledge.map(({ doc_id }) => doc_id),
       },
       text: messages[messages.length - 1].content,
       limit: 3,

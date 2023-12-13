@@ -2,9 +2,11 @@ export type Config = {
   name: string;
   description: string;
   instructions: string;
-  knowledge: string[];
+  knowledge: Knowledge[];
   id: string;
 };
+
+export type Knowledge = { name: string, doc_id: string }
 
 export type ConfigAction =
   | { type: "ADD_CONFIG"; payload: Config }
@@ -15,6 +17,7 @@ export type Document = {
   object: {};
   doc_id: string;
   doc_metadata: {
+    file_name: string;
     [key: string]: {};
   };
 };
