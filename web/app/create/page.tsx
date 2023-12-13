@@ -21,7 +21,7 @@ import { SubmitButton } from "./SumbitButton";
 import { Agent } from "@/types/common";
 import MultiFileUpload from "@/components/upload";
 import { File } from "lucide-react";
-import _uniqBy from "lodash.uniqby";
+import _ from "lodash";
 
 export default function Create() {
   const searchParams = useSearchParams();
@@ -139,7 +139,7 @@ export default function Create() {
               agent={agent}
             />
 
-            {_uniqBy(agent.knowledge, "name").map((item) => (
+            {_.uniqBy(agent.knowledge, "name").map((item) => (
               <span
                 className="text-xs p-1 py-2 border rounded inline-flex text-muted-foreground items-center whitespace-nowrap"
                 key={item.doc_id}

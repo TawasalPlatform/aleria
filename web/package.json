@@ -25,7 +25,7 @@
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.0.0",
     "cmdk": "^0.2.0",
-    "lodash.uniqby": "^4.7.0",
+    "lodash": "^4.17.21",
     "lucide-react": "^0.294.0",
     "modelfusion": "^0.95.0",
     "nanoid": "^5.0.4",
@@ -45,7 +45,7 @@
     "zod": "^3.22.4"
   },
   "devDependencies": {
-    "@types/lodash.uniqby": "^4.7.9",
+    "@types/lodash": "^4.14.202",
     "@types/node": "^17.0.12",
     "@types/react": "^18",
     "@types/react-dom": "18.2.17",

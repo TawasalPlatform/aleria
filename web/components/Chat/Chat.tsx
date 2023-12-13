@@ -2,7 +2,7 @@
 
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import _uniqBy from "lodash.uniqby";
+import _ from "lodash";
 
 import { Agent } from "@/types/common";
 import { useChat } from "ai/react";
@@ -21,10 +21,10 @@ import { Input } from "../ui/input";
 import { cn } from "@/lib/utils";
 
 import { useParams, useRouter } from "next/navigation";
-import { del, pushAgentHistory } from "@/app/actions";
+import { del, pushAgentHistory, setAgent } from "@/app/actions";
 import { Alert, AlertTitle } from "../ui/alert";
 import bg from "@/public/aleria.png";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface ChatProps {
   agent?: Agent;
@@ -45,17 +45,54 @@ export default function Chat({ agent, preview }: ChatProps) {
     body: agent,
     api: "/api/chat",
     initialMessages: agent?.history,
-    async onFinish(message) {
-      if (agent) {
-        console.log("presend", message);
-        await pushAgentHistory(agent?.id, message);
-      }
-    },
   });
 
   useEffect(() => {
     console.log("AGENT", agent);
   }, [agent]);
+
+  const divRef = useRef<HTMLDivElement>(null);
+
+  const [isBottom, setIsBottom] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const windowHeight = window.innerHeight;
+      const documentHeight = document.documentElement.scrollHeight;
+      const scrollTop =
+        window.scrollY ||
+        window.pageYOffset ||
+        document.body.scrollTop + (document.documentElement.scrollTop || 0);
+
+      // Check if the user has scrolled to the bottom
+      if (windowHeight + scrollTop >= documentHeight - 10) {
+        setIsBottom(true);
+      } else {
+        setIsBottom(false);
+      }
+    };
+
+    // Attach the event listener when the component mounts
+    window.addEventListener("scroll", handleScroll);
+
+    // Clean up the event listener when the component unmounts
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  const debouncedScrollToBottom = _.debounce(() => {
+    if (isLoading && isBottom) {
+      window.scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  }, 0);
+
+  useEffect(() => {
+    debouncedScrollToBottom();
+  }, [messages]);
 
   const userCn =
     "ml-auto bg-primary text-green-900 dark:text-primary-foreground";
@@ -71,9 +108,15 @@ export default function Chat({ agent, preview }: ChatProps) {
     }
   }
 
-  function onClear() {
+  async function onClear() {
     if (confirm("Do you really want to clear?")) {
       setMessages([]);
+      if (agent) {
+        await setAgent(id, {
+          ...agent,
+          history: [],
+        });
+      }
     }
   }
 
@@ -94,7 +137,7 @@ export default function Chat({ agent, preview }: ChatProps) {
               <h1 className="text-3xl font-bold">{agent?.name}</h1>
               <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
                 <Info className="mr-1" size={16} />{" "}
-                {_uniqBy(agent?.knowledge, "name").length} docs
+                {_.uniqBy(agent?.knowledge, "name").length} docs
               </p>
             </div>
             <div>
@@ -149,18 +192,20 @@ export default function Chat({ agent, preview }: ChatProps) {
           )}
         </div>
 
-        <div className="space-y-2 px-4">
+        <div className="space-y-2 p-4">
           {messages.map((m) => (
-            <Markdown
-              remarkPlugins={[remarkGfm]}
-              key={m.id}
-              className={cn(
-                "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
-                m.role === "user" && userCn
-              )}
-            >
-              {m.content}
-            </Markdown>
+            <div ref={divRef}>
+              <Markdown
+                remarkPlugins={[remarkGfm]}
+                key={m.id}
+                className={cn(
+                  "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
+                  m.role === "user" && userCn
+                )}
+              >
+                {m.content}
+              </Markdown>
+            </div>
           ))}
           {isLoading && (
             <div className="flex">

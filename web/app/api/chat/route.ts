@@ -2,7 +2,7 @@ import { Chunk, ChunksResponse, Agent } from "@/types/common";
 import { Message, StreamingTextResponse, nanoid } from "ai";
 
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
-import { pushAgentHistory, setAgentHistory } from "@/app/actions";
+import { setAgent } from "@/app/actions";
 
 export const runtime = "edge";
 
@@ -23,32 +23,18 @@ const prompt = `Your rules are:
 - Only engage in discussions about safety when it is not obviously important but very crucial.`;
 
 interface RequestBody extends Agent {
-  messages: Message[]
+  messages: Message[];
 }
 
 export async function POST(req: Request) {
-  const {
-    messages,
-    ...agent
-  }: RequestBody = await req.json();
+  const { messages, ...agent }: RequestBody = await req.json();
 
   const { instructions, name, knowledge, id, history } = agent;
 
   const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
     }. ${prompt}`;
 
-
-  if (history.length === 0) {
-    messages.unshift({
-      role: "system",
-      content: systemPrompt,
-      id: nanoid(),
-    });
-  }
-
   console.log("HISTORY", history);
-
-  await pushAgentHistory(id, messages[messages.length - 1])
 
   let docs_ids: string[] = [];
 
@@ -75,7 +61,14 @@ export async function POST(req: Request) {
 
   const chatBody = {
     stream: true,
-    messages,
+    messages: [
+      {
+        role: "system",
+        content: systemPrompt,
+        id: nanoid(),
+      },
+      ...messages,
+    ],
     include_sources: true,
     use_context: knowledge && knowledge.length > 0 ? true : false,
     context_filter: {
@@ -94,7 +87,7 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify(chatBody),
     }
-  )
+  );
 
   const textStream = OpenAILikeStream(chatResponse, {
     // onStart: async () => {
@@ -103,9 +96,16 @@ export async function POST(req: Request) {
     // onCompletion: async (completion) => {
     //   console.log("Completion completed", completion);
     // },
-    // onFinal: async (completion) => {
-    //   console.log("Stream completed", completion);
-    // },
+    onFinal: async (completion) => {
+      console.log("Stream completed", completion);
+      await setAgent(id, {
+        ...agent,
+        history: [
+          ...messages,
+          { role: "assistant", content: completion, id: nanoid() },
+        ],
+      });
+    },
     // onToken: async (token) => {
     //   console.log("Token received", token);
     // },

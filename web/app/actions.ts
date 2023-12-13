@@ -1,6 +1,6 @@
 "use server";
 
-import { Agent, Document, Knowledge } from "@/types/common";
+import { Agent, Knowledge } from "@/types/common";
 import { kv } from "@vercel/kv";
 import { Message } from "ai";
 import { revalidatePath } from "next/cache";
@@ -37,8 +37,10 @@ export async function pushAgentHistory(id: string, message: Message) {
   revalidatePath("/");
 }
 
-export async function setAgentHistory(id: string, messages: Message[]) {
-  await kv.set(`${id}:history`, messages);
+export async function setAgent(id: string, agent: Agent) {
+  await kv.set(id, agent);
+  revalidatePath("/chat/" + id);
+  revalidatePath("/");
 }
 
 export async function del(id: string) {
