@@ -105,10 +105,10 @@ export default function Chat({ config, preview }: ChatProps) {
             {config?.instructions}
           </p>
           {messages.length > 0 && preview && (
-            <Alert className="flex gap-2 max-w-fit" variant="destructive">
+            <Alert className="flex mt-2 gap-2 max-w-fit" variant="destructive">
               <AlertCircle className="h-4 w-4" />
               <AlertTitle className="p-0 m-0">
-                It's only preview. Don't forget to save your agent.
+                Knowledge files can be used after saving. Don't forget to save.
               </AlertTitle>
             </Alert>
           )}

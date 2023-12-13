@@ -15,7 +15,9 @@ async function Sidebar() {
     <div className="w-full sticky top-0 h-screen flex flex-col border-r py-4 px-4">
       <div className="flex flex-col gap-2">
         <div className="flex justify-between items-center mb-4">
-          <h1 className="text-xl font-bold">Aleria AI</h1>
+          <Link href="/" className="text-xl font-bold">
+            Aleria AI
+          </Link>
           <ModeToggle />
         </div>
 
