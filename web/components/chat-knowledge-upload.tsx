@@ -3,15 +3,18 @@
 import { ChangeEvent, Dispatch, SetStateAction, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { Loader2, File } from "lucide-react";
 import { Agent, Document } from "@/types/common";
 import { setAgent } from "@/app/actions";
 
+import { cn } from "@/lib/utils";
+
 interface MultiFileUploadProps {
   agent: Agent;
+  hidden?: boolean;
 }
 
-const MultiFileUpload = ({ agent }: MultiFileUploadProps) => {
+const MultiFileUpload = ({ agent, hidden }: MultiFileUploadProps) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -77,12 +80,21 @@ const MultiFileUpload = ({ agent }: MultiFileUploadProps) => {
 
   return (
     <div className="flex gap-2">
+      <label
+        htmlFor="file"
+        className="p-2 rounded-sm mr-1 text-muted-foreground"
+      >
+        <File size={18} />
+      </label>
+
       <Input
+        id="file"
         type="file"
         accept="application/pdf"
         onChange={handleFileChange}
         multiple
-        className="text-sm"
+        className={cn("text-sm", hidden && "hidden")}
+        hidden={hidden}
       />
       {isLoading && (
         <Button type="button" variant="ghost" disabled>
