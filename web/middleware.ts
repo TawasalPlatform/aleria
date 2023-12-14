@@ -5,6 +5,7 @@ export const config = {
 };
 
 const users = [
+  ["dev", "dev"],
   ["IHC", "ChiAbuDhabi2023!"],
   ["CHI", "AY5QJCESavxjHk7Ub3GtLW"],
 ];
