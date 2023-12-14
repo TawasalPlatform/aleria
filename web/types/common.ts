@@ -34,3 +34,5 @@ export interface ChunksResponse {
   model: unknown;
   data: Chunk[];
 }
+
+export type ChatMode = "knowledge" | "web"

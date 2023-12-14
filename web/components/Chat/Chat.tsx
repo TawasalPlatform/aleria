@@ -4,7 +4,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import _ from "lodash";
 
-import { Agent } from "@/types/common";
+import { Agent, ChatMode } from "@/types/common";
 import { useChat } from "ai/react";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +25,7 @@ import { del, setAgent } from "@/app/actions";
 import { Alert, AlertTitle } from "../ui/alert";
 import bg from "@/public/aleria.png";
 import { useEffect, useRef, useState } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface ChatProps {
   agent?: Agent;
@@ -97,7 +98,7 @@ export default function Chat({ agent, preview }: ChatProps) {
   const userCn =
     "ml-auto bg-primary text-green-900 dark:text-primary-foreground";
 
-  const { id } = useParams<{ id: string }>();
+  const { id, mode } = useParams<{ id: string; mode: ChatMode }>();
 
   const router = useRouter();
 
@@ -133,12 +134,25 @@ export default function Chat({ agent, preview }: ChatProps) {
       <div>
         <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
           <div className="flex justify-between">
-            <div className="flex items-center">
-              <h1 className="text-3xl font-bold">{agent?.name}</h1>
-              <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
-                <Info className="mr-1" size={16} />{" "}
-                {_.uniqBy(agent?.knowledge, "name").length} docs
-              </p>
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center">
+                <h1 className="text-3xl font-bold">{agent?.name}</h1>
+                {mode === "knowledge" && (
+                  <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
+                    <Info className="mr-1" size={16} />{" "}
+                    {_.uniqBy(agent?.knowledge, "name").length} docs
+                  </p>
+                )}
+              </div>
+              <Tabs
+                onValueChange={(mode) => router.push(`/chat/${id}/${mode}`)}
+                defaultValue={mode}
+              >
+                <TabsList>
+                  <TabsTrigger value="knowledge">Knowledge</TabsTrigger>
+                  <TabsTrigger value="web">Web</TabsTrigger>
+                </TabsList>
+              </Tabs>
             </div>
             <div>
               {error && (
