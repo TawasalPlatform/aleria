@@ -136,7 +136,7 @@ export default function Chat({ agent, preview }: ChatProps) {
       { type: "text/plain" }
     );
 
-    uploadKnowledge(file, agent);
+    agent && uploadKnowledge(file, agent);
   }
 
   return (

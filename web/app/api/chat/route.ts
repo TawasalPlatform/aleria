@@ -1,4 +1,4 @@
-import { Chunk, ChunksResponse, Agent, ChatMode } from "@/types/common";
+import { Chunk, ChunksResponse, Agent, ChatMode, Completion } from "@/types/common";
 import { Message, StreamingTextResponse, nanoid } from "ai";
 
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
@@ -33,12 +33,12 @@ export async function POST(req: Request) {
 
   const { instructions, name, knowledge, id, history } = agent;
 
-  const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
-    }. ${prompt}`;
+
 
   console.log("HISTORY", history);
 
   let docs_ids: string[] = [];
+  let webContent: string = ""
 
   const isUseContext = knowledge && knowledge.length > 0 && mode === "knowledge"
 
@@ -65,6 +65,53 @@ export async function POST(req: Request) {
     const chunks = (await chunksResponse.json()) as ChunksResponse;
     docs_ids = chunks.data.map((chunk: Chunk) => chunk.document.doc_id);
   }
+
+
+  if (mode === 'web') {
+
+    const queryBody = {
+      prompt: `you are NOT ai assistant. you are formatter. answer brief. format that user question to query for web search system: ${messages[messages.length - 1].content}. use 1 short completed sentence that google will understand.`
+    };
+
+
+    const queryResponse = await fetch(
+      "https://aleria2.stage.twl.ae/v1/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(queryBody),
+      })
+
+    const queryData = await queryResponse.json() as Completion
+    console.log(queryData, "queryData")
+    const query = queryData.choices[0].message.content
+
+
+
+    const searchResponse = await fetch(
+      `https://aleria-ai.tawasal.ae/v1/search?query=${query}&limit=3`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      }
+    );
+
+    const searchData = await searchResponse.json()
+    console.log(searchData, 'searchDatasearchDatasearchData')
+    webContent = searchData.data.map((d: any) => d.content).join(' ')
+
+  }
+
+
+  const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
+    }. ${webContent && "use this info from internet as context:"} ${webContent} ${prompt}`;
+
 
   const chatBody = {
     stream: true,
