@@ -21,7 +21,7 @@ import { Input } from "../ui/input";
 import { cn } from "@/lib/utils";
 
 import { useParams, useRouter } from "next/navigation";
-import { del, pushAgentHistory, setAgent } from "@/app/actions";
+import { del, setAgent } from "@/app/actions";
 import { Alert, AlertTitle } from "../ui/alert";
 import bg from "@/public/aleria.png";
 import { useEffect, useRef, useState } from "react";
@@ -194,10 +194,9 @@ export default function Chat({ agent, preview }: ChatProps) {
 
         <div className="space-y-2 p-4">
           {messages.map((m) => (
-            <div ref={divRef}>
+            <div ref={divRef} key={m.id}>
               <Markdown
                 remarkPlugins={[remarkGfm]}
-                key={m.id}
                 className={cn(
                   "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
                   m.role === "user" && userCn

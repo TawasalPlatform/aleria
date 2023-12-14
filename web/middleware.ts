@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export const config = {
-  matcher: ["/", "/create", "/chat", "/chat/:id*"],
+  matcher: ["/", "/create", "/chat", "/chat/:id*", "/api/chat"],
 };
 
 const users = [
@@ -23,8 +23,11 @@ export function middleware(req: NextRequest) {
         user === validUser && pwd === validPassword
     );
 
+    const newHeaders = new Headers(req.headers)
+    newHeaders.set('user', user)
+
     if (isValidUser) {
-      return NextResponse.next();
+      return NextResponse.next({ request: { headers: newHeaders } });
     }
   }
 

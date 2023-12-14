@@ -1,5 +1,3 @@
-import { kv } from "@vercel/kv";
-
 import React from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
@@ -7,9 +5,10 @@ import { ScrollArea } from "../ui/scroll-area";
 
 import { SidebarLink } from "@/components/Sidebar/SidebarLink";
 import { ModeToggle } from "../mode-toggle";
+import { getAgentList } from "@/app/actions";
 
 async function Sidebar() {
-  const links = await kv.lrange<{ name: string; id: string }>("agents", 0, 100);
+  const links = await getAgentList();
 
   return (
     <div className="w-full sticky top-0 h-screen flex flex-col border-r py-4 px-4">
