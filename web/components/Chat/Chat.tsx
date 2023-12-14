@@ -28,51 +28,23 @@ import { cn } from "@/lib/utils";
 import { useParams, useRouter } from "next/navigation";
 import { del, setAgent } from "@/app/actions";
 import { Alert, AlertTitle } from "../ui/alert";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import MultiFileUpload from "../chat-knowledge-upload";
-import { uploadKnowledge } from "@/lib/uploadFile";
+import useChatAutoScroll from "./useChatAutoScroll";
+import useGetWebContext from "./useGetWebContext";
 
 interface ChatProps {
   agent?: Agent;
   preview?: boolean;
 }
 
-async function queryWithSystemPrompt(systemPrompt: string, prompt: string) {
-  const queryBody = {
-    system_prompt: systemPrompt,
-    prompt,
-  };
-
-  const queryResponse = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/v1/completions`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(queryBody),
-    }
-  );
-
-  const queryData = (await queryResponse.json()) as Completion;
-  return queryData.choices[0].message.content.replace(/[^a-zA-Z ]/g, "");
-}
-
-const sPromptMakeWebQuery = `you are a formatter. Respond briefly in one short, complete sentence formatted as a Google search query. Provide only the first response if multiple are available. Your answer should be a ready-to-use search query. Format the user's question for a web search engine: `;
-const sPromptSummarizer = `you are NOT ai assistant. you are formatter. answer brief. format provided raw output based on user input. output: `;
-
 export default function Chat({ agent, preview }: ChatProps) {
   const { id, mode } = useParams<{ id: string; mode: ChatMode }>();
 
   const router = useRouter();
 
-  const [isBottom, setIsBottom] = useState(false);
-  const [webLoadingState, setWebIsloading] = useState<
-    null | "thinking" | "query" | "summarizing"
-  >(null);
-  const [webQuery, setWebQuery] = useState("");
-  const [webContent, setWebContent] = useState("");
+  const { getWebContext, webContent, webLoadingState, webQuery } =
+    useGetWebContext();
 
   const {
     messages,
@@ -91,92 +63,8 @@ export default function Chat({ agent, preview }: ChatProps) {
 
   useEffect(() => {
     console.log("AGENT", agent);
+    console.log(messages);
   }, [agent]);
-
-  const divRef = useRef<HTMLDivElement>(null);
-
-  async function getWebContext(input: string) {
-    setWebIsloading("thinking");
-
-    const query = await queryWithSystemPrompt(
-      sPromptMakeWebQuery + input,
-      input
-    );
-
-    setWebIsloading("query");
-    setWebQuery(query);
-
-    const searchResponse = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/v1/search?query=${query}&limit=1`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-      }
-    );
-
-    const search = await searchResponse.json();
-
-    console.log(search);
-    const searchStripped = search
-      .map((s: any) =>
-        s.content.replace(/\n/g, " ").split(" ").slice(0, 200).join(" ")
-      )
-      .join(" ");
-
-    // setWebIsloading("summarizing");
-
-    // const webContentSummarized = await queryWithSystemPrompt(
-    //   sPromptSummarizer + searchStripped,
-    //   input
-    // );
-
-    setWebContent(searchStripped);
-    setWebIsloading(null);
-
-    setWebQuery("");
-  }
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-      const scrollTop =
-        window.scrollY ||
-        window.pageYOffset ||
-        document.body.scrollTop + (document.documentElement.scrollTop || 0);
-
-      // Check if the user has scrolled to the bottom
-      if (windowHeight + scrollTop >= documentHeight - 10) {
-        setIsBottom(true);
-      } else {
-        setIsBottom(false);
-      }
-    };
-
-    // Attach the event listener when the component mounts
-    window.addEventListener("scroll", handleScroll);
-
-    // Clean up the event listener when the component unmounts
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  const debouncedScrollToBottom = _.debounce(() => {
-    if (isLoading && isBottom) {
-      window.scrollTo({
-        top: document.documentElement.scrollHeight,
-        behavior: "smooth",
-      });
-    }
-  }, 0);
-
-  useEffect(() => {
-    debouncedScrollToBottom();
-  }, [messages]);
 
   const userCn =
     "ml-auto bg-primary text-green-900 dark:text-primary-foreground";
@@ -212,6 +100,8 @@ export default function Chat({ agent, preview }: ChatProps) {
 
   //   agent && uploadKnowledge(file, agent);
   // }
+
+  useChatAutoScroll(isLoading, messages);
 
   return (
     <div
@@ -303,16 +193,16 @@ export default function Chat({ agent, preview }: ChatProps) {
         </div>
 
         <div className="space-y-2 p-4">
-          {messages.map((m) => (
-            <div ref={divRef} key={m.id}>
+          {messages.map(({ role, content }) => (
+            <div key={nanoid()}>
               <Markdown
                 remarkPlugins={[remarkGfm]}
                 className={cn(
                   "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
-                  m.role === "user" && userCn
+                  role === "user" && userCn
                 )}
               >
-                {m.content}
+                {content}
               </Markdown>
 
               {/* {m.role === "assistant" && (

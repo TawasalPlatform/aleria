@@ -44,10 +44,17 @@ export async function POST(req: Request) {
   console.log("WEBCONTENT", webContent);
   console.log("MODE", mode);
 
+
+  const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"}.
+  ${prompt}
+  ${webContent && mode === 'web' ? "Use this info from web as a context to answer user question:" : ""}${webContent}`;
+
+
   let docs_ids: string[] = [];
 
   const isUseContext =
     knowledge && knowledge.length > 0 && mode === "knowledge";
+
 
   if (isUseContext) {
     const chunksBody = {
@@ -72,68 +79,6 @@ export async function POST(req: Request) {
     const chunks = (await chunksResponse.json()) as ChunksResponse;
     docs_ids = chunks.data.map((chunk: Chunk) => chunk.document.doc_id);
   }
-
-  if (mode === "web") {
-    const systemPrompt = `Your name is ${name}. You act this: ${
-      instructions || "You are AI assistant"
-    }.
-      use this info as context to answer user question: ${webContent}
-      `;
-
-    const chatBody = {
-      stream: true,
-      messages: [
-        {
-          role: "system",
-          content: systemPrompt,
-          id: nanoid(),
-        },
-        ...messages,
-      ],
-      include_sources: true,
-    };
-
-    console.log("CHAT BODY", chatBody);
-
-    const chatResponse = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/v1/chat/completions`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(chatBody),
-      }
-    );
-
-    const textStream = OpenAILikeStream(chatResponse, {
-      // onStart: async () => {
-      //   console.log("Stream started");
-      // },
-      // onCompletion: async (completion) => {
-      //   console.log("Completion completed", completion);
-      // },
-      onFinal: async (completion) => {
-        console.log("Stream completed", completion);
-        await setAgent(id, {
-          ...agent,
-          history: [
-            ...messages,
-            { role: "assistant", content: completion, id: nanoid() },
-          ],
-        });
-      },
-      // onToken: async (token) => {
-      //   console.log("Token received", token);
-      // },
-    });
-
-    return new StreamingTextResponse(textStream);
-  }
-
-  const systemPrompt = `Your name is ${name}. You act this: ${
-    instructions || "You are AI assistant"
-  }. ${prompt}`;
 
   const chatBody = {
     stream: true,

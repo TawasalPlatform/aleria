@@ -92,12 +92,17 @@ const MultiFileUpload = ({ agent, hidden }: MultiFileUploadProps) => {
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <label
-              htmlFor="file"
-              className="p-2 rounded-sm mr-1 text-muted-foreground cursor-pointer"
-            >
-              <File size={18} />
-            </label>
+            {isLoading ? (
+              <Loader2 className="animate-spin mr-2" />
+            ) : (
+              <label
+                htmlFor="file"
+                aria-disabled={isLoading}
+                className="mr-2 rounded-sm text-muted-foreground cursor-pointer"
+              >
+                <File size={18} />
+              </label>
+            )}
           </TooltipTrigger>
           <TooltipContent>
             <p>Add more files to knowledge</p>
@@ -113,11 +118,6 @@ const MultiFileUpload = ({ agent, hidden }: MultiFileUploadProps) => {
         className={cn("text-sm", hidden && "hidden")}
         hidden={hidden}
       />
-      {isLoading && (
-        <Button type="button" variant="ghost" disabled>
-          <Loader2 className="animate-spin" />
-        </Button>
-      )}
     </div>
   );
 };
