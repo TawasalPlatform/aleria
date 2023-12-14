@@ -14,6 +14,8 @@ import {
   Info,
   Loader2,
   RefreshCcw,
+  ThumbsDown,
+  ThumbsUp,
   Trash2,
   X,
 } from "lucide-react";
@@ -226,6 +228,20 @@ export default function Chat({ agent, preview }: ChatProps) {
               >
                 {m.content}
               </Markdown>
+
+              {m.role === "assistant" && (
+                <div className="flex gap-2 text-muted-foreground mt-3 ml-3">
+                  <ThumbsDown size={14} />
+                  <ThumbsUp size={14} className="-mt-1" />
+
+                  {mode === "web" && (
+                    <p className="text-xs -mt-1">
+                      hit like if you want update knowledge with this web
+                      response
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           ))}
           {isLoading && (
