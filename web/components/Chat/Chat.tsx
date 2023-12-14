@@ -37,13 +37,41 @@ interface ChatProps {
   preview?: boolean;
 }
 
+async function queryWithSystemPrompt(systemPrompt: string, prompt: string) {
+  const queryBody = {
+    system_prompt: systemPrompt,
+    prompt,
+  };
+
+  const queryResponse = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/v1/completions`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(queryBody),
+    }
+  );
+
+  const queryData = (await queryResponse.json()) as Completion;
+  return queryData.choices[0].message.content.replace(/[^a-zA-Z ]/g, "");
+}
+
+const sPromptMakeWebQuery = `you are a formatter. Respond briefly in one short, complete sentence formatted as a Google search query. Provide only the first response if multiple are available. Your answer should be a ready-to-use search query. Format the user's question for a web search engine: `;
+const sPromptSummarizer = `you are NOT ai assistant. you are formatter. answer brief. format provided raw output based on user input. output: `;
+
 export default function Chat({ agent, preview }: ChatProps) {
   const { id, mode } = useParams<{ id: string; mode: ChatMode }>();
 
   const router = useRouter();
 
   const [isBottom, setIsBottom] = useState(false);
-  const [isWebLoading, setWebIsloading] = useState(false);
+  const [webLoadingState, setWebIsloading] = useState<
+    null | "thinking" | "query" | "summarizing"
+  >(null);
+  const [webQuery, setWebQuery] = useState("");
   const [webContent, setWebContent] = useState("");
 
   const {
@@ -68,29 +96,15 @@ export default function Chat({ agent, preview }: ChatProps) {
   const divRef = useRef<HTMLDivElement>(null);
 
   async function getWebContext(input: string) {
-    setWebIsloading(true);
-    const queryBody = {
-      system_prompt: `you are NOT ai assistant. you are formatter. answer brief. format that user question for web search system: ${input}. YOU RESPOND ONLY with JUST 1 short completed sentence that google will understand. your response is READY TO USE. if you have more than 1 – provide ONLY first.`,
-      prompt: input,
-    };
+    setWebIsloading("thinking");
 
-    const queryResponse = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/v1/completions`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(queryBody),
-      }
+    const query = await queryWithSystemPrompt(
+      sPromptMakeWebQuery + input,
+      input
     );
 
-    const queryData = (await queryResponse.json()) as Completion;
-    const query = queryData.choices[0].message.content.replace(
-      /[^a-zA-Z ]/g,
-      ""
-    );
+    setWebIsloading("query");
+    setWebQuery(query);
 
     const searchResponse = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/v1/search?query=${query}&limit=1`,
@@ -104,8 +118,25 @@ export default function Chat({ agent, preview }: ChatProps) {
     );
 
     const search = await searchResponse.json();
-    setWebContent(search.map((s: any) => s.content).join(" "));
-    setWebIsloading(false);
+
+    console.log(search);
+    const searchStripped = search
+      .map((s: any) =>
+        s.content.replace(/\n/g, " ").split(" ").slice(0, 200).join(" ")
+      )
+      .join(" ");
+
+    setWebIsloading("summarizing");
+
+    const webContentSummarized = await queryWithSystemPrompt(
+      sPromptSummarizer + searchStripped,
+      input
+    );
+
+    setWebContent(webContentSummarized);
+    setWebIsloading(null);
+
+    setWebQuery("");
   }
 
   useEffect(() => {
@@ -169,18 +200,18 @@ export default function Chat({ agent, preview }: ChatProps) {
     }
   }
 
-  function like({ index, ...message }: any) {
-    const prevMessage = messages[index - 1];
-    const sample = `User: ${prevMessage.content}. Correct answer: ${message.content}`;
+  // function like({ index, ...message }: any) {
+  //   const prevMessage = messages[index - 1];
+  //   const sample = `User: ${prevMessage.content}. Correct answer: ${message.content}`;
 
-    const file = new File(
-      [sample],
-      `rhlf-${nanoid()}-${prevMessage.content}.txt`,
-      { type: "text/plain" }
-    );
+  //   const file = new File(
+  //     [sample],
+  //     `rhlf-${nanoid()}-${prevMessage.content}.txt`,
+  //     { type: "text/plain" }
+  //   );
 
-    agent && uploadKnowledge(file, agent);
-  }
+  //   agent && uploadKnowledge(file, agent);
+  // }
 
   return (
     <div
@@ -313,10 +344,12 @@ export default function Chat({ agent, preview }: ChatProps) {
               <Dot className="animate-pulse" />
             </div>
           )}
-          {isWebLoading && (
-            <div className="flex gap-2">
-              <Loader2 className="text-primary animate-spin" />
-              searching the web...
+          {webLoadingState && (
+            <div className="flex gap-2 mt-4 ml-2 text-muted-foreground text-sm items-center">
+              <Loader2 className="text-primary animate-spin" size={16} />
+              {webLoadingState === "thinking" && <>thinking...</>}
+              {webLoadingState === "query" && <>searching '${webQuery}'...</>}
+              {webLoadingState === "summarizing" && <>summarizing results...</>}
             </div>
           )}
         </div>
@@ -328,7 +361,7 @@ export default function Chat({ agent, preview }: ChatProps) {
             if (mode === "web") {
               await getWebContext(input);
             }
-            // handleSubmit(e);
+            handleSubmit(e);
           }}
           className="min-w-[30rem] flex items-center"
         >

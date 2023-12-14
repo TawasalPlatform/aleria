@@ -73,12 +73,11 @@ export async function POST(req: Request) {
     docs_ids = chunks.data.map((chunk: Chunk) => chunk.document.doc_id);
   }
 
-
-  if (mode === 'web') {
-
-    const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
-      }.
-      use this info from the web as context to answer user question: ${webContent}
+  if (mode === "web") {
+    const systemPrompt = `Your name is ${name}. You act this: ${
+      instructions || "You are AI assistant"
+    }.
+      use this info as context to answer user question: ${webContent}
       `;
 
     const chatBody = {
@@ -132,8 +131,9 @@ export async function POST(req: Request) {
     return new StreamingTextResponse(textStream);
   }
 
-  const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
-    }. ${prompt}`;
+  const systemPrompt = `Your name is ${name}. You act this: ${
+    instructions || "You are AI assistant"
+  }. ${prompt}`;
 
   const chatBody = {
     stream: true,
