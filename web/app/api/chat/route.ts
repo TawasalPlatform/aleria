@@ -36,6 +36,7 @@ export async function POST(req: Request) {
 
 
   console.log("HISTORY", history);
+  console.log("MODE", mode);
 
   let docs_ids: string[] = [];
   let webContent: string = ""
@@ -70,7 +71,8 @@ export async function POST(req: Request) {
   if (mode === 'web') {
 
     const queryBody = {
-      prompt: `you are NOT ai assistant. you are formatter. answer brief. format that user question to query for web search system: ${messages[messages.length - 1].content}. use 1 short completed sentence that google will understand.`
+      prompt: ` you are NOT ai assistant. you are formatter. answer brief. format that user question to query for web search system: ${messages[messages.length - 1].content
+        }. use 1 short completed sentence that google will understand. your response is READY TO USE query. if you have more than 1 – provide ONLY first.`
     };
 
 
@@ -92,7 +94,7 @@ export async function POST(req: Request) {
 
 
     const searchResponse = await fetch(
-      `https://aleria2.stage.twl.ae/v1/search?query=${query}&limit=3`,
+      `https://aleria2.stage.twl.ae/v1/search?query=${query}&limit=1`,
       {
         method: "GET",
         headers: {
@@ -102,15 +104,74 @@ export async function POST(req: Request) {
       }
     );
 
-    const searchData = await searchResponse.json()
-    console.log(searchData, 'searchDatasearchDatasearchData')
-    webContent = JSON.stringify(searchData.data)
+    const search = await searchResponse.json()
+
+    const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
+      }.
+      use this info from the web as context to answer user question: ${search.map((s: any) => s.content).join(" ")}
+      `;
+
+
+    const chatBody = {
+      stream: true,
+      messages: [
+        {
+          role: "system",
+          content: systemPrompt,
+          id: nanoid(),
+        },
+        ...messages,
+      ],
+      include_sources: true,
+      use_context: isUseContext,
+      context_filter: {
+        docs_ids,
+      },
+    };
+
+    console.log("CHAT BODY", chatBody);
+
+    const chatResponse = await fetch(
+      "https://aleria2.stage.twl.ae/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(chatBody),
+      }
+    );
+
+
+    const textStream = OpenAILikeStream(chatResponse, {
+      // onStart: async () => {
+      //   console.log("Stream started");
+      // },
+      // onCompletion: async (completion) => {
+      //   console.log("Completion completed", completion);
+      // },
+      onFinal: async (completion) => {
+        console.log("Stream completed", completion);
+        await setAgent(id, {
+          ...agent,
+          history: [
+            ...messages,
+            { role: "assistant", content: completion, id: nanoid() },
+          ],
+        });
+      },
+      // onToken: async (token) => {
+      //   console.log("Token received", token);
+      // },
+    });
+
+    return new StreamingTextResponse(textStream);
 
   }
 
 
   const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
-    }. ${webContent && "use this info from internet as context:"} ${webContent} ${prompt}`;
+    }. ${prompt}`;
 
 
   const chatBody = {
