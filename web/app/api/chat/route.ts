@@ -1,4 +1,10 @@
-import { Chunk, ChunksResponse, Agent, ChatMode, Completion } from "@/types/common";
+import {
+  Chunk,
+  ChunksResponse,
+  Agent,
+  ChatMode,
+  Completion,
+} from "@/types/common";
 import { Message, StreamingTextResponse, nanoid } from "ai";
 
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
@@ -33,15 +39,14 @@ export async function POST(req: Request) {
 
   const { instructions, name, knowledge, id, history } = agent;
 
-
-
   console.log("HISTORY", history);
   console.log("MODE", mode);
 
   let docs_ids: string[] = [];
-  let webContent: string = ""
+  let webContent: string = "";
 
-  const isUseContext = knowledge && knowledge.length > 0 && mode === "knowledge"
+  const isUseContext =
+    knowledge && knowledge.length > 0 && mode === "knowledge";
 
   if (isUseContext) {
     const chunksBody = {
@@ -67,14 +72,12 @@ export async function POST(req: Request) {
     docs_ids = chunks.data.map((chunk: Chunk) => chunk.document.doc_id);
   }
 
-
-  if (mode === 'web') {
-
+  if (mode === "web") {
     const queryBody = {
-      prompt: ` you are NOT ai assistant. you are formatter. answer brief. format that user question to query for web search system: ${messages[messages.length - 1].content
-        }. use 1 short completed sentence that google will understand. your response is READY TO USE query. if you have more than 1 – provide ONLY first.`
+      prompt: ` you are NOT ai assistant. you are formatter. answer brief. format that user question to query for web search system: ${
+        messages[messages.length - 1].content
+      }. use 1 short completed sentence that google will understand. your response is READY TO USE query. if you have more than 1 – provide ONLY first.`,
     };
-
 
     const queryResponse = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/v1/completions`,
@@ -85,13 +88,12 @@ export async function POST(req: Request) {
           Accept: "application/json",
         },
         body: JSON.stringify(queryBody),
-      })
+      }
+    );
 
-    const queryData = await queryResponse.json() as Completion
-    console.log(queryData, "queryData")
-    const query = queryData.choices[0].message.content
-
-
+    const queryData = (await queryResponse.json()) as Completion;
+    console.log(queryData, "queryData");
+    const query = queryData.choices[0].message.content.replace(/"/g, "");
 
     const searchResponse = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/v1/search?query=${query}&limit=1`,
@@ -104,13 +106,15 @@ export async function POST(req: Request) {
       }
     );
 
-    const search = await searchResponse.json()
+    const search = await searchResponse.json();
 
-    const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
-      }.
-      use this info from the web as context to answer user question: ${search.map((s: any) => s.content).join(" ")}
+    const systemPrompt = `Your name is ${name}. You act this: ${
+      instructions || "You are AI assistant"
+    }.
+      use this info from the web as context to answer user question: ${search
+        .map((s: any) => s.content)
+        .join(" ")}
       `;
-
 
     const chatBody = {
       stream: true,
@@ -142,7 +146,6 @@ export async function POST(req: Request) {
       }
     );
 
-
     const textStream = OpenAILikeStream(chatResponse, {
       // onStart: async () => {
       //   console.log("Stream started");
@@ -166,13 +169,11 @@ export async function POST(req: Request) {
     });
 
     return new StreamingTextResponse(textStream);
-
   }
 
-
-  const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
-    }. ${prompt}`;
-
+  const systemPrompt = `Your name is ${name}. You act this: ${
+    instructions || "You are AI assistant"
+  }. ${prompt}`;
 
   const chatBody = {
     stream: true,
