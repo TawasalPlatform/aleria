@@ -17,7 +17,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { Input } from "../ui/input";
+import { Input, Label } from "../ui/input";
 import { cn } from "@/lib/utils";
 
 import { useParams, useRouter } from "next/navigation";
@@ -26,6 +26,7 @@ import { Alert, AlertTitle } from "../ui/alert";
 import bg from "@/public/aleria.png";
 import { useEffect, useRef, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import MultiFileUpload from "../chat-knowledge-upload";
 
 interface ChatProps {
   agent?: Agent;
@@ -137,11 +138,16 @@ export default function Chat({ agent, preview }: ChatProps) {
             <div className="flex flex-col gap-2">
               <div className="flex items-center">
                 <h1 className="text-3xl font-bold">{agent?.name}</h1>
-                {mode === "knowledge" && (
-                  <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
-                    <Info className="mr-1" size={16} />{" "}
-                    {_.uniqBy(agent?.knowledge, "name").length} docs
-                  </p>
+                {mode === "knowledge" && agent && (
+                  <div className="flex flex-col gap-2 ml-2">
+                    <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
+                      <Info className="mr-1" size={16} />{" "}
+                      {_.uniqBy(agent?.knowledge, "name").length} docs
+                    </p>
+                    <div className="flex flex-col gap-2">
+                      <MultiFileUpload agent={agent} />
+                    </div>
+                  </div>
                 )}
               </div>
               <Tabs
