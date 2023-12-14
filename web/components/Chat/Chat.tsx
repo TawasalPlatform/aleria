@@ -144,15 +144,17 @@ export default function Chat({ agent, preview }: ChatProps) {
                   </p>
                 )}
               </div>
-              <Tabs
-                onValueChange={(mode) => router.push(`/chat/${id}/${mode}`)}
-                defaultValue={mode}
-              >
-                <TabsList>
-                  <TabsTrigger value="knowledge">Knowledge</TabsTrigger>
-                  <TabsTrigger value="web">Web</TabsTrigger>
-                </TabsList>
-              </Tabs>
+              {!preview && (
+                <Tabs
+                  onValueChange={(mode) => router.push(`/chat/${id}/${mode}`)}
+                  defaultValue={mode}
+                >
+                  <TabsList>
+                    <TabsTrigger value="knowledge">Knowledge</TabsTrigger>
+                    <TabsTrigger value="web">Web</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              )}
             </div>
             <div>
               {error && (
