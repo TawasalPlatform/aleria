@@ -8,7 +8,7 @@ export const uploadKnowledge = async (file: File, agent: Agent) => {
   const { id, knowledge } = agent;
 
   try {
-    const response = await fetch("https://aleria2.stage.twl.ae/v1/ingest", {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/v1/ingest`, {
       method: "POST",
       body: formData,
       headers: {

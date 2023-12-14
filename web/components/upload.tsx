@@ -51,13 +51,16 @@ const MultiFileUpload = ({
     formData.append("file", file);
 
     try {
-      const response = await fetch("https://aleria2.stage.twl.ae/v1/ingest", {
-        method: "POST",
-        body: formData,
-        headers: {
-          Accept: "application/json",
-        },
-      });
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/v1/ingest`,
+        {
+          method: "POST",
+          body: formData,
+          headers: {
+            Accept: "application/json",
+          },
+        }
+      );
 
       const { data }: { data: Document[] } = await response.json();
       console.log(`File ${index + 1} uploaded successfully:`, data);

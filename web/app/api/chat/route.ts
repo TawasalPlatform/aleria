@@ -53,7 +53,7 @@ export async function POST(req: Request) {
     };
 
     const chunksResponse = await fetch(
-      "https://aleria2.stage.twl.ae/v1/chunks",
+      `${process.env.NEXT_PUBLIC_API_URL}/v1/chunks`,
       {
         method: "POST",
         headers: {
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
 
 
     const queryResponse = await fetch(
-      "https://aleria2.stage.twl.ae/v1/completions",
+      `${process.env.NEXT_PUBLIC_API_URL}/v1/completions`,
       {
         method: "POST",
         headers: {
@@ -94,7 +94,7 @@ export async function POST(req: Request) {
 
 
     const searchResponse = await fetch(
-      `https://aleria2.stage.twl.ae/v1/search?query=${query}&limit=1`,
+      `${process.env.NEXT_PUBLIC_API_URL}/v1/search?query=${query}&limit=1`,
       {
         method: "GET",
         headers: {
@@ -132,7 +132,7 @@ export async function POST(req: Request) {
     console.log("CHAT BODY", chatBody);
 
     const chatResponse = await fetch(
-      "https://aleria2.stage.twl.ae/v1/chat/completions",
+      `${process.env.NEXT_PUBLIC_API_URL}/v1/chat/completions`,
       {
         method: "POST",
         headers: {
@@ -194,7 +194,7 @@ export async function POST(req: Request) {
   console.log("CHAT BODY", chatBody);
 
   const chatResponse = await fetch(
-    "https://aleria2.stage.twl.ae/v1/chat/completions",
+    `${process.env.NEXT_PUBLIC_API_URL}/v1/chat/completions`,
     {
       method: "POST",
       headers: {
