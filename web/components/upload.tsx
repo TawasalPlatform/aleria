@@ -51,7 +51,7 @@ const MultiFileUpload = ({
     formData.append("file", file);
 
     try {
-      const response = await fetch("https://aleria-ai.tawasal.ae/v1/ingest", {
+      const response = await fetch("https://aleria2.stage.twl.ae/v1/ingest", {
         method: "POST",
         body: formData,
         headers: {
