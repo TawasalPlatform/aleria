@@ -49,7 +49,7 @@ export async function POST(req: Request) {
     };
 
     const chunksResponse = await fetch(
-      "https://aleria2.stage.twl.ae/cuda/v1/chunks",
+      "https://aleria2.stage.twl.ae/v1/chunks",
       {
         method: "POST",
         headers: {
@@ -83,7 +83,7 @@ export async function POST(req: Request) {
   console.log("CHAT BODY", chatBody);
 
   const chatResponse = await fetch(
-    "https://aleria2.stage.twl.ae/cuda/v1/chat/completions",
+    "https://aleria2.stage.twl.ae/v1/chat/completions",
     {
       method: "POST",
       headers: {
