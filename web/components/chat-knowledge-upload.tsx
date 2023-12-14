@@ -3,6 +3,12 @@
 import { ChangeEvent, Dispatch, SetStateAction, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Loader2, File } from "lucide-react";
 import { Agent, Document } from "@/types/common";
 import { setAgent } from "@/app/actions";
@@ -80,13 +86,21 @@ const MultiFileUpload = ({ agent, hidden }: MultiFileUploadProps) => {
 
   return (
     <div className="flex gap-2">
-      <label
-        htmlFor="file"
-        className="p-2 rounded-sm mr-1 text-muted-foreground"
-      >
-        <File size={18} />
-      </label>
-
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <label
+              htmlFor="file"
+              className="p-2 rounded-sm mr-1 text-muted-foreground cursor-pointer"
+            >
+              <File size={18} />
+            </label>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>Add more files to knowledge</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
       <Input
         id="file"
         type="file"
