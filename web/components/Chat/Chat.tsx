@@ -134,120 +134,122 @@ export default function Chat({ agent, preview }: ChatProps) {
         backgroundSize: 300,
       }}
     >
-      <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
-        <div className="flex justify-between">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center">
-              <h1 className="text-3xl font-bold">{agent?.name}</h1>
-              {mode === "knowledge" && agent && (
-                <div className="flex flex-col gap-2 ml-2">
-                  <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
-                    <Info className="mr-1" size={16} />{" "}
-                    {_.uniqBy(agent?.knowledge, "name").length} docs
-                  </p>
+      <div>
+        <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
+          <div className="flex justify-between">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center">
+                <h1 className="text-3xl font-bold">{agent?.name}</h1>
+                {mode === "knowledge" && agent && (
+                  <div className="flex flex-col gap-2 ml-2">
+                    <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
+                      <Info className="mr-1" size={16} />{" "}
+                      {_.uniqBy(agent?.knowledge, "name").length} docs
+                    </p>
+                  </div>
+                )}
+              </div>
+              {!preview && (
+                <Tabs
+                  onValueChange={(mode) => router.push(`/chat/${id}/${mode}`)}
+                  defaultValue={mode}
+                >
+                  <TabsList>
+                    <TabsTrigger value="knowledge">Knowledge</TabsTrigger>
+                    <TabsTrigger value="web">Web</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              )}
+            </div>
+            <div>
+              {error && (
+                <Button
+                  disabled={isLoading}
+                  size="sm"
+                  variant="outline"
+                  className="text-muted-foreground mr-2"
+                  onClick={() => reload()}
+                >
+                  <RefreshCcw size={16} className="mr-1" />
+                  Reload
+                </Button>
+              )}
+              {messages.length > 0 && (
+                <Button
+                  disabled={isLoading}
+                  size="sm"
+                  variant="ghost"
+                  className="text-muted-foreground mr-2"
+                  onClick={onClear}
+                >
+                  <X size={16} className="mr-1" />
+                  Clear Chat
+                </Button>
+              )}
+              {!preview && (
+                <Button
+                  disabled={isLoading}
+                  size="sm"
+                  variant="ghost"
+                  className="text-muted-foreground"
+                  onClick={onDelete}
+                >
+                  <Trash2 size={16} className="mr-1" />
+                  Delete Agent
+                </Button>
+              )}
+            </div>
+          </div>
+          <p className="text-sm text-muted-foreground mt-4 whitespace-pre-wrap">
+            {agent?.instructions}
+          </p>
+          {messages.length > 0 && preview && (
+            <Alert className="flex mt-2 gap-2 max-w-fit" variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle className="p-0 m-0">
+                Knowledge files can be used after saving. Don't forget to save.
+              </AlertTitle>
+            </Alert>
+          )}
+        </div>
+
+        <div className="space-y-2 p-4">
+          {messages.map((m) => (
+            <div ref={divRef} key={m.id}>
+              <Markdown
+                remarkPlugins={[remarkGfm]}
+                className={cn(
+                  "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
+                  m.role === "user" && userCn
+                )}
+              >
+                {m.content}
+              </Markdown>
+
+              {m.role === "assistant" && (
+                <div className="flex gap-2 text-muted-foreground mt-3 ml-3">
+                  <ThumbsDown size={14} />
+                  <ThumbsUp size={14} className="-mt-1" />
+
+                  {mode === "web" && (
+                    <p className="text-xs -mt-1">
+                      hit like if you want update knowledge with this web
+                      response
+                    </p>
+                  )}
                 </div>
               )}
             </div>
-            {!preview && (
-              <Tabs
-                onValueChange={(mode) => router.push(`/chat/${id}/${mode}`)}
-                defaultValue={mode}
-              >
-                <TabsList>
-                  <TabsTrigger value="knowledge">Knowledge</TabsTrigger>
-                  <TabsTrigger value="web">Web</TabsTrigger>
-                </TabsList>
-              </Tabs>
-            )}
-          </div>
-          <div>
-            {error && (
-              <Button
-                disabled={isLoading}
-                size="sm"
-                variant="outline"
-                className="text-muted-foreground mr-2"
-                onClick={() => reload()}
-              >
-                <RefreshCcw size={16} className="mr-1" />
-                Reload
-              </Button>
-            )}
-            {messages.length > 0 && (
-              <Button
-                disabled={isLoading}
-                size="sm"
-                variant="ghost"
-                className="text-muted-foreground mr-2"
-                onClick={onClear}
-              >
-                <X size={16} className="mr-1" />
-                Clear Chat
-              </Button>
-            )}
-            {!preview && (
-              <Button
-                disabled={isLoading}
-                size="sm"
-                variant="ghost"
-                className="text-muted-foreground"
-                onClick={onDelete}
-              >
-                <Trash2 size={16} className="mr-1" />
-                Delete Agent
-              </Button>
-            )}
-          </div>
+          ))}
+          {isLoading && (
+            <div className="flex">
+              <Dot className="animate-pulse" />
+              <Dot className="animate-pulse" />
+              <Dot className="animate-pulse" />
+            </div>
+          )}
         </div>
-        <p className="text-sm text-muted-foreground mt-4 whitespace-pre-wrap">
-          {agent?.instructions}
-        </p>
-        {messages.length > 0 && preview && (
-          <Alert className="flex mt-2 gap-2 max-w-fit" variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle className="p-0 m-0">
-              Knowledge files can be used after saving. Don't forget to save.
-            </AlertTitle>
-          </Alert>
-        )}
       </div>
-
-      <div className="space-y-2 p-4">
-        {messages.map((m) => (
-          <div ref={divRef} key={m.id}>
-            <Markdown
-              remarkPlugins={[remarkGfm]}
-              className={cn(
-                "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
-                m.role === "user" && userCn
-              )}
-            >
-              {m.content}
-            </Markdown>
-
-            {m.role === "assistant" && (
-              <div className="flex gap-2 text-muted-foreground mt-3 ml-3">
-                <ThumbsDown size={14} />
-                <ThumbsUp size={14} className="-mt-1" />
-
-                {mode === "web" && (
-                  <p className="text-xs -mt-1">
-                    hit like if you want update knowledge with this web response
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-        ))}
-        {isLoading && (
-          <div className="flex">
-            <Dot className="animate-pulse" />
-            <Dot className="animate-pulse" />
-            <Dot className="animate-pulse" />
-          </div>
-        )}
-      </div>
-
       <div className="px-4 pt-3 pb-3 bg-card sticky bottom-0">
         <form
           onSubmit={handleSubmit}
