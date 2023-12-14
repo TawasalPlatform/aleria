@@ -126,14 +126,14 @@ export default function Chat({ agent, preview }: ChatProps) {
       )
       .join(" ");
 
-    setWebIsloading("summarizing");
+    // setWebIsloading("summarizing");
 
-    const webContentSummarized = await queryWithSystemPrompt(
-      sPromptSummarizer + searchStripped,
-      input
-    );
+    // const webContentSummarized = await queryWithSystemPrompt(
+    //   sPromptSummarizer + searchStripped,
+    //   input
+    // );
 
-    setWebContent(webContentSummarized);
+    setWebContent(searchStripped);
     setWebIsloading(null);
 
     setWebQuery("");
