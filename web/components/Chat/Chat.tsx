@@ -253,7 +253,7 @@ export default function Chat({ agent, preview }: ChatProps) {
           onSubmit={handleSubmit}
           className="min-w-[30rem] flex items-center"
         >
-          {!preview && <MultiFileUpload hidden agent={agent} />}
+          {!preview && agent && <MultiFileUpload hidden agent={agent} />}
           <Input
             type="text"
             placeholder="Message…"
