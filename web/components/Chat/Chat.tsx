@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 import _ from "lodash";
 
 import { Agent, ChatMode } from "@/types/common";
+import { nanoid } from "ai";
 import { useChat } from "ai/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ import { del, setAgent } from "@/app/actions";
 import { Alert, AlertTitle } from "../ui/alert";
 import { useEffect, useRef, useState } from "react";
 import MultiFileUpload from "../chat-knowledge-upload";
+import { uploadKnowledge } from "@/lib/uploadFile";
 
 interface ChatProps {
   agent?: Agent;
@@ -124,6 +126,19 @@ export default function Chat({ agent, preview }: ChatProps) {
     }
   }
 
+  function like({ index, ...message }: any) {
+    const prevMessage = messages[index - 1];
+    const sample = `User: ${prevMessage.content}. Correct answer: ${message.content}`;
+
+    const file = new File(
+      [sample],
+      `rhlf-${nanoid()}-${prevMessage.content}.txt`,
+      { type: "text/plain" }
+    );
+
+    uploadKnowledge(file, agent);
+  }
+
   return (
     <div
       className={cn(
@@ -214,7 +229,7 @@ export default function Chat({ agent, preview }: ChatProps) {
         </div>
 
         <div className="space-y-2 p-4">
-          {messages.map((m) => (
+          {messages.map((m, index) => (
             <div ref={divRef} key={m.id}>
               <Markdown
                 remarkPlugins={[remarkGfm]}
@@ -228,12 +243,19 @@ export default function Chat({ agent, preview }: ChatProps) {
 
               {m.role === "assistant" && (
                 <div className="flex gap-2 text-muted-foreground mt-3 ml-3">
-                  <ThumbsDown size={14} />
-                  <ThumbsUp size={14} className="-mt-1" />
+                  <button>
+                    <ThumbsDown size={14} />
+                  </button>
+                  <button
+                    className="-mt-2 text-muted-foreground"
+                    onClick={() => like({ ...m, index: index })}
+                  >
+                    <ThumbsUp size={14} />
+                  </button>
 
                   {mode === "web" && (
                     <p className="text-xs -mt-1">
-                      hit like if you want update knowledge with this web
+                      press like to update agent knowledge with this web
                       response
                     </p>
                   )}
