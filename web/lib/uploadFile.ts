@@ -1,9 +1,11 @@
+import { setAgent } from "@/app/actions";
 import { Agent, Document } from "@/types/common";
-import { Dispatch, SetStateAction } from "react";
 
-export const uploadFile = async (file: File, fileIndex: number, setAgent: Dispatch<SetStateAction<Agent>>) => {
+export const uploadKnowledge = async (file: File, agent: Agent) => {
     const formData = new FormData();
     formData.append("file", file);
+
+    const { id, knowledge } = agent
 
     try {
         const response = await fetch("https://aleria2.stage.twl.ae/v1/ingest", {
@@ -15,19 +17,15 @@ export const uploadFile = async (file: File, fileIndex: number, setAgent: Dispat
         });
 
         const { data }: { data: Document[] } = await response.json();
-        console.log(`File ${fileIndex + 1} uploaded successfully:`, data);
-        setAgent((prevAgent) => ({
-            ...prevAgent,
-            knowledge: [
-                ...prevAgent.knowledge,
-                ...data.map(({ doc_id, doc_metadata }) => ({
-                    name: doc_metadata.file_name,
-                    doc_id,
-                })),
-            ],
-        }));
+        console.log(`File uploaded successfully ${file.name}:`, data);
+        await setAgent(id, {
+            ...agent, knowledge: [...knowledge, ...data.map(({ doc_id, doc_metadata }) => ({
+                name: doc_metadata.file_name,
+                doc_id,
+            })),]
+        });
     } catch (error) {
-        console.error(`Error uploading file ${fileIndex + 1}:`, error);
+        console.error(`Error uploading file ${file.name}:`, error);
         throw error;
     }
 };
