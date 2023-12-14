@@ -4,7 +4,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import _ from "lodash";
 
-import { Agent, ChatMode } from "@/types/common";
+import { Agent, ChatMode, Completion } from "@/types/common";
 import { nanoid } from "ai";
 import { useChat } from "ai/react";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,10 @@ export default function Chat({ agent, preview }: ChatProps) {
 
   const router = useRouter();
 
+  const [isBottom, setIsBottom] = useState(false);
+  const [isWebLoading, setWebIsloading] = useState(false);
+  const [webContent, setWebContent] = useState("");
+
   const {
     messages,
     input,
@@ -52,7 +56,7 @@ export default function Chat({ agent, preview }: ChatProps) {
     error,
     reload,
   } = useChat({
-    body: { agent, mode },
+    body: { agent, mode, webContent },
     api: "/api/chat",
     initialMessages: agent?.history,
   });
@@ -63,7 +67,46 @@ export default function Chat({ agent, preview }: ChatProps) {
 
   const divRef = useRef<HTMLDivElement>(null);
 
-  const [isBottom, setIsBottom] = useState(false);
+  async function getWebContext(input: string) {
+    setWebIsloading(true);
+    const queryBody = {
+      system_prompt: `you are NOT ai assistant. you are formatter. answer brief. format that user question for web search system: ${input}. YOU RESPOND ONLY with JUST 1 short completed sentence that google will understand. your response is READY TO USE. if you have more than 1 – provide ONLY first.`,
+      prompt: input,
+    };
+
+    const queryResponse = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/v1/completions`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(queryBody),
+      }
+    );
+
+    const queryData = (await queryResponse.json()) as Completion;
+    const query = queryData.choices[0].message.content.replace(
+      /[^a-zA-Z ]/g,
+      ""
+    );
+
+    const searchResponse = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/v1/search?query=${query}&limit=1`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      }
+    );
+
+    const search = await searchResponse.json();
+    setWebContent(search.map((s: any) => s.content).join(" "));
+    setWebIsloading(false);
+  }
 
   useEffect(() => {
     const handleScroll = () => {
@@ -229,7 +272,7 @@ export default function Chat({ agent, preview }: ChatProps) {
         </div>
 
         <div className="space-y-2 p-4">
-          {messages.map((m, index) => (
+          {messages.map((m) => (
             <div ref={divRef} key={m.id}>
               <Markdown
                 remarkPlugins={[remarkGfm]}
@@ -270,11 +313,23 @@ export default function Chat({ agent, preview }: ChatProps) {
               <Dot className="animate-pulse" />
             </div>
           )}
+          {isWebLoading && (
+            <div className="flex gap-2">
+              <Loader2 className="text-primary animate-spin" />
+              searching the web...
+            </div>
+          )}
         </div>
       </div>
       <div className="px-4 pt-3 pb-3 bg-card sticky bottom-0">
         <form
-          onSubmit={handleSubmit}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (mode === "web") {
+              await getWebContext(input);
+            }
+            // handleSubmit(e);
+          }}
           className="min-w-[30rem] flex items-center"
         >
           {!preview && agent && <MultiFileUpload hidden agent={agent} />}
