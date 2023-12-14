@@ -7,6 +7,8 @@ import _ from "lodash";
 import { Agent, ChatMode } from "@/types/common";
 import { useChat } from "ai/react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertCircle,
   ChevronRight,
@@ -17,15 +19,13 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { Input, Label } from "../ui/input";
-import { cn } from "@/lib/utils";
+import bg from "@/public/aleria.png";
 
+import { cn } from "@/lib/utils";
 import { useParams, useRouter } from "next/navigation";
 import { del, setAgent } from "@/app/actions";
 import { Alert, AlertTitle } from "../ui/alert";
-import bg from "@/public/aleria.png";
 import { useEffect, useRef, useState } from "react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MultiFileUpload from "../chat-knowledge-upload";
 
 interface ChatProps {
@@ -34,6 +34,10 @@ interface ChatProps {
 }
 
 export default function Chat({ agent, preview }: ChatProps) {
+  const { id, mode } = useParams<{ id: string; mode: ChatMode }>();
+
+  const router = useRouter();
+
   const {
     messages,
     input,
@@ -44,7 +48,7 @@ export default function Chat({ agent, preview }: ChatProps) {
     error,
     reload,
   } = useChat({
-    body: agent,
+    body: { agent, mode },
     api: "/api/chat",
     initialMessages: agent?.history,
   });
@@ -98,10 +102,6 @@ export default function Chat({ agent, preview }: ChatProps) {
 
   const userCn =
     "ml-auto bg-primary text-green-900 dark:text-primary-foreground";
-
-  const { id, mode } = useParams<{ id: string; mode: ChatMode }>();
-
-  const router = useRouter();
 
   async function onDelete() {
     if (confirm("Do you really want to delete?")) {

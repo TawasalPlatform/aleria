@@ -1,4 +1,4 @@
-import { Chunk, ChunksResponse, Agent } from "@/types/common";
+import { Chunk, ChunksResponse, Agent, ChatMode } from "@/types/common";
 import { Message, StreamingTextResponse, nanoid } from "ai";
 
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
@@ -22,12 +22,14 @@ const prompt = `Your rules are:
 - Act as an expert in the relevant fields and avoid disclaimers about not being a professional or expert.
 - Only engage in discussions about safety when it is not obviously important but very crucial.`;
 
-interface RequestBody extends Agent {
+interface RequestBody {
   messages: Message[];
+  agent: Agent;
+  mode: ChatMode;
 }
 
 export async function POST(req: Request) {
-  const { messages, ...agent }: RequestBody = await req.json();
+  const { messages, agent, mode }: RequestBody = await req.json();
 
   const { instructions, name, knowledge, id, history } = agent;
 
@@ -38,7 +40,9 @@ export async function POST(req: Request) {
 
   let docs_ids: string[] = [];
 
-  if (knowledge && knowledge.length > 0) {
+  const isUseContext = knowledge && knowledge.length > 0 && mode === "knowledge"
+
+  if (isUseContext) {
     const chunksBody = {
       context_filter: {
         docs_ids: knowledge.map(({ doc_id }) => doc_id),
@@ -73,7 +77,7 @@ export async function POST(req: Request) {
       ...messages,
     ],
     include_sources: true,
-    use_context: knowledge && knowledge.length > 0 ? true : false,
+    use_context: isUseContext,
     context_filter: {
       docs_ids,
     },
