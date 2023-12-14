@@ -4,7 +4,8 @@ import { ChangeEvent, Dispatch, SetStateAction, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
-import { Agent, Document } from "@/types/common";
+import { Agent } from "@/types/common";
+import { uploadFile } from "@/lib/uploadFile";
 
 interface MultiFileUploadProps {
   agent: Agent;
@@ -28,7 +29,7 @@ const MultiFileUpload = ({
       await Promise.all(
         filesArray.map(async (file, index) => {
           try {
-            await uploadFile(file, index);
+            await uploadFile(file, index, setAgent);
           } catch (error) {
             // Handle errors during file upload
             console.error(`Error uploading file ${index + 1}:`, error);
@@ -43,37 +44,6 @@ const MultiFileUpload = ({
       console.error("Error uploading files:", error);
     } finally {
       setIsLoading(false); // Set loading to false when the file upload process completes (either success or failure)
-    }
-  };
-
-  const uploadFile = async (file: File, index: number) => {
-    const formData = new FormData();
-    formData.append("file", file);
-
-    try {
-      const response = await fetch("https://aleria2.stage.twl.ae/v1/ingest", {
-        method: "POST",
-        body: formData,
-        headers: {
-          Accept: "application/json",
-        },
-      });
-
-      const { data }: { data: Document[] } = await response.json();
-      console.log(`File ${index + 1} uploaded successfully:`, data);
-      setAgent((prevAgent) => ({
-        ...prevAgent,
-        knowledge: [
-          ...prevAgent.knowledge,
-          ...data.map(({ doc_id, doc_metadata }) => ({
-            name: doc_metadata.file_name,
-            doc_id,
-          })),
-        ],
-      }));
-    } catch (error) {
-      console.error(`Error uploading file ${index + 1}:`, error);
-      throw error;
     }
   };
 
