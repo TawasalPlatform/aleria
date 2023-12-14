@@ -31,8 +31,9 @@ export async function POST(req: Request) {
 
   const { instructions, name, knowledge, id, history } = agent;
 
-  const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
-    }. ${prompt}`;
+  const systemPrompt = `Your name is ${name}. You act this: ${
+    instructions || "You are AI assistant"
+  }. ${prompt}`;
 
   console.log("HISTORY", history);
 
@@ -47,13 +48,16 @@ export async function POST(req: Request) {
       limit: 3,
     };
 
-    const chunksResponse = await fetch("https://aleria2.stage.twl.ae/v1/chunks", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(chunksBody),
-    });
+    const chunksResponse = await fetch(
+      "https://aleria2.stage.twl.ae/v1/chunks",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(chunksBody),
+      }
+    );
 
     const chunks = (await chunksResponse.json()) as ChunksResponse;
     docs_ids = chunks.data.map((chunk: Chunk) => chunk.document.doc_id);
