@@ -99,7 +99,7 @@ export default function Chat({ agent, preview }: ChatProps) {
     setWebIsloading("thinking");
 
     const query = await queryWithSystemPrompt(
-      sPromptMakeWebQuery + input,
+      sPromptMakeWebQuery + input + ". Formatted query:\n",
       input
     );
 
@@ -348,7 +348,7 @@ export default function Chat({ agent, preview }: ChatProps) {
             <div className="flex gap-2 mt-4 ml-2 text-muted-foreground text-sm items-center">
               <Loader2 className="text-primary animate-spin" size={16} />
               {webLoadingState === "thinking" && <>thinking...</>}
-              {webLoadingState === "query" && <>searching '${webQuery}'...</>}
+              {webLoadingState === "query" && <>searching '{webQuery}'...</>}
               {webLoadingState === "summarizing" && <>summarizing results...</>}
             </div>
           )}
