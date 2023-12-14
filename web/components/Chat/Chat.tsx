@@ -241,7 +241,7 @@ export default function Chat({ agent, preview }: ChatProps) {
                 {m.content}
               </Markdown>
 
-              {m.role === "assistant" && (
+              {/* {m.role === "assistant" && (
                 <div className="flex gap-2 text-muted-foreground mt-3 ml-3">
                   <button>
                     <ThumbsDown size={14} />
@@ -260,7 +260,7 @@ export default function Chat({ agent, preview }: ChatProps) {
                     </p>
                   )}
                 </div>
-              )}
+              )} */}
             </div>
           ))}
           {isLoading && (
