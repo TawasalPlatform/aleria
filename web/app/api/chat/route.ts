@@ -104,7 +104,7 @@ export async function POST(req: Request) {
 
     const searchData = await searchResponse.json()
     console.log(searchData, 'searchDatasearchDatasearchData')
-    webContent = searchData.data.map((d: any) => d.content).join(' ')
+    webContent = JSON.stringify(searchData.data)
 
   }
 
