@@ -9,11 +9,11 @@ import time
 from http import HTTPStatus
 from typing import AsyncGenerator, Dict, List, Optional, Tuple, Union
 
-# from aioprometheus import MetricsMiddleware
-# from aioprometheus.asgi.starlette import metrics
+from aioprometheus import MetricsMiddleware
+from aioprometheus.asgi.starlette import metrics
 import fastapi
 import uvicorn
-from fastapi import Request
+from fastapi import Request, FastAPI, File, UploadFile, HTTPException, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse, Response
@@ -34,14 +34,23 @@ from vllm.sampling_params import SamplingParams
 from vllm.transformers_utils.tokenizer import get_tokenizer
 from vllm.utils import random_uuid
 
+import chromadb
+import uuid
+import fitz
+from concurrent.futures import ThreadPoolExecutor
+
+
 TIMEOUT_KEEP_ALIVE = 5  # seconds
 
-logger = init_logger(__name__)
+# logger = init_logger(__name__)
 served_model = None
 app = fastapi.FastAPI()
+
+chroma_client = chromadb.PersistentClient(path="./data")
+collection = chroma_client.get_or_create_collection("docs")
+
 engine = None
 response_role = None
-
 
 def parse_args():
     parser = argparse.ArgumentParser(
@@ -81,12 +90,95 @@ def parse_args():
                         help="The role name to return if "
                         "`request.add_generation_prompt=true`.")
 
-    parser = AsyncEngineArgs.add_cli_args(parser)
+    # parser = AsyncEngineArgs.add_cli_args(parser)
     return parser.parse_args()
 
 
-# app.add_middleware(MetricsMiddleware)  # Trace HTTP server metrics
-# app.add_route("/metrics", metrics)  # Exposes HTTP metrics
+
+def get_page_text(page):
+    return page.get_text()
+
+def process_pdf(file, collection):
+    documents = []
+    metadatas = []
+    ids = []
+
+    file_content = file.file.read()
+    with fitz.open(stream=file_content, filetype="pdf") as doc:
+        # Получение списка страниц
+        pages = [doc[i] for i in range(len(doc))]
+
+        # Обработка страниц параллельно
+        with ThreadPoolExecutor() as executor:
+            texts = list(executor.map(get_page_text, pages))
+
+        for page_num in range(len(doc)):
+            page = doc[page_num]
+            page_text = page.get_text()
+
+            # Генерация метаданных и идентификатора для каждой страницы
+            page_id = str(uuid.uuid4())
+            page_metadata = {'page': page_num + 1, 'file_name': file.filename, 'id': page_id }
+
+            documents.append(page_text)
+            metadatas.append(page_metadata)
+            ids.append(page_id)
+
+    return documents, metadatas, ids
+
+@app.post("/v1/ingest")
+async def upload_knowledge(file: UploadFile = File(...)):
+    documents, metadatas, ids = process_pdf(file, collection)
+    collection.add(documents=documents, metadatas=metadatas, ids=ids)
+
+    # Создание списка документов для ответа
+    document_data = [
+        {"object": {} , "doc_id": doc_id, "doc_metadata": meta}
+        for doc, doc_id, meta in zip(documents, ids, metadatas)
+    ]
+
+    # Возвращение списка документов в ответе
+    return JSONResponse(content={"data": document_data})
+
+@app.get('/v1/retrieval')
+def get_retrieval(q: str = Query(..., description="Search query"),
+                  limit: int = Query(10, description="Results limit")):
+    print(q, limit)
+
+    try:
+        result = collection.query(
+            query_texts=[q],
+            n_results=limit,
+            include=["documents"]
+        )
+
+        return result
+    except Exception as e:
+        # Возвращение ошибки, если что-то пошло не так
+        raise HTTPException(status_code=400, detail=str(e))
+
+if __name__ == "__main__":
+    args = parse_args()
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=args.allowed_origins,
+        allow_credentials=args.allow_credentials,
+        allow_methods=args.allowed_methods,
+        allow_headers=args.allowed_headers,
+    )
+
+    chroma_client.heartbeat()
+
+    uvicorn.run(app,
+                host=args.host,
+                port=args.port,
+                log_level="info",
+                timeout_keep_alive=TIMEOUT_KEEP_ALIVE)
+
+
+app.add_middleware(MetricsMiddleware)  # Trace HTTP server metrics
+app.add_route("/metrics", metrics)  # Exposes HTTP metrics
 
 
 def create_error_response(status_code: HTTPStatus,
@@ -221,6 +313,30 @@ async def create_chat_completion(request: ChatCompletionRequest,
         - function_call (Users should implement this by themselves)
         - logit_bias (to be supported by vLLM engine)
     """
+    if hasattr(request, 'tools'):
+        retrieval_tool = next((tool for tool in request.tools if tool["type"] == "retrieval"), None)
+        if retrieval_tool and "doc_ids" in retrieval_tool:
+            doc_ids = retrieval_tool["doc_ids"]
+            try:
+                lastMessage = request.messages[-1]["content"]
+
+                retrieval_result = collection.query(
+                    query_texts=[lastMessage],
+                    n_results=3,
+                    include=["documents"],
+                    where={"id": {"$in": doc_ids}}
+                )
+
+                # Вставка текста документов в запрос
+                retrieval_content = "\n".join(retrieval_result['documents'])
+
+                # Модификация последнего сообщения пользователя, добавляя контекст извлеченных документов
+                if isinstance(request.messages, list) and request.messages:
+                    request.messages[-1]["content"] = 'Context:\n' + retrieval_content + "\n" + request.messages[-1]["content"]
+
+            except Exception as e:
+                raise HTTPException(status_code=400, detail=str(e))
+
     error_check_ret = await check_model(request)
     if error_check_ret is not None:
         return error_check_ret
@@ -739,6 +855,8 @@ if __name__ == "__main__":
 
     # Register labels for metrics
     add_global_metrics_labels(model_name=engine_args.model)
+
+    chroma_client.heartbeat()
 
     uvicorn.run(app,
                 host=args.host,
