@@ -81,13 +81,6 @@ export async function POST(req: Request) {
       : ""
   }${webContent}`;
 
-  const prefix = "<|im_start|>";
-  const suffix = "<|im_end|>\n";
-  const sys_format = prefix + "system\n" + systemPrompt + suffix;
-  const user_format = prefix + "user\n" + suffix;
-  const assistant_format = prefix + "assistant\n";
-  const input_text = sys_format + user_format + assistant_format;
-
   const toolBox = {
     retrieval: {
       type: "retrieval",
@@ -96,16 +89,20 @@ export async function POST(req: Request) {
     web: { type: "web" },
   };
 
+  const msgs =
+    messages.length === 1
+      ? [
+          {
+            role: "user",
+            content: systemPrompt + "\n I said:" + messages[0].content,
+          },
+        ]
+      : messages;
+
   const chatBody = {
     stream: true,
     model: "TheBloke/Mistral-7B-Instruct-v0.2-AWQ",
-    messages: [
-      {
-        role: "user",
-        content: input_text,
-      },
-      ...messages,
-    ],
+    messages: msgs,
     // tools: [toolBox[mode]],
   };
 
