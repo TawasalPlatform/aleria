@@ -44,16 +44,8 @@ export async function POST(req: Request) {
   console.log("WEBCONTENT", webContent);
   console.log("MODE", mode);
 
-
-  const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"}.
-  ${prompt}
-  ${webContent && mode === 'web' ? "Use this info from web as a context to answer user question:" : ""}${webContent}`;
-
-
-
   // const isUseContext =
   //   knowledge && knowledge.length > 0 && mode === "retrieval";
-
 
   // if (isUseContext) {
   //   const chunksBody = {
@@ -79,19 +71,38 @@ export async function POST(req: Request) {
   //   docs_ids = chunks.data.map((chunk: Chunk) => chunk.document.doc_id);
   // }
 
+  const systemPrompt = `Your name is ${name}. You act this: ${
+    instructions || "You are AI assistant"
+  }.
+  ${prompt}
+  ${
+    webContent && mode === "web"
+      ? "Use this info from web as a context to answer user question:"
+      : ""
+  }${webContent}`;
+
+  const prefix = "<|im_start|>";
+  const suffix = "<|im_end|>\n";
+  const sys_format = prefix + "system\n" + systemPrompt + suffix;
+  const user_format = prefix + "user\n" + suffix;
+  const assistant_format = prefix + "assistant\n";
+  const input_text = sys_format + user_format + assistant_format;
+
   const toolBox = {
-    retrieval: { type: "retrieval", docs_ids: knowledge.map(({ doc_id }) => doc_id) },
-    web: { type: "web" }
-  }
+    retrieval: {
+      type: "retrieval",
+      docs_ids: knowledge.map(({ doc_id }) => doc_id),
+    },
+    web: { type: "web" },
+  };
 
   const chatBody = {
     stream: true,
     model: "TheBloke/Mistral-7B-Instruct-v0.2-AWQ",
     messages: [
       {
-        role: "system",
-        content: systemPrompt,
-        id: nanoid(),
+        role: "user",
+        content: input_text,
       },
       ...messages,
     ],
@@ -111,8 +122,8 @@ export async function POST(req: Request) {
     }
   );
 
-  console.log(chatResponse.url, "CHAT RESP")
-  console.log(chatResponse.status, "CHAT RESP")
+  console.log(chatResponse.url, "CHAT RESP");
+  console.log(chatResponse.status, "CHAT RESP");
 
   // const textStream = OpenAIStream(chatResponse) // THIS IS DEFAULT ONE, MY PARSER IS BELOW
 

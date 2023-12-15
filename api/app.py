@@ -173,6 +173,10 @@ def get_retrieval(q: str = Query(..., description="Search query"),
         # Возвращение ошибки, если что-то пошло не так
         raise HTTPException(status_code=400, detail=str(e))
 
+
+app.add_middleware(MetricsMiddleware)  # Trace HTTP server metrics
+app.add_route("/metrics", metrics)  # Exposes HTTP metrics
+
 def create_error_response(status_code: HTTPStatus,
                           message: str) -> JSONResponse:
     return JSONResponse(ErrorResponse(message=message,
