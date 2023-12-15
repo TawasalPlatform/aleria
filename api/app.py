@@ -812,10 +812,11 @@ async def create_completion(request: CompletionRequest, raw_request: Request):
 
     return response
 
+search_service = SearchService()
+
 @app.get("/v1/search")
 def search(request: Request, query: str, limit: int):
-    service = request.state.injector.get(SearchService)
-    content = jsonable_encoder(service.search(query, limit))
+    content = jsonable_encoder(search_service.search(query, limit))
     return JSONResponse(content=content)
 
 if __name__ == "__main__":
