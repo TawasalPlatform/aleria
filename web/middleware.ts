@@ -8,6 +8,7 @@ const users = [
   ["dev", "dev"],
   ["IHC", "ChiAbuDhabi2023!"],
   ["CHI", "AY5QJCESavxjHk7Ub3GtLW"],
+  ["g42", "QNSYfFn2ekD4HpzV9rvgBx"],
 ];
 
 export function middleware(req: NextRequest) {
@@ -23,8 +24,8 @@ export function middleware(req: NextRequest) {
         user === validUser && pwd === validPassword
     );
 
-    const newHeaders = new Headers(req.headers)
-    newHeaders.set('user', user)
+    const newHeaders = new Headers(req.headers);
+    newHeaders.set("user", user);
 
     if (isValidUser) {
       return NextResponse.next({ request: { headers: newHeaders } });
