@@ -9,10 +9,11 @@ const useGetWebContext = () => {
     null | "thinking" | "query" | "summarizing"
   >(null);
   const [webQuery, setWebQuery] = useState("");
-  const [webContent, setWebContent] = useState("");
 
   async function getWebContext(input: string) {
     setWebIsloading("thinking");
+
+    console.log({ input })
 
     const query = await queryWithSystemPrompt(
       sPromptMakeWebQuery + input,
@@ -49,13 +50,14 @@ const useGetWebContext = () => {
       input
     );
 
-    setWebContent(webContentSummarized);
+
     setWebIsloading(null);
 
     setWebQuery("");
+    return webContentSummarized
   }
 
-  return { webLoadingState, webContent, webQuery, getWebContext };
+  return { webLoadingState, webQuery, getWebContext };
 };
 
 export default useGetWebContext;
@@ -81,6 +83,6 @@ async function queryWithSystemPrompt(systemPrompt: string, prompt: string) {
   );
 
   const queryData = (await queryResponse.json()) as Completion;
-  console.log(queryData, "queryData");
-  return queryData.choices[0].text.replace(/[^a-zA-Z ]/g, "");
+  console.log({ queryData: queryData.choices[0].text });
+  return queryData.choices[0].text.replace(/[^a-zA-Z\d ]/g, "");
 }

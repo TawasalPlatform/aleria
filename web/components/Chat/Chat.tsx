@@ -43,9 +43,7 @@ export default function Chat({ agent, preview }: ChatProps) {
 
   const router = useRouter();
 
-  const { getWebContext, webContent, webLoadingState, webQuery } =
-    useGetWebContext();
-
+  const { getWebContext, webLoadingState, webQuery } = useGetWebContext();
 
   const {
     messages,
@@ -63,8 +61,7 @@ export default function Chat({ agent, preview }: ChatProps) {
   });
 
   useEffect(() => {
-    console.log("AGENT", agent);
-    console.log(messages);
+    console.log({ agent });
   }, [agent]);
 
   const userCn =
@@ -250,9 +247,11 @@ export default function Chat({ agent, preview }: ChatProps) {
           onSubmit={async (e) => {
             e.preventDefault();
             if (mode === "web") {
-              await getWebContext(input);
+              const webContent = await getWebContext(input);
+              console.log({ webContent });
+              return handleSubmit(e, { data: { webContent } });
             }
-            handleSubmit(e, { data: { webContent } });
+            return handleSubmit(e, { data: {} });
           }}
           className="min-w-[30rem] flex items-center"
         >

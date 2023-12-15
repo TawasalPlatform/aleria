@@ -65,7 +65,7 @@ export async function POST(req: Request) {
       documents: string[];
     };
 
-    context = documents.join(";");
+    context = documents?.join(";");
   }
 
   const usedContextByMode = {
