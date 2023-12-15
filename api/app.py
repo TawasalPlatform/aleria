@@ -825,6 +825,14 @@ def search(request: Request, query: str, limit: int):
 if __name__ == "__main__":
     args = parse_args()
 
+    # app.add_middleware(
+    #     CORSMiddleware,
+    #     allow_origins=args.allowed_origins,
+    #     allow_credentials=args.allow_credentials,
+    #     allow_methods=args.allowed_methods,
+    #     allow_headers=args.allowed_headers,
+    # )
+
     logger.info(f"args: {args}")
 
     if args.served_model_name is not None:
