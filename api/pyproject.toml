@@ -1,0 +1,24 @@
+[tool.poetry]
+name = "api"
+version = "0.1.0"
+description = ""
+authors = ["timothy <git@timothyklim.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+aioprometheus = "^23.3.0"
+fastapi = "^0.105.0"
+uvicorn = "^0.24.0.post1"
+vllm = "^0.2.5"
+python-multipart = "^0.0.6"
+pypdf2 = "^3.0.1"
+chromadb = "^0.4.20"
+fitz = "^0.0.1.dev2"
+frontend = "^0.0.3"
+tools = "^0.1.9"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
