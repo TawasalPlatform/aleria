@@ -17,6 +17,7 @@ from fastapi import Request, FastAPI, File, UploadFile, HTTPException, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse, Response
+from fastapi.encoders import jsonable_encoder
 
 from vllm.engine.arg_utils import AsyncEngineArgs
 from vllm.engine.async_llm_engine import AsyncLLMEngine
@@ -39,7 +40,7 @@ import uuid
 import fitz
 from concurrent.futures import ThreadPoolExecutor
 
-from search.search_router import search_router
+from search.search_service import SearchService
 
 TIMEOUT_KEEP_ALIVE = 5  # seconds
 
@@ -171,30 +172,6 @@ def get_retrieval(q: str = Query(..., description="Search query"),
     except Exception as e:
         # Возвращение ошибки, если что-то пошло не так
         raise HTTPException(status_code=400, detail=str(e))
-
-if __name__ == "__main__":
-    args = parse_args()
-
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=args.allowed_origins,
-        allow_credentials=args.allow_credentials,
-        allow_methods=args.allowed_methods,
-        allow_headers=args.allowed_headers,
-    )
-
-    chroma_client.heartbeat()
-
-    uvicorn.run(app,
-                host=args.host,
-                port=args.port,
-                log_level="info",
-                timeout_keep_alive=TIMEOUT_KEEP_ALIVE)
-
-
-app.add_middleware(MetricsMiddleware)  # Trace HTTP server metrics
-app.add_route("/metrics", metrics)  # Exposes HTTP metrics
-
 
 def create_error_response(status_code: HTTPStatus,
                           message: str) -> JSONResponse:
@@ -835,11 +812,14 @@ async def create_completion(request: CompletionRequest, raw_request: Request):
 
     return response
 
+@app.get("/search")
+def search(request: Request, query: str, limit: int):
+    service = request.state.injector.get(SearchService)
+    content = jsonable_encoder(service.search(query, limit))
+    return JSONResponse(content=content)
 
 if __name__ == "__main__":
     args = parse_args()
-
-    app.include_router(search_router)
 
     app.add_middleware(
         CORSMiddleware,
