@@ -5,7 +5,7 @@ import {
   ChatMode,
   Completion,
 } from "@/types/common";
-import { Message, StreamingTextResponse, nanoid } from "ai";
+import { Message, OpenAIStream, StreamingTextResponse, nanoid } from "ai";
 
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
 import { setAgent } from "@/app/actions";
@@ -85,17 +85,16 @@ export async function POST(req: Request) {
   }
 
   const chatBody = {
-    stream: true,
-    model: "",
+    model: "TheBloke/Mistral-7B-Instruct-v0.2-AWQ",
     messages: [
-      {
-        role: "system",
-        content: systemPrompt,
-        id: nanoid(),
-      },
+      // {
+      //   role: "system",
+      //   content: systemPrompt,
+      //   id: nanoid(),
+      // },
       ...messages,
     ],
-    tools: [toolBox[mode]],
+    // tools: [toolBox[mode]],
   };
 
   console.log("CHAT BODY", chatBody);
@@ -111,27 +110,33 @@ export async function POST(req: Request) {
     }
   );
 
-  const textStream = OpenAILikeStream(chatResponse, {
-    // onStart: async () => {
-    //   console.log("Stream started");
-    // },
-    // onCompletion: async (completion) => {
-    //   console.log("Completion completed", completion);
-    // },
-    onFinal: async (completion) => {
-      console.log("Stream completed", completion);
-      await setAgent(id, {
-        ...agent,
-        history: [
-          ...messages,
-          { role: "assistant", content: completion, id: nanoid() },
-        ],
-      });
-    },
-    // onToken: async (token) => {
-    //   console.log("Token received", token);
-    // },
-  });
+  console.log(chatResponse.url, "CHAT RESP")
+  console.log(chatResponse.status, "CHAT RESP")
+  console.log(await chatResponse.json(), "CHAT RESP")
+
+  const textStream = OpenAIStream(chatResponse) // THIS IS DEFAULT ONE, MY PARSER IS BELOW
+
+  // const textStream = OpenAILikeStream(chatResponse, {
+  //   // onStart: async () => {
+  //   //   console.log("Stream started");
+  //   // },
+  //   // onCompletion: async (completion) => {
+  //   //   console.log("Completion completed", completion);
+  //   // },
+  //   onFinal: async (completion) => {
+  //     console.log("Stream completed", completion);
+  //     await setAgent(id, {
+  //       ...agent,
+  //       history: [
+  //         ...messages,
+  //         { role: "assistant", content: completion, id: nanoid() },
+  //       ],
+  //     });
+  //   },
+  //   // onToken: async (token) => {
+  //   //   console.log("Token received", token);
+  //   // },
+  // });
 
   return new StreamingTextResponse(textStream);
 }
