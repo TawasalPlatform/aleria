@@ -126,7 +126,7 @@ export default function Chat({ agent, preview }: ChatProps) {
                   </div>
                 )}
               </div>
-              {/* {!preview && (
+              {!preview && (
                 <Tabs
                   onValueChange={(mode) => router.push(`/chat/${id}/${mode}`)}
                   defaultValue={mode}
@@ -136,7 +136,7 @@ export default function Chat({ agent, preview }: ChatProps) {
                     <TabsTrigger value="web">Web</TabsTrigger>
                   </TabsList>
                 </Tabs>
-              )} */}
+              )}
             </div>
             <div>
               {error && (
