@@ -38,7 +38,7 @@ const useChatAutoScroll = (isLoading: boolean, messages: Message[]) => {
         behavior: "smooth",
       });
     }
-  }, 0);
+  }, 100);
 
   useEffect(() => {
     debouncedScrollToBottom();

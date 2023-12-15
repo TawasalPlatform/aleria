@@ -4,7 +4,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import _ from "lodash";
 
-import { Agent, ChatMode, Completion } from "@/types/common";
+import { Agent, ChatMode } from "@/types/common";
 import { nanoid } from "ai";
 import { useChat } from "ai/react";
 import { Button } from "@/components/ui/button";
