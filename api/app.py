@@ -37,6 +37,7 @@ from vllm.utils import random_uuid
 import chromadb
 import uuid
 import fitz
+import os
 from concurrent.futures import ThreadPoolExecutor
 
 from search.search_service import SearchService
@@ -99,12 +100,21 @@ def parse_args():
 def get_page_text(page):
     return page.get_text()
 
+def save_to_disk(text, directory, filename):
+    """Save text to a file in the specified directory."""
+    os.makedirs(directory, exist_ok=True)
+    filepath = os.path.join(directory, filename)
+    with open(filepath, 'w', encoding='utf-8') as file:
+        file.write(text)
+
 def process_pdf(file, collection):
     documents = []
     metadatas = []
     ids = []
 
     file_content = file.file.read()
+    save_to_disk(file_content, './data/docs', file.filename)
+
     with fitz.open(stream=file_content, filetype="pdf") as doc:
         # Получение списка страниц
         pages = [doc[i] for i in range(len(doc))]
@@ -159,15 +169,10 @@ def get_retrieval(q: str = Query(..., description="Search query"),
                 include=["documents"],
                 where={"id": {"$in": doc_ids_list}}
             )
-        else:
-            # Обычный запрос без фильтрации по doc_ids
-            result = collection.query(
-                query_texts=[q],
-                n_results=limit,
-                include=["documents"]
-            )
 
-        return result
+            return result
+
+        return HTTPException(status_code=400, detail="doc_ids doesn't specified")
     except Exception as e:
         # Возвращение ошибки, если что-то пошло не так
         raise HTTPException(status_code=400, detail=str(e))
