@@ -76,10 +76,7 @@ export async function POST(req: Request) {
   const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
     }.
   ${prompt}
-  ${webContent && mode === "web"
-      ? "Use this info from web as a context to answer user question:"
-      : ""
-    }${webContent}`;
+  ${usedContextByMode[mode]}`;
 
   const toolBox = {
     retrieval: {
