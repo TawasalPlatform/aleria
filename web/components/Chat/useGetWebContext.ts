@@ -53,7 +53,7 @@ const useGetWebContext = () => {
     const webContentSummarized = await queryWithSystemPrompt(
       sPromptSummarizer +
         "user asked: " +
-        query +
+        input +
         "output to be summarized: " +
         searchStripped,
       input
