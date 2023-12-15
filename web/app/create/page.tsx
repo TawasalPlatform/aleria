@@ -80,7 +80,7 @@ export default function Create() {
             value="configure"
             onClick={() => setTabState("configure")}
           >
-            Agenture
+            New Agent
           </TabsTrigger>
           <TabsTrigger value="preview" onClick={() => setTabState("preview")}>
             Preview
