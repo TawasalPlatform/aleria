@@ -45,6 +45,16 @@ export interface Completion {
   choices: Choice[];
 }
 
+export interface ChatCompletion {
+  id: string;
+  object: string;
+  created: number;
+  model: string;
+  choices: ChatChoice[];
+  usage: Usage;
+}
+
+
 interface Choice {
   finish_reason: string;
   delta: {
@@ -53,6 +63,15 @@ interface Choice {
   text: string;
   sources: Source[];
   index: number;
+}
+
+interface ChatChoice {
+  index: number;
+  message: {
+    role: string;
+    content: string;
+  };
+  finish_reason: string;
 }
 
 interface Source {
@@ -68,4 +87,11 @@ interface Source {
   text: string;
   previous_texts: string[];
   next_texts: string[];
+}
+
+
+interface Usage {
+  prompt_tokens: number;
+  total_tokens: number;
+  completion_tokens: number;
 }

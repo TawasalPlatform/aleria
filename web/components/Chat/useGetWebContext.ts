@@ -1,7 +1,7 @@
-import { Completion } from "@/types/common";
+import { ChatCompletion } from "openai/resources";
 import { useState } from "react";
 
-const sPromptMakeWebQuery = `you are a formatter. Respond briefly in one short, complete sentence formatted as a Google search query. Provide only the first response if multiple are available. Your answer should be a ready-to-use search query. Format the user's question for a web search engine: `;
+const sPromptMakeWebQuery = `you are a formatter. Respond briefly in one short, complete sentence formatted as a Google search query. Provide only the first response if multiple are available. Your answer should be a ready-to-use search query. DO NOT ADD ANYTHING BESIDES QUERY ITSELF, DO NOT INCLUDE LINKS, Format the user's question for a web search engine: `;
 const sPromptSummarizer = `you are NOT ai assistant. you are formatter. answer brief. format provided raw output based on user input. output: `;
 
 const useGetWebContext = () => {
@@ -65,13 +65,12 @@ export default useGetWebContext;
 async function queryWithSystemPrompt(systemPrompt: string, prompt: string) {
   const queryBody = {
     model: "TheBloke/Mistral-7B-Instruct-v0.2-AWQ",
-    system_prompt: systemPrompt,
     temperature: 0.1,
-    prompt,
+    messages: [{ role: "user", content: systemPrompt }],
   };
 
   const queryResponse = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/v1/completions`,
+    `${process.env.NEXT_PUBLIC_API_URL}/v1/chat/completions`,
     {
       method: "POST",
       headers: {
@@ -82,7 +81,8 @@ async function queryWithSystemPrompt(systemPrompt: string, prompt: string) {
     }
   );
 
-  const queryData = (await queryResponse.json()) as Completion;
-  console.log({ queryData: queryData.choices[0].text });
-  return queryData.choices[0].text.replace(/[^a-zA-Z\d ]/g, "");
+  const queryData = (await queryResponse.json()) as ChatCompletion;
+  const result = queryData.choices[0].message.content
+  console.log({ queryData: result });
+  return result?.replace(/[^a-zA-Z\d ]/g, "") ?? "";
 }
