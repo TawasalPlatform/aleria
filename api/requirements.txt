@@ -1,0 +1,4 @@
+aioprometheus
+fastapi
+uvicorn
+vllm
