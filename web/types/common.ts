@@ -50,10 +50,7 @@ interface Choice {
   delta: {
     content: string;
   };
-  message: {
-    role: string;
-    content: string;
-  };
+  text: string;
   sources: Source[];
   index: number;
 }
