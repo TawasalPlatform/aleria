@@ -15,16 +15,16 @@ const useGetWebContext = () => {
 
     console.log({ input });
 
-    const query = await queryWithSystemPrompt(
-      sPromptMakeWebQuery + input,
-      input
-    );
+    // const query = await queryWithSystemPrompt(
+    //   sPromptMakeWebQuery + input,
+    //   input
+    // );
 
     setWebIsloading("query");
-    setWebQuery(query);
+    setWebQuery(input);
 
     const searchResponse = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/v1/search?query=${query.replace(
+      `${process.env.NEXT_PUBLIC_API_URL}/v1/search?query=${input.replace(
         /"/g,
         ""
       )}&limit=4`,
