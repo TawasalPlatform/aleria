@@ -51,13 +51,14 @@ export async function POST(req: Request) {
     const chunksBody = {
       q: messages[messages.length - 1].content,
       limit: 3,
-      doc_ids: agent.knowledge.map((data) => data.doc_id),
+      doc_ids: agent.knowledge.map((data) => data.doc_id).join(","),
     };
 
-    const chunksResponse = await fetch(
+    const retrievalUrl =
       `${process.env.NEXT_PUBLIC_API_URL}/v1/retrieval` +
-        qs.stringify(chunksBody, { addQueryPrefix: true })
-    );
+      qs.stringify(chunksBody, { addQueryPrefix: true });
+
+    const chunksResponse = await fetch(retrievalUrl);
 
     const { documents } = (await chunksResponse.json()) as {
       documents: string[];
@@ -73,8 +74,9 @@ export async function POST(req: Request) {
     retrieval: "CONTEXT FOR QUESTION:\n" + context,
   };
 
-  const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
-    }.
+  const systemPrompt = `Your name is ${name}. You act this: ${
+    instructions || "You are AI assistant"
+  }.
   ${prompt}
   ${usedContextByMode[mode]}`;
 
@@ -89,18 +91,18 @@ export async function POST(req: Request) {
   const msgs =
     messages.length === 1
       ? [
-        {
-          role: "user",
-          content: systemPrompt + "\n I said:" + messages[0].content,
-        },
-      ]
+          {
+            role: "user",
+            content: systemPrompt + "\n I said:" + messages[0].content,
+          },
+        ]
       : messages;
 
   const chatBody = {
     stream: true,
     model: "TheBloke/Mistral-7B-Instruct-v0.2-AWQ",
     messages: msgs,
-    temperature: 0.1, 
+    temperature: 0.1,
     // tools: [toolBox[mode]],
   };
 
