@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   const { messages, agent, mode, data }: RequestBody = await req.json();
 
   const { instructions, name, knowledge, id, history } = agent;
-  const { webContent } = data
+  const { webContent } = data;
 
   console.log({ history });
   console.log({ webContent });
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
   if (mode === "retrieval" && knowledge && knowledge.length > 0) {
     const chunksBody = {
       q: messages[messages.length - 1].content,
-      limit: 3,
+      limit: 5,
       doc_ids: agent.knowledge.map((data) => data.doc_id).join(","),
     };
 
@@ -75,8 +75,9 @@ export async function POST(req: Request) {
     retrieval: "CONTEXT FOR QUESTION:\n" + context,
   };
 
-  const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
-    }.
+  const systemPrompt = `Your name is ${name}. You act this: ${
+    instructions || "You are AI assistant"
+  }.
   ${prompt}
   ${usedContextByMode[mode]}`;
 
@@ -91,11 +92,11 @@ export async function POST(req: Request) {
   const msgs =
     messages.length === 1
       ? [
-        {
-          role: "user",
-          content: systemPrompt + "\n I said:" + messages[0].content,
-        },
-      ]
+          {
+            role: "user",
+            content: systemPrompt + "\n I said:" + messages[0].content,
+          },
+        ]
       : messages;
 
   const chatBody = {
