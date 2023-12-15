@@ -35,7 +35,7 @@ export interface ChunksResponse {
   data: Chunk[];
 }
 
-export type ChatMode = "knowledge" | "web"
+export type ChatMode = "retrieval" | "web"
 
 export interface Completion {
   id: string;

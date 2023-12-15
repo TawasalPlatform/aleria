@@ -50,38 +50,43 @@ export async function POST(req: Request) {
   ${webContent && mode === 'web' ? "Use this info from web as a context to answer user question:" : ""}${webContent}`;
 
 
-  let docs_ids: string[] = [];
 
-  const isUseContext =
-    knowledge && knowledge.length > 0 && mode === "knowledge";
+  // const isUseContext =
+  //   knowledge && knowledge.length > 0 && mode === "retrieval";
 
 
-  if (isUseContext) {
-    const chunksBody = {
-      context_filter: {
-        docs_ids: knowledge.map(({ doc_id }) => doc_id),
-      },
-      text: messages[messages.length - 1].content,
-      limit: 3,
-    };
+  // if (isUseContext) {
+  //   const chunksBody = {
+  //     context_filter: {
+  //       docs_ids: knowledge.map(({ doc_id }) => doc_id),
+  //     },
+  //     text: messages[messages.length - 1].content,
+  //     limit: 3,
+  //   };
 
-    const chunksResponse = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/v1/chunks`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(chunksBody),
-      }
-    );
+  //   const chunksResponse = await fetch(
+  //     `${process.env.NEXT_PUBLIC_API_URL}/v1/chunks`,
+  //     {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify(chunksBody),
+  //     }
+  //   );
 
-    const chunks = (await chunksResponse.json()) as ChunksResponse;
-    docs_ids = chunks.data.map((chunk: Chunk) => chunk.document.doc_id);
+  //   const chunks = (await chunksResponse.json()) as ChunksResponse;
+  //   docs_ids = chunks.data.map((chunk: Chunk) => chunk.document.doc_id);
+  // }
+
+  const toolBox = {
+    retrieval: { type: "retrieval", docs_ids: knowledge.map(({ doc_id }) => doc_id) },
+    web: { type: "web" }
   }
 
   const chatBody = {
     stream: true,
+    model: "",
     messages: [
       {
         role: "system",
@@ -90,11 +95,7 @@ export async function POST(req: Request) {
       },
       ...messages,
     ],
-    include_sources: true,
-    use_context: isUseContext,
-    context_filter: {
-      docs_ids,
-    },
+    tools: [toolBox[mode]],
   };
 
   console.log("CHAT BODY", chatBody);

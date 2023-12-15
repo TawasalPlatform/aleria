@@ -119,7 +119,7 @@ export default function Chat({ agent, preview }: ChatProps) {
             <div className="flex flex-col gap-2">
               <div className="flex items-center">
                 <h1 className="text-3xl font-bold">{agent?.name}</h1>
-                {mode === "knowledge" && agent && (
+                {mode === "retrieval" && agent && (
                   <div className="flex flex-col gap-2 ml-2">
                     <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
                       <Info className="mr-1" size={16} />{" "}
@@ -134,7 +134,7 @@ export default function Chat({ agent, preview }: ChatProps) {
                   defaultValue={mode}
                 >
                   <TabsList>
-                    <TabsTrigger value="knowledge">Knowledge</TabsTrigger>
+                    <TabsTrigger value="retrieval">Knowledge</TabsTrigger>
                     <TabsTrigger value="web">Web</TabsTrigger>
                   </TabsList>
                 </Tabs>
