@@ -100,6 +100,7 @@ export async function POST(req: Request) {
     stream: true,
     model: "TheBloke/Mistral-7B-Instruct-v0.2-AWQ",
     messages: msgs,
+    temperature: 0.1, 
     // tools: [toolBox[mode]],
   };
 

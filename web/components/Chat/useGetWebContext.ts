@@ -64,6 +64,7 @@ async function queryWithSystemPrompt(systemPrompt: string, prompt: string) {
     const queryBody = {
         model: "TheBloke/Mistral-7B-Instruct-v0.2-AWQ",
         system_prompt: systemPrompt,
+        temperature: 0.1, 
         prompt,
     };
 
