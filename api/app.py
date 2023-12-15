@@ -48,7 +48,7 @@ served_model = None
 app = fastapi.FastAPI()
 
 chroma_client = chromadb.PersistentClient(path="./data")
-collection = chroma_client.get_or_create_collection("docs")
+collection = chroma_client.get_or_create_collection("retrievals", metadata={ "hnsw:space": "cosine" })
 
 engine = None
 response_role = None
