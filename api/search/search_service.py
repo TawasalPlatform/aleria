@@ -81,7 +81,7 @@ class SearchService:
       try:
           start_wall_time = time.time()
           url = (
-              "https://www.googleapis.com/customsearch/v1?key=AIzaSyDnsLP-rDBcfCsfsbFbY8TE2kOSO0gp5i0&cx=f323bd2f197f44b18"
+              "https://www.googleapis.com/customsearch/v1?key=AIzaSyDPjFH40l_OUk7-MMnDxSS8Hbd6oscjxEY&cx=b266234e72b224c6e"
               + "&num="
               + str(limit)
               + "&start="
