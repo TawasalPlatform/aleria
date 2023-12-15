@@ -5,7 +5,7 @@ import {
   ChatMode,
   Completion,
 } from "@/types/common";
-import { Message, StreamingTextResponse, nanoid } from "ai";
+import { Message, OpenAIStream, StreamingTextResponse, nanoid } from "ai";
 
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
 import { setAgent } from "@/app/actions";
@@ -32,164 +32,78 @@ interface RequestBody {
   messages: Message[];
   agent: Agent;
   mode: ChatMode;
+  webContent?: string;
 }
 
 export async function POST(req: Request) {
-  const { messages, agent, mode }: RequestBody = await req.json();
+  const { messages, agent, mode, webContent }: RequestBody = await req.json();
 
   const { instructions, name, knowledge, id, history } = agent;
 
   console.log("HISTORY", history);
+  console.log("WEBCONTENT", webContent);
   console.log("MODE", mode);
 
-  let docs_ids: string[] = [];
-  let webContent: string = "";
+  // const isUseContext =
+  //   knowledge && knowledge.length > 0 && mode === "retrieval";
 
-  const isUseContext =
-    knowledge && knowledge.length > 0 && mode === "knowledge";
+  // if (isUseContext) {
+  //   const chunksBody = {
+  //     context_filter: {
+  //       docs_ids: knowledge.map(({ doc_id }) => doc_id),
+  //     },
+  //     text: messages[messages.length - 1].content,
+  //     limit: 3,
+  //   };
 
-  if (isUseContext) {
-    const chunksBody = {
-      context_filter: {
-        docs_ids: knowledge.map(({ doc_id }) => doc_id),
-      },
-      text: messages[messages.length - 1].content,
-      limit: 3,
-    };
+  //   const chunksResponse = await fetch(
+  //     `${process.env.NEXT_PUBLIC_API_URL}/v1/chunks`,
+  //     {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify(chunksBody),
+  //     }
+  //   );
 
-    const chunksResponse = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/v1/chunks`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(chunksBody),
-      }
-    );
-
-    const chunks = (await chunksResponse.json()) as ChunksResponse;
-    docs_ids = chunks.data.map((chunk: Chunk) => chunk.document.doc_id);
-  }
-
-  if (mode === "web") {
-    const queryBody = {
-      prompt: ` you are NOT ai assistant. you are formatter. answer brief. format that user question to query for web search system: ${
-        messages[messages.length - 1].content
-      }. use 1 short completed sentence that google will understand. your response is READY TO USE query. if you have more than 1 – provide ONLY first.`,
-    };
-
-    const queryResponse = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/v1/completions`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(queryBody),
-      }
-    );
-
-    const queryData = (await queryResponse.json()) as Completion;
-    console.log(queryData, "queryData");
-    const query = queryData.choices[0].message.content.replace(/"/g, "");
-
-    const searchResponse = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/v1/search?query=${query}&limit=1`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-      }
-    );
-
-    const search = await searchResponse.json();
-
-    const systemPrompt = `Your name is ${name}. You act this: ${
-      instructions || "You are AI assistant"
-    }.
-      use this info from the web as context to answer user question: ${search
-        .map((s: any) => s.content)
-        .join(" ")}
-      `;
-
-    const chatBody = {
-      stream: true,
-      messages: [
-        {
-          role: "system",
-          content: systemPrompt,
-          id: nanoid(),
-        },
-        ...messages,
-      ],
-      include_sources: true,
-      use_context: isUseContext,
-      context_filter: {
-        docs_ids,
-      },
-    };
-
-    console.log("CHAT BODY", chatBody);
-
-    const chatResponse = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/v1/chat/completions`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(chatBody),
-      }
-    );
-
-    const textStream = OpenAILikeStream(chatResponse, {
-      // onStart: async () => {
-      //   console.log("Stream started");
-      // },
-      // onCompletion: async (completion) => {
-      //   console.log("Completion completed", completion);
-      // },
-      onFinal: async (completion) => {
-        console.log("Stream completed", completion);
-        await setAgent(id, {
-          ...agent,
-          history: [
-            ...messages,
-            { role: "assistant", content: completion, id: nanoid() },
-          ],
-        });
-      },
-      // onToken: async (token) => {
-      //   console.log("Token received", token);
-      // },
-    });
-
-    return new StreamingTextResponse(textStream);
-  }
+  //   const chunks = (await chunksResponse.json()) as ChunksResponse;
+  //   docs_ids = chunks.data.map((chunk: Chunk) => chunk.document.doc_id);
+  // }
 
   const systemPrompt = `Your name is ${name}. You act this: ${
     instructions || "You are AI assistant"
-  }. ${prompt}`;
+  }.
+  ${prompt}
+  ${
+    webContent && mode === "web"
+      ? "Use this info from web as a context to answer user question:"
+      : ""
+  }${webContent}`;
+
+  const toolBox = {
+    retrieval: {
+      type: "retrieval",
+      docs_ids: knowledge.map(({ doc_id }) => doc_id),
+    },
+    web: { type: "web" },
+  };
+
+  const msgs =
+    messages.length === 1
+      ? [
+          {
+            role: "user",
+            content: systemPrompt + "\n I said:" + messages[0].content,
+          },
+        ]
+      : messages;
 
   const chatBody = {
     stream: true,
-    messages: [
-      {
-        role: "system",
-        content: systemPrompt,
-        id: nanoid(),
-      },
-      ...messages,
-    ],
-    include_sources: true,
-    use_context: isUseContext,
-    context_filter: {
-      docs_ids,
-    },
+    model: "TheBloke/Mistral-7B-Instruct-v0.2-AWQ",
+    messages: msgs,
+    // tools: [toolBox[mode]],
   };
 
   console.log("CHAT BODY", chatBody);
@@ -204,6 +118,11 @@ export async function POST(req: Request) {
       body: JSON.stringify(chatBody),
     }
   );
+
+  console.log(chatResponse.url, "CHAT RESP");
+  console.log(chatResponse.status, "CHAT RESP");
+
+  // const textStream = OpenAIStream(chatResponse) // THIS IS DEFAULT ONE, MY PARSER IS BELOW
 
   const textStream = OpenAILikeStream(chatResponse, {
     // onStart: async () => {

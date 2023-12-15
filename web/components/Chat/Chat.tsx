@@ -4,7 +4,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import _ from "lodash";
 
-import { Agent, ChatMode } from "@/types/common";
+import { Agent, ChatMode, Completion } from "@/types/common";
 import { nanoid } from "ai";
 import { useChat } from "ai/react";
 import { Button } from "@/components/ui/button";
@@ -28,9 +28,10 @@ import { cn } from "@/lib/utils";
 import { useParams, useRouter } from "next/navigation";
 import { del, setAgent } from "@/app/actions";
 import { Alert, AlertTitle } from "../ui/alert";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import MultiFileUpload from "../chat-knowledge-upload";
-import { uploadKnowledge } from "@/lib/uploadFile";
+import useChatAutoScroll from "./useChatAutoScroll";
+import useGetWebContext from "./useGetWebContext";
 
 interface ChatProps {
   agent?: Agent;
@@ -42,6 +43,9 @@ export default function Chat({ agent, preview }: ChatProps) {
 
   const router = useRouter();
 
+  const { getWebContext, webContent, webLoadingState, webQuery } =
+    useGetWebContext();
+
   const {
     messages,
     input,
@@ -52,57 +56,15 @@ export default function Chat({ agent, preview }: ChatProps) {
     error,
     reload,
   } = useChat({
-    body: { agent, mode },
+    body: { agent, mode, webContent },
     api: "/api/chat",
     initialMessages: agent?.history,
   });
 
   useEffect(() => {
     console.log("AGENT", agent);
+    console.log(messages);
   }, [agent]);
-
-  const divRef = useRef<HTMLDivElement>(null);
-
-  const [isBottom, setIsBottom] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-      const scrollTop =
-        window.scrollY ||
-        window.pageYOffset ||
-        document.body.scrollTop + (document.documentElement.scrollTop || 0);
-
-      // Check if the user has scrolled to the bottom
-      if (windowHeight + scrollTop >= documentHeight - 10) {
-        setIsBottom(true);
-      } else {
-        setIsBottom(false);
-      }
-    };
-
-    // Attach the event listener when the component mounts
-    window.addEventListener("scroll", handleScroll);
-
-    // Clean up the event listener when the component unmounts
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  const debouncedScrollToBottom = _.debounce(() => {
-    if (isLoading && isBottom) {
-      window.scrollTo({
-        top: document.documentElement.scrollHeight,
-        behavior: "smooth",
-      });
-    }
-  }, 0);
-
-  useEffect(() => {
-    debouncedScrollToBottom();
-  }, [messages]);
 
   const userCn =
     "ml-auto bg-primary text-green-900 dark:text-primary-foreground";
@@ -126,18 +88,20 @@ export default function Chat({ agent, preview }: ChatProps) {
     }
   }
 
-  function like({ index, ...message }: any) {
-    const prevMessage = messages[index - 1];
-    const sample = `User: ${prevMessage.content}. Correct answer: ${message.content}`;
+  // function like({ index, ...message }: any) {
+  //   const prevMessage = messages[index - 1];
+  //   const sample = `User: ${prevMessage.content}. Correct answer: ${message.content}`;
 
-    const file = new File(
-      [sample],
-      `rhlf-${nanoid()}-${prevMessage.content}.txt`,
-      { type: "text/plain" }
-    );
+  //   const file = new File(
+  //     [sample],
+  //     `rhlf-${nanoid()}-${prevMessage.content}.txt`,
+  //     { type: "text/plain" }
+  //   );
 
-    agent && uploadKnowledge(file, agent);
-  }
+  //   agent && uploadKnowledge(file, agent);
+  // }
+
+  useChatAutoScroll(isLoading, messages);
 
   return (
     <div
@@ -155,7 +119,7 @@ export default function Chat({ agent, preview }: ChatProps) {
             <div className="flex flex-col gap-2">
               <div className="flex items-center">
                 <h1 className="text-3xl font-bold">{agent?.name}</h1>
-                {mode === "knowledge" && agent && (
+                {mode === "retrieval" && agent && (
                   <div className="flex flex-col gap-2 ml-2">
                     <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
                       <Info className="mr-1" size={16} />{" "}
@@ -170,7 +134,7 @@ export default function Chat({ agent, preview }: ChatProps) {
                   defaultValue={mode}
                 >
                   <TabsList>
-                    <TabsTrigger value="knowledge">Knowledge</TabsTrigger>
+                    <TabsTrigger value="retrieval">Knowledge</TabsTrigger>
                     <TabsTrigger value="web">Web</TabsTrigger>
                   </TabsList>
                 </Tabs>
@@ -229,16 +193,16 @@ export default function Chat({ agent, preview }: ChatProps) {
         </div>
 
         <div className="space-y-2 p-4">
-          {messages.map((m, index) => (
-            <div ref={divRef} key={m.id}>
+          {messages.map(({ role, content }) => (
+            <div key={nanoid()}>
               <Markdown
                 remarkPlugins={[remarkGfm]}
                 className={cn(
                   "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
-                  m.role === "user" && userCn
+                  role === "user" && userCn
                 )}
               >
-                {m.content}
+                {content}
               </Markdown>
 
               {/* {m.role === "assistant" && (
@@ -270,11 +234,25 @@ export default function Chat({ agent, preview }: ChatProps) {
               <Dot className="animate-pulse" />
             </div>
           )}
+          {webLoadingState && (
+            <div className="flex gap-2 mt-4 ml-2 text-muted-foreground text-sm items-center">
+              <Loader2 className="text-primary animate-spin" size={16} />
+              {webLoadingState === "thinking" && <>thinking...</>}
+              {webLoadingState === "query" && <>searching '{webQuery}'...</>}
+              {webLoadingState === "summarizing" && <>summarizing results...</>}
+            </div>
+          )}
         </div>
       </div>
       <div className="px-4 pt-3 pb-3 bg-card sticky bottom-0">
         <form
-          onSubmit={handleSubmit}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (mode === "web") {
+              await getWebContext(input);
+            }
+            handleSubmit(e);
+          }}
           className="min-w-[30rem] flex items-center"
         >
           {!preview && agent && <MultiFileUpload hidden agent={agent} />}
