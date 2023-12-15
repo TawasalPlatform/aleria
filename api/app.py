@@ -42,7 +42,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 TIMEOUT_KEEP_ALIVE = 5  # seconds
 
-# logger = init_logger(__name__)
+logger = init_logger(__name__)
 served_model = None
 app = fastapi.FastAPI()
 
@@ -90,7 +90,7 @@ def parse_args():
                         help="The role name to return if "
                         "`request.add_generation_prompt=true`.")
 
-    # parser = AsyncEngineArgs.add_cli_args(parser)
+    parser = AsyncEngineArgs.add_cli_args(parser)
     return parser.parse_args()
 
 
@@ -142,15 +142,29 @@ async def upload_knowledge(file: UploadFile = File(...)):
 
 @app.get('/v1/retrieval')
 def get_retrieval(q: str = Query(..., description="Search query"),
-                  limit: int = Query(10, description="Results limit")):
+                  limit: int = Query(10, description="Results limit"),
+                  doc_ids: str = Query(None, description="Comma-separated document IDs")):
     print(q, limit)
 
     try:
-        result = collection.query(
-            query_texts=[q],
-            n_results=limit,
-            include=["documents"]
-        )
+        # Разделение строки doc_ids на список идентификаторов, если она предоставлена
+        doc_ids_list = doc_ids.split(',') if doc_ids else None
+
+        if doc_ids_list:
+            # Выполнение запроса с фильтрацией по doc_ids
+            result = collection.query(
+                query_texts=[q],
+                n_results=limit,
+                include=["documents"],
+                where={"id": {"$in": doc_ids_list}}
+            )
+        else:
+            # Обычный запрос без фильтрации по doc_ids
+            result = collection.query(
+                query_texts=[q],
+                n_results=limit,
+                include=["documents"]
+            )
 
         return result
     except Exception as e:
