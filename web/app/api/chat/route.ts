@@ -71,15 +71,13 @@ export async function POST(req: Request) {
   //   docs_ids = chunks.data.map((chunk: Chunk) => chunk.document.doc_id);
   // }
 
-  const systemPrompt = `Your name is ${name}. You act this: ${
-    instructions || "You are AI assistant"
-  }.
+  const systemPrompt = `Your name is ${name}. You act this: ${instructions || "You are AI assistant"
+    }.
   ${prompt}
-  ${
-    webContent && mode === "web"
+  ${webContent && mode === "web"
       ? "Use this info from web as a context to answer user question:"
       : ""
-  }${webContent}`;
+    }${webContent}`;
 
   const toolBox = {
     retrieval: {
@@ -92,11 +90,11 @@ export async function POST(req: Request) {
   const msgs =
     messages.length === 1
       ? [
-          {
-            role: "user",
-            content: systemPrompt + "\n I said:" + messages[0].content,
-          },
-        ]
+        {
+          role: "user",
+          content: systemPrompt + "\n I said:" + messages[0].content,
+        },
+      ]
       : messages;
 
   const chatBody = {
