@@ -17,6 +17,10 @@ chromadb = "^0.4.20"
 fitz = "^0.0.1.dev2"
 frontend = "^0.0.3"
 tools = "^0.1.9"
+selenium = "^4.16.0"
+unstructured = "^0.11.4"
+requests = "^2.31.0"
+injector = "^0.21.0"
 
 
 [build-system]

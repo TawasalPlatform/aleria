@@ -39,6 +39,7 @@ import uuid
 import fitz
 from concurrent.futures import ThreadPoolExecutor
 
+from search.search_router import search_router
 
 TIMEOUT_KEEP_ALIVE = 5  # seconds
 
@@ -837,6 +838,8 @@ async def create_completion(request: CompletionRequest, raw_request: Request):
 
 if __name__ == "__main__":
     args = parse_args()
+
+    app.include_router(search_router)
 
     app.add_middleware(
         CORSMiddleware,
