@@ -1,3 +1,4 @@
+import qs from "qs";
 import {
   Chunk,
   ChunksResponse,
@@ -40,46 +41,43 @@ export async function POST(req: Request) {
 
   const { instructions, name, knowledge, id, history } = agent;
 
-  console.log("HISTORY", history);
-  console.log("WEBCONTENT", webContent);
-  console.log("MODE", mode);
+  console.log({ history });
+  console.log({ webContent });
+  console.log({ mode });
 
-  // const isUseContext =
-  //   knowledge && knowledge.length > 0 && mode === "retrieval";
+  let context;
 
-  // if (isUseContext) {
-  //   const chunksBody = {
-  //     context_filter: {
-  //       docs_ids: knowledge.map(({ doc_id }) => doc_id),
-  //     },
-  //     text: messages[messages.length - 1].content,
-  //     limit: 3,
-  //   };
+  if (mode === "retrieval") {
+    const chunksBody = {
+      q: messages[messages.length - 1].content,
+      limit: 3,
+      doc_ids: agent.knowledge.map((data) => data.doc_id),
+    };
 
-  //   const chunksResponse = await fetch(
-  //     `${process.env.NEXT_PUBLIC_API_URL}/v1/chunks`,
-  //     {
-  //       method: "POST",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //       },
-  //       body: JSON.stringify(chunksBody),
-  //     }
-  //   );
+    const chunksResponse = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/v1/retrieval` +
+        qs.stringify(chunksBody, { addQueryPrefix: true })
+    );
 
-  //   const chunks = (await chunksResponse.json()) as ChunksResponse;
-  //   docs_ids = chunks.data.map((chunk: Chunk) => chunk.document.doc_id);
-  // }
+    const { documents } = (await chunksResponse.json()) as {
+      documents: string[];
+    };
+
+    context = documents.join(";");
+  }
+
+  const usedContextByMode = {
+    web:
+      "Use this info from web as a context to answer user question:\n" +
+      webContent,
+    retrieval: "CONTEXT FOR QUESTION:\n" + context,
+  };
 
   const systemPrompt = `Your name is ${name}. You act this: ${
     instructions || "You are AI assistant"
   }.
   ${prompt}
-  ${
-    webContent && mode === "web"
-      ? "Use this info from web as a context to answer user question:"
-      : ""
-  }${webContent}`;
+  ${usedContextByMode[mode]}`;
 
   const toolBox = {
     retrieval: {
@@ -106,7 +104,7 @@ export async function POST(req: Request) {
     // tools: [toolBox[mode]],
   };
 
-  console.log("CHAT BODY", chatBody);
+  console.log({ chatBody });
 
   const chatResponse = await fetch(
     `${process.env.NEXT_PUBLIC_API_URL}/v1/chat/completions`,
