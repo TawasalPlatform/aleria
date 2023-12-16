@@ -15,8 +15,8 @@
           inherit system;
           config = {
             allowUnfree = true;
-            # cudaSupport = true;
-            # cudnnSupport = true;
+            cudaSupport = true;
+            cudnnSupport = true;
             nvidia.acceptLicense = true;
           };
           overlays = [
@@ -45,49 +45,49 @@
         };
         nativeBuildInputs = with pkgs; [ cmake pkg-config ninja which ];
         py = pkgs.python3Packages;
-        torch = py.torchWithCuda.overrideAttrs (old: rec {
-          pname = "torch";
-          name = "${pname}-${version}";
-          version = "2.1.2";
-          pyproject = true;
-          src = pkgs.fetchFromGitHub {
-            owner = "pytorch";
-            repo = "pytorch";
-            rev = "refs/tags/v${version}";
-            fetchSubmodules = true;
-            hash = "sha256-E/GQCRWBf3hYsDCCk0twaL9gkVOCEQeCvO3Va+jgIdE=";
-          };
-          propagatedBuildInputs = old.propagatedBuildInputs ++ [ cudatoolkit_joined ];
-          PYTORCH_BUILD_VERSION = version;
-        });
-        vllm = with pkgs; with py; buildPythonPackage rec {
-          inherit nativeBuildInputs;
+        # torch = py.torchWithCuda.overrideAttrs (old: rec {
+        #   pname = "torch";
+        #   name = "${pname}-${version}";
+        #   version = "2.1.2";
+        #   pyproject = true;
+        #   src = pkgs.fetchFromGitHub {
+        #     owner = "pytorch";
+        #     repo = "pytorch";
+        #     rev = "refs/tags/v${version}";
+        #     fetchSubmodules = true;
+        #     hash = "sha256-E/GQCRWBf3hYsDCCk0twaL9gkVOCEQeCvO3Va+jgIdE=";
+        #   };
+        #   propagatedBuildInputs = old.propagatedBuildInputs ++ [ cudatoolkit_joined ];
+        #   PYTORCH_BUILD_VERSION = version;
+        # });
+        # vllm = with pkgs; with py; buildPythonPackage rec {
+        #   inherit nativeBuildInputs;
 
-          pname = "vllm";
-          version = "2.5.0";
-          src = fetchurl {
-            url = "https://files.pythonhosted.org/packages/1d/a7/19668dec39263f633587446e6f8d18753315b5642b4aaf7ad7d5fa477cce/vllm-0.2.5.tar.gz";
-            sha256 = "sha256-140baNHlgf1pkuoJ1o2AGfhlUAhq121HV2m3Qblrwjo=";
-          };
-          propagatedBuildInputs = [ cudatoolkit_joined ];
-          buildInputs = [ torch packaging py.ninja ];
-          doCheck = false;
-          dontUseCmakeConfigure = true;
+        #   pname = "vllm";
+        #   version = "2.5.0";
+        #   src = fetchurl {
+        #     url = "https://files.pythonhosted.org/packages/1d/a7/19668dec39263f633587446e6f8d18753315b5642b4aaf7ad7d5fa477cce/vllm-0.2.5.tar.gz";
+        #     sha256 = "sha256-140baNHlgf1pkuoJ1o2AGfhlUAhq121HV2m3Qblrwjo=";
+        #   };
+        #   propagatedBuildInputs = [ cudatoolkit_joined ];
+        #   buildInputs = [ torch packaging py.ninja ];
+        #   doCheck = false;
+        #   dontUseCmakeConfigure = true;
 
-          env.CUDA_HOME = cudatoolkit_joined;
-        };
-        chromadb = with py; buildPythonPackage rec {
-          pname = "chromadb";
-          version = "0.4.20";
-          pyproject = true;
-          src = fetchPypi {
-            inherit pname version;
-            hash = "sha256-aetpmtal5GorVYyHcKuRBB3DIGGtZkA6qCJP5XUCKcU=";
-          };
-          nativeBuildInputs = [ ninja ];
-          buildInputs = [ torch py.ninja setuptools-scm fsspec ];
-          doCheck = false;
-        };
+        #   env.CUDA_HOME = cudatoolkit_joined;
+        # };
+        # chromadb = with py; buildPythonPackage rec {
+        #   pname = "chromadb";
+        #   version = "0.4.20";
+        #   pyproject = true;
+        #   src = fetchPypi {
+        #     inherit pname version;
+        #     hash = "sha256-aetpmtal5GorVYyHcKuRBB3DIGGtZkA6qCJP5XUCKcU=";
+        #   };
+        #   nativeBuildInputs = [ ninja ];
+        #   buildInputs = [ torch py.ninja setuptools-scm fsspec ];
+        #   doCheck = false;
+        # };
       in
       rec {
         devShell = with pkgs; mkShell {
@@ -129,7 +129,6 @@
           LD_LIBRARY_PATH = lib.makeLibraryPath [ gcc12Stdenv.cc.cc glibc cudatoolkit_joined ];
 
           CUDA_PATH = cudatoolkit_joined;
-          # CUDA_LIBRARY_PATH = "${addOpenGLRunpath.driverLink}/lib/libcuda.so";
           TRITON_PTXAS_PATH = "${cudatoolkit_joined}/bin/ptxas";
         };
         formatter = nixpkgs.legacyPackages.${system}.nixpkgs-fmt;

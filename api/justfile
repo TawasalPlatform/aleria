@@ -1,8 +1,8 @@
 all:
-  poetry run python app.py --port 9001 --model TheBloke/Mistral-7B-Instruct-v0.2-AWQ -q awq --dtype half --trust-remote-code --host 0.0.0.0 --worker-use-ray
+  poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8001 --model TheBloke/Mistral-7B-Instruct-v0.2-AWQ -q awq --dtype half --worker-use-ray
 
 mixtral:
-  poetry run python app.py --port 9001 --model mistralai/Mixtral-8x7B-v0.1 --trust-remote-code --host 0.0.0.0 --worker-use-ray
+  poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8001 --model mistralai/Mixtral-8x7B-Instruct-v0.1 --tensor-parallel-size 4 --dtype half --worker-use-ray
 
 install:
   #!/usr/bin/env bash
