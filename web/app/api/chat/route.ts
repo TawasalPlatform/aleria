@@ -49,8 +49,14 @@ export async function POST(req: Request) {
   let context: string = "";
 
   if (mode === "retrieval" && knowledge && knowledge.length > 0) {
+    const lastTwoUserMessages = messages
+      .filter((message) => message.role === "user")
+      .slice(-2)
+      .map((message) => message.content)
+      .join(" ");
+
     const chunksBody = {
-      q: messages[messages.length - 1].content,
+      q: lastTwoUserMessages,
       limit: 5,
       doc_ids: agent.knowledge.map((data) => data.doc_id).join(","),
     };
@@ -74,6 +80,8 @@ export async function POST(req: Request) {
       webContent,
     retrieval: "CONTEXT FOR QUESTION:\n" + context,
   };
+
+  console.log({ usedContext: usedContextByMode[mode] });
 
   const systemPrompt = `Your name is ${name}. You act this: ${
     instructions || "You are AI assistant"
