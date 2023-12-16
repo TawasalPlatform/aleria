@@ -6,7 +6,7 @@ mixtral:
 
 install:
   #!/usr/bin/env bash
-  # poetry install
+  poetry install
 
   export ENV_PATH=$(poetry env info -p)
 
