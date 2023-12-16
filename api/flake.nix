@@ -32,8 +32,8 @@
             nvidia.acceptLicense = true;
           };
         };
-        # nvidia = pkgs.linuxPackages.nvidia_dc_535;
-        nvidia = pkgs-unstable.linuxPackages.nvidia_x11;
+        nvidia = pkgs.linuxPackages.nvidia_dc_535;
+        # nvidia = pkgs-unstable.linuxPackages.nvidia_x11;
         cudatoolkit = pkgs.cudaPackages_12_2.cudatoolkit;
         cudatoolkit_joined = with pkgs; symlinkJoin {
           name = "${cudatoolkit.name}-merged";
