@@ -9,6 +9,7 @@ const users = [
   ["IHC", "ChiAbuDhabi2023!"],
   ["CHI", "AY5QJCESavxjHk7Ub3GtLW"],
   ["g42", "QNSYfFn2ekD4HpzV9rvgBx"],
+  ["testuser", "5wYnTEXk2tb6"],
 ];
 
 export function middleware(req: NextRequest) {
