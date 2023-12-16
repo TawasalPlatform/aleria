@@ -9,8 +9,6 @@ import time
 from http import HTTPStatus
 from typing import AsyncGenerator, Dict, List, Optional, Tuple, Union
 
-from aioprometheus import MetricsMiddleware
-from aioprometheus.asgi.starlette import metrics
 import fastapi
 import uvicorn
 from fastapi import Request, FastAPI, File, UploadFile, HTTPException, Query
@@ -171,10 +169,6 @@ def get_retrieval(q: str = Query(..., description="Search query"),
     except Exception as e:
         # Возвращение ошибки, если что-то пошло не так
         raise HTTPException(status_code=400, detail=str(e))
-
-
-app.add_middleware(MetricsMiddleware)  # Trace HTTP server metrics
-app.add_route("/metrics", metrics)  # Exposes HTTP metrics
 
 def create_error_response(status_code: HTTPStatus,
                           message: str) -> JSONResponse:

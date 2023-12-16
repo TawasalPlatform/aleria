@@ -5,4 +5,10 @@ mixtral:
   poetry run python app.py --port 9002 --model mistralai/Mixtral-8x7B-v0.1 --trust-remote-code --host 0.0.0.0 --worker-use-ray
 
 install:
-  poetry install
+  #!/usr/bin/env bash
+  # poetry install
+
+  export ENV_PATH=$(poetry env info -p)
+
+  patchelf --set-interpreter "$(cat $NIX_CC/nix-support/dynamic-linker)" ${ENV_PATH}/lib/python3.11/site-packages/ray/core/src/ray/gcs/gcs_server
+  patchelf --set-interpreter "$(cat $NIX_CC/nix-support/dynamic-linker)" ${ENV_PATH}/lib/python3.11/site-packages/ray/core/src/ray/raylet/raylet
