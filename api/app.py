@@ -43,7 +43,7 @@ TIMEOUT_KEEP_ALIVE = 5  # seconds
 
 logger = init_logger(__name__)
 served_model = None
-app = fastapi.FastAPI()
+app = fastapi.FastAPI(debug=True)
 
 chroma_client = chromadb.PersistentClient(path="./data")
 collection = chroma_client.get_or_create_collection("docs")
