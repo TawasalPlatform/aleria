@@ -3,12 +3,13 @@
 
   inputs = {
     # nixpkgs.url = "nixpkgs/release-23.11";
-    nixpkgs.url = "github:timothyklim/nixpkgs/release-23.11";
-    nixpkgs-unstable.url = "nixpkgs";
+    # nixpkgs.url = "github:timothyklim/nixpkgs/release-23.11";
+    # nixpkgs-unstable.url = "nixpkgs";
+    nixpkgs.url = "nixpkgs/211f6adfc87da2b46f10ab309be0be8ec2e4b6de";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, flake-utils }:
+  outputs = { self, nixpkgs, flake-utils }:
     with flake-utils.lib; eachSystem [ system.x86_64-linux system.aarch64-linux system.aarch64-darwin ] (system:
       let
         pkgs = import nixpkgs {
@@ -25,15 +26,8 @@
             })
           ];
         };
-        pkgs-unstable = import nixpkgs-unstable {
-          inherit system;
-          config = {
-            allowUnfree = true;
-            nvidia.acceptLicense = true;
-          };
-        };
         nvidia = pkgs.linuxPackages.nvidia_dc_535;
-        # nvidia = pkgs-unstable.linuxPackages.nvidia_x11;
+        # nvidia = pkgs.linuxPackages.nvidia_x11;
         cudatoolkit = pkgs.cudaPackages_12_2.cudatoolkit;
         cudatoolkit_joined = with pkgs; symlinkJoin {
           name = "${cudatoolkit.name}-merged";
