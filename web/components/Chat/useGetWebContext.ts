@@ -53,8 +53,7 @@ const useGetWebContext = () => {
         "user asked: " +
         input +
         "output to be summarized: " +
-        searchStripped,
-      input
+        searchStripped
     );
 
     setWebIsloading(null);
