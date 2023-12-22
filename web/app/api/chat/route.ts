@@ -10,6 +10,7 @@ import { Message, OpenAIStream, StreamingTextResponse, nanoid } from "ai";
 
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
 import { setAgent } from "@/app/actions";
+import { queryWithSystemPrompt } from "@/lib/query";
 
 export const runtime = "edge";
 
@@ -53,7 +54,14 @@ export async function POST(req: Request) {
       .filter((message) => message.role === "user")
       .slice(-2)
       .map((message) => message.content)
-      .join(" ");
+      .join("; ");
+
+    const query = await queryWithSystemPrompt(
+      `format as query to vector database. answer with ready-to-use query. find most meaningful part of whole sentence, 3 words maximum. if user has grammatical mistakes – just fix this in your query. respond in json "{ "keywords": %FORMATTED_QUERY_HERE% }". RESPOND ONLY JSON. NO OTHER NOTES NEEDED. user's message: ` +
+        lastTwoUserMessages
+    );
+
+    console.log({ lastTwoUserMessages, query });
 
     const chunksBody = {
       q: lastTwoUserMessages,
@@ -109,7 +117,7 @@ export async function POST(req: Request) {
 
   const chatBody = {
     stream: true,
-    model: "TheBloke/Mistral-7B-Instruct-v0.2-AWQ",
+    model: "mistralai/Mixtral-8x7B-Instruct-v0.1",
     messages: msgs,
     temperature: 0.1,
     // tools: [toolBox[mode]],
@@ -128,8 +136,7 @@ export async function POST(req: Request) {
     }
   );
 
-  console.log(chatResponse.url, "CHAT RESP");
-  console.log(chatResponse.status, "CHAT RESP");
+  // console.log({ chatResponse });
 
   // const textStream = OpenAIStream(chatResponse) // THIS IS DEFAULT ONE, MY PARSER IS BELOW
 
@@ -141,7 +148,7 @@ export async function POST(req: Request) {
     //   console.log("Completion completed", completion);
     // },
     onFinal: async (completion) => {
-      console.log("Stream completed", completion);
+      // console.log("Stream completed", completion);
       await setAgent(id, {
         ...agent,
         history: [
