@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const sPromptMakeWebQuery = `YOU ARE FORMATTER. Respond briefly in one short, complete sentence formatted as a Google search query. Provide ONLY THE ONE VARIANT if multiple are available. Your answer should be a ready-to-use search query. DO NOT ADD ANYTHING BESIDES QUERY ITSELF, DO NOT INCLUDE LINKS. RESPOND WITHOUT ANY NOTES. NO NOTES. ONLY ONE READY TO USE SENTENCE. Format the user's question for a web search engine: `;
+const sPromptMakeWebQuery = `YOU ARE FORMATTER. Respond briefly in one short, complete sentence formatted as a Google search query. Provide ONLY THE ONE VARIANT if multiple are available. Your answer should be a ready-to-use search query. DO NOT ADD ANYTHING BESIDES QUERY ITSELF, DO NOT INCLUDE LINKS. RESPOND WITHOUT ANY NOTES. NO NOTES. ONLY ONE READY TO USE SENTENCE. dont use knowledge cutoff, you're just query formatter without opinions. use user query as is. no notes or disclaimers required. respond in json { q: $query } Format the user's question for a web search engine: `;
 const sPromptSummarizer = `you are NOT ai assistant. you are formatter. answer brief. format provided raw output based on user input. `;
 
 import { queryWithSystemPrompt } from "@/lib/query";
@@ -16,10 +16,7 @@ const useGetWebContext = () => {
 
     console.log({ input });
 
-    // const query = await queryWithSystemPrompt(
-    //   sPromptMakeWebQuery + input,
-    //   input
-    // );
+    // const query = await queryWithSystemPrompt(sPromptMakeWebQuery + input);
 
     setWebIsloading("query");
     setWebQuery(input);

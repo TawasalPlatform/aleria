@@ -61,7 +61,7 @@ export async function POST(req: Request) {
         lastTwoUserMessages
     );
 
-    console.log({ query });
+    console.log({ lastTwoUserMessages, query });
 
     const chunksBody = {
       q: query,
@@ -117,7 +117,7 @@ export async function POST(req: Request) {
 
   const chatBody = {
     stream: true,
-    model: "TheBloke/Mistral-7B-Instruct-v0.2-AWQ",
+    model: "mistralai/Mixtral-8x7B-Instruct-v0.1",
     messages: msgs,
     temperature: 0.1,
     // tools: [toolBox[mode]],

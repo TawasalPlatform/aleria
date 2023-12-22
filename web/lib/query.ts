@@ -2,7 +2,7 @@ import { ChatCompletion } from "openai/resources";
 
 export async function queryWithSystemPrompt(systemPrompt: string) {
   const queryBody = {
-    model: "TheBloke/Mistral-7B-Instruct-v0.2-AWQ",
+    model: "mistralai/Mixtral-8x7B-Instruct-v0.1",
     temperature: 0.1,
     messages: [{ role: "user", content: systemPrompt }],
   };
