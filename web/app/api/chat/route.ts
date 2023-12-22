@@ -57,14 +57,14 @@ export async function POST(req: Request) {
       .join("; ");
 
     const query = await queryWithSystemPrompt(
-      `format as query to vector database. answer with ready-to-use query. find most meaningful part of whole sentence, 3 words maximum. if user has grammatical mistakes – just fix this in your query. respond in json "{ "query": %FORMATTED_QUERY_HERE% }". RESPOND ONLY JSON. NO OTHER NOTES NEEDED. user's message: ` +
+      `format as query to vector database. answer with ready-to-use query. find most meaningful part of whole sentence, 3 words maximum. if user has grammatical mistakes – just fix this in your query. respond in json "{ "keywords": %FORMATTED_QUERY_HERE% }". RESPOND ONLY JSON. NO OTHER NOTES NEEDED. user's message: ` +
         lastTwoUserMessages
     );
 
     console.log({ lastTwoUserMessages, query });
 
     const chunksBody = {
-      q: query,
+      q: lastTwoUserMessages,
       limit: 5,
       doc_ids: agent.knowledge.map((data) => data.doc_id).join(","),
     };
