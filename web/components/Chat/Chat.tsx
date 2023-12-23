@@ -32,6 +32,7 @@ import { useEffect } from "react";
 import MultiFileUpload from "../chat-knowledge-upload";
 import useChatAutoScroll from "./useChatAutoScroll";
 import useGetWebContext from "./useGetWebContext";
+import { Textarea } from "../ui/textarea";
 
 interface ChatProps {
   agent?: Agent;
@@ -256,8 +257,7 @@ export default function Chat({ agent, preview }: ChatProps) {
           className="min-w-[30rem] flex items-center"
         >
           {!preview && agent && <MultiFileUpload hidden agent={agent} />}
-          <Input
-            type="text"
+          <Textarea
             placeholder="Message…"
             value={input}
             onChange={handleInputChange}
