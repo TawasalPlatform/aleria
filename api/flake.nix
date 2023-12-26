@@ -16,6 +16,8 @@
           inherit system;
           config = {
             allowUnfree = true;
+            allowUnsupportedSystem = true;
+            allowBroken = true;
             cudaSupport = true;
             cudnnSupport = true;
             nvidia.acceptLicense = true;
@@ -70,24 +72,13 @@
 
         #   env.CUDA_HOME = cudatoolkit_joined;
         # };
-        # chromadb = with py; buildPythonPackage rec {
-        #   pname = "chromadb";
-        #   version = "0.4.20";
-        #   pyproject = true;
-        #   src = fetchPypi {
-        #     inherit pname version;
-        #     hash = "sha256-aetpmtal5GorVYyHcKuRBB3DIGGtZkA6qCJP5XUCKcU=";
-        #   };
-        #   nativeBuildInputs = [ ninja ];
-        #   buildInputs = [ torch py.ninja setuptools-scm fsspec ];
-        #   doCheck = false;
-        # };
       in
       rec {
         devShell = with pkgs; mkShell {
           inherit nativeBuildInputs;
 
-          buildInputs = [ just python3 poetry ninja cudatoolkit_joined chromedriver chromium patchelf /*vllm torch chromadb*/ ];
+          buildInputs = [ just python3 poetry ninja chromedriver patchelf /*vllm torch*/ ]
+            ++ lib.optionals stdenv.hostPlatform.isLinux [ chromium cudatoolkit_joined ];
           #   ++ (with py; [
           #   ray
           #   fastapi
@@ -120,10 +111,10 @@
           #   hnswlib
           # ]);
 
-          LD_LIBRARY_PATH = lib.makeLibraryPath [ gcc12Stdenv.cc.cc glibc cudatoolkit_joined ];
+          LD_LIBRARY_PATH = lib.optionalString stdenv.hostPlatform.isLinux (lib.makeLibraryPath [ stdenv.cc.cc glibc cudatoolkit_joined ]);
 
-          CUDA_PATH = cudatoolkit_joined;
-          TRITON_PTXAS_PATH = "${cudatoolkit_joined}/bin/ptxas";
+          CUDA_PATH = lib.optionalString stdenv.hostPlatform.isLinux cudatoolkit_joined;
+          TRITON_PTXAS_PATH = lib.optionalString stdenv.hostPlatform.isLinux "${cudatoolkit_joined}/bin/ptxas";
         };
         formatter = nixpkgs.legacyPackages.${system}.nixpkgs-fmt;
       });
