@@ -25,5 +25,5 @@ export async function queryWithSystemPrompt(
   const queryData = (await queryResponse.json()) as ChatCompletion;
   const result = queryData.choices[0].message.content;
   // console.log({ queryData: result });
-  return result?.replace(/[^a-zA-Z\d ]/g, "") ?? "";
+  return result ?? "";
 }

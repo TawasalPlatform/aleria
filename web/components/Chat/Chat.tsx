@@ -247,6 +247,10 @@ export default function Chat({ agent, preview }: ChatProps) {
         <form
           onSubmit={async (e) => {
             e.preventDefault();
+            window.scrollTo({
+              top: document.documentElement.scrollHeight,
+              behavior: "smooth",
+            });
             if (mode === "web") {
               const webContent = await getWebContext(input);
               console.log({ webContent });
