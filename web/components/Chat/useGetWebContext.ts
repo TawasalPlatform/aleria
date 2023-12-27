@@ -1,9 +1,6 @@
 import { useState } from "react";
-import { format } from "date-fns";
 
-const currentDate = format(new Date(), "MMMM d, yyyy");
-
-const sPromptMakeWebQuery = `You are tasked with generating web search queries. Give me an appropriate query to answer my question for google search. Answer with only the query. Today is ${currentDate}. My current question: `;
+const sPromptMakeWebQuery = `You are tasked with generating web search queries. Give me an appropriate query to answer my question for google search. Answer with only the query. My current question: `;
 const sPromptSummarizer = `you are NOT ai assistant. you are formatter. answer brief. format provided raw output based on user input. `;
 
 import { queryWithSystemPrompt } from "@/lib/query";
@@ -44,13 +41,6 @@ Current Question: Where is it being hosted ?`,
     role: "assistant",
     content: "Epson F2270 DTG printer printhead",
   },
-  { role: "user", content: "What were the news yesterday ?" },
-  {
-    role: "assistant",
-    content: `news ${format(new Date(Date.now() - 864e5), "MMMM d, yyyy")}`,
-  },
-  { role: "user", content: "What is the current weather in Paris ?" },
-  { role: "assistant", content: `weather in Paris ${currentDate}` },
 ];
 
 const useGetWebContext = () => {
