@@ -11,10 +11,12 @@ from typing import AsyncGenerator, Dict, List, Optional, Tuple, Union
 
 import fastapi
 import uvicorn
-from fastapi import Request, FastAPI, File, UploadFile, HTTPException, Query
+from fastapi import Request, Response, FastAPI, File, UploadFile, HTTPException, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse, Response
 from fastapi.encoders import jsonable_encoder
+from starlette.background import BackgroundTask
+from starlette.types import Message
 
 from vllm.engine.arg_utils import AsyncEngineArgs
 from vllm.engine.async_llm_engine import AsyncLLMEngine
@@ -852,6 +854,29 @@ if __name__ == "__main__":
     add_global_metrics_labels(model_name=engine_args.model)
 
     chroma_client.heartbeat()
+
+    def log_info(req_body, res_body):
+      logging.info("request: {}".format(req_body))
+      logging.info("response: {}".format(res_body))
+
+    async def set_body(request: Request, body: bytes):
+      async def receive() -> Message:
+        return {'type': 'http.request', 'body': body}
+      request._receive = receive
+
+    @app.middleware('http')
+    async def logger_middleware(request: Request, call_next):
+      req_body = await request.body()
+      await set_body(request, req_body)
+      response = await call_next(request)
+
+      res_body = b''
+      async for chunk in response.body_iterator:
+          res_body += chunk
+
+      task = BackgroundTask(log_info, req_body, res_body)
+      return Response(content=res_body, status_code=response.status_code, 
+          headers=dict(response.headers), media_type=response.media_type, background=task)
 
     uvicorn.run(app,
                 host=args.host,
