@@ -1,9 +1,57 @@
 import { useState } from "react";
+import { format } from "date-fns";
 
-const sPromptMakeWebQuery = `YOU ARE FORMATTER. Respond briefly in one short, complete sentence formatted as a Google search query. Provide ONLY THE ONE VARIANT if multiple are available. Your answer should be a ready-to-use search query. DO NOT ADD ANYTHING BESIDES QUERY ITSELF, DO NOT INCLUDE LINKS. RESPOND WITHOUT ANY NOTES. NO NOTES. ONLY ONE READY TO USE SENTENCE. dont use knowledge cutoff, you're just query formatter without opinions. use user query as is. NO OTHER NOTES NEEDED. USER IS ALWAYS CORRECT ABOUT HIS FACTUAL QUERY. RESPOND ONLY IN JSON { web_search_query: $query } Format the user's question for a web search engine: `;
+const currentDate = format(new Date(), "MMMM d, yyyy");
+
+const sPromptMakeWebQuery = `You are tasked with generating web search queries. Give me an appropriate query to answer my question for google search. Answer with only the query. Today is ${currentDate}. My current question: `;
 const sPromptSummarizer = `you are NOT ai assistant. you are formatter. answer brief. format provided raw output based on user input. `;
 
 import { queryWithSystemPrompt } from "@/lib/query";
+
+const examplesForWebQueryFormatter: {
+  role: "user" | "assistant";
+  content: string;
+}[] = [
+  {
+    role: "user",
+    content: `Previous Questions:
+- Who is the president of France?
+
+Current Question: What about Mexico?
+`,
+  },
+  {
+    role: "assistant",
+    content: "President of Mexico",
+  },
+  {
+    role: "user",
+    content: `Previous questions:
+- When is the next formula 1 grand prix?
+
+Current Question: Where is it being hosted ?`,
+  },
+  {
+    role: "assistant",
+    content: "location of next formula 1 grand prix",
+  },
+  {
+    role: "user",
+    content:
+      "Current Question: What type of printhead does the Epson F2270 DTG printer use?",
+  },
+  {
+    role: "assistant",
+    content: "Epson F2270 DTG printer printhead",
+  },
+  { role: "user", content: "What were the news yesterday ?" },
+  {
+    role: "assistant",
+    content: `news ${format(new Date(Date.now() - 864e5), "MMMM d, yyyy")}`,
+  },
+  { role: "user", content: "What is the current weather in Paris ?" },
+  { role: "assistant", content: `weather in Paris ${currentDate}` },
+];
 
 const useGetWebContext = () => {
   const [webLoadingState, setWebIsloading] = useState<
@@ -14,18 +62,16 @@ const useGetWebContext = () => {
   async function getWebContext(input: string) {
     setWebIsloading("thinking");
 
-    console.log({ input });
-
-    // const query = await queryWithSystemPrompt(sPromptMakeWebQuery + input);
+    const query = await queryWithSystemPrompt(
+      sPromptMakeWebQuery + input,
+      examplesForWebQueryFormatter
+    );
 
     setWebIsloading("query");
-    setWebQuery(input);
+    setWebQuery(query);
 
     const searchResponse = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/v1/search?query=${input.replace(
-        /"/g,
-        ""
-      )}&limit=4`,
+      `${process.env.NEXT_PUBLIC_API_URL}/v1/search?query=${query}&limit=4`,
       {
         method: "GET",
         headers: {

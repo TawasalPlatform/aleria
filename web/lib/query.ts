@@ -1,10 +1,13 @@
 import { ChatCompletion } from "openai/resources";
 
-export async function queryWithSystemPrompt(systemPrompt: string) {
+export async function queryWithSystemPrompt(
+  systemPrompt: string,
+  messages: any = []
+) {
   const queryBody = {
     model: "mistralai/Mixtral-8x7B-Instruct-v0.1",
     temperature: 0.1,
-    messages: [{ role: "user", content: systemPrompt }],
+    messages: [...messages, { role: "user", content: systemPrompt }],
   };
 
   const queryResponse = await fetch(
