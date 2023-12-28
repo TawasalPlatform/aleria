@@ -10,7 +10,7 @@
   };
 
   outputs = { self, nixpkgs, flake-utils }:
-    with flake-utils.lib; eachSystem [ system.x86_64-linux system.aarch64-linux system.aarch64-darwin ] (system:
+    with flake-utils.lib; eachSystem [ system.x86_64-linux system.aarch64-darwin ] (system:
       let
         pkgs = import nixpkgs {
           inherit system;
@@ -18,8 +18,8 @@
             allowUnfree = true;
             allowUnsupportedSystem = true;
             allowBroken = true;
-            cudaSupport = true;
-            cudnnSupport = true;
+            cudaSupport = system == system.x86_64-linux;
+            cudnnSupport = system == system.x86_64-linux;
             nvidia.acceptLicense = true;
           };
           overlays = [
@@ -41,21 +41,21 @@
         };
         nativeBuildInputs = with pkgs; [ cmake pkg-config ninja which ];
         py = pkgs.python3Packages;
-        # torch = py.torchWithCuda.overrideAttrs (old: rec {
-        #   pname = "torch";
-        #   name = "${pname}-${version}";
-        #   version = "2.1.2";
-        #   pyproject = true;
-        #   src = pkgs.fetchFromGitHub {
-        #     owner = "pytorch";
-        #     repo = "pytorch";
-        #     rev = "refs/tags/v${version}";
-        #     fetchSubmodules = true;
-        #     hash = "sha256-E/GQCRWBf3hYsDCCk0twaL9gkVOCEQeCvO3Va+jgIdE=";
-        #   };
-        #   propagatedBuildInputs = old.propagatedBuildInputs ++ [ cudatoolkit_joined ];
-        #   PYTORCH_BUILD_VERSION = version;
-        # });
+        torch = py.torchWithCuda.overrideAttrs (old: rec {
+          pname = "torch";
+          name = "${pname}-${version}";
+          version = "2.1.2";
+          pyproject = true;
+          src = pkgs.fetchFromGitHub {
+            owner = "pytorch";
+            repo = "pytorch";
+            rev = "refs/tags/v${version}";
+            fetchSubmodules = true;
+            hash = "sha256-E/GQCRWBf3hYsDCCk0twaL9gkVOCEQeCvO3Va+jgIdE=";
+          };
+          propagatedBuildInputs = old.propagatedBuildInputs ++ lib.optionals stdenv.hostPlatform.isLinux [ cudatoolkit_joined ];
+          PYTORCH_BUILD_VERSION = version;
+        });
         # vllm = with pkgs; with py; buildPythonPackage rec {
         #   inherit nativeBuildInputs;
 

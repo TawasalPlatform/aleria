@@ -9,7 +9,6 @@ readme = "README.md"
 python = "^3.11"
 fastapi = "^0.105.0"
 uvicorn = "^0.24.0.post1"
-vllm = "^0.2.5"
 python-multipart = "^0.0.6"
 chromadb = "^0.4.20"
 frontend = "^0.0.3"
@@ -20,7 +19,14 @@ requests = "^2.31.0"
 injector = "^0.21.0"
 pymupdf = "^1.23.7"
 torch = "^2.1.2"
+undetected-chromedriver = "^3.5.4"
+transformers = "^4.36.2"
+openai = "^1.6.1"
 
+[tool.poetry.group.cuda]
+optional = true
+[tool.poetry.group.cuda.dependencies]
+vllm = "^0.2.5"
 
 [build-system]
 requires = ["poetry-core"]
