@@ -94,26 +94,24 @@ export async function POST(req: Request) {
   const systemPrompt = `Your name is ${name}. You act this: ${
     instructions || "You are AI assistant"
   }.
-  ${prompt}
-  ${usedContextByMode[mode]}`;
+  ${prompt}`;
 
-  const toolBox = {
-    retrieval: {
-      type: "retrieval",
-      docs_ids: knowledge.map(({ doc_id }) => doc_id),
-    },
-    web: { type: "web" },
-  };
+  const latestMessage = messages.slice(-1)[0];
 
   const msgs =
     messages.length === 1
       ? [
           {
             role: "user",
-            content: systemPrompt + "\n I said:" + messages[0].content,
+            content: `${systemPrompt}\n${usedContextByMode[mode]}\n I said: ${messages[0].content}`,
           },
         ]
-      : messages;
+      : [
+          {
+            ...latestMessage,
+            content: `${usedContextByMode[mode]}\n I said: ${latestMessage.content}`,
+          },
+        ];
 
   const chatBody = {
     stream: true,

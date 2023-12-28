@@ -41,7 +41,7 @@ const useGetWebContext = () => {
     console.log({ search });
 
     const searchStripped = search
-      .map((s) =>
+      .map((s: any) =>
         s.content.replace(/\n/g, " ").split(" ").slice(0, 200).join(" ")
       )
       .join(" ");
