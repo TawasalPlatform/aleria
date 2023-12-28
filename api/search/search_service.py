@@ -21,6 +21,7 @@ import numpy as np
 import selenium.common.exceptions
 import torch
 import undetected_chromedriver as uc
+from serpapi import GoogleSearch
 
 timeout = 10
 
@@ -112,35 +113,40 @@ class SearchService:
           sort = "&sort=date-sdate:d:s"
 
       google_query = en.quote(query_phrase.strip(' "'))
+      links = []
 
       try:
           start_wall_time = time.time()
-          url = (
-              "https://www.googleapis.com/customsearch/v1?key=AIzaSyDPjFH40l_OUk7-MMnDxSS8Hbd6oscjxEY&cx=b266234e72b224c6e"
-              + "&num="
-              + str(limit)
-              + "&start="
-              + str(offset)
-              + sort
-              + "&q="
-              + google_query
-          )
-          print("google search url: " + url)
-          response = requests.get(url)
-          response_json = json.loads(response.text)
+          # url = (
+          #     "https://www.googleapis.com/customsearch/v1?key=AIzaSyDPjFH40l_OUk7-MMnDxSS8Hbd6oscjxEY&cx=b266234e72b224c6e"
+          #     + "&num="
+          #     + str(limit)
+          #     + "&start="
+          #     + str(offset)
+          #     + sort
+          #     + "&q="
+          #     + google_query
+          # )
+          # print("google search url: " + url)
+          # response = requests.get(url)
+          # print(response)
+          # response_json = json.loads(response.text)
+          search = GoogleSearch({
+            "api_key": "5cabdcd37bd0acf83015871c84bd3b0451ece784884231cc0cb1696265560744",
+            "q": google_query,
+            "num": limit,
+            "start": offset
+          })
+          links = [item['link'] for item in search.get_dict()['organic_results']]
           print(f"***** google search {int((time.time()-start_wall_time)*10)/10} sec")
       except:
           traceback.print_exc()
           return
 
-      if "items" not in response_json.keys():
-          print("no return from google ...", response, response_json.keys(), response_json)
-          return
+      offset += len(links)
 
-      offset += len(response_json["items"])
-
-      for i in range(len(response_json["items"])):
-          yield response_json["items"][i]["link"].lstrip().rstrip()
+      for link in links:
+          yield link.lstrip().rstrip()
 
       retries += 1
 
@@ -167,6 +173,7 @@ class SearchService:
     else:
       search_results = self.google_search(query, limit)
 
+    print(search_results)
     results = []
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=limit) as executor:
@@ -192,12 +199,12 @@ class SearchService:
 
       return results
 
-# if __name__ == "__main__":
-#   nltk.download('punkt')
+if __name__ == "__main__":
+  nltk.download('punkt')
 
-#   search_service = SearchService(mock=True)
-#   for item in search_service.search(query="uae cop28", limit=5):
-#     print(item)
+  search_service = SearchService(mock=False)
+  for item in search_service.search(query="difference between depth up-scaling method and micture of experts 2023", limit=5):
+    print(item)
 
 # from openai import OpenAI
 
