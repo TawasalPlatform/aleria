@@ -10,13 +10,10 @@ from http import HTTPStatus
 from typing import AsyncGenerator, Dict, List, Optional, Tuple, Union
 
 import uvicorn
-import fastapi
 from fastapi import Request, FastAPI, File, UploadFile, HTTPException, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse, Response
 from fastapi.encoders import jsonable_encoder
-from starlette.background import BackgroundTask
-from starlette.types import Message
 
 from vllm.engine.arg_utils import AsyncEngineArgs
 from vllm.engine.async_llm_engine import AsyncLLMEngine
@@ -46,30 +43,6 @@ TIMEOUT_KEEP_ALIVE = 5  # seconds
 logger = init_logger(__name__)
 served_model = None
 app = FastAPI(debug=True)
-
-
-def log_info(req_body, res_body):
-  logger.info("request: {}".format(req_body))
-  logger.info("response: {}".format(res_body))
-
-async def set_body(request: Request, body: bytes):
-  async def receive() -> Message:
-    return {'type': 'http.request', 'body': body}
-  request._receive = receive
-
-@app.middleware('http')
-async def some_middleware(request: Request, call_next):
-  req_body = await request.body()
-  await set_body(request, req_body)
-  response = await call_next(request)
-
-  res_body = b''
-  async for chunk in response.body_iterator:
-      res_body += chunk
-
-  task = BackgroundTask(log_info, req_body, res_body)
-  return fastapi.Response(content=res_body, status_code=response.status_code, 
-      headers=dict(response.headers), media_type=response.media_type, background=task)
 
 chroma_client = chromadb.PersistentClient(path="./data")
 collection = chroma_client.get_or_create_collection("docs")
