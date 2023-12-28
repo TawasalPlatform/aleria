@@ -66,8 +66,8 @@ class SearchService:
             options.add_argument('--disable-dev-shm-usage')
             options.add_argument('--disable-extensions')
             options.add_argument('--disable-gpu')
-            # dr = webdriver.Chrome(options=options)
-            dr = uc.Chrome(options=options, headless=True, version_main=130, user_multi_procs=True)
+            dr = webdriver.Chrome(options=options, headless=True, user_multi_procs=True)
+            # dr = uc.Chrome(options=options, headless=True, user_multi_procs=True)
             dr.set_page_load_timeout(timeout)
             try:
                 dr.get(url)
