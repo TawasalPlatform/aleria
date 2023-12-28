@@ -162,7 +162,7 @@ class SearchService:
 
   def search(self, query: str, limit: int):
     search_results = []
-    if self.mock_search:
+    if self.mock:
       search_results = self.mock_search()
     else:
       search_results = self.google_search(query, limit)
