@@ -7,51 +7,7 @@ const sPromptMakeWebQuery = `You are tasked with generating web search queries. 
 const sPromptSummarizer = `you are NOT ai assistant. you are formatter. answer brief. format provided raw output based on user input. `;
 
 import { queryWithSystemPrompt } from "@/lib/query";
-
-const examplesForWebQueryFormatter: {
-  role: "user" | "assistant";
-  content: string;
-}[] = [
-  {
-    role: "user",
-    content: `Previous Questions:
-- Who is the president of France?
-
-Current Question: What about Mexico?
-`,
-  },
-  {
-    role: "assistant",
-    content: "President of Mexico",
-  },
-  {
-    role: "user",
-    content: `Previous questions:
-- When is the next formula 1 grand prix?
-
-Current Question: Where is it being hosted ?`,
-  },
-  {
-    role: "assistant",
-    content: "location of next formula 1 grand prix",
-  },
-  {
-    role: "user",
-    content:
-      "Current Question: What type of printhead does the Epson F2270 DTG printer use?",
-  },
-  {
-    role: "assistant",
-    content: "Epson F2270 DTG printer printhead",
-  },
-  { role: "user", content: "What were the news yesterday ?" },
-  {
-    role: "assistant",
-    content: `news yesterday`,
-  },
-  { role: "user", content: "What is the current weather in Paris ?" },
-  { role: "assistant", content: `weather in Paris today` },
-];
+import { examplesForWebQueryFormatter } from "@/components/Chat/examples";
 
 const useGetWebContext = () => {
   const [webLoadingState, setWebIsloading] = useState<
@@ -82,10 +38,10 @@ const useGetWebContext = () => {
     );
 
     const search = await searchResponse.json();
-
     console.log({ search });
+
     const searchStripped = search
-      .map((s: any) =>
+      .map((s) =>
         s.content.replace(/\n/g, " ").split(" ").slice(0, 200).join(" ")
       )
       .join(" ");
@@ -99,7 +55,7 @@ const useGetWebContext = () => {
         "user asked: " +
         input +
         "output to be summarized: " +
-        searchStripped
+        JSON.stringify(searchStripped)
     );
 
     setWebIsloading(null);
