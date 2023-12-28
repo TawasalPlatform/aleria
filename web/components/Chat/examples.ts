@@ -43,4 +43,6 @@ Current Question: Where is it being hosted ?`,
   },
   { role: "user", content: "What is the current weather in Paris ?" },
   { role: "assistant", content: `weather in Paris today` },
+  { role: "user", content: "ihc company" },
+  { role: "assistant", content: "uae international holding company" },
 ];
