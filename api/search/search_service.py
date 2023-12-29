@@ -49,7 +49,20 @@ class SearchService:
     else:
         return None
 
-  def fetch_url(self, url, timeout):
+  def fetch_url_raw(self, url, timeout):
+    print("process_url: " + url)
+    start_time = time.time()
+    result = ""
+    try:
+      result = requests.get(url, headers=headers, timeout=timeout).text
+    except Exception:
+        traceback.print_exc()
+        print(f"{url} err")
+        pass
+    print(f"Processed {url}: {len(result)} / {len(result)} {int((time.time()-start_time)*1000)} ms")
+    return result
+
+  def fetch_url_chrome(self, url, timeout):
     print("process_url: " + url)
     start_time = time.time()
     result = ""
@@ -67,8 +80,8 @@ class SearchService:
             options.add_argument('--disable-dev-shm-usage')
             options.add_argument('--disable-extensions')
             options.add_argument('--disable-gpu')
-            dr = webdriver.Chrome(options=options)
-            # dr = uc.Chrome(options=options, headless=True, user_multi_procs=True)
+            # dr = webdriver.Chrome(options=options)
+            dr = uc.Chrome(options=options, headless=True, user_multi_procs=True)
             dr.set_page_load_timeout(timeout)
             try:
                 dr.get(url)
@@ -76,15 +89,20 @@ class SearchService:
                 self.cache_content(url, response)
                 result = response
             except selenium.common.exceptions.TimeoutException:
-                try:
-                  response = requests.get(url, headers=headers, timeout=timeout).text
-                except requests.exceptions.RequestException as e:
-                   return ""
+                result = ""
     except Exception:
         traceback.print_exc()
         print(f"{url} err")
         pass
     print(f"Processed {url}: {len(result)} / {len(result)} {int((time.time()-start_time)*1000)} ms")
+    return result
+
+  def fetch_url(self, url, timeout):
+    result = self.fetch_url_chrome(url=url, timeout=timeout)
+    if not result:
+      result = self.fetch_url_raw(url=url, timeout=timeout)
+    if "Please verify you are a human" in result or "We've detected unusual activity from your computer network" in result:
+      result = ''
     return result
 
   def process_url(self, url, timeout):
@@ -207,7 +225,7 @@ if __name__ == "__main__":
   nltk.download('punkt')
 
   search_service = SearchService(mock=False)
-  for item in search_service.search(query=' "current travel advisory for hong kong december 2023"', limit=4):
+  for item in search_service.search(query='"Nvidia latest news December 2023"', limit=4):
     print(item)
 
 # from openai import OpenAI
