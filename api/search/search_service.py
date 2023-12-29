@@ -23,6 +23,7 @@ import torch
 import undetected_chromedriver as uc
 from serpapi import GoogleSearch
 
+headers={'User-Agent': 'Googlebot/2.1 (+http://www.google.com/bot.html)'}
 timeout = 10
 
 nltk.download('averaged_perceptron_tagger')
@@ -75,7 +76,7 @@ class SearchService:
                 self.cache_content(url, response)
                 result = response
             except selenium.common.exceptions.TimeoutException:
-                response = requests.get(url).text
+                response = requests.get(url, headers=headers, timeout=10).text
     except Exception:
         traceback.print_exc()
         print(f"{url} err")
