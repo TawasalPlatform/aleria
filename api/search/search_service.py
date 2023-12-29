@@ -76,7 +76,10 @@ class SearchService:
                 self.cache_content(url, response)
                 result = response
             except selenium.common.exceptions.TimeoutException:
-                response = requests.get(url, headers=headers, timeout=10).text
+                try:
+                  response = requests.get(url, headers=headers, timeout=timeout).text
+                except requests.exceptions.RequestException as e:
+                   return ""
     except Exception:
         traceback.print_exc()
         print(f"{url} err")
