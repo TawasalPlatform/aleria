@@ -26,6 +26,8 @@ from serpapi import GoogleSearch
 headers={'User-Agent': 'Googlebot/2.1 (+http://www.google.com/bot.html)'}
 timeout = 10
 
+blocked = ["Please verify you are a human", "We've detected unusual activity from your computer network", "Sorry, you have been blocked"]
+
 nltk.download('averaged_perceptron_tagger')
 
 def cache_file(url):
@@ -101,8 +103,9 @@ class SearchService:
     result = self.fetch_url_chrome(url=url, timeout=timeout)
     if not result:
       result = self.fetch_url_raw(url=url, timeout=timeout)
-    if "Please verify you are a human" in result or "We've detected unusual activity from your computer network" in result:
-      result = ''
+    for s in blocked:
+      if s in result:
+        return ''
     return result
 
   def process_url(self, url, timeout):
