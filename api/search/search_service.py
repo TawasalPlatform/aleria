@@ -26,7 +26,12 @@ from serpapi import GoogleSearch
 headers={'User-Agent': 'Googlebot/2.1 (+http://www.google.com/bot.html)'}
 timeout = 10
 
-blocked = ["Please verify you are a human", "We've detected unusual activity from your computer network", "Sorry, you have been blocked"]
+blocked = [
+   "Please verify you are a human",
+   "We've detected unusual activity from your computer network",
+   "Sorry, you have been blocked",
+   "Please enable JS and disable any ad blocker",
+]
 
 nltk.download('averaged_perceptron_tagger')
 
