@@ -44,8 +44,6 @@ export default function Chat({ agent, preview }: ChatProps) {
 
   const router = useRouter();
 
-  const { getWebContext, webLoadingState, webQuery } = useGetWebContext();
-
   const {
     messages,
     input,
@@ -60,6 +58,8 @@ export default function Chat({ agent, preview }: ChatProps) {
     api: "/api/chat",
     initialMessages: agent?.history,
   });
+
+  const { getWebContext, webLoadingState, webQuery } = useGetWebContext();
 
   useEffect(() => {
     console.log({ agent });
@@ -247,12 +247,14 @@ export default function Chat({ agent, preview }: ChatProps) {
         <form
           onSubmit={async (e) => {
             e.preventDefault();
+
             window.scrollTo({
               top: document.documentElement.scrollHeight,
               behavior: "smooth",
             });
+
             if (mode === "web") {
-              const webContent = await getWebContext(input);
+              const webContent = await getWebContext(input, messages);
               console.log({ webContent });
               return handleSubmit(e, { data: { webContent } });
             }

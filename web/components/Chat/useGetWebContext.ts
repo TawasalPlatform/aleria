@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { format } from "date-fns";
+import { Message } from "ai";
 
 const currentDate = format(new Date(), "MMMM yyyy");
 
@@ -15,13 +16,22 @@ const useGetWebContext = () => {
   >(null);
   const [webQuery, setWebQuery] = useState("");
 
-  async function getWebContext(input: string) {
+  async function getWebContext(input: string, messages: Message[]) {
     setWebIsloading("thinking");
 
+    const prevMessage = messages
+      .filter((message) => message.role === "user")
+      .slice(-2)
+      .map((message) => message.content)
+      .join("; ");
+    console.log({ input, prevMessage, messages });
+
     const query = await queryWithSystemPrompt(
-      sPromptMakeWebQuery + input,
+      sPromptMakeWebQuery + prevMessage + input,
       examplesForWebQueryFormatter
     );
+
+    console.log({ query });
 
     setWebIsloading("query");
     setWebQuery(query);
