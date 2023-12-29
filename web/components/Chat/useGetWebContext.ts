@@ -27,7 +27,7 @@ const useGetWebContext = () => {
     console.log({ input, prevMessage, messages });
 
     const query = await queryWithSystemPrompt(
-      sPromptMakeWebQuery + prevMessage + input,
+      `${sPromptMakeWebQuery}. My prev messages for context: ${prevMessage}. Use it only if relevant for my current question, which is: ${input}`,
       examplesForWebQueryFormatter
     );
 
