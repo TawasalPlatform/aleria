@@ -75,7 +75,7 @@ class SearchService:
                 self.cache_content(url, response)
                 result = response
             except selenium.common.exceptions.TimeoutException:
-                return "", url
+                response = requests.get(url).text
     except Exception:
         traceback.print_exc()
         print(f"{url} err")
@@ -132,7 +132,7 @@ class SearchService:
           # print(response)
           # response_json = json.loads(response.text)
           search = GoogleSearch({
-            "api_key": "5cabdcd37bd0acf83015871c84bd3b0451ece784884231cc0cb1696265560744",
+            "api_key": "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
             "q": google_query,
             "num": limit,
             "start": offset
@@ -203,7 +203,7 @@ if __name__ == "__main__":
   nltk.download('punkt')
 
   search_service = SearchService(mock=False)
-  for item in search_service.search(query="difference between depth up-scaling method and micture of experts 2023", limit=5):
+  for item in search_service.search(query=' "current travel advisory for hong kong december 2023"', limit=4):
     print(item)
 
 # from openai import OpenAI
