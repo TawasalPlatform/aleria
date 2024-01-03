@@ -1,6 +1,0 @@
-aioprometheus
-fastapi
-uvicorn
-vllm
-python-multipart
-PyPDF2

@@ -20,39 +20,23 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1702605688,
-        "narHash": "sha256-OxGI7qpvOPI0xHcFIIdJVxm29TdGqULp9PSjH3OZ9ws=",
-        "owner": "timothyklim",
-        "repo": "nixpkgs",
-        "rev": "b194998d3c4d23da61bae0a0c1cbf6d9078e1a95",
-        "type": "github"
-      },
-      "original": {
-        "owner": "timothyklim",
-        "ref": "release-23.11",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs-unstable": {
-      "locked": {
-        "lastModified": 1702508050,
-        "narHash": "sha256-imn+/Rj+bqagOSm7GmRDbrqkxtc7QnjY3Cu85gv46BU=",
+        "lastModified": 1703088311,
+        "narHash": "sha256-nRFkQ+FnfIcGQqlRknkUgiMV8rttrkbNN2lHpc3ZEVk=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "fd04bea4cbf76f86f244b9e2549fca066db8ddff",
+        "rev": "211f6adfc87da2b46f10ab309be0be8ec2e4b6de",
         "type": "github"
       },
       "original": {
         "id": "nixpkgs",
+        "rev": "211f6adfc87da2b46f10ab309be0be8ec2e4b6de",
         "type": "indirect"
       }
     },
     "root": {
       "inputs": {
         "flake-utils": "flake-utils",
-        "nixpkgs": "nixpkgs",
-        "nixpkgs-unstable": "nixpkgs-unstable"
+        "nixpkgs": "nixpkgs"
       }
     },
     "systems": {

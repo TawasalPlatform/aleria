@@ -9,9 +9,6 @@ import time
 from http import HTTPStatus
 from typing import AsyncGenerator, Dict, List, Optional, Tuple, Union
 
-from aioprometheus import MetricsMiddleware
-from aioprometheus.asgi.starlette import metrics
-import fastapi
 import uvicorn
 from fastapi import Request, FastAPI, File, UploadFile, HTTPException, Query
 from fastapi.exceptions import RequestValidationError
@@ -46,7 +43,7 @@ TIMEOUT_KEEP_ALIVE = 5  # seconds
 
 logger = init_logger(__name__)
 served_model = None
-app = fastapi.FastAPI()
+app = FastAPI(debug=True)
 
 chroma_client = chromadb.PersistentClient(path="./data")
 collection = chroma_client.get_or_create_collection("retrievals", metadata={ "hnsw:space": "cosine" })
@@ -176,10 +173,6 @@ def get_retrieval(q: str = Query(..., description="Search query"),
     except Exception as e:
         # Возвращение ошибки, если что-то пошло не так
         raise HTTPException(status_code=400, detail=str(e))
-
-
-app.add_middleware(MetricsMiddleware)  # Trace HTTP server metrics
-app.add_route("/metrics", metrics)  # Exposes HTTP metrics
 
 def create_error_response(status_code: HTTPStatus,
                           message: str) -> JSONResponse:
