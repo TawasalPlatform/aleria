@@ -97,12 +97,21 @@ def parse_args():
 def get_page_text(page):
     return page.get_text()
 
-def save_to_disk(text, directory, filename):
-    """Save text to a file in the specified directory."""
+def save_to_disk(content, directory, filename):
+    """Save content to a file in the specified directory. Automatically handles both text and binary content."""
     os.makedirs(directory, exist_ok=True)
     filepath = os.path.join(directory, filename)
-    with open(filepath, 'w', encoding='utf-8') as file:
-        file.write(text)
+
+    # Determine if content is binary or text
+    if isinstance(content, bytes):
+        mode = 'wb'
+    elif isinstance(content, str):
+        mode = 'w'
+    else:
+        raise ValueError("Content must be either a string or bytes")
+
+    with open(filepath, mode, encoding=None if mode == 'wb' else 'utf-8') as file:
+        file.write(content)
 
 def process_pdf(file, collection):
     documents = []
