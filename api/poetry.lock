@@ -4302,6 +4302,20 @@ numpy = "*"
 torch = "2.1.2"
 
 [[package]]
+name = "zenrows"
+version = "1.3.2"
+description = "Python client for ZenRows API"
+optional = false
+python-versions = ">=3.6"
+files = [
+    {file = "zenrows-1.3.2-py3-none-any.whl", hash = "sha256:41f3c7403872bf69f6d46926496a018b8c0dd34fd811d250a269f10917598d88"},
+    {file = "zenrows-1.3.2.tar.gz", hash = "sha256:1465bba1c53b42a0ca7dd05239a1f27d4cca5379a5543cf8a483ec89906e5f8c"},
+]
+
+[package.dependencies]
+requests = "*"
+
+[[package]]
 name = "zipp"
 version = "3.17.0"
 description = "Backport of pathlib-compatible object wrapper for zip files"
@@ -4319,4 +4333,4 @@ testing = ["big-O", "jaraco.functools", "jaraco.itertools", "more-itertools", "p
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.11"
-content-hash = "744ab25f4e44b56b92e1b62943287db3f3cf42349796a4ef5b9b6e27c6b1ffb5"
+content-hash = "752e17610b16d2838bcd67913cc74d1f117fc64c787744eaf323871f405c5209"

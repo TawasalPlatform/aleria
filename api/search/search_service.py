@@ -22,6 +22,7 @@ import selenium.common.exceptions
 import torch
 import undetected_chromedriver as uc
 from serpapi import GoogleSearch
+from zenrows import ZenRowsClient
 
 headers={'User-Agent': 'Googlebot/2.1 (+http://www.google.com/bot.html)'}
 timeout = 10
@@ -104,8 +105,24 @@ class SearchService:
     print(f"Processed {url}: {len(result)} / {len(result)} {int((time.time()-start_time)*1000)} ms")
     return result
 
+  def fetch_url_zenrows(self, url, timeout):
+    print("process_url: " + url)
+    start_time = time.time()
+    result = ""
+    try:
+      client = ZenRowsClient("71cc9e2f32a036505ce5dc12f466ab43051abc39")
+      params = {"js_render":"true"}
+      response = client.get(url, params=params).text
+    except Exception:
+        traceback.print_exc()
+        print(f"{url} err")
+        pass
+    print(f"Processed {url}: {len(result)} / {len(result)} {int((time.time()-start_time)*1000)} ms")
+    return result
+
   def fetch_url(self, url, timeout):
-    result = self.fetch_url_chrome(url=url, timeout=timeout)
+    # result = self.fetch_url_chrome(url=url, timeout=timeout)
+    result = self.fetch_url_zenrows(url=url, timeout=timeout)
     if not result:
       result = self.fetch_url_raw(url=url, timeout=timeout)
     for s in blocked:
