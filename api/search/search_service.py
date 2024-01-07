@@ -147,6 +147,21 @@ class SearchService:
 
     return extract_text, url
 
+  def serpapi_search(self, engine, q, limit, offset):
+      search = GoogleSearch({
+        engine: engine,
+        "api_key": "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
+        "q": q,
+        "num": limit,
+        "start": offset
+      })
+      result = search.get_dict()
+      print("result:{}".format(result))
+      if 'organic_results' in result:
+        return [item['link'] for item in result['organic_results']]
+      else:
+        return []
+
   def google_search(self, query_phrase, limit):
     retries = 0
     offset = 0
@@ -159,7 +174,7 @@ class SearchService:
       if "today" in query_phrase or "latest" in query_phrase or "news" in query_phrase:
           sort = "&sort=date-sdate:d:s"
 
-      google_query = en.quote(query_phrase.strip(' "'))
+      q = en.quote(query_phrase.strip(' "'))
       links = []
 
       try:
@@ -172,20 +187,22 @@ class SearchService:
           #     + str(offset)
           #     + sort
           #     + "&q="
-          #     + google_query
+          #     + q
           # )
           # print("google search url: " + url)
           # response = requests.get(url)
           # print(response)
           # response_json = json.loads(response.text)
-          search = GoogleSearch({
-            "api_key": "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
-            "q": google_query,
-            "num": limit,
-            "start": offset
-          })
-          links = [item['link'] for item in search.get_dict()['organic_results']]
+          links = self.serpapi_search(engine="google", q=q, limit=limit, offset=offset)
           print(f"***** google search {int((time.time()-start_wall_time)*10)/10} sec")
+
+          if len(links) == 0:
+            links = self.serpapi_search(engine="bing", q=q, limit=limit, offset=offset)
+            print(f"***** bing search {int((time.time()-start_wall_time)*10)/10} sec")
+
+          if len(links) == 0:
+            links = self.serpapi_search(engine="yandex", q=q, limit=limit, offset=offset)
+            print(f"***** yandex search {int((time.time()-start_wall_time)*10)/10} sec")
       except:
           traceback.print_exc()
           return
