@@ -21,7 +21,7 @@ import numpy as np
 import selenium.common.exceptions
 import torch
 import undetected_chromedriver as uc
-from serpapi import GoogleSearch
+from serpapi import GoogleSearch, BingSearch, YandexSearch
 from zenrows import ZenRowsClient
 
 headers={'User-Agent': 'Googlebot/2.1 (+http://www.google.com/bot.html)'}
@@ -148,23 +148,39 @@ class SearchService:
     return extract_text, url
 
   def serpapi_search(self, engine, q, limit, offset):
-      search = GoogleSearch({
-        engine: engine,
+      params = {
         "api_key": "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
         "q": q,
+        "text": q,
         "num": limit,
-        "start": offset
-      })
-      result = search.get_dict()
+        "count": limit,
+        "start": offset,
+        "first": offset,
+        "p": offset,
+      }
+      if engine == "google_news":
+        params["tbm"] = "nws"
+
+      result = []
+      if engine == "google" or engine == "google_news":
+        result = GoogleSearch(params).get_dict()
+      elif engine == "bing":
+        result = BingSearch(params).get_dict()
+      elif engine == "yandex":
+        result = YandexSearch(params).get_dict()
+
       print("result:{}".format(result))
       if 'organic_results' in result:
         return [item['link'] for item in result['organic_results']]
+      elif 'news_results' in result:
+        return [item['link'] for item in result['news_results']]
       else:
         return []
 
   def google_search(self, query_phrase, limit):
     retries = 0
     offset = 0
+    engine = "google"
 
     while True:
       if retries >= 10:
@@ -173,8 +189,10 @@ class SearchService:
       sort = "&sort=date-sdate:d:w"
       if "today" in query_phrase or "latest" in query_phrase or "news" in query_phrase:
           sort = "&sort=date-sdate:d:s"
+          engine = "google_news"
 
       q = en.quote(query_phrase.strip(' "'))
+      print("q:"+q)
       links = []
 
       try:
@@ -193,16 +211,33 @@ class SearchService:
           # response = requests.get(url)
           # print(response)
           # response_json = json.loads(response.text)
-          links = self.serpapi_search(engine="google", q=q, limit=limit, offset=offset)
-          print(f"***** google search {int((time.time()-start_wall_time)*10)/10} sec")
+          if engine == "google":
+            links = self.serpapi_search(engine=engine, q=q, limit=limit, offset=offset)
+            print(f"***** google search {int((time.time()-start_wall_time)*10)/10} sec")
 
-          if len(links) == 0:
-            links = self.serpapi_search(engine="bing", q=q, limit=limit, offset=offset)
+          if len(links) == 0 and engine == "google":
+            engine = "google_news"
+            offset = 0
+          if engine == "google_news":
+            links = self.serpapi_search(engine=engine, q=q, limit=limit, offset=offset)
+            print(f"***** google_news search {int((time.time()-start_wall_time)*10)/10} sec")
+
+          if len(links) == 0 and engine == "google_news":
+            engine="bing"
+            offset = 0
+          if engine == "bing":
+            links = self.serpapi_search(engine=engine, q=q, limit=limit, offset=offset)
             print(f"***** bing search {int((time.time()-start_wall_time)*10)/10} sec")
 
-          if len(links) == 0:
-            links = self.serpapi_search(engine="yandex", q=q, limit=limit, offset=offset)
+          if len(links) == 0 and engine == "bing":
+            engine="yandex"
+            offset = 0
+          if engine == "yandex":
+            links = self.serpapi_search(engine=engine, q=q, limit=limit, offset=offset)
             print(f"***** yandex search {int((time.time()-start_wall_time)*10)/10} sec")
+
+          if len(links) == 0:
+            return
       except:
           traceback.print_exc()
           return
@@ -267,7 +302,7 @@ if __name__ == "__main__":
   nltk.download('punkt')
 
   search_service = SearchService(mock=False)
-  for item in search_service.search(query='"Nvidia latest news December 2023"', limit=4):
+  for item in search_service.search(query='"nvidia news updates january 2024"', limit=4):
     print(item)
 
 # from openai import OpenAI
