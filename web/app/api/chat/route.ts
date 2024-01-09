@@ -117,7 +117,7 @@ export async function POST(req: Request) {
 
   const chatBody = {
     stream: true,
-    model: "mistralai/Mixtral-8x7B-Instruct-v0.1",
+    model: "cognitivecomputations/dolphin-2.7-mixtral-8x7b",
     messages: msgs,
     temperature: 0.1,
     // tools: [toolBox[mode]],
