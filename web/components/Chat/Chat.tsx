@@ -36,7 +36,7 @@ import { Textarea } from "../ui/textarea";
 import { FileText } from "lucide-react";
 
 interface ChatProps {
-  id: string;
+  id?: string;
   agent?: Agent;
   preview?: boolean;
 }
@@ -67,7 +67,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     "ml-auto bg-primary text-green-900 dark:text-primary-foreground";
 
   async function onDelete() {
-    if (confirm("Do you really want to delete?")) {
+    if (id && confirm("Do you really want to delete?")) {
       await del(id);
       router.push("/");
     }
@@ -76,7 +76,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
   async function onClear() {
     if (confirm("Do you really want to clear?")) {
       setMessages([]);
-      if (agent) {
+      if (id && agent) {
         await setAgent(id, {
           ...agent,
           history: [],
