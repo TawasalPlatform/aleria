@@ -125,7 +125,7 @@ def save_to_disk(content, directory, filename):
 
     with open(filepath, mode, encoding=None if mode == 'wb' else 'utf-8') as file:
         file.write(content)
-        
+
 
 async def save_to_disk_async(content, directory, filename):
     """Save content to a file in the specified directory asynchronously. Handles both text and binary content."""
@@ -152,7 +152,7 @@ async def process_pdf(file: UploadFile):
     with fitz.open(stream=file_content, filetype="pdf") as doc:
         for page_num in range(len(doc)):
             page = doc[page_num]
-            page_text = page.get_text()         
+            page_text = page.get_text()
             # Генерация метаданных и идентификатора для каждой страницы
             page_id = str(uuid.uuid4())
             page_metadata = {'page': page_num + 1, 'file_name': file.filename, 'id': page_id }
@@ -165,7 +165,7 @@ async def process_pdf(file: UploadFile):
 @app.post("/v2/ingest")
 async def ingest(file: UploadFile, request:Request):
     documents, metadatas, ids = await process_pdf(file)
-    
+
     documents_with_keywords = []
     for page_text in documents:
         chat_history = [
@@ -174,14 +174,14 @@ async def ingest(file: UploadFile, request:Request):
         res = await call_chat_completions(chat_history, request, max_tokens=256)
         keywords = str(res[0])
         documents_with_keywords.append(page_text + ' [KEYWORDS SEPARATOR] ' + keywords)
-        
+
     collection.add(documents=documents_with_keywords, metadatas=metadatas, ids=ids)
     document_data = [
         {"object": {} , "doc_id": doc_id, "doc_metadata": meta}
         for doc, doc_id, meta in zip(documents_with_keywords, ids, metadatas)
     ]
     return JSONResponse(content={"data": document_data})
-    
+
 
 @app.post("/v1/ingest")
 async def upload_knowledge(file: UploadFile, request:Request):
@@ -654,8 +654,8 @@ async def summarize_search(query:str, links:List[str], request:Request):
                 except Exception as e:
                     print(f'FAILED {link}')
                     print(e)
-            webtexts = ' [DOCEND] '.join(webtexts)     
-                    
+            webtexts = ' [DOCEND] '.join(webtexts)
+
             MAX_TOKENS = 2048
             tokens = tokenizer(webtexts)['input_ids']
             if len(tokens) > MAX_TOKENS:
@@ -669,8 +669,8 @@ async def summarize_search(query:str, links:List[str], request:Request):
             return res[0]
     except:
         return {'query':query,'links':links,'r':request}
-    
-    
+
+
 @app.get("/v2/retrieve")
 async def retrieve(query, doc_ids: str = Query(None, description="Comma-separated document IDs")):
     if not doc_ids:
@@ -680,7 +680,7 @@ async def retrieve(query, doc_ids: str = Query(None, description="Comma-separate
         query_texts=[query],
         n_results=5,
         where={"id": {"$in": doc_ids_list}}
-    )   
+    )
     print(data)
     THRESH = 0.2
     try:
@@ -698,15 +698,15 @@ async def needs_search(query, request:Request):
     fewshot = [
         {"role":"user","content":"Your knowledge cut-off is April 2024. If my request is fresher than your cut-off, reply with 'true', if you have answer, reply with 'false'. Do you need to search online to answer who is president of Russia? Answer with 'true' if yes or 'false' if no."},
         {"role":"assistant","content":"true"},
-        {"role":"user","content":"Is my question 'what is space' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
+        {"role":"user","content":"Correct. Is my question 'what is space' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
         {"role":"assistant","content":"false"},
-        {"role":"user","content":"Is my question 'who is what is newest game releases' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
+        {"role":"user","content":"Correct. Is my question 'who is what is newest game releases' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
         {"role":"assistant","content":"true"},
-        {"role":"user","content":"Is my question 'mass of sun' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
+        {"role":"user","content":"Correct. Is my question 'mass of sun' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
         {"role":"assistant","content":"false"},
-        {"role":"user","content":"Is my question 'what do i need to do if my partner dont want to talk with me' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
+        {"role":"user","content":"Correct. Is my question 'what do i need to do if my partner dont want to talk with me' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
         {"role":"assistant","content":"false"},
-        {"role":"user","content":"Is my question 'nvidia news 2024 january' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
+        {"role":"user","content":"Correct. Is my question 'nvidia news 2024 january' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
         {"role":"assistant","content":"true"},
         {"role":"user","content":f"Is my question '{query}' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."}
     ]
@@ -715,7 +715,7 @@ async def needs_search(query, request:Request):
         return int('true' in needsearch[0].lower())
     except:
         return 0
-    
+
 @app.get("/v1/context")
 async def get_context(query: str, request: Request, doc_ids: str = Query(None, description="Comma-separated document IDs")):
     res = await retrieve(query, doc_ids)
