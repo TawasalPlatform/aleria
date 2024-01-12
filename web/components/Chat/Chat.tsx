@@ -4,7 +4,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import _ from "lodash";
 
-import { Agent, ChatMode } from "@/types/common";
+import { Agent } from "@/types/common";
 import { nanoid } from "ai";
 import { useChat } from "ai/react";
 import { Button } from "@/components/ui/button";
@@ -20,28 +20,28 @@ import {
   ThumbsDown,
   ThumbsUp,
   Trash2,
+  Search,
   X,
 } from "lucide-react";
 import bg from "@/public/aleria.png";
 
 import { cn } from "@/lib/utils";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { del, setAgent } from "@/app/actions";
 import { Alert, AlertTitle } from "../ui/alert";
 import { useEffect } from "react";
 import MultiFileUpload from "../chat-knowledge-upload";
 import useChatAutoScroll from "./useChatAutoScroll";
-import useGetWebContext from "./useGetWebContext";
 import { Textarea } from "../ui/textarea";
+import { FileText } from "lucide-react";
 
 interface ChatProps {
+  id: string;
   agent?: Agent;
   preview?: boolean;
 }
 
-export default function Chat({ agent, preview }: ChatProps) {
-  const { id, mode } = useParams<{ id: string; mode: ChatMode }>();
-
+export default function Chat({ id, agent, preview }: ChatProps) {
   const router = useRouter();
 
   const {
@@ -54,12 +54,10 @@ export default function Chat({ agent, preview }: ChatProps) {
     error,
     reload,
   } = useChat({
-    body: { agent, mode },
+    body: { agent },
     api: "/api/chat",
     initialMessages: agent?.history,
   });
-
-  const { getWebContext, webLoadingState, webQuery } = useGetWebContext();
 
   useEffect(() => {
     console.log({ agent });
@@ -118,26 +116,13 @@ export default function Chat({ agent, preview }: ChatProps) {
             <div className="flex flex-col gap-2">
               <div className="flex items-center">
                 <h1 className="text-3xl font-bold">{agent?.name}</h1>
-                {mode === "retrieval" && agent && (
-                  <div className="flex flex-col gap-2 ml-2">
-                    <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
-                      <Info className="mr-1" size={16} />{" "}
-                      {_.uniqBy(agent?.knowledge, "name").length} docs
-                    </p>
-                  </div>
-                )}
+                <div className="flex flex-col gap-2 ml-2">
+                  <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
+                    <Info className="mr-1" size={16} />{" "}
+                    {_.uniqBy(agent?.knowledge, "name").length} docs
+                  </p>
+                </div>
               </div>
-              {!preview && (
-                <Tabs
-                  onValueChange={(mode) => router.push(`/chat/${id}/${mode}`)}
-                  defaultValue={mode}
-                >
-                  <TabsList>
-                    <TabsTrigger value="retrieval">Knowledge</TabsTrigger>
-                    <TabsTrigger value="web">Web</TabsTrigger>
-                  </TabsList>
-                </Tabs>
-              )}
             </div>
             <div>
               {error && (
@@ -192,7 +177,7 @@ export default function Chat({ agent, preview }: ChatProps) {
         </div>
 
         <div className="space-y-2 p-4">
-          {messages.map(({ role, content }) => (
+          {messages.map(({ role, content, source }: any) => (
             <div key={nanoid()}>
               <Markdown
                 remarkPlugins={[remarkGfm]}
@@ -203,6 +188,19 @@ export default function Chat({ agent, preview }: ChatProps) {
               >
                 {content}
               </Markdown>
+
+              <p className="ml-2 mt-1 text-muted-foreground flex items-center text-center text-xs gap-1">
+                {source === "web" && (
+                  <>
+                    <Search size={14} /> from web
+                  </>
+                )}
+                {source === "knowledge" && (
+                  <>
+                    <FileText size={14} /> from documents
+                  </>
+                )}
+              </p>
 
               {/* {m.role === "assistant" && (
                 <div className="flex gap-2 text-muted-foreground mt-3 ml-3">
@@ -228,17 +226,7 @@ export default function Chat({ agent, preview }: ChatProps) {
           ))}
           {isLoading && (
             <div className="flex">
-              <Dot className="animate-pulse" />
-              <Dot className="animate-pulse" />
-              <Dot className="animate-pulse" />
-            </div>
-          )}
-          {webLoadingState && (
-            <div className="flex gap-2 mt-4 ml-2 text-muted-foreground text-sm items-center">
-              <Loader2 className="text-primary animate-spin" size={16} />
-              {webLoadingState === "thinking" && <>thinking...</>}
-              {webLoadingState === "query" && <>searching {webQuery}...</>}
-              {webLoadingState === "summarizing" && <>summarizing results...</>}
+              <Loader2 className="animate-spin text-primary" />
             </div>
           )}
         </div>
@@ -253,12 +241,7 @@ export default function Chat({ agent, preview }: ChatProps) {
               behavior: "smooth",
             });
 
-            if (mode === "web") {
-              const webContent = await getWebContext(input, messages);
-              console.log({ webContent });
-              return handleSubmit(e, { data: { webContent } });
-            }
-            return handleSubmit(e, { data: {} });
+            handleSubmit(e);
           }}
           className="min-w-[30rem] flex items-center"
         >

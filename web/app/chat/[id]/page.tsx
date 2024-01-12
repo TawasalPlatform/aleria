@@ -1,5 +1,8 @@
-import { redirect } from "next/navigation";
+import { get } from "@/app/actions";
+import Chat from "@/components/Chat";
 
 export default async function ChatPage({ params }: { params: { id: string } }) {
-  return redirect(`/chat/${params.id}/web`);
+  const agent = await get(params.id);
+
+  return <>{agent && <Chat id={params.id} agent={agent} />}</>;
 }
