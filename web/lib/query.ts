@@ -7,8 +7,11 @@ export async function queryWithSystemPrompt(
   const queryBody = {
     model: "mistralai/Mixtral-8x7B-Instruct-v0.1",
     temperature: 0.1,
+    max_tokens: 100,
     messages: [...messages, { role: "user", content: systemPrompt }],
   };
+
+  console.log({ queryBody });
 
   const queryResponse = await fetch(
     `${process.env.NEXT_PUBLIC_API_URL}/v1/chat/completions`,
@@ -24,6 +27,6 @@ export async function queryWithSystemPrompt(
 
   const queryData = (await queryResponse.json()) as ChatCompletion;
   const result = queryData.choices[0].message.content;
-  // console.log({ queryData: result });
+
   return result ?? "";
 }

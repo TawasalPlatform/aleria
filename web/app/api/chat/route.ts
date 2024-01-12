@@ -40,10 +40,12 @@ export async function POST(req: Request) {
     .join("");
 
   // format messages as query
-  const query = await queryWithSystemPrompt(
-    `${systemPromptQuerier}. My prev messages for context: ${lastUserMessagesForContext}. Use it only if relevant for my current question, which is: ${latestMessage}`,
-    examplesForWebQueryFormatter
-  );
+  const query = (
+    await queryWithSystemPrompt(
+      `${systemPromptQuerier}. My prev messages for context: ${lastUserMessagesForContext}. Use it only if relevant for my current question, which is: ${latestMessage}`,
+      examplesForWebQueryFormatter
+    )
+  ).split("\n")[0];
 
   console.log({ lastUserMessagesForContext, query });
 
