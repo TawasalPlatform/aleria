@@ -120,6 +120,7 @@ export async function POST(req: Request) {
             lastUserMessagesForContext,
             query,
             contextQueryParams,
+            contextUrl,
             context,
             source,
             msgs,
