@@ -43,6 +43,11 @@ from playwright.async_api import async_playwright
 from serpapi import GoogleSearch
 import ast
 
+from pydantic import BaseModel, HttpUrl
+from typing import List, Dict, Optional
+import aiofiles
+
+
 
 TIMEOUT_KEEP_ALIVE = 5  # seconds
 
@@ -120,44 +125,67 @@ def save_to_disk(content, directory, filename):
 
     with open(filepath, mode, encoding=None if mode == 'wb' else 'utf-8') as file:
         file.write(content)
+        
 
-async def process_pdf(file, request:Request):
-    documents = []
-    metadatas = []
-    ids = []
+async def save_to_disk_async(content, directory, filename):
+    """Save content to a file in the specified directory asynchronously. Handles both text and binary content."""
+    os.makedirs(directory, exist_ok=True)
+    filepath = os.path.join(directory, filename)
 
+    # Determine if content is binary or text
+    if isinstance(content, bytes):
+        mode = 'wb'
+    elif isinstance(content, str):
+        mode = 'w'
+    else:
+        raise ValueError("Content must be either a string or bytes")
+
+    async with aiofiles.open(filepath, mode) as file:
+        await file.write(content)
+
+
+@app.post("/process_pdf")
+async def process_pdf(file: UploadFile):
+    documents, metadatas, ids = [], [], []
     file_content = file.file.read()
-    save_to_disk(file_content, './data/docs', file.filename)
-
+    await save_to_disk_async(file_content, './data/docs', file.filename)
     with fitz.open(stream=file_content, filetype="pdf") as doc:
-        pages = [doc[i] for i in range(len(doc))]
-        with ThreadPoolExecutor() as executor:
-            texts = list(executor.map(get_page_text, pages))
-
         for page_num in range(len(doc)):
             page = doc[page_num]
-            page_text = page.get_text()
-            chat_history = [
-                {'role':'user','content':f'{page_text} ### Analyze the provided text, which is a chunk of pdf document. Your task is to meticulously identify and extract the 10 most pivotal words that encapsulate the essence of the document. Focus particularly on keywords that are central to the main themes or topics discussed. These could be nouns, verbs, or adjectives, and their significance should be assessed based on criteria such as frequency of occurrence, contextual importance, or their ability to succinctly summarize key concepts. This analysis aims to provide a concise overview of the document’s content, aiding in understanding its primary focus and thematic elements.'}
-            ]
-            response = await call_chat_completions(chat_history, request, max_tokens=256)
-            keywords = str(response)
-            print(f'{keywords}')
-            print(f'extracted from\n{page_text}')
-            page_text += ' [KEYWORDS SEPARATOR] '
-            page_text += keywords
+            page_text = page.get_text()         
             # Генерация метаданных и идентификатора для каждой страницы
             page_id = str(uuid.uuid4())
             page_metadata = {'page': page_num + 1, 'file_name': file.filename, 'id': page_id }
-
             documents.append(page_text)
             metadatas.append(page_metadata)
             ids.append(page_id)
     return documents, metadatas, ids
 
+
+@app.post("/v2/ingest")
+async def ingest(file: UploadFile, request:Request):
+    documents, metadatas, ids = await process_pdf(file)
+    
+    documents_with_keywords = []
+    for page_text in documents:
+        chat_history = [
+            {'role':'user','content':f'{page_text} ### Analyze the provided text, which is a chunk of pdf document. Your task is to meticulously identify and extract the 10 most pivotal words that encapsulate the essence of the document. Focus particularly on keywords that are central to the main themes or topics discussed. These could be nouns, verbs, or adjectives, and their significance should be assessed based on criteria such as frequency of occurrence, contextual importance, or their ability to succinctly summarize key concepts. This analysis aims to provide a concise overview of the document’s content, aiding in understanding its primary focus and thematic elements.'}
+        ]
+        res = await call_chat_completions(chat_history, request, max_tokens=256)
+        keywords = str(res[0])
+        documents_with_keywords.append(page_text + ' [KEYWORDS SEPARATOR] ' + keywords)
+        
+    collection.add(documents=documents_with_keywords, metadatas=metadatas, ids=ids)
+    document_data = [
+        {"object": {} , "doc_id": doc_id, "doc_metadata": meta}
+        for doc, doc_id, meta in zip(documents_with_keywords, ids, metadatas)
+    ]
+    return JSONResponse(content={"data": document_data})
+    
+
 @app.post("/v1/ingest")
 async def upload_knowledge(file: UploadFile, request:Request):
-    documents, metadatas, ids = await process_pdf(file, request)
+    documents, metadatas, ids = await process_pdf(file)
     collection.add(documents=documents, metadatas=metadatas, ids=ids)
 
     # Создание списка документов для ответа
@@ -560,98 +588,146 @@ async def create_chat_completion(request: ChatCompletionRequest,
         return await completion_full_generator()
 
 
-async def call_chat_completions(chat_history, request, max_tokens=256):
+async def call_chat_completions(chat_history, request, max_tokens=256, temperature=0.1):
     data = {
         "model": served_model,
         "messages": chat_history,
-        "temperature": 0.1,
-        "top_p": 0.1,
-        "n": 1,
+        "temperature": temperature,
         "max_tokens": max_tokens,
+        "n": 1,
     }
     r = await create_chat_completion(ChatCompletionRequest(**data), request)
     generated_texts = [choice.message.content for choice in r.choices]
     return generated_texts
 
-async def texts_fromlink(link):
-    '''Get all text from a link'''
-    async with async_playwright() as playwright:
-        browser = await playwright.chromium.launch(headless=True)
-        page = await browser.new_page()
-        await page.goto(link)
-        all_text = await page.evaluate("() => document.body.innerText")
-        return all_text
 
-@app.get("/v1/context")
-async def get_context(query: str, request: Request):
-    #DB SEARCH
-    data = collection.query(
-        query_texts=[query],
-        n_results=5,
-    )
-    THRESH = 0.26
-    try:
-        distances = list(data['distances'][0])
-        documents = list(data['documents'][0])
-        print(list(zip(distances, documents)))
-        if (min(distances) < THRESH):
-            return {"context":str(' [DOCUMENT SEPARATOR] '.join(documents))}
-    except:
-        pass
 
+class SearchResult(BaseModel):
+    position: int
+    link: HttpUrl
+    title: str
+    snippet: str
+    def get_prompt(self):
+        return f'Snippet: {self.snippet}\nTitle: {self.title}\nPosition: {self.position}'
+
+@app.get("/v2/search")
+async def search_online(query: str):
     search = GoogleSearch({
         "api_key": "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
         "q": query,
-    })
-    s = search.get_dict()['organic_results']
+    }).get_dict()
+    sr = [SearchResult(**a) for a in search['organic_results']]
+    return sr
 
-    def extract_text_fromresult(y):
-        return [{x.get('position'):' '.join([x.get('title'), x.get('snippet')])} for x in y]
-    print(extract_text_fromresult(s))
+@app.post("/rerank_search")
+async def rerank_search(search_result:List[SearchResult], query, request:Request):
     res = await call_chat_completions([
-        {'role':'user','content':f'{extract_text_fromresult(s)} ### EXTRACT 3 POSITIONS OF OBJECTS MOST RELEVANT TO {query} FORMAT YOUR ANSWER AS PYTHON LIST OF INTEGERS'}
-        ], request, max_tokens = 32)
-    print(res)
-
-    def get_link_for_position(position, data):
-        try:
-            for item in data:
-                if item['position'] == position:
-                    return item['link']
-            return None
-        except:
-            return None
-
+        {'role':'user','content':f'{[a.get_prompt() for a in search_result]} ### EXTRACT 3 POSITIONS OF OBJECTS MOST RELEVANT TO {query} FORMAT YOUR ANSWER AS PYTHON LIST OF INTEGERS',}
+    ], request, max_tokens = 32)
     try:
-        print('poslink')
-        positions = ast.literal_eval(res[0])
-        print(positions)
-        linkslist = [get_link_for_position(a, s) for a in positions]
-        print(linkslist)
+        choice = ast.literal_eval(res[0])
+        linkslist = [a.link for a in search_result if a.position in choice]
+        return {'choice': choice, 'links': linkslist}
     except:
-        return {'context':''}
+        print('LIST EVAL FAIL, RETURN FIRST 3')
+        linkslist = [a.link for a in search_result if a.position in [1,2,3]]
+        return {'choice': res[0], 'links': linkslist}
 
-    if linkslist:
-        webtexts = []
-        for link in linkslist:
-            try:
-                print(f'parsing {link}')
-                content = await texts_fromlink(link)
-                if content:
-                    webtexts.append(content)
-                    print(f'{link} parsed successfully')
-            except Exception as e:
-                print(f'FAILED {link}')
-                print(e)
-        MAXLEN = 4096
-        webtexts = [a[:MAXLEN] for a in webtexts]
-        webtexts = ' '.join(webtexts)
-        res = await call_chat_completions([
-            {'role':'user','content':f'{webtexts} ### EXTRACT INFORMATION MOST RELEVANT TO {query} ###\nSUMMARY:'}
-        ], request, max_tokens=1024)
-        print(res)
-        return {'context':res}
-    return None
+@app.post("/summarize_search")
+async def summarize_search(query:str, links:List[str], request:Request):
+    try:
+        print(links)
+        if links:
+            webtexts = []
+            for link in links:
+                try:
+                    content = None
+                    async with async_playwright() as playwright:
+                        browser = await playwright.chromium.launch(headless=True)
+                        page = await browser.new_page()
+                        await page.goto(link)
+                        content = await page.evaluate("() => document.body.innerText")
+                    if content:
+                        webtexts.append(content)
+                        print(f'{link} parsed successfully')
+                        print(content)
+                except Exception as e:
+                    print(f'FAILED {link}')
+                    print(e)
+            webtexts = ' [DOCEND] '.join(webtexts)     
+                    
+            MAX_TOKENS = 2048
+            tokens = tokenizer(webtexts)['input_ids']
+            if len(tokens) > MAX_TOKENS:
+                webtexts = tokenizer.decode(tokens[:MAX_TOKENS], skip_special_tokens=True)
+                print('webtexts CROPPED')
+            print(f'webtexts: {webtexts}')
+
+            res = await call_chat_completions([
+                {'role':'user','content':f"Based on the information provided: '{webtexts}', summarize the key points relevant to: '{query}'. Generate as much relevant data as possible."}
+            ], request, max_tokens=8192)
+            return res[0]
+    except:
+        return {'query':query,'links':links,'r':request}
+    
+    
+@app.get("/v2/retrieve")
+async def retrieve(query, doc_ids: str = Query(None, description="Comma-separated document IDs")):
+    if not doc_ids:
+        return None
+    doc_ids_list = doc_ids.split(',') if doc_ids else None
+    data = collection.query(
+        query_texts=[query],
+        n_results=5,
+        where={"id": {"$in": doc_ids_list}}
+    )   
+    print(data)
+    THRESH = 0.2
+    try:
+        distances = list(data['distances'][0])
+        documents = list(data['documents'][0])
+        print(distances, documents)
+        if (min(distances) < THRESH):
+            doc_ids_chosen = [a['id'] for a in data['metadatas'][0]]
+            return {"context":str(' [DOCUMENT SEPARATOR] '.join(documents)), 'source': 'knowledge', 'doc_ids': doc_ids_chosen, 'distances':distances}
+    except:
+        return None
+
+@app.get("/needs_search")
+async def needs_search(query, request:Request):
+    fewshot = [
+        {"role":"user","content":"Your knowledge cut-off is April 2024. If my request is fresher than your cut-off, reply with 'true', if you have answer, reply with 'false'. Do you need to search online to answer who is president of Russia? Answer with 'true' if yes or 'false' if no."},
+        {"role":"assistant","content":"true"},
+        {"role":"user","content":"Is my question 'what is space' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
+        {"role":"assistant","content":"false"},
+        {"role":"user","content":"Is my question 'who is what is newest game releases' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
+        {"role":"assistant","content":"true"},
+        {"role":"user","content":"Is my question 'mass of sun' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
+        {"role":"assistant","content":"false"},
+        {"role":"user","content":"Is my question 'what do i need to do if my partner dont want to talk with me' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
+        {"role":"assistant","content":"false"},
+        {"role":"user","content":"Is my question 'nvidia news 2024 january' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."},
+        {"role":"assistant","content":"true"},
+        {"role":"user","content":f"Is my question '{query}' fresher than your cut-off? Answer with 'true' if yes or 'false' if no."}
+    ]
+    needsearch = await call_chat_completions(fewshot, request, max_tokens = 8)
+    try:
+        return int('true' in needsearch[0].lower())
+    except:
+        return 0
+    
+@app.get("/v1/context")
+async def get_context(query: str, request: Request, doc_ids: str = Query(None, description="Comma-separated document IDs")):
+    res = await retrieve(query, doc_ids)
+    if res: return res
+    needsearch = await needs_search(query, request)
+    if needsearch:
+        search = await search_online(query)
+        rerank = await rerank_search(search, query, request)
+        links = rerank['links']
+        summary = await summarize_search(query, links, request)
+        return {'context': summary, 'source': 'web'}
+    return {'context': None, 'source': None}
 
 @app.post("/v1/completions")
 async def create_completion(request: CompletionRequest, raw_request: Request):
