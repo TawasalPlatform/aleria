@@ -11,7 +11,8 @@ import {
   examplesForWebQueryFormatter,
 } from "@/components/Chat/prompts";
 
-export const runtime = "edge";
+// export const runtime = "edge";
+export const maxDuration = 300;
 
 type Message = AiMessage & {
   source?: string | null;
