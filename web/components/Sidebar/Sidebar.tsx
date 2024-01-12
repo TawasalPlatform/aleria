@@ -13,6 +13,16 @@ async function Sidebar() {
 
   return (
     <div className="w-full sticky top-0 h-screen flex flex-col border-r py-4 px-4">
+      <div className="bg-slate-900 -mt-4 -ml-4 w-full text-white p-2 text-sm">
+        monitoring:{" "}
+        <a href="/eval.html" className="text-blue-500">
+          evals
+        </a>{" "}
+        /&nbsp;
+        <a href="/keywords.html" className="text-blue-500">
+          vectors
+        </a>
+      </div>
       <div className="flex flex-col gap-2">
         <div className="flex justify-between items-center mb-4">
           <Link
