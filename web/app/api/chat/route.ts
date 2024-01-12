@@ -112,6 +112,23 @@ export async function POST(req: Request) {
 
   const textStream = OpenAILikeStream(chatResponse, {
     onFinal: async (completion) => {
+      console.log(
+        JSON.stringify(
+          {
+            agent,
+            lastUserMessagesForContext,
+            query,
+            contextQueryParams,
+            context,
+            source,
+            msgs,
+            completion,
+          },
+          null,
+          2
+        )
+      );
+
       await setAgent(id, {
         ...agent,
         history: [
