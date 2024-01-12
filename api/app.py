@@ -588,7 +588,7 @@ async def get_context(query: str, request: Request):
     data = collection.query(
         query_texts=[query],
         n_results=5,
-    )    
+    )
     THRESH = 0.26
     try:
         distances = list(data['distances'][0])
@@ -598,7 +598,7 @@ async def get_context(query: str, request: Request):
             return {"context":str(' [DOCUMENT SEPARATOR] '.join(documents))}
     except:
         pass
-    
+
     search = GoogleSearch({
         "api_key": "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
         "q": query,
@@ -610,9 +610,9 @@ async def get_context(query: str, request: Request):
     print(extract_text_fromresult(s))
     res = await call_chat_completions([
         {'role':'user','content':f'{extract_text_fromresult(s)} ### EXTRACT 3 POSITIONS OF OBJECTS MOST RELEVANT TO {query} FORMAT YOUR ANSWER AS PYTHON LIST OF INTEGERS'}
-        ], request, max_tokens = 32)    
+        ], request, max_tokens = 32)
     print(res)
-    
+
     def get_link_for_position(position, data):
         try:
             for item in data:
@@ -621,7 +621,7 @@ async def get_context(query: str, request: Request):
             return None
         except:
             return None
-    
+
     try:
         print('poslink')
         positions = ast.literal_eval(res[0])
@@ -630,8 +630,8 @@ async def get_context(query: str, request: Request):
         print(linkslist)
     except:
         return {'context':''}
-    
-    if linkslist:    
+
+    if linkslist:
         webtexts = []
         for link in linkslist:
             try:
