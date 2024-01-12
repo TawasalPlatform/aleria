@@ -6,6 +6,7 @@ import { ScrollArea } from "../ui/scroll-area";
 import { SidebarLink } from "@/components/Sidebar/SidebarLink";
 import { ModeToggle } from "../mode-toggle";
 import { getAgentList } from "@/app/actions";
+import { Badge } from "@/components/ui/badge";
 
 async function Sidebar() {
   const links = await getAgentList();
@@ -14,8 +15,14 @@ async function Sidebar() {
     <div className="w-full sticky top-0 h-screen flex flex-col border-r py-4 px-4">
       <div className="flex flex-col gap-2">
         <div className="flex justify-between items-center mb-4">
-          <Link href="/" className="text-xl font-bold">
-            Aleria AI
+          <Link
+            href="/"
+            className="text-xl font-bold items-center align-middle"
+          >
+            Aleria AI{" "}
+            <Badge variant="outline" className="text-xs">
+              v0.5
+            </Badge>
           </Link>
           <ModeToggle />
         </div>
