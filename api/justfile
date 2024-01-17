@@ -1,5 +1,12 @@
-doplhin:
-  poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8004 --model cognitivecomputations/dolphin-2.7-mixtral-8x7b --tensor-parallel-size 4 --dtype auto --worker-use-ray
+hermes:
+  poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8004 --model NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO --tensor-parallel-size 8 --dtype auto --worker-use-ray
+awq:
+  poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8004 --model /home/mshaldzhiian/code/quantization/mixtral-instruct-awq --tensor-parallel-size 4 --dtype auto --worker-use-ray --quantization awq
+sota:
+  poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8004 --model cloudyu/Yi-34Bx2-MoE-60B --dtype auto --tensor-parallel-size 2 --worker-use-ray --quantization awq
+default:
+  poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8004 --model mistralai/Mixtral-8x7B-Instruct-v0.1 --tensor-parallel-size 4 --dtype auto
+
 mini:
   poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8004 --model mistralai/Mixtral-8x7B-Instruct-v0.1 --tensor-parallel-size 4 --dtype half --worker-use-ray --max-context-len-to-capture 16384
 # CUDA_VISIBLE_DEVICES="4,5,6,7" 

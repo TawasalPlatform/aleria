@@ -46,7 +46,11 @@ import ast
 from pydantic import BaseModel, HttpUrl
 from typing import List, Dict, Optional
 import aiofiles
-
+import inspect
+from typing import get_type_hints
+import json
+import re
+import xml.etree.ElementTree as ET
 
 
 TIMEOUT_KEEP_ALIVE = 5  # seconds
@@ -307,6 +311,98 @@ async def show_available_models():
     ]
     return ModelList(data=model_cards)
 
+@app.get("/v1/function_calls")
+async def function_calls(input_string:str) -> List:
+    def get_type_name(t):
+        name = str(t)
+        if "list" in name or "dict" in name:
+            return name
+        else:
+            return t.__name__
+
+    def serialize_function_to_json(func):
+        signature = inspect.signature(func)
+        type_hints = get_type_hints(func)
+        function_info = {
+            "name": func.__name__,
+            "description": func.__doc__,
+            "parameters": {
+                "type": "object",
+                "properties": {}
+            },
+            "returns": type_hints.get('return', 'void').__name__
+        }
+        for name, _ in signature.parameters.items():
+            param_type = get_type_name(type_hints.get(name, type(None)))
+            function_info["parameters"]["properties"][name] = {"type": param_type}
+        return json.dumps(function_info, indent=2)
+    
+    async def generate_hermes(input_seq):
+        fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
+        prompt = f"""<|im_start|>system
+        You are a helpful assistant with access to the following functions:
+
+        {serialize_function_to_json(retrieve)}
+        {serialize_function_to_json(search_online)}
+
+        To use these functions respond with:
+        <multiplefunctions>
+            <functioncall> {fn} </functioncall>
+            <functioncall> {fn} </functioncall>
+            ...
+        </multiplefunctions>
+        
+        Add [ENDLOOP] if all needed functions is called or no calls needed
+
+        Edge cases you must handle:
+        - If there are no functions that match the user request, you will respond politely that you cannot help.<|im_end|>
+        <|im_start|>user
+        {input_seq}<|im_end|>
+        <|im_start|>assistant"""
+        gens = []
+        async for gen in engine.generate(prompt, SamplingParams(max_tokens=2048, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
+            gens.append(gen)
+        return gens[-1]
+    
+    def extract_function_calls(completion):
+        completion = completion.strip()
+        pattern = r"(<multiplefunctions>(.*?)</multiplefunctions>)"
+        match = re.search(pattern, completion, re.DOTALL)
+        if not match:
+            return None
+        multiplefn = match.group(1)
+        root = ET.fromstring(multiplefn)
+        functions = root.findall("functioncall")
+        return [json.loads(fn.text) for fn in functions]
+    
+    gens = []
+    extractions = []
+    context = ''
+    get_token_len = lambda x: len(tokenizer(x)['input_ids'])
+    get_token_len(context)
+    MAXLEN = 8192
+    for i in range(3):
+        if gens:
+            context = f'[gen {i}]'.join(gens)
+            if get_token_len(context) > MAXLEN:
+                print('ALERT MAX TOKEN LEN REACHED CROPPING CONTEXT')
+                context = tokenizer.decode(tokenizer(context)['input_ids'][:MAXLEN-2])
+        if 'ENDLOOP' in context:
+            return extractions[-1]
+        input_string = context + ' [CONTEXT SEP] ' + input_string
+        res = await generate_hermes(input_string)
+        gen = res.outputs[0].text
+        gens.append(gen)
+        try:
+            extraction = extract_function_calls(gen)
+            extractions.append(extraction)
+        except:
+            extractions.append('Extraction failed')
+        # print(f'total tokens in context: {get_token_len(context)}')
+        # print(f'extraction: {extraction}')
+        # print(f'gen {i} ------------------------------------------------------')
+    if extractions: return extractions
+    return '[EXTRACTION FAILED]'
 
 def create_logprobs(
     token_ids: List[int],
@@ -611,7 +707,13 @@ class SearchResult(BaseModel):
         return f'Snippet: {self.snippet}\nTitle: {self.title}\nPosition: {self.position}'
 
 @app.get("/v2/search")
-async def search_online(query: str):
+async def search_online(query: str) -> List:
+    """
+    Searches data online via serpapi may take long time to complete.
+    query (str): The query string for online search.
+    Returns:
+        List: A list of organic search results validated by pydantic.
+    """
     search = GoogleSearch({
         "api_key": "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
         "q": query,
@@ -672,7 +774,15 @@ async def summarize_search(query:str, links:List[str], request:Request):
 
 
 @app.get("/v2/retrieve")
-async def retrieve(query, doc_ids: str = Query(None, description="Comma-separated document IDs")):
+async def retrieve(query: str, doc_ids: str) -> Optional[dict]:
+    """
+    Retrieves data based on the given query and document IDs.
+    If doc_ids are not provided result will be None.
+    query (str): The query string for data retrieval.
+    doc_ids (str): The comma separated document IDs to be considered in the retrieval process.
+    Returns:
+        Optional[dict]: A dictionary containing the retrieved data, or None if an error occurs.
+    """
     if not doc_ids:
         return None
     doc_ids_list = doc_ids.split(',') if doc_ids else None
