@@ -311,77 +311,76 @@ async def show_available_models():
     ]
     return ModelList(data=model_cards)
 
+def get_type_name(t):
+    name = str(t)
+    if "list" in name or "dict" in name:
+        return name
+    else:
+        return t.__name__
+
+def serialize_function_to_json(func):
+    signature = inspect.signature(func)
+    type_hints = get_type_hints(func)
+    function_info = {
+        "name": func.__name__,
+        "description": func.__doc__,
+        "parameters": {
+            "type": "object",
+            "properties": {}
+        },
+        "returns": type_hints.get('return', 'void').__name__
+    }
+    for name, _ in signature.parameters.items():
+        param_type = get_type_name(type_hints.get(name, type(None)))
+        function_info["parameters"]["properties"][name] = {"type": param_type}
+    return json.dumps(function_info, indent=2)
+
+async def generate_hermes(input_seq):
+    fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
+    prompt = f"""<|im_start|>system
+    You are assistant which decides to use functions or to answer by yourself.
+    This is available functions:
+    {serialize_function_to_json(retrieve)}
+    {serialize_function_to_json(search_online)}
+
+    If you want to use functions to retrieve additional content, prefix your answer with
+    <multiplefunctions>
+        <functioncall> {fn} </functioncall>
+        <functioncall> {fn} </functioncall>
+        ...
+    </multiplefunctions>
+    
+    You are not obligated to use any functions.
+    <|im_start|>user
+    {input_seq}<|im_end|>
+    <|im_start|>assistant"""
+    gens = []
+    async for gen in engine.generate(prompt, SamplingParams(max_tokens=256, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
+        gens.append(gen)
+    return gens[-1]
+    
+def extract_function_calls(completion):
+    completion = completion.strip()
+    pattern = r"(<multiplefunctions>(.*?)</multiplefunctions>)"
+    match = re.search(pattern, completion, re.DOTALL)
+    if not match:
+        return None
+    multiplefn = match.group(1)
+    root = ET.fromstring(multiplefn)
+    functions = root.findall("functioncall")
+    return [json.loads(fn.text) for fn in functions]
+
+get_token_len = lambda x: len(tokenizer(x)['input_ids'])
+
 @app.get("/v1/function_calls")
-async def function_calls(input_string:str) -> List:
-    def get_type_name(t):
-        name = str(t)
-        if "list" in name or "dict" in name:
-            return name
-        else:
-            return t.__name__
-
-    def serialize_function_to_json(func):
-        signature = inspect.signature(func)
-        type_hints = get_type_hints(func)
-        function_info = {
-            "name": func.__name__,
-            "description": func.__doc__,
-            "parameters": {
-                "type": "object",
-                "properties": {}
-            },
-            "returns": type_hints.get('return', 'void').__name__
-        }
-        for name, _ in signature.parameters.items():
-            param_type = get_type_name(type_hints.get(name, type(None)))
-            function_info["parameters"]["properties"][name] = {"type": param_type}
-        return json.dumps(function_info, indent=2)
-    
-    async def generate_hermes(input_seq):
-        fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
-        prompt = f"""<|im_start|>system
-        You are a helpful assistant with access to the following functions:
-
-        {serialize_function_to_json(retrieve)}
-        {serialize_function_to_json(search_online)}
-
-        To use these functions respond with:
-        <multiplefunctions>
-            <functioncall> {fn} </functioncall>
-            <functioncall> {fn} </functioncall>
-            ...
-        </multiplefunctions>
-        
-        Add [ENDLOOP] if all needed functions is called or no calls needed
-
-        Edge cases you must handle:
-        - If there are no functions that match the user request, you will respond politely that you cannot help.<|im_end|>
-        <|im_start|>user
-        {input_seq}<|im_end|>
-        <|im_start|>assistant"""
-        gens = []
-        async for gen in engine.generate(prompt, SamplingParams(max_tokens=2048, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
-            gens.append(gen)
-        return gens[-1]
-    
-    def extract_function_calls(completion):
-        completion = completion.strip()
-        pattern = r"(<multiplefunctions>(.*?)</multiplefunctions>)"
-        match = re.search(pattern, completion, re.DOTALL)
-        if not match:
-            return None
-        multiplefn = match.group(1)
-        root = ET.fromstring(multiplefn)
-        functions = root.findall("functioncall")
-        return [json.loads(fn.text) for fn in functions]
-    
+async def function_calls(input_string:str):
+    """Returns function calls corresponding to input string"""
     gens = []
     extractions = []
     context = ''
-    get_token_len = lambda x: len(tokenizer(x)['input_ids'])
-    get_token_len(context)
-    MAXLEN = 8192
-    for i in range(3):
+    MAXLEN = 2000
+    TRIES = 1
+    for i in range(TRIES):
         if gens:
             context = f'[gen {i}]'.join(gens)
             if get_token_len(context) > MAXLEN:
@@ -389,20 +388,22 @@ async def function_calls(input_string:str) -> List:
                 context = tokenizer.decode(tokenizer(context)['input_ids'][:MAXLEN-2])
         if 'ENDLOOP' in context:
             return extractions[-1]
-        input_string = context + ' [CONTEXT SEP] ' + input_string
+        if context != '':
+            input_string = context + ' [CONTEXT SEP] ' + input_string
         res = await generate_hermes(input_string)
         gen = res.outputs[0].text
         gens.append(gen)
         try:
             extraction = extract_function_calls(gen)
-            extractions.append(extraction)
-        except:
-            extractions.append('Extraction failed')
-        # print(f'total tokens in context: {get_token_len(context)}')
-        # print(f'extraction: {extraction}')
-        # print(f'gen {i} ------------------------------------------------------')
-    if extractions: return extractions
-    return '[EXTRACTION FAILED]'
+            if extraction:
+                logger.info(str(extraction))
+                extractions.append(extraction)
+            else: return ['NONEED'] #change if want retries
+        except Exception as e:
+            print(e)
+            return ['NONEED'] #change if want retries
+    if extractions[-1]: return extractions[-1]
+    return ['NONEED']
 
 def create_logprobs(
     token_ids: List[int],
@@ -683,6 +684,258 @@ async def create_chat_completion(request: ChatCompletionRequest,
     else:
         return await completion_full_generator()
 
+@app.post("/v2/chat/completions")
+async def create_chat_completion_v2(request: ChatCompletionRequest,
+                                 raw_request: Request):
+    """Completion API similar to OpenAI's API.
+
+    See  https://platform.openai.com/docs/api-reference/chat/create
+    for the API specification. This API mimics the OpenAI ChatCompletion API.
+
+    NOTE: Currently we do not support the following features:
+        - function_call (Users should implement this by themselves)
+        - logit_bias (to be supported by vLLM engine)
+    """    
+    try:
+        last_msg = request.messages[-1]["content"]
+        print(last_msg)
+        f_calls = await function_calls(last_msg)
+        print('function_calls')
+        print(f_calls)
+        if f_calls: 
+            f_calls = str(f_calls)
+    except Exception as e:
+        print(e)    
+        
+    error_check_ret = await check_model(request)
+    if error_check_ret is not None:
+        return error_check_ret
+
+    if request.logit_bias is not None and len(request.logit_bias) > 0:
+        # TODO: support logit_bias in vLLM engine.
+        return create_error_response(HTTPStatus.BAD_REQUEST,
+                                     "logit_bias is not currently supported")
+
+    try:
+        # prompt = tokenizer.apply_chat_template(
+            # conversation=request.messages,
+            # tokenize=False,
+            # add_generation_prompt=request.add_generation_prompt)
+        
+        fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
+        prompt = f"""<|im_start|>system
+        You are assistant which decides to use functions or to answer by yourself.
+        This is available functions:
+        {serialize_function_to_json(retrieve)}
+        {serialize_function_to_json(search_online)}
+
+        If you want to use functions to retrieve additional content, prefix your answer with
+        <multiplefunctions>
+            <functioncall> {fn} </functioncall>
+            <functioncall> {fn} </functioncall>
+            ...
+        </multiplefunctions>
+        
+        You are not obligated to use any functions.
+        <|im_start|>user
+        {request.messages}<|im_end|>
+        <|im_start|>assistant"""      
+        
+    except Exception as e:
+        logger.error(f"Error in applying chat template from request: {str(e)}")
+        return create_error_response(HTTPStatus.BAD_REQUEST, str(e))
+
+    token_ids, error_check_ret = await check_length(request, prompt=prompt)
+    if error_check_ret is not None:
+        return error_check_ret
+
+    model_name = request.model
+    request_id = f"cmpl-{random_uuid()}"
+    created_time = int(time.monotonic())
+    chunk_object_type = "chat.completion.chunk"
+    try:
+        spaces_between_special_tokens = request.spaces_between_special_tokens
+        sampling_params = SamplingParams(
+            n=request.n,
+            presence_penalty=request.presence_penalty,
+            frequency_penalty=request.frequency_penalty,
+            repetition_penalty=request.repetition_penalty,
+            temperature=request.temperature,
+            top_p=request.top_p,
+            min_p=request.min_p,
+            stop=request.stop,
+            stop_token_ids=request.stop_token_ids,
+            max_tokens=request.max_tokens,
+            best_of=request.best_of,
+            top_k=request.top_k,
+            ignore_eos=request.ignore_eos,
+            use_beam_search=request.use_beam_search,
+            skip_special_tokens=request.skip_special_tokens,
+            spaces_between_special_tokens=spaces_between_special_tokens,
+        )
+    except ValueError as e:
+        return create_error_response(HTTPStatus.BAD_REQUEST, str(e))
+
+    result_generator = engine.generate(prompt, sampling_params, request_id,
+                                       token_ids)
+
+    def get_role() -> str:
+        if request.add_generation_prompt:
+            return response_role
+        else:
+            return request.messages[-1]["role"]
+
+    async def completion_stream_generator() -> AsyncGenerator[str, None]:
+        # Send first response for each request.n (index) with the role
+        role = get_role()
+        for i in range(request.n):
+            choice_data = ChatCompletionResponseStreamChoice(
+                index=i, delta=DeltaMessage(role=role), finish_reason=None)
+            chunk = ChatCompletionStreamResponse(id=request_id,
+                                                 object=chunk_object_type,
+                                                 created=created_time,
+                                                 choices=[choice_data],
+                                                 model=model_name)
+            data = chunk.json(exclude_unset=True, ensure_ascii=False)
+            yield f"data: {data}\n\n"
+
+        # Send response to echo the input portion of the last message
+        if request.echo:
+            last_msg_content = ""
+            if request.messages and isinstance(
+                    request.messages, list) and request.messages[-1].get(
+                        "content") and request.messages[-1].get(
+                            "role") == role:
+                last_msg_content = request.messages[-1]["content"]
+            if last_msg_content:
+                for i in range(request.n):
+                    choice_data = ChatCompletionResponseStreamChoice(
+                        index=i,
+                        delta=DeltaMessage(content=last_msg_content),
+                        finish_reason=None)
+                    chunk = ChatCompletionStreamResponse(
+                        id=request_id,
+                        object=chunk_object_type,
+                        created=created_time,
+                        choices=[choice_data],
+                        model=model_name)
+                    data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                    yield f"data: {data}\n\n"
+
+        # Send response for each token for each request.n (index)
+        previous_texts = [""] * request.n
+        previous_num_tokens = [0] * request.n
+        finish_reason_sent = [False] * request.n
+        async for res in result_generator:
+            res: RequestOutput
+            for output in res.outputs:
+                i = output.index
+
+                if finish_reason_sent[i]:
+                    continue
+
+                if output.finish_reason is None:
+                    # Send token-by-token response for each request.n
+                    delta_text = output.text[len(previous_texts[i]):]
+                    previous_texts[i] = output.text
+                    previous_num_tokens[i] = len(output.token_ids)
+                    choice_data = ChatCompletionResponseStreamChoice(
+                        index=i,
+                        delta=DeltaMessage(content=delta_text),
+                        finish_reason=None)
+                    chunk = ChatCompletionStreamResponse(
+                        id=request_id,
+                        object=chunk_object_type,
+                        created=created_time,
+                        choices=[choice_data],
+                        model=model_name)
+                    data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                    yield f"data: {data}\n\n"
+                else:
+                    # Send the finish response for each request.n only once
+                    prompt_tokens = len(res.prompt_token_ids)
+                    final_usage = UsageInfo(
+                        prompt_tokens=prompt_tokens,
+                        completion_tokens=previous_num_tokens[i],
+                        total_tokens=prompt_tokens + previous_num_tokens[i],
+                    )
+                    choice_data = ChatCompletionResponseStreamChoice(
+                        index=i, delta=[], finish_reason=output.finish_reason)
+                    chunk = ChatCompletionStreamResponse(
+                        id=request_id,
+                        object=chunk_object_type,
+                        created=created_time,
+                        choices=[choice_data],
+                        model=model_name)
+                    if final_usage is not None:
+                        chunk.usage = final_usage
+                    data = chunk.json(exclude_unset=True,
+                                      exclude_none=True,
+                                      ensure_ascii=False)
+                    yield f"data: {data}\n\n"
+                    finish_reason_sent[i] = True
+        # Send the final done message after all response.n are finished
+        yield "data: [DONE]\n\n"
+
+    async def completion_full_generator():
+        final_res: RequestOutput = None
+        async for res in result_generator:
+            if await raw_request.is_disconnected():
+                # Abort the request if the client disconnects.
+                await engine.abort(request_id)
+                return create_error_response(HTTPStatus.BAD_REQUEST,
+                                             "Client disconnected")
+            final_res = res
+        assert final_res is not None
+
+        choices = []
+        role = get_role()
+        for output in final_res.outputs:
+            choice_data = ChatCompletionResponseChoice(
+                index=output.index,
+                message=ChatMessage(role=role, content=output.text),
+                finish_reason=output.finish_reason,
+            )
+            choices.append(choice_data)
+
+        if request.echo:
+            last_msg_content = ""
+            if request.messages and isinstance(
+                    request.messages, list) and request.messages[-1].get(
+                        "content") and request.messages[-1].get(
+                            "role") == role:
+                last_msg_content = request.messages[-1]["content"]
+
+            for choice in choices:
+                full_message = last_msg_content + choice.message.content
+                choice.message.content = full_message
+
+        num_prompt_tokens = len(final_res.prompt_token_ids)
+        num_generated_tokens = sum(
+            len(output.token_ids) for output in final_res.outputs)
+        usage = UsageInfo(
+            prompt_tokens=num_prompt_tokens,
+            completion_tokens=num_generated_tokens,
+            total_tokens=num_prompt_tokens + num_generated_tokens,
+        )
+        response = ChatCompletionResponse(
+            id=request_id,
+            created=created_time,
+            model=model_name,
+            choices=choices,
+            usage=usage,
+        )
+
+        return response
+
+    # Streaming response
+    if request.stream:
+        return StreamingResponse(completion_stream_generator(),
+                                 media_type="text/event-stream")
+    else:
+        return await completion_full_generator()
+
+
 
 async def call_chat_completions(chat_history, request, max_tokens=256, temperature=0.1):
     data = {
@@ -695,8 +948,6 @@ async def call_chat_completions(chat_history, request, max_tokens=256, temperatu
     r = await create_chat_completion(ChatCompletionRequest(**data), request)
     generated_texts = [choice.message.content for choice in r.choices]
     return generated_texts
-
-
 
 class SearchResult(BaseModel):
     position: int
@@ -712,7 +963,7 @@ async def search_online(query: str) -> List:
     Searches data online via serpapi may take long time to complete.
     query (str): The query string for online search.
     Returns:
-        List: A list of organic search results validated by pydantic.
+        List: A list of organic search result links.
     """
     search = GoogleSearch({
         "api_key": "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
@@ -723,6 +974,9 @@ async def search_online(query: str) -> List:
 
 @app.post("/rerank_search")
 async def rerank_search(search_result:List[SearchResult], query, request:Request):
+    """
+    Reranks searchresults based on relevance to query
+    """
     res = await call_chat_completions([
         {'role':'user','content':f'{[a.get_prompt() for a in search_result]} ### EXTRACT 3 POSITIONS OF OBJECTS MOST RELEVANT TO {query} FORMAT YOUR ANSWER AS PYTHON LIST OF INTEGERS',}
     ], request, max_tokens = 32)
