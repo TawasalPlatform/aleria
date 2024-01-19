@@ -51,6 +51,7 @@ from typing import get_type_hints
 import json
 import re
 import xml.etree.ElementTree as ET
+from copy import deepcopy
 
 
 TIMEOUT_KEEP_ALIVE = 5  # seconds
@@ -338,25 +339,27 @@ def serialize_function_to_json(func):
 async def generate_hermes(input_seq):
     fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
     prompt = f"""<|im_start|>system
-    You are assistant which decides to use functions or to answer by yourself.
-    This is available functions:
-    {serialize_function_to_json(retrieve)}
-    {serialize_function_to_json(search_online)}
-
-    If you want to use functions to retrieve additional content, prefix your answer with
-    <multiplefunctions>
-        <functioncall> {fn} </functioncall>
-        <functioncall> {fn} </functioncall>
-        ...
-    </multiplefunctions>
-    
-    You are not obligated to use any functions.
-    <|im_start|>user
-    {input_seq}<|im_end|>
-    <|im_start|>assistant"""
+You are AI helper, you have access to this function:
+{serialize_function_to_json(retrieve)}
+{serialize_function_to_json(search_online)}
+To use them respond with:
+<multiplefunctions>
+    <functioncall> {fn} </functioncall>
+    ..
+</multiplefunctions>
+Do not search_online if you can answer by yourself. Say [NONEED] instead.
+Do not retrieve if no keys (ids) provided.
+If you can answer yourself, say [NONEED].
+Answer with either function calls or [NONEED].<|im_end|>
+<|im_start|>user
+{input_seq}<|im_end|>
+<|im_start|>assistant\n"""
     gens = []
     async for gen in engine.generate(prompt, SamplingParams(max_tokens=256, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
         gens.append(gen)
+    print(gens[-1])
+    if not gens:
+        print('LIST OF GENERATIONS FOR FUNCTION CALLS EMPTY')
     return gens[-1]
     
 def extract_function_calls(completion):
@@ -377,31 +380,34 @@ async def function_calls(input_string:str):
     """Returns function calls corresponding to input string"""
     gens = []
     extractions = []
-    context = ''
+    # context = ''
     MAXLEN = 2000
     TRIES = 1
     for i in range(TRIES):
-        if gens:
-            context = f'[gen {i}]'.join(gens)
-            if get_token_len(context) > MAXLEN:
-                print('ALERT MAX TOKEN LEN REACHED CROPPING CONTEXT')
-                context = tokenizer.decode(tokenizer(context)['input_ids'][:MAXLEN-2])
-        if 'ENDLOOP' in context:
-            return extractions[-1]
-        if context != '':
-            input_string = context + ' [CONTEXT SEP] ' + input_string
+        # if gens:
+        #     context = f'[gen {i}]'.join(gens)
+        #     if get_token_len(context) > MAXLEN:
+        #         print('ALERT MAX TOKEN LEN REACHED CROPPING CONTEXT')
+        #         context = tokenizer.decode(tokenizer(context)['input_ids'][:MAXLEN-2])
+        # if 'NONEED' in context:
+        #     return extractions[-1]
+        # if context != '':
+        #     input_string = context + ' [CONTEXT SEP] ' + input_string
         res = await generate_hermes(input_string)
         gen = res.outputs[0].text
         gens.append(gen)
+        print(gen)
         try:
             extraction = extract_function_calls(gen)
+            print(extraction)
             if extraction:
                 logger.info(str(extraction))
                 extractions.append(extraction)
-            else: return ['NONEED'] #change if want retries
+            else: return ['NONEED']
         except Exception as e:
             print(e)
-            return ['NONEED'] #change if want retries
+            return ['NONEED']
+    print(extractions[-1])
     if extractions[-1]: return extractions[-1]
     return ['NONEED']
 
@@ -696,17 +702,6 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
         - function_call (Users should implement this by themselves)
         - logit_bias (to be supported by vLLM engine)
     """    
-    try:
-        last_msg = request.messages[-1]["content"]
-        print(last_msg)
-        f_calls = await function_calls(last_msg)
-        print('function_calls')
-        print(f_calls)
-        if f_calls: 
-            f_calls = str(f_calls)
-    except Exception as e:
-        print(e)    
-        
     error_check_ret = await check_model(request)
     if error_check_ret is not None:
         return error_check_ret
@@ -717,29 +712,29 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                                      "logit_bias is not currently supported")
 
     try:
-        # prompt = tokenizer.apply_chat_template(
-            # conversation=request.messages,
-            # tokenize=False,
-            # add_generation_prompt=request.add_generation_prompt)
-        
-        fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
-        prompt = f"""<|im_start|>system
-        You are assistant which decides to use functions or to answer by yourself.
-        This is available functions:
-        {serialize_function_to_json(retrieve)}
-        {serialize_function_to_json(search_online)}
-
-        If you want to use functions to retrieve additional content, prefix your answer with
-        <multiplefunctions>
-            <functioncall> {fn} </functioncall>
-            <functioncall> {fn} </functioncall>
-            ...
-        </multiplefunctions>
-        
-        You are not obligated to use any functions.
-        <|im_start|>user
-        {request.messages}<|im_end|>
-        <|im_start|>assistant"""      
+        fcalls = await function_calls(request.messages) #should be fcalls = await function_calls(request.messages[-1]['content'])
+        print('fcalls')
+        print(fcalls)   
+    except:
+        print('fcalls failed')
+        fcalls = None      
+  
+    try:  
+        if fcalls:
+            # conversation = request.messages
+            # conversation.append({'role':'fcalls','content':str(fcalls)})
+            temp_tokenizer = deepcopy(tokenizer)
+            temp_tokenizer.chat_template = "<|im_start|>system\nYou are the smatrest AI in the world. Try to help users.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}<|im_start|>assistant\nHelpful info:" + f"{fcalls}"
+            prompt = temp_tokenizer.apply_chat_template(
+                conversation=request.messages,
+                tokenize=False,
+                add_generation_prompt=request.add_generation_prompt)
+            del(temp_tokenizer)
+        else:
+            prompt = tokenizer.apply_chat_template(
+                conversation=request.messages,
+                tokenize=False,
+                add_generation_prompt=request.add_generation_prompt)
         
     except Exception as e:
         logger.error(f"Error in applying chat template from request: {str(e)}")
@@ -989,6 +984,59 @@ async def rerank_search(search_result:List[SearchResult], query, request:Request
         linkslist = [a.link for a in search_result if a.position in [1,2,3]]
         return {'choice': res[0], 'links': linkslist}
 
+@app.get("/v2/easy_search")
+async def easy_search(query, request:Request):
+    search = await search_online(query)
+    print(search)
+    print(type(search))
+    
+    search_reranked = await rerank_search(search, query, request)
+    print(search_reranked)
+    print(type(search_reranked))
+    
+    summary = await summarize_search_v2(query, search_reranked['links'], request)
+    print(summary)
+    print(type(summary))
+    return summary
+
+@app.post("/v2/summarize_search")
+async def summarize_search_v2(query:str, links:List[str], request:Request):
+    try:
+        print(links)
+        if links:
+            webtexts = []
+            for link in links:
+                try:
+                    content = None
+                    async with async_playwright() as playwright:
+                        browser = await playwright.chromium.launch(headless=True)
+                        page = await browser.new_page()
+                        await page.goto(link)
+                        content = await page.evaluate("() => document.body.innerText")
+                    if content:
+                        webtexts.append(content)
+                        print(f'{link} parsed successfully')
+                        print(content)
+                except Exception as e:
+                    print(f'FAILED {link}')
+                    print(e)
+            if webtexts:
+                summaries = []
+                for text in webtexts:
+                    MAXLEN = 2048
+                    if get_token_len(text) > MAXLEN:
+                        print(f'TEXT CROPPED to {MAXLEN} tokens')
+                        text = tokenizer.decode(tokenizer(text)['input_ids'][:MAXLEN], skip_special_tokens=True)
+                    res = await call_chat_completions([
+                        {'role':'user','content':f"{text} summarize the key points relevant to '{query}'."}
+                    ], request, max_tokens=512)
+                    summaries.append(res[-1])
+                context = '\n\n'.join(summaries)
+                return context
+    except Exception as e:
+        print(e)
+        return {'query':query,'links':links,'r':request}
+
 @app.post("/summarize_search")
 async def summarize_search(query:str, links:List[str], request:Request):
     try:
@@ -1030,7 +1078,7 @@ async def summarize_search(query:str, links:List[str], request:Request):
 @app.get("/v2/retrieve")
 async def retrieve(query: str, doc_ids: str) -> Optional[dict]:
     """
-    Retrieves data based on the given query and document IDs.
+    Retrieves data based on the given query and doc_ids.
     If doc_ids are not provided result will be None.
     query (str): The query string for data retrieval.
     doc_ids (str): The comma separated document IDs to be considered in the retrieval process.
