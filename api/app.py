@@ -710,6 +710,8 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
         # TODO: support logit_bias in vLLM engine.
         return create_error_response(HTTPStatus.BAD_REQUEST,
                                      "logit_bias is not currently supported")
+        
+    
 
     try:
         fcalls = await function_calls(request.messages) #should be fcalls = await function_calls(request.messages[-1]['content'])
@@ -718,23 +720,52 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
     except:
         print('fcalls failed')
         fcalls = None      
-  
+    
+    fdict = {
+        'retrieve':retrieve,
+        'search_online':easy_search
+    }
+    
+    results = []
+    if len(fcalls) < 3:
+        for fcall in fcalls:
+            try:
+                print(f"CALLING {fcall}")
+                fname = fcall['name']
+                fargs = fcall['arguments']
+                if fname == 'search_online':
+                    fargs['request'] = raw_request
+                result = await fdict[fname](**fargs)
+                print(result)
+                results.append(result)
+            except Exception as e:
+                print(e)
+    try:
+        fcalls = '/n/n'.join(results)
+        print('PREFIX PROMPT')
+        print(fcalls)
+    except:
+        fcalls = ''
+    
     try:  
         if fcalls:
             # conversation = request.messages
             # conversation.append({'role':'fcalls','content':str(fcalls)})
             temp_tokenizer = deepcopy(tokenizer)
-            temp_tokenizer.chat_template = "<|im_start|>system\nYou are the smatrest AI in the world. Try to help users.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}<|im_start|>assistant\nHelpful info:" + f"{fcalls}"
+            temp_tokenizer.chat_template = "<|im_start|>system\nYou are the smatrest AI in the world. Try to help users.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}<|im_start|>info\nHelpful info:" + f"{fcalls}<|im_end|><|im_start|>assistant\n"
             prompt = temp_tokenizer.apply_chat_template(
                 conversation=request.messages,
                 tokenize=False,
-                add_generation_prompt=request.add_generation_prompt)
+                add_generation_prompt=False)
             del(temp_tokenizer)
         else:
-            prompt = tokenizer.apply_chat_template(
+            temp_tokenizer = deepcopy(tokenizer)
+            temp_tokenizer.chat_template = "<|im_start|>system\nYou are the smatrest AI in the world. Try to help users.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}<|im_start|>assistant\n"
+            prompt = temp_tokenizer.apply_chat_template(
                 conversation=request.messages,
                 tokenize=False,
-                add_generation_prompt=request.add_generation_prompt)
+                add_generation_prompt=False)
+            del(temp_tokenizer)
         
     except Exception as e:
         logger.error(f"Error in applying chat template from request: {str(e)}")
@@ -1023,13 +1054,12 @@ async def summarize_search_v2(query:str, links:List[str], request:Request):
             if webtexts:
                 summaries = []
                 for text in webtexts:
-                    MAXLEN = 2048
-                    if get_token_len(text) > MAXLEN:
-                        print(f'TEXT CROPPED to {MAXLEN} tokens')
-                        text = tokenizer.decode(tokenizer(text)['input_ids'][:MAXLEN], skip_special_tokens=True)
-                    res = await call_chat_completions([
+                    # if get_token_len(text) > 2048: #USE FOR SPEED BRO
+                    #     print('TEXT CROPPED')
+                    #     text = tokenizer.decode(tokenizer(text)['input_ids'][:2048], skip_special_tokens=True)
+                    res = await call_chat_completions([ #REWRITE USING ENGINE
                         {'role':'user','content':f"{text} summarize the key points relevant to '{query}'."}
-                    ], request, max_tokens=512)
+                    ], request, max_tokens=1024)
                     summaries.append(res[-1])
                 context = '\n\n'.join(summaries)
                 return context
