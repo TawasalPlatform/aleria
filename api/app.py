@@ -692,7 +692,7 @@ async def create_chat_completion(request: ChatCompletionRequest,
 
 @app.post("/v2/chat/completions")
 async def create_chat_completion_v2(request: ChatCompletionRequest,
-                                 raw_request: Request):
+                                 raw_request: Request, doc_ids: Optional[str] = None):
     """Completion API similar to OpenAI's API.
 
     See  https://platform.openai.com/docs/api-reference/chat/create
@@ -722,7 +722,7 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
         fcalls = None      
     
     fdict = {
-        'retrieve':retrieve,
+        'retrieve':retrieve_onlystr,
         'search_online':easy_search
     }
     
@@ -735,24 +735,33 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                 fargs = fcall['arguments']
                 if fname == 'search_online':
                     fargs['request'] = raw_request
+                if fname == 'retrieve':
+                    if doc_ids:
+                        fargs['doc_ids'] = doc_ids
                 result = await fdict[fname](**fargs)
                 print(result)
                 results.append(result)
+                print(f"COMPLETE {fcall}")
             except Exception as e:
                 print(e)
+    results = [a for a in results if a]
+    print('results of funccalls')
+    print(results)
+    
+    fcalls = None
     try:
         fcalls = '/n/n'.join(results)
         print('PREFIX PROMPT')
         print(fcalls)
     except:
-        fcalls = ''
+        pass
     
     try:  
         if fcalls:
             # conversation = request.messages
             # conversation.append({'role':'fcalls','content':str(fcalls)})
             temp_tokenizer = deepcopy(tokenizer)
-            temp_tokenizer.chat_template = "<|im_start|>system\nYou are the smatrest AI in the world. Try to help users.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}<|im_start|>info\nHelpful info:" + f"{fcalls}<|im_end|><|im_start|>assistant\n"
+            temp_tokenizer.chat_template = "<|im_start|>system\nBe kind and neutral. Try to help users. Use info messages to build your answers if they are present.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}<|im_start|>info\nHelpful info:" + f"{fcalls}<|im_end|><|im_start|>assistant\n"
             prompt = temp_tokenizer.apply_chat_template(
                 conversation=request.messages,
                 tokenize=False,
@@ -1134,6 +1143,31 @@ async def retrieve(query: str, doc_ids: str) -> Optional[dict]:
             return {"context":str(' [DOCUMENT SEPARATOR] '.join(documents)), 'source': 'knowledge', 'doc_ids': doc_ids_chosen, 'distances':distances}
     except:
         return None
+    
+async def retrieve_onlystr(query: str, doc_ids: str) -> Optional[dict]:
+    """
+    Retrieves data based on the given query and doc_ids.
+    If doc_ids are not provided result will be None.
+    query (str): The query string for data retrieval.
+    doc_ids (str): The comma separated document IDs to be considered in the retrieval process.
+    Returns:
+        Optional[dict]: A dictionary containing the retrieved data, or None if an error occurs.
+    """
+    if not doc_ids:
+        return None
+    doc_ids_list = doc_ids.split(',') if doc_ids else None
+    data = collection.query(
+        query_texts=[query],
+        n_results=5,
+        where={"id": {"$in": doc_ids_list}}
+    )
+    try:
+        documents = list(data['documents'][0])
+        retstr = ' [DOCUMENT SEPARATOR] '.join(documents) 
+        print(f"returninf {retstr}")
+        return retstr
+    except:
+        return 'Nothing found'
 
 @app.get("/needs_search")
 async def needs_search(query, request:Request):
