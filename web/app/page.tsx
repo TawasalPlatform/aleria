@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 import bg from "@/public/aleria.png";
 
 export default function Chat() {

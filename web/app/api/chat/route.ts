@@ -1,7 +1,10 @@
 import qs from "qs";
-import { Agent, ChatMode } from "@/types/common";
+import { Agent, ChatMessage, ChatQuery } from "@/types/common";
 import { Message as AiMessage, StreamingTextResponse, nanoid } from "ai";
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
+import { fetchUrl } from "@/lib/utils";
+import { getLatestMessages } from "@/lib/utils";
+import { temperature, model } from "@/components/Chat/prompts";
 
 import { setAgent } from "@/app/actions";
 import { queryWithSystemPrompt } from "@/lib/query";
@@ -9,7 +12,9 @@ import {
   systemPrompt as prompt,
   systemPromptQuerier,
   examplesForWebQueryFormatter,
+  defaultInstructions
 } from "@/components/Chat/prompts";
+import { getChatResponse } from "@/lib/get-chat-response";
 
 // export const runtime = "edge";
 export const maxDuration = 300;
@@ -24,28 +29,17 @@ interface RequestBody {
 }
 
 export async function POST(req: Request) {
-  const { messages, agent }: RequestBody = await req.json();
+  //consts
+  const { messages, agent }: RequestBody = await req?.json();
   const { name, id } = agent;
-  const instructions = agent.instructions || "You are an AI assistant";
-
-  const lastUserMessagesForContext = messages
-    .filter((message) => message.role === "user")
-    .slice(-5)
-    .map((message) => message.content)
-    .join("; ");
-
-  const latestMessage = messages
-    .filter((message) => message.role === "user")
-    .slice(-1)
-    .map((message) => message.content)
-    .join("");
+  const instructions = agent.instructions || defaultInstructions;
+  const lastUserMessagesForContext = getLatestMessages(messages, 5, ' ;')
+  const latestMessage = getLatestMessages(messages, 1, '')
+  const systemPromptForQuery = `${systemPromptQuerier}. My prev messages for context: ${lastUserMessagesForContext}. Use it only if relevant for my current question, which is: ${latestMessage}`
 
   // format messages as query
   const query = (
-    await queryWithSystemPrompt(
-      `${systemPromptQuerier}. My prev messages for context: ${lastUserMessagesForContext}. Use it only if relevant for my current question, which is: ${latestMessage}`,
-      examplesForWebQueryFormatter
-    )
+    await queryWithSystemPrompt(systemPromptForQuery, examplesForWebQueryFormatter)
   ).split("\n")[0];
 
   console.log({ lastUserMessagesForContext, query });
@@ -53,7 +47,7 @@ export async function POST(req: Request) {
   // get context from db or web or not needed
   const contextQueryParams = {
     query: query,
-    // limit: 5,
+    // limit: queryParamLimit,
     doc_ids: agent.knowledge.map((data) => data.doc_id).join(","),
   };
 
@@ -63,8 +57,9 @@ export async function POST(req: Request) {
 
   console.log({ contextUrl });
 
-  const contextResponse = await fetch(contextUrl);
-  const { context, source } = (await contextResponse.json()) as {
+  const contextResponse = await fetchUrl(contextUrl);
+
+  const { context, source } = (await contextResponse?.json()) as {
     context: string | null;
     source: string | null;
   };
@@ -76,7 +71,7 @@ export async function POST(req: Request) {
     ? `Use this info as context to our messages: ${context}.`
     : "";
 
-  const msgs =
+  const messagesWithContext: ChatMessage[] =
     messages.length === 1
       ? [
           {
@@ -91,25 +86,16 @@ export async function POST(req: Request) {
           },
         ];
 
-  const chatBody = {
+  const chatBody: ChatQuery = {
     stream: true,
-    model: "mistralai/Mixtral-8x7B-Instruct-v0.1",
-    messages: msgs,
-    temperature: 0.1,
+    model: model,
+    messages: messagesWithContext,
+    temperature: temperature,
   };
 
   console.log(JSON.stringify({ chatBody }, null, 2));
 
-  const chatResponse = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/v1/chat/completions`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(chatBody),
-    }
-  );
+  const chatResponse = await getChatResponse(chatBody)
 
   const textStream = OpenAILikeStream(chatResponse, {
     onFinal: async (completion) => {
@@ -123,7 +109,7 @@ export async function POST(req: Request) {
             contextUrl,
             context,
             source,
-            msgs,
+            messagesWithContext,
             completion,
           },
           null,

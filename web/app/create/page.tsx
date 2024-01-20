@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 
-import { Input, Label } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import Chat from "@/components/Chat";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,18 +15,14 @@ import {
 import { useDebouncedCallback } from "use-debounce";
 
 import { create } from "@/app/actions";
-import { SubmitButton } from "./SumbitButton";
 import { Agent } from "@/types/common";
-import MultiFileUpload from "@/components/upload";
-import { File } from "lucide-react";
-import _ from "lodash";
+import CreateAgentForm from "@/app/create/CreateAgentForm";
 
 export default function Create() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { replace } = useRouter();
-
-  const [isFilesLoading, setIsFilesLoading] = useState(false);
+  const { toast } = useToast();
 
   const initialAgent: Agent = {
     name: searchParams.get("name") || "",
@@ -39,9 +33,9 @@ export default function Create() {
     history: [],
   };
 
+  const [isFilesLoading, setIsFilesLoading] = useState(false);
   const [tabState, setTabState] = useState<string>("configure");
   const [agent, setAgent] = useState<Agent>(initialAgent);
-  const { toast } = useToast();
 
   const handleSearch = useDebouncedCallback(
     (key: keyof Agent, term: string) => {
@@ -60,12 +54,16 @@ export default function Create() {
 
   async function onSubmit(formData: FormData) {
     const id = nanoid();
-    await create(id, formData, agent.knowledge);
+    try {
+      await create(id, formData, agent.knowledge);
 
-    toast({
-      title: "Saved " + formData.get("name"),
-    });
-
+      toast({
+        title: "Saved " + formData.get("name"),
+      });
+    } catch (err) {
+      console.log('error while creating agent');
+      throw err;
+    }
     redirect("/chat/" + id);
   }
 
@@ -96,60 +94,15 @@ export default function Create() {
         <h1 className="w-full mx-auto text-center text-lg font-semibold mb-2 hidden md:inline">
           Create New Agent
         </h1>
-        <form action={onSubmit} className="space-y-4">
-          <div className="flex flex-col gap-2">
-            <Label>Name</Label>
-            <Input
-              onChange={(e) => {
-                handleSearch("name", e.target.value);
-              }}
-              defaultValue={searchParams.get("name")?.toString()}
-              name="name"
-              placeholder="Name your AI"
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label>Description</Label>
-            <Input
-              onChange={(e) => {
-                handleSearch("description", e.target.value);
-              }}
-              defaultValue={searchParams.get("description")?.toString()}
-              name="description"
-              placeholder="Add short description about what it does"
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label>Instructions</Label>
-            <Textarea
-              onChange={(e) => {
-                handleSearch("instructions", e.target.value);
-              }}
-              defaultValue={searchParams.get("instructions")?.toString()}
-              name="instructions"
-              placeholder="What does it do? What it should behave like? What it should avoid doing? Better to start with You are..."
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label>Knowledge</Label>
-            <MultiFileUpload
-              isLoading={isFilesLoading}
-              setIsLoading={setIsFilesLoading}
-              setAgent={setAgent}
-              agent={agent}
-            />
-
-            {_.uniqBy(agent.knowledge, "name").map((item) => (
-              <span
-                className="text-xs p-1 py-2 border rounded inline-flex text-muted-foreground items-center whitespace-nowrap"
-                key={item.doc_id}
-              >
-                <File size={16} className="mr-1" /> {item.name}
-              </span>
-            ))}
-          </div>
-          <SubmitButton isFilesLoading={isFilesLoading} />
-        </form>
+        <CreateAgentForm
+          onSubmit={onSubmit}
+          agent={agent}
+          handleSearch={handleSearch}
+          searchParams={searchParams}
+          isFilesLoading={isFilesLoading}
+          setIsFilesLoading={setIsFilesLoading}
+          setAgent={setAgent}
+        />
       </section>
 
       <section

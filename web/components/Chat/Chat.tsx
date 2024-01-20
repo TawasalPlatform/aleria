@@ -1,39 +1,21 @@
 "use client";
 
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import _ from "lodash";
 
 import { Agent } from "@/types/common";
-import { nanoid } from "ai";
 import { useChat } from "ai/react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  AlertCircle,
-  ChevronRight,
-  Dot,
-  Info,
-  Loader2,
-  RefreshCcw,
-  ThumbsDown,
-  ThumbsUp,
-  Trash2,
-  Search,
-  X,
-} from "lucide-react";
+import ChatActions from "./ChatActions";
+import ChatSendForm from "./ChatSendForm";
+import ChatHeader from './ChatHeader'
+import ChatView from './ChatView'
+import { Info } from "lucide-react";
 import bg from "@/public/aleria.png";
 
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { del, setAgent } from "@/app/actions";
-import { Alert, AlertTitle } from "../ui/alert";
-import { useEffect } from "react";
-import MultiFileUpload from "../chat-knowledge-upload";
+import { FormEvent, useEffect } from "react";
 import useChatAutoScroll from "./useChatAutoScroll";
-import { Textarea } from "../ui/textarea";
-import { FileText } from "lucide-react";
 
 interface ChatProps {
   id?: string;
@@ -43,7 +25,7 @@ interface ChatProps {
 
 export default function Chat({ id, agent, preview }: ChatProps) {
   const router = useRouter();
-
+  const { instructions, knowledge, history } = agent || {}
   const {
     messages,
     input,
@@ -56,33 +38,52 @@ export default function Chat({ id, agent, preview }: ChatProps) {
   } = useChat({
     body: { agent },
     api: "/api/chat",
-    initialMessages: agent?.history,
+    initialMessages: history,
   });
 
   useEffect(() => {
     console.log({ agent });
   }, [agent]);
 
-  const userCn =
-    "ml-auto bg-primary text-green-900 dark:text-primary-foreground";
 
   async function onDelete() {
     if (id && confirm("Do you really want to delete?")) {
-      await del(id);
+      try {
+        await del(id);
+      } catch (err) {
+        console.log('error occured while deleting agent: ', err)
+        throw err;
+      }
       router.push("/");
     }
   }
 
   async function onClear() {
     if (confirm("Do you really want to clear?")) {
-      setMessages([]);
       if (id && agent) {
-        await setAgent(id, {
-          ...agent,
-          history: [],
-        });
+        try {
+          await setAgent(id, {
+            ...agent,
+            history: [],
+          });
+          setMessages([]);
+        } catch (err) {
+          console.log('error occured while clearing history: ', err);
+          throw err;
+        }
       }
     }
+  }
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "smooth",
+    });
+
+    handleSubmit(e);
   }
 
   // function like({ index, ...message }: any) {
@@ -119,153 +120,37 @@ export default function Chat({ id, agent, preview }: ChatProps) {
                 <div className="flex flex-col gap-2 ml-2">
                   <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
                     <Info className="mr-1" size={16} />{" "}
-                    {_.uniqBy(agent?.knowledge, "name").length} docs
+                    {_.uniqBy(knowledge, "name").length} docs
                   </p>
                 </div>
               </div>
             </div>
-            <div>
-              {error && (
-                <Button
-                  disabled={isLoading}
-                  size="sm"
-                  variant="outline"
-                  className="text-muted-foreground mr-2"
-                  onClick={() => reload()}
-                >
-                  <RefreshCcw size={16} className="mr-1" />
-                  Reload
-                </Button>
-              )}
-              {messages.length > 0 && (
-                <Button
-                  disabled={isLoading}
-                  size="sm"
-                  variant="ghost"
-                  className="text-muted-foreground mr-2"
-                  onClick={onClear}
-                >
-                  <X size={16} className="mr-1" />
-                  Clear Chat
-                </Button>
-              )}
-              {!preview && (
-                <Button
-                  disabled={isLoading}
-                  size="sm"
-                  variant="ghost"
-                  className="text-muted-foreground"
-                  onClick={onDelete}
-                >
-                  <Trash2 size={16} className="mr-1" />
-                  Delete Agent
-                </Button>
-              )}
-            </div>
+            <ChatActions
+              error={error}
+              isLoading={isLoading}
+              reload={reload}
+              messages={messages}
+              onClear={onClear}
+              onDelete={onDelete}
+              preview={preview}
+            />
           </div>
-          <p className="text-sm text-muted-foreground mt-4 whitespace-pre-wrap">
-            {agent?.instructions}
-          </p>
-          {messages.length > 0 && preview && (
-            <Alert className="flex mt-2 gap-2 max-w-fit" variant="destructive">
-              <AlertCircle className="h-4 w-4" />
-              <AlertTitle className="p-0 m-0">
-                Knowledge files can be used after saving. Don't forget to save.
-              </AlertTitle>
-            </Alert>
-          )}
-        </div>
-
-        <div className="space-y-2 p-4">
-          {messages.map(({ role, content, source }: any) => (
-            <div key={nanoid()}>
-              <Markdown
-                remarkPlugins={[remarkGfm]}
-                className={cn(
-                  "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
-                  role === "user" && userCn
-                )}
-              >
-                {content}
-              </Markdown>
-
-              <p className="ml-2 mt-1 text-muted-foreground flex items-center text-center text-xs gap-1">
-                {source === "web" && (
-                  <>
-                    <Search size={14} /> from web
-                  </>
-                )}
-                {source === "knowledge" && (
-                  <>
-                    <FileText size={14} /> from documents
-                  </>
-                )}
-              </p>
-
-              {/* {m.role === "assistant" && (
-                <div className="flex gap-2 text-muted-foreground mt-3 ml-3">
-                  <button>
-                    <ThumbsDown size={14} />
-                  </button>
-                  <button
-                    className="-mt-2 text-muted-foreground"
-                    onClick={() => like({ ...m, index: index })}
-                  >
-                    <ThumbsUp size={14} />
-                  </button>
-
-                  {mode === "web" && (
-                    <p className="text-xs -mt-1">
-                      press like to update agent knowledge with this web
-                      response
-                    </p>
-                  )}
-                </div>
-              )} */}
-            </div>
-          ))}
-          {isLoading && (
-            <div className="flex">
-              <Loader2 className="animate-spin text-primary" />
-            </div>
-          )}
-        </div>
-      </div>
-      <div className="px-4 pt-3 pb-3 bg-card sticky bottom-0">
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-
-            window.scrollTo({
-              top: document.documentElement.scrollHeight,
-              behavior: "smooth",
-            });
-
-            handleSubmit(e);
-          }}
-          className="min-w-[30rem] flex items-center"
-        >
-          {!preview && agent && <MultiFileUpload hidden agent={agent} />}
-          <Textarea
-            placeholder="Message…"
-            value={input}
-            onChange={handleInputChange}
-            className="text-md"
+          <ChatHeader
+            preview={preview}
+            instructions={instructions}
+            messages={messages}
           />
-          <Button type="submit" className="ml-4" disabled={isLoading}>
-            {isLoading ? (
-              <Loader2 className="animate-spin" />
-            ) : (
-              <>
-                Send <ChevronRight className="h-4 w-4" />
-              </>
-            )}
-          </Button>
-        </form>
-        <p className="text-xs text-muted-foreground mt-2">
-          Can be inaccurate. Proceed with caution. Alpha software.
-        </p>
+        </div>
+        <ChatView messages={messages} isLoading={isLoading} />
       </div>
+      <ChatSendForm
+        onSubmit={onSubmit}
+        inputValue={input}
+        onChange={handleInputChange}
+        agent={agent}
+        preview={preview}
+        isLoading={isLoading}
+      />
     </div>
   );
 }

@@ -1,9 +1,8 @@
 import { format } from "date-fns";
+import { ChatMessage } from "@/types/common";
 
-type Message = {
-  role: "user" | "assistant";
-  content: string;
-};
+export const model = "mistralai/Mixtral-8x7B-Instruct-v0.1"
+export const temperature = 0.1
 
 const currentDate = format(new Date(), "MMMM yyyy");
 
@@ -27,7 +26,7 @@ export const systemPrompt = `Your rules are:
 
 export const systemPromptQuerier = `You are tasked with generating web search queries. Give me an appropriate query to answer my question for google search. Answer with only the query. Today is ${currentDate}. Notes or disclaimers not needed.`;
 
-export const examplesForWebQueryFormatter: Message[] = [
+export const examplesForWebQueryFormatter: ChatMessage[] = [
   {
     role: "user",
     content: `Previous Questions:
@@ -70,3 +69,5 @@ Current Question: Where is it being hosted ?`,
   { role: "user", content: "ihc company" },
   { role: "assistant", content: "uae international holding company" },
 ];
+
+export const defaultInstructions = 'You are an AI assistant'

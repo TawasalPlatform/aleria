@@ -31,8 +31,8 @@ export const uploadKnowledge = async (file: File, agent: Agent) => {
         })),
       ],
     });
-  } catch (error) {
-    console.error(`Error uploading file ${file.name}:`, error);
-    throw error;
+  } catch (err) {
+    console.log(`uploading file ${file.name}: ${err}`);
+    throw err;
   }
 };
