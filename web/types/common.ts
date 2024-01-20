@@ -20,6 +20,19 @@ export type Document = {
   };
 };
 
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string
+}
+
+export interface ChatQuery {
+  model: string
+  temperature: number
+  messages: ChatMessage[]
+  max_tokens?: number
+  stream?: boolean
+}
+
 export interface Chunk {
   object: {};
   score: number;
@@ -54,7 +67,6 @@ export interface ChatCompletion {
   usage: Usage;
 }
 
-
 interface Choice {
   finish_reason: string;
   delta: {
@@ -88,7 +100,6 @@ interface Source {
   previous_texts: string[];
   next_texts: string[];
 }
-
 
 interface Usage {
   prompt_tokens: number;
