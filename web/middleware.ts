@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createMiddlewareClient } from '@supabase/auth-helpers-nextjs'
 
 export const config = {
-  matcher: ["/", "/create", "/chat", "/chat/:id*", "/api/chat"],
+  matcher: ["/", "/create", "/chat", "/chat/:id*", "/api/chat", "/auth"],
 };
 
 const users = [
@@ -12,7 +13,8 @@ const users = [
   ["testuser", "5wYnTEXk2tb6"],
 ];
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
+
   const basicAuth = req.headers.get("authorization");
   const url = req.nextUrl;
 
