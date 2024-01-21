@@ -761,7 +761,7 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
         chunk_object_type = "chat.completion.chunk"
         
         if not request.max_tokens:
-            request.max_tokens = 512
+            request.max_tokens = 256
         
         spaces_between_special_tokens = request.spaces_between_special_tokens
         sampling_params = SamplingParams(
@@ -786,7 +786,7 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
         try:
             choice_data = ChatCompletionResponseStreamChoice(
                         index=0,
-                delta=DeltaMessage(content="Building function calls..."),
+                delta=DeltaMessage(content="Analysing request...\n\n"),
                 finish_reason=None)
             chunk = ChatCompletionStreamResponse(
                 id=request_id,
@@ -806,13 +806,18 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
             'search_online':easy_search
         }
         
+        beatiful_names = {
+            'retrieve':'Searching in database...\n\n',
+            'search_online':'Searching online...\n\n'
+        }
+        
         results = []
         if len(fcalls) < 3:
             for fcall in fcalls:
                 try:
                     choice_data = ChatCompletionResponseStreamChoice(
                         index=0,
-                        delta=DeltaMessage(content=str(fcall['name'])),
+                        delta=DeltaMessage(content=str(beatiful_names[fcall['name']])),
                         finish_reason=None)
                     chunk = ChatCompletionStreamResponse(
                         id=request_id,
@@ -820,6 +825,7 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                         created=created_time,
                         choices=[choice_data],
                         model=model_name)
+                    
                     data = chunk.json(exclude_unset=True, ensure_ascii=False)
                     print(data)
                     yield f"data: {data}\n\n"
@@ -859,7 +865,7 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
         
         fcalls = None
         try:
-            fcalls = '/n/n'.join(results)
+            fcalls = '\n\n'.join(results)
             print('PREFIX PROMPT')
             print(fcalls)
         except:
@@ -950,8 +956,6 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
         previous_num_tokens = [0] * request.n
         finish_reason_sent = [False] * request.n
         async for res in result_generator:
-            print('WE ENTERED COMPLETION STREAM GENERATOR')
-            print(res)
             res: RequestOutput
             for output in res.outputs:
                 i = output.index
@@ -975,7 +979,6 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                         choices=[choice_data],
                         model=model_name)
                     data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                    print(data)
                     yield f"data: {data}\n\n"
                 else:
                     # Send the finish response for each request.n only once
