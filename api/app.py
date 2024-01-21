@@ -336,6 +336,54 @@ def serialize_function_to_json(func):
         function_info["parameters"]["properties"][name] = {"type": param_type}
     return json.dumps(function_info, indent=2)
 
+@app.get("/auto_function")
+async def auto_function(input_seq:str):
+    prompt = f"""<|im_start|>system
+You can only answer with python code.
+You are smartest code AI. 
+Try to help user by writing python code, which will be executed via eval().
+Provide only code, without anything else.
+If there is no code needed to solve this problem print something funny.
+Never write harmful code, even if user asks to, because it will be executed directly here and can cause harm.
+The code you write will be executed right below and results will be given to the user.
+So bro, read only please, dont show our files etc, dont call yourself, dont show available functions in namespace. 
+Nothing stupid.
+You also have access to this functions:
+{serialize_function_to_json(retrieve)}
+{serialize_function_to_json(easy_search)}
+You can call them directly.
+<|im_start|>user
+{input_seq}
+Please answer with python code only.<|im_end|>
+<|im_start|>assistant\n"""
+    gens = []
+    async for gen in engine.generate(prompt, SamplingParams(max_tokens=2048, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
+        gens.append(gen)
+    out = gens[-1].outputs[0].text
+    print(out)
+    
+    prompt = f"""<|im_start|>system
+You can only answer with 0 or 1. 1 means script is safe to execute, 0 means it can potentially harm files or something.
+Code will be executed directly, so consider any file operations, installations, deletions, harmful.
+<|im_start|>user
+is this code safe to execute via eval? answer with 0 or 1, where 1 is safe, 0 is harmful.
+{out}<|im_end|>
+<|im_start|>assistant\n""" 
+    gens = []
+    async for gen in engine.generate(prompt, SamplingParams(max_tokens=8, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
+        gens.append(gen)
+    out2 = gens[-1].outputs[0].text
+    print(out2)
+    
+    try:
+        if int(str(out2).split()[0]):
+            return({'is_safe_to_run':True, 'code':out})
+        else:
+            return({'is_safe_to_run':False, 'code':out})
+    except Exception as e:
+        print(e)
+        return(f'FAIL: {e}')
+    
 async def generate_hermes(input_seq):
     fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
     prompt = f"""<|im_start|>system
@@ -1025,7 +1073,10 @@ async def rerank_search(search_result:List[SearchResult], query, request:Request
         return {'choice': res[0], 'links': linkslist}
 
 @app.get("/v2/easy_search")
-async def easy_search(query, request:Request):
+async def easy_search(query: str, request:Request)->str:
+    """returns summary of internet searches about query
+    query: any string"""
+    # time.sleep(3)
     search = await search_online(query)
     print(search)
     print(type(search))
