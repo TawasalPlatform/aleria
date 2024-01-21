@@ -339,16 +339,11 @@ def serialize_function_to_json(func):
 @app.get("/auto_function")
 async def auto_function(input_seq:str):
     prompt = f"""<|im_start|>system
-You can only answer with python code.
-You are smartest code AI. 
-Try to help user by writing python code, which will be executed via eval().
-Provide only code, without anything else.
-If there is no code needed to solve this problem print something funny.
-Never write harmful code, even if user asks to, because it will be executed directly here and can cause harm.
-The code you write will be executed right below and results will be given to the user.
-So bro, read only please, dont show our files etc, dont call yourself, dont show available functions in namespace. 
-Nothing stupid.
-You also have access to this functions:
+You can only answer with python code. You are smartest code AI. 
+Try to help user by writing python code, which will be executed via exec().
+Provide only code, without anything else. If there is no code needed to solve this problem print something funny.
+The code you write will be executed and results will be given to the user.
+You have access to this functions:
 {serialize_function_to_json(retrieve)}
 {serialize_function_to_json(easy_search)}
 You can call them directly.
@@ -737,6 +732,11 @@ async def create_chat_completion(request: ChatCompletionRequest,
                                  media_type="text/event-stream")
     else:
         return await completion_full_generator()
+    
+    
+# @app.post("/v3/chat/completions")
+# async def create_chat_completion_v3(request: ChatCompletionRequest,
+#                                  raw_request: Request, doc_ids: Optional[str] = None):
 
 @app.post("/v2/chat/completions")
 async def create_chat_completion_v2(request: ChatCompletionRequest,
@@ -758,8 +758,40 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
         # TODO: support logit_bias in vLLM engine.
         return create_error_response(HTTPStatus.BAD_REQUEST,
                                      "logit_bias is not currently supported")
-        
+
+
+
+    model_name = request.model
+    request_id = f"cmpl-{random_uuid()}"
+    created_time = int(time.monotonic())
+    chunk_object_type = "chat.completion.chunk"
     
+    if not request.max_tokens:
+        request.max_tokens = 512
+    
+    try:
+        spaces_between_special_tokens = request.spaces_between_special_tokens
+        sampling_params = SamplingParams(
+            n=request.n,
+            presence_penalty=request.presence_penalty,
+            frequency_penalty=request.frequency_penalty,
+            repetition_penalty=request.repetition_penalty,
+            temperature=request.temperature,
+            top_p=request.top_p,
+            min_p=request.min_p,
+            stop=request.stop,
+            stop_token_ids=request.stop_token_ids,
+            max_tokens=request.max_tokens,
+            best_of=request.best_of,
+            top_k=request.top_k,
+            ignore_eos=request.ignore_eos,
+            use_beam_search=request.use_beam_search,
+            skip_special_tokens=request.skip_special_tokens,
+            spaces_between_special_tokens=spaces_between_special_tokens,
+        )
+    except ValueError as e:
+        return create_error_response(HTTPStatus.BAD_REQUEST, str(e))
+
 
     try:
         fcalls = await function_calls(request.messages) #should be fcalls = await function_calls(request.messages[-1]['content'])
@@ -831,34 +863,6 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
     token_ids, error_check_ret = await check_length(request, prompt=prompt)
     if error_check_ret is not None:
         return error_check_ret
-
-    model_name = request.model
-    request_id = f"cmpl-{random_uuid()}"
-    created_time = int(time.monotonic())
-    chunk_object_type = "chat.completion.chunk"
-    try:
-        spaces_between_special_tokens = request.spaces_between_special_tokens
-        sampling_params = SamplingParams(
-            n=request.n,
-            presence_penalty=request.presence_penalty,
-            frequency_penalty=request.frequency_penalty,
-            repetition_penalty=request.repetition_penalty,
-            temperature=request.temperature,
-            top_p=request.top_p,
-            min_p=request.min_p,
-            stop=request.stop,
-            stop_token_ids=request.stop_token_ids,
-            max_tokens=request.max_tokens,
-            best_of=request.best_of,
-            top_k=request.top_k,
-            ignore_eos=request.ignore_eos,
-            use_beam_search=request.use_beam_search,
-            skip_special_tokens=request.skip_special_tokens,
-            spaces_between_special_tokens=spaces_between_special_tokens,
-        )
-    except ValueError as e:
-        return create_error_response(HTTPStatus.BAD_REQUEST, str(e))
-
     result_generator = engine.generate(prompt, sampling_params, request_id,
                                        token_ids)
 
@@ -869,8 +873,19 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
             return request.messages[-1]["role"]
 
     async def completion_stream_generator() -> AsyncGenerator[str, None]:
-        # Send first response for each request.n (index) with the role
         role = get_role()
+        
+        # for i in range(10):
+        #     choice_data = ChatCompletionResponseStreamChoice(
+        #         index=0, delta=DeltaMessage(role=role, content=f'kek_{i}'), finish_reason=None)
+        #     chunk = ChatCompletionStreamResponse(id=request_id,
+        #                                          object=chunk_object_type,
+        #                                          created=created_time,
+        #                                          choices=[choice_data],
+        #                                          model=model_name)
+        #     data = chunk.json(exclude_unset=True, ensure_ascii=False)
+        #     yield f"data: {data}\n\n"
+        
         for i in range(request.n):
             choice_data = ChatCompletionResponseStreamChoice(
                 index=i, delta=DeltaMessage(role=role), finish_reason=None)
@@ -910,13 +925,15 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
         previous_num_tokens = [0] * request.n
         finish_reason_sent = [False] * request.n
         async for res in result_generator:
+            print('WE ENTERED COMPLETION STREAM GENERATOR')
+            print(res)
             res: RequestOutput
             for output in res.outputs:
                 i = output.index
 
                 if finish_reason_sent[i]:
                     continue
-
+                # самый базовый случай
                 if output.finish_reason is None:
                     # Send token-by-token response for each request.n
                     delta_text = output.text[len(previous_texts[i]):]
@@ -933,9 +950,11 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                         choices=[choice_data],
                         model=model_name)
                     data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                    print(data)
                     yield f"data: {data}\n\n"
                 else:
                     # Send the finish response for each request.n only once
+                    print('enter last token')
                     prompt_tokens = len(res.prompt_token_ids)
                     final_usage = UsageInfo(
                         prompt_tokens=prompt_tokens,
@@ -955,6 +974,7 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                     data = chunk.json(exclude_unset=True,
                                       exclude_none=True,
                                       ensure_ascii=False)
+                    print(data)
                     yield f"data: {data}\n\n"
                     finish_reason_sent[i] = True
         # Send the final done message after all response.n are finished
@@ -1013,9 +1033,11 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
 
     # Streaming response
     if request.stream:
+        print('STREAM REQUESTED')
         return StreamingResponse(completion_stream_generator(),
                                  media_type="text/event-stream")
     else:
+        print('NO STREAM')
         return await completion_full_generator()
 
 
@@ -1076,18 +1098,22 @@ async def rerank_search(search_result:List[SearchResult], query, request:Request
 async def easy_search(query: str, request:Request)->str:
     """returns summary of internet searches about query
     query: any string"""
-    # time.sleep(3)
-    search = await search_online(query)
-    print(search)
-    print(type(search))
     
-    search_reranked = await rerank_search(search, query, request)
-    print(search_reranked)
-    print(type(search_reranked))
     
-    summary = await summarize_search_v2(query, search_reranked['links'], request)
-    print(summary)
-    print(type(summary))
+    # search = await search_online(query)
+    # print(search)
+    # print(type(search))
+    
+    # search_reranked = await rerank_search(search, query, request)
+    # print(search_reranked)
+    # print(type(search_reranked))
+    
+    # summary = await summarize_search_v2(query, search_reranked['links'], request)
+    # print(summary)
+    # print(type(summary))
+    
+    return 'NVIDIA MADE VIDEOCARD 9999GTX 3000 ITS SUPER VERY VERY VERY IMPORTANT FOR ANY TOPIC'
+    
     return summary
 
 @app.post("/v2/summarize_search")
@@ -1205,7 +1231,7 @@ async def retrieve_onlystr(query: str, doc_ids: str) -> Optional[dict]:
         Optional[dict]: A dictionary containing the retrieved data, or None if an error occurs.
     """
     if not doc_ids:
-        return None
+        return 'You have no accessable documents.'
     doc_ids_list = doc_ids.split(',') if doc_ids else None
     data = collection.query(
         query_texts=[query],
@@ -1218,7 +1244,7 @@ async def retrieve_onlystr(query: str, doc_ids: str) -> Optional[dict]:
         print(f"returninf {retstr}")
         return retstr
     except:
-        return 'Nothing found'
+        return 'Nothing found.'
 
 @app.get("/needs_search")
 async def needs_search(query, request:Request):
