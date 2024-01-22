@@ -9,7 +9,7 @@ export type Agent = {
   history: Message[];
 };
 
-export type Knowledge = { name: string, doc_id: string }
+export type Knowledge = { name: string; doc_id: string };
 
 export type Document = {
   object: {};
@@ -21,16 +21,16 @@ export type Document = {
 };
 
 export interface ChatMessage {
-  role: "user" | "assistant";
-  content: string
+  role: string;
+  content: string;
 }
 
 export interface ChatQuery {
-  model: string
-  temperature: number
-  messages: ChatMessage[]
-  max_tokens?: number
-  stream?: boolean
+  model: string;
+  temperature: number;
+  messages: ChatMessage[];
+  max_tokens?: number;
+  stream?: boolean;
 }
 
 export interface Chunk {
@@ -48,7 +48,7 @@ export interface ChunksResponse {
   data: Chunk[];
 }
 
-export type ChatMode = "retrieval" | "web"
+export type ChatMode = "retrieval" | "web";
 
 export interface Completion {
   id: string;

@@ -28,7 +28,6 @@ export async function POST(req: Request) {
   const { messages, agent }: RequestBody = await req?.json();
   const { name, id } = agent;
   const instructions = agent.instructions || defaultInstructions;
-  const lastUserMessagesForContext = getLatestMessages(messages, 5, " ;");
   const latestMessage = getLatestMessages(messages, 1, "");
 
   const systemPrompt = `Your name is ${name}. Strictly act this: ${instructions}. ${prompt}`;
@@ -38,15 +37,10 @@ export async function POST(req: Request) {
       ? [
           {
             role: "user",
-            content: `${systemPrompt}\nI said: ${messages[0].content}`,
+            content: `${systemPrompt}\nI said: ${latestMessage}`,
           },
         ]
-      : [
-          {
-            role: "user",
-            content: `I said: ${latestMessage}`,
-          },
-        ];
+      : messages;
 
   const chatBody: ChatQuery = {
     stream: true,
@@ -61,18 +55,17 @@ export async function POST(req: Request) {
 
   const textStream = OpenAILikeStream(chatResponse, {
     onFinal: async (completion) => {
-      console.log(
-        JSON.stringify(
-          {
-            agent,
-            lastUserMessagesForContext,
-            messagesWithContext,
-            completion,
-          },
-          null,
-          2
-        )
-      );
+      // console.log(
+      //   JSON.stringify(
+      //     {
+      //       agent,
+      //       messagesWithContext,
+      //       completion,
+      //     },
+      //     null,
+      //     2
+      //   )
+      // );
 
       await setAgent(id, {
         ...agent,
