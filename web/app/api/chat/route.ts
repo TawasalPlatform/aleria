@@ -1,18 +1,13 @@
-import qs from "qs";
 import { Agent, ChatMessage, ChatQuery } from "@/types/common";
 import { Message as AiMessage, StreamingTextResponse, nanoid } from "ai";
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
-import { fetchUrl } from "@/lib/utils";
 import { getLatestMessages } from "@/lib/utils";
 import { temperature, model } from "@/components/Chat/prompts";
 
 import { setAgent } from "@/app/actions";
-import { queryWithSystemPrompt } from "@/lib/query";
 import {
   systemPrompt as prompt,
-  systemPromptQuerier,
-  examplesForWebQueryFormatter,
-  defaultInstructions
+  defaultInstructions,
 } from "@/components/Chat/prompts";
 import { getChatResponse } from "@/lib/get-chat-response";
 
@@ -29,60 +24,27 @@ interface RequestBody {
 }
 
 export async function POST(req: Request) {
-  //consts
+  // consts
   const { messages, agent }: RequestBody = await req?.json();
   const { name, id } = agent;
   const instructions = agent.instructions || defaultInstructions;
-  const lastUserMessagesForContext = getLatestMessages(messages, 5, ' ;')
-  const latestMessage = getLatestMessages(messages, 1, '')
-  const systemPromptForQuery = `${systemPromptQuerier}. My prev messages for context: ${lastUserMessagesForContext}. Use it only if relevant for my current question, which is: ${latestMessage}`
-
-  // format messages as query
-  const query = (
-    await queryWithSystemPrompt(systemPromptForQuery, examplesForWebQueryFormatter)
-  ).split("\n")[0];
-
-  console.log({ lastUserMessagesForContext, query });
-
-  // get context from db or web or not needed
-  const contextQueryParams = {
-    query: query,
-    // limit: queryParamLimit,
-    doc_ids: agent.knowledge.map((data) => data.doc_id).join(","),
-  };
-
-  const contextUrl =
-    `${process.env.NEXT_PUBLIC_API_URL}/v1/context` +
-    qs.stringify(contextQueryParams, { addQueryPrefix: true });
-
-  console.log({ contextUrl });
-
-  const contextResponse = await fetchUrl(contextUrl);
-
-  const { context, source } = (await contextResponse?.json()) as {
-    context: string | null;
-    source: string | null;
-  };
-
-  console.log({ context, source });
+  const lastUserMessagesForContext = getLatestMessages(messages, 5, " ;");
+  const latestMessage = getLatestMessages(messages, 1, "");
 
   const systemPrompt = `Your name is ${name}. Strictly act this: ${instructions}. ${prompt}`;
-  const promptContext = context
-    ? `Use this info as context to our messages: ${context}.`
-    : "";
 
   const messagesWithContext: ChatMessage[] =
     messages.length === 1
       ? [
           {
             role: "user",
-            content: `${systemPrompt}\n${promptContext}\n I said: ${messages[0].content}`,
+            content: `${systemPrompt}\nI said: ${messages[0].content}`,
           },
         ]
       : [
           {
             role: "user",
-            content: `${promptContext}\n I said: ${latestMessage}`,
+            content: `I said: ${latestMessage}`,
           },
         ];
 
@@ -95,7 +57,7 @@ export async function POST(req: Request) {
 
   console.log(JSON.stringify({ chatBody }, null, 2));
 
-  const chatResponse = await getChatResponse(chatBody)
+  const chatResponse = await getChatResponse(chatBody);
 
   const textStream = OpenAILikeStream(chatResponse, {
     onFinal: async (completion) => {
@@ -104,11 +66,6 @@ export async function POST(req: Request) {
           {
             agent,
             lastUserMessagesForContext,
-            query,
-            contextQueryParams,
-            contextUrl,
-            context,
-            source,
             messagesWithContext,
             completion,
           },
@@ -121,7 +78,7 @@ export async function POST(req: Request) {
         ...agent,
         history: [
           ...messages,
-          { role: "assistant", content: completion, id: nanoid(), source },
+          { role: "assistant", content: completion, id: nanoid() },
         ],
       });
     },
