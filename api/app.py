@@ -416,43 +416,30 @@ def extract_function_calls(completion):
     functions = root.findall("functioncall")
     return [json.loads(fn.text) for fn in functions]
 
-get_token_len = lambda x: len(tokenizer(x)['input_ids'])
 
 @app.get("/v1/function_calls")
 async def function_calls(input_string:str):
     """Returns function calls corresponding to input string"""
     gens = []
     extractions = []
-    # context = ''
     MAXLEN = 2000
-    TRIES = 1
-    for i in range(TRIES):
-        # if gens:
-        #     context = f'[gen {i}]'.join(gens)
-        #     if get_token_len(context) > MAXLEN:
-        #         print('ALERT MAX TOKEN LEN REACHED CROPPING CONTEXT')
-        #         context = tokenizer.decode(tokenizer(context)['input_ids'][:MAXLEN-2])
-        # if 'NONEED' in context:
-        #     return extractions[-1]
-        # if context != '':
-        #     input_string = context + ' [CONTEXT SEP] ' + input_string
-        res = await generate_hermes(input_string)
-        gen = res.outputs[0].text
-        gens.append(gen)
-        print(gen)
-        try:
-            extraction = extract_function_calls(gen)
-            print(extraction)
-            if extraction:
-                logger.info(str(extraction))
-                extractions.append(extraction)
-            else: return ['NONEED']
-        except Exception as e:
-            print(e)
-            return ['NONEED']
+    res = await generate_hermes(input_string)
+    gen = res.outputs[0].text
+    gens.append(gen)
+    print(gen)
+    try:
+        extraction = extract_function_calls(gen)
+        print(extraction)
+        if extraction:
+            logger.info(str(extraction))
+            extractions.append(extraction)
+        else: return [None]
+    except Exception as e:
+        print(e)
+        return [None]
     print(extractions[-1])
     if extractions[-1]: return extractions[-1]
-    return ['NONEED']
+    return [None]
 
 def create_logprobs(
     token_ids: List[int],
@@ -734,10 +721,6 @@ async def create_chat_completion(request: ChatCompletionRequest,
         return await completion_full_generator()
     
     
-# @app.post("/v3/chat/completions")
-# async def create_chat_completion_v3(request: ChatCompletionRequest,
-#                                  raw_request: Request, doc_ids: Optional[str] = None):
-
 @app.post("/v2/chat/completions")
 async def create_chat_completion_v2(request: ChatCompletionRequest,
                                  raw_request: Request, doc_ids: Optional[str] = None):
@@ -784,19 +767,6 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
         )
 
         try:
-            choice_data = ChatCompletionResponseStreamChoice(
-                        index=0,
-                delta=DeltaMessage(content="Analysing request...\n\n"),
-                finish_reason=None)
-            chunk = ChatCompletionStreamResponse(
-                id=request_id,
-                object=chunk_object_type,
-                created=created_time,
-                choices=[choice_data],
-                model=model_name)
-            data = chunk.json(exclude_unset=True, ensure_ascii=False)
-            print(data)
-            yield f"data: {data}\n\n"
             fcalls = await function_calls(request.messages) #should be fcalls = await function_calls(request.messages[-1]['content'])
         except:
             fcalls = None      
@@ -805,19 +775,15 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
             'retrieve':retrieve_onlystr,
             'search_online':easy_search
         }
-        
-        beatiful_names = {
-            'retrieve':'Searching in database...\n\n',
-            'search_online':'Searching online...\n\n'
-        }
-        
+               
         results = []
         if len(fcalls) < 3:
             for fcall in fcalls:
                 try:
+                    deltamsg = json.dumps(fcall)
                     choice_data = ChatCompletionResponseStreamChoice(
                         index=0,
-                        delta=DeltaMessage(content=str(beatiful_names[fcall['name']])),
+                        delta=DeltaMessage(content=str(deltamsg)),
                         finish_reason=None)
                     chunk = ChatCompletionStreamResponse(
                         id=request_id,
@@ -863,36 +829,18 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
         print('results of funccalls')
         print(results)
         
-        fcalls = None
         try:
             fcalls = '\n\n'.join(results)
-            print('PREFIX PROMPT')
-            print(fcalls)
         except:
-            pass
+            fcalls = ''      
         
-        try:  
-            if fcalls:
-                # conversation = request.messages
-                # conversation.append({'role':'fcalls','content':str(fcalls)})
-                temp_tokenizer = deepcopy(tokenizer)
-                temp_tokenizer.chat_template = "<|im_start|>system\nBe kind and neutral. Try to help users. Use info messages to build your answers if they are present.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}" + f"<|im_start|>assistant\n based on {fcalls} i will summarize:\n"
-                prompt = temp_tokenizer.apply_chat_template(
-                    conversation=request.messages,
-                    tokenize=False,
-                    add_generation_prompt=False)
-                del(temp_tokenizer)
-            else:
-                temp_tokenizer = deepcopy(tokenizer)
-                temp_tokenizer.chat_template = "<|im_start|>system\nYou are the smatrest AI in the world. Try to help users.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}<|im_start|>assistant\n"
-                prompt = temp_tokenizer.apply_chat_template(
-                    conversation=request.messages,
-                    tokenize=False,
-                    add_generation_prompt=False)
-                del(temp_tokenizer)
-            
-        except Exception as e:
-            logger.error(f"Error in applying chat template from request: {str(e)}")
+        temp_tokenizer = deepcopy(tokenizer)
+        temp_tokenizer.chat_template = "<|im_start|>system\nBe kind and neutral. Try to help users. Use info messages to build your answers if they are present.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}" + f"<|im_start|>user\nhere is some info to help you:\n{fcalls}<|im_end|>\n" + f"<|im_start|>assistant\n based on {fcalls}:\n"
+        prompt = temp_tokenizer.apply_chat_template(
+            conversation=request.messages,
+            tokenize=False,
+            add_generation_prompt=False)
+        del(temp_tokenizer)        
 
         token_ids, error_check_ret = await check_length(request, prompt=prompt)
         result_generator = engine.generate(prompt, sampling_params, request_id,
@@ -905,18 +853,7 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                 return request.messages[-1]["role"]
 
         role = get_role()
-        
-        # for i in range(10):
-        #     choice_data = ChatCompletionResponseStreamChoice(
-        #         index=0, delta=DeltaMessage(role=role, content=f'kek_{i}'), finish_reason=None)
-        #     chunk = ChatCompletionStreamResponse(id=request_id,
-        #                                          object=chunk_object_type,
-        #                                          created=created_time,
-        #                                          choices=[choice_data],
-        #                                          model=model_name)
-        #     data = chunk.json(exclude_unset=True, ensure_ascii=False)
-        #     yield f"data: {data}\n\n"
-        
+       
         for i in range(request.n):
             choice_data = ChatCompletionResponseStreamChoice(
                 index=i, delta=DeltaMessage(role=role), finish_reason=None)
@@ -1007,67 +944,8 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                     finish_reason_sent[i] = True
         # Send the final done message after all response.n are finished
         yield "data: [DONE]\n\n"
-
-    # async def completion_full_generator():
-        # final_res: RequestOutput = None
-        # result_generator = None
-        # async for res in result_generator:
-        #     if await raw_request.is_disconnected():
-        #         # Abort the request if the client disconnects.
-        #         await engine.abort(request_id)
-        #         return create_error_response(HTTPStatus.BAD_REQUEST,
-        #                                      "Client disconnected")
-        #     final_res = res
-        # assert final_res is not None
-
-        # choices = []
-        # role = get_role()
-        # for output in final_res.outputs:
-        #     choice_data = ChatCompletionResponseChoice(
-        #         index=output.index,
-        #         message=ChatMessage(role=role, content=output.text),
-        #         finish_reason=output.finish_reason,
-        #     )
-        #     choices.append(choice_data)
-
-        # if request.echo:
-        #     last_msg_content = ""
-        #     if request.messages and isinstance(
-        #             request.messages, list) and request.messages[-1].get(
-        #                 "content") and request.messages[-1].get(
-        #                     "role") == role:
-        #         last_msg_content = request.messages[-1]["content"]
-
-        #     for choice in choices:
-        #         full_message = last_msg_content + choice.message.content
-        #         choice.message.content = full_message
-
-        # num_prompt_tokens = len(final_res.prompt_token_ids)
-        # num_generated_tokens = sum(
-        #     len(output.token_ids) for output in final_res.outputs)
-        # usage = UsageInfo(
-        #     prompt_tokens=num_prompt_tokens,
-        #     completion_tokens=num_generated_tokens,
-        #     total_tokens=num_prompt_tokens + num_generated_tokens,
-        # )
-        # response = ChatCompletionResponse(
-        #     id=request_id,
-        #     created=created_time,
-        #     model=model_name,
-        #     choices=choices,
-        #     usage=usage,
-        # )
-
-        # return response
-
-    # Streaming response
-    if request.stream:
-        print('STREAM REQUESTED')
-        return StreamingResponse(completion_stream_generator(),
-                                 media_type="text/event-stream")
-    else:
-        print('NO STREAM')
-        # return await completion_full_generator()
+    return StreamingResponse(completion_stream_generator(),
+                                media_type="text/event-stream")
 
 
 
