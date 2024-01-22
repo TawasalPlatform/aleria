@@ -433,13 +433,13 @@ async def function_calls(input_string:str):
         if extraction:
             logger.info(str(extraction))
             extractions.append(extraction)
-        else: return [None]
+        else: return None
     except Exception as e:
         print(e)
-        return [None]
+        return None
     print(extractions[-1])
     if extractions[-1]: return extractions[-1]
-    return [None]
+    return None
 
 def create_logprobs(
     token_ids: List[int],
@@ -765,11 +765,33 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
             skip_special_tokens=request.skip_special_tokens,
             spaces_between_special_tokens=spaces_between_special_tokens,
         )
+        
+        def get_role() -> str:
+            if request.add_generation_prompt:
+                return response_role
+            else:
+                return request.messages[-1]["role"]
 
+        role = get_role()
+       
+        # for i in range(request.n):
+        #     choice_data = ChatCompletionResponseStreamChoice(
+        #         index=i, delta=DeltaMessage(role=role), finish_reason=None)
+        #     chunk = ChatCompletionStreamResponse(id=request_id,
+        #                                         object=chunk_object_type,
+        #                                         created=created_time,
+        #                                         choices=[choice_data],
+        #                                         model=model_name)
+        #     data = chunk.json(exclude_unset=True, ensure_ascii=False)
+        #     yield f"data: {data}\n\n"
+
+        print('FCALLS IS BEING CALLED ON')
+        print(request.messages[-1]['content'])
+        
         try:
-            fcalls = await function_calls(request.messages) #should be fcalls = await function_calls(request.messages[-1]['content'])
+            fcalls = await function_calls(str(request.messages[-1]['content']))
         except:
-            fcalls = None      
+            fcalls = None   
         
         fdict = {
             'retrieve':retrieve_onlystr,
@@ -777,26 +799,30 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
         }
                
         results = []
-        if len(fcalls) < 3:
+        if fcalls and (len(fcalls) < 3):
             for fcall in fcalls:
                 try:
+                    print(f'fcall: {fcall}')
+                    print(fcall)
                     deltamsg = json.dumps(fcall)
-                    choice_data = ChatCompletionResponseStreamChoice(
-                        index=0,
-                        delta=DeltaMessage(content=str(deltamsg)),
-                        finish_reason=None)
-                    chunk = ChatCompletionStreamResponse(
-                        id=request_id,
-                        object=chunk_object_type,
-                        created=created_time,
-                        choices=[choice_data],
-                        model=model_name)
+                    print(f'deltamsg: {deltamsg}')
+                    print(deltamsg)
+                    if deltamsg:
+                        choice_data = ChatCompletionResponseStreamChoice(
+                            index=0,
+                            delta=DeltaMessage(content=str(deltamsg)),
+                            finish_reason=None)
+                        chunk = ChatCompletionStreamResponse(
+                            id=request_id,
+                            object=chunk_object_type,
+                            created=created_time,
+                            choices=[choice_data],
+                            model=model_name)
                     
-                    data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                    print(data)
-                    yield f"data: {data}\n\n"
+                        data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                        print(data)
+                        yield f"data: {data}\n\n"
                     
-                    print(f"CALLING {fcall}")
                     fname = fcall['name']
                     fargs = fcall['arguments']
                     if fname == 'search_online':
@@ -805,7 +831,7 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                         if doc_ids:
                             fargs['doc_ids'] = doc_ids
                     result = await fdict[fname](**fargs)
-                    print(result)
+                    print(f'result: {result}')
                     results.append(result)
                     
                     choice_data = ChatCompletionResponseStreamChoice(
@@ -825,45 +851,33 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                     print(f"COMPLETE {fcall}")
                 except Exception as e:
                     print(e)
-        results = [a for a in results if a]
+        results = [str(a) for a in results if a and a != [None]]
         print('results of funccalls')
         print(results)
         
         try:
-            fcalls = '\n\n'.join(results)
+            if results:
+                fcalls = '\n\n'.join(results)
+            else:
+                fcalls = ''
         except:
             fcalls = ''      
         
         temp_tokenizer = deepcopy(tokenizer)
-        temp_tokenizer.chat_template = "<|im_start|>system\nBe kind and neutral. Try to help users. Use info messages to build your answers if they are present.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}" + f"<|im_start|>user\nhere is some info to help you:\n{fcalls}<|im_end|>\n" + f"<|im_start|>assistant\n based on {fcalls}:\n"
+        if fcalls:
+            temp_tokenizer.chat_template = "<|im_start|>system\nBe kind and neutral. Try to help users. Use info messages to build your answers if they are present.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}" + f"<|im_start|>user\n{fcalls}\nmaybe this info can help you.<|im_end|>\n" + "<|im_start|>assistant\n"
+        else:
+            temp_tokenizer.chat_template = tokenizer.chat_template
         prompt = temp_tokenizer.apply_chat_template(
             conversation=request.messages,
             tokenize=False,
-            add_generation_prompt=False)
+            add_generation_prompt=True)
         del(temp_tokenizer)        
 
         token_ids, error_check_ret = await check_length(request, prompt=prompt)
         result_generator = engine.generate(prompt, sampling_params, request_id,
                                         token_ids)
 
-        def get_role() -> str:
-            if request.add_generation_prompt:
-                return response_role
-            else:
-                return request.messages[-1]["role"]
-
-        role = get_role()
-       
-        for i in range(request.n):
-            choice_data = ChatCompletionResponseStreamChoice(
-                index=i, delta=DeltaMessage(role=role), finish_reason=None)
-            chunk = ChatCompletionStreamResponse(id=request_id,
-                                                object=chunk_object_type,
-                                                created=created_time,
-                                                choices=[choice_data],
-                                                model=model_name)
-            data = chunk.json(exclude_unset=True, ensure_ascii=False)
-            yield f"data: {data}\n\n"
 
         # Send response to echo the input portion of the last message
         if request.echo:
@@ -886,6 +900,7 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                         choices=[choice_data],
                         model=model_name)
                     data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                    print(data)
                     yield f"data: {data}\n\n"
 
         # Send response for each token for each request.n (index)
@@ -916,6 +931,7 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                         choices=[choice_data],
                         model=model_name)
                     data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                    print(data)
                     yield f"data: {data}\n\n"
                 else:
                     # Send the finish response for each request.n only once
