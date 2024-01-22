@@ -11,7 +11,7 @@ export async function queryWithSystemPrompt(
   const queryBody: ChatQuery = {
     model: model,
     temperature: temperature,
-    max_tokens: 100,
+    max_tokens: 512,
     messages: [...messages, { role: "user", content: systemPrompt }],
   };
 

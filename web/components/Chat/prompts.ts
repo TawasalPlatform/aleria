@@ -1,7 +1,7 @@
 import { format } from "date-fns";
 import { ChatMessage } from "@/types/common";
 
-export const model = "mistralai/Mixtral-8x7B-Instruct-v0.1"
+export const model = "NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO"
 export const temperature = 0.1
 
 const currentDate = format(new Date(), "MMMM yyyy");
