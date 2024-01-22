@@ -773,21 +773,7 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                 return request.messages[-1]["role"]
 
         role = get_role()
-       
-        # for i in range(request.n):
-        #     choice_data = ChatCompletionResponseStreamChoice(
-        #         index=i, delta=DeltaMessage(role=role), finish_reason=None)
-        #     chunk = ChatCompletionStreamResponse(id=request_id,
-        #                                         object=chunk_object_type,
-        #                                         created=created_time,
-        #                                         choices=[choice_data],
-        #                                         model=model_name)
-        #     data = chunk.json(exclude_unset=True, ensure_ascii=False)
-        #     yield f"data: {data}\n\n"
-
-        print('FCALLS IS BEING CALLED ON')
-        print(request.messages[-1]['content'])
-        
+      
         try:
             fcalls = await function_calls(str(request.messages[-1]['content']))
         except:
@@ -802,11 +788,11 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
         if fcalls and (len(fcalls) < 3):
             for fcall in fcalls:
                 try:
-                    print(f'fcall: {fcall}')
-                    print(fcall)
+                    # print(f'fcall: {fcall}')
+                    # print(fcall)
                     deltamsg = json.dumps(fcall)
-                    print(f'deltamsg: {deltamsg}')
-                    print(deltamsg)
+                    # print(f'deltamsg: {deltamsg}')
+                    # print(deltamsg)
                     if deltamsg:
                         choice_data = ChatCompletionResponseStreamChoice(
                             index=0,
@@ -831,22 +817,90 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                         if doc_ids:
                             fargs['doc_ids'] = doc_ids
                     result = await fdict[fname](**fargs)
-                    print(f'result: {result}')
-                    results.append(result)
                     
-                    choice_data = ChatCompletionResponseStreamChoice(
-                        index=0,
-                        delta=DeltaMessage(content=str(result)),
-                        finish_reason=None)
-                    chunk = ChatCompletionStreamResponse(
-                        id=request_id,
-                        object=chunk_object_type,
-                        created=created_time,
-                        choices=[choice_data],
-                        model=model_name)
-                    data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                    print(data)
-                    yield f"data: {data}\n\n"
+                    print(result)
+                    print(inspect.isasyncgen(result))
+                    if inspect.isasyncgen(result):
+                        print('GENERATOR DETECTED')
+                        total_text = []
+                        
+                        previous_texts = [""] * request.n
+                        previous_num_tokens = [0] * request.n
+                        finish_reason_sent = [False] * request.n
+                        
+                        async for res in result:
+                            res: RequestOutput
+                            for output in res.outputs:
+                                i = output.index
+
+                                if finish_reason_sent[i]:
+                                    continue
+                                if output.finish_reason is None:
+                                    delta_text = output.text[len(previous_texts[i]):]
+                                    total_text.append(delta_text)
+                                    previous_texts[i] = output.text
+                                    previous_num_tokens[i] = len(output.token_ids)
+                                    choice_data = ChatCompletionResponseStreamChoice(
+                                        index=i,
+                                        delta=DeltaMessage(content=delta_text),
+                                        finish_reason=None)
+                                    chunk = ChatCompletionStreamResponse(
+                                        id=request_id,
+                                        object=chunk_object_type,
+                                        created=created_time,
+                                        choices=[choice_data],
+                                        model=model_name)
+                                    data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                                    yield f"data: {data}\n\n"
+                                else:
+                                    pass
+                                    # prompt_tokens = len(res.prompt_token_ids)
+                                    # final_usage = UsageInfo(
+                                    #     prompt_tokens=prompt_tokens,
+                                    #     completion_tokens=previous_num_tokens[i],
+                                    #     total_tokens=prompt_tokens + previous_num_tokens[i],
+                                    # )
+                                    # choice_data = ChatCompletionResponseStreamChoice(
+                                    #     index=i, delta=[], finish_reason=output.finish_reason)
+                                    # chunk = ChatCompletionStreamResponse(
+                                    #     id=request_id,
+                                    #     object=chunk_object_type,
+                                    #     created=created_time,
+                                    #     choices=[choice_data],
+                                    #     model=model_name)
+                                    # if final_usage is not None:
+                                    #     chunk.usage = final_usage
+                                    # data = chunk.json(exclude_unset=True,
+                                    #                 exclude_none=True,
+                                    #                 ensure_ascii=False)
+                                    # # print(data)
+                                    # yield f"data: {data}\n\n"
+                                    # finish_reason_sent[i] = True
+                        ttext = ''.join(total_text)
+                        print('ttext')
+                        print('ttext')
+                        print('ttext')
+                        print(ttext)
+                        print(ttext)
+                        print(ttext)
+                        results.append(ttext)
+                    else:       
+                        print(f'result: {result}')
+                        results.append(result)
+                    
+                        choice_data = ChatCompletionResponseStreamChoice(
+                            index=0,
+                            delta=DeltaMessage(content=str(result)),
+                            finish_reason=None)
+                        chunk = ChatCompletionStreamResponse(
+                            id=request_id,
+                            object=chunk_object_type,
+                            created=created_time,
+                            choices=[choice_data],
+                            model=model_name)
+                        data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                        print(data)
+                        yield f"data: {data}\n\n"
                     
                     print(f"COMPLETE {fcall}")
                 except Exception as e:
@@ -862,6 +916,9 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
                 fcalls = ''
         except:
             fcalls = ''      
+        
+        # yield f"KEKEKFOAKEOFKAPOF KAEOI"
+
         
         temp_tokenizer = deepcopy(tokenizer)
         if fcalls:
@@ -1060,18 +1117,15 @@ async def summarize_search_v2(query:str, links:List[str], request:Request):
                 except Exception as e:
                     print(f'FAILED {link}')
                     print(e)
+                    
+            cropped = []
+            CROP_LEN = 512
             if webtexts:
-                summaries = []
-                for text in webtexts:
-                    # if get_token_len(text) > 2048: #USE FOR SPEED BRO
-                    #     print('TEXT CROPPED')
-                    #     text = tokenizer.decode(tokenizer(text)['input_ids'][:2048], skip_special_tokens=True)
-                    res = await call_chat_completions([ #REWRITE USING ENGINE
-                        {'role':'user','content':f"{text} summarize the key points relevant to '{query}'."}
-                    ], request, max_tokens=1024)
-                    summaries.append(res[-1])
-                context = '\n\n'.join(summaries)
-                return context
+                cropped_texts = ' [DOC SEP]'.join([tokenizer.decode(tokenizer(a).input_ids[:CROP_LEN], skip_special_tokens=True) for a in webtexts])
+            print('TRYING TO RETURN ENGINE')
+            return engine.generate(f"{cropped_texts} summarize the key points relevant to '{query}'.", 
+                                   SamplingParams(max_tokens=256, temperature=0.1), 
+                                   request_id=f"cmpl-{random_uuid()}")
     except Exception as e:
         print(e)
         return {'query':query,'links':links,'r':request}
