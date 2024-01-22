@@ -32,7 +32,7 @@ export async function POST(req: Request) {
 
   const systemPrompt = `Your name is ${name}. Strictly act this: ${instructions}. ${prompt}`;
 
-  const messagesWithContext: ChatMessage[] =
+  const messagesWithSystemPrompt: ChatMessage[] =
     messages.length === 1
       ? [
           {
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   const chatBody: ChatQuery = {
     stream: true,
     model: model,
-    messages: messagesWithContext,
+    messages: messagesWithSystemPrompt,
     temperature: temperature,
   };
 
@@ -55,17 +55,17 @@ export async function POST(req: Request) {
 
   const textStream = OpenAILikeStream(chatResponse, {
     onFinal: async (completion) => {
-      // console.log(
-      //   JSON.stringify(
-      //     {
-      //       agent,
-      //       messagesWithContext,
-      //       completion,
-      //     },
-      //     null,
-      //     2
-      //   )
-      // );
+      console.log(
+        JSON.stringify(
+          {
+            agent,
+            messagesWithSystemPrompt,
+            completion,
+          },
+          null,
+          2
+        )
+      );
 
       await setAgent(id, {
         ...agent,
