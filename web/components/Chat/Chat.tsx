@@ -6,8 +6,8 @@ import { Agent } from "@/types/common";
 import { useChat } from "ai/react";
 import ChatActions from "./ChatActions";
 import ChatSendForm from "./ChatSendForm";
-import ChatHeader from './ChatHeader'
-import ChatView from './ChatView'
+import ChatHeader from "./ChatHeader";
+import ChatView from "./ChatView";
 import { Info } from "lucide-react";
 import bg from "@/public/aleria.png";
 
@@ -25,7 +25,8 @@ interface ChatProps {
 
 export default function Chat({ id, agent, preview }: ChatProps) {
   const router = useRouter();
-  const { instructions, knowledge, history } = agent || {}
+  const { knowledge, history } = agent || {};
+
   const {
     messages,
     input,
@@ -45,13 +46,12 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     console.log({ agent });
   }, [agent]);
 
-
   async function onDelete() {
     if (id && confirm("Do you really want to delete?")) {
       try {
         await del(id);
       } catch (err) {
-        console.log('error occured while deleting agent: ', err)
+        console.log("error occured while deleting agent: ", err);
         throw err;
       }
       router.push("/");
@@ -68,7 +68,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
           });
           setMessages([]);
         } catch (err) {
-          console.log('error occured while clearing history: ', err);
+          console.log("error occured while clearing history: ", err);
           throw err;
         }
       }
@@ -137,7 +137,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
           </div>
           <ChatHeader
             preview={preview}
-            instructions={instructions}
+            instructions={agent?.instructions}
             messages={messages}
           />
         </div>
