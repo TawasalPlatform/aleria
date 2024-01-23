@@ -388,12 +388,12 @@ async def create_chat_completion(request: ChatCompletionRequest,
         - function_call (Users should implement this by themselves)
         - logit_bias (to be supported by vLLM engine)
     """
-    
+
     print(f"Request: {request}")
     print(f"Raw requst: {raw_request}")
-    
+
     FUNCS = [search_online, retrieve, search_in_stocks]
-    
+
     async def completion_stream_generator() -> AsyncGenerator[str, None]:
         error_check_ret = await check_model(request)
         if error_check_ret:
@@ -883,15 +883,22 @@ async def retrieve_onlystr(query: str, doc_ids: str) -> Optional[dict]:
     except:
         return 'Nothing found.'
 
-async def search_in_stocks(query: str) -> Optional[dict]:
+async def search_in_stocks(index_name: str) -> Optional[dict]:
     """
-    Retrieves JSON data from the given URL with a specified header.
-    If an error occurs, the function will return None.
-    query (str): The query string for the URL.
-    Returns: Optional[dict]: A dictionary containing the JSON data, or None if an error occurs.
+    Retrieves JSON data related to stock market indices, stocks, and exchanges based on the provided index name.
+    This function queries a specific API to fetch relevant financial data.
+
+    Parameters:
+    index_name (str): The name of the stock market index, stock, or exchange to query.
+
+    Returns:
+    Optional[dict]: A dictionary containing the JSON data if the query is successful; otherwise, None if an error occurs or if the query does not match any data.
+
+    Note:
+    The function expects only the name of the index, stock, or exchange as input and will not process additional query parameters.
     """
     headers = {'authorization': 'Fake 1234'}
-    url = f'https://stocks.tawasal.ae/search?input={query}'
+    url = f'https://stocks.tawasal.ae/search?input={index_name}'
     try:
         response = requests.get(url, headers=headers)
         response.raise_for_status()
