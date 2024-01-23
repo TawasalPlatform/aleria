@@ -490,10 +490,9 @@ async def create_chat_completion(request: ChatCompletionRequest,
                         async for res in result:
                             res: RequestOutput
                             for output in res.outputs:
+                                i = output.index
                                 if finish_reason_sent[i]:
                                     continue
-
-                                i = output.index
                                 if output.finish_reason is None:
                                     delta_text = output.text[len(previous_texts[i]):]
                                     total_text.append(delta_text)
