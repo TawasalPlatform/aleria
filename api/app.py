@@ -345,7 +345,7 @@ Provide only code, without anything else. If there is no code needed to solve th
 The code you write will be executed and results will be given to the user.
 You have access to this functions:
 {serialize_function_to_json(retrieve)}
-{serialize_function_to_json(easy_search)}
+{serialize_function_to_json(search_online)}
 You can call them directly.
 <|im_start|>user
 {input_seq}
@@ -917,12 +917,9 @@ async def create_chat_completion_v2(request: ChatCompletionRequest,
         except:
             fcalls = ''      
         
-        # yield f"KEKEKFOAKEOFKAPOF KAEOI"
-
-        
         temp_tokenizer = deepcopy(tokenizer)
         if fcalls:
-            temp_tokenizer.chat_template = "<|im_start|>system\nBe kind and neutral. Try to help users. Use info messages to build your answers if they are present.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}" + f"<|im_start|>user\n{fcalls}\nmaybe this info can help you.<|im_end|>\n" + "<|im_start|>assistant\n"
+            temp_tokenizer.chat_template = "<|im_start|>system\nBe kind and neutral. Try to help users. Use info messages to build your answers if they are present.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}" + f"<|im_start|>system\n{fcalls}\nUse this info to answer user question. Which is\n{str(request.messages[-1]['content'])}<|im_end|>\n" + "<|im_start|>assistant\n"
         else:
             temp_tokenizer.chat_template = tokenizer.chat_template
         prompt = temp_tokenizer.apply_chat_template(
@@ -1075,7 +1072,7 @@ async def rerank_search(search_result:List[SearchResult], query, request:Request
         return {'choice': res[0], 'links': linkslist}
 
 @app.get("/v2/easy_search")
-async def easy_search(query: str, request:Request)->str:
+async def easy_search(query: str, request:Request):
     """returns summary of internet searches about query
     query: any string"""
     
@@ -1119,12 +1116,12 @@ async def summarize_search_v2(query:str, links:List[str], request:Request):
                     print(e)
                     
             cropped = []
-            CROP_LEN = 512
+            CROP_LEN = 8000
             if webtexts:
                 cropped_texts = ' [DOC SEP]'.join([tokenizer.decode(tokenizer(a).input_ids[:CROP_LEN], skip_special_tokens=True) for a in webtexts])
             print('TRYING TO RETURN ENGINE')
             return engine.generate(f"{cropped_texts} summarize the key points relevant to '{query}'.", 
-                                   SamplingParams(max_tokens=256, temperature=0.1), 
+                                   SamplingParams(max_tokens=1024, temperature=0.1), 
                                    request_id=f"cmpl-{random_uuid()}")
     except Exception as e:
         print(e)
