@@ -1,27 +1,22 @@
 "use client"
 
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner"
 import { signInWithEmail } from '@/lib/authUser'
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
 export default function LoginPage() {
-  const { toast } = useToast()
   const [email, setEmail] = useState<string>('')
 
   async function onSubmit() {
     try {
       await signInWithEmail(email);
-      toast({
-        title: `Magic link has been successfully sent to ${email}`
-      });
+      toast(`Magic link has been successfully sent to ${email}`);
       setEmail('')
     } catch (err) {
       console.log(err);
-      toast({
-        title: `Something went wrong ${err}`
-      });
+      toast(`Something went wrong ${err}`);
       throw err;
     }
   }

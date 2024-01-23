@@ -1,4 +1,4 @@
-import { Toaster } from "@/components/ui/toaster";
+import { Toaster } from "sonner";
 
 export default function RootLayout({ children }: {
   children: React.ReactNode;

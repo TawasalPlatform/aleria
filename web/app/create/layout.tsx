@@ -1,4 +1,4 @@
-import { Toaster } from "@/components/ui/toaster";
+import { Toaster } from "sonner";
 import Sidebar from "@/components/Sidebar";
 
 export default function CreateAgentLayout({ children }: {
