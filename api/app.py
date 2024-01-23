@@ -710,15 +710,11 @@ async def search_online(query: str) -> List:
     sr = [SearchResult(**a) for a in search['organic_results']]
     return sr
 
-async def rerank_search(search_result:List[SearchResult], query, request:Request):
+async def rerank_search(search_result:List[SearchResult], query):
     """
     Reranks searchresults based on relevance to query
     """
     print('enter rerank search')
-    # res = await call_chat_completions([
-    #     {'role':'user','content':f'{[a.get_prompt() for a in search_result]} ### EXTRACT 3 POSITIONS OF OBJECTS MOST RELEVANT TO {query} FORMAT YOUR ANSWER AS PYTHON LIST OF INTEGERS',}
-    # ], request, max_tokens = 32)
-
     prompt = f'{[a.get_prompt() for a in search_result]} ### EXTRACT 3 POSITIONS OF OBJECTS MOST RELEVANT TO {query} FORMAT YOUR ANSWER AS PYTHON LIST OF INTEGERS'
     gens = []
     async for gen in engine.generate(prompt, SamplingParams(max_tokens=32, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
@@ -740,24 +736,24 @@ async def rerank_search(search_result:List[SearchResult], query, request:Request
 
 
 
-async def easy_search(query: str, request:Request):
+async def easy_search(query: str):
     """returns summary of internet searches about query
     query: any string"""
     search = await search_online(query)
     print(f'search: {search}')
     print(type(search))
 
-    search_reranked = await rerank_search(search, query, request)
+    search_reranked = await rerank_search(search, query)
     print(f'search_reranked: {search_reranked}')
     print(type(search_reranked))
 
-    summary = await summarize_search_v2(query, search_reranked['links'], request)
+    summary = await summarize_search_v2(query, search_reranked['links'])
     print(f'summary: {summary}')
     print(type(summary))
 
     return summary
 
-async def summarize_search_v2(query:str, links:List[str], request:Request):
+async def summarize_search_v2(query:str, links:List[str]):
     try:
         print(links)
         if links:
@@ -778,7 +774,6 @@ async def summarize_search_v2(query:str, links:List[str], request:Request):
                     print(f'FAILED {link}')
                     print(e)
 
-            cropped = []
             CROP_LEN = 8000
             if webtexts:
                 cropped_texts = ' [DOC SEP]'.join([tokenizer.decode(tokenizer(a).input_ids[:CROP_LEN], skip_special_tokens=True) for a in webtexts])
