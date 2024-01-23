@@ -18,30 +18,10 @@ export async function middleware(req: NextRequest) {
   const supabase = createMiddlewareClient({ req, res });
 
   const data = await supabase.auth.getSession();
-  const userSession = data?.data?.session?.access_token;
+  const userSession = data?.data?.session;
 
   if (!userSession) {
-    console.log('no data')
     return NextResponse.redirect(new URL('/auth', req.url))
   }
   return res;
-  // const basicAuth = req.headers.get("authorization");
-  //
-  // if (basicAuth) {
-  //   const authValue = basicAuth.split(" ")[1];
-  //   const [user, pwd] = atob(authValue).split(":");
-  //
-  //   const isValidUser = users.some(
-  //     ([validUser, validPassword]) =>
-  //       user === validUser && pwd === validPassword
-  //   );
-  //
-  //   const newHeaders = new Headers(req.headers);
-  //   newHeaders.set("user", user);
-  //
-  //   if (isValidUser) {
-  //     return NextResponse.next({ request: { headers: newHeaders } });
-  //   }
-  // }
-  //
 }

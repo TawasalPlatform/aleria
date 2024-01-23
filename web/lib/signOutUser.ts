@@ -1,6 +1,6 @@
 import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
 
-export async function SignOutUser() {
+export async function signOutUser() {
   const supabase = createClientComponentClient()
   try {
     await supabase.auth.signOut()

@@ -1,35 +1,37 @@
 "use client"
 
+import { useToast } from "@/components/ui/use-toast";
 import { signInWithEmail } from '@/lib/authUser'
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SignOutUser } from "@/lib/signOutUser";
 
 export default function LoginPage() {
+  const { toast } = useToast()
   const [email, setEmail] = useState<string>('')
 
   async function onSubmit() {
     try {
-      await signInWithEmail(email)
-    } catch (error) {
-      console.log(error)
-    }
-  }
-
-  async function SignOut() {
-    try {
-      await SignOutUser()
-    } catch (error) {
-      console.log(error)
+      await signInWithEmail(email);
+      toast({
+        title: `Magic link has been successfully sent to ${email}`
+      });
+      setEmail('')
+    } catch (err) {
+      console.log(err);
+      toast({
+        title: `Something went wrong ${err}`
+      });
+      throw err;
     }
   }
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-10">
-      <Input className="width-50" onChange={(e => setEmail(e.target.value))} />
-      <Button type="submit" onClick={onSubmit}>Submit email</Button>
-      <Button type="submit" onClick={SignOut}>Sign out</Button>
+    <div className="flex flex-col items-center justify-center gap-10 w-3/12 h-full">
+      <h2>Welcome to Aleria!</h2>
+      <h3>Authorization</h3>
+      <Input onChange={(e => setEmail(e.target.value))} value={email} />
+      <Button type="submit" onClick={onSubmit}>Sign in</Button>
     </div>
   )
 }
