@@ -553,22 +553,16 @@ async def create_chat_completion(request: ChatCompletionRequest,
         if fcalls:
             serialized_funcs = [serialize_function_to_json(a) for a in FUNCS]
             serialized_funcs = '\n'.join(serialized_funcs)
-            fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
+            # fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
             temp_tokenizer.chat_template = """system
 You are AI helper, you have access to this functions:
 """ + serialized_funcs + """
-To use them respond with:
-<multiplefunctions>
-    <functioncall> """ + fn + """ </functioncall>
-    <functioncall> """ + fn + """ </functioncall>
-    ..
-</multiplefunctions>
-Do not search_online if you can answer by yourself. Say [NONEED] instead.
-Do not retrieve if no keys (ids) provided.
-If you can answer yourself, say [NONEED].
+You already called them and now need to analyze
+
 {% for message in messages %}
 {{ message['role'] + '\n' + message['content'] + '\n'}}
 {% endfor %}
+
 system
 """ + fcalls + """
 Use this info to answer user question. Which is
@@ -774,7 +768,7 @@ async def summarize_search_v2(query:str, links:List[str]):
                     print(f'FAILED {link}')
                     print(e)
 
-            CROP_LEN = 8000
+            CROP_LEN = 2000
             if webtexts:
                 cropped_texts = ' [DOC SEP]'.join([tokenizer.decode(tokenizer(a).input_ids[:CROP_LEN], skip_special_tokens=True) for a in webtexts])
             return cropped_texts
