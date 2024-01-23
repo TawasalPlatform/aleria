@@ -51,7 +51,7 @@ import inspect
 import json
 
 from copy import deepcopy
-from utils import generate_hermes, extract_function_calls
+from utils import generate_hermes, extract_function_calls, serialize_function_to_json
 
 
 TIMEOUT_KEEP_ALIVE = 5  # seconds
@@ -388,6 +388,12 @@ async def create_chat_completion(request: ChatCompletionRequest,
         - function_call (Users should implement this by themselves)
         - logit_bias (to be supported by vLLM engine)
     """
+    
+    print(f"Request: {request}")
+    print(f"Raw requst: {raw_request}")
+    
+    FUNCS = [search_online, retrieve, search_in_stocks]
+    
     async def completion_stream_generator() -> AsyncGenerator[str, None]:
         error_check_ret = await check_model(request)
         if error_check_ret:
@@ -431,7 +437,7 @@ async def create_chat_completion(request: ChatCompletionRequest,
 
         try:
             input_seq = request.messages[-1]['content']
-            fcalls = await function_calls(input_string=input_seq, engine=engine, funcs=[search_online, retrieve, search_in_stocks])
+            fcalls = await function_calls(input_string=input_seq, engine=engine, funcs=FUNCS)
         except Exception as e:
             print(f'Fcalls failed: {e}')
             fcalls = None
@@ -513,7 +519,6 @@ async def create_chat_completion(request: ChatCompletionRequest,
                         ttext = ''.join(total_text)
                         results.append(ttext)
                     else:
-                        print(f'result: {result}')
                         results.append(result)
 
                         choice_data = ChatCompletionResponseStreamChoice(
@@ -546,7 +551,31 @@ async def create_chat_completion(request: ChatCompletionRequest,
 
         temp_tokenizer = deepcopy(tokenizer)
         if fcalls:
-            temp_tokenizer.chat_template = "<|im_start|>system\nBe kind and neutral. Try to help users. Use info messages to build your answers if they are present.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}" + f"<|im_start|>system\n{fcalls}\nUse this info to answer user question. Which is\n{str(request.messages[-1]['content'])}<|im_end|>\n" + "<|im_start|>assistant\n"
+            serialized_funcs = [serialize_function_to_json(a) for a in FUNCS]
+            serialized_funcs = '\n'.join(serialized_funcs)
+            fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
+            temp_tokenizer.chat_template = """system
+You are AI helper, you have access to this functions:
+""" + serialized_funcs + """
+To use them respond with:
+<multiplefunctions>
+    <functioncall> """ + fn + """ </functioncall>
+    <functioncall> """ + fn + """ </functioncall>
+    ..
+</multiplefunctions>
+Do not search_online if you can answer by yourself. Say [NONEED] instead.
+Do not retrieve if no keys (ids) provided.
+If you can answer yourself, say [NONEED].
+{% for message in messages %}
+{{ message['role'] + '\n' + message['content'] + '\n'}}
+{% endfor %}
+system
+""" + fcalls + """
+Use this info to answer user question. Which is
+{{ messages[-1]['content'] }}
+assistant
+"""
+            # temp_tokenizer.chat_template = "<|im_start|>system\nYou are curious ai.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}" + f"<|im_start|>system\n{fcalls}\nUse this info to answer user question. Which is\n{str(request.messages[-1]['content'])}<|im_end|>\n" + "<|im_start|>assistant\n"
         else:
             temp_tokenizer.chat_template = tokenizer.chat_template
         prompt = temp_tokenizer.apply_chat_template(
@@ -555,6 +584,7 @@ async def create_chat_completion(request: ChatCompletionRequest,
             add_generation_prompt=True)
         del(temp_tokenizer)
 
+        print(f'Prompt: {prompt}')
         token_ids, error_check_ret = await check_length(request, prompt=prompt)
         result_generator = engine.generate(prompt, sampling_params, request_id,
                                         token_ids)
@@ -581,7 +611,7 @@ async def create_chat_completion(request: ChatCompletionRequest,
                         choices=[choice_data],
                         model=model_name)
                     data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                    print(data)
+                    # print(data)
                     yield f"data: {data}\n\n"
 
         # Send response for each token for each request.n (index)
@@ -752,10 +782,11 @@ async def summarize_search_v2(query:str, links:List[str], request:Request):
             CROP_LEN = 8000
             if webtexts:
                 cropped_texts = ' [DOC SEP]'.join([tokenizer.decode(tokenizer(a).input_ids[:CROP_LEN], skip_special_tokens=True) for a in webtexts])
-            print('TRYING TO RETURN ENGINE')
-            return engine.generate(f"{cropped_texts} summarize the key points relevant to '{query}'.",
-                                   SamplingParams(max_tokens=1024, temperature=0.1),
-                                   request_id=f"cmpl-{random_uuid()}")
+            return cropped_texts
+            # print('TRYING TO RETURN ENGINE')
+            # return engine.generate(f"{cropped_texts} summarize the key points relevant to '{query}'.",
+            #                        SamplingParams(max_tokens=1024, temperature=0.1),
+            #                        request_id=f"cmpl-{random_uuid()}")
     except Exception as e:
         print(e)
         return {'query':query,'links':links,'r':request}

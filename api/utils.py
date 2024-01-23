@@ -35,6 +35,7 @@ You are AI helper, you have access to this function:
 To use them respond with:
 <multiplefunctions>
     <functioncall> {fn} </functioncall>
+    <functioncall> {fn} </functioncall>
     ..
 </multiplefunctions>
 Do not search_online if you can answer by yourself. Say [NONEED] instead.
