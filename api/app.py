@@ -784,7 +784,7 @@ async def summarize_search_v2(query:str, links:List[str]):
             #                        request_id=f"cmpl-{random_uuid()}")
     except Exception as e:
         print(e)
-        return {'query':query,'links':links,'r':request}
+        return {'query':query, 'links':links}
 
 async def summarize_search(query:str, links:List[str], request:Request):
     try:
