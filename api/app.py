@@ -1,6 +1,7 @@
 # Adapted from
 # https://github.com/lm-sys/FastChat/blob/168ccc29d3f7edc50823016105c024fe2282732a/fastchat/serve/openai_api_server.py
 
+import requests
 import argparse
 import asyncio
 import codecs
@@ -310,7 +311,7 @@ async def show_available_models():
                   permission=[ModelPermission()])
     ]
     return ModelList(data=model_cards)
-    
+
 
 @app.get("/v1/function_calls")
 async def function_calls(input_string:str, engine, funcs:List):
@@ -374,7 +375,7 @@ def create_logprobs(
             } if step_top_logprobs else None)
     return logprobs
 
-    
+
 @app.post("/v1/chat/completions")
 async def create_chat_completion(request: ChatCompletionRequest,
                                  raw_request: Request, doc_ids: Optional[str] = None):
@@ -386,20 +387,20 @@ async def create_chat_completion(request: ChatCompletionRequest,
     NOTE: Currently we do not support the following features:
         - function_call (Users should implement this by themselves)
         - logit_bias (to be supported by vLLM engine)
-    """    
+    """
     async def completion_stream_generator() -> AsyncGenerator[str, None]:
         error_check_ret = await check_model(request)
-        if error_check_ret: 
+        if error_check_ret:
             print('WRONG MODEL NAME')
-        
+
         model_name = request.model
         request_id = f"cmpl-{random_uuid()}"
         created_time = int(time.monotonic())
         chunk_object_type = "chat.completion.chunk"
-        
+
         if not request.max_tokens:
             request.max_tokens = 256
-        
+
         spaces_between_special_tokens = request.spaces_between_special_tokens
         sampling_params = SamplingParams(
             n=request.n,
@@ -419,7 +420,7 @@ async def create_chat_completion(request: ChatCompletionRequest,
             skip_special_tokens=request.skip_special_tokens,
             spaces_between_special_tokens=spaces_between_special_tokens,
         )
-        
+
         def get_role() -> str:
             if request.add_generation_prompt:
                 return response_role
@@ -427,21 +428,22 @@ async def create_chat_completion(request: ChatCompletionRequest,
                 return request.messages[-1]["role"]
 
         role = get_role()
-      
+
         try:
             input_seq = request.messages[-1]['content']
-            fcalls = await function_calls(input_string=input_seq, engine=engine, funcs=[search_online, retrieve])
+            fcalls = await function_calls(input_string=input_seq, engine=engine, funcs=[search_online, retrieve, search_in_stocks])
         except Exception as e:
             print(f'Fcalls failed: {e}')
-            fcalls = None   
-        
+            fcalls = None
+
         print(f'fcalls: {fcalls}')
-        
+
         fdict = {
-            'retrieve':retrieve_onlystr,
-            'search_online':easy_search
+            'retrieve': retrieve_onlystr,
+            'search_online': easy_search,
+            'search_in_stocks': search_in_stocks
         }
-               
+
         results = []
         if fcalls and (len(fcalls) < 3):
             for fcall in fcalls:
@@ -459,32 +461,32 @@ async def create_chat_completion(request: ChatCompletionRequest,
                             created=created_time,
                             choices=[choice_data],
                             model=model_name)
-                    
+
                         data = chunk.json(exclude_unset=True, ensure_ascii=False)
                         print(data)
                         yield f"data: {data}\n\n"
                     print('passed first deltamsg')
-                    
+
                     print(f'fcall: {fcall}')
                     fname = fcall['name']
                     fargs = fcall['arguments']
-                    if fname == 'search_online':
-                        fargs['request'] = raw_request
-                    if fname == 'retrieve':
-                        if doc_ids:
-                            fargs['doc_ids'] = doc_ids
+                    # if fname == 'search_online':
+                    #     fargs['request'] = raw_request
+                    # if fname == 'retrieve':
+                    #     if doc_ids:
+                    #         fargs['doc_ids'] = doc_ids
                     result = await fdict[fname](**fargs)
-                    
+
                     print(result)
                     print(inspect.isasyncgen(result))
                     if inspect.isasyncgen(result):
                         print('GENERATOR DETECTED')
                         total_text = []
-                        
+
                         previous_texts = [""] * request.n
                         previous_num_tokens = [0] * request.n
                         finish_reason_sent = [False] * request.n
-                        
+
                         async for res in result:
                             res: RequestOutput
                             for output in res.outputs:
@@ -511,10 +513,10 @@ async def create_chat_completion(request: ChatCompletionRequest,
                                     yield f"data: {data}\n\n"
                         ttext = ''.join(total_text)
                         results.append(ttext)
-                    else:       
+                    else:
                         print(f'result: {result}')
                         results.append(result)
-                    
+
                         choice_data = ChatCompletionResponseStreamChoice(
                             index=0,
                             delta=DeltaMessage(content=str(result)),
@@ -534,15 +536,15 @@ async def create_chat_completion(request: ChatCompletionRequest,
         results = [str(a) for a in results if a and a != [None]]
         print('results of funccalls')
         print(results)
-        
+
         try:
             if results:
                 fcalls = '\n\n'.join(results)
             else:
                 fcalls = ''
         except:
-            fcalls = ''      
-        
+            fcalls = ''
+
         temp_tokenizer = deepcopy(tokenizer)
         if fcalls:
             temp_tokenizer.chat_template = "<|im_start|>system\nBe kind and neutral. Try to help users. Use info messages to build your answers if they are present.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}" + f"<|im_start|>system\n{fcalls}\nUse this info to answer user question. Which is\n{str(request.messages[-1]['content'])}<|im_end|>\n" + "<|im_start|>assistant\n"
@@ -552,7 +554,7 @@ async def create_chat_completion(request: ChatCompletionRequest,
             conversation=request.messages,
             tokenize=False,
             add_generation_prompt=True)
-        del(temp_tokenizer)        
+        del(temp_tokenizer)
 
         token_ids, error_check_ret = await check_length(request, prompt=prompt)
         result_generator = engine.generate(prompt, sampling_params, request_id,
@@ -687,13 +689,13 @@ async def rerank_search(search_result:List[SearchResult], query, request:Request
     # res = await call_chat_completions([
     #     {'role':'user','content':f'{[a.get_prompt() for a in search_result]} ### EXTRACT 3 POSITIONS OF OBJECTS MOST RELEVANT TO {query} FORMAT YOUR ANSWER AS PYTHON LIST OF INTEGERS',}
     # ], request, max_tokens = 32)
-    
+
     prompt = f'{[a.get_prompt() for a in search_result]} ### EXTRACT 3 POSITIONS OF OBJECTS MOST RELEVANT TO {query} FORMAT YOUR ANSWER AS PYTHON LIST OF INTEGERS'
     gens = []
     async for gen in engine.generate(prompt, SamplingParams(max_tokens=32, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
         gens.append(gen)
     out2 = gens[-1].outputs[0].text
-    
+
     try:
         choice = ast.literal_eval(out2)
         linkslist = [a.link for a in search_result if a.position in choice]
@@ -715,15 +717,15 @@ async def easy_search(query: str, request:Request):
     search = await search_online(query)
     print(f'search: {search}')
     print(type(search))
-    
+
     search_reranked = await rerank_search(search, query, request)
     print(f'search_reranked: {search_reranked}')
     print(type(search_reranked))
-    
+
     summary = await summarize_search_v2(query, search_reranked['links'], request)
     print(f'summary: {summary}')
     print(type(summary))
-        
+
     return summary
 
 async def summarize_search_v2(query:str, links:List[str], request:Request):
@@ -746,14 +748,14 @@ async def summarize_search_v2(query:str, links:List[str], request:Request):
                 except Exception as e:
                     print(f'FAILED {link}')
                     print(e)
-                    
+
             cropped = []
             CROP_LEN = 8000
             if webtexts:
                 cropped_texts = ' [DOC SEP]'.join([tokenizer.decode(tokenizer(a).input_ids[:CROP_LEN], skip_special_tokens=True) for a in webtexts])
             print('TRYING TO RETURN ENGINE')
-            return engine.generate(f"{cropped_texts} summarize the key points relevant to '{query}'.", 
-                                   SamplingParams(max_tokens=1024, temperature=0.1), 
+            return engine.generate(f"{cropped_texts} summarize the key points relevant to '{query}'.",
+                                   SamplingParams(max_tokens=1024, temperature=0.1),
                                    request_id=f"cmpl-{random_uuid()}")
     except Exception as e:
         print(e)
@@ -825,7 +827,7 @@ async def retrieve(query: str, doc_ids: str) -> Optional[dict]:
             return {"context":str(' [DOCUMENT SEPARATOR] '.join(documents)), 'source': 'knowledge', 'doc_ids': doc_ids_chosen, 'distances':distances}
     except:
         return None
-    
+
 async def retrieve_onlystr(query: str, doc_ids: str) -> Optional[dict]:
     """
     Retrieves data based on the given query and doc_ids.
@@ -845,11 +847,29 @@ async def retrieve_onlystr(query: str, doc_ids: str) -> Optional[dict]:
     )
     try:
         documents = list(data['documents'][0])
-        retstr = ' [DOCUMENT SEPARATOR] '.join(documents) 
+        retstr = ' [DOCUMENT SEPARATOR] '.join(documents)
         print(f"returninf {retstr}")
         return retstr
     except:
         return 'Nothing found.'
+
+async def search_in_stocks(query: str) -> Optional[dict]:
+    """
+    Retrieves JSON data from the given URL with a specified header.
+    If an error occurs, the function will return None.
+    query (str): The query string for the URL.
+    Returns: Optional[dict]: A dictionary containing the JSON data, or None if an error occurs.
+    """
+    headers = {'authorization': 'Fake 1234'}
+    url = f'https://stocks.tawasal.ae/search?input={query}'
+    try:
+        response = requests.get(url, headers=headers)
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.RequestException:
+        return None
+    except (KeyError, TypeError):
+        return None
 
 @app.get("/needs_search")
 async def needs_search(query, request:Request):
@@ -873,19 +893,6 @@ async def needs_search(query, request:Request):
         return int('true' in needsearch[0].lower())
     except:
         return 0
-
-@app.get("/v1/context")
-async def get_context(query: str, request: Request, doc_ids: str = Query(None, description="Comma-separated document IDs")):
-    res = await retrieve(query, doc_ids)
-    if res: return res
-    needsearch = await needs_search(query, request)
-    if needsearch:
-        search = await search_online(query)
-        rerank = await rerank_search(search, query, request)
-        links = rerank['links']
-        summary = await summarize_search(query, links, request)
-        return {'context': summary, 'source': 'web'}
-    return {'context': None, 'source': None}
 
 @app.post("/v1/completions")
 async def create_completion(request: CompletionRequest, raw_request: Request):
