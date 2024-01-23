@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner"
 import Chat from "@/components/Chat";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { nanoid } from "ai";
@@ -22,7 +22,6 @@ export default function Create() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { replace } = useRouter();
-  const { toast } = useToast();
 
   const initialAgent: Agent = {
     name: searchParams.get("name") || "",
@@ -57,9 +56,7 @@ export default function Create() {
     try {
       await create(id, formData, agent.knowledge);
 
-      toast({
-        title: "Saved " + formData.get("name"),
-      });
+      toast("Saved " + formData.get("name"));
     } catch (err) {
       console.log('error while creating agent');
       throw err;

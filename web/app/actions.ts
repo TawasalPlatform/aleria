@@ -4,7 +4,8 @@ import { Agent, Knowledge } from "@/types/common";
 import { kv } from "@vercel/kv";
 import { Message as AiMessage } from "ai";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
+import { cookies } from "next/headers";
+import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
 
 type Message = AiMessage & {
   source?: string | null;
@@ -15,7 +16,10 @@ export async function create(
   formData: FormData,
   knowledge: Knowledge[]
 ) {
-  const user = headers().get("user");
+  const supabase = createServerActionClient({ cookies });
+  const userData = await supabase.auth.getUser();
+  const user = userData?.data?.user?.id;
+
   const name = formData.get("name");
   const description = formData.get("descriptions");
   const instructions = formData.get("instructions");
@@ -41,7 +45,9 @@ export async function create(
 }
 
 export async function get(id: string) {
-  const user = headers().get("user");
+  const supabase = createServerActionClient({ cookies });
+  const userData = await supabase.auth.getUser();
+  const user = userData?.data?.user?.id;
   try {
     return await kv.get<Agent>(`${user}:${id}`);
   } catch (err) {
@@ -51,7 +57,9 @@ export async function get(id: string) {
 }
 
 export async function getAgentList() {
-  const user = headers().get("user");
+  const supabase = createServerActionClient({ cookies });
+  const userData = await supabase.auth.getUser();
+  const user = userData?.data?.user?.id;
   try {
     return await kv.lrange<{ name: string; id: string }>(
       `${user}:agents`,
@@ -65,7 +73,9 @@ export async function getAgentList() {
 }
 
 export async function pushAgentHistory(id: string, message: Message) {
-  const user = headers().get("user");
+  const supabase = createServerActionClient({ cookies });
+  const userData = await supabase.auth.getUser();
+  const user = userData?.data?.user?.id;
   try {
     await kv.rpush(`${user}:${id}`, message);
     revalidatePath("/chat/" + id);
@@ -77,7 +87,9 @@ export async function pushAgentHistory(id: string, message: Message) {
 }
 
 export async function setAgent(id: string, agent: Agent) {
-  const user = headers().get("user");
+  const supabase = createServerActionClient({ cookies });
+  const userData = await supabase.auth.getUser();
+  const user = userData?.data?.user?.id;
   console.log("setAgentuser", user);
   try {
     await kv.set(`${user}:${id}`, agent);
@@ -90,7 +102,9 @@ export async function setAgent(id: string, agent: Agent) {
 }
 
 export async function del(id: string) {
-  const user = headers().get("user");
+  const supabase = createServerActionClient({ cookies });
+  const userData = await supabase.auth.getUser();
+  const user = userData?.data?.user?.id;
   try {
     await kv.del(`${user}:${id}`);
     const agents = await kv.lrange<{ name: string; id: string }>(

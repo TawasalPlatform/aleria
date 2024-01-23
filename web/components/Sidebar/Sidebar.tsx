@@ -7,6 +7,7 @@ import { SidebarLink } from "@/components/Sidebar/SidebarLink";
 import { ModeToggle } from "../mode-toggle";
 import { getAgentList } from "@/app/actions";
 import { Badge } from "@/components/ui/badge";
+import { SignOutButton } from "@/components/Sidebar/SignOutButton";
 
 async function Sidebar() {
   const links = await getAgentList();
@@ -34,9 +35,9 @@ async function Sidebar() {
               v0.5
             </Badge>
           </Link>
+          <SignOutButton />
           <ModeToggle />
         </div>
-
         <Link
           href="/create"
           className="rounded-sm py-3 px-4 mb-4 flex justify-between border group"
