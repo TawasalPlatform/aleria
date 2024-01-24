@@ -12,7 +12,7 @@ import {
   systemPrompt as prompt,
   systemPromptQuerier,
   examplesForWebQueryFormatter,
-  defaultInstructions
+  defaultInstructions,
 } from "@/components/Chat/prompts";
 import { getChatResponse } from "@/lib/get-chat-response";
 
@@ -33,13 +33,16 @@ export async function POST(req: Request) {
   const { messages, agent }: RequestBody = await req?.json();
   const { name, id } = agent;
   const instructions = agent.instructions || defaultInstructions;
-  const lastUserMessagesForContext = getLatestMessages(messages, 5, ' ;')
-  const latestMessage = getLatestMessages(messages, 1, '')
-  const systemPromptForQuery = `${systemPromptQuerier}. My prev messages for context: ${lastUserMessagesForContext}. Use it only if relevant for my current question, which is: ${latestMessage}`
+  const lastUserMessagesForContext = getLatestMessages(messages, 5, " ;");
+  const latestMessage = getLatestMessages(messages, 1, "");
+  const systemPromptForQuery = `${systemPromptQuerier}. My prev messages for context: ${lastUserMessagesForContext}. Use it only if relevant for my current question, which is: ${latestMessage}`;
 
   // format messages as query
   const query = (
-    await queryWithSystemPrompt(systemPromptForQuery, examplesForWebQueryFormatter)
+    await queryWithSystemPrompt(
+      systemPromptForQuery,
+      examplesForWebQueryFormatter
+    )
   ).split("\n")[0];
 
   console.log({ lastUserMessagesForContext, query });
@@ -71,6 +74,8 @@ export async function POST(req: Request) {
     ? `Use this info as context to our messages: ${context}.`
     : "";
 
+  console.log({ messages });
+
   const messagesWithContext: ChatMessage[] =
     messages.length === 1
       ? [
@@ -80,6 +85,7 @@ export async function POST(req: Request) {
           },
         ]
       : [
+          ...messages.slice(0, messages.length - 1),
           {
             role: "user",
             content: `${promptContext}\n I said: ${latestMessage}`,
@@ -95,7 +101,7 @@ export async function POST(req: Request) {
 
   console.log(JSON.stringify({ chatBody }, null, 2));
 
-  const chatResponse = await getChatResponse(chatBody)
+  const chatResponse = await getChatResponse(chatBody);
 
   const textStream = OpenAILikeStream(chatResponse, {
     onFinal: async (completion) => {

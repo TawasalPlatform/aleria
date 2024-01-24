@@ -1,8 +1,8 @@
 import { format } from "date-fns";
 import { ChatMessage } from "@/types/common";
 
-export const model = "NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO"
-export const temperature = 0.1
+export const model = "mistralai/Mixtral-8x7B-Instruct-v0.1";
+export const temperature = 0.1;
 
 const currentDate = format(new Date(), "MMMM yyyy");
 
@@ -70,4 +70,4 @@ Current Question: Where is it being hosted ?`,
   { role: "assistant", content: "uae international holding company" },
 ];
 
-export const defaultInstructions = 'You are an AI assistant'
+export const defaultInstructions = "You are an AI assistant";

@@ -7,7 +7,6 @@ export async function queryWithSystemPrompt(
   systemPrompt: string,
   messages: ChatMessage[]
 ) {
-
   const queryBody: ChatQuery = {
     model: model,
     temperature: temperature,
@@ -17,10 +16,12 @@ export async function queryWithSystemPrompt(
 
   console.log({ queryBody });
 
-  const queryResponse = await getChatResponse(queryBody)
+  const queryResponse = await getChatResponse(queryBody);
   const queryData = (await queryResponse?.json()) as ChatCompletion;
-  console.log(messages)
+  console.log(JSON.stringify({ queryData }));
   const result = queryData?.choices[0]?.message?.content;
+
+  console.log({ result });
 
   return result ?? "";
 }
