@@ -3,6 +3,8 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
 import { FileText, Loader2, Search } from "lucide-react";
+import { extractJsonFields } from "@/lib/extractJsonFields";
+import { ChatLoadingState } from './ChatLoadingState'
 
 interface ChatView {
   messages: Message[]
@@ -14,16 +16,17 @@ export default function ChatView({ messages, isLoading }: ChatView) {
 
   return (
     <div className="space-y-2 p-4">
-      {messages.map(({ role, content, source }: any) => (
+      {messages.map(({ role, content, source }: any, index) => (
         <div key={nanoid()}>
           <Markdown
             remarkPlugins={[remarkGfm]}
+            components={{ h4: ChatLoadingState }}
             className={cn(
               "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
               role === "user" && userCn
             )}
           >
-            {content}
+            {extractJsonFields(content)}
           </Markdown>
 
           <p className="ml-2 mt-1 text-muted-foreground flex items-center text-center text-xs gap-1">
