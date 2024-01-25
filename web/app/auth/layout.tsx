@@ -1,10 +1,12 @@
 import { Toaster } from "sonner";
 
-export default function RootLayout({ children }: {
+export default function RootLayout({
+  children,
+}: {
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-center p-20">
+    <div>
       {children}
       <Toaster />
     </div>
