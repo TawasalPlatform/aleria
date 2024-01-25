@@ -493,11 +493,9 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
                     fargs = fcall['arguments']
                     # if fname == 'search_online':
                     #     fargs['request'] = raw_request
-                    if fname == 'retrieve':
-                        if getattr(request, 'doc_ids', None):
-                            print('injecting doc id')
-                            fargs['doc_ids'] = request.doc_ids
-                            
+                    
+   
+                                
                     deltamsg = json.dumps(fcall)
                     if deltamsg:
                         choice_data = ChatCompletionResponseStreamChoice(
@@ -514,9 +512,43 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
                         data = chunk.json(exclude_unset=True, ensure_ascii=False)
                         print(data)
                         yield f"data: {data}\n\n"
+                        
                     print('passed first deltamsg')
+                    if fname == 'retrieve':
+                        if getattr(request, 'doc_ids', None):
+                            print('injecting doc id')
+                            fargs['doc_ids'] = request.doc_ids
 
                     result = await fdict[fname](**fargs)
+                    
+                    if fname == 'retrieve':
+                        print('TRYING TO SEND RETRIEVE CHUNK')
+                        print(result)
+                        print(type(result))
+                        # result = json.loads(result)
+                        try: 
+                            doc_ids = result['doc_ids']
+                            pages = result['pages']
+                            resp = {'name':'retrieve_result','doc_ids':doc_ids,'pages':pages}
+                            resp_json = json.dumps(resp)
+                            
+                            choice_data = ChatCompletionResponseStreamChoice(
+                                index=0,
+                                delta=DeltaMessage(content=str(resp_json)),
+                                finish_reason=None)
+                            chunk = ChatCompletionStreamResponse(
+                                id=request_id,
+                                object=chunk_object_type,
+                                created=created_time,
+                                choices=[choice_data],
+                                model=model_name)
+                            
+                            data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                            yield f"data: {data}\n\n"
+                        
+                        except Exception as e:
+                            print('DOC IDS AND PAGES FAILED ON')
+                            print(e)
 
                     print(result)
                     print(inspect.isasyncgen(result))
