@@ -12,7 +12,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState<string>("");
   const [isLoading, setLoading] = useState<boolean>(false);
 
-  async function onSubmit(e) {
+  async function onSubmit(e: any) {
     e.preventDefault();
 
     try {
