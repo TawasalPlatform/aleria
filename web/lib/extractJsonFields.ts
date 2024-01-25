@@ -16,27 +16,27 @@ export function getJsons(input: string): (object | null)[] | null {
 
   if (jsonMatches) {
     return jsonMatches
-      .map((match) => {
-        try {
-          // console.log(match.replace(/'/g, '"'));
+    .map((match) => {
+      try {
+        // console.log(match.replace(/'/g, '"'));
 
-          const jsonData: JsonData = JSON.parse(match.replace(/'/g, '"'));
+        const jsonData: JsonData = JSON.parse(match.replace(/'/g, '"'));
 
-          // console.log({ jsonData });
+        // console.log({ jsonData });
 
-          return jsonData;
-        } catch (e) {
-          return null;
-        }
-      })
-      .filter((value) => !!value);
+        return jsonData;
+      } catch (e) {
+        return null;
+      }
+    })
+    .filter((value) => !!value);
   }
 
   return null;
 }
 
 export function extractJsonFields(input: string): string {
-  const jsonMatches = input?.match(/\{.*?\}}/g);
+  const jsonMatches = input?.match(/\{(?:[^{}]|(?:\{(?:[^{}]|(?:\{[^{}]*\}))*\}))*\}/g);
   if (!jsonMatches) {
     return input;
   }
@@ -45,12 +45,7 @@ export function extractJsonFields(input: string): string {
 
   jsonMatches.forEach((jsonMatch) => {
     try {
-      // console.log(jsonMatch.replace(/'/g, '"'));
-
       const jsonData: JsonData = JSON.parse(jsonMatch.replace(/'/g, '"'));
-
-      // console.log({ jsonData });
-
       console.log({ jsonData });
 
       if (jsonData?.arguments) {

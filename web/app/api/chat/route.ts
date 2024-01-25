@@ -8,7 +8,7 @@ import {
   systemPrompt as prompt,
   defaultInstructions,
 } from "@/components/Chat/prompts";
-import { getChatResponse } from "@/lib/GetChatResponse";
+import { getChatResponse } from "@/lib/getChatResponse";
 
 // export const runtime = "edge";
 export const maxDuration = 300;
