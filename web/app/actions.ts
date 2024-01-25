@@ -16,8 +16,11 @@ export async function create(
   formData: FormData,
   knowledge: Knowledge[]
 ) {
-  const supabase = createServerActionClient({ cookies });
-  const userData = await supabase.auth.getUser();
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  }
+  const userData = await supabase().auth.getUser();
   const user = userData?.data?.user?.id;
 
   const name = formData.get("name");
@@ -45,8 +48,11 @@ export async function create(
 }
 
 export async function get(id: string) {
-  const supabase = createServerActionClient({ cookies });
-  const userData = await supabase.auth.getUser();
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  }
+  const userData = await supabase().auth.getUser();
   const user = userData?.data?.user?.id;
   try {
     return await kv.get<Agent>(`${user}:${id}`);
@@ -57,8 +63,11 @@ export async function get(id: string) {
 }
 
 export async function getAgentList() {
-  const supabase = createServerActionClient({ cookies });
-  const userData = await supabase.auth.getUser();
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  }
+  const userData = await supabase().auth.getUser();
   const user = userData?.data?.user?.id;
   try {
     return await kv.lrange<{ name: string; id: string }>(
@@ -73,8 +82,11 @@ export async function getAgentList() {
 }
 
 export async function pushAgentHistory(id: string, message: Message) {
-  const supabase = createServerActionClient({ cookies });
-  const userData = await supabase.auth.getUser();
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  }
+  const userData = await supabase().auth.getUser();
   const user = userData?.data?.user?.id;
   try {
     await kv.rpush(`${user}:${id}`, message);
@@ -87,8 +99,11 @@ export async function pushAgentHistory(id: string, message: Message) {
 }
 
 export async function setAgent(id: string, agent: Agent) {
-  const supabase = createServerActionClient({ cookies });
-  const userData = await supabase.auth.getUser();
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  }
+  const userData = await supabase().auth.getUser();
   const user = userData?.data?.user?.id;
   console.log("setAgentuser", user);
   try {
@@ -102,8 +117,11 @@ export async function setAgent(id: string, agent: Agent) {
 }
 
 export async function del(id: string) {
-  const supabase = createServerActionClient({ cookies });
-  const userData = await supabase.auth.getUser();
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  }
+  const userData = await supabase().auth.getUser();
   const user = userData?.data?.user?.id;
   try {
     await kv.del(`${user}:${id}`);
