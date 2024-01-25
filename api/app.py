@@ -856,6 +856,8 @@ async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:
     This is most important function in terms of retrieval data.
     Our database contains private info, such as resumes, internal memos, presentations and office docs.
 
+    If user uses 'our' in his messages, more likely he refers this database
+
     If doc_ids are not provided result will be None.
     query (str): The query string for data retrieval.
     doc_ids (list): List of strings with document ids to search it.

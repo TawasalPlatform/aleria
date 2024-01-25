@@ -3,6 +3,7 @@ interface JsonData {
   arguments?: {
     query?: string;
     index_name?: string;
+    doc_ids?: string[];
   };
 }
 
@@ -16,20 +17,30 @@ export function extractJsonFields(input: string): string {
 
   jsonMatches.forEach((jsonMatch) => {
     try {
-      console.log(jsonMatch.replace(/'/g, '"'));
+      // console.log(jsonMatch.replace(/'/g, '"'));
 
       const jsonData: JsonData = JSON.parse(jsonMatch.replace(/'/g, '"'));
 
-      console.log({ jsonData });
+      // console.log({ jsonData });
 
       if (jsonData?.arguments) {
         const name = jsonData?.name;
+
+        // if (name === "retrieve") {
+        //   const query = jsonData?.arguments?.query;
+        //   const doc_ids = jsonData?.arguments?.doc_ids;
+
+        //   formattedJsonArray.push(
+        //     `\n #### ${name} from database by query '${query}' in ${doc_ids?.length} docs\n`
+        //   );
+        // }
 
         if (name === "search_online") {
           const query = jsonData?.arguments?.query;
 
           formattedJsonArray.push(`\n #### '${name}' with query '${query}'\n`);
         }
+
         if (name === "search_in_stocks") {
           const index_name = jsonData?.arguments?.index_name;
 
