@@ -6,13 +6,13 @@ import { useResizeObserver } from "@wojtekmaj/react-hooks";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 
-import { useState, useCallback, FormEvent } from "react";
+import { useState, useCallback, FormEvent, useEffect } from "react";
 import { Message, nanoid } from "ai";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
-import { extractJsonFields } from "@/lib/extractJsonFields";
+import { extractJsonFields, getJsons } from "@/lib/extractJsonFields";
 import { ChatLoadingState } from "./ChatLoadingState";
 import ChatSendForm from "./ChatSendForm";
 import useChatAutoScroll from "./useChatAutoScroll";
@@ -88,20 +88,30 @@ export default function ChatView({
           backgroundSize: 300,
         }}
       >
-        {messages.map(({ role, content, source }: any, index) => (
-          <div key={nanoid()}>
-            <Markdown
-              remarkPlugins={[remarkGfm]}
-              components={{ h4: ChatLoadingState }}
-              className={cn(
-                "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
-                role === "user" && userCn
-              )}
-            >
-              {extractJsonFields(content)}
-            </Markdown>
+        {messages.map(({ role, content }: any) => {
+          const jsonFields = getJsons(content);
 
-            {/* {m.role === "assistant" && (
+          useEffect(
+            function () {
+              console.log("new", { getJsons });
+            },
+            [jsonFields]
+          );
+
+          return (
+            <div key={nanoid()}>
+              <Markdown
+                remarkPlugins={[remarkGfm]}
+                components={{ h4: ChatLoadingState }}
+                className={cn(
+                  "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
+                  role === "user" && userCn
+                )}
+              >
+                {extractJsonFields(content)}
+              </Markdown>
+
+              {/* {m.role === "assistant" && (
                 <div className="flex gap-2 text-muted-foreground mt-3 ml-3">
                   <button>
                     <ThumbsDown size={14} />
@@ -121,8 +131,9 @@ export default function ChatView({
                   )}
                 </div>
               )} */}
-          </div>
-        ))}
+            </div>
+          );
+        })}
         {isLoading && (
           <div className="flex">
             <Loader2 className="animate-spin text-primary" />

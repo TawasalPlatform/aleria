@@ -14,6 +14,13 @@ import { useRouter } from "next/navigation";
 import { del, setAgent } from "@/app/actions";
 import { FormEvent, useEffect } from "react";
 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
 interface ChatProps {
   id?: string;
   agent?: Agent;
@@ -93,10 +100,23 @@ export default function Chat({ id, agent, preview }: ChatProps) {
               <div className="flex items-center">
                 <h1 className="text-3xl font-bold">{agent?.name}</h1>
                 <div className="flex flex-col gap-2 ml-2">
-                  <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
-                    <Info className="mr-1" size={16} />{" "}
-                    {_.uniqBy(knowledge, "name").length} docs
-                  </p>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <p className="ml-2 mt-1 text-sm text-muted-foreground flex align-middle items-center">
+                          <Info className="mr-1" size={18} />{" "}
+                          {_.uniqBy(knowledge, "name").length} docs
+                        </p>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <ul className="list-disc py-2 pl-4 flex-col gap-1">
+                          {_.uniqBy(knowledge, "name").map(({ name }) => (
+                            <li key={name}>{name}</li>
+                          ))}
+                        </ul>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
               </div>
             </div>
