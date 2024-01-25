@@ -376,10 +376,37 @@ def create_logprobs(
             } if step_top_logprobs else None)
     return logprobs
 
+from pydantic import Field
+class ChatCompletionRequestWithDocs(BaseModel):
+    doc_ids: Optional[List[str]] = None
+    model: str
+    messages: Union[str, List[Dict[str, str]]]
+    temperature: Optional[float] = 0.7
+    top_p: Optional[float] = 1.0
+    n: Optional[int] = 1
+    max_tokens: Optional[int] = None
+    stop: Optional[Union[str, List[str]]] = Field(default_factory=list)
+    stream: Optional[bool] = False
+    presence_penalty: Optional[float] = 0.0
+    frequency_penalty: Optional[float] = 0.0
+    logit_bias: Optional[Dict[str, float]] = None
+    user: Optional[str] = None
+    # Additional parameters supported by vLLM
+    best_of: Optional[int] = None
+    top_k: Optional[int] = -1
+    ignore_eos: Optional[bool] = False
+    use_beam_search: Optional[bool] = False
+    stop_token_ids: Optional[List[int]] = Field(default_factory=list)
+    skip_special_tokens: Optional[bool] = True
+    spaces_between_special_tokens: Optional[bool] = True
+    add_generation_prompt: Optional[bool] = True
+    echo: Optional[bool] = False
+    repetition_penalty: Optional[float] = 1.0
+    min_p: Optional[float] = 0.0
 
 @app.post("/v1/chat/completions")
-async def create_chat_completion(request: ChatCompletionRequest,
-                                 raw_request: Request, doc_ids = None):
+async def create_chat_completion(request: ChatCompletionRequestWithDocs,
+                                 raw_request: Request):
     """Completion API similar to OpenAI's API.
 
     See  https://platform.openai.com/docs/api-reference/chat/create
@@ -389,7 +416,11 @@ async def create_chat_completion(request: ChatCompletionRequest,
         - function_call (Users should implement this by themselves)
         - logit_bias (to be supported by vLLM engine)
     """
-
+    try:
+        if request.doc_ids:
+            print(f'RECEIVED DOC IDS {request.doc_ids}')
+    except Exception as e:
+        pass
     print(f"Request: {request}")
     print(f"Raw requst: {raw_request}")
 
@@ -457,6 +488,16 @@ async def create_chat_completion(request: ChatCompletionRequest,
             for fcall in fcalls:
                 print(f'entering {str(fcall)}')
                 try:
+                    print(f'fcall: {fcall}')
+                    fname = fcall['name']
+                    fargs = fcall['arguments']
+                    # if fname == 'search_online':
+                    #     fargs['request'] = raw_request
+                    if fname == 'retrieve':
+                        if getattr(request, 'doc_ids', None):
+                            print('injecting doc id')
+                            fargs['doc_ids'] = request.doc_ids
+                            
                     deltamsg = json.dumps(fcall)
                     if deltamsg:
                         choice_data = ChatCompletionResponseStreamChoice(
@@ -475,15 +516,6 @@ async def create_chat_completion(request: ChatCompletionRequest,
                         yield f"data: {data}\n\n"
                     print('passed first deltamsg')
 
-                    print(f'fcall: {fcall}')
-                    fname = fcall['name']
-                    fargs = fcall['arguments']
-                    # if fname == 'search_online':
-                    #     fargs['request'] = raw_request
-                    if fname == 'retrieve':
-                        if doc_ids:
-                            print('injecting doc id')
-                            fargs['doc_ids'] = doc_ids
                     result = await fdict[fname](**fargs)
 
                     print(result)
@@ -571,7 +603,7 @@ async def create_chat_completion(request: ChatCompletionRequest,
 # <|im_start|>assistant
 # """
             temp_tokenizer.chat_template = """<|im_start|>system
-you are smart assistant that can search internet and retrieve information like stock prices using function calls
+You are smart assistant that have acess to a lot of helpfull functions.
 You called functions:
 """ + fcalls_str + """
 The result of completion is:
