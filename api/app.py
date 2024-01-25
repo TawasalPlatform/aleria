@@ -379,7 +379,7 @@ def create_logprobs(
 
 @app.post("/v1/chat/completions")
 async def create_chat_completion(request: ChatCompletionRequest,
-                                 raw_request: Request, doc_ids: Optional[str] = None):
+                                 raw_request: Request, doc_ids = None):
     """Completion API similar to OpenAI's API.
 
     See  https://platform.openai.com/docs/api-reference/chat/create
@@ -482,6 +482,7 @@ async def create_chat_completion(request: ChatCompletionRequest,
                     #     fargs['request'] = raw_request
                     if fname == 'retrieve':
                         if doc_ids:
+                            print('injecting doc id')
                             fargs['doc_ids'] = doc_ids
                     result = await fdict[fname](**fargs)
 
@@ -848,8 +849,8 @@ async def summarize_search(query:str, links:List[str], request:Request):
         return {'query':query,'links':links,'r':request}
 
 
-@app.get("/v2/retrieve")
-async def retrieve(query: str, doc_ids: List[str], thresh=1) -> Optional[dict]:
+# @app.get("/v2/retrieve")
+async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:
     """
     Retrieves data based on the given query and doc_ids.
     If doc_ids are not provided result will be None.
@@ -858,16 +859,20 @@ async def retrieve(query: str, doc_ids: List[str], thresh=1) -> Optional[dict]:
     Returns:
         Optional[dict]: A dictionary containing the retrieved data, or None if an error occurs.
     """
+    print(f'doc_ids_type: type(doc_ids)')
     if not doc_ids:
         return {"error":"You have no uploaded docs"}
     # doc_ids_list = doc_ids.split(',') if doc_ids else None
+    if type(doc_ids) == str:
+        print('WRONG DOC_IDS TYPE STR, converting')
+        doc_ids = doc_ids.split(',')
     data = collection.query(
         query_texts=[query],
         n_results=5,
         where={"id": {"$in": doc_ids}}
     )
     print(data)
-    THRESH = thresh
+    THRESH = 1
     try:
         distances = list(data['distances'][0])
         documents = list(data['documents'][0])
@@ -879,7 +884,7 @@ async def retrieve(query: str, doc_ids: List[str], thresh=1) -> Optional[dict]:
         if (min(distances) < THRESH):
             doc_ids_chosen = doc_ids
             return {"context":str(' [DOCUMENT SEPARATOR] '.join(documents)), 'source': 'knowledge', 'doc_ids': doc_ids_chosen, 'distances':distances, 'file_names':file_names,'pages':pages}
-    except:
+    except Exception as e:
         return {"error":"No relevant docs found"}
 
 
