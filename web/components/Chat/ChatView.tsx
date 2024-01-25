@@ -93,7 +93,7 @@ export default function ChatView({
 
           useEffect(
             function () {
-              console.log("new", { getJsons });
+              console.log("new", { jsonFields });
             },
             [jsonFields]
           );
