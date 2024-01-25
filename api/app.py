@@ -446,12 +446,13 @@ async def create_chat_completion(request: ChatCompletionRequest,
         print(f'fcalls: {fcalls}')
 
         fdict = {
-            'retrieve': retrieve_onlystr,
+            'retrieve': retrieve,
             'search_online': easy_search,
             'search_in_stocks': search_in_stocks
         }
 
         results = []
+        fcalls_str = str(fcalls)
         if fcalls and (len(fcalls) < 3):
             for fcall in fcalls:
                 print(f'entering {str(fcall)}')
@@ -479,9 +480,9 @@ async def create_chat_completion(request: ChatCompletionRequest,
                     fargs = fcall['arguments']
                     # if fname == 'search_online':
                     #     fargs['request'] = raw_request
-                    # if fname == 'retrieve':
-                    #     if doc_ids:
-                    #         fargs['doc_ids'] = doc_ids
+                    if fname == 'retrieve':
+                        if doc_ids:
+                            fargs['doc_ids'] = doc_ids
                     result = await fdict[fname](**fargs)
 
                     print(result)
@@ -522,19 +523,19 @@ async def create_chat_completion(request: ChatCompletionRequest,
                     else:
                         results.append(result)
 
-                        choice_data = ChatCompletionResponseStreamChoice(
-                            index=0,
-                            delta=DeltaMessage(content=str(result)),
-                            finish_reason=None)
-                        chunk = ChatCompletionStreamResponse(
-                            id=request_id,
-                            object=chunk_object_type,
-                            created=created_time,
-                            choices=[choice_data],
-                            model=model_name)
-                        data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                        print(data)
-                        yield f"data: {data}\n\n"
+                        # choice_data = ChatCompletionResponseStreamChoice(
+                        #     index=0,
+                        #     delta=DeltaMessage(content=str(result)),
+                        #     finish_reason=None)
+                        # chunk = ChatCompletionStreamResponse(
+                        #     id=request_id,
+                        #     object=chunk_object_type,
+                        #     created=created_time,
+                        #     choices=[choice_data],
+                        #     model=model_name)
+                        # data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                        # print(data)
+                        # yield f"data: {data}\n\n"
                     print(f"COMPLETE {fcall}")
                 except Exception as e:
                     print(f"FAIL AT GENERATOR FUNCALL YIELDING:{e}")
@@ -555,22 +556,32 @@ async def create_chat_completion(request: ChatCompletionRequest,
             serialized_funcs = [serialize_function_to_json(a) for a in FUNCS]
             serialized_funcs = '\n'.join(serialized_funcs)
             # fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
-            temp_tokenizer.chat_template = """system
-You are AI helper, you have access to this functions:
-""" + serialized_funcs + """
-You already called them and now need to analyze
-
-{% for message in messages %}
-{{ message['role'] + '\n' + message['content'] + '\n'}}
-{% endfor %}
-
-system
+#             tokenizer.chat_template = """{% for message in messages %}
+# {{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
+# {% endfor %}
+# <|im_start|>system
+# you called functions 
+# """ + fcalls_str + """
+# The result of completion is 
+# """ + fcalls + """
+# Use this info to answer user question. Which is
+# {{ messages[-1]['content'] }}
+# <|im_end|>
+# <|im_start|>assistant
+# """       
+            temp_tokenizer.chat_template = """<|im_start|>system
+you are smart assistant that can search internet and retrieve information like stock prices using function calls
+You called functions:
+""" + fcalls_str + """
+The result of completion is:
 """ + fcalls + """
 Use this info to answer user question. Which is
-{{ messages[-1]['content'] }}
-assistant
+{{ messages[-1]['content'] }}<|im_end|>
+{% for message in messages %}
+{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
+{% endfor %}
+<|im_start|>assistant
 """
-            # temp_tokenizer.chat_template = "<|im_start|>system\nYou are curious ai.<|im_end|>\n" + "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}" + f"<|im_start|>system\n{fcalls}\nUse this info to answer user question. Which is\n{str(request.messages[-1]['content'])}<|im_end|>\n" + "<|im_start|>assistant\n"
         else:
             temp_tokenizer.chat_template = tokenizer.chat_template
         prompt = temp_tokenizer.apply_chat_template(
@@ -637,7 +648,7 @@ assistant
                         choices=[choice_data],
                         model=model_name)
                     data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                    print(data)
+                    # print(data)
                     yield f"data: {data}\n\n"
                 else:
                     # Send the finish response for each request.n only once
@@ -661,7 +672,7 @@ assistant
                     data = chunk.json(exclude_unset=True,
                                     exclude_none=True,
                                     ensure_ascii=False)
-                    print(data)
+                    # print(data)
                     yield f"data: {data}\n\n"
                     finish_reason_sent[i] = True
         # Send the final done message after all response.n are finished
@@ -748,6 +759,25 @@ async def easy_search(query: str):
 
     return summary
 
+async def fetch_content(link):
+    try:
+        content = None
+        async with async_playwright() as playwright:
+            browser = await playwright.chromium.launch(headless=True)
+            page = await browser.new_page()
+            await page.goto(link)
+            content = await page.evaluate("() => document.body.innerText")
+        if content:
+            return content
+    except Exception as e:
+        return None
+
+async def crawl_links(links:List):
+    pages = asyncio.run(asyncio.gather(*[fetch_content(link) for link in links]))
+    pages_clean = [a for a in pages if a]
+    return pages_clean
+
+    
 async def summarize_search_v2(query:str, links:List[str]):
     try:
         print(links)
@@ -819,34 +849,39 @@ async def summarize_search(query:str, links:List[str], request:Request):
 
 
 @app.get("/v2/retrieve")
-async def retrieve(query: str, doc_ids: str) -> Optional[dict]:
+async def retrieve(query: str, doc_ids: List[str], thresh=1) -> Optional[dict]:
     """
     Retrieves data based on the given query and doc_ids.
     If doc_ids are not provided result will be None.
     query (str): The query string for data retrieval.
-    doc_ids (str): The comma separated document IDs to be considered in the retrieval process.
+    doc_ids (list): List of strings with document ids to search it.
     Returns:
         Optional[dict]: A dictionary containing the retrieved data, or None if an error occurs.
     """
     if not doc_ids:
-        return None
-    doc_ids_list = doc_ids.split(',') if doc_ids else None
+        return {"error":"You have no uploaded docs"}
+    # doc_ids_list = doc_ids.split(',') if doc_ids else None
     data = collection.query(
         query_texts=[query],
         n_results=5,
-        where={"id": {"$in": doc_ids_list}}
+        where={"id": {"$in": doc_ids}}
     )
     print(data)
-    THRESH = 0.2
+    THRESH = thresh
     try:
         distances = list(data['distances'][0])
         documents = list(data['documents'][0])
+        metas = list(data['metadatas'][0])
+        pages = [a['page'] for a in metas]
+        file_names = [a['file_name'] for a in metas]
+        doc_ids = [a['id'] for a in metas]
         print(distances, documents)
         if (min(distances) < THRESH):
-            doc_ids_chosen = [a['id'] for a in data['metadatas'][0]]
-            return {"context":str(' [DOCUMENT SEPARATOR] '.join(documents)), 'source': 'knowledge', 'doc_ids': doc_ids_chosen, 'distances':distances}
+            doc_ids_chosen = doc_ids
+            return {"context":str(' [DOCUMENT SEPARATOR] '.join(documents)), 'source': 'knowledge', 'doc_ids': doc_ids_chosen, 'distances':distances, 'file_names':file_names,'pages':pages}
     except:
-        return None
+        return {"error":"No relevant docs found"}
+
 
 async def retrieve_onlystr(query: str, doc_ids: str) -> Optional[dict]:
     """
