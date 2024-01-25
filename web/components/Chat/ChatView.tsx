@@ -6,6 +6,8 @@ import { useResizeObserver } from "@wojtekmaj/react-hooks";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 
+import _ from "lodash";
+
 import { useState, useCallback, FormEvent, useEffect } from "react";
 import { Message, nanoid } from "ai";
 import Markdown from "react-markdown";
@@ -49,6 +51,8 @@ export default function ChatView({
   const [containerRef, setContainerRef] = useState<HTMLElement | null>(null);
   const [containerWidth, setContainerWidth] = useState<number>();
 
+  const [pdfs, setPdfs] = useState();
+
   const onResize = useCallback<ResizeObserverCallback>((entries) => {
     const [entry] = entries;
 
@@ -75,9 +79,13 @@ export default function ChatView({
   const userCn =
     "ml-auto bg-primary text-green-900 dark:text-primary-foreground";
 
-  const pageWidth = containerWidth
-    ? Math.min(containerWidth, maxWidth)
-    : maxWidth;
+  // const pageWidth = containerWidth
+  //   ? Math.min(containerWidth, maxWidth)
+  //   : maxWidth;
+
+  // const docIdsToFilenames = _.keyBy(agent.knowledge, "doc_id");
+
+  // console.log(docIdsToFilenames);
 
   return (
     <div className="flex gap-4 justify-between px-4 max-h-screen">
@@ -89,14 +97,18 @@ export default function ChatView({
         }}
       >
         {messages.map(({ role, content }: any) => {
-          const jsonFields = getJsons(content);
+          // const jsonFields = getJsons(content);
 
-          useEffect(
-            function () {
-              console.log("new", { jsonFields });
-            },
-            [jsonFields]
-          );
+          // useEffect(
+          //   function () {
+          //     jsonFields?.forEach((fn: any) => {
+          //       if (fn.name === "retrieve_result") {
+          //         setFilenames();
+          //       }
+          //     });
+          //   },
+          //   [jsonFields]
+          // );
 
           return (
             <div key={nanoid()}>
@@ -150,20 +162,23 @@ export default function ChatView({
         />
       </div>
       <div
-        className="w-1/2 bg-slate-900 p-2 overflow-scroll"
+        className="w-1/2 bg-slate-800 h-screen p-2 overflow-scroll items-center"
         ref={setContainerRef}
       >
-        <Document file="/JCDecaux for Tawasal - Dubai International Airport.pdf">
+        <h1 className="text-2xl text-white text-center">
+          pdf viewer will be here in the next update
+        </h1>
+        {/* <Document file="/JCDecaux for Tawasal - Dubai International Airport.pdf">
           <Page pageNumber={1} width={pageWidth} />
           <hr className="my-2" />
           <Page pageNumber={2} width={pageWidth} />
           <hr className="my-2" />
           <Page pageNumber={3} width={pageWidth} />
           <hr className="my-2" />
-          {/* <Page pageNumber={4} width={pageWidth} />
+          <Page pageNumber={4} width={pageWidth} />
           <hr className="my-2" />
-          <Page pageNumber={5} width={pageWidth} /> */}
-        </Document>
+          <Page pageNumber={5} width={pageWidth} />
+        </Document> */}
       </div>
     </div>
   );
