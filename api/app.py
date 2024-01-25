@@ -561,15 +561,15 @@ async def create_chat_completion(request: ChatCompletionRequest,
 # {{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
 # {% endfor %}
 # <|im_start|>system
-# you called functions 
+# you called functions
 # """ + fcalls_str + """
-# The result of completion is 
+# The result of completion is
 # """ + fcalls + """
 # Use this info to answer user question. Which is
 # {{ messages[-1]['content'] }}
 # <|im_end|>
 # <|im_start|>assistant
-# """       
+# """
             temp_tokenizer.chat_template = """<|im_start|>system
 you are smart assistant that can search internet and retrieve information like stock prices using function calls
 You called functions:
@@ -778,7 +778,7 @@ async def crawl_links(links:List):
     pages_clean = [a for a in pages if a]
     return pages_clean
 
-    
+
 async def summarize_search_v2(query:str, links:List[str]):
     try:
         print(links)
@@ -852,7 +852,10 @@ async def summarize_search(query:str, links:List[str], request:Request):
 # @app.get("/v2/retrieve")
 async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:
     """
-    Retrieves data based on the given query and doc_ids.
+    Retrieves data from own database based on the given query and doc_ids.
+    This is most important function in terms of retrieval data.
+    Our database contains private info, such as resumes, internal memos, presentations and office docs.
+
     If doc_ids are not provided result will be None.
     query (str): The query string for data retrieval.
     doc_ids (list): List of strings with document ids to search it.
