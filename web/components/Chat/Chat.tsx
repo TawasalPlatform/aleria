@@ -5,17 +5,14 @@ import _ from "lodash";
 import { Agent } from "@/types/common";
 import { useChat } from "ai/react";
 import ChatActions from "./ChatActions";
-import ChatSendForm from "./ChatSendForm";
-import ChatHeader from './ChatHeader'
-import ChatView from './ChatView'
+import ChatHeader from "./ChatHeader";
+import ChatView from "./ChatView";
 import { Info } from "lucide-react";
-import bg from "@/public/aleria.png";
 
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { del, setAgent } from "@/app/actions";
 import { FormEvent, useEffect } from "react";
-import useChatAutoScroll from "./useChatAutoScroll";
 
 interface ChatProps {
   id?: string;
@@ -25,7 +22,7 @@ interface ChatProps {
 
 export default function Chat({ id, agent, preview }: ChatProps) {
   const router = useRouter();
-  const { instructions, knowledge, history } = agent || {}
+  const { instructions, knowledge, history } = agent || {};
   const {
     messages,
     input,
@@ -45,13 +42,12 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     console.log({ agent });
   }, [agent]);
 
-
   async function onDelete() {
     if (id && confirm("Do you really want to delete?")) {
       try {
         await del(id);
       } catch (err) {
-        console.log('error occured while deleting agent: ', err)
+        console.log("error occured while deleting agent: ", err);
         throw err;
       }
       router.push("/");
@@ -68,22 +64,11 @@ export default function Chat({ id, agent, preview }: ChatProps) {
           });
           setMessages([]);
         } catch (err) {
-          console.log('error occured while clearing history: ', err);
+          console.log("error occured while clearing history: ", err);
           throw err;
         }
       }
     }
-  }
-
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    window.scrollTo({
-      top: document.documentElement.scrollHeight,
-      behavior: "smooth",
-    });
-
-    handleSubmit(e);
   }
 
   // function like({ index, ...message }: any) {
@@ -99,18 +84,8 @@ export default function Chat({ id, agent, preview }: ChatProps) {
   //   agent && uploadKnowledge(file, agent);
   // }
 
-  useChatAutoScroll(isLoading, messages);
-
   return (
-    <div
-      className={cn(
-        "h-full w-full flex flex-col justify-between bg-no-repeat bg-center transition-all"
-      )}
-      style={{
-        backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
-        backgroundSize: 300,
-      }}
-    >
+    <div className={cn("w-full flex flex-col justify-between transition-all")}>
       <div>
         <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
           <div className="flex justify-between">
@@ -141,16 +116,16 @@ export default function Chat({ id, agent, preview }: ChatProps) {
             messages={messages}
           />
         </div>
-        <ChatView messages={messages} isLoading={isLoading} />
+        <ChatView
+          messages={messages}
+          isLoading={isLoading}
+          input={input}
+          handleInputChange={handleInputChange}
+          handleSubmit={handleSubmit}
+          agent={agent}
+          preview={preview}
+        />
       </div>
-      <ChatSendForm
-        onSubmit={onSubmit}
-        inputValue={input}
-        onChange={handleInputChange}
-        agent={agent}
-        preview={preview}
-        isLoading={isLoading}
-      />
     </div>
   );
 }

@@ -42,9 +42,10 @@ export async function POST(req: Request) {
         ]
       : messages;
 
-  const chatBody: ChatQuery = {
+  const chatBody: ChatQuery & { doc_ids: string[] } = {
     stream: true,
     model: model,
+    doc_ids: agent.knowledge.map((knowledge) => knowledge.doc_id),
     messages: messagesWithSystemPrompt,
     temperature: temperature,
   };

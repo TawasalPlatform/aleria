@@ -9,7 +9,7 @@ export const uploadKnowledge = async (file: File, agent: Agent) => {
 
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/v2/ingest`,
+      `${process.env.NEXT_PUBLIC_API_URL}/v1/ingest`,
       {
         method: "POST",
         body: formData,

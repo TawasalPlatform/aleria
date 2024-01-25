@@ -1,7 +1,8 @@
 interface JsonData {
   name: string;
-  arguments: {
-    query: string;
+  arguments?: {
+    query?: string;
+    index_name?: string;
   };
 }
 
@@ -15,16 +16,32 @@ export function extractJsonFields(input: string): string {
 
   jsonMatches.forEach((jsonMatch) => {
     try {
-      const jsonData: JsonData = JSON.parse(jsonMatch);
+      console.log(jsonMatch.replace(/'/g, '"'));
 
-      if (jsonData && jsonData.name && jsonData.arguments && jsonData.arguments.query) {
+      const jsonData: JsonData = JSON.parse(jsonMatch.replace(/'/g, '"'));
+
+      console.log({ jsonData });
+
+      if (jsonData?.arguments) {
         const name = jsonData?.name;
-        const query = jsonData?.arguments?.query;
-        formattedJsonArray.push(`\n #### ${name} for ${query} \n`);
+
+        if (name === "search_online") {
+          const query = jsonData?.arguments?.query;
+
+          formattedJsonArray.push(`\n #### '${name}' with query '${query}'\n`);
+        }
+        if (name === "search_in_stocks") {
+          const index_name = jsonData?.arguments?.index_name;
+
+          formattedJsonArray.push(
+            `\n #### '${name}' with index_name '${index_name}'\n`
+          );
+        }
       }
     } catch (error) {
       console.log(error);
-      throw error;
+
+      return jsonMatch;
     }
   });
 

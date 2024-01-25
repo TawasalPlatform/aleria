@@ -6,27 +6,32 @@ import { Agent } from "@/types/common";
 import { ChangeEventHandler, FormEvent } from "react";
 
 interface ChatSendForm {
-  onSubmit: (e: FormEvent<HTMLFormElement>) => void
-  agent: Agent | undefined
-  preview: boolean | undefined
-  inputValue: string
-  isLoading: boolean
-  onChange: ChangeEventHandler<HTMLTextAreaElement> | undefined
+  onSubmit: (e: FormEvent<HTMLFormElement>) => void;
+  agent: Agent | undefined;
+  preview: boolean | undefined;
+  inputValue: string;
+  isLoading: boolean;
+  onChange: ChangeEventHandler<HTMLTextAreaElement> | undefined;
 }
 
-export default function ChatSendForm({ onSubmit, inputValue, onChange, agent, preview, isLoading }: ChatSendForm) {
+export default function ChatSendForm({
+  onSubmit,
+  inputValue,
+  onChange,
+  agent,
+  preview,
+  isLoading,
+}: ChatSendForm) {
   return (
-    <div className="px-4 pt-3 pb-3 bg-card sticky bottom-0">
-      <form
-        onSubmit={onSubmit}
-        className="min-w-[30rem] flex items-center"
-      >
+    <div className="py-3 bg-card fixed bottom-0">
+      <form onSubmit={onSubmit} className="min-w-[34rem] flex items-center">
         {!preview && agent && <UpdateChatKnowledge hidden agent={agent} />}
         <Textarea
           placeholder="Message…"
           value={inputValue}
           onChange={onChange}
-          className="text-md"
+          rows={1}
+          className="text-md min-h-[44px]"
         />
         <Button type="submit" className="ml-4" disabled={isLoading}>
           {isLoading ? (
@@ -38,9 +43,9 @@ export default function ChatSendForm({ onSubmit, inputValue, onChange, agent, pr
           )}
         </Button>
       </form>
-      <p className="text-xs text-muted-foreground mt-2">
+      <p className="text-xs text-muted-foreground mt-2 ml-10">
         Can be inaccurate. Proceed with caution. Alpha software.
       </p>
     </div>
-  )
+  );
 }

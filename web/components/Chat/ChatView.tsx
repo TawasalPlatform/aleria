@@ -1,48 +1,107 @@
+"use client";
+import { pdfjs } from "react-pdf";
+import { Document, Page } from "react-pdf";
+import { useResizeObserver } from "@wojtekmaj/react-hooks";
+
+import "react-pdf/dist/Page/AnnotationLayer.css";
+import "react-pdf/dist/Page/TextLayer.css";
+
+import { useState, useCallback, FormEvent } from "react";
 import { Message, nanoid } from "ai";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
-import { FileText, Loader2, Search } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { extractJsonFields } from "@/lib/extractJsonFields";
-import { ChatLoadingState } from './ChatLoadingState'
+import { ChatLoadingState } from "./ChatLoadingState";
+import ChatSendForm from "./ChatSendForm";
+import useChatAutoScroll from "./useChatAutoScroll";
+import bg from "@/public/aleria.png";
+
+pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+  "pdfjs-dist/build/pdf.worker.min.js",
+  import.meta.url
+).toString();
 
 interface ChatView {
-  messages: Message[]
-  isLoading: boolean
+  messages: Message[];
+  isLoading: boolean;
+  input: any;
+  handleInputChange: any;
+  handleSubmit: any;
+  agent: any;
+  preview: any;
 }
 
-export default function ChatView({ messages, isLoading }: ChatView) {
-  const userCn = "ml-auto bg-primary text-green-900 dark:text-primary-foreground";
+const resizeObserverOptions = {};
+
+const maxWidth = 800;
+
+export default function ChatView({
+  messages,
+  isLoading,
+  input,
+  handleInputChange,
+  handleSubmit,
+  agent,
+  preview,
+}: ChatView) {
+  const [containerRef, setContainerRef] = useState<HTMLElement | null>(null);
+  const [containerWidth, setContainerWidth] = useState<number>();
+
+  const onResize = useCallback<ResizeObserverCallback>((entries) => {
+    const [entry] = entries;
+
+    if (entry) {
+      setContainerWidth(entry.contentRect.width);
+    }
+  }, []);
+
+  useResizeObserver(containerRef, resizeObserverOptions, onResize);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "smooth",
+    });
+
+    handleSubmit(e);
+  }
+
+  useChatAutoScroll(isLoading, messages);
+
+  const userCn =
+    "ml-auto bg-primary text-green-900 dark:text-primary-foreground";
+
+  const pageWidth = containerWidth
+    ? Math.min(containerWidth, maxWidth)
+    : maxWidth;
 
   return (
-    <div className="space-y-2 p-4">
-      {messages.map(({ role, content, source }: any, index) => (
-        <div key={nanoid()}>
-          <Markdown
-            remarkPlugins={[remarkGfm]}
-            components={{ h4: ChatLoadingState }}
-            className={cn(
-              "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
-              role === "user" && userCn
-            )}
-          >
-            {extractJsonFields(content)}
-          </Markdown>
+    <div className="flex gap-4 justify-between px-4 max-h-screen">
+      <div
+        className="space-y-2 w-1/2 pb-32 bg-no-repeat bg-center relative overflow-scroll"
+        style={{
+          backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
+          backgroundSize: 300,
+        }}
+      >
+        {messages.map(({ role, content, source }: any, index) => (
+          <div key={nanoid()}>
+            <Markdown
+              remarkPlugins={[remarkGfm]}
+              components={{ h4: ChatLoadingState }}
+              className={cn(
+                "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
+                role === "user" && userCn
+              )}
+            >
+              {extractJsonFields(content)}
+            </Markdown>
 
-          <p className="ml-2 mt-1 text-muted-foreground flex items-center text-center text-xs gap-1">
-            {source === "web" && (
-              <>
-                <Search size={14} /> from web
-              </>
-            )}
-            {source === "knowledge" && (
-              <>
-                <FileText size={14} /> from documents
-              </>
-            )}
-          </p>
-
-          {/* {m.role === "assistant" && (
+            {/* {m.role === "assistant" && (
                 <div className="flex gap-2 text-muted-foreground mt-3 ml-3">
                   <button>
                     <ThumbsDown size={14} />
@@ -62,13 +121,39 @@ export default function ChatView({ messages, isLoading }: ChatView) {
                   )}
                 </div>
               )} */}
-        </div>
-      ))}
-      {isLoading && (
-        <div className="flex">
-          <Loader2 className="animate-spin text-primary" />
-        </div>
-      )}
+          </div>
+        ))}
+        {isLoading && (
+          <div className="flex">
+            <Loader2 className="animate-spin text-primary" />
+          </div>
+        )}
+
+        <ChatSendForm
+          onSubmit={onSubmit}
+          inputValue={input}
+          onChange={handleInputChange}
+          agent={agent}
+          preview={preview}
+          isLoading={isLoading}
+        />
+      </div>
+      <div
+        className="w-1/2 bg-slate-900 p-2 overflow-scroll"
+        ref={setContainerRef}
+      >
+        <Document file="/JCDecaux for Tawasal - Dubai International Airport.pdf">
+          <Page pageNumber={1} width={pageWidth} />
+          <hr className="my-2" />
+          <Page pageNumber={2} width={pageWidth} />
+          <hr className="my-2" />
+          <Page pageNumber={3} width={pageWidth} />
+          <hr className="my-2" />
+          {/* <Page pageNumber={4} width={pageWidth} />
+          <hr className="my-2" />
+          <Page pageNumber={5} width={pageWidth} /> */}
+        </Document>
+      </div>
     </div>
-  )
+  );
 }
