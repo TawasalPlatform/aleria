@@ -4,21 +4,25 @@ import { toast } from "sonner";
 import { signInWithEmail } from "@/lib/authUser";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { ReactEventHandler, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>('');
   const [isLoading, setLoading] = useState<boolean>(false);
+  const router = useRouter();
 
   async function onSubmit(e: any) {
     e.preventDefault();
 
     try {
       setLoading(true);
-      await signInWithEmail(email);
-      toast(`Magic link has been successfully sent to ${email}`);
+      await signInWithEmail(email, password);
+      toast(`Logged in successfully`);
+      router.push('/')
 
       setEmail("");
     } catch (err) {
@@ -80,13 +84,10 @@ export default function LoginPage() {
               <h1 className="text-2xl font-semibold tracking-tight">
                 Login into Aleria
               </h1>
-              <p className="text-sm text-muted-foreground">
-                Enter your email below and we will send you link
-              </p>
             </div>
             <form onSubmit={onSubmit}>
-              <div className="grid gap-2">
-                <div className="grid gap-1">
+              <div className="grid gap-3">
+                <div className="grid gap-2">
                   <Label className="sr-only" htmlFor="email">
                     Email
                   </Label>
@@ -99,6 +100,19 @@ export default function LoginPage() {
                     autoCorrect="off"
                     disabled={isLoading}
                     onChange={(e) => setEmail(e.target.value)}
+                  />
+
+                  <Label className="sr-only" htmlFor="password">
+                    Password
+                  </Label>
+                  <Input
+                    id="password"
+                    placeholder="password"
+                    type="password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    disabled={isLoading}
+                    onChange={(e) => setPassword(e.target.value)}
                   />
                 </div>
                 <Button disabled={isLoading}>

@@ -9,7 +9,12 @@ export async function GET(request: NextRequest) {
   if (code) {
     const cookieStore = cookies()
     const supabase = createRouteHandlerClient({ cookies: () => cookieStore })
-    await supabase.auth.exchangeCodeForSession(code)
+    try {
+      await supabase.auth.exchangeCodeForSession(code)
+    } catch (err) {
+      console.log(err);
+      throw err;
+    }
   }
 
   return NextResponse.redirect(requestUrl.origin)
