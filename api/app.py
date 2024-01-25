@@ -15,6 +15,7 @@ from fastapi import Request, FastAPI, File, UploadFile, HTTPException, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse, Response
 from fastapi.encoders import jsonable_encoder
+from fastapi.staticfiles import StaticFiles
 
 from vllm.engine.arg_utils import AsyncEngineArgs
 from vllm.engine.async_llm_engine import AsyncLLMEngine
@@ -1200,6 +1201,8 @@ search_service = SearchService()
 def search(request: Request, query: str, limit: int):
     content = jsonable_encoder(search_service.search(query, limit))
     return JSONResponse(content=content)
+
+app.mount("/data", StaticFiles(directory="data"), name="data")
 
 if __name__ == "__main__":
     args = parse_args()
