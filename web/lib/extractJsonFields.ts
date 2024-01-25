@@ -36,7 +36,7 @@ export function getJsons(input: string): (object | null)[] | null {
 }
 
 export function extractJsonFields(input: string): string {
-  const jsonMatches = input.match(/\{.*?\}}/g);
+  const jsonMatches = input?.match(/\{.*?\}}/g);
   if (!jsonMatches) {
     return input;
   }

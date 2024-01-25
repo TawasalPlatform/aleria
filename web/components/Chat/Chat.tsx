@@ -2,17 +2,17 @@
 
 import _ from "lodash";
 
-import { Agent } from "@/types/common";
+import { Agent, Knowledge } from "@/types/common";
 import { useChat } from "ai/react";
 import ChatActions from "./ChatActions";
 import ChatHeader from "./ChatHeader";
 import ChatView from "./ChatView";
-import { Info } from "lucide-react";
+import { Info, Loader2, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { del, setAgent } from "@/app/actions";
-import { FormEvent, useEffect } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 import {
   Tooltip,
@@ -28,6 +28,7 @@ interface ChatProps {
 }
 
 export default function Chat({ id, agent, preview }: ChatProps) {
+  const [isDeletingKnowledge, setDeleting] = useState<boolean>(false)
   const router = useRouter();
   const { instructions, knowledge, history } = agent || {};
   const {
@@ -78,6 +79,24 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     }
   }
 
+  async function onDeleteKnowledge(fileName: string) {
+    const formattedKnowledge: Knowledge[] = knowledge.filter((file) => file.name != fileName)
+    setDeleting(true)
+    if (knowledge && agent && id) {
+      try {
+        await setAgent(id, {
+          ...agent,
+          knowledge: formattedKnowledge,
+        });
+      } catch (err) {
+        console.log("error occured while deleting knowledge: ", err);
+        throw err;
+      } finally {
+        setDeleting(false)
+      }
+    }
+  }
+
   // function like({ index, ...message }: any) {
   //   const prevMessage = messages[index - 1];
   //   const sample = `User: ${prevMessage.content}. Correct answer: ${message.content}`;
@@ -108,13 +127,19 @@ export default function Chat({ id, agent, preview }: ChatProps) {
                           {_.uniqBy(knowledge, "name").length} docs
                         </p>
                       </TooltipTrigger>
-                      <TooltipContent>
-                        <ul className="list-disc py-2 pl-4 flex-col gap-1">
-                          {_.uniqBy(knowledge, "name").map(({ name }) => (
-                            <li key={name}>{name}</li>
-                          ))}
-                        </ul>
-                      </TooltipContent>
+                      {knowledge.length > 0 && (
+                        <TooltipContent>
+                          <ul className="list-disc py-2 pl-4 flex-col gap-1">
+                            {_.uniqBy(knowledge, "name").map(({ name }) => (
+                              <li key={name} className="flex items-center gap-1">
+                                {name}
+                                <X size={18} className="mr-1" onClick={() => onDeleteKnowledge(name)} />
+                                {isDeletingKnowledge && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                              </li>
+                            ))}
+                          </ul>
+                        </TooltipContent>
+                      )}
                     </Tooltip>
                   </TooltipProvider>
                 </div>
