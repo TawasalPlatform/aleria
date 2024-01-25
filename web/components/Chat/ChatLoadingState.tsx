@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 export const ChatLoadingState = ({
   children,
 }: {
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }) => {
   return (
     <div className="flex items-center align-middle gap-1 font-medium">
