@@ -51,6 +51,14 @@ export default function Create() {
     300
   );
 
+  const handleDeleteFile = (fileName: string) => {
+    const updatedKnowledge = agent.knowledge.filter((file) => file.name != fileName);
+    setAgent((prevAgent) => ({
+      ...prevAgent,
+      knowledge: updatedKnowledge
+    }));
+  };
+
   async function onSubmit(formData: FormData) {
     const id = nanoid();
     try {
@@ -99,6 +107,7 @@ export default function Create() {
           isFilesLoading={isFilesLoading}
           setIsFilesLoading={setIsFilesLoading}
           setAgent={setAgent}
+          onDelete={handleDeleteFile}
         />
       </section>
 
