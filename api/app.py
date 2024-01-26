@@ -491,11 +491,6 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
                     print(f'fcall: {fcall}')
                     fname = fcall['name']
                     fargs = fcall['arguments']
-                    # if fname == 'search_online':
-                    #     fargs['request'] = raw_request
-                    
-   
-                                
                     deltamsg = json.dumps(fcall)
                     if deltamsg:
                         choice_data = ChatCompletionResponseStreamChoice(
@@ -534,7 +529,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
                             
                             choice_data = ChatCompletionResponseStreamChoice(
                                 index=0,
-                                delta=DeltaMessage(content=str(resp_json)),
+                                delta=DeltaMessage(content='\n\n' + str(resp_json) + '\n\n'),
                                 finish_reason=None)
                             chunk = ChatCompletionStreamResponse(
                                 id=request_id,
@@ -795,6 +790,9 @@ async def rerank_search(search_result:List[SearchResult], query):
     try:
         choice = ast.literal_eval(out2)
         linkslist = [a.link for a in search_result if a.position in choice]
+        if not linkslist:
+            print('FAIL AT rerank_search: linkslist is empty, trying to return first three')
+            linkslist = [a.link for a in search_result if a.position in [1,2,3]]
         return {'choice': choice, 'links': linkslist}
     except Exception as e:
         print(f'FAIL AT RERANK SEARCH: {e}')
