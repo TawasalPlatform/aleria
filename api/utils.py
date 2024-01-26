@@ -39,12 +39,12 @@ To use them respond with:
     ..
 </multiplefunctions>
 Do not search_online if you can answer by yourself. Say [NONEED] instead.
-Do not retrieve if no keys (ids) provided.
 If you can answer yourself, say [NONEED].
-Answer with either function calls or [NONEED].<|im_end|>
-<|im_start|>user
-{input_seq}<|im_end|>
+Answer with either function calls or [NONEED].
+Focus on last user message, but if it refers to previous one feel free to use it too.<|im_end|>
+{input_seq}
 <|im_start|>assistant\n"""
+    print(f"fcalls_prompt: {prompt}")
     gens = []
     async for gen in engine.generate(prompt, SamplingParams(max_tokens=256, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
         gens.append(gen)

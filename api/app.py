@@ -416,13 +416,18 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
         - function_call (Users should implement this by themselves)
         - logit_bias (to be supported by vLLM engine)
     """
+    print('GENERATION_START_')
     try:
         if request.doc_ids:
             print(f'RECEIVED DOC IDS {request.doc_ids}')
     except Exception as e:
         pass
-    print(f"Request: {request}")
-    print(f"Raw requst: {raw_request}")
+    
+    try:
+        printreq = request.json()
+        print(f"request: {printreq}")
+    except Exception as e:
+        print(f'request print fail: {e}')
 
     FUNCS = [search_online, retrieve, search_in_stocks]
 
@@ -437,7 +442,8 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
         chunk_object_type = "chat.completion.chunk"
 
         if not request.max_tokens:
-            request.max_tokens = 256
+            print('REQUEST MAX TOKENS IS NOT SET SETTING TO 512')
+            request.max_tokens = 512
 
         spaces_between_special_tokens = request.spaces_between_special_tokens
         sampling_params = SamplingParams(
@@ -468,7 +474,14 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
         role = get_role()
 
         try:
-            input_seq = request.messages[-1]['content']
+            user_messages = [a for a in request.messages if a['role'] == 'user']
+            user_messages = user_messages[-2:]
+            msgs = []
+            for user_msg in user_messages:
+                msgs.append('<|im_start|>user\n' + user_msg['content'] + '<im_end>\n')
+            input_seq = ''.join(msgs)
+            print(f'MSGS_FOR_FUNCCALL:{input_seq}')
+            # input_seq = request.messages[-1]['content']
             fcalls = await function_calls(input_string=input_seq, engine=engine, funcs=FUNCS)
         except Exception as e:
             print(f'Fcalls failed: {e}')
@@ -789,6 +802,7 @@ async def rerank_search(search_result:List[SearchResult], query):
 
     try:
         choice = ast.literal_eval(out2)
+        choice = [int(a) for a in choice if a]
         linkslist = [a.link for a in search_result if a.position in choice]
         if not linkslist:
             print('FAIL AT rerank_search: linkslist is empty, trying to return first three')
