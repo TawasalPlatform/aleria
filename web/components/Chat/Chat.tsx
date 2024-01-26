@@ -28,7 +28,7 @@ interface ChatProps {
 }
 
 export default function Chat({ id, agent, preview }: ChatProps) {
-  const [isDeletingKnowledge, setDeleting] = useState<boolean>(false)
+  const [isDeletingKnowledge, setDeleting] = useState<string>('')
   const router = useRouter();
   const { instructions, knowledge, history } = agent || {};
   const {
@@ -81,7 +81,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
 
   async function onDeleteKnowledge(fileName: string) {
     const formattedKnowledge: Knowledge[] = knowledge.filter((file) => file.name != fileName)
-    setDeleting(true)
+    setDeleting(fileName)
     if (knowledge && agent && id) {
       try {
         await setAgent(id, {
@@ -92,7 +92,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
         console.log("error occured while deleting knowledge: ", err);
         throw err;
       } finally {
-        setDeleting(false)
+        setDeleting('')
       }
     }
   }
@@ -133,8 +133,10 @@ export default function Chat({ id, agent, preview }: ChatProps) {
                             {_.uniqBy(knowledge, "name").map(({ name }) => (
                               <li key={name} className="flex items-center gap-1">
                                 {name}
-                                <X size={18} className="mr-1" onClick={() => onDeleteKnowledge(name)} />
-                                {isDeletingKnowledge && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                {isDeletingKnowledge === name
+                                  ? <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                  : <X size={18} className="mr-1" onClick={() => onDeleteKnowledge(name)} />
+                                }
                               </li>
                             ))}
                           </ul>
