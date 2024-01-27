@@ -7,15 +7,15 @@ interface JsonData {
   };
 }
 
-const toolbox = {
-  'retrieve': function (name: string, doc_ids: string[], query: string) {
-    return `\n #### ${name} from database by query '${query}' in ${doc_ids?.length} docs\n`
+export const toolbox = {
+  'retrieve': function (jsonData: JsonData) {
+    return `\n #### ${jsonData?.name} from database by query '${jsonData?.arguments?.query}' in ${jsonData?.arguments?.doc_ids?.length} docs\n`
   },
-  'search_online': function (name: string, query: string) {
-    return `\n #### '${name}' with query '${query}'\n`
+  'search_online': function (jsonData: JsonData) {
+    return `\n #### '${jsonData?.name}' with query '${jsonData?.arguments?.query}'\n`
   },
-  'search_in_stocks': function (name: string, index_name: string) {
-    return `\n #### '${name}' with index_name '${index_name}'\n`
+  'search_in_stocks': function (jsonData: JsonData) {
+    return `\n #### '${jsonData?.name}' with index_name '${jsonData?.arguments?.index_name}'\n`
   }
 }
 
@@ -59,35 +59,8 @@ export function extractJsonFields(input: string): string {
         const index_name = jsonData?.arguments?.index_name;
         const args = [name, query, doc_ids, index_name];
 
-        console.log(args)
         const toolFunction = toolbox[name];
         formattedJsonArray.push(toolFunction(...args))
-        // if (name === "retrieve") {
-        //   const query = jsonData?.arguments?.query;
-        //   const doc_ids = jsonData?.arguments?.doc_ids;
-        //
-        //   formattedJsonArray.push(
-        //     `\n #### ${name} from database by query '${query}' in ${doc_ids?.length} docs\n`
-        //   );
-        // }
-        //
-        // if (name === "retrieve_result") {
-        //   return null;
-        // }
-        //
-        // if (name === "search_online") {
-        //   const query = jsonData?.arguments?.query;
-        //
-        //   formattedJsonArray.push(`\n #### '${name}' with query '${query}'\n`);
-        // }
-        //
-        // if (name === "search_in_stocks") {
-        //   const index_name = jsonData?.arguments?.index_name;
-        //
-        //   formattedJsonArray.push(
-        //     `\n #### '${name}' with index_name '${index_name}'\n`
-        //   );
-        // }
       }
     } catch (error) {
       console.log(error);
