@@ -40,7 +40,6 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 
 from search.search_service import SearchService
-
 from playwright.async_api import async_playwright
 from serpapi import GoogleSearch
 import ast
@@ -54,6 +53,7 @@ import json
 from copy import deepcopy
 from utils import generate_hermes, extract_function_calls, serialize_function_to_json
 
+os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 TIMEOUT_KEEP_ALIVE = 5  # seconds
 
@@ -497,7 +497,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
 
         results = []
         fcalls_str = str(fcalls)
-        if fcalls and (len(fcalls) < 3):
+        if fcalls and (len(fcalls) < 6):
             for fcall in fcalls:
                 print(f'entering {str(fcall)}')
                 try:
@@ -836,56 +836,46 @@ async def easy_search(query: str):
 
     return summary
 
-async def fetch_content(link):
+async def get_webtext(link, browser):
     try:
-        content = None
-        async with async_playwright() as playwright:
-            browser = await playwright.chromium.launch(headless=True)
-            page = await browser.new_page()
-            await page.goto(link)
-            content = await page.evaluate("() => document.body.innerText")
-        if content:
-            return content
+        page = await browser.new_page()
+        await page.goto(link)
+        content = await page.evaluate("() => document.body.innerText")
+        await page.close()
+        return content
     except Exception as e:
+        print(f"Failed to retrieve content from {link}: {e}")
         return None
-
-async def crawl_links(links:List):
-    pages = asyncio.run(asyncio.gather(*[fetch_content(link) for link in links]))
-    pages_clean = [a for a in pages if a]
-    return pages_clean
-
-
-async def summarize_search_v2(query:str, links:List[str]):
+           
+async def summarize_search_v2(query: str, links: list):
     try:
-        print(links)
-        if links:
-            webtexts = []
-            for link in links:
-                try:
-                    content = None
-                    async with async_playwright() as playwright:
-                        browser = await playwright.chromium.launch(headless=True)
-                        page = await browser.new_page()
-                        await page.goto(link)
-                        content = await page.evaluate("() => document.body.innerText")
-                    if content:
-                        webtexts.append(content)
-                        print(f'{link} parsed successfully')
-                        print(content)
-                except Exception as e:
-                    print(f'FAILED {link}')
-                    print(e)
+        if not links:
+            return "No links provided."
 
-            CROP_LEN = 2000
-            if webtexts:
-                cropped_texts = ' [DOC SEP]'.join([tokenizer.decode(tokenizer(a).input_ids[:CROP_LEN], skip_special_tokens=True) for a in webtexts])
-            return cropped_texts
-            # print('TRYING TO RETURN ENGINE')
-            # return engine.generate(f"{cropped_texts} summarize the key points relevant to '{query}'.",
-            #                        SamplingParams(max_tokens=1024, temperature=0.1),
-            #                        request_id=f"cmpl-{random_uuid()}")
+        async with async_playwright() as p:
+            browser = await p.chromium.launch(headless=True)
+            tasks = [get_webtext(link, browser) for link in links]
+            webtexts = await asyncio.gather(*tasks)
+            webtexts = [text for text in webtexts if text is not None]
+            await browser.close()
+
+        
+        if not webtexts:
+            return "No content retrieved from links."
+        print(webtexts)
+        CROP_LEN = 2000
+        if webtexts:
+            cropped_texts = ' [DOC SEP]'.join([tokenizer.decode(tokenizer(a).input_ids[:CROP_LEN], skip_special_tokens=True) for a in webtexts])
+        print('SEARCH_')
+        print(f'total pages used: {len(webtexts)}')
+        print(f'final text: {len(cropped_texts)}')
+        return cropped_texts
+        # print('TRYING TO RETURN ENGINE')
+        # return engine.generate(f"{cropped_texts} summarize the key points relevant to '{query}'.",
+        #                        SamplingParams(max_tokens=1024, temperature=0.1),
+        #                        request_id=f"cmpl-{random_uuid()}")
     except Exception as e:
-        print(e)
+        print(f"{e} at SEARCH")
         return {'query':query, 'links':links}
 
 async def summarize_search(query:str, links:List[str], request:Request):
