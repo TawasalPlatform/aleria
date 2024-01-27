@@ -51,7 +51,7 @@ export function extractJsonFields(input: string): string {
 
       // console.log({ jsonData });
 
-      // console.log({ jsonData });
+      console.log({ jsonData });
 
       if (jsonData?.arguments) {
         const name = jsonData?.name;
