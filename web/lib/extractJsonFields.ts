@@ -53,14 +53,20 @@ export function extractJsonFields(input: string): string {
       const jsonData: JsonData = JSON.parse(jsonMatch.replace(/'/g, '"'));
 
       if (jsonData?.arguments) {
-        const name = jsonData?.name;
+        const name = jsonData.name;
         const query = jsonData?.arguments?.query;
         const doc_ids = jsonData?.arguments?.doc_ids;
         const index_name = jsonData?.arguments?.index_name;
-        const args = [name, query, doc_ids, index_name];
-
+        const args: JsonData = {
+          name: name,
+          arguments: {
+            query: query,
+            doc_ids: doc_ids,
+            index_name: index_name
+          }
+        }
         const toolFunction = toolbox[name];
-        formattedJsonArray.push(toolFunction(...args))
+        formattedJsonArray.push(toolFunction(args));
       }
     } catch (error) {
       console.log(error);
