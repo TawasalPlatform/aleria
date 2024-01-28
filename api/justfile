@@ -1,7 +1,8 @@
 hermes:
-  poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8004 --model NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO --tensor-parallel-size 8 --dtype auto --worker-use-ray
+  CUDA_VISIBLE_DEVICES=0,1,2,3 poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8004 --model NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO --tensor-parallel-size 4 --dtype auto --worker-use-ray
 awq:
-  poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8004 --model /home/mshaldzhiian/code/quantization/mixtral-instruct-awq --tensor-parallel-size 4 --dtype auto --worker-use-ray --quantization awq
+  CUDA_VISIBLE_DEVICES=4,5,6,7 poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8007 --model /home/mshaldzhiian/code/train/merged_model2 --tensor-parallel-size 4 --dtype auto --worker-use-ray
+
 sota:
   poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8004 --model cloudyu/Yi-34Bx2-MoE-60B --dtype auto --tensor-parallel-size 2 --worker-use-ray --quantization awq
 default:

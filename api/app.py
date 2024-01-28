@@ -992,17 +992,13 @@ async def retrieve_onlystr(query: str, doc_ids: str) -> Optional[dict]:
 
 async def search_in_stocks(index_name: str) -> Optional[dict]:
     """
-    Retrieves JSON data related to stock market indices, stocks, and exchanges based on the provided index name.
-    This function queries a specific API to fetch relevant financial data.
+    Retrieves JSON data related to stock market indices, stocks, and exchanges based on the provided ticker.
 
     Parameters:
-    index_name (str): The name of the stock market index, stock, or exchange to query.
+    index_name (str): Ticker of stock to retrieve info.
 
     Returns:
-    Optional[dict]: A dictionary containing the JSON data if the query is successful; otherwise, None if an error occurs or if the query does not match any data.
-
-    Note:
-    The function expects only the name of the index, stock, or exchange as input and will not process additional query parameters.
+    Optional[dict]: A dictionary containing the JSON data if the query is successful; otherwise, None if an error occurs or if the query does not match any data.    
     """
     headers = {'authorization': 'Fake 1234'}
     url = f'https://stocks.tawasal.ae/search?input={index_name}'
