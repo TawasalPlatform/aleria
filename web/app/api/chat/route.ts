@@ -1,7 +1,6 @@
 import { Agent, ChatMessage, ChatQuery } from "@/types/common";
 import { Message as AiMessage, StreamingTextResponse, nanoid } from "ai";
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
-import { getLatestMessages } from "@/lib/utils";
 import { temperature, model } from "@/components/Chat/prompts";
 
 import { setAgent } from "@/app/actions";
@@ -9,7 +8,8 @@ import {
   systemPrompt as prompt,
   defaultInstructions,
 } from "@/components/Chat/prompts";
-import { getChatResponse } from "@/lib/get-chat-response";
+import { getChatResponse } from "@/lib/getChatResponse";
+import { clearContext } from "@/lib/clearContext";
 
 // export const runtime = "edge";
 export const maxDuration = 300;
@@ -40,7 +40,9 @@ export async function POST(req: Request) {
           },
           ...messages,
         ]
-      : messages;
+      : clearContext(messages);
+
+  console.log('messages:', messagesWithSystemPrompt)
 
   const chatBody: ChatQuery & { doc_ids: string[] } = {
     stream: true,

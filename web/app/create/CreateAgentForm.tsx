@@ -2,7 +2,7 @@ import { Agent } from "@/types/common";
 import { Input, Label } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import _ from "lodash";
-import { File } from "lucide-react";
+import { File, X } from "lucide-react";
 import { SubmitButton } from "@/app/create/SubmitButton";
 import { ReadonlyURLSearchParams } from "next/navigation";
 import { UploadChatKnowledge } from "@/components/upload-chat-knowledge";
@@ -16,6 +16,7 @@ interface CreateAgentFormProps {
   isFilesLoading: boolean
   setIsFilesLoading: Dispatch<SetStateAction<boolean>>
   setAgent: Dispatch<SetStateAction<Agent>>
+  onDelete: (name: string) => void
 }
 
 export default function CreateAgentForm(props: CreateAgentFormProps) {
@@ -26,7 +27,8 @@ export default function CreateAgentForm(props: CreateAgentFormProps) {
     searchParams,
     isFilesLoading,
     setIsFilesLoading,
-    setAgent
+    setAgent,
+    onDelete
   } = props
 
   return (
@@ -78,8 +80,10 @@ export default function CreateAgentForm(props: CreateAgentFormProps) {
             className="text-xs p-1 py-2 border rounded inline-flex text-muted-foreground items-center whitespace-nowrap"
             key={item.doc_id}
           >
-                <File size={16} className="mr-1" /> {item.name}
-              </span>
+            <File size={16} className="mr-1" />
+            {item.name}
+            <X size={16} className="mr-1" onClick={() => onDelete(item.name)} />
+          </span>
         ))}
       </div>
       <SubmitButton isFilesLoading={isFilesLoading} />

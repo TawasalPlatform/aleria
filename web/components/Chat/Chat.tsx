@@ -1,25 +1,16 @@
 "use client";
 
-import _ from "lodash";
-
-import { Agent } from "@/types/common";
+import { Agent, Knowledge } from "@/types/common";
 import { useChat } from "ai/react";
 import ChatActions from "./ChatActions";
 import ChatHeader from "./ChatHeader";
 import ChatView from "./ChatView";
-import { Info } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { del, setAgent } from "@/app/actions";
-import { FormEvent, useEffect } from "react";
-
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { useEffect, useState } from "react";
+import { ChatTooltip } from "@/components/Chat/ChatTooltip";
 
 interface ChatProps {
   id?: string;
@@ -28,6 +19,7 @@ interface ChatProps {
 }
 
 export default function Chat({ id, agent, preview }: ChatProps) {
+  const [isDeletingKnowledge, setDeleting] = useState<string>('')
   const router = useRouter();
   const { instructions, knowledge, history } = agent || {};
   const {
@@ -78,6 +70,24 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     }
   }
 
+  async function onDeleteKnowledge(fileName: string) {
+    const formattedKnowledge: Knowledge[] = knowledge.filter((file) => file.name != fileName)
+    setDeleting(fileName)
+    if (knowledge && agent && id) {
+      try {
+        await setAgent(id, {
+          ...agent,
+          knowledge: formattedKnowledge,
+        });
+      } catch (err) {
+        console.log("error occured while deleting knowledge: ", err);
+        throw err;
+      } finally {
+        setDeleting('')
+      }
+    }
+  }
+
   // function like({ index, ...message }: any) {
   //   const prevMessage = messages[index - 1];
   //   const sample = `User: ${prevMessage.content}. Correct answer: ${message.content}`;
@@ -100,23 +110,11 @@ export default function Chat({ id, agent, preview }: ChatProps) {
               <div className="flex items-center">
                 <h1 className="text-3xl font-bold">{agent?.name}</h1>
                 <div className="flex flex-col gap-2 ml-2">
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <p className="ml-2 mt-1 text-sm text-muted-foreground flex align-middle items-center">
-                          <Info className="mr-1" size={18} />{" "}
-                          {_.uniqBy(knowledge, "name").length} docs
-                        </p>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <ul className="list-disc py-2 pl-4 flex-col gap-1">
-                          {_.uniqBy(knowledge, "name").map(({ name }) => (
-                            <li key={name}>{name}</li>
-                          ))}
-                        </ul>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  <ChatTooltip
+                    knowledge={agent?.knowledge}
+                    isDeletingKnowledge={isDeletingKnowledge}
+                    onDeleteKnowledge={onDeleteKnowledge}
+                  />
                 </div>
               </div>
             </div>
