@@ -1,7 +1,7 @@
 import { ChatCompletion } from "openai/resources";
 import { ChatMessage, ChatQuery } from "@/types/common";
 import { model, temperature } from "@/components/Chat/prompts";
-import { getChatResponse } from "@/lib/GetChatResponse";
+import { getChatResponse } from "@/lib/getChatResponse";
 
 export async function queryWithSystemPrompt(
   systemPrompt: string,

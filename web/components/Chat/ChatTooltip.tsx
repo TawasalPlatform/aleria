@@ -19,7 +19,7 @@ export const ChatTooltip = ({ knowledge, isDeletingKnowledge, onDeleteKnowledge 
             {_.uniqBy(knowledge, "name").length} docs
           </p>
         </TooltipTrigger>
-        {knowledge?.length > 0 && (
+        { knowledge && knowledge?.length > 0 && (
           <TooltipContent>
             <ul className="list-disc py-2 pl-4 flex-col gap-1">
               {_.uniqBy(knowledge, "name").map(({ name }) => (

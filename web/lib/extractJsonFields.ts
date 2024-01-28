@@ -7,7 +7,13 @@ interface JsonData {
   };
 }
 
-export const toolbox = {
+interface ToolBox {
+  'retrieve': (jsonData: JsonData) => string;
+  'search_online': (jsonData: JsonData) => string;
+  'search_in_stocks': (jsonData: JsonData) => string;
+}
+
+export const toolbox: ToolBox = {
   'retrieve': function (jsonData: JsonData) {
     return `\n #### ${jsonData?.name} from database by query '${jsonData?.arguments?.query}' in ${jsonData?.arguments?.doc_ids?.length} docs\n`
   },
@@ -65,7 +71,7 @@ export function extractJsonFields(input: string): string {
             index_name: index_name
           }
         }
-        const toolFunction = toolbox[name];
+        const toolFunction = toolbox[name as keyof ToolBox];
         formattedJsonArray.push(toolFunction(args));
       }
     } catch (error) {
