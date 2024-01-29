@@ -21,7 +21,7 @@ export async function middleware(req: NextRequest) {
   const userSession = data?.data?.session;
 
   if (!userSession) {
-    return NextResponse.redirect(new URL('/auth', req.url))
+    return NextResponse.redirect(new URL('/auth/sign-in', req.url))
   }
   return res;
 }

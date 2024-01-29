@@ -12,7 +12,7 @@ export const SignOutButton = () => {
     try {
       const res = signOutUser();
       toast('Successfully logged out');
-      router.push('/auth')
+      router.push('/auth/sign-in')
     } catch (err) {
       toast('Something went wrong..')
     }

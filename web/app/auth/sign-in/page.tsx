@@ -21,11 +21,10 @@ export default function LoginPage() {
     try {
       setLoading(true);
       const { data, error } = await signInWithEmail(email, password);
-      if(error) {
-        console.log('error: ', error)
-        toast(`Something went wrong..`);
+      if (error) {
+        toast(`Something went wrong: ${error?.message}`);
       }
-      if(!error) {
+      if (data?.session?.access_token) {
         toast(`Logged in successfully`);
         router.push('/');
       }
@@ -54,7 +53,8 @@ export default function LoginPage() {
           className="hidden dark:block"
         /> */}
       </div>
-      <div className="container relative hidden h-[800px] flex-col items-center justify-center md:grid lg:max-w-none lg:grid-cols-2 lg:px-0">
+      <div
+        className="container relative hidden h-[800px] flex-col items-center justify-center md:grid lg:max-w-none lg:grid-cols-2 lg:px-0">
         <div className="relative hidden h-full flex-col bg-muted p-10 text-white lg:flex dark:border-r">
           <div className="absolute inset-0 bg-zinc-900" />
           <div className="relative z-20 flex items-center text-lg font-medium">
@@ -125,6 +125,9 @@ export default function LoginPage() {
                 </Button>
               </div>
             </form>
+            <Button variant="link" onClick={() => router.push('sign-up')}>
+              Don't have an account? Sign up
+            </Button>
           </div>
         </div>
       </div>
