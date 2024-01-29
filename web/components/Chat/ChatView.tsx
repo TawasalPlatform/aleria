@@ -92,8 +92,10 @@ export default function ChatView({
     <ResizablePanelGroup direction="horizontal">
       <div className="flex gap-4 justify-between px-4 max-h-screen">
         <ResizablePanel
-          className="relative space-y-2 w-1/2 pb-32 bg-no-repeat bg-center overflow-scroll"
-          defaultSize={30}>
+          className="relative space-y-2 w-1/2 pb-32 bg-no-repeat bg-center overflow-scroll top-0 left-0"
+          defaultSize={30}
+          minSize={60}
+        >
           <div
             style={{
               backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
@@ -156,7 +158,6 @@ export default function ChatView({
               </div>
             )}
           </div>
-          <div className="relative bottom-0 left-0">
             <ChatSendForm
               onSubmit={onSubmit}
               inputValue={input}
@@ -165,14 +166,13 @@ export default function ChatView({
               preview={preview}
               isLoading={isLoading}
             />
-          </div>
         </ResizablePanel>
         <ResizableHandle withHandle />
-        <ResizablePanel className="w-1/2 bg-slate-800 h-screen p-2 overflow-scroll items-center" defaultSize={20}>
+        <ResizablePanel className="bg-slate-800 h-screen p-2 overflow-scroll items-center" defaultSize={15} minSize={25}>
           <div
             ref={setContainerRef}
           >
-            <h1 className="text-2xl text-white text-center">
+            <h1 className="text-2xl text-white text-center max-w-[50%]">
               pdf viewer will be here in the next update
             </h1>
             {/* <Document file="/JCDecaux for Tawasal - Dubai International Airport.pdf">
