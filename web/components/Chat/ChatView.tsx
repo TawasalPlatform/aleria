@@ -92,7 +92,7 @@ export default function ChatView({
     <ResizablePanelGroup direction="horizontal">
       <div className="flex gap-4 justify-between px-4 max-h-screen">
         <ResizablePanel
-          className="relative space-y-2 w-1/2 pb-32 bg-no-repeat bg-center overflow-scroll top-0 left-0"
+          className="min-w-[45rem] relative space-y-2 w-1/2 pb-32 bg-no-repeat bg-center overflow-scroll top-0 left-0"
           defaultSize={30}
           minSize={60}
         >
@@ -168,11 +168,12 @@ export default function ChatView({
             />
         </ResizablePanel>
         <ResizableHandle withHandle />
-        <ResizablePanel className="bg-slate-800 h-screen p-2 overflow-scroll items-center" defaultSize={15} minSize={25}>
+        <ResizablePanel className="flex bg-slate-800 h-screen p-2 overflow-scroll items-center" defaultSize={15} minSize={0}>
           <div
+            className="flex"
             ref={setContainerRef}
           >
-            <h1 className="text-2xl text-white text-center max-w-[50%]">
+            <h1 className="text-2xl text-white text-center">
               pdf viewer will be here in the next update
             </h1>
             {/* <Document file="/JCDecaux for Tawasal - Dubai International Airport.pdf">
