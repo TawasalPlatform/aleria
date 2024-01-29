@@ -90,7 +90,7 @@ export default function ChatView({
   return (
     <div className="flex gap-4 justify-between px-4 max-h-screen">
       <div
-        className="space-y-2 w-1/2 pb-32 bg-no-repeat bg-center relative overflow-scroll"
+        className="space-y-2 w-3/4 pb-32 bg-no-repeat bg-center relative overflow-scroll"
         style={{
           backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
           backgroundSize: 300,
@@ -162,7 +162,7 @@ export default function ChatView({
         />
       </div>
       <div
-        className="w-1/2 bg-slate-800 h-screen p-2 overflow-scroll items-center"
+        className="w-1/4 bg-slate-800 h-screen p-2 overflow-scroll items-center"
         ref={setContainerRef}
       >
         <h1 className="text-2xl text-white text-center">
