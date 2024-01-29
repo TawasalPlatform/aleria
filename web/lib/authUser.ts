@@ -7,9 +7,7 @@ export async function signInWithEmail(email: string, password: string) {
       email: email,
       password: password
     });
-    if (data) {
-      console.log('login data', data);
-    }
+    return { data, error }
   } catch (err) {
     console.log('error while authorization', err);
     throw err;

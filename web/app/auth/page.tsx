@@ -20,14 +20,16 @@ export default function LoginPage() {
 
     try {
       setLoading(true);
-      await signInWithEmail(email, password);
-      toast(`Logged in successfully`);
-      router.push('/')
-
-      setEmail("");
+      const { data, error } = await signInWithEmail(email, password);
+      if(error) {
+        console.log('error: ', error)
+        toast(`Something went wrong..`);
+      }
+      if(!error) {
+        toast(`Logged in successfully`);
+        router.push('/');
+      }
     } catch (err) {
-      console.log(err);
-      toast(`Something went wrong ${err}`);
       throw err;
     }
 
