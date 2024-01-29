@@ -19,6 +19,7 @@ import { ChatLoadingState } from "./ChatLoadingState";
 import ChatSendForm from "./ChatSendForm";
 import useChatAutoScroll from "./useChatAutoScroll";
 import bg from "@/public/aleria.png";
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.js",
@@ -88,98 +89,106 @@ export default function ChatView({
   // console.log(docIdsToFilenames);
 
   return (
-    <div className="flex gap-4 justify-between px-4 max-h-screen">
-      <div
-        className="space-y-2 w-3/4 pb-32 bg-no-repeat bg-center relative overflow-scroll"
-        style={{
-          backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
-          backgroundSize: 300,
-        }}
-      >
-        {messages.map(({ role, content }: any) => {
-          // const jsonFields = getJsons(content);
+    <ResizablePanelGroup direction="horizontal">
+      <div className="flex gap-4 justify-between px-4 max-h-screen">
+        <ResizablePanel
+          className="relative space-y-2 w-1/2 pb-32 bg-no-repeat bg-center overflow-scroll"
+          defaultSize={30}>
+          <div
+            style={{
+              backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
+              backgroundSize: 300,
+            }}
+          >
+            {messages.map(({ role, content }: any) => {
+              // const jsonFields = getJsons(content);
 
-          // useEffect(
-          //   function () {
-          //     jsonFields?.forEach((fn: any) => {
-          //       if (fn.name === "retrieve_result") {
-          //         setFilenames();
-          //       }
-          //     });
-          //   },
-          //   [jsonFields]
-          // );
+              // useEffect(
+              //   function () {
+              //     jsonFields?.forEach((fn: any) => {
+              //       if (fn.name === "retrieve_result") {
+              //         setFilenames();
+              //       }
+              //     });
+              //   },
+              //   [jsonFields]
+              // );
 
-          return (
-            <div key={nanoid()}>
-              <Markdown
-                remarkPlugins={[remarkGfm]}
-                components={{ h4: ChatLoadingState }}
-                className={cn(
-                  "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
-                  role === "user" && userCn
-                )}
-              >
-                {extractJsonFields(content)}
-              </Markdown>
-
-              {/* {m.role === "assistant" && (
-                <div className="flex gap-2 text-muted-foreground mt-3 ml-3">
-                  <button>
-                    <ThumbsDown size={14} />
-                  </button>
-                  <button
-                    className="-mt-2 text-muted-foreground"
-                    onClick={() => like({ ...m, index: index })}
+              return (
+                <div key={nanoid()}>
+                  <Markdown
+                    remarkPlugins={[remarkGfm]}
+                    components={{ h4: ChatLoadingState }}
+                    className={cn(
+                      "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
+                      role === "user" && userCn
+                    )}
                   >
-                    <ThumbsUp size={14} />
-                  </button>
+                    {extractJsonFields(content)}
+                  </Markdown>
 
-                  {mode === "web" && (
-                    <p className="text-xs -mt-1">
-                      press like to update knowledge with this web
-                      response
-                    </p>
-                  )}
+                  {/* {m.role === "assistant" && (
+                    <div className="flex gap-2 text-muted-foreground mt-3 ml-3">
+                      <button>
+                        <ThumbsDown size={14} />
+                      </button>
+                      <button
+                        className="-mt-2 text-muted-foreground"
+                        onClick={() => like({ ...m, index: index })}
+                      >
+                        <ThumbsUp size={14} />
+                      </button>
+
+                      {mode === "web" && (
+                        <p className="text-xs -mt-1">
+                          press like to update knowledge with this web
+                          response
+                        </p>
+                      )}
+                    </div>
+                  )} */}
                 </div>
-              )} */}
-            </div>
-          );
-        })}
-        {isLoading && (
-          <div className="flex">
-            <Loader2 className="animate-spin text-primary" />
+              );
+            })}
+            {isLoading && (
+              <div className="flex">
+                <Loader2 className="animate-spin text-primary" />
+              </div>
+            )}
           </div>
-        )}
-
-        <ChatSendForm
-          onSubmit={onSubmit}
-          inputValue={input}
-          onChange={handleInputChange}
-          agent={agent}
-          preview={preview}
-          isLoading={isLoading}
-        />
+          <div className="relative bottom-0 left-0">
+            <ChatSendForm
+              onSubmit={onSubmit}
+              inputValue={input}
+              onChange={handleInputChange}
+              agent={agent}
+              preview={preview}
+              isLoading={isLoading}
+            />
+          </div>
+        </ResizablePanel>
+        <ResizableHandle withHandle />
+        <ResizablePanel className="w-1/2 bg-slate-800 h-screen p-2 overflow-scroll items-center" defaultSize={20}>
+          <div
+            ref={setContainerRef}
+          >
+            <h1 className="text-2xl text-white text-center">
+              pdf viewer will be here in the next update
+            </h1>
+            {/* <Document file="/JCDecaux for Tawasal - Dubai International Airport.pdf">
+              <Page pageNumber={1} width={pageWidth} />
+              <hr className="my-2" />
+              <Page pageNumber={2} width={pageWidth} />
+              <hr className="my-2" />
+              <Page pageNumber={3} width={pageWidth} />
+              <hr className="my-2" />
+              <Page pageNumber={4} width={pageWidth} />
+              <hr className="my-2" />
+              <Page pageNumber={5} width={pageWidth} />
+            </Document> */}
+          </div>
+        </ResizablePanel>
       </div>
-      <div
-        className="w-1/4 bg-slate-800 h-screen p-2 overflow-scroll items-center"
-        ref={setContainerRef}
-      >
-        <h1 className="text-2xl text-white text-center">
-          pdf viewer will be here in the next update
-        </h1>
-        {/* <Document file="/JCDecaux for Tawasal - Dubai International Airport.pdf">
-          <Page pageNumber={1} width={pageWidth} />
-          <hr className="my-2" />
-          <Page pageNumber={2} width={pageWidth} />
-          <hr className="my-2" />
-          <Page pageNumber={3} width={pageWidth} />
-          <hr className="my-2" />
-          <Page pageNumber={4} width={pageWidth} />
-          <hr className="my-2" />
-          <Page pageNumber={5} width={pageWidth} />
-        </Document> */}
-      </div>
-    </div>
+    </ResizablePanelGroup>
   );
 }
