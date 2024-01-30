@@ -155,3 +155,37 @@ export async function getUserData() {
     throw err;
   }
 }
+
+export async function signInWithEmail(email: string, password: string) {
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  }
+  try {
+    const { data, error } = await supabase().auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+    return { data, error }
+  } catch (err) {
+    console.log('error while authorization', err);
+    throw err;
+  }
+}
+
+export async function signUpUser(email: string, password: string) {
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  }
+  try {
+    const { data, error } = await supabase().auth.signUp({
+      email: email,
+      password: password
+    })
+    return { data, error }
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+}

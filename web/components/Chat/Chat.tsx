@@ -72,8 +72,8 @@ export default function Chat({ id, agent, preview }: ChatProps) {
 
   async function onDeleteKnowledge(fileName: string) {
     if (knowledge && agent && id) {
-      const formattedKnowledge: Knowledge[] = knowledge?.filter((file) => file.name != fileName)
-      setDeleting(fileName)
+      const formattedKnowledge: Knowledge[] = knowledge?.filter((file) => file.name != fileName);
+      setDeleting(fileName);
       try {
         await setAgent(id, {
           ...agent,
