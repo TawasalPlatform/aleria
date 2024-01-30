@@ -531,6 +531,29 @@ def setup_sampling_params(request) -> SamplingParams:
             spaces_between_special_tokens=request.spaces_between_special_tokens
         )
         
+def setup_tokenizer(tokenizer, fcalls, results):
+    tokenizer.chat_template = """<|im_start|>system
+You are smart assistant that have acess to a lot of helpfull functions:
+You can 'search_online' for current data,
+You can 'retrieve' from user documents and company database,
+You can 'search_in_stocks' for UAE stock exchange prices.
+You called functions:
+""" + str(fcalls) + """
+The result of completion is:
+""" + str(results) + """
+Use this info to answer user question. Which is
+If no relevant info is provided, tell user about that and try to find reason like search failed, or docs are irrelevant.<|im_end|>
+{% for message in messages %}
+{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
+{% endfor %}
+<|im_start|>assistant"""
+
+def get_role(request) -> str:
+    if request.add_generation_prompt:
+        return response_role
+    else:
+        return request.messages[-1]["role"]
+    
 
 @app.post("/v1/chat/completions")
 async def create_chat_completion(request: ChatCompletionRequestWithDocs):
@@ -551,21 +574,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         if results: results = '\n\n'.join(results)
         print(f'RESULTS_: {results}')
 
-        tokenizer.chat_template = """<|im_start|>system
-You are smart assistant that have acess to a lot of helpfull functions:
-You can 'search_online' for current data,
-You can 'retrieve' from user documents and company database,
-You can 'search_in_stocks' for UAE stock exchange prices.
-You called functions:
-""" + str(fcalls) + """
-The result of completion is:
-""" + str(results) + """
-Use this info to answer user question. Which is
-If no relevant info is provided, tell user about that and try to find reason like search failed, or docs are irrelevant.<|im_end|>
-{% for message in messages %}
-{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
-{% endfor %}
-<|im_start|>assistant"""
+        setup_tokenizer(tokenizer, fcalls, results)
 
         prompt = tokenizer.apply_chat_template(
             conversation=request.messages,
@@ -577,13 +586,8 @@ If no relevant info is provided, tell user about that and try to find reason lik
         sampling_params = setup_sampling_params(request)
         result_generator = engine.generate(prompt, sampling_params, request_id)
 
-        def get_role() -> str:
-            if request.add_generation_prompt:
-                return response_role
-            else:
-                return request.messages[-1]["role"]
-
-        role = get_role()
+        role = get_role(request)
+        
         if request.echo:
             last_msg_content = ""
             if request.messages and isinstance(
