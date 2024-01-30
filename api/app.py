@@ -553,7 +553,90 @@ def get_role(request) -> str:
         return response_role
     else:
         return request.messages[-1]["role"]
+
+async def handle_echo(request, request_id, chunk_object_type, created_time, model_name, role):
+    if request.echo:
+        last_msg_content = ""
+        if request.messages and isinstance(request.messages, list):
+            last_message = request.messages[-1]
+            if last_message.get("content") and last_message.get("role") == role:
+                last_msg_content = last_message["content"]
+
+        if last_msg_content:
+            for i in range(request.n):
+                choice_data = ChatCompletionResponseStreamChoice(
+                    index=i,
+                    delta=DeltaMessage(content=last_msg_content),
+                    finish_reason=None)
+                chunk = ChatCompletionStreamResponse(
+                    id=request_id,
+                    object=chunk_object_type,
+                    created=created_time,
+                    choices=[choice_data],
+                    model=model_name)
+                data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                yield f"data: {data}\n\n"
     
+
+async def handle_response_stream(result_generator, request, request_id, chunk_object_type, created_time, model_name):
+    # Send response for each token for each request.n (index)
+    previous_texts = [""] * request.n
+    previous_num_tokens = [0] * request.n
+    finish_reason_sent = [False] * request.n
+    FINAL_RESPONSE = []
+    async for res in result_generator:
+        res: RequestOutput
+        for output in res.outputs:
+            i = output.index
+
+            if finish_reason_sent[i]:
+                continue
+            if output.finish_reason is None:
+                # Send token-by-token response for each request.n
+                delta_text = output.text[len(previous_texts[i]):]
+                FINAL_RESPONSE.append(delta_text)
+                previous_texts[i] = output.text
+                previous_num_tokens[i] = len(output.token_ids)
+                choice_data = ChatCompletionResponseStreamChoice(
+                    index=i,
+                    delta=DeltaMessage(content=delta_text),
+                    finish_reason=None)
+                chunk = ChatCompletionStreamResponse(
+                    id=request_id,
+                    object=chunk_object_type,
+                    created=created_time,
+                    choices=[choice_data],
+                    model=model_name)
+                data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                # print(data)
+                yield f"data: {data}\n\n"
+            else:
+                # Send the finish response for each request.n only once
+                print('enter last token')
+                prompt_tokens = len(res.prompt_token_ids)
+                final_usage = UsageInfo(
+                    prompt_tokens=prompt_tokens,
+                    completion_tokens=previous_num_tokens[i],
+                    total_tokens=prompt_tokens + previous_num_tokens[i],
+                )
+                choice_data = ChatCompletionResponseStreamChoice(
+                    index=i, delta=[], finish_reason=output.finish_reason)
+                chunk = ChatCompletionStreamResponse(
+                    id=request_id,
+                    object=chunk_object_type,
+                    created=created_time,
+                    choices=[choice_data],
+                    model=model_name)
+                if final_usage is not None:
+                    chunk.usage = final_usage
+                data = chunk.json(exclude_unset=True,
+                                exclude_none=True,
+                                ensure_ascii=False)
+                # print(data)
+                yield f"data: {data}\n\n"
+                finish_reason_sent[i] = True
+    # Send the final done message after all response.n are finished
+    print(f'FINAL RESPONSE: {FINAL_RESPONSE}')
 
 @app.post("/v1/chat/completions")
 async def create_chat_completion(request: ChatCompletionRequestWithDocs):
@@ -580,95 +663,17 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
             conversation=request.messages,
             tokenize=False
         )
-        
-        print(f'Prompt: {prompt}')
-
         sampling_params = setup_sampling_params(request)
         result_generator = engine.generate(prompt, sampling_params, request_id)
 
         role = get_role(request)
         
-        if request.echo:
-            last_msg_content = ""
-            if request.messages and isinstance(
-                    request.messages, list) and request.messages[-1].get(
-                        "content") and request.messages[-1].get(
-                            "role") == role:
-                last_msg_content = request.messages[-1]["content"]
-            if last_msg_content:
-                for i in range(request.n):
-                    choice_data = ChatCompletionResponseStreamChoice(
-                        index=i,
-                        delta=DeltaMessage(content=last_msg_content),
-                        finish_reason=None)
-                    chunk = ChatCompletionStreamResponse(
-                        id=request_id,
-                        object=chunk_object_type,
-                        created=created_time,
-                        choices=[choice_data],
-                        model=model_name)
-                    data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                    # print(data)
-                    yield f"data: {data}\n\n"
+        async for data in handle_echo(request, request_id, chunk_object_type, created_time, model_name, role):
+            yield data
 
-        # Send response for each token for each request.n (index)
-        previous_texts = [""] * request.n
-        previous_num_tokens = [0] * request.n
-        finish_reason_sent = [False] * request.n
-        FINAL_RESPONSE = []
-        async for res in result_generator:
-            res: RequestOutput
-            for output in res.outputs:
-                i = output.index
-
-                if finish_reason_sent[i]:
-                    continue
-                if output.finish_reason is None:
-                    # Send token-by-token response for each request.n
-                    delta_text = output.text[len(previous_texts[i]):]
-                    FINAL_RESPONSE.append(delta_text)
-                    previous_texts[i] = output.text
-                    previous_num_tokens[i] = len(output.token_ids)
-                    choice_data = ChatCompletionResponseStreamChoice(
-                        index=i,
-                        delta=DeltaMessage(content=delta_text),
-                        finish_reason=None)
-                    chunk = ChatCompletionStreamResponse(
-                        id=request_id,
-                        object=chunk_object_type,
-                        created=created_time,
-                        choices=[choice_data],
-                        model=model_name)
-                    data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                    # print(data)
-                    yield f"data: {data}\n\n"
-                else:
-                    # Send the finish response for each request.n only once
-                    print('enter last token')
-                    prompt_tokens = len(res.prompt_token_ids)
-                    final_usage = UsageInfo(
-                        prompt_tokens=prompt_tokens,
-                        completion_tokens=previous_num_tokens[i],
-                        total_tokens=prompt_tokens + previous_num_tokens[i],
-                    )
-                    choice_data = ChatCompletionResponseStreamChoice(
-                        index=i, delta=[], finish_reason=output.finish_reason)
-                    chunk = ChatCompletionStreamResponse(
-                        id=request_id,
-                        object=chunk_object_type,
-                        created=created_time,
-                        choices=[choice_data],
-                        model=model_name)
-                    if final_usage is not None:
-                        chunk.usage = final_usage
-                    data = chunk.json(exclude_unset=True,
-                                    exclude_none=True,
-                                    ensure_ascii=False)
-                    # print(data)
-                    yield f"data: {data}\n\n"
-                    finish_reason_sent[i] = True
-        # Send the final done message after all response.n are finished
-        print(f'FINAL RESPONSE: {FINAL_RESPONSE}')
+        async for data in handle_response_stream(result_generator, request, request_id, chunk_object_type, created_time, model_name):
+            yield data 
+                       
         yield "data: [DONE]\n\n"
     return StreamingResponse(completion_stream_generator(),
                                 media_type="text/event-stream")
