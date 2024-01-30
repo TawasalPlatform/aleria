@@ -23,8 +23,8 @@ export default function ChatSendForm({
   isLoading,
 }: ChatSendForm) {
   return (
-    <div className="py-3 bg-card fixed bottom-0 right-0 left-[19rem]">
-      <form onSubmit={onSubmit} className="w-3/4 flex items-center">
+    <div className="w-full p-[1%] bg-card absolute left-0 bottom-0 h-[120px]">
+      <form onSubmit={onSubmit} className="w-full flex items-center ">
         {!preview && agent && <UpdateChatKnowledge hidden agent={agent} />}
         <Textarea
           placeholder="Message…"

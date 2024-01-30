@@ -88,19 +88,6 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     }
   }
 
-  // function like({ index, ...message }: any) {
-  //   const prevMessage = messages[index - 1];
-  //   const sample = `User: ${prevMessage.content}. Correct answer: ${message.content}`;
-
-  //   const file = new File(
-  //     [sample],
-  //     `rhlf-${nanoid()}-${prevMessage.content}.txt`,
-  //     { type: "text/plain" }
-  //   );
-
-  //   agent && uploadKnowledge(file, agent);
-  // }
-
   return (
     <div className={cn("w-full flex flex-col justify-between transition-all")}>
       <div>

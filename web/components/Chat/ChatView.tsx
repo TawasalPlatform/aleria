@@ -19,6 +19,11 @@ import { ChatLoadingState } from "./ChatLoadingState";
 import ChatSendForm from "./ChatSendForm";
 import useChatAutoScroll from "./useChatAutoScroll";
 import bg from "@/public/aleria.png";
+import {
+  ResizablePanelGroup,
+  ResizablePanel,
+  ResizableHandle,
+} from "@/components/ui/resizable";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.js",
@@ -39,15 +44,7 @@ const resizeObserverOptions = {};
 
 const maxWidth = 800;
 
-export default function ChatView({
-  messages,
-  isLoading,
-  input,
-  handleInputChange,
-  handleSubmit,
-  agent,
-  preview,
-}: ChatView) {
+export default function ChatView({ messages, isLoading, input, handleInputChange, handleSubmit, agent, preview, }: ChatView) {
   const [containerRef, setContainerRef] = useState<HTMLElement | null>(null);
   const [containerWidth, setContainerWidth] = useState<number>();
 
@@ -88,70 +85,48 @@ export default function ChatView({
   // console.log(docIdsToFilenames);
 
   return (
-    <div className="flex gap-4 justify-between px-4 max-h-screen">
-      <div
-        className="space-y-2 w-3/4 pb-32 bg-no-repeat bg-center relative overflow-scroll"
-        // style={{
-        //   backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
-        //   backgroundSize: 300,
-        // }}
-      >
-        {messages.map(({ role, content }: any) => {
-          // const jsonFields = getJsons(content);
-
-          // useEffect(
-          //   function () {
-          //     jsonFields?.forEach((fn: any) => {
-          //       if (fn.name === "retrieve_result") {
-          //         setFilenames();
-          //       }
-          //     });
-          //   },
-          //   [jsonFields]
-          // );
-
-          return (
-            <div key={nanoid()}>
-              <Markdown
-                remarkPlugins={[remarkGfm]}
-                components={{ h4: ChatLoadingState }}
-                className={cn(
-                  "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
-                  role === "user" && userCn
-                )}
-              >
-                {extractJsonFields(content)}
-              </Markdown>
-
-              {/* {m.role === "assistant" && (
-                <div className="flex gap-2 text-muted-foreground mt-3 ml-3">
-                  <button>
-                    <ThumbsDown size={14} />
-                  </button>
-                  <button
-                    className="-mt-2 text-muted-foreground"
-                    onClick={() => like({ ...m, index: index })}
-                  >
-                    <ThumbsUp size={14} />
-                  </button>
-
-                  {mode === "web" && (
-                    <p className="text-xs -mt-1">
-                      press like to update knowledge with this web
-                      response
-                    </p>
+    <ResizablePanelGroup className="flex" direction="horizontal">
+      <ResizablePanel className="relative min-h-[600px] min-w-[80%]" defaultSize={80}>
+        <div
+          className="space-y-2 w-full pb-32 px-3 bg-no-repeat bg-center relative overflow-scroll max-h-[calc(100vh_-_120px)]"
+          style={{
+            backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
+            backgroundSize: 300,
+          }}
+        >
+          {messages.map(({ role, content }: any) => {
+            return (
+              // const jsonFields = getJsons(content);
+              // useEffect(
+              //   function () {
+              //     jsonFields?.forEach((fn: any) => {
+              //       if (fn.name === "retrieve_result") {
+              //         setFilenames();
+              //       }
+              //     });
+              //   },
+              //   [jsonFields]
+              // );
+              <div key={nanoid()}>
+                <Markdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{ h4: ChatLoadingState }}
+                  className={cn(
+                    "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
+                    role === "user" && userCn
                   )}
-                </div>
-              )} */}
+                >
+                  {extractJsonFields(content)}
+                </Markdown>
+              </div>
+            );
+          })}
+          {isLoading && (
+            <div className="flex">
+              <Loader2 className="animate-spin text-primary" />
             </div>
-          );
-        })}
-        {isLoading && (
-          <div className="flex">
-            <Loader2 className="animate-spin text-primary" />
-          </div>
-        )}
-
+          )}
+        </div>
         <ChatSendForm
           onSubmit={onSubmit}
           inputValue={input}
@@ -160,7 +135,11 @@ export default function ChatView({
           preview={preview}
           isLoading={isLoading}
         />
-      </div>
-    </div>
+      </ResizablePanel>
+      <ResizableHandle withHandle />
+      <ResizablePanel defaultSize={20} minSize={12} className="max-h-screen">
+        <p>pdf-viewer will be here in the next update</p>
+      </ResizablePanel>
+    </ResizablePanelGroup>
   );
 }
