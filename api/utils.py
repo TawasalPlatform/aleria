@@ -41,7 +41,9 @@ To use them respond with:
 Do not search_online if you can answer by yourself. Say [NONEED] instead.
 If you can answer yourself, say [NONEED].
 Answer with either function calls or [NONEED].
-Focus on last user message, but if it refers to previous one feel free to use it too.<|im_end|>
+Focus on last user message, use previous one only if last is unclear.<|im_end|>
+
+USER MESSAGES:
 {input_seq}
 <|im_start|>assistant\n"""
     print(f"fcalls_prompt: {prompt}")

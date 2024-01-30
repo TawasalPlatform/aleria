@@ -442,8 +442,8 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
         chunk_object_type = "chat.completion.chunk"
 
         if not request.max_tokens:
-            print('REQUEST MAX TOKENS IS NOT SET SETTING TO 512')
-            request.max_tokens = 512
+            print('REQUEST MAX TOKENS IS NOT SET SETTING TO 2048')
+            request.max_tokens = 2048
 
         spaces_between_special_tokens = request.spaces_between_special_tokens
         sampling_params = SamplingParams(
@@ -490,8 +490,8 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
         print(f'fcalls: {fcalls}')
 
         fdict = {
+            'search_online': search_online_headlines,
             'retrieve': retrieve,
-            'search_online': easy_search,
             'search_in_stocks': search_in_stocks
         }
 
@@ -644,6 +644,9 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
 # """
             temp_tokenizer.chat_template = """<|im_start|>system
 You are smart assistant that have acess to a lot of helpfull functions.
+You can 'search_online' for current data,
+You can 'retrieve' from user documents and company database,
+You can 'search_in_stocks' for UAE stock exchange prices.
 You called functions:
 """ + fcalls_str + """
 The result of completion is:
@@ -787,7 +790,48 @@ async def search_online(query: str) -> List:
         "q": query,
     }).get_dict()
     sr = [SearchResult(**a) for a in search['organic_results']]
+    
     return sr
+
+async def search_online_headlines(query: str) -> List:
+    search = GoogleSearch({
+        "api_key": "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
+        "q": query,
+    }).get_dict()
+    try:
+        search_organic = search.get('organic_results')
+        if search_organic:
+            search_organic = [{'title':a.get('title'), 'link':a.get('link')} for a in search_organic]
+
+        search_top_stories = search.get('top_stories')
+        if search_top_stories:
+            search_top_stories = [{'title':a.get('title'), 'link':a.get('link')} for a in search_top_stories]
+        
+        kg = search.get('knowledge_graph')
+        if kg:
+            knowledge = {
+                        'type':kg.get('type', ''),
+                        'stock_price': kg.get('stock_price', ''),
+                        'description':kg.get('description', ''),
+                        'founders':kg.get('founders', ''),
+                        'headquarters':kg.get('founders', ''),
+                        'born':kg.get('born', '')
+            }
+            if knowledge:
+                knowledge = {k: v for k, v in knowledge.items() if v}
+        else:
+            knowledge = ''
+
+        context = json.dumps({'organic':search_organic,
+        'top_stories':search_top_stories,
+        'knowledge':knowledge})
+        print(context)
+        return context
+    except Exception as e:
+        print('SEARCH FAILED')
+        print(e)
+        return('[SEARCH FAILED]')
+    
 
 async def rerank_search(search_result:List[SearchResult], query):
     """
