@@ -74,8 +74,7 @@ Focus on last user message, use previous one only if last is unclear.<|im_end|>"
 {% for message in messages %}
 {{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
 {% endfor %}
-<|im_start|>assistant
-'''
+<|im_start|>assistant'''
         tokenizer.chat_template = template
         # print('FUNCGEN PASSED TOKENIZER')
         prompt = tokenizer.apply_chat_template(messages, tokenize=False)

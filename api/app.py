@@ -494,8 +494,10 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
                         ttext = ''.join(total_text)
                         yield ttext
                     else:
-                        yield result
-                    print(f"COMPLETE {fcall}")
+                        if fname == 'retrieve':
+                            yield str({'context':result.get('context'),'pages':result.get('pages')})
+                        else:
+                            yield result
                 except:
                     yield f'{fname} failed'
                     
@@ -508,52 +510,9 @@ def setup_completions(request):
         created_time = int(time.monotonic())
         chunk_object_type = "chat.completion.chunk"
         return model_name, request_id, created_time, chunk_object_type
-
-@app.post("/v1/chat/completions")
-async def create_chat_completion(request: ChatCompletionRequestWithDocs):
-    async def completion_stream_generator() -> AsyncGenerator[str, None]:
-        if await check_model(request):
-            print('WRONG MODEL NAME')
-            
-        model_name, request_id, created_time, chunk_object_type = setup_completions(request)
-
-        fcalls = await function_calls(request.messages, engine=engine, funcs=[search_online, retrieve, search_in_stocks], old_tokenizer=tokenizer)
-        
-        results = []
-        async for data in execute_fcalls(fcalls, request_id, chunk_object_type, created_time, model_name, request):
-            if str(data).startswith('data: '):
-                yield data
-            else:
-                results.append(str(data))
-        if results:
-            results = '\n\n'.join(results)
-            
-        print(f'RESULTS_: {results}')
-
-        tokenizer.chat_template = """<|im_start|>system
-You are smart assistant that have acess to a lot of helpfull functions:
-You can 'search_online' for current data,
-You can 'retrieve' from user documents and company database,
-You can 'search_in_stocks' for UAE stock exchange prices.
-You called functions:
-""" + str(fcalls) + """
-The result of completion is:
-""" + str(results) + """
-Use this info to answer user question. Which is
-If no relevant info is provided, tell user about that and try to find reason like search failed, or docs are irrelevant.<|im_end|>
-{% for message in messages %}
-{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
-{% endfor %}
-<|im_start|>assistant
-"""
-            
-        prompt = tokenizer.apply_chat_template(
-            conversation=request.messages,
-            tokenize=False
-        )
-        
-        print(f'Prompt: {prompt}')
-        sampling_params = SamplingParams(
+    
+def setup_sampling_params(request) -> SamplingParams:
+        return SamplingParams(
             n=request.n,
             presence_penalty=request.presence_penalty,
             frequency_penalty=request.frequency_penalty,
@@ -571,6 +530,51 @@ If no relevant info is provided, tell user about that and try to find reason lik
             skip_special_tokens=request.skip_special_tokens,
             spaces_between_special_tokens=request.spaces_between_special_tokens
         )
+        
+
+@app.post("/v1/chat/completions")
+async def create_chat_completion(request: ChatCompletionRequestWithDocs):
+    async def completion_stream_generator() -> AsyncGenerator[str, None]:
+        if await check_model(request):
+            print('WRONG MODEL NAME')
+        
+        model_name, request_id, created_time, chunk_object_type = setup_completions(request)
+
+        fcalls = await function_calls(request.messages, engine=engine, funcs=[search_online, retrieve, search_in_stocks], old_tokenizer=tokenizer)
+        
+        results = []
+        async for data in execute_fcalls(fcalls, request_id, chunk_object_type, created_time, model_name, request):
+            if str(data).startswith('data: '): 
+                yield data
+            else: results.append(str(data))
+                
+        if results: results = '\n\n'.join(results)
+        print(f'RESULTS_: {results}')
+
+        tokenizer.chat_template = """<|im_start|>system
+You are smart assistant that have acess to a lot of helpfull functions:
+You can 'search_online' for current data,
+You can 'retrieve' from user documents and company database,
+You can 'search_in_stocks' for UAE stock exchange prices.
+You called functions:
+""" + str(fcalls) + """
+The result of completion is:
+""" + str(results) + """
+Use this info to answer user question. Which is
+If no relevant info is provided, tell user about that and try to find reason like search failed, or docs are irrelevant.<|im_end|>
+{% for message in messages %}
+{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
+{% endfor %}
+<|im_start|>assistant"""
+
+        prompt = tokenizer.apply_chat_template(
+            conversation=request.messages,
+            tokenize=False
+        )
+        
+        print(f'Prompt: {prompt}')
+
+        sampling_params = setup_sampling_params(request)
         result_generator = engine.generate(prompt, sampling_params, request_id)
 
         def get_role() -> str:
@@ -727,7 +731,7 @@ async def search_online_headlines(query: str) -> str:
                         'stock_price': kg.get('stock_price', ''),
                         'description':kg.get('description', ''),
                         'founders':kg.get('founders', ''),
-                        'headquarters':kg.get('founders', ''),
+                        'headquarters':kg.get('headquarters', ''),
                         'born':kg.get('born', '')
             }
             if knowledge:
