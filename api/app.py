@@ -315,32 +315,30 @@ async def show_available_models():
 
 
 @app.get("/v1/function_calls")
-async def function_calls(input_string:str, engine, funcs:List):
+async def function_calls(messages, engine, funcs, old_tokenizer):
     """Returns function calls corresponding to input string"""
     try:
         gens = []
         extractions = []
-        MAXLEN = 2000
-        res = await generate_hermes(input_string, engine=engine, funcs=funcs)
+        res = await generate_hermes(messages, engine=engine, funcs=funcs, old_tokenizer=old_tokenizer)
+        if not res:
+            print('No fcalls needed')
+            return None
         gen = res.outputs[0].text
         gens.append(gen)
         print(f'FUNCTION CALL GENERATION: {str(gen)}')
         try:
             extraction = extract_function_calls(gen)
-            print(extraction)
             if extraction:
-                logger.info(str(extraction))
                 extractions.append(extraction)
             else: return None
         except Exception as e:
-            print(e)
             return None
-        print(extractions[-1])
         if extractions[-1]: return extractions[-1]
         return None
     except Exception as e:
-        print(e)
-        print('AT FUNCTION CALLS')
+        print(f'AT FUNCTION CALLS:{e}')
+        return None
 
 def create_logprobs(
     token_ids: List[int],
@@ -405,31 +403,8 @@ class ChatCompletionRequestWithDocs(BaseModel):
     min_p: Optional[float] = 0.0
 
 @app.post("/v1/chat/completions")
-async def create_chat_completion(request: ChatCompletionRequestWithDocs,
-                                 raw_request: Request):
-    """Completion API similar to OpenAI's API.
-
-    See  https://platform.openai.com/docs/api-reference/chat/create
-    for the API specification. This API mimics the OpenAI ChatCompletion API.
-
-    NOTE: Currently we do not support the following features:
-        - function_call (Users should implement this by themselves)
-        - logit_bias (to be supported by vLLM engine)
-    """
+async def create_chat_completion(request: ChatCompletionRequestWithDocs):
     print('GENERATION_START_')
-    try:
-        if request.doc_ids:
-            print(f'RECEIVED DOC IDS {request.doc_ids}')
-    except Exception as e:
-        pass
-    
-    try:
-        printreq = request.json()
-        print(f"request: {printreq}")
-    except Exception as e:
-        print(f'request print fail: {e}')
-
-    FUNCS = [search_online, retrieve, search_in_stocks]
 
     async def completion_stream_generator() -> AsyncGenerator[str, None]:
         error_check_ret = await check_model(request)
@@ -445,63 +420,17 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
             print('REQUEST MAX TOKENS IS NOT SET SETTING TO 2048')
             request.max_tokens = 2048
 
-        spaces_between_special_tokens = request.spaces_between_special_tokens
-        sampling_params = SamplingParams(
-            n=request.n,
-            presence_penalty=request.presence_penalty,
-            frequency_penalty=request.frequency_penalty,
-            repetition_penalty=request.repetition_penalty,
-            temperature=request.temperature,
-            top_p=request.top_p,
-            min_p=request.min_p,
-            stop=request.stop,
-            stop_token_ids=request.stop_token_ids,
-            max_tokens=request.max_tokens,
-            best_of=request.best_of,
-            top_k=request.top_k,
-            ignore_eos=request.ignore_eos,
-            use_beam_search=request.use_beam_search,
-            skip_special_tokens=request.skip_special_tokens,
-            spaces_between_special_tokens=spaces_between_special_tokens,
-        )
+        ### FORMING FCALLS
+        messages = request.messages
+        fcalls = await function_calls(messages, engine=engine, funcs=[search_online, retrieve, search_in_stocks], old_tokenizer=tokenizer)
 
-        def get_role() -> str:
-            if request.add_generation_prompt:
-                return response_role
-            else:
-                return request.messages[-1]["role"]
-
-        role = get_role()
-
-        try:
-            user_messages = [a for a in request.messages if a['role'] == 'user']
-            user_messages = user_messages[-2:]
-            msgs = []
-            for user_msg in user_messages:
-                msgs.append('<|im_start|>user\n' + user_msg['content'] + '<im_end>\n')
-            input_seq = ''.join(msgs)
-            print(f'MSGS_FOR_FUNCCALL:{input_seq}')
-            # input_seq = request.messages[-1]['content']
-            fcalls = await function_calls(input_string=input_seq, engine=engine, funcs=FUNCS)
-        except Exception as e:
-            print(f'Fcalls failed: {e}')
-            fcalls = None
-
-        print(f'fcalls: {fcalls}')
-
-        fdict = {
-            'search_online': search_online_headlines,
-            'retrieve': retrieve,
-            'search_in_stocks': search_in_stocks
-        }
-
+        ### EXECUTING FCALLS
         results = []
         fcalls_str = str(fcalls)
         if fcalls and (len(fcalls) < 6):
             for fcall in fcalls:
                 print(f'entering {str(fcall)}')
                 try:
-                    print(f'fcall: {fcall}')
                     fname = fcall['name']
                     fargs = fcall['arguments']
                     deltamsg = json.dumps(fcall)
@@ -521,19 +450,19 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
                         print(data)
                         yield f"data: {data}\n\n"
                         
-                    print('passed first deltamsg')
                     if fname == 'retrieve':
                         if getattr(request, 'doc_ids', None):
                             print('injecting doc id')
                             fargs['doc_ids'] = request.doc_ids
 
+                    fdict = {
+                        'search_online': search_online_headlines,
+                        'retrieve': retrieve,
+                        'search_in_stocks': search_in_stocks
+                    }
                     result = await fdict[fname](**fargs)
                     
                     if fname == 'retrieve':
-                        print('TRYING TO SEND RETRIEVE CHUNK')
-                        print(result)
-                        print(type(result))
-                        # result = json.loads(result)
                         try: 
                             doc_ids = result['doc_ids']
                             pages = result['pages']
@@ -553,13 +482,10 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
                             
                             data = chunk.json(exclude_unset=True, ensure_ascii=False)
                             yield f"data: {data}\n\n"
-                        
                         except Exception as e:
                             print('DOC IDS AND PAGES FAILED ON')
                             print(e)
 
-                    print(result)
-                    print(inspect.isasyncgen(result))
                     if inspect.isasyncgen(result):
                         print('GENERATOR DETECTED')
                         total_text = []
@@ -595,64 +521,31 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs,
                         results.append(ttext)
                     else:
                         results.append(result)
-
-                        # choice_data = ChatCompletionResponseStreamChoice(
-                        #     index=0,
-                        #     delta=DeltaMessage(content=str(result)),
-                        #     finish_reason=None)
-                        # chunk = ChatCompletionStreamResponse(
-                        #     id=request_id,
-                        #     object=chunk_object_type,
-                        #     created=created_time,
-                        #     choices=[choice_data],
-                        #     model=model_name)
-                        # data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                        # print(data)
-                        # yield f"data: {data}\n\n"
                     print(f"COMPLETE {fcall}")
                 except Exception as e:
-                    print(f"FAIL AT GENERATOR FUNCALL YIELDING:{e}")
+                    print(f"FCALL FAIL: {e}")
         results = [str(a) for a in results if a and a != [None]]
         print('results of funccalls')
         print(results)
 
-        try:
-            if results:
-                fcalls = '\n\n'.join(results)
-            else:
-                fcalls = ''
-        except:
+        if results:
+            fcalls = '\n\n'.join(results)
+        else:
             fcalls = ''
 
         temp_tokenizer = deepcopy(tokenizer)
         if fcalls:
-            serialized_funcs = [serialize_function_to_json(a) for a in FUNCS]
-            serialized_funcs = '\n'.join(serialized_funcs)
-            # fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
-#             tokenizer.chat_template = """{% for message in messages %}
-# {{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
-# {% endfor %}
-# <|im_start|>system
-# you called functions
-# """ + fcalls_str + """
-# The result of completion is
-# """ + fcalls + """
-# Use this info to answer user question. Which is
-# {{ messages[-1]['content'] }}
-# <|im_end|>
-# <|im_start|>assistant
-# """
             temp_tokenizer.chat_template = """<|im_start|>system
-You are smart assistant that have acess to a lot of helpfull functions.
+You are smart assistant that have acess to a lot of helpfull functions:
 You can 'search_online' for current data,
 You can 'retrieve' from user documents and company database,
 You can 'search_in_stocks' for UAE stock exchange prices.
 You called functions:
-""" + fcalls_str + """
+""" + str(fcalls_str) + """
 The result of completion is:
-""" + fcalls + """
+""" + str(fcalls) + """
 Use this info to answer user question. Which is
-{{ messages[-1]['content'] }}<|im_end|>
+If no relevant info is provided, tell user about that and try to find reason like search failed, or docs are irrelevant.<|im_end|>
 {% for message in messages %}
 {{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
 {% endfor %}
@@ -660,6 +553,7 @@ Use this info to answer user question. Which is
 """
         else:
             temp_tokenizer.chat_template = tokenizer.chat_template
+            
         prompt = temp_tokenizer.apply_chat_template(
             conversation=request.messages,
             tokenize=False,
@@ -667,12 +561,33 @@ Use this info to answer user question. Which is
         del(temp_tokenizer)
 
         print(f'Prompt: {prompt}')
-        token_ids, error_check_ret = await check_length(request, prompt=prompt)
-        result_generator = engine.generate(prompt, sampling_params, request_id,
-                                        token_ids)
+        sampling_params = SamplingParams(
+            n=request.n,
+            presence_penalty=request.presence_penalty,
+            frequency_penalty=request.frequency_penalty,
+            repetition_penalty=request.repetition_penalty,
+            temperature=request.temperature,
+            top_p=request.top_p,
+            min_p=request.min_p,
+            stop=request.stop,
+            stop_token_ids=request.stop_token_ids,
+            max_tokens=request.max_tokens,
+            best_of=request.best_of,
+            top_k=request.top_k,
+            ignore_eos=request.ignore_eos,
+            use_beam_search=request.use_beam_search,
+            skip_special_tokens=request.skip_special_tokens,
+            spaces_between_special_tokens=request.spaces_between_special_tokens
+        )
+        result_generator = engine.generate(prompt, sampling_params, request_id)
 
+        def get_role() -> str:
+            if request.add_generation_prompt:
+                return response_role
+            else:
+                return request.messages[-1]["role"]
 
-        # Send response to echo the input portion of the last message
+        role = get_role()
         if request.echo:
             last_msg_content = ""
             if request.messages and isinstance(
@@ -700,6 +615,7 @@ Use this info to answer user question. Which is
         previous_texts = [""] * request.n
         previous_num_tokens = [0] * request.n
         finish_reason_sent = [False] * request.n
+        FINAL_RESPONSE = []
         async for res in result_generator:
             res: RequestOutput
             for output in res.outputs:
@@ -707,10 +623,10 @@ Use this info to answer user question. Which is
 
                 if finish_reason_sent[i]:
                     continue
-                # самый базовый случай
                 if output.finish_reason is None:
                     # Send token-by-token response for each request.n
                     delta_text = output.text[len(previous_texts[i]):]
+                    FINAL_RESPONSE.append(delta_text)
                     previous_texts[i] = output.text
                     previous_num_tokens[i] = len(output.token_ids)
                     choice_data = ChatCompletionResponseStreamChoice(
@@ -752,10 +668,10 @@ Use this info to answer user question. Which is
                     yield f"data: {data}\n\n"
                     finish_reason_sent[i] = True
         # Send the final done message after all response.n are finished
+        print(f'FINAL RESPONSE: {FINAL_RESPONSE}')
         yield "data: [DONE]\n\n"
     return StreamingResponse(completion_stream_generator(),
                                 media_type="text/event-stream")
-
 
 
 async def call_chat_completions(chat_history, request, max_tokens=256, temperature=0.1):
@@ -783,17 +699,22 @@ async def search_online(query: str) -> List:
     Searches data online via serpapi may take long time to complete.
     query (str): The query string for online search.
     Returns:
-        List: A list of organic search result links.
+        str: dict containing organic_results, top_stories and knowledge graph.
     """
     search = GoogleSearch({
         "api_key": "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
         "q": query,
     }).get_dict()
     sr = [SearchResult(**a) for a in search['organic_results']]
-    
     return sr
 
-async def search_online_headlines(query: str) -> List:
+async def search_online_headlines(query: str) -> str:
+    """
+    Searches data online via serpapi may take long time to complete.
+    query (str): The query to search online.
+    Returns:
+        str: dict containing organic_results, top_stories and knowledge graph.
+    """
     search = GoogleSearch({
         "api_key": "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
         "q": query,

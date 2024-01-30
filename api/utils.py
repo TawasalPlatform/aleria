@@ -7,53 +7,7 @@ import xml.etree.ElementTree as ET
 from vllm.sampling_params import SamplingParams
 from vllm.utils import random_uuid
 from typing import List
-
-def extract_function_calls(completion):
-    completion = completion.strip()
-    pattern = r"(<multiplefunctions>(.*?)</multiplefunctions>)"
-    match = re.search(pattern, completion, re.DOTALL)
-    if not match:
-        return None
-    multiplefn = match.group(1)
-    root = ET.fromstring(multiplefn)
-    functions = root.findall("functioncall")
-    return [json.loads(fn.text) for fn in functions]
-
-async def generate_hermes(input_seq, engine, funcs:List):
-    print('enter generate hermes')
-    try:
-        serialized_funcs = [serialize_function_to_json(a) for a in funcs]
-        serialized_funcs = '\n'.join(serialized_funcs)
-    except Exception as e:
-        print('BAD SERIALIZED FUNCTIONS')
-        print(e)
-    print(f'serialized_funcs:{serialized_funcs}')
-    fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
-    prompt = f"""<|im_start|>system
-You are AI helper, you have access to this function:
-{serialized_funcs}
-To use them respond with:
-<multiplefunctions>
-    <functioncall> {fn} </functioncall>
-    <functioncall> {fn} </functioncall>
-    ..
-</multiplefunctions>
-Do not search_online if you can answer by yourself. Say [NONEED] instead.
-If you can answer yourself, say [NONEED].
-Answer with either function calls or [NONEED].
-Focus on last user message, use previous one only if last is unclear.<|im_end|>
-
-USER MESSAGES:
-{input_seq}
-<|im_start|>assistant\n"""
-    print(f"fcalls_prompt: {prompt}")
-    gens = []
-    async for gen in engine.generate(prompt, SamplingParams(max_tokens=256, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
-        gens.append(gen)
-    print(gens[-1])
-    if not gens:
-        print('LIST OF GENERATIONS FOR FUNCTION CALLS EMPTY')
-    return gens[-1]
+from copy import deepcopy
 
 def get_type_name(t):
     name = str(t)
@@ -78,46 +32,64 @@ def serialize_function_to_json(func):
         param_type = get_type_name(type_hints.get(name, type(None)))
         function_info["parameters"]["properties"][name] = {"type": param_type}
     return json.dumps(function_info, indent=2)
+    
+def extract_function_calls(completion):
+    completion = completion.strip()
+    pattern = r"(<multiplefunctions>(.*?)</multiplefunctions>)"
+    match = re.search(pattern, completion, re.DOTALL)
+    if not match:
+        return None
+    multiplefn = match.group(1)
+    root = ET.fromstring(multiplefn)
+    functions = root.findall("functioncall")
+    return [json.loads(fn.text) for fn in functions]
 
-async def auto_function(input_seq:str, engine, funcs):
-    prompt = f"""<|im_start|>system
-You can only answer with python code. You are smartest code AI. 
-Try to help user by writing python code, which will be executed via exec().
-Provide only code, without anything else. If there is no code needed to solve this problem print something funny.
-The code you write will be executed and results will be given to the user.
-You have access to this functions:
-{' '.join([serialize_function_to_json(a) for a in funcs])}
-You can call them directly.
-<|im_start|>user
-{input_seq}
-Please answer with python code only.<|im_end|>
-<|im_start|>assistant\n"""
-    gens = []
-    async for gen in engine.generate(prompt, SamplingParams(max_tokens=2048, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
-        gens.append(gen)
-    out = gens[-1].outputs[0].text
-    print(out)
-    
-    prompt = f"""<|im_start|>system
-You can only answer with 0 or 1. 1 means script is safe to execute, 0 means it can potentially harm files or something.
-Code will be executed directly, so consider any file operations, installations, deletions, harmful.
-<|im_start|>user
-is this code safe to execute via eval? answer with 0 or 1, where 1 is safe, 0 is harmful.
-{out}<|im_end|>
-<|im_start|>assistant\n""" 
-    gens = []
-    async for gen in engine.generate(prompt, SamplingParams(max_tokens=8, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
-        gens.append(gen)
-    out2 = gens[-1].outputs[0].text
-    print(out2)
-    
+async def generate_hermes(messages, engine, funcs, old_tokenizer):
+    print('enter generate hermes')
     try:
-        if int(str(out2).split()[0]):
-            return({'is_safe_to_run':True, 'code':out})
-        else:
-            return({'is_safe_to_run':False, 'code':out})
+        tokenizer = deepcopy(old_tokenizer)
+        serialized_funcs = [serialize_function_to_json(a) for a in funcs]
+        serialized_funcs = '\n'.join(serialized_funcs)
+        fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
+        prefix = f"""<|im_start|>system
+Extract possible queries from user messages and form function calls based on them.
+You only answer with functioncalls or [NONEED].
+
+You can 'search_online' for current data,
+You can 'retrieve' from user documents and company database,
+You can 'search_in_stocks' for UAE stock exchange prices.
+Below is full list of available functions and their signatures:
+
+{serialized_funcs}
+To use them respond with:
+<multiplefunctions>
+    <functioncall> {fn} </functioncall>
+    <functioncall> {fn} </functioncall>
+    ..
+</multiplefunctions>
+
+Focus on last user message, use previous one only if last is unclear.<|im_end|>"""
+        
+        template = prefix + '''
+{% for message in messages %}
+{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
+{% endfor %}
+<|im_start|>assistant
+'''
+        tokenizer.chat_template = template
+        print('FUNCGEN PASSED TOKENIZER')
+        prompt = tokenizer.apply_chat_template(messages, tokenize=False)
+        print(f'FUNCGEN PROMPT_ : {prompt}')
+        
+        gens = []
+        async for gen in engine.generate(prompt, SamplingParams(max_tokens=256, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
+            gens.append(gen)
+        if not gens:
+            print(f'GENERATE_HERMES NO GEN')
+            return None
+        print(f'GENERATE_HERMES_: {str(gens[-1])}')
+        return gens[-1]
     except Exception as e:
-        print(e)
-        return(f'FAIL: {e}')
-    
+        print(f'GENERATE_HERMES FAIL:{e}')
+        return None
     
