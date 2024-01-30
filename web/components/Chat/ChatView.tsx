@@ -91,10 +91,10 @@ export default function ChatView({
     <div className="flex gap-4 justify-between px-4 max-h-screen">
       <div
         className="space-y-2 w-3/4 pb-32 bg-no-repeat bg-center relative overflow-scroll"
-        style={{
-          backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
-          backgroundSize: 300,
-        }}
+        // style={{
+        //   backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
+        //   backgroundSize: 300,
+        // }}
       >
         {messages.map(({ role, content }: any) => {
           // const jsonFields = getJsons(content);
@@ -161,25 +161,6 @@ export default function ChatView({
           isLoading={isLoading}
         />
       </div>
-      {/* <div
-        className="w-1/4 bg-slate-800 h-screen p-2 overflow-scroll items-center"
-        ref={setContainerRef}
-      >
-        <h1 className="text-2xl text-white text-center">
-          pdf viewer will be here in the next update
-        </h1>
-        <Document file="/JCDecaux for Tawasal - Dubai International Airport.pdf">
-          <Page pageNumber={1} width={pageWidth} />
-          <hr className="my-2" />
-          <Page pageNumber={2} width={pageWidth} />
-          <hr className="my-2" />
-          <Page pageNumber={3} width={pageWidth} />
-          <hr className="my-2" />
-          <Page pageNumber={4} width={pageWidth} />
-          <hr className="my-2" />
-          <Page pageNumber={5} width={pageWidth} />
-        </Document>
-      </div> */}
     </div>
   );
 }
