@@ -402,7 +402,7 @@ class ChatCompletionRequestWithDocs(BaseModel):
     repetition_penalty: Optional[float] = 1.0
     min_p: Optional[float] = 0.0
 
-async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, model_name, request):
+async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, model_name, request, fdict):
         if fcalls and (len(fcalls) < 6):
             for fcall in fcalls:
                 try:
@@ -429,11 +429,6 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
                             print('injecting doc id')
                             fargs['doc_ids'] = request.doc_ids
 
-                    fdict = {
-                        'search_online': search_online_headlines,
-                        'retrieve': retrieve,
-                        'search_in_stocks': search_in_stocks
-                    }
                     result = await fdict[fname](**fargs)
                     
                     if fname == 'retrieve':
@@ -646,10 +641,14 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         
         model_name, request_id, created_time, chunk_object_type = setup_completions(request)
 
-        fcalls = await function_calls(request.messages, engine=engine, funcs=[search_online, retrieve, search_in_stocks], old_tokenizer=tokenizer)
+        FUNCTION_SIGNATURES = [search_online, retrieve, search_in_stocks]
+        FUNCTION_MAP = {'search_online': search_online_headlines, 'retrieve': retrieve, 'search_in_stocks': search_in_stocks}
+        
+        FCALLS_CONTEXT_MESSAGES = -5 #LAST 5
+        fcalls = await function_calls(request.messages[FCALLS_CONTEXT_MESSAGES:], engine=engine, funcs=FUNCTION_SIGNATURES, old_tokenizer=tokenizer)
         
         results = []
-        async for data in execute_fcalls(fcalls, request_id, chunk_object_type, created_time, model_name, request):
+        async for data in execute_fcalls(fcalls, request_id, chunk_object_type, created_time, model_name, request, FUNCTION_MAP):
             if str(data).startswith('data: '): 
                 yield data
             else: results.append(str(data))
