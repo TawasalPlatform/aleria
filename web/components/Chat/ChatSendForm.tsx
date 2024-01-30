@@ -43,8 +43,9 @@ export default function ChatSendForm({
           )}
         </Button>
       </form>
-      <p className="text-xs text-muted-foreground mt-2 ml-10">
-        Can be inaccurate. Proceed with caution. Alpha software.
+      <p className="text-xs text-destructive mt-2 ml-10">
+        Can be inaccurate, wrong, messy. Proceed with caution. Action Model is
+        very alpha software.
       </p>
     </div>
   );

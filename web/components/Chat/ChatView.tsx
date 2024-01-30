@@ -19,7 +19,11 @@ import { ChatLoadingState } from "./ChatLoadingState";
 import ChatSendForm from "./ChatSendForm";
 import useChatAutoScroll from "./useChatAutoScroll";
 import bg from "@/public/aleria.png";
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
+import {
+  ResizablePanelGroup,
+  ResizablePanel,
+  ResizableHandle,
+} from "@/components/ui/resizable";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.js",
@@ -158,22 +162,23 @@ export default function ChatView({
               </div>
             )}
           </div>
-            <ChatSendForm
-              onSubmit={onSubmit}
-              inputValue={input}
-              onChange={handleInputChange}
-              agent={agent}
-              preview={preview}
-              isLoading={isLoading}
-            />
+          <ChatSendForm
+            onSubmit={onSubmit}
+            inputValue={input}
+            onChange={handleInputChange}
+            agent={agent}
+            preview={preview}
+            isLoading={isLoading}
+          />
         </ResizablePanel>
         <ResizableHandle withHandle />
-        <ResizablePanel className="flex bg-slate-800 h-screen p-2 overflow-scroll items-center" defaultSize={15} minSize={0}>
-          <div
-            className="flex"
-            ref={setContainerRef}
-          >
-            <h1 className="text-2xl text-white text-center">
+        <ResizablePanel
+          className="flex bg-muted/50 h-screen p-2 overflow-scroll items-center"
+          defaultSize={15}
+          minSize={0}
+        >
+          <div className="flex" ref={setContainerRef}>
+            <h1 className="text-2xl text-muted-foreground text-center">
               pdf viewer will be here in the next update
             </h1>
             {/* <Document file="/JCDecaux for Tawasal - Dubai International Airport.pdf">
