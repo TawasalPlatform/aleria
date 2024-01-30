@@ -45,7 +45,7 @@ def extract_function_calls(completion):
     return [json.loads(fn.text) for fn in functions]
 
 async def generate_hermes(messages, engine, funcs, old_tokenizer):
-    print('enter generate hermes')
+    # print('enter generate hermes')
     try:
         tokenizer = deepcopy(old_tokenizer)
         serialized_funcs = [serialize_function_to_json(a) for a in funcs]
@@ -77,9 +77,9 @@ Focus on last user message, use previous one only if last is unclear.<|im_end|>"
 <|im_start|>assistant
 '''
         tokenizer.chat_template = template
-        print('FUNCGEN PASSED TOKENIZER')
+        # print('FUNCGEN PASSED TOKENIZER')
         prompt = tokenizer.apply_chat_template(messages, tokenize=False)
-        print(f'FUNCGEN PROMPT_ : {prompt}')
+        # print(f'FUNCGEN PROMPT_ : {prompt}')
         
         gens = []
         async for gen in engine.generate(prompt, SamplingParams(max_tokens=256, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
