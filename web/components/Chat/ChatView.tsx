@@ -93,47 +93,42 @@ export default function ChatView({
   // console.log(docIdsToFilenames);
 
   return (
-    <ResizablePanelGroup direction="horizontal">
-      <div className="flex gap-4 justify-between px-4 max-h-screen">
-        <ResizablePanel
-          className="min-w-[45rem] max-w-[45rem] relative space-y-2 w-1/2 pb-32 bg-no-repeat bg-center overflow-scroll top-0 left-0"
-          defaultSize={30}
-          minSize={60}
-        >
-          <div
-            style={{
-              backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
-              backgroundSize: 300,
-            }}
-          >
-            {messages.map(({ role, content }: any) => {
-              // const jsonFields = getJsons(content);
+    <div className="px-4 relative space-y-2 pb-32 bg-no-repeat bg-center overflow-scroll top-0 left-0">
+      <div
+        style={{
+          backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
+          backgroundSize: 300,
+        }}
+        className="flex flex-col gap-2"
+      >
+        {messages.map(({ role, content }: any) => {
+          // const jsonFields = getJsons(content);
 
-              // useEffect(
-              //   function () {
-              //     jsonFields?.forEach((fn: any) => {
-              //       if (fn.name === "retrieve_result") {
-              //         setFilenames();
-              //       }
-              //     });
-              //   },
-              //   [jsonFields]
-              // );
+          // useEffect(
+          //   function () {
+          //     jsonFields?.forEach((fn: any) => {
+          //       if (fn.name === "retrieve_result") {
+          //         setFilenames();
+          //       }
+          //     });
+          //   },
+          //   [jsonFields]
+          // );
 
-              return (
-                <div key={nanoid()}>
-                  <Markdown
-                    remarkPlugins={[remarkGfm]}
-                    components={{ h4: ChatLoadingState }}
-                    className={cn(
-                      "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
-                      role === "user" && userCn
-                    )}
-                  >
-                    {extractJsonFields(content)}
-                  </Markdown>
+          return (
+            <div key={nanoid()}>
+              <Markdown
+                remarkPlugins={[remarkGfm]}
+                components={{ h4: ChatLoadingState }}
+                className={cn(
+                  "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
+                  role === "user" && userCn
+                )}
+              >
+                {extractJsonFields(content)}
+              </Markdown>
 
-                  {/* {m.role === "assistant" && (
+              {/* {m.role === "assistant" && (
                     <div className="flex gap-2 text-muted-foreground mt-3 ml-3">
                       <button>
                         <ThumbsDown size={14} />
@@ -153,48 +148,23 @@ export default function ChatView({
                       )}
                     </div>
                   )} */}
-                </div>
-              );
-            })}
-            {isLoading && (
-              <div className="flex">
-                <Loader2 className="animate-spin text-primary" />
-              </div>
-            )}
+            </div>
+          );
+        })}
+        {isLoading && (
+          <div className="flex">
+            <Loader2 className="animate-spin text-primary" />
           </div>
-          <ChatSendForm
-            onSubmit={onSubmit}
-            inputValue={input}
-            onChange={handleInputChange}
-            agent={agent}
-            preview={preview}
-            isLoading={isLoading}
-          />
-        </ResizablePanel>
-        <ResizableHandle withHandle />
-        <ResizablePanel
-          className="flex bg-muted/50 h-screen p-2 overflow-scroll items-center"
-          defaultSize={15}
-          minSize={0}
-        >
-          <div className="flex" ref={setContainerRef}>
-            <h1 className="text-2xl text-muted-foreground text-center">
-              pdf viewer will be here in the next update
-            </h1>
-            {/* <Document file="/JCDecaux for Tawasal - Dubai International Airport.pdf">
-              <Page pageNumber={1} width={pageWidth} />
-              <hr className="my-2" />
-              <Page pageNumber={2} width={pageWidth} />
-              <hr className="my-2" />
-              <Page pageNumber={3} width={pageWidth} />
-              <hr className="my-2" />
-              <Page pageNumber={4} width={pageWidth} />
-              <hr className="my-2" />
-              <Page pageNumber={5} width={pageWidth} />
-            </Document> */}
-          </div>
-        </ResizablePanel>
+        )}
       </div>
-    </ResizablePanelGroup>
+      <ChatSendForm
+        onSubmit={onSubmit}
+        inputValue={input}
+        onChange={handleInputChange}
+        agent={agent}
+        preview={preview}
+        isLoading={isLoading}
+      />
+    </div>
   );
 }
