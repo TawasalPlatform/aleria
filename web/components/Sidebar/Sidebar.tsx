@@ -1,21 +1,12 @@
 import React from "react";
 import Link from "next/link";
-import { ChevronRight, Settings } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { ScrollArea } from "../ui/scroll-area";
 
 import { SidebarLink } from "@/components/Sidebar/SidebarLink";
-import { ModeToggle } from "../mode-toggle";
 import { getAgentList } from "@/app/actions";
 import { Badge } from "@/components/ui/badge";
-import { SignOutButton } from "@/components/Sidebar/SignOutButton";
-
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { SidebarDropdown } from "@/components/Sidebar/SidebarDropdown";
 
 async function Sidebar() {
   const links = await getAgentList();
@@ -63,22 +54,9 @@ async function Sidebar() {
         </div>
       </ScrollArea>
 
-      {/* ЗАКРЕПИТЬ ВНИЗУ */}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline">
-            <Settings size={18} className="mr-1" /> user@name.com
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem>
-            <ModeToggle />
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <SignOutButton />
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="flex grow items-end">
+        <SidebarDropdown />
+      </div>
     </div>
   );
 }
