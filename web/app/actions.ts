@@ -142,3 +142,16 @@ export async function del(id: string) {
     throw err;
   }
 }
+
+export async function getUserData() {
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  }
+  try {
+    return await supabase().auth.getUser()
+  } catch (err) {
+    console.log('error while getting user data');
+    throw err;
+  }
+}

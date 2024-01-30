@@ -13,14 +13,14 @@ import { SignOutButton } from "@/components/Sidebar/SignOutButton";
 import React from "react";
 import { useTheme } from "next-themes";
 
-export const SidebarDropdown = () => {
+export const SidebarDropdown = ({ email }: { email: string | undefined }) => {
   const { setTheme } = useTheme();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild className="w-full">
         <Button variant="outline">
-          <Settings size={18} className="mr-1" /> user@name.com
+          <Settings size={18} className="mr-1" /> {email}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

@@ -4,12 +4,14 @@ import { ChevronRight } from "lucide-react";
 import { ScrollArea } from "../ui/scroll-area";
 
 import { SidebarLink } from "@/components/Sidebar/SidebarLink";
-import { getAgentList } from "@/app/actions";
+import { getAgentList, getUserData } from "@/app/actions";
 import { Badge } from "@/components/ui/badge";
 import { SidebarDropdown } from "@/components/Sidebar/SidebarDropdown";
 
 async function Sidebar() {
   const links = await getAgentList();
+  const userData = await getUserData();
+  const userEmail = userData?.data?.user?.email;
 
   return (
     <div className="w-full sticky top-0 h-screen flex flex-col border-r py-4 px-4 pt-12">
@@ -55,7 +57,7 @@ async function Sidebar() {
       </ScrollArea>
 
       <div className="flex grow items-end">
-        <SidebarDropdown />
+        <SidebarDropdown email={userEmail} />
       </div>
     </div>
   );
