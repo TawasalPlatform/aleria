@@ -43,21 +43,6 @@ async function Sidebar() {
               action-small-v1.0-alpha
             </Badge>
           </Link>
-          {/* <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon">
-                <Settings size={18} />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem>
-                <ModeToggle />
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <SignOutButton />
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu> */}
         </div>
 
         <Link
@@ -77,6 +62,23 @@ async function Sidebar() {
           ))}
         </div>
       </ScrollArea>
+
+      {/* ЗАКРЕПИТЬ ВНИЗУ */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline">
+            <Settings size={18} className="mr-1" /> user@name.com
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem>
+            <ModeToggle />
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <SignOutButton />
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }
