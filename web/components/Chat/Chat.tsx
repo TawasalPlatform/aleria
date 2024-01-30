@@ -72,8 +72,8 @@ export default function Chat({ id, agent, preview }: ChatProps) {
 
   async function onDeleteKnowledge(fileName: string) {
     if (knowledge && agent && id) {
-        const formattedKnowledge: Knowledge[] = knowledge?.filter((file) => file.name != fileName)
-        setDeleting(fileName)
+      const formattedKnowledge: Knowledge[] = knowledge?.filter((file) => file.name != fileName)
+      setDeleting(fileName)
       try {
         await setAgent(id, {
           ...agent,
@@ -89,48 +89,42 @@ export default function Chat({ id, agent, preview }: ChatProps) {
   }
 
   return (
-    <div className={cn("w-full flex flex-col justify-between transition-all")}>
-      <div>
-        <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
-          <div className="flex justify-between">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center">
-                <h1 className="text-3xl font-bold">{agent?.name}</h1>
-                <div className="flex flex-col gap-2 ml-2">
-                  <ChatTooltip
-                    knowledge={agent?.knowledge}
-                    isDeletingKnowledge={isDeletingKnowledge}
-                    onDeleteKnowledge={onDeleteKnowledge}
-                  />
-                </div>
-              </div>
-            </div>
-            <ChatActions
-              error={error}
-              isLoading={isLoading}
-              reload={reload}
-              messages={messages}
-              onClear={onClear}
-              onDelete={onDelete}
-              preview={preview}
+    <div className="w-full flex flex-col justify-between transition-all">
+      <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
+        <div className="flex justify-between">
+          <div className="flex items-center gap-2">
+            <h1 className="text-3xl font-bold">{agent?.name}</h1>
+            <ChatTooltip
+              knowledge={agent?.knowledge}
+              isDeletingKnowledge={isDeletingKnowledge}
+              onDeleteKnowledge={onDeleteKnowledge}
             />
           </div>
-          <ChatHeader
-            preview={preview}
-            instructions={instructions}
+          <ChatActions
+            error={error}
+            isLoading={isLoading}
+            reload={reload}
             messages={messages}
+            onClear={onClear}
+            onDelete={onDelete}
+            preview={preview}
           />
         </div>
-        <ChatView
-          messages={messages}
-          isLoading={isLoading}
-          input={input}
-          handleInputChange={handleInputChange}
-          handleSubmit={handleSubmit}
-          agent={agent}
+        <ChatHeader
           preview={preview}
+          instructions={instructions}
+          messages={messages}
         />
       </div>
+      <ChatView
+        messages={messages}
+        isLoading={isLoading}
+        input={input}
+        handleInputChange={handleInputChange}
+        handleSubmit={handleSubmit}
+        agent={agent}
+        preview={preview}
+      />
     </div>
   );
 }
