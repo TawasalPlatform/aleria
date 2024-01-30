@@ -32,7 +32,7 @@ export const SidebarDropdown = ({ email }: { email: string | undefined }) => {
               Toggle theme
             </>
           </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent align="end">
+          <DropdownMenuSubContent>
             <DropdownMenuItem onClick={() => setTheme("light")}>
               Light
             </DropdownMenuItem>
