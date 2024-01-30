@@ -402,34 +402,9 @@ class ChatCompletionRequestWithDocs(BaseModel):
     repetition_penalty: Optional[float] = 1.0
     min_p: Optional[float] = 0.0
 
-@app.post("/v1/chat/completions")
-async def create_chat_completion(request: ChatCompletionRequestWithDocs):
-    print('GENERATION_START_')
-
-    async def completion_stream_generator() -> AsyncGenerator[str, None]:
-        error_check_ret = await check_model(request)
-        if error_check_ret:
-            print('WRONG MODEL NAME')
-
-        model_name = request.model
-        request_id = f"cmpl-{random_uuid()}"
-        created_time = int(time.monotonic())
-        chunk_object_type = "chat.completion.chunk"
-
-        if not request.max_tokens:
-            print('REQUEST MAX TOKENS IS NOT SET SETTING TO 2048')
-            request.max_tokens = 2048
-
-        ### FORMING FCALLS
-        messages = request.messages
-        fcalls = await function_calls(messages, engine=engine, funcs=[search_online, retrieve, search_in_stocks], old_tokenizer=tokenizer)
-
-        ### EXECUTING FCALLS
-        results = []
-        fcalls_str = str(fcalls)
+async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, model_name, request, fdict):
         if fcalls and (len(fcalls) < 6):
             for fcall in fcalls:
-                print(f'entering {str(fcall)}')
                 try:
                     fname = fcall['name']
                     fargs = fcall['arguments']
@@ -447,7 +422,6 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
                             model=model_name)
 
                         data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                        print(data)
                         yield f"data: {data}\n\n"
                         
                     if fname == 'retrieve':
@@ -455,11 +429,6 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
                             print('injecting doc id')
                             fargs['doc_ids'] = request.doc_ids
 
-                    fdict = {
-                        'search_online': search_online_headlines,
-                        'retrieve': retrieve,
-                        'search_in_stocks': search_in_stocks
-                    }
                     result = await fdict[fname](**fargs)
                     
                     if fname == 'retrieve':
@@ -518,50 +487,27 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
                                     data = chunk.json(exclude_unset=True, ensure_ascii=False)
                                     yield f"data: {data}\n\n"
                         ttext = ''.join(total_text)
-                        results.append(ttext)
+                        yield ttext
                     else:
-                        results.append(result)
-                    print(f"COMPLETE {fcall}")
-                except Exception as e:
-                    print(f"FCALL FAIL: {e}")
-        results = [str(a) for a in results if a and a != [None]]
-        print('results of funccalls')
-        print(results)
-
-        if results:
-            fcalls = '\n\n'.join(results)
-        else:
-            fcalls = ''
-
-        temp_tokenizer = deepcopy(tokenizer)
-        if fcalls:
-            temp_tokenizer.chat_template = """<|im_start|>system
-You are smart assistant that have acess to a lot of helpfull functions:
-You can 'search_online' for current data,
-You can 'retrieve' from user documents and company database,
-You can 'search_in_stocks' for UAE stock exchange prices.
-You called functions:
-""" + str(fcalls_str) + """
-The result of completion is:
-""" + str(fcalls) + """
-Use this info to answer user question. Which is
-If no relevant info is provided, tell user about that and try to find reason like search failed, or docs are irrelevant.<|im_end|>
-{% for message in messages %}
-{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
-{% endfor %}
-<|im_start|>assistant
-"""
-        else:
-            temp_tokenizer.chat_template = tokenizer.chat_template
-            
-        prompt = temp_tokenizer.apply_chat_template(
-            conversation=request.messages,
-            tokenize=False,
-            add_generation_prompt=True)
-        del(temp_tokenizer)
-
-        print(f'Prompt: {prompt}')
-        sampling_params = SamplingParams(
+                        if fname == 'retrieve':
+                            yield str({'context':result.get('context'),'pages':result.get('pages')})
+                        else:
+                            yield result
+                except:
+                    yield f'{fname} failed'
+                    
+def setup_completions(request):
+        if not request.max_tokens:
+            print('REQUEST MAX TOKENS IS NOT SET SETTING TO 2048')
+            request.max_tokens = 2048
+        model_name = request.model
+        request_id = f"cmpl-{random_uuid()}"
+        created_time = int(time.monotonic())
+        chunk_object_type = "chat.completion.chunk"
+        return model_name, request_id, created_time, chunk_object_type
+    
+def setup_sampling_params(request) -> SamplingParams:
+        return SamplingParams(
             n=request.n,
             presence_penalty=request.presence_penalty,
             frequency_penalty=request.frequency_penalty,
@@ -579,96 +525,154 @@ If no relevant info is provided, tell user about that and try to find reason lik
             skip_special_tokens=request.skip_special_tokens,
             spaces_between_special_tokens=request.spaces_between_special_tokens
         )
+        
+def setup_tokenizer(tokenizer, fcalls, results):
+    tokenizer.chat_template = """<|im_start|>system
+You are smart assistant that have acess to a lot of helpfull functions:
+You can 'search_online' for current data,
+You can 'retrieve' from user documents and company database,
+You can 'search_in_stocks' for UAE stock exchange prices.
+You called functions:
+""" + str(fcalls) + """
+The result of completion is:
+""" + str(results) + """
+Use this info to answer user question. Which is
+If no relevant info is provided, tell user about that and try to find reason like search failed, or docs are irrelevant.<|im_end|>
+{% for message in messages %}
+{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
+{% endfor %}
+<|im_start|>assistant"""
+
+def get_role(request) -> str:
+    if request.add_generation_prompt:
+        return response_role
+    else:
+        return request.messages[-1]["role"]
+
+async def handle_echo(request, request_id, chunk_object_type, created_time, model_name, role):
+    if request.echo:
+        last_msg_content = ""
+        if request.messages and isinstance(request.messages, list):
+            last_message = request.messages[-1]
+            if last_message.get("content") and last_message.get("role") == role:
+                last_msg_content = last_message["content"]
+
+        if last_msg_content:
+            for i in range(request.n):
+                choice_data = ChatCompletionResponseStreamChoice(
+                    index=i,
+                    delta=DeltaMessage(content=last_msg_content),
+                    finish_reason=None)
+                chunk = ChatCompletionStreamResponse(
+                    id=request_id,
+                    object=chunk_object_type,
+                    created=created_time,
+                    choices=[choice_data],
+                    model=model_name)
+                data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                yield f"data: {data}\n\n"
+    
+
+async def handle_response_stream(result_generator, request, request_id, chunk_object_type, created_time, model_name):
+    # Send response for each token for each request.n (index)
+    previous_texts = [""] * request.n
+    previous_num_tokens = [0] * request.n
+    finish_reason_sent = [False] * request.n
+    FINAL_RESPONSE = []
+    async for res in result_generator:
+        res: RequestOutput
+        for output in res.outputs:
+            i = output.index
+
+            if finish_reason_sent[i]:
+                continue
+            if output.finish_reason is None:
+                # Send token-by-token response for each request.n
+                delta_text = output.text[len(previous_texts[i]):]
+                FINAL_RESPONSE.append(delta_text)
+                previous_texts[i] = output.text
+                previous_num_tokens[i] = len(output.token_ids)
+                choice_data = ChatCompletionResponseStreamChoice(
+                    index=i,
+                    delta=DeltaMessage(content=delta_text),
+                    finish_reason=None)
+                chunk = ChatCompletionStreamResponse(
+                    id=request_id,
+                    object=chunk_object_type,
+                    created=created_time,
+                    choices=[choice_data],
+                    model=model_name)
+                data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                # print(data)
+                yield f"data: {data}\n\n"
+            else:
+                # Send the finish response for each request.n only once
+                print('enter last token')
+                prompt_tokens = len(res.prompt_token_ids)
+                final_usage = UsageInfo(
+                    prompt_tokens=prompt_tokens,
+                    completion_tokens=previous_num_tokens[i],
+                    total_tokens=prompt_tokens + previous_num_tokens[i],
+                )
+                choice_data = ChatCompletionResponseStreamChoice(
+                    index=i, delta=[], finish_reason=output.finish_reason)
+                chunk = ChatCompletionStreamResponse(
+                    id=request_id,
+                    object=chunk_object_type,
+                    created=created_time,
+                    choices=[choice_data],
+                    model=model_name)
+                if final_usage is not None:
+                    chunk.usage = final_usage
+                data = chunk.json(exclude_unset=True,
+                                exclude_none=True,
+                                ensure_ascii=False)
+                # print(data)
+                yield f"data: {data}\n\n"
+                finish_reason_sent[i] = True
+    # Send the final done message after all response.n are finished
+    print(f'FINAL RESPONSE: {FINAL_RESPONSE}')
+
+@app.post("/v1/chat/completions")
+async def create_chat_completion(request: ChatCompletionRequestWithDocs):
+    async def completion_stream_generator() -> AsyncGenerator[str, None]:
+        if await check_model(request):
+            print('WRONG MODEL NAME')
+        
+        model_name, request_id, created_time, chunk_object_type = setup_completions(request)
+
+        FUNCTION_SIGNATURES = [search_online, retrieve, search_in_stocks]
+        FUNCTION_MAP = {'search_online': search_online_headlines, 'retrieve': retrieve, 'search_in_stocks': search_in_stocks}
+        
+        FCALLS_CONTEXT_MESSAGES = -5 #LAST 5
+        fcalls = await function_calls(request.messages[FCALLS_CONTEXT_MESSAGES:], engine=engine, funcs=FUNCTION_SIGNATURES, old_tokenizer=tokenizer)
+        
+        results = []
+        async for data in execute_fcalls(fcalls, request_id, chunk_object_type, created_time, model_name, request, FUNCTION_MAP):
+            if str(data).startswith('data: '): 
+                yield data
+            else: results.append(str(data))
+                
+        if results: results = '\n\n'.join(results)
+        print(f'RESULTS_: {results}')
+
+        setup_tokenizer(tokenizer, fcalls, results)
+
+        prompt = tokenizer.apply_chat_template(
+            conversation=request.messages,
+            tokenize=False
+        )
+        sampling_params = setup_sampling_params(request)
         result_generator = engine.generate(prompt, sampling_params, request_id)
 
-        def get_role() -> str:
-            if request.add_generation_prompt:
-                return response_role
-            else:
-                return request.messages[-1]["role"]
+        role = get_role(request)
+        
+        async for data in handle_echo(request, request_id, chunk_object_type, created_time, model_name, role):
+            yield data
 
-        role = get_role()
-        if request.echo:
-            last_msg_content = ""
-            if request.messages and isinstance(
-                    request.messages, list) and request.messages[-1].get(
-                        "content") and request.messages[-1].get(
-                            "role") == role:
-                last_msg_content = request.messages[-1]["content"]
-            if last_msg_content:
-                for i in range(request.n):
-                    choice_data = ChatCompletionResponseStreamChoice(
-                        index=i,
-                        delta=DeltaMessage(content=last_msg_content),
-                        finish_reason=None)
-                    chunk = ChatCompletionStreamResponse(
-                        id=request_id,
-                        object=chunk_object_type,
-                        created=created_time,
-                        choices=[choice_data],
-                        model=model_name)
-                    data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                    # print(data)
-                    yield f"data: {data}\n\n"
-
-        # Send response for each token for each request.n (index)
-        previous_texts = [""] * request.n
-        previous_num_tokens = [0] * request.n
-        finish_reason_sent = [False] * request.n
-        FINAL_RESPONSE = []
-        async for res in result_generator:
-            res: RequestOutput
-            for output in res.outputs:
-                i = output.index
-
-                if finish_reason_sent[i]:
-                    continue
-                if output.finish_reason is None:
-                    # Send token-by-token response for each request.n
-                    delta_text = output.text[len(previous_texts[i]):]
-                    FINAL_RESPONSE.append(delta_text)
-                    previous_texts[i] = output.text
-                    previous_num_tokens[i] = len(output.token_ids)
-                    choice_data = ChatCompletionResponseStreamChoice(
-                        index=i,
-                        delta=DeltaMessage(content=delta_text),
-                        finish_reason=None)
-                    chunk = ChatCompletionStreamResponse(
-                        id=request_id,
-                        object=chunk_object_type,
-                        created=created_time,
-                        choices=[choice_data],
-                        model=model_name)
-                    data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                    # print(data)
-                    yield f"data: {data}\n\n"
-                else:
-                    # Send the finish response for each request.n only once
-                    print('enter last token')
-                    prompt_tokens = len(res.prompt_token_ids)
-                    final_usage = UsageInfo(
-                        prompt_tokens=prompt_tokens,
-                        completion_tokens=previous_num_tokens[i],
-                        total_tokens=prompt_tokens + previous_num_tokens[i],
-                    )
-                    choice_data = ChatCompletionResponseStreamChoice(
-                        index=i, delta=[], finish_reason=output.finish_reason)
-                    chunk = ChatCompletionStreamResponse(
-                        id=request_id,
-                        object=chunk_object_type,
-                        created=created_time,
-                        choices=[choice_data],
-                        model=model_name)
-                    if final_usage is not None:
-                        chunk.usage = final_usage
-                    data = chunk.json(exclude_unset=True,
-                                    exclude_none=True,
-                                    ensure_ascii=False)
-                    # print(data)
-                    yield f"data: {data}\n\n"
-                    finish_reason_sent[i] = True
-        # Send the final done message after all response.n are finished
-        print(f'FINAL RESPONSE: {FINAL_RESPONSE}')
+        async for data in handle_response_stream(result_generator, request, request_id, chunk_object_type, created_time, model_name):
+            yield data 
+                       
         yield "data: [DONE]\n\n"
     return StreamingResponse(completion_stream_generator(),
                                 media_type="text/event-stream")
@@ -735,7 +739,7 @@ async def search_online_headlines(query: str) -> str:
                         'stock_price': kg.get('stock_price', ''),
                         'description':kg.get('description', ''),
                         'founders':kg.get('founders', ''),
-                        'headquarters':kg.get('founders', ''),
+                        'headquarters':kg.get('headquarters', ''),
                         'born':kg.get('born', '')
             }
             if knowledge:
