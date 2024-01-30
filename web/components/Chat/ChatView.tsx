@@ -96,7 +96,7 @@ export default function ChatView({
     <ResizablePanelGroup direction="horizontal">
       <div className="flex gap-4 justify-between px-4 max-h-screen">
         <ResizablePanel
-          className="min-w-[45rem] relative space-y-2 w-1/2 pb-32 bg-no-repeat bg-center overflow-scroll top-0 left-0"
+          className="min-w-[45rem] max-w-[45rem] relative space-y-2 w-1/2 pb-32 bg-no-repeat bg-center overflow-scroll top-0 left-0"
           defaultSize={30}
           minSize={60}
         >
