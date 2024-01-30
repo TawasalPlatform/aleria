@@ -73,7 +73,7 @@ export default function Create() {
   }
 
   return (
-    <div className="flex flex-col md:flex-row w-full relative">
+    <div className="flex flex-col md:flex-row w-full relative max-h-[calc(100vh_+_100px)] overflow-hidden">
       <Tabs
         defaultValue="configure"
         className={`flex justify-center pt-4 md:hidden`}
