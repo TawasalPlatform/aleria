@@ -402,34 +402,9 @@ class ChatCompletionRequestWithDocs(BaseModel):
     repetition_penalty: Optional[float] = 1.0
     min_p: Optional[float] = 0.0
 
-@app.post("/v1/chat/completions")
-async def create_chat_completion(request: ChatCompletionRequestWithDocs):
-    print('GENERATION_START_')
-
-    async def completion_stream_generator() -> AsyncGenerator[str, None]:
-        error_check_ret = await check_model(request)
-        if error_check_ret:
-            print('WRONG MODEL NAME')
-
-        model_name = request.model
-        request_id = f"cmpl-{random_uuid()}"
-        created_time = int(time.monotonic())
-        chunk_object_type = "chat.completion.chunk"
-
-        if not request.max_tokens:
-            print('REQUEST MAX TOKENS IS NOT SET SETTING TO 2048')
-            request.max_tokens = 2048
-
-        ### FORMING FCALLS
-        messages = request.messages
-        fcalls = await function_calls(messages, engine=engine, funcs=[search_online, retrieve, search_in_stocks], old_tokenizer=tokenizer)
-
-        ### EXECUTING FCALLS
-        results = []
-        fcalls_str = str(fcalls)
+async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, model_name, request):
         if fcalls and (len(fcalls) < 6):
             for fcall in fcalls:
-                print(f'entering {str(fcall)}')
                 try:
                     fname = fcall['name']
                     fargs = fcall['arguments']
@@ -447,7 +422,6 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
                             model=model_name)
 
                         data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                        print(data)
                         yield f"data: {data}\n\n"
                         
                     if fname == 'retrieve':
@@ -518,20 +492,46 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
                                     data = chunk.json(exclude_unset=True, ensure_ascii=False)
                                     yield f"data: {data}\n\n"
                         ttext = ''.join(total_text)
-                        results.append(ttext)
+                        yield ttext
                     else:
-                        results.append(result)
+                        yield result
                     print(f"COMPLETE {fcall}")
-                except Exception as e:
-                    print(f"FCALL FAIL: {e}")
-        results = [str(a) for a in results if a and a != [None]]
-        print('results of funccalls')
-        print(results)
+                except:
+                    yield f'{fname} failed'
 
+@app.post("/v1/chat/completions")
+async def create_chat_completion(request: ChatCompletionRequestWithDocs):
+    async def completion_stream_generator() -> AsyncGenerator[str, None]:
+        if await check_model(request):
+            print('WRONG MODEL NAME')
+
+        model_name = request.model
+        request_id = f"cmpl-{random_uuid()}"
+        created_time = int(time.monotonic())
+        chunk_object_type = "chat.completion.chunk"
+
+        if not request.max_tokens:
+            print('REQUEST MAX TOKENS IS NOT SET SETTING TO 2048')
+            request.max_tokens = 2048
+
+        fcalls = await function_calls(request.messages, engine=engine, funcs=[search_online, retrieve, search_in_stocks], old_tokenizer=tokenizer)
+
+        ### EXECUTING FCALLS
+        print('results of funccalls')
+        fcalls_str = str(fcalls)
+        
+        results = []
+        async for data in execute_fcalls(fcalls, request_id, chunk_object_type, created_time, model_name, request):
+            if str(data).startswith('data: '):
+                yield data
+            else:
+                results.append(str(data))
         if results:
             fcalls = '\n\n'.join(results)
         else:
             fcalls = ''
+            
+        print(f'RESULTS_: {results}')
 
         temp_tokenizer = deepcopy(tokenizer)
         if fcalls:
