@@ -95,11 +95,11 @@ export default function ChatView({
   return (
     <ResizablePanelGroup className="flex" direction="horizontal">
       <ResizablePanel
-        className="flex gap-4 justify-between px-4 max-h-[calc(100vh_-_110px)] relative min-h-[600px] min-w-[80%]"
+        className="flex gap-4 justify-between px-4 max-h-[calc(100vh_-_100px)] relative min-h-[600px] min-w-[80%]"
         defaultSize={80}
       >
         <div
-          className="space-y-2 w-full pb-32 bg-no-repeat bg-center relative overflow-scroll max-h-[calc(100vh_-_100px)]"
+          className="space-y-2 w-full pb-32 bg-no-repeat bg-center relative overflow-scroll max-h-[calc(100vh_-_110px)]"
           style={{
             backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
             backgroundSize: 300,
@@ -147,15 +147,19 @@ export default function ChatView({
           isLoading={isLoading}
         />
       </ResizablePanel>
-      <ResizableHandle withHandle />
-      <ResizablePanel
-        defaultSize={20}
-        minSize={0}
-        maxSize={50}
-        className="px-4 text-center max-h-screen flex align-middle items-center"
-      >
-        <p>pdf view will be here in the next update</p>
-      </ResizablePanel>
+      {!preview && (
+        <>
+          <ResizableHandle withHandle />
+          <ResizablePanel
+            defaultSize={20}
+            minSize={0}
+            maxSize={50}
+            className="px-4 text-center max-h-screen flex align-middle items-center"
+          >
+            <p>pdf view will be here in the next update</p>
+          </ResizablePanel>
+        </>
+      )}
     </ResizablePanelGroup>
   );
 }

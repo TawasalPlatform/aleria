@@ -23,7 +23,7 @@ export default function ChatSendForm({
   isLoading,
 }: ChatSendForm) {
   return (
-    <div className="w-full p-[1%] bg-card absolute left-0 bottom-0 h-[100px]">
+    <div className="w-full p-[1%] bg-card absolute left-0 bottom-0 h-[110px]">
       <form onSubmit={onSubmit} className="w-full flex items-center ">
         {!preview && agent && <UpdateChatKnowledge hidden agent={agent} />}
         <Textarea

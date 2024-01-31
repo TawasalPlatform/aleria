@@ -89,7 +89,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
   }
 
   return (
-    <div className="w-full flex flex-col justify-between transition-all">
+    <div className="w-full flex flex-col justify-between transition-all overflow-hidden max-h-[calc(100vh_-_40px)]">
       <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
         <div className="flex justify-between">
           <div className="flex items-center gap-2">
