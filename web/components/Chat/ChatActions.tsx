@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Settings, Trash2, X } from "lucide-react";
+import { Trash2, X, MoreVertical } from "lucide-react";
 import { ChatRequestOptions, Message } from "ai";
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import React from "react";
@@ -35,7 +35,7 @@ export default function ChatActions(props: ChatActions) {
         <DropdownMenu>
           <DropdownMenuTrigger asChild className="w-full">
             <Button variant="outline">
-              <Settings size={18} className="mr-1" />
+              <MoreVertical size={18} className="mr-1" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
