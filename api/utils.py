@@ -45,22 +45,18 @@ def extract_function_calls(completion):
     return [json.loads(fn.text) for fn in functions]
 
 async def generate_hermes(messages, engine, funcs, old_tokenizer):
-    # print('enter generate hermes')
+    # messages = [a for a in messages if a.get('role') == 'user']
+    print(f'GENERATE HERMES messages: {str(messages)}')
     try:
         tokenizer = deepcopy(old_tokenizer)
         serialized_funcs = [serialize_function_to_json(a) for a in funcs]
         serialized_funcs = '\n'.join(serialized_funcs)
         fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
         prefix = f"""<|im_start|>system
-Extract possible queries from user messages and form function calls based on them.
-You only answer with functioncalls or [NONEED].
-
-You can 'search_online' for current data,
-You can 'retrieve' from user documents and company database,
-You can 'search_in_stocks' for UAE stock exchange prices.
-Below is full list of available functions and their signatures:
+You are function caller, you have this functions:
 
 {serialized_funcs}
+
 To use them respond with:
 <multiplefunctions>
     <functioncall> {fn} </functioncall>
@@ -68,17 +64,16 @@ To use them respond with:
     ..
 </multiplefunctions>
 
-Focus on last user message, use previous one only if last is unclear.<|im_end|>"""
-        
+Only answer with functioncalls or empty sequence.<|im_end|>"""
+
         template = prefix + '''
 {% for message in messages %}
 {{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
 {% endfor %}
 <|im_start|>assistant'''
         tokenizer.chat_template = template
-        # print('FUNCGEN PASSED TOKENIZER')
         prompt = tokenizer.apply_chat_template(messages, tokenize=False)
-        # print(f'FUNCGEN PROMPT_ : {prompt}')
+        print(f'FUNCGEN PROMPT_ : {prompt}')
         
         gens = []
         async for gen in engine.generate(prompt, SamplingParams(max_tokens=256, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
