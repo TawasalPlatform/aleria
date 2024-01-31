@@ -20,7 +20,7 @@ export const ChatTooltip = ({ knowledge, isDeletingKnowledge, onDeleteKnowledge 
           </p>
         </TooltipTrigger>
         { knowledge && knowledge?.length > 0 && (
-          <TooltipContent>
+          <TooltipContent side="bottom" avoidCollisions>
             <ul className="list-disc py-2 pl-4 flex-col gap-1">
               {_.uniqBy(knowledge, "name").map(({ name }) => (
                 <li key={name} className="flex items-center gap-1">

@@ -6,7 +6,6 @@ import ChatActions from "./ChatActions";
 import ChatHeader from "./ChatHeader";
 import ChatView from "./ChatView";
 
-import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { del, setAgent } from "@/app/actions";
 import { useEffect, useState } from "react";
@@ -120,12 +119,14 @@ export default function Chat({ id, agent, preview }: ChatProps) {
       </div>
       <ChatView
         messages={messages}
+        setMessages={setMessages}
         isLoading={isLoading}
         input={input}
         handleInputChange={handleInputChange}
         handleSubmit={handleSubmit}
         agent={agent}
         preview={preview}
+        reload={reload}
       />
       </ResizablePanel>
       {!preview && (

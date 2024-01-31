@@ -93,7 +93,7 @@ export async function pushAgentHistory(id: string, message: Message) {
     revalidatePath("/chat/" + id);
     revalidatePath("/");
   } catch (err) {
-    console.log('error while fetching history');
+    console.log('error while pushing history');
     throw err;
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent } from "react";
+import { FormEvent, useState } from "react";
 import { Message, nanoid } from "ai";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -11,12 +11,8 @@ import { ChatLoadingState } from "./ChatLoadingState";
 import ChatSendForm from "./ChatSendForm";
 import useChatAutoScroll from "./useChatAutoScroll";
 import bg from "@/public/aleria.png";
-import {
-  ResizablePanelGroup,
-  ResizablePanel,
-  ResizableHandle,
-} from "@/components/ui/resizable";
-import { PdfViewer } from "@/components/Chat/PdfPreview";
+import { RefreshCcw, Pencil, SaveIcon, X } from "lucide-react";
+import { MessageOnEdit } from "@/components/Chat/MessageOnEdit";
 
 interface ChatView {
   messages: Message[];
@@ -26,9 +22,13 @@ interface ChatView {
   handleSubmit: any;
   agent: any;
   preview: any;
+  reload: any;
+  setMessages: (messages: Message[]) => void;
 }
 
-export default function ChatView({ messages, isLoading, input, handleInputChange, handleSubmit, agent, preview, }: ChatView) {
+export default function ChatView({ messages, isLoading, input, handleInputChange, handleSubmit, agent, preview, reload, setMessages }: ChatView) {
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
@@ -55,19 +55,32 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
           backgroundSize: 300,
         }}
       >
-        {messages.map(({ role, content }: any) => {
+        {messages.map(({ role, content }: any, index) => {
           return (
             <div key={nanoid()}>
-              <Markdown
-                remarkPlugins={[remarkGfm]}
-                components={{ h4: ChatLoadingState }}
-                className={cn(
-                  "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
-                  role === "user" && userCn
-                )}
-              >
-                {extractJsonFields(content)}
-              </Markdown>
+              {isEditing && index === messages.length - 2 ? (
+                <MessageOnEdit setMessages={setMessages} message={content} setIsEditing={setIsEditing} agent={agent} index={index} reload={reload} messages={messages} />
+              ) : (
+                <>
+                  <Markdown
+                    key={index}
+                    remarkPlugins={[remarkGfm]}
+                    components={{ h4: ChatLoadingState }}
+                    className={cn(
+                      "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
+                      role === "user" && userCn
+                    )}
+                  >
+                    {extractJsonFields(content)}
+                  </Markdown>
+                  {index === messages.length - 1 && role ==='assistant' && (
+                    <div className="flex gap-4 px-2">
+                      <RefreshCcw size={15} />
+                      <Pencil size={15} onClick={() => setIsEditing(true)} />
+                    </div>
+                  )}
+                </>
+              )}
             </div>
           );
         })}
