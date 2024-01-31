@@ -48,7 +48,7 @@ export default function ChatView({
     handleSubmit(e);
   }
 
-  useChatAutoScroll(isLoading, messages);
+  const chatRef = useChatAutoScroll(isLoading, messages);
 
   const userCn =
     "ml-auto bg-primary text-green-900 dark:text-primary-foreground";
@@ -60,6 +60,7 @@ export default function ChatView({
         defaultSize={80}
       >
         <div
+          ref={chatRef}
           className="space-y-2 w-full pb-32 bg-no-repeat bg-center relative overflow-scroll max-h-[calc(100vh_-_80px)]"
           style={{
             backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
