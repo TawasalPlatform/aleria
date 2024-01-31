@@ -19,7 +19,7 @@ export default function ChatLayout({
       <ResizablePanel defaultSize={20} minSize={16}>
         <Sidebar />
       </ResizablePanel>
-      <ResizableHandle withHandle />
+      <ResizableHandle />
       <ResizablePanel defaultSize={80} minSize={70}>
         <div className="px-4 py-2 bg-destructive text-destructive-foreground text-sm font-semibold">
           Technical works 31 January. Model will be unstable.

@@ -152,9 +152,9 @@ export default function ChatView({
         defaultSize={20}
         minSize={0}
         maxSize={50}
-        className="px-4 text-center max-h-screen"
+        className="px-4 text-center max-h-screen flex align-middle items-center"
       >
-        <p>pdf-viewer will be here in the next update</p>
+        <p>pdf view will be here in the next update</p>
       </ResizablePanel>
     </ResizablePanelGroup>
   );

@@ -14,7 +14,7 @@ async function Sidebar() {
   const userEmail = userData?.data?.user?.email;
 
   return (
-    <div className="w-full sticky top-0 h-screen flex flex-col border-r py-4 px-4 pt-12">
+    <div className="w-full sticky top-0 h-screen flex flex-col py-4 px-4 pt-12">
       <div className="bg-slate-900 absolute top-0 left-0 right-0 -w-full text-white px-4 py-2 mb-4 text-sm">
         monitoring:{" "}
         <a href="/search_pipeline.html" className="text-blue-500">
