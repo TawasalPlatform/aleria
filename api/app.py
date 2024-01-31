@@ -324,7 +324,7 @@ async def function_calls(messages, engine, funcs, old_tokenizer):
         if not res:
             print('No fcalls needed')
             return None
-        gen = res.outputs[0].text
+        gen = res.outputs[-1].text
         gens.append(gen)
         print(f'FUNCTION CALL GENERATION: {str(gen)}')
         try:
@@ -526,18 +526,22 @@ def setup_sampling_params(request) -> SamplingParams:
             spaces_between_special_tokens=request.spaces_between_special_tokens
         )
         
-def setup_tokenizer(tokenizer, fcalls, results):
+def setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=None):
+    
+    fcall_report = 'You called no functions yet.\n'
+    if fcalls:
+        fcall_report = str([a.get('name') for a in fcalls])
+        fcall_report = f'You called functions: {fcall_report}\n'
+     
+    completion_results = ''
+    if results:   
+        completion_results = f'The result of completion is {str(results)}\nUse this info to help user.\n'
+    
     tokenizer.chat_template = """<|im_start|>system
-You are smart assistant that have acess to a lot of helpfull functions:
-You can 'search_online' for current data,
-You can 'retrieve' from user documents and company database,
-You can 'search_in_stocks' for UAE stock exchange prices.
-You called functions:
-""" + str(fcalls) + """
-The result of completion is:
-""" + str(results) + """
-Use this info to answer user question. Which is
-If no relevant info is provided, tell user about that and try to find reason like search failed, or docs are irrelevant.<|im_end|>
+You are smart assistant with access to internet, user and company database.
+""" + fcall_report + """
+""" + completion_results + """
+If the information is insufficient, inform the user and provide them with the most relevant data.<|im_end|>
 {% for message in messages %}
 {{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
 {% endfor %}
@@ -635,16 +639,28 @@ async def handle_response_stream(result_generator, request, request_id, chunk_ob
 
 @app.post("/v1/chat/completions")
 async def create_chat_completion(request: ChatCompletionRequestWithDocs):
+    print(f'req : {str(request)}')    
     async def completion_stream_generator() -> AsyncGenerator[str, None]:
         if await check_model(request):
             print('WRONG MODEL NAME')
+            
+        CONTEXT_MESSAGES = -5
+        request.messages = request.messages[CONTEXT_MESSAGES:]
         
+        request.messages = [a for a in request.messages if a.get('role') != 'system']
+        for a in request.messages:
+            try:
+                a['content'] = a['content'].strip()
+            except:
+                pass
+        
+        print(f'req without system messages: {request.messages}')    
         model_name, request_id, created_time, chunk_object_type = setup_completions(request)
 
         FUNCTION_SIGNATURES = [search_online, retrieve, search_in_stocks]
         FUNCTION_MAP = {'search_online': search_online_headlines, 'retrieve': retrieve, 'search_in_stocks': search_in_stocks}
         
-        FCALLS_CONTEXT_MESSAGES = -5 #LAST 5
+        FCALLS_CONTEXT_MESSAGES = -3
         fcalls = await function_calls(request.messages[FCALLS_CONTEXT_MESSAGES:], engine=engine, funcs=FUNCTION_SIGNATURES, old_tokenizer=tokenizer)
         
         results = []
@@ -660,10 +676,14 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
 
         prompt = tokenizer.apply_chat_template(
             conversation=request.messages,
-            tokenize=False
+            tokenize=False,
         )
+        tokens = tokenizer(prompt).input_ids
+        print(f'PROMPT_ :{tokenizer.decode(tokens)}')
+        print(f'PROMPT LEN: {len(tokens)}')
         sampling_params = setup_sampling_params(request)
-        result_generator = engine.generate(prompt, sampling_params, request_id)
+        result_generator = engine.generate(prompt=prompt, sampling_params=sampling_params, request_id=request_id, prompt_token_ids=tokens)
+        # result_generator = engine.generate(prompt, sampling_params=sampling_params, request_id=request_id, tokens=tokens)
 
         role = get_role(request)
         
@@ -714,7 +734,7 @@ async def search_online(query: str) -> List:
 
 async def search_online_headlines(query: str) -> str:
     """
-    Searches data online via serpapi may take long time to complete.
+    Searches data online via serpapi.
     query (str): The query to search online.
     Returns:
         str: dict containing organic_results, top_stories and knowledge graph.
@@ -726,11 +746,11 @@ async def search_online_headlines(query: str) -> str:
     try:
         search_organic = search.get('organic_results')
         if search_organic:
-            search_organic = [{'title':a.get('title'), 'link':a.get('link')} for a in search_organic]
+            search_organic = [{'title':a.get('title'), 'snippet': a.get('snippet'), 'link':a.get('link')} for a in search_organic]
 
         search_top_stories = search.get('top_stories')
         if search_top_stories:
-            search_top_stories = [{'title':a.get('title'), 'link':a.get('link')} for a in search_top_stories]
+            search_top_stories = [{'title':a.get('title'), 'snippet': a.get('snippet'), 'link':a.get('link')} for a in search_top_stories]
         
         kg = search.get('knowledge_graph')
         if kg:
@@ -893,17 +913,13 @@ async def summarize_search(query:str, links:List[str], request:Request):
 # @app.get("/v2/retrieve")
 async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:
     """
-    Retrieves data from own database based on the given query and doc_ids.
-    This is most important function in terms of retrieval data.
-    Our database contains private info, such as resumes, internal memos, presentations and office docs.
+    Retrieves data from user database based on the given query.
+    If user refers to our database or some pdf, he probably wants this.
+    Can also be used with random queries to forward info on user questions like what is in my db.
 
-    If user uses 'our' in his messages, more likely he refers this database
-
-    If doc_ids are not provided result will be None.
     query (str): The query string for data retrieval.
-    doc_ids (list): List of strings with document ids to search it.
     Returns:
-        Optional[dict]: A dictionary containing the retrieved data, or None if an error occurs.
+        Optional[dict]: A dictionary containing the retrieved data.
     """
     print(f'doc_ids_type: type(doc_ids)')
     if not doc_ids:
@@ -962,12 +978,10 @@ async def retrieve_onlystr(query: str, doc_ids: str) -> Optional[dict]:
 async def search_in_stocks(index_name: str) -> Optional[dict]:
     """
     Retrieves JSON data related to stock market indices, stocks, and exchanges based on the provided ticker.
-
-    Parameters:
+    However, only has access to UAE stocks. If user asks about USA or EU stocks its better to search online.
     index_name (str): Ticker of stock to retrieve info.
-
     Returns:
-    Optional[dict]: A dictionary containing the JSON data if the query is successful; otherwise, None if an error occurs or if the query does not match any data.    
+        Optional[dict]: A dictionary containing the JSON data if the query is successful; otherwise, None if an error occurs or if the query does not match any data.    
     """
     headers = {'authorization': 'Fake 1234'}
     url = f'https://stocks.tawasal.ae/search?input={index_name}'
