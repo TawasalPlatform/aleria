@@ -86,7 +86,9 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
 
   return (
     <ResizablePanelGroup className="flex" direction="horizontal">
-      <ResizablePanel className="flex gap-4 justify-between px-4 max-h-[calc(100vh_-_110px)] relative min-h-[600px] min-w-[80%]" defaultSize={80}>
+      <ResizablePanel
+        className="flex gap-4 justify-between px-4 max-h-[calc(100vh_-_110px)] relative min-h-[600px] min-w-[80%]"
+        defaultSize={80}>
         <div
           className="space-y-2 w-full pb-32 px-3 bg-no-repeat bg-center relative overflow-scroll max-h-[calc(100vh_-_100px)]"
           style={{
@@ -136,10 +138,14 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
           isLoading={isLoading}
         />
       </ResizablePanel>
-      <ResizableHandle withHandle />
-      <ResizablePanel defaultSize={20} minSize={12} className="max-h-screen">
-        <p>pdf-viewer will be here in the next update</p>
-      </ResizablePanel>
+      {!preview && (
+        <>
+          <ResizableHandle withHandle />
+          <ResizablePanel defaultSize={20} minSize={12} className="max-h-screen">
+            <p>pdf-viewer will be here in the next update</p>
+          </ResizablePanel>
+        </>
+      )}
     </ResizablePanelGroup>
   );
 }
