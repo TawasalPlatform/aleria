@@ -53,8 +53,9 @@ async def generate_hermes(messages, engine, funcs, old_tokenizer):
         serialized_funcs = '\n'.join(serialized_funcs)
         fn = """{"name": "function_name", "arguments": {"arg_1": "value_1", "arg_2": value_2, ...}}"""
         prefix = f"""<|im_start|>system
-You are function caller, you have this functions:
-
+You are function caller, you have internet access and access to user documents in company database.
+Do not use functions if user says hello. Answer with [noneed] instead.
+You have this functions:
 {serialized_funcs}
 
 To use them respond with:
@@ -64,7 +65,8 @@ To use them respond with:
     ..
 </multiplefunctions>
 
-Only answer with functioncalls or empty sequence.<|im_end|>"""
+Only answer with functioncalls or empty sequence.
+Do not use functions if user says hello or just talks to you.<|im_end|>"""
 
         template = prefix + '''
 {% for message in messages %}

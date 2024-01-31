@@ -537,8 +537,13 @@ def setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=None):
     if results:   
         completion_results = f'The result of completion is {str(results)}\nUse this info to help user.\n'
     
+    if not user_system_prompt:
+        user_system_prompt = 'smart assistant'
+        
+    user_system_prompt = user_system_prompt.replace('<|im_start|>','').replace('<|im_end|>','')
+    
     tokenizer.chat_template = """<|im_start|>system
-You are smart assistant with access to internet, user and company database.
+You are """ + user_system_prompt + """ with access to internet, user and company database.
 """ + fcall_report + """
 """ + completion_results + """
 If the information is insufficient, inform the user and provide them with the most relevant data.<|im_end|>
@@ -647,6 +652,13 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         CONTEXT_MESSAGES = -5
         request.messages = request.messages[CONTEXT_MESSAGES:]
         
+        system_messages = [a for a in request.messages if a.get('role') == 'system']
+        if system_messages:
+            system_prompt = system_messages[-1].get('content')
+        else:
+            system_prompt = None
+
+        print(f'user system prompt: {system_prompt}')
         request.messages = [a for a in request.messages if a.get('role') != 'system']
         for a in request.messages:
             try:
@@ -671,8 +683,8 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
                 
         if results: results = '\n\n'.join(results)
         print(f'RESULTS_: {results}')
+        setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=system_prompt)
 
-        setup_tokenizer(tokenizer, fcalls, results)
 
         prompt = tokenizer.apply_chat_template(
             conversation=request.messages,
@@ -720,10 +732,11 @@ class SearchResult(BaseModel):
 
 async def search_online(query: str) -> List:
     """
-    Searches data online via serpapi may take long time to complete.
+    Searches data online based on user query. Costs money. 
+    Only use if you dont know answer or user asks for something online, lately (2024 year) or nieche thing you dont know.
     query (str): The query string for online search.
     Returns:
-        str: dict containing organic_results, top_stories and knowledge graph.
+        str: search result
     """
     search = GoogleSearch({
         "api_key": "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
