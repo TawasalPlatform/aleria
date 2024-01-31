@@ -58,7 +58,7 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
         {messages.map(({ role, content }: any, index) => {
           return (
             <div key={nanoid()}>
-              {isEditing && index === messages.length - 2 ? (
+              {isEditing && index === messages.length - 2 && role === 'user' ? (
                 <MessageOnEdit
                   setMessages={setMessages}
                   message={content}
@@ -81,7 +81,7 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
                   >
                     {extractJsonFields(content)}
                   </Markdown>
-                  {index === messages.length - 1 && role ==='assistant' && !isLoading && (
+                  {index === messages.length - 1 && role ==='assistant' && !isLoading && !isEditing && (
                     <div className="flex gap-4 px-2">
                       <RefreshCcw size={15} onClick={reload} />
                       <Pencil size={15} onClick={() => setIsEditing(true)} />
@@ -105,6 +105,7 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
         agent={agent}
         preview={preview}
         isLoading={isLoading}
+        isEditing={isEditing}
       />
     </div>
   );

@@ -12,6 +12,7 @@ interface ChatSendForm {
   inputValue: string;
   isLoading: boolean;
   onChange: ChangeEventHandler<HTMLTextAreaElement> | undefined;
+  isEditing: boolean
 }
 
 export default function ChatSendForm({
@@ -21,6 +22,7 @@ export default function ChatSendForm({
   agent,
   preview,
   isLoading,
+  isEditing
 }: ChatSendForm) {
   return (
     <div className="w-full p-[1%] bg-card absolute left-0 bottom-0 h-[90px]">
@@ -33,7 +35,7 @@ export default function ChatSendForm({
           rows={1}
           className="text-md min-h-[44px]"
         />
-        <Button type="submit" className="ml-4" disabled={isLoading}>
+        <Button type="submit" className="ml-4" disabled={isLoading || isEditing}>
           {isLoading ? (
             <Loader2 className="animate-spin" />
           ) : (
