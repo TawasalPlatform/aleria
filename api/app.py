@@ -720,7 +720,8 @@ class SearchResult(BaseModel):
 
 async def search_online(query: str) -> List:
     """
-    Searches data online via serpapi may take long time to complete.
+    Searches data online based on user query. Costs money. 
+    Only use if you dont know answer or user asks for something online, lately (2024 year) or nieche thing you dont know.
     query (str): The query string for online search.
     Returns:
         str: dict containing organic_results, top_stories and knowledge graph.
