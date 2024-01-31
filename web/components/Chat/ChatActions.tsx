@@ -1,6 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { RefreshCcw, Trash2, X } from "lucide-react";
+import { Settings, Trash2, X } from "lucide-react";
 import { ChatRequestOptions, Message } from "ai";
+import { DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import React from "react";
+import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 
 interface ChatActions {
   error: Error | undefined
@@ -13,21 +16,9 @@ interface ChatActions {
 }
 
 export default function ChatActions(props: ChatActions) {
-  const { error, reload, messages, preview, isLoading, onClear, onDelete } = props
+  const { messages, preview, isLoading, onClear, onDelete } = props
   return (
-    <div>
-      {error && (
-        <Button
-          disabled={isLoading}
-          size="sm"
-          variant="outline"
-          className="text-muted-foreground mr-2"
-          onClick={() => reload()}
-        >
-          <RefreshCcw size={16} className="mr-1" />
-          Reload
-        </Button>
-      )}
+    <div className="flex gap-4 items-center">
       {messages.length > 0 && (
         <Button
           disabled={isLoading}
@@ -41,16 +32,19 @@ export default function ChatActions(props: ChatActions) {
         </Button>
       )}
       {!preview && (
-        <Button
-          disabled={isLoading}
-          size="sm"
-          variant="ghost"
-          className="text-muted-foreground"
-          onClick={onDelete}
-        >
-          <Trash2 size={16} className="mr-1" />
-          Delete Agent
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild className="w-full">
+            <Button variant="outline">
+              <Settings size={18} className="mr-1" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={onDelete}>
+                <Trash2 size={16} className="mr-1" />
+                Delete Agent
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       )}
     </div>
   )
