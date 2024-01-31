@@ -64,7 +64,7 @@ To use them respond with:
 </multiplefunctions>
 
 Only answer with functioncalls or empty sequence.
-Try not to use functions without purpose.<|im_end|>"""
+Do not use functions if user says hello or just talks to you.<|im_end|>"""
 
         template = prefix + '''
 {% for message in messages %}
