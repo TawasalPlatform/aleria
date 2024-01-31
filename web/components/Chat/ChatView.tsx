@@ -11,7 +11,7 @@ import { ChatLoadingState } from "./ChatLoadingState";
 import ChatSendForm from "./ChatSendForm";
 import useChatAutoScroll from "./useChatAutoScroll";
 import bg from "@/public/aleria.png";
-import { RefreshCcw, Pencil, SaveIcon, X } from "lucide-react";
+import { RefreshCcw, Pencil } from "lucide-react";
 import { MessageOnEdit } from "@/components/Chat/MessageOnEdit";
 
 interface ChatView {
@@ -59,7 +59,15 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
           return (
             <div key={nanoid()}>
               {isEditing && index === messages.length - 2 ? (
-                <MessageOnEdit setMessages={setMessages} message={content} setIsEditing={setIsEditing} agent={agent} index={index} reload={reload} messages={messages} />
+                <MessageOnEdit
+                  setMessages={setMessages}
+                  message={content}
+                  setIsEditing={setIsEditing}
+                  agent={agent}
+                  index={index}
+                  reload={reload}
+                  messages={messages}
+                />
               ) : (
                 <>
                   <Markdown
@@ -73,9 +81,9 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
                   >
                     {extractJsonFields(content)}
                   </Markdown>
-                  {index === messages.length - 1 && role ==='assistant' && (
+                  {index === messages.length - 1 && role ==='assistant' && !isLoading && (
                     <div className="flex gap-4 px-2">
-                      <RefreshCcw size={15} />
+                      <RefreshCcw size={15} onClick={reload} />
                       <Pencil size={15} onClick={() => setIsEditing(true)} />
                     </div>
                   )}
