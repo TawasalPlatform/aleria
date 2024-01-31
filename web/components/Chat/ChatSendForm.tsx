@@ -23,7 +23,7 @@ export default function ChatSendForm({
   isLoading,
 }: ChatSendForm) {
   return (
-    <div className="w-full p-[1%] bg-card absolute left-0 bottom-0 h-[110px]">
+    <div className="w-full p-[1%] bg-card absolute left-0 bottom-0 h-[80px]">
       <form onSubmit={onSubmit} className="w-full flex items-center ">
         {!preview && agent && <UpdateChatKnowledge hidden agent={agent} />}
         <Textarea
@@ -43,7 +43,7 @@ export default function ChatSendForm({
           )}
         </Button>
       </form>
-      <p className="text-xs text-destructive mt-2 ml-10">
+      <p className="text-xs text-destructive mt-2 ml-10 whitespace-nowrap">
         Can be inaccurate, wrong, messy. Proceed with caution. Action Model is
         very alpha software.
       </p>
