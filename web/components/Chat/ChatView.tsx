@@ -44,7 +44,15 @@ const resizeObserverOptions = {};
 
 const maxWidth = 800;
 
-export default function ChatView({ messages, isLoading, input, handleInputChange, handleSubmit, agent, preview, }: ChatView) {
+export default function ChatView({
+  messages,
+  isLoading,
+  input,
+  handleInputChange,
+  handleSubmit,
+  agent,
+  preview,
+}: ChatView) {
   const [containerRef, setContainerRef] = useState<HTMLElement | null>(null);
   const [containerWidth, setContainerWidth] = useState<number>();
 
@@ -86,9 +94,12 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
 
   return (
     <ResizablePanelGroup className="flex" direction="horizontal">
-      <ResizablePanel className="flex gap-4 justify-between px-4 max-h-[calc(100vh_-_110px)] relative min-h-[600px] min-w-[80%]" defaultSize={80}>
+      <ResizablePanel
+        className="flex gap-4 justify-between px-4 max-h-[calc(100vh_-_110px)] relative min-h-[600px] min-w-[80%]"
+        defaultSize={80}
+      >
         <div
-          className="space-y-2 w-full pb-32 px-3 bg-no-repeat bg-center relative overflow-scroll max-h-[calc(100vh_-_100px)]"
+          className="space-y-2 w-full pb-32 bg-no-repeat bg-center relative overflow-scroll max-h-[calc(100vh_-_100px)]"
           style={{
             backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
             backgroundSize: 300,
@@ -137,7 +148,12 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
         />
       </ResizablePanel>
       <ResizableHandle withHandle />
-      <ResizablePanel defaultSize={20} minSize={12} className="max-h-screen">
+      <ResizablePanel
+        defaultSize={20}
+        minSize={0}
+        maxSize={50}
+        className="px-4 text-center max-h-screen"
+      >
         <p>pdf-viewer will be here in the next update</p>
       </ResizablePanel>
     </ResizablePanelGroup>

@@ -22,7 +22,7 @@ export default function ChatLayout({
       <ResizableHandle withHandle />
       <ResizablePanel defaultSize={80} minSize={70}>
         <div className="px-4 py-2 bg-destructive text-destructive-foreground text-sm font-semibold">
-          Technical works 30 January. Model will be unstable.
+          Technical works 31 January. Model will be unstable.
         </div>
         {children}
         <Toaster />
