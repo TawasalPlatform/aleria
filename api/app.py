@@ -649,14 +649,14 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         if await check_model(request):
             print('WRONG MODEL NAME')
             
-        CONTEXT_MESSAGES = -5
-        request.messages = request.messages[CONTEXT_MESSAGES:]
-        
         system_messages = [a for a in request.messages if a.get('role') == 'system']
         if system_messages:
             system_prompt = system_messages[-1].get('content')
         else:
             system_prompt = None
+            
+        CONTEXT_MESSAGES = -5
+        request.messages = request.messages[CONTEXT_MESSAGES:]
 
         print(f'user system prompt: {system_prompt}')
         request.messages = [a for a in request.messages if a.get('role') != 'system']
