@@ -538,12 +538,12 @@ def setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=None):
         completion_results = f'The result of completion is {str(results)}\nUse this info to help user.\n'
 
     if not user_system_prompt:
-        user_system_prompt = 'smart assistant'
-
+        user_system_prompt = 'You are smart assistant'
+        
     user_system_prompt = user_system_prompt.replace('<|im_start|>','').replace('<|im_end|>','')
 
     tokenizer.chat_template = """<|im_start|>system
-You are """ + user_system_prompt + """ with access to internet, user and company database.
+""" + user_system_prompt + """ with access to internet, user and company database.
 """ + fcall_report + """
 """ + completion_results + """
 If the information is insufficient, inform the user and provide them with the most relevant data.<|im_end|>
@@ -551,6 +551,18 @@ If the information is insufficient, inform the user and provide them with the mo
 {{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
 {% endfor %}
 <|im_start|>assistant"""
+
+#     tokenizer.chat_template = """{{bos_token}}"""+user_system_prompt+""" with access to the internet, user, and company database.
+# """+fcall_report+"""
+# """+completion_results+"""
+# If the information is insufficient, inform the user and provide them with the most relevant data.
+# {% for message in messages %}
+# {% if message['role'] == 'user' %}
+# {{'[INST] ' + message['content'] + ' [/INST]'}}
+# {% elif message['role'] == 'assistant' %}
+# {{message['content']}}
+# {% endif %}
+# {% endfor %}"""
 
 def get_role(request) -> str:
     if request.add_generation_prompt:
@@ -644,7 +656,7 @@ async def handle_response_stream(result_generator, request, request_id, chunk_ob
 
 @app.post("/v1/chat/completions")
 async def create_chat_completion(request: ChatCompletionRequestWithDocs):
-    print(f'req : {str(request)}')
+    print(f'req : {str(request)}')    
     async def completion_stream_generator() -> AsyncGenerator[str, None]:
         if await check_model(request):
             print('WRONG MODEL NAME')

@@ -73,6 +73,17 @@ Do not use functions if user says hello or just talks to you.<|im_end|>"""
 {{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
 {% endfor %}
 <|im_start|>assistant'''
+
+#         template =  """{{bos_token}}"""+prefix+"""
+# {% for message in messages %}
+# {% if message['role'] == 'user' %}
+# {{'[INST] ' + message['content'] + ' [/INST]'}}
+# {% elif message['role'] == 'assistant' %}
+# {{message['content']}}
+# {% endif %}
+# {% endfor %}"""
+
+
         tokenizer.chat_template = template
         prompt = tokenizer.apply_chat_template(messages, tokenize=False)
         print(f'FUNCGEN PROMPT_ : {prompt}')
