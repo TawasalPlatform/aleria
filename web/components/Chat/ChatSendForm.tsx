@@ -1,7 +1,7 @@
 import { UpdateChatKnowledge } from "@/components/update-chat-knowledge";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { ChevronRight, Loader2, SaveIcon, X } from "lucide-react";
+import { Check, ChevronRight, Loader2, Pencil, SaveIcon, X, XCircle } from "lucide-react";
 import { Agent } from "@/types/common";
 import { ChangeEvent, ChangeEventHandler, Dispatch, FormEvent, SetStateAction, useState } from "react";
 import { ChatRequestOptions, Message } from "ai";
@@ -68,23 +68,32 @@ export default function ChatSendForm({ onSubmit, inputValue, onChange, agent, pr
   return (
     <div className="w-full p-[1%] bg-card absolute left-0 bottom-0 h-[90px]">
       {isEditing && (
-        <div>
-          {editedMessage}
+        <div className="py-2 flex gap-2 items-center">
+          <div className="flex border-r-[accent] border-r-2 border-solid pr-2">
+            <Pencil size={20} />
+          </div>
+          <div className="flex items-center justify-between w-full">
+            <div className="flex max-h-[35px] overflow-scroll">
+              {editedMessage}
+            </div>
+            <XCircle size={20} onClick={() => setIsEditing(false)} />
+          </div>
         </div>
       )}
       {isEditing ? (
         <div className="w-full flex items-center">
+          {!preview && agent && <UpdateChatKnowledge hidden agent={agent} />}
           <Textarea
-            className="text-md min-h-[44px] border-[blue]"
+            className="text-md min-h-[44px]"
             onChange={e => onEdit(e)}
             onFocus={e => onFocus(e)}
             autoFocus
+            rows={1}
           >
             {editedMessage}
           </Textarea>
-          <div className="flex gap-2">
-            <X size={20} onClick={() => setIsEditing(false)} className="text-[red]" />
-            <SaveIcon size={20} onClick={handleSaveEdited} />
+          <div className="flex pl-2">
+            <Check size={20} onClick={handleSaveEdited}/>
           </div>
         </div>
       ) : (
