@@ -31,16 +31,13 @@ export async function POST(req: Request) {
 
   const systemPrompt = `Your name is ${name}. Strictly act this: ${instructions}. ${prompt}`;
 
-  const messagesWithSystemPrompt: ChatMessage[] =
-    messages.length === 1
-      ? [
-          {
-            role: "system",
-            content: systemPrompt,
-          },
-          ...messages,
-        ]
-      : clearContext(messages);
+  const messagesWithSystemPrompt: ChatMessage[] = [
+    {
+      role: "system",
+      content: systemPrompt,
+    },
+    ...clearContext(messages),
+  ];
 
   console.log("messages:", messagesWithSystemPrompt);
 
@@ -67,8 +64,8 @@ export async function POST(req: Request) {
             completion,
           },
           null,
-          2,
-        ),
+          2
+        )
       );
 
       await setAgent(id, {
