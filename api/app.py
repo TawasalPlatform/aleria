@@ -432,8 +432,11 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
                         if getattr(request, 'doc_ids', None):
                             print('injecting doc id')
                             fargs['doc_ids'] = request.doc_ids
-
-                    result = await fdict[fname](**fargs)
+                    
+                    try:
+                        result = await fdict[fname](**fargs)
+                    except Exception as e:
+                        print(f'SUPER CRITICAL: {str(e)}')
                     print(f'COMPLETED FUNC : {fname}, RESULT: {str(result)}')
                     
                     if fname == 'retrieve':
@@ -459,28 +462,15 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
                         except Exception as e:
                             print('DOC IDS AND PAGES FAILED ON')
                             print(e)
-
-                    if inspect.isasyncgen(result):
-                        print('GENERATOR DETECTED')
-                        total_text = []
-
-                        previous_texts = [""] * request.n
-                        previous_num_tokens = [0] * request.n
-                        finish_reason_sent = [False] * request.n
-
-                        async for res in result:
-                            res: RequestOutput
-                            for output in res.outputs:
-                                i = output.index
-                                if finish_reason_sent[i]:
-                                    continue
-                                if output.finish_reason is None:
-                                    delta_text = output.text[len(previous_texts[i]):]
-                                    total_text.append(delta_text)
-                                    previous_texts[i] = output.text
-                                    previous_num_tokens[i] = len(output.token_ids)
+                            
+                    if fname == 'generate_image_from_prompt':
+                        print('ENTER GENERATE IMAGE FROM PROMPT STREAM')
+                        try:
+                            async for status_message in result:
+                                if status_message:
+                                    delta_text = json.dumps(status_message)
                                     choice_data = ChatCompletionResponseStreamChoice(
-                                        index=i,
+                                        index=0,
                                         delta=DeltaMessage(content=delta_text),
                                         finish_reason=None)
                                     chunk = ChatCompletionStreamResponse(
@@ -491,14 +481,19 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
                                         model=model_name)
                                     data = chunk.json(exclude_unset=True, ensure_ascii=False)
                                     yield f"data: {data}\n\n"
-                        ttext = ''.join(total_text)
-                        yield ttext
+                                else:
+                                    print('NO MESSAGE IN IMAGE GEN CRITICAL')
+                        except Exception as e:
+                            print(f'YIELD ERROR CRITICAL: {e}')
                     else:
                         if fname == 'retrieve':
                             yield str({'context':result.get('context'),'pages':result.get('pages')})
+                        if fname == 'generate_image_from_prompt':
+                            yield 'Image is shown to user'
                         else:
                             yield result
-                except:
+                except Exception as e:
+                    print(e)
                     yield f'{fname} failed'
 
 def setup_completions(request):
@@ -689,7 +684,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         model_name, request_id, created_time, chunk_object_type = setup_completions(request)
 
         FUNCTION_SIGNATURES = [search_online, retrieve, search_in_stocks, generate_image_from_prompt]
-        FUNCTION_MAP = {'search_online': search_online_headlines, 'retrieve': retrieve, 'search_in_stocks': search_in_stocks, 'generate_image_from_prompt': generate_image_from_prompt}
+        FUNCTION_MAP = {'search_online': search_online_headlines, 'retrieve': retrieve, 'search_in_stocks': search_in_stocks, 'generate_image_from_prompt': generate_image_from_prompt_async_gen}
 
         FCALLS_CONTEXT_MESSAGES = -3
         fcalls = await function_calls(request.messages[FCALLS_CONTEXT_MESSAGES:], engine=engine, funcs=FUNCTION_SIGNATURES, old_tokenizer=tokenizer)
