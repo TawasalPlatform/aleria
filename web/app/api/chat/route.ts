@@ -42,7 +42,7 @@ export async function POST(req: Request) {
         ]
       : clearContext(messages);
 
-  console.log('messages:', messagesWithSystemPrompt)
+  console.log("messages:", messagesWithSystemPrompt);
 
   const chatBody: ChatQuery & { doc_ids: string[] } = {
     stream: true,
@@ -67,8 +67,8 @@ export async function POST(req: Request) {
             completion,
           },
           null,
-          2
-        )
+          2,
+        ),
       );
 
       await setAgent(id, {

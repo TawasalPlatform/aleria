@@ -1,13 +1,15 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 
-export default function Error({ error, reset, }: {
+export default function Error({
+  error,
+  reset,
+}: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -15,10 +17,7 @@ export default function Error({ error, reset, }: {
   return (
     <main className="flex h-full flex-col items-center justify-center gap-5">
       <h2 className="text-center">Something went wrong..</h2>
-      <Button
-        type="submit"
-        onClick={() => reset()}
-      >
+      <Button type="submit" onClick={() => reset()}>
         Try again
       </Button>
     </main>

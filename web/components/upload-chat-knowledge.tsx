@@ -33,7 +33,7 @@ export const UploadChatKnowledge = ({
             console.error(`Error uploading file ${index + 1}:`, error);
             throw error;
           }
-        })
+        }),
       );
     } catch (error) {
       console.error("Error uploading files:", error);
@@ -56,7 +56,7 @@ export const UploadChatKnowledge = ({
             headers: {
               Accept: "application/json",
             },
-          }
+          },
         );
 
         const { data }: { data: Document[] } = await response.json();
@@ -76,7 +76,7 @@ export const UploadChatKnowledge = ({
         throw err;
       }
     },
-    [setAgent]
+    [setAgent],
   );
 
   return (

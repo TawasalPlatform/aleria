@@ -22,7 +22,15 @@ interface ChatView {
   preview: any;
 }
 
-export default function ChatView({ messages, isLoading, input, handleInputChange, handleSubmit, agent, preview, }: ChatView) {
+export default function ChatView({
+  messages,
+  isLoading,
+  input,
+  handleInputChange,
+  handleSubmit,
+  agent,
+  preview,
+}: ChatView) {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
@@ -57,7 +65,7 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
                 components={{ h4: ChatLoadingState }}
                 className={cn(
                   "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
-                  role === "user" && userCn
+                  role === "user" && userCn,
                 )}
               >
                 {extractJsonFields(content)}

@@ -19,7 +19,10 @@ interface UploadChatKnowledgeProps {
   hidden?: boolean;
 }
 
-export const UpdateChatKnowledge = ({ agent, hidden }: UploadChatKnowledgeProps) => {
+export const UpdateChatKnowledge = ({
+  agent,
+  hidden,
+}: UploadChatKnowledgeProps) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -37,7 +40,7 @@ export const UpdateChatKnowledge = ({ agent, hidden }: UploadChatKnowledgeProps)
             console.error(`Error uploading file ${index + 1}:`, error);
             throw error;
           }
-        })
+        }),
       );
     } catch (error) {
       console.log("Error uploading files:", error);
@@ -47,37 +50,37 @@ export const UpdateChatKnowledge = ({ agent, hidden }: UploadChatKnowledgeProps)
     }
   };
 
-    return (
-      <div className="flex gap-2">
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              {isLoading ? (
-                <Loader2 className="animate-spin mr-2" />
-              ) : (
-                <label
-                  htmlFor="file"
-                  aria-disabled={isLoading}
-                  className="mr-2 rounded-sm text-muted-foreground cursor-pointer"
-                >
-                  <File size={18} />
-                </label>
-              )}
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Add more files to knowledge</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-        <Input
-          id="file"
-          type="file"
-          accept="application/pdf"
-          onChange={handleFileChange}
-          multiple
-          className={cn("text-sm", hidden && "hidden")}
-          hidden={hidden}
-        />
-      </div>
-    );
+  return (
+    <div className="flex gap-2">
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            {isLoading ? (
+              <Loader2 className="animate-spin mr-2" />
+            ) : (
+              <label
+                htmlFor="file"
+                aria-disabled={isLoading}
+                className="mr-2 rounded-sm text-muted-foreground cursor-pointer"
+              >
+                <File size={18} />
+              </label>
+            )}
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>Add more files to knowledge</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      <Input
+        id="file"
+        type="file"
+        accept="application/pdf"
+        onChange={handleFileChange}
+        multiple
+        className={cn("text-sm", hidden && "hidden")}
+        hidden={hidden}
+      />
+    </div>
+  );
 };

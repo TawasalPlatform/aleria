@@ -1,4 +1,9 @@
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Info, Loader2, X } from "lucide-react";
 import _ from "lodash";
 import { Knowledge } from "@/types/common";
@@ -9,7 +14,11 @@ interface ChatTooltip {
   onDeleteKnowledge: (fileName: string) => void;
 }
 
-export const ChatTooltip = ({ knowledge, isDeletingKnowledge, onDeleteKnowledge }: ChatTooltip) => {
+export const ChatTooltip = ({
+  knowledge,
+  isDeletingKnowledge,
+  onDeleteKnowledge,
+}: ChatTooltip) => {
   return (
     <TooltipProvider>
       <Tooltip>
@@ -19,16 +28,21 @@ export const ChatTooltip = ({ knowledge, isDeletingKnowledge, onDeleteKnowledge 
             {_.uniqBy(knowledge, "name").length} docs
           </p>
         </TooltipTrigger>
-        { knowledge && knowledge?.length > 0 && (
+        {knowledge && knowledge?.length > 0 && (
           <TooltipContent side="bottom" avoidCollisions>
             <ul className="list-disc py-2 pl-4 flex-col gap-1">
               {_.uniqBy(knowledge, "name").map(({ name }) => (
                 <li key={name} className="flex items-center gap-1">
                   {name}
-                  {isDeletingKnowledge === name
-                    ? <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    : <X size={18} className="mr-1" onClick={() => onDeleteKnowledge(name)} />
-                  }
+                  {isDeletingKnowledge === name ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <X
+                      size={18}
+                      className="mr-1"
+                      onClick={() => onDeleteKnowledge(name)}
+                    />
+                  )}
                 </li>
               ))}
             </ul>
@@ -36,5 +50,5 @@ export const ChatTooltip = ({ knowledge, isDeletingKnowledge, onDeleteKnowledge 
         )}
       </Tooltip>
     </TooltipProvider>
-  )
-}
+  );
+};

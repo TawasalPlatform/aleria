@@ -9,14 +9,14 @@ import { UploadChatKnowledge } from "@/components/upload-chat-knowledge";
 import { Dispatch, SetStateAction } from "react";
 
 interface CreateAgentFormProps {
-  onSubmit: (formData: FormData) => void
-  agent: Agent
-  handleSearch: (key: keyof Agent, term: string) => void
-  searchParams: ReadonlyURLSearchParams
-  isFilesLoading: boolean
-  setIsFilesLoading: Dispatch<SetStateAction<boolean>>
-  setAgent: Dispatch<SetStateAction<Agent>>
-  onDelete: (name: string) => void
+  onSubmit: (formData: FormData) => void;
+  agent: Agent;
+  handleSearch: (key: keyof Agent, term: string) => void;
+  searchParams: ReadonlyURLSearchParams;
+  isFilesLoading: boolean;
+  setIsFilesLoading: Dispatch<SetStateAction<boolean>>;
+  setAgent: Dispatch<SetStateAction<Agent>>;
+  onDelete: (name: string) => void;
 }
 
 export default function CreateAgentForm(props: CreateAgentFormProps) {
@@ -28,8 +28,8 @@ export default function CreateAgentForm(props: CreateAgentFormProps) {
     isFilesLoading,
     setIsFilesLoading,
     setAgent,
-    onDelete
-  } = props
+    onDelete,
+  } = props;
 
   return (
     <form action={onSubmit} className="space-y-4">
@@ -88,5 +88,5 @@ export default function CreateAgentForm(props: CreateAgentFormProps) {
       </div>
       <SubmitButton isFilesLoading={isFilesLoading} />
     </form>
-  )
+  );
 }

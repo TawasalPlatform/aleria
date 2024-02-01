@@ -1,7 +1,9 @@
 import { Toaster } from "sonner";
 import Sidebar from "@/components/Sidebar";
 
-export default function CreateAgentLayout({ children }: {
+export default function CreateAgentLayout({
+  children,
+}: {
   children: React.ReactNode;
 }) {
   return (
