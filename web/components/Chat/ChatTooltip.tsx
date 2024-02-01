@@ -33,15 +33,16 @@ export const ChatTooltip = ({
             <ul className="list-disc py-2 pl-4 flex-col gap-1">
               {_.uniqBy(knowledge, "name").map(({ name }) => (
                 <li key={name} className="flex items-center gap-1">
-                  {name}
+                  <a
+                    href={`${process.env.NEXT_PUBLIC_API_URL}/data/docs/${name}`}
+                    className="text-blue-600"
+                  >
+                    {name}
+                  </a>
                   {isDeletingKnowledge === name ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   ) : (
-                    <X
-                      size={18}
-                      className="mr-1"
-                      onClick={() => onDeleteKnowledge(name)}
-                    />
+                    <X size={18} onClick={() => onDeleteKnowledge(name)} />
                   )}
                 </li>
               ))}
