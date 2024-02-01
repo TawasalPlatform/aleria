@@ -12,7 +12,6 @@ import ChatSendForm from "./ChatSendForm";
 import useChatAutoScroll from "./useChatAutoScroll";
 import bg from "@/public/aleria.png";
 import { RefreshCcw, Pencil } from "lucide-react";
-import { MessageOnEdit } from "@/components/Chat/MessageOnEdit";
 
 interface ChatView {
   messages: Message[];
@@ -26,8 +25,20 @@ interface ChatView {
   setMessages: (messages: Message[]) => void;
 }
 
-export default function ChatView({ messages, isLoading, input, handleInputChange, handleSubmit, agent, preview, reload, setMessages }: ChatView) {
+export default function ChatView({
+                                   messages,
+                                   isLoading,
+                                   input,
+                                   handleInputChange,
+                                   handleSubmit,
+                                   agent,
+                                   preview,
+                                   reload,
+                                   setMessages
+                                 }: ChatView) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [editedMessage, setEditedMessage] = useState<string>('');
+  const [editedMsgIndex, setEditedIndex] = useState<number>();
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -38,6 +49,12 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
     });
 
     handleSubmit(e);
+  }
+
+  const startEdit = (message: string) => {
+    setIsEditing(true);
+    setEditedIndex(messages.length - 2)
+    setEditedMessage(message);
   }
 
   const chatRef = useChatAutoScroll(isLoading, messages);
@@ -58,36 +75,22 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
         {messages.map(({ role, content }: any, index) => {
           return (
             <div key={nanoid()}>
-              {isEditing && index === messages.length - 2 && role === 'user' ? (
-                <MessageOnEdit
-                  setMessages={setMessages}
-                  message={content}
-                  setIsEditing={setIsEditing}
-                  agent={agent}
-                  index={index}
-                  reload={reload}
-                  messages={messages}
-                />
-              ) : (
-                <>
-                  <Markdown
-                    key={index}
-                    remarkPlugins={[remarkGfm]}
-                    components={{ h4: ChatLoadingState }}
-                    className={cn(
-                      "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
-                      role === "user" && userCn
-                    )}
-                  >
-                    {extractJsonFields(content)}
-                  </Markdown>
-                  {index === messages.length - 1 && role ==='assistant' && !isLoading && !isEditing && (
-                    <div className="flex gap-4 px-2">
-                      <RefreshCcw size={15} onClick={reload} />
-                      <Pencil size={15} onClick={() => setIsEditing(true)} />
-                    </div>
-                  )}
-                </>
+              <Markdown
+                key={index}
+                remarkPlugins={[remarkGfm]}
+                components={{ h4: ChatLoadingState }}
+                className={cn(
+                  "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
+                  role === "user" && userCn
+                )}
+              >
+                {extractJsonFields(content)}
+              </Markdown>
+              {index === messages.length - 1 && role === 'assistant' && !isLoading && !isEditing && (
+                <div className="flex gap-4 px-2">
+                  <RefreshCcw size={15} onClick={reload} />
+                  <Pencil size={15} onClick={() => startEdit(messages[messages.length - 2].content)} />
+                </div>
               )}
             </div>
           );
@@ -98,6 +101,7 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
           </div>
         )}
       </div>
+
       <ChatSendForm
         onSubmit={onSubmit}
         inputValue={input}
@@ -106,6 +110,11 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
         preview={preview}
         isLoading={isLoading}
         isEditing={isEditing}
+        editedMessage={editedMessage}
+        setIsEditing={setIsEditing}
+        reload={reload}
+        setMessages={setMessages}
+        index={editedMsgIndex}
       />
     </div>
   );
