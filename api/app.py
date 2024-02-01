@@ -1021,6 +1021,88 @@ async def search_in_stocks(index_name: str) -> Optional[dict]:
     except (KeyError, TypeError):
         return None
 
+# async def generate_image_from_prompt_async_gen(prompt: str):
+#     async def generate_image_from_prompt_async(prompt: str):
+#         try:
+#             print('ENTER IMAGE GENERATION')
+#             headers = {'Authorization': '3018c68e-3156-4b89-804c-02b853c4e935', 'Content-Type': 'application/json'}
+#             response = requests.post('https://api.slashimagine.pro/v3/imagine', json={'prompt': prompt, 'mode': 'turbo'}, headers=headers)
+#             print(f'response: {response}')
+#             if response.status_code == 200:
+#                 task_id = response.json().get('taskId')
+#                 if not task_id:
+#                     yield {'error': 'No task ID received'}
+#                     return
+#                 while True:
+#                     await asyncio.sleep(4)  # Async wait before checking the status
+#                     check_response = requests.post('https://api.slashimagine.pro/v3/result', json={'taskId': task_id}, headers=headers)
+#                     print('PASS CHECK RESPONSE')
+#                     if check_response.status_code == 200:
+#                         result = check_response.json()
+#                         print(str(result))
+#                         if result['status'] == 'completed':
+#                             yield {'imageURL': result.get('imageURL')}
+#                             break
+#                         elif result['status'] in ['pending', 'processing']:
+#                             yield {'generation_status':str(result)}
+#                             continue
+#                         else:
+#                             yield {'error': 'Unknown status or error occurred'}
+#                             print(str(result))
+#                             break
+#                     else:
+#                         yield {'error': 'Failed to check task status'}
+#                         break
+#             else:
+#                 yield {'error': 'Failed to start image generation task'}
+#         except Exception as e:
+#             print(str(e))
+#             yield {'error': str(e)}
+#     return generate_image_from_prompt_async(prompt)
+
+import aiohttp
+import asyncio
+import json
+
+async def generate_image_from_prompt_async_gen(prompt: str):
+    async def generate_image_from_prompt_async(prompt: str):
+        async with aiohttp.ClientSession() as session:
+            try:
+                print('ENTER IMAGE GENERATION')
+                headers = {'Authorization': '3018c68e-3156-4b89-804c-02b853c4e935', 'Content-Type': 'application/json'}
+                async with session.post('https://api.slashimagine.pro/v3/imagine', json={'prompt': prompt, 'mode': 'turbo'}, headers=headers) as response:
+                    if response.status == 200:
+                        response_json = await response.json()
+                        task_id = response_json.get('taskId')
+                        if not task_id:
+                            yield {'error': 'No task ID received'}
+                            return
+                        while True:
+                            print('Trying after sleep')
+                            await asyncio.sleep(2)  # Async wait before checking the status
+                            async with session.post('https://api.slashimagine.pro/v3/result', json={'taskId': task_id}, headers=headers) as check_response:
+                                if check_response.status == 200:
+                                    result = await check_response.json()
+                                    print(str(result))
+                                    if result['status'] == 'completed':
+                                        yield {'imageURL': result.get('imageURL')}
+                                        break
+                                    elif result['status'] in ['pending', 'processing']:
+                                        yield {'generation_status': str(result)}
+                                        continue
+                                    else:
+                                        yield {'error': 'Unknown status or error occurred'}
+                                        break
+                                else:
+                                    yield {'error': 'Failed to check task status'}
+                                    break
+                    else:
+                        yield {'error': 'Failed to start image generation task'}
+            except Exception as e:
+                print(str(e))
+                yield {'error': str(e)}
+    return generate_image_from_prompt_async(prompt)
+
 
 async def generate_image_from_prompt(prompt: str) -> dict:
     """
