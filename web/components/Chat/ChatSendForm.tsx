@@ -66,17 +66,19 @@ export default function ChatSendForm({ onSubmit, inputValue, onChange, agent, pr
   };
 
   return (
-    <div className="w-full p-[1%] bg-card absolute left-0 bottom-0 h-[90px]">
+    <div className="w-full p-[1%] bg-card sticky bottom-0">
       {isEditing && (
         <div className="py-2 flex gap-2 items-center">
           <div className="flex border-r-[accent] border-r-2 border-solid pr-2">
             <Pencil size={20} />
           </div>
           <div className="flex items-center justify-between w-full">
-            <div className="flex max-h-[35px] overflow-scroll">
+            <div className="flex max-h-[55px] overflow-scroll">
               {editedMessage}
             </div>
-            <XCircle size={20} onClick={() => setIsEditing(false)} />
+            <div>
+              <XCircle size={20} onClick={() => setIsEditing(false)} />
+            </div>
           </div>
         </div>
       )}
