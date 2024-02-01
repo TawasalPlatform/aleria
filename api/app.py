@@ -463,12 +463,15 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
                             print('DOC IDS AND PAGES FAILED ON')
                             print(e)
 
+                    all_status_messages = []
                     if fname == 'generate_image_from_prompt':
                         print('ENTER GENERATE IMAGE FROM PROMPT STREAM')
                         try:
                             async for status_message in result:
-                                if status_message.get('imageURL'):
-                                    IMGURL = status_message.get('imageURL')
+                                awaited_stat_message = await status_message
+                                all_status_messages.append(awaited_stat_message)
+                                print(all_status_messages)
+                                all_status_messages.append(status_message)
                                 if status_message:
                                     delta_text = json.dumps(status_message)
                                     choice_data = ChatCompletionResponseStreamChoice(
@@ -491,11 +494,7 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
                         if fname == 'retrieve':
                             yield str({'context':result.get('context'),'pages':result.get('pages')})
                         if fname == 'generate_image_from_prompt':
-                            if IMGURL:
-                                print(IMGURL)
-                                yield str({'context':'Image is shown to user please reply accordingly.', 'imageurl':str(IMGURL)})
-                            else:
-                                yield str({'context':'Image is shown to user please reply accordingly.'})
+                            yield str({'context':str(all_status_messages)})
                         else:
                             yield result
                 except Exception as e:
