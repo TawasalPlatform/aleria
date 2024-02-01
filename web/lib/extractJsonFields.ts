@@ -1,6 +1,7 @@
 interface JsonData {
   name: string;
   arguments?: {
+    prompt?: string;
     query?: string;
     index_name?: string;
     doc_ids?: string[];
@@ -8,22 +9,26 @@ interface JsonData {
 }
 
 interface ToolBox {
-  'retrieve': (jsonData: JsonData) => string;
-  'search_online': (jsonData: JsonData) => string;
-  'search_in_stocks': (jsonData: JsonData) => string;
+  retrieve: (jsonData: JsonData) => string;
+  search_online: (jsonData: JsonData) => string;
+  search_in_stocks: (jsonData: JsonData) => string;
+  generate_image_from_prompt: (jsonData: JsonData) => string;
 }
 
 export const toolbox: ToolBox = {
-  'retrieve': function (jsonData: JsonData) {
-    return `\n #### ${jsonData?.name} from database by query '${jsonData?.arguments?.query}' in ${jsonData?.arguments?.doc_ids?.length} docs\n`
+  retrieve: function (jsonData: JsonData) {
+    return `\n #### ${jsonData?.name} from database by query '${jsonData?.arguments?.query}' in ${jsonData?.arguments?.doc_ids?.length} docs\n`;
   },
-  'search_online': function (jsonData: JsonData) {
-    return `\n #### '${jsonData?.name}' with query '${jsonData?.arguments?.query}'\n`
+  search_online: function (jsonData: JsonData) {
+    return `\n #### '${jsonData?.name}' with query '${jsonData?.arguments?.query}'\n`;
   },
-  'search_in_stocks': function (jsonData: JsonData) {
-    return `\n #### '${jsonData?.name}' with index_name '${jsonData?.arguments?.index_name}'\n`
-  }
-}
+  search_in_stocks: function (jsonData: JsonData) {
+    return `\n #### '${jsonData?.name}' with index_name '${jsonData?.arguments?.index_name}'\n`;
+  },
+  generate_image_from_prompt: function (jsonData: JsonData) {
+    return `\n #### generating image with prompt '${jsonData?.arguments?.prompt}'\n`;
+  },
+};
 
 export function getJsons(input: string): (object | null)[] | null {
   const splitted = input.split("\n");
@@ -34,21 +39,23 @@ export function getJsons(input: string): (object | null)[] | null {
 
   if (jsonMatches) {
     return jsonMatches
-    .map((match) => {
-      try {
-        const jsonData: JsonData = JSON.parse(match.replace(/'/g, '"'));
-        return jsonData;
-      } catch (e) {
-        return null;
-      }
-    })
-    .filter((value) => !!value);
+      .map((match) => {
+        try {
+          const jsonData: JsonData = JSON.parse(match.replace(/'/g, '"'));
+          return jsonData;
+        } catch (e) {
+          return null;
+        }
+      })
+      .filter((value) => !!value);
   }
   return null;
 }
 
 export function extractJsonFields(input: string): string {
-  const jsonMatches = input?.match(/\{(?:[^{}]|(?:\{(?:[^{}]|(?:\{[^{}]*\}))*\}))*\}/g);
+  const jsonMatches = input?.match(
+    /\{(?:[^{}]|(?:\{(?:[^{}]|(?:\{[^{}]*\}))*\}))*\}/g
+  );
   if (!jsonMatches) {
     return input;
   }
@@ -68,9 +75,9 @@ export function extractJsonFields(input: string): string {
           arguments: {
             query: query,
             doc_ids: doc_ids,
-            index_name: index_name
-          }
-        }
+            index_name: index_name,
+          },
+        };
         const toolFunction = toolbox[name as keyof ToolBox];
         formattedJsonArray.push(toolFunction(args));
       }
