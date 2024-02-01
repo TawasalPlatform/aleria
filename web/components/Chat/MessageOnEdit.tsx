@@ -1,6 +1,6 @@
 import { Textarea } from "@/components/ui/textarea";
 import { SaveIcon, X } from "lucide-react";
-import { ChangeEvent, Dispatch, SetStateAction, useState } from "react";
+import { ChangeEvent, Dispatch, RefObject, SetStateAction, useRef, useState } from "react";
 import { setAgent } from "@/app/actions";
 import { Agent } from "@/types/common";
 import { ChatRequestOptions, Message } from "ai";
@@ -14,7 +14,7 @@ interface MessageOnEdit {
   setMessages: (messages: Message[]) => void;
 }
 
-export const MessageOnEdit = ({ message, setIsEditing, setMessages, index, reload, agent}: MessageOnEdit) => {
+export const MessageOnEdit = ({ message, setIsEditing, setMessages, index, reload, agent }: MessageOnEdit) => {
   const [editedMessage, setEditedMessage] = useState<string>(message);
 
   const handleSaveEdited = async () => {
@@ -38,7 +38,7 @@ export const MessageOnEdit = ({ message, setIsEditing, setMessages, index, reloa
             history: formattedHistory,
           });
           setIsEditing(false);
-          reload();
+          await reload();
         } catch (err) {
           console.log("error occured while setting new history: ", err);
           throw err;
@@ -47,6 +47,11 @@ export const MessageOnEdit = ({ message, setIsEditing, setMessages, index, reloa
     }
     setIsEditing(false);
   };
+
+  const onFocus = (e: ChangeEvent<HTMLTextAreaElement>) => {
+    const msgLength = e.target.value.length
+    e.target.setSelectionRange(msgLength, msgLength);
+  }
 
   const onEdit = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setEditedMessage(e.target.value);
@@ -59,6 +64,8 @@ export const MessageOnEdit = ({ message, setIsEditing, setMessages, index, reloa
           className="flex w-[30%] flex-col rounded-lg px-3 text-sm ml-auto bg-primary text-green-900 dark:text-primary-foreground"
           key={message}
           onChange={e => onEdit(e)}
+          onFocus={e => onFocus(e)}
+          autoFocus
         >
           {editedMessage}
         </Textarea>

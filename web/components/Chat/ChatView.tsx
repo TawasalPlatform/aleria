@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { Message, nanoid } from "ai";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
