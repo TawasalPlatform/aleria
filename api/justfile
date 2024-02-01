@@ -1,17 +1,8 @@
-hermes:
+main:
   CUDA_VISIBLE_DEVICES=0,1,2,3 poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8004 --model NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO --tensor-parallel-size 4 --dtype auto --worker-use-ray --max-num-batched-tokens 32768
-tune:
-  CUDA_VISIBLE_DEVICES=0,1,2,3 poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8004 --model mistralai/Mixtral-8x7B-Instruct-v0.1 --tensor-parallel-size 4 --dtype auto --worker-use-ray --max-num-batched-tokens 32768
-sota:
-  CUDA_VISIBLE_DEVICES=4,5,6,7 poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8007 --model codellama/CodeLlama-70b-Instruct-hf --tensor-parallel-size 4 --dtype auto --worker-use-ray
+stage:
+  CUDA_VISIBLE_DEVICES=4,5,6,7 poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8005 --model NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO --tensor-parallel-size 4 --dtype auto --worker-use-ray --max-num-batched-tokens 32768
 
-default:
-  CUDA_VISIBLE_DEVICES=4,5,6,7 poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8007 --model moreh/MoMo-72B-lora-1.8.7-DPO --tensor-parallel-size 8 --dtype auto --worker-use-ray
-
-mini:
-  poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8004 --model mistralai/Mixtral-8x7B-Instruct-v0.1 --tensor-parallel-size 4 --dtype half --worker-use-ray --max-context-len-to-capture 16384
-temp:
-  CUDA_VISIBLE_DEVICES=0,1,2,3 poetry run python app.py --trust-remote-code --host 0.0.0.0 --port 8004 --model mistralai/Mixtral-8x7B-Instruct-v0.1 --tensor-parallel-size 4 --dtype auto --worker-use-ray
 
 # CUDA_VISIBLE_DEVICES="4,5,6,7" 
 install:
