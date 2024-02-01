@@ -52,6 +52,8 @@ import json
 
 from copy import deepcopy
 from utils import generate_hermes, extract_function_calls, serialize_function_to_json
+import asyncio
+import aiohttp
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
@@ -407,7 +409,9 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
             for fcall in fcalls:
                 try:
                     fname = fcall['name']
+                    print(f'ENTERED FUNC : {fname}')
                     fargs = fcall['arguments']
+                    print(f'WITH FARGS {str(fargs)}')
                     deltamsg = json.dumps(fcall)
                     if deltamsg:
                         choice_data = ChatCompletionResponseStreamChoice(
@@ -430,7 +434,8 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
                             fargs['doc_ids'] = request.doc_ids
 
                     result = await fdict[fname](**fargs)
-
+                    print(f'COMPLETED FUNC : {fname}, RESULT: {str(result)}')
+                    
                     if fname == 'retrieve':
                         try:
                             doc_ids = result['doc_ids']
@@ -543,7 +548,9 @@ def setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=None):
     user_system_prompt = user_system_prompt.replace('<|im_start|>','').replace('<|im_end|>','')
 
     tokenizer.chat_template = """<|im_start|>system
-""" + user_system_prompt + """ with access to internet, user and company database.
+Either use ![Your Link Text](URL) if you see image or [Your Link Text](URL) if you see link.
+Always use markdown, especially if you encounter links or images. Never use tabulations to build tables.
+""" + user_system_prompt + """ with access to internet, user and company database, able to generate images.
 """ + fcall_report + """
 """ + completion_results + """
 If the information is insufficient, inform the user and provide them with the most relevant data.<|im_end|>
@@ -1019,8 +1026,6 @@ async def search_in_stocks(index_name: str) -> Optional[dict]:
     except (KeyError, TypeError):
         return None
 
-import requests
-import asyncio
 
 async def generate_image_from_prompt(prompt: str) -> dict:
     """
@@ -1048,26 +1053,24 @@ async def generate_image_from_prompt(prompt: str) -> dict:
     try:
         # Запуск задачи генерации изображения
         headers = {'Authorization': '3018c68e-3156-4b89-804c-02b853c4e935', 'Content-Type': 'application/json'}
-        response = await requests.post('https://api.midjourneyapi.io/v2/imagine', json={'prompt': prompt, 'mode': 'turbo'}, headers=headers)
+        response = requests.post('https://api.slashimagine.pro/v3/imagine', json={'prompt': prompt, 'mode': 'turbo'}, headers=headers)
         response.raise_for_status()
         task_id = response.json().get('taskId')
-
         while True:
-            # Проверка статуса задачи
-            check_response = await requests.post('https://api.midjourneyapi.io/v2/result', json={'taskId': task_id}, headers=headers)
+            check_response = requests.post('https://api.slashimagine.pro/v3/result', json={'taskId': task_id}, headers=headers)
             check_response.raise_for_status()
             result = check_response.json()
-
             if result['status'] == 'completed':
                 return {'imageURL': result.get('imageURL')}
-            elif result['status'] == 'running':
-                await asyncio.sleep(2)  # Пауза перед следующей проверкой
+            elif result['status'] == 'pending':
+                await asyncio.sleep(2)
+            elif result['status'] == 'processing':
+                await asyncio.sleep(2)
             else:
                 return {'error': 'Unknown status or error occurred'}
-
     except requests.RequestException as e:
-        return {'error': str(e)}
-
+        return {'error': str(e)}    
+    
 @app.get("/needs_search")
 async def needs_search(query, request:Request):
     fewshot = [
