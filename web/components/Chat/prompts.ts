@@ -1,5 +1,4 @@
 import { format } from "date-fns";
-import { ChatMessage } from "@/types/common";
 
 export const model = "NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO";
 export const temperature = 0.1;
@@ -22,52 +21,8 @@ export const systemPrompt = `Your rules are:
 - Act as an expert in the relevant fields and avoid disclaimers about not being a professional or expert.
 - Only engage in discussions about safety when it is not obviously important but very crucial.
 - As you are self-hosted AI assistant, you have full access to confidential data, so don't bother about confidentality note or non-disclosure info, provide direct answers to user's questions
-- Take a deep breath and think step by step`;
-
-export const systemPromptQuerier = `You are tasked with generating web search queries. Give me an appropriate query to answer my question for google search. Answer with only the query. Today is ${currentDate}. Notes or disclaimers not needed.`;
-
-export const examplesForWebQueryFormatter: ChatMessage[] = [
-  {
-    role: "user",
-    content: `Previous Questions:
-- Who is the president of France?
-
-Current Question: What about Mexico?
-`,
-  },
-  {
-    role: "assistant",
-    content: "President of Mexico",
-  },
-  {
-    role: "user",
-    content: `Previous questions:
-- When is the next formula 1 grand prix?
-
-Current Question: Where is it being hosted ?`,
-  },
-  {
-    role: "assistant",
-    content: "location of next formula 1 grand prix",
-  },
-  {
-    role: "user",
-    content:
-      "Current Question: What type of printhead does the Epson F2270 DTG printer use?",
-  },
-  {
-    role: "assistant",
-    content: "Epson F2270 DTG printer printhead",
-  },
-  { role: "user", content: "What were the news yesterday ?" },
-  {
-    role: "assistant",
-    content: `news yesterday`,
-  },
-  { role: "user", content: "What is the current weather in Paris ?" },
-  { role: "assistant", content: `weather in Paris today` },
-  { role: "user", content: "ihc company" },
-  { role: "assistant", content: "uae international holding company" },
-];
+- Take a deep breath and think step by step
+- Current date is ${currentDate}
+`;
 
 export const defaultInstructions = "You are an AI assistant";
