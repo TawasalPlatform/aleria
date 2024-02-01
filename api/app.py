@@ -432,13 +432,13 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
                         if getattr(request, 'doc_ids', None):
                             print('injecting doc id')
                             fargs['doc_ids'] = request.doc_ids
-                    
+
                     try:
                         result = await fdict[fname](**fargs)
                     except Exception as e:
                         print(f'SUPER CRITICAL: {str(e)}')
                     print(f'COMPLETED FUNC : {fname}, RESULT: {str(result)}')
-                    
+
                     if fname == 'retrieve':
                         try:
                             doc_ids = result['doc_ids']
@@ -462,7 +462,7 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
                         except Exception as e:
                             print('DOC IDS AND PAGES FAILED ON')
                             print(e)
-                            
+
                     if fname == 'generate_image_from_prompt':
                         print('ENTER GENERATE IMAGE FROM PROMPT STREAM')
                         try:
@@ -544,7 +544,7 @@ def setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=None):
 
     if not user_system_prompt:
         user_system_prompt = 'You are smart assistant'
-        
+
     user_system_prompt = user_system_prompt.replace('<|im_start|>','').replace('<|im_end|>','')
 
     tokenizer.chat_template = """<|im_start|>system
@@ -663,7 +663,7 @@ async def handle_response_stream(result_generator, request, request_id, chunk_ob
 
 @app.post("/v1/chat/completions")
 async def create_chat_completion(request: ChatCompletionRequestWithDocs):
-    print(f'req : {str(request)}')    
+    print(f'req : {str(request)}')
     async def completion_stream_generator() -> AsyncGenerator[str, None]:
         if await check_model(request):
             print('WRONG MODEL NAME')
@@ -1050,7 +1050,7 @@ async def generate_image_from_prompt_async_gen(prompt: str):
                                         yield {'imageURL': result.get('imageURL')}
                                         break
                                     elif result['status'] in ['pending', 'processing']:
-                                        yield {'generation_status': str(result)}
+                                        yield {'status': result.get('status'), 'progress': result.get('percentage')}
                                         continue
                                     else:
                                         yield {'error': 'Unknown status or error occurred'}
@@ -1108,8 +1108,8 @@ async def generate_image_from_prompt(prompt: str) -> dict:
             else:
                 return {'error': 'Unknown status or error occurred'}
     except requests.RequestException as e:
-        return {'error': str(e)}    
-    
+        return {'error': str(e)}
+
 @app.get("/needs_search")
 async def needs_search(query, request:Request):
     fewshot = [

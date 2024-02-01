@@ -70,12 +70,15 @@ export function extractJsonFields(input: string): string {
         const query = jsonData?.arguments?.query;
         const doc_ids = jsonData?.arguments?.doc_ids;
         const index_name = jsonData?.arguments?.index_name;
+        const prompt = jsonData?.arguments?.prompt;
+
         const args: JsonData = {
           name: name,
           arguments: {
             query: query,
             doc_ids: doc_ids,
             index_name: index_name,
+            prompt: prompt,
           },
         };
         const toolFunction = toolbox[name as keyof ToolBox];
