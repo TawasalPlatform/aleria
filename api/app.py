@@ -492,7 +492,8 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
                             yield str({'context':result.get('context'),'pages':result.get('pages')})
                         if fname == 'generate_image_from_prompt':
                             if IMGURL:
-                                yield str({'context':'Image is shown to user please reply accordingly.', 'imageurl':IMGURL})
+                                print(IMGURL)
+                                yield str({'context':'Image is shown to user please reply accordingly.', 'imageurl':str(IMGURL)})
                             else:
                                 yield str({'context':'Image is shown to user please reply accordingly.'})
                         else:
