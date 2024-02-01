@@ -423,21 +423,21 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
 
                         data = chunk.json(exclude_unset=True, ensure_ascii=False)
                         yield f"data: {data}\n\n"
-                        
+
                     if fname == 'retrieve':
                         if getattr(request, 'doc_ids', None):
                             print('injecting doc id')
                             fargs['doc_ids'] = request.doc_ids
 
                     result = await fdict[fname](**fargs)
-                    
+
                     if fname == 'retrieve':
-                        try: 
+                        try:
                             doc_ids = result['doc_ids']
                             pages = result['pages']
                             resp = {'name':'retrieve_result','doc_ids':doc_ids,'pages':pages}
                             resp_json = json.dumps(resp)
-                            
+
                             choice_data = ChatCompletionResponseStreamChoice(
                                 index=0,
                                 delta=DeltaMessage(content='\n\n' + str(resp_json) + '\n\n'),
@@ -448,7 +448,7 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
                                 created=created_time,
                                 choices=[choice_data],
                                 model=model_name)
-                            
+
                             data = chunk.json(exclude_unset=True, ensure_ascii=False)
                             yield f"data: {data}\n\n"
                         except Exception as e:
@@ -495,7 +495,7 @@ async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, mo
                             yield result
                 except:
                     yield f'{fname} failed'
-                    
+
 def setup_completions(request):
         if not request.max_tokens:
             print('REQUEST MAX TOKENS IS NOT SET SETTING TO 2048')
@@ -505,7 +505,7 @@ def setup_completions(request):
         created_time = int(time.monotonic())
         chunk_object_type = "chat.completion.chunk"
         return model_name, request_id, created_time, chunk_object_type
-    
+
 def setup_sampling_params(request) -> SamplingParams:
         return SamplingParams(
             n=request.n,
@@ -525,23 +525,23 @@ def setup_sampling_params(request) -> SamplingParams:
             skip_special_tokens=request.skip_special_tokens,
             spaces_between_special_tokens=request.spaces_between_special_tokens
         )
-        
+
 def setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=None):
-    
+
     fcall_report = 'You called no functions yet.\n'
     if fcalls:
         fcall_report = str([a.get('name') for a in fcalls])
         fcall_report = f'You called functions: {fcall_report}\n'
-     
+
     completion_results = ''
-    if results:   
+    if results:
         completion_results = f'The result of completion is {str(results)}\nUse this info to help user.\n'
-    
+
     if not user_system_prompt:
         user_system_prompt = 'smart assistant'
-        
+
     user_system_prompt = user_system_prompt.replace('<|im_start|>','').replace('<|im_end|>','')
-    
+
     tokenizer.chat_template = """<|im_start|>system
 You are """ + user_system_prompt + """ with access to internet, user and company database.
 """ + fcall_report + """
@@ -580,7 +580,7 @@ async def handle_echo(request, request_id, chunk_object_type, created_time, mode
                     model=model_name)
                 data = chunk.json(exclude_unset=True, ensure_ascii=False)
                 yield f"data: {data}\n\n"
-    
+
 
 async def handle_response_stream(result_generator, request, request_id, chunk_object_type, created_time, model_name):
     # Send response for each token for each request.n (index)
@@ -644,17 +644,17 @@ async def handle_response_stream(result_generator, request, request_id, chunk_ob
 
 @app.post("/v1/chat/completions")
 async def create_chat_completion(request: ChatCompletionRequestWithDocs):
-    print(f'req : {str(request)}')    
+    print(f'req : {str(request)}')
     async def completion_stream_generator() -> AsyncGenerator[str, None]:
         if await check_model(request):
             print('WRONG MODEL NAME')
-            
+
         system_messages = [a for a in request.messages if a.get('role') == 'system']
         if system_messages:
             system_prompt = system_messages[-1].get('content')
         else:
             system_prompt = None
-            
+
         CONTEXT_MESSAGES = -5
         request.messages = request.messages[CONTEXT_MESSAGES:]
 
@@ -665,22 +665,22 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
                 a['content'] = a['content'].strip()
             except:
                 pass
-        
-        print(f'req without system messages: {request.messages}')    
+
+        print(f'req without system messages: {request.messages}')
         model_name, request_id, created_time, chunk_object_type = setup_completions(request)
 
-        FUNCTION_SIGNATURES = [search_online, retrieve, search_in_stocks]
-        FUNCTION_MAP = {'search_online': search_online_headlines, 'retrieve': retrieve, 'search_in_stocks': search_in_stocks}
-        
+        FUNCTION_SIGNATURES = [search_online, retrieve, search_in_stocks, generate_image_from_prompt]
+        FUNCTION_MAP = {'search_online': search_online_headlines, 'retrieve': retrieve, 'search_in_stocks': search_in_stocks, 'generate_image_from_prompt': generate_image_from_prompt}
+
         FCALLS_CONTEXT_MESSAGES = -3
         fcalls = await function_calls(request.messages[FCALLS_CONTEXT_MESSAGES:], engine=engine, funcs=FUNCTION_SIGNATURES, old_tokenizer=tokenizer)
-        
+
         results = []
         async for data in execute_fcalls(fcalls, request_id, chunk_object_type, created_time, model_name, request, FUNCTION_MAP):
-            if str(data).startswith('data: '): 
+            if str(data).startswith('data: '):
                 yield data
             else: results.append(str(data))
-                
+
         if results: results = '\n\n'.join(results)
         print(f'RESULTS_: {results}')
         setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=system_prompt)
@@ -698,13 +698,13 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         # result_generator = engine.generate(prompt, sampling_params=sampling_params, request_id=request_id, tokens=tokens)
 
         role = get_role(request)
-        
+
         async for data in handle_echo(request, request_id, chunk_object_type, created_time, model_name, role):
             yield data
 
         async for data in handle_response_stream(result_generator, request, request_id, chunk_object_type, created_time, model_name):
-            yield data 
-                       
+            yield data
+
         yield "data: [DONE]\n\n"
     return StreamingResponse(completion_stream_generator(),
                                 media_type="text/event-stream")
@@ -732,7 +732,7 @@ class SearchResult(BaseModel):
 
 async def search_online(query: str) -> List:
     """
-    Searches data online based on user query. Costs money. 
+    Searches data online based on user query. Costs money.
     Only use if you dont know answer or user asks for something online, lately (2024 year) or nieche thing you dont know.
     query (str): The query string for online search.
     Returns:
@@ -764,7 +764,7 @@ async def search_online_headlines(query: str) -> str:
         search_top_stories = search.get('top_stories')
         if search_top_stories:
             search_top_stories = [{'title':a.get('title'), 'snippet': a.get('snippet'), 'link':a.get('link')} for a in search_top_stories]
-        
+
         kg = search.get('knowledge_graph')
         if kg:
             knowledge = {
@@ -789,7 +789,7 @@ async def search_online_headlines(query: str) -> str:
         print('SEARCH FAILED')
         print(e)
         return('[SEARCH FAILED]')
-    
+
 
 async def rerank_search(search_result:List[SearchResult], query):
     """
@@ -854,7 +854,7 @@ async def get_webtext(link, browser, timeout=10):
         print(f"Failed to retrieve content from {link}: {e}")
         await page.close()
         return None
-           
+
 async def summarize_search_v2(query: str, links: list):
     try:
         if not links:
@@ -867,7 +867,7 @@ async def summarize_search_v2(query: str, links: list):
             webtexts = [text for text in webtexts if text is not None]
             await browser.close()
 
-        
+
         if not webtexts:
             return "No content retrieved from links."
         print(webtexts)
@@ -994,7 +994,7 @@ async def search_in_stocks(index_name: str) -> Optional[dict]:
     However, only has access to UAE stocks. If user asks about USA or EU stocks its better to search online.
     index_name (str): Ticker of stock to retrieve info.
     Returns:
-        Optional[dict]: A dictionary containing the JSON data if the query is successful; otherwise, None if an error occurs or if the query does not match any data.    
+        Optional[dict]: A dictionary containing the JSON data if the query is successful; otherwise, None if an error occurs or if the query does not match any data.
     """
     headers = {'authorization': 'Fake 1234'}
     url = f'https://stocks.tawasal.ae/search?input={index_name}'
@@ -1006,6 +1006,55 @@ async def search_in_stocks(index_name: str) -> Optional[dict]:
         return None
     except (KeyError, TypeError):
         return None
+
+import requests
+import asyncio
+
+async def generate_image_from_prompt(prompt: str) -> dict:
+    """
+    Initiates an image generation task based on a provided text prompt and returns the result.
+
+    This function interfaces with an image generation API, which accepts a text prompt to generate a corresponding image. The process involves sending the prompt to the API, initiating an image generation task, and then periodically checking the status of this task until completion.
+
+    Args:
+        prompt (str): A text string that describes or specifies what the generated image should depict. This prompt acts as an input for the image generation model. It's important to note that the prompt should be in English, as the underlying model is optimized for English language inputs. The prompt should be descriptive and can include details about the subject, style, color, and mood of the desired image. For example, "A futuristic cityscape at sunset, in a cyberpunk style" is a prompt that provides specific thematic and stylistic guidance to the image generation model.
+
+    Returns:
+        dict: A dictionary containing the result of the image generation task. The key 'imageURL' in the dictionary points to the URL of the generated image. If the task is not successful or an error occurs, the dictionary will contain an 'error' key with an error message.
+
+    Raises:
+        requests.RequestException: If an HTTP request to the image generation API fails.
+
+    Example:
+        To use this function, simply pass a descriptive text prompt as an argument. For instance:
+        generate_image_from_prompt("A serene landscape with mountains in the background and a clear blue lake in the foreground")
+        This will return a dictionary with the URL of the generated image, assuming the task completes successfully.
+
+    Note:
+        The function uses asynchronous HTTP requests to interact with the image generation API. It's designed to wait (asynchronously pause execution) for a couple of seconds between status checks to avoid overwhelming the server with requests. The function will continue to check the status of the image generation task until it's completed, ensuring that the final image URL is only returned once the image is fully generated.
+    """
+    try:
+        # Запуск задачи генерации изображения
+        headers = {'Authorization': '3018c68e-3156-4b89-804c-02b853c4e935', 'Content-Type': 'application/json'}
+        response = await requests.post('https://api.midjourneyapi.io/v2/imagine', json={'prompt': prompt, 'mode': 'turbo'}, headers=headers)
+        response.raise_for_status()
+        task_id = response.json().get('taskId')
+
+        while True:
+            # Проверка статуса задачи
+            check_response = await requests.post('https://api.midjourneyapi.io/v2/result', json={'taskId': task_id}, headers=headers)
+            check_response.raise_for_status()
+            result = check_response.json()
+
+            if result['status'] == 'completed':
+                return {'imageURL': result.get('imageURL')}
+            elif result['status'] == 'running':
+                await asyncio.sleep(2)  # Пауза перед следующей проверкой
+            else:
+                return {'error': 'Unknown status or error occurred'}
+
+    except requests.RequestException as e:
+        return {'error': str(e)}
 
 @app.get("/needs_search")
 async def needs_search(query, request:Request):
