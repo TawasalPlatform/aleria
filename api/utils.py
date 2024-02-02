@@ -9,12 +9,14 @@ from vllm.utils import random_uuid
 from typing import List
 from copy import deepcopy
 
+
 def get_type_name(t):
-    name = str(t)
-    if "list" in name or "dict" in name:
-        return name
-    else:
+    if isinstance(t, str):
+        return t
+    elif hasattr(t, '__name__'):
         return t.__name__
+    else:
+        return str(t)
 
 def serialize_function_to_json(func):
     signature = inspect.signature(func)
@@ -26,8 +28,8 @@ def serialize_function_to_json(func):
             "type": "object",
             "properties": {}
         },
-        "returns": type_hints.get('return', 'void').__name__
-    }
+        "returns": get_type_name(type_hints.get('return', 'Async Generator'))    
+        }
     for name, _ in signature.parameters.items():
         param_type = get_type_name(type_hints.get(name, type(None)))
         function_info["parameters"]["properties"][name] = {"type": param_type}

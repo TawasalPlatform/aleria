@@ -1,6 +1,8 @@
 # Adapted from
 # https://github.com/lm-sys/FastChat/blob/168ccc29d3f7edc50823016105c024fe2282732a/fastchat/serve/openai_api_server.py
 
+from pydantic import Field
+from chromadb.utils import embedding_functions
 import requests
 import argparse
 import asyncio
@@ -78,7 +80,6 @@ app = FastAPI(debug=True)
 
 chroma_client = chromadb.PersistentClient(path="./data")
 
-from chromadb.utils import embedding_functions
 
 sentence_transformer_ef = embedding_functions.SentenceTransformerEmbeddingFunction(
     model_name="intfloat/multilingual-e5-large"
@@ -212,9 +213,11 @@ async def ingest(file: UploadFile, request: Request):
         ]
         res = await call_chat_completions(chat_history, request, max_tokens=256)
         keywords = str(res[0])
-        documents_with_keywords.append(page_text + " [KEYWORDS SEPARATOR] " + keywords)
+        documents_with_keywords.append(
+            page_text + " [KEYWORDS SEPARATOR] " + keywords)
 
-    collection.add(documents=documents_with_keywords, metadatas=metadatas, ids=ids)
+    collection.add(documents=documents_with_keywords,
+                   metadatas=metadatas, ids=ids)
     document_data = [
         {"object": {}, "doc_id": doc_id, "doc_metadata": meta}
         for doc, doc_id, meta in zip(documents_with_keywords, ids, metadatas)
@@ -284,7 +287,8 @@ def load_chat_template(args, tokenizer):
             chat_template = codecs.decode(args.chat_template, "unicode_escape")
 
         tokenizer.chat_template = chat_template
-        logger.info(f"Using supplied chat template:\n{tokenizer.chat_template}")
+        logger.info(
+            f"Using supplied chat template:\n{tokenizer.chat_template}")
     elif tokenizer.chat_template is not None:
         logger.info(f"Using default chat template:\n{tokenizer.chat_template}")
     else:
@@ -314,7 +318,8 @@ async def check_length(
     assert not (prompt is None and prompt_ids is None) and not (
         prompt is not None and prompt_ids is not None
     ), "Either prompt or prompt_ids should be provided."
-    input_ids = prompt_ids if prompt_ids is not None else tokenizer(prompt).input_ids
+    input_ids = prompt_ids if prompt_ids is not None else tokenizer(
+        prompt).input_ids
     token_num = len(input_ids)
 
     if request.max_tokens is None:
@@ -342,7 +347,8 @@ async def health() -> Response:
 async def show_available_models():
     """Show available models. Right now we only have one model."""
     model_cards = [
-        ModelCard(id=served_model, root=served_model, permission=[ModelPermission()])
+        ModelCard(id=served_model, root=served_model,
+                  permission=[ModelPermission()])
     ]
     return ModelList(data=model_cards)
 
@@ -401,7 +407,8 @@ def create_logprobs(
         if len(logprobs.text_offset) == 0:
             logprobs.text_offset.append(initial_text_offset)
         else:
-            logprobs.text_offset.append(logprobs.text_offset[-1] + last_token_len)
+            logprobs.text_offset.append(
+                logprobs.text_offset[-1] + last_token_len)
         last_token_len = len(token)
 
         if num_output_top_logprobs:
@@ -414,9 +421,6 @@ def create_logprobs(
                 else None
             )
     return logprobs
-
-
-from pydantic import Field
 
 
 class ChatCompletionRequestWithDocs(BaseModel):
@@ -505,7 +509,8 @@ async def execute_fcalls(
                     )
                     yield f"data: {data}\n\n"
                     yield str(
-                        {"context": result.get("context"), "pages": result.get("pages")}
+                        {"context": result.get(
+                            "context"), "pages": result.get("pages")}
                     )
                 elif fname == "generate_image_from_prompt":
                     all_status_messages = []
@@ -541,6 +546,20 @@ def setup_completions(request):
 
 
 def setup_sampling_params(request) -> SamplingParams:
+    name, value = "presence_penalty", 0.2
+    if not getattr(request, name, None):
+        setattr(request, name, value)
+        print(f"set {name} to {str(value)}")
+    else:
+        print(f"{name} is set to {str(getattr(request, name, None))}")
+
+    name, value = "frequency_penalty", 0.3
+    if not getattr(request, name, None):
+        setattr(request, name, value)
+        print(f"set {name} to {str(value)}")
+    else:
+        print(f"{name} is set to {str(getattr(request, name, None))}")
+
     return SamplingParams(
         n=request.n,
         presence_penalty=request.presence_penalty,
@@ -666,7 +685,7 @@ async def handle_response_stream(
                 continue
             if output.finish_reason is None:
                 # Send token-by-token response for each request.n
-                delta_text = output.text[len(previous_texts[i]) :]
+                delta_text = output.text[len(previous_texts[i]):]
                 FINAL_RESPONSE.append(delta_text)
                 previous_texts[i] = output.text
                 previous_num_tokens[i] = len(output.token_ids)
@@ -722,13 +741,15 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         if await check_model(request):
             print("WRONG MODEL NAME")
 
-        system_messages = [a for a in request.messages if a.get("role") == "system"]
+        system_messages = [
+            a for a in request.messages if a.get("role") == "system"]
         if system_messages:
             system_prompt = system_messages[-1].get("content")
         else:
             system_prompt = None
         print(f"user system prompt: {system_prompt}")
-        request.messages = [a for a in request.messages if a.get("role") != "system"]
+        request.messages = [
+            a for a in request.messages if a.get("role") != "system"]
 
         CONTEXT_MESSAGES = -5
         request.messages = request.messages[CONTEXT_MESSAGES:]
@@ -754,7 +775,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
             "search_online": search_online_headlines,
             "retrieve": retrieve,
             "search_in_stocks": search_in_stocks,
-            "generate_image_from_prompt": generate_image_from_prompt_async_gen,
+            "generate_image_from_prompt": generate_image_from_prompt,
         }
 
         FCALLS_CONTEXT_MESSAGES = -3
@@ -783,7 +804,8 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         if results:
             results = "\n\n".join(results)
         print(f"RESULTS_: {results}")
-        setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=system_prompt)
+        setup_tokenizer(tokenizer, fcalls, results,
+                        user_system_prompt=system_prompt)
 
         prompt = tokenizer.apply_chat_template(
             conversation=request.messages,
@@ -957,7 +979,8 @@ async def rerank_search(search_result: List[SearchResult], query):
             print(
                 "FAIL AT rerank_search: linkslist is empty, trying to return first three"
             )
-            linkslist = [a.link for a in search_result if a.position in [1, 2, 3]]
+            linkslist = [
+                a.link for a in search_result if a.position in [1, 2, 3]]
         return {"choice": choice, "links": linkslist}
     except Exception as e:
         print(f"FAIL AT RERANK SEARCH: {e}")
@@ -1025,7 +1048,8 @@ async def summarize_search_v2(query: str, links: list):
             cropped_texts = " [DOC SEP]".join(
                 [
                     tokenizer.decode(
-                        tokenizer(a).input_ids[:CROP_LEN], skip_special_tokens=True
+                        tokenizer(
+                            a).input_ids[:CROP_LEN], skip_special_tokens=True
                     )
                     for a in webtexts
                 ]
@@ -1178,7 +1202,30 @@ async def search_in_stocks(index_name: str) -> Optional[dict]:
         return None
 
 
-async def generate_image_from_prompt_async_gen(prompt: str):
+async def generate_image_from_prompt(prompt: str):
+    """
+    Initiates an image generation task based on a provided text prompt and returns the result.
+
+    This function interfaces with an image generation API, which accepts a text prompt to generate a corresponding image. The process involves sending the prompt to the API, initiating an image generation task, and then periodically checking the status of this task until completion.
+
+    Args:
+        prompt (str): A text string that describes or specifies what the generated image should depict. This prompt acts as an input for the image generation model. It's important to note that the prompt should be in English, as the underlying model is optimized for English language inputs. The prompt should be descriptive and can include details about the subject, style, color, and mood of the desired image. For example, "A futuristic cityscape at sunset, in a cyberpunk style" is a prompt that provides specific thematic and stylistic guidance to the image generation model.
+
+    Returns:
+        dict: A dictionary containing the result of the image generation task. The key 'imageURL' in the dictionary points to the URL of the generated image. If the task is not successful or an error occurs, the dictionary will contain an 'error' key with an error message.
+
+    Raises:
+        requests.RequestException: If an HTTP request to the image generation API fails.
+
+    Example:
+        To use this function, simply pass a descriptive text prompt as an argument. For instance:
+        generate_image_from_prompt("A serene landscape with mountains in the background and a clear blue lake in the foreground")
+        This will return a dictionary with the URL of the generated image, assuming the task completes successfully.
+
+    Note:
+        The function uses asynchronous HTTP requests to interact with the image generation API. It's designed to wait (asynchronously pause execution) for a couple of seconds between status checks to avoid overwhelming the server with requests. The function will continue to check the status of the image generation task until it's completed, ensuring that the final image URL is only returned once the image is fully generated.
+    """
+
     async def generate_image_from_prompt_async(prompt: str):
         async with aiohttp.ClientSession() as session:
             try:
@@ -1231,62 +1278,6 @@ async def generate_image_from_prompt_async_gen(prompt: str):
                 yield {"error": str(e)}
 
     return generate_image_from_prompt_async(prompt)
-
-
-async def generate_image_from_prompt(prompt: str) -> dict:
-    """
-    Initiates an image generation task based on a provided text prompt and returns the result.
-
-    This function interfaces with an image generation API, which accepts a text prompt to generate a corresponding image. The process involves sending the prompt to the API, initiating an image generation task, and then periodically checking the status of this task until completion.
-
-    Args:
-        prompt (str): A text string that describes or specifies what the generated image should depict. This prompt acts as an input for the image generation model. It's important to note that the prompt should be in English, as the underlying model is optimized for English language inputs. The prompt should be descriptive and can include details about the subject, style, color, and mood of the desired image. For example, "A futuristic cityscape at sunset, in a cyberpunk style" is a prompt that provides specific thematic and stylistic guidance to the image generation model.
-
-    Returns:
-        dict: A dictionary containing the result of the image generation task. The key 'imageURL' in the dictionary points to the URL of the generated image. If the task is not successful or an error occurs, the dictionary will contain an 'error' key with an error message.
-
-    Raises:
-        requests.RequestException: If an HTTP request to the image generation API fails.
-
-    Example:
-        To use this function, simply pass a descriptive text prompt as an argument. For instance:
-        generate_image_from_prompt("A serene landscape with mountains in the background and a clear blue lake in the foreground")
-        This will return a dictionary with the URL of the generated image, assuming the task completes successfully.
-
-    Note:
-        The function uses asynchronous HTTP requests to interact with the image generation API. It's designed to wait (asynchronously pause execution) for a couple of seconds between status checks to avoid overwhelming the server with requests. The function will continue to check the status of the image generation task until it's completed, ensuring that the final image URL is only returned once the image is fully generated.
-    """
-    try:
-        # Запуск задачи генерации изображения
-        headers = {
-            "Authorization": "3018c68e-3156-4b89-804c-02b853c4e935",
-            "Content-Type": "application/json",
-        }
-        response = requests.post(
-            "https://api.slashimagine.pro/v3/imagine",
-            json={"prompt": prompt, "mode": "turbo"},
-            headers=headers,
-        )
-        response.raise_for_status()
-        task_id = response.json().get("taskId")
-        while True:
-            check_response = requests.post(
-                "https://api.slashimagine.pro/v3/result",
-                json={"taskId": task_id},
-                headers=headers,
-            )
-            check_response.raise_for_status()
-            result = check_response.json()
-            if result["status"] == "completed":
-                return {"imageURL": result.get("imageURL")}
-            elif result["status"] == "pending":
-                await asyncio.sleep(2)
-            elif result["status"] == "processing":
-                await asyncio.sleep(2)
-            else:
-                return {"error": "Unknown status or error occurred"}
-    except requests.RequestException as e:
-        return {"error": str(e)}
 
 
 @app.get("/needs_search")
@@ -1474,10 +1465,10 @@ async def create_completion(request: CompletionRequest, raw_request: Request):
             res: RequestOutput
             for output in res.outputs:
                 i = output.index
-                delta_text = output.text[len(previous_texts[i]) :]
-                token_ids = output.token_ids[previous_num_tokens[i] :]
+                delta_text = output.text[len(previous_texts[i]):]
+                token_ids = output.token_ids[previous_num_tokens[i]:]
                 if request.logprobs is not None:
-                    top_logprobs = output.logprobs[previous_num_tokens[i] :]
+                    top_logprobs = output.logprobs[previous_num_tokens[i]:]
                 else:
                     top_logprobs = None
                 offsets = len(previous_texts[i])
@@ -1583,7 +1574,8 @@ async def create_completion(request: CompletionRequest, raw_request: Request):
         choices.append(choice_data)
 
     num_prompt_tokens = len(final_res.prompt_token_ids)
-    num_generated_tokens = sum(len(output.token_ids) for output in final_res.outputs)
+    num_generated_tokens = sum(len(output.token_ids)
+                               for output in final_res.outputs)
     usage = UsageInfo(
         prompt_tokens=num_prompt_tokens,
         completion_tokens=num_generated_tokens,
