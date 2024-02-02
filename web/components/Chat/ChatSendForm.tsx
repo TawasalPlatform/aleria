@@ -1,3 +1,4 @@
+import { Message } from "ai";
 import { UpdateChatKnowledge } from "@/components/update-chat-knowledge";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ interface ChatSendForm {
   inputValue: string;
   isLoading: boolean;
   onChange: ChangeEventHandler<HTMLTextAreaElement> | undefined;
+  messages: Message[];
 }
 
 export default function ChatSendForm({
@@ -21,21 +23,24 @@ export default function ChatSendForm({
   agent,
   preview,
   isLoading,
+  messages,
 }: ChatSendForm) {
   return (
     <div className="w-full p-[1%] bg-card absolute left-0 bottom-0 h-[90px]">
-      {/* todo for kirill: add onClick, add check (if messages.length > 5) */}
+      {/* todo for kirill: add onClick */}
       {/* btw probably markup is bad, tested on macbook only, try to fix? */}
-      <div className="bg-destructive text-destructive-foreground text-sm px-4 py-2 -mt-10 -mx-2 mb-2">
-        Action Model is small and becoming crazy on 5+ messages.{" "}
-        <Button
-          variant="link"
-          className="p-0 m-0 underline underline-offset-4 rounded-none text-inherit h-auto"
-        >
-          Clear chat
-        </Button>{" "}
-        for more stable results.
-      </div>
+      {messages?.length > 5 && (
+        <div className="bg-destructive text-destructive-foreground text-sm px-4 py-2 -mt-10 -mx-2 mb-2">
+          Action Model is small and becoming crazy on 5+ messages.{" "}
+          <Button
+            variant="link"
+            className="p-0 m-0 underline underline-offset-4 rounded-none text-inherit h-auto"
+          >
+            Clear chat
+          </Button>{" "}
+          for more stable results.
+        </div>
+      )}
       <form onSubmit={onSubmit} className="w-full flex items-center ">
         {!preview && agent && <UpdateChatKnowledge hidden agent={agent} />}
         <Textarea

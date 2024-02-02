@@ -65,7 +65,7 @@ export default function ChatView({
                 components={{ h4: ChatLoadingState }}
                 className={cn(
                   "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
-                  role === "user" && userCn,
+                  role === "user" && userCn
                 )}
               >
                 {extractJsonFields(content)}
@@ -86,6 +86,7 @@ export default function ChatView({
         agent={agent}
         preview={preview}
         isLoading={isLoading}
+        messages={messages}
       />
     </div>
   );
