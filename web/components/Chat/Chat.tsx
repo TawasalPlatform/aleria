@@ -101,42 +101,44 @@ export default function Chat({ id, agent, preview }: ChatProps) {
       direction="horizontal"
     >
       <ResizablePanel defaultSize={80} minSize={60}>
-        <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
-          <div className="flex justify-between">
-            <div className="flex items-center gap-2">
-              <h1 className="text-3xl font-bold">{agent?.name}</h1>
-              <ChatTooltip
-                knowledge={agent?.knowledge}
-                isDeletingKnowledge={isDeletingKnowledge}
-                onDeleteKnowledge={onDeleteKnowledge}
-              />
-            </div>
-            <ChatActions
-              error={error}
-              isLoading={isLoading}
-              reload={reload}
-              messages={messages}
-              onClear={onClear}
-              onDelete={onDelete}
-              preview={preview}
+      <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
+        <div className="flex justify-between">
+          <div className="flex items-center gap-2">
+            <h1 className="text-3xl font-bold">{agent?.name}</h1>
+            <ChatTooltip
+              knowledge={agent?.knowledge}
+              isDeletingKnowledge={isDeletingKnowledge}
+              onDeleteKnowledge={onDeleteKnowledge}
             />
           </div>
-          <ChatHeader
-            preview={preview}
-            instructions={instructions}
+          <ChatActions
+            error={error}
+            isLoading={isLoading}
+            reload={reload}
             messages={messages}
+            onClear={onClear}
+            onDelete={onDelete}
+            preview={preview}
           />
         </div>
-        <ChatView
-          messages={messages}
-          isLoading={isLoading}
-          input={input}
-          handleInputChange={handleInputChange}
-          handleSubmit={handleSubmit}
-          agent={agent}
+        <ChatHeader
           preview={preview}
-          onClear={onClear}
+          instructions={instructions}
+          messages={messages}
         />
+      </div>
+      <ChatView
+        messages={messages}
+        setMessages={setMessages}
+        isLoading={isLoading}
+        input={input}
+        handleInputChange={handleInputChange}
+        handleSubmit={handleSubmit}
+        agent={agent}
+        preview={preview}
+        reload={reload}
+        onClear={onClear}
+      />
       </ResizablePanel>
       {!preview && (
         <>
