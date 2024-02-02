@@ -33,7 +33,6 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     handleSubmit,
     isLoading,
     setMessages,
-    error,
     reload,
   } = useChat({
     body: { agent },
@@ -46,7 +45,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
   }, [agent]);
 
   async function onDelete() {
-    if (id && confirm("Do you really want to delete?")) {
+    if (id) {
       try {
         await del(id);
       } catch (err) {
@@ -58,7 +57,6 @@ export default function Chat({ id, agent, preview }: ChatProps) {
   }
 
   async function onClear() {
-    if (confirm("Do you really want to clear?")) {
       if (id && agent) {
         try {
           await setAgent(id, {
@@ -71,7 +69,6 @@ export default function Chat({ id, agent, preview }: ChatProps) {
           throw err;
         }
       }
-    }
   }
 
   async function onDeleteKnowledge(fileName: string) {

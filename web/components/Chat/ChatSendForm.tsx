@@ -6,6 +6,7 @@ import { Agent } from "@/types/common";
 import { ChangeEvent, ChangeEventHandler, Dispatch, FormEvent, SetStateAction, useState } from "react";
 import { ChatRequestOptions, Message } from "ai";
 import { setAgent } from "@/app/actions";
+import { Alert } from "@/components/Chat/Alert";
 
 interface ChatSendForm {
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
@@ -55,7 +56,7 @@ export default function ChatSendForm(props: ChatSendForm) {
   const { history } = agent;
 
   const handleSaveEdited = async () => {
-    if(editedContent !== editedMessage) {
+    if (editedContent !== editedMessage) {
       const formattedHistory: Message[] = history.map((msg, i) => {
         if (i === index) {
           return { ...msg, content: editedContent };
@@ -91,14 +92,19 @@ export default function ChatSendForm(props: ChatSendForm) {
       {messages?.length > 5 && (
         <div className="bg-destructive text-destructive-foreground text-sm px-4 py-2 -mt-10 -mx-2 mb-2">
           Action Model is small and becoming crazy on 5+ messages.{" "}
-          <Button
-            variant="link"
-            className="p-0 m-0 underline underline-offset-4 rounded-none text-inherit h-auto"
-            onClick={onClear}
-          >
-            Clear chat
-          </Button>{" "}
-          for more stable results.
+          <Alert
+            btn={
+              <Button
+                variant="link"
+                className="p-0 m-0 underline underline-offset-4 rounded-none text-inherit h-auto"
+              >
+                Clear chat
+              </Button>
+            }
+            title={'Do you really want to clear chat?'}
+            onAccept={onClear}
+          />
+          {" "}for more stable results.
         </div>
       )}
       {isEditing && (
@@ -129,7 +135,7 @@ export default function ChatSendForm(props: ChatSendForm) {
             {editedMessage}
           </Textarea>
           <div className="flex pl-2">
-            <Check size={20} onClick={handleSaveEdited}/>
+            <Check size={20} onClick={handleSaveEdited} />
           </div>
         </div>
       ) : (

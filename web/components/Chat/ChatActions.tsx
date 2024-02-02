@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import React from "react";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
+import { Alert } from "@/components/Chat/Alert";
 
 interface ChatActions {
   isLoading: boolean;
@@ -22,16 +23,21 @@ export default function ChatActions(props: ChatActions) {
   return (
     <div className="flex gap-4 items-center">
       {messages.length > 0 && (
-        <Button
-          disabled={isLoading}
-          size="sm"
-          variant="ghost"
-          className="text-muted-foreground mr-1"
-          onClick={onClear}
-        >
-          <X size={16} className="mr-1" />
-          Clear Chat
-        </Button>
+        <Alert
+          btn={
+            <Button
+              disabled={isLoading}
+              size="sm"
+              variant="ghost"
+              className="text-muted-foreground mr-1"
+            >
+              <X size={16} className="mr-1" />
+              Clear Chat
+            </Button>
+          }
+          title={'Do you really want to clear chat?'}
+          onAccept={onClear}
+        />
       )}
       {!preview && (
         <DropdownMenu>
@@ -41,9 +47,17 @@ export default function ChatActions(props: ChatActions) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={onDelete}>
-              <Trash2 size={16} className="mr-1" />
-              Delete Agent
+            <DropdownMenuItem onSelect={e => e.preventDefault()}>
+              <Alert
+                btn={
+                  <div className="flex items-center">
+                    <Trash2 size={16} className="mr-1" />
+                    Delete Agent
+                  </div>
+                }
+                title={'Do you really want to delete this agent?'}
+                onAccept={onDelete}
+              />
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
