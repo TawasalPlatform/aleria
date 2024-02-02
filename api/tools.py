@@ -66,7 +66,7 @@ async def generate_image_from_prompt(prompt: str):
                             yield {"imageURL": result["attachments"][0]["url"]} if result.get("attachments") else {"error": "Image URL not found"}
                             break
                         elif result["status"] in ["created", "started", "progress"]:
-                            yield {'status':result.get('content', 'some error...')}
+                            yield {'status': result.get('status'), 'content': result.get('content')}
                             continue
                         else:
                             yield {"error": "Unknown status or error occurred"}
