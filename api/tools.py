@@ -24,7 +24,7 @@ async def search_in_stocks(index_name: str) -> Optional[dict]:
         return None
 
 
-async def generate_image_from_prompt(prompt: str) -> Optional[dict]:
+async def generate_image_from_prompt(prompt: str):
     """
     Initiates an image generation task based on a provided text prompt and returns the result.
 
@@ -49,54 +49,56 @@ async def generate_image_from_prompt(prompt: str) -> Optional[dict]:
     """
 
     async def generate_image_from_prompt_async(prompt: str):
-        async with aiohttp.ClientSession() as session:
-            try:
-                print("ENTER IMAGE GENERATION")
-                headers = {
-                    "Authorization": "3018c68e-3156-4b89-804c-02b853c4e935",
-                    "Content-Type": "application/json",
-                }
-                async with session.post(
-                    "https://api.slashimagine.pro/v3/imagine",
-                    json={"prompt": prompt, "mode": "turbo"},
-                    headers=headers,
-                ) as response:
-                    if response.status == 200:
-                        response_json = await response.json()
-                        task_id = response_json.get("taskId")
-                        if not task_id:
-                            yield {"error": "No task ID received"}
-                            return
-                        while True:
-                            print("Trying after sleep")
-                            await asyncio.sleep(
-                                2
-                            )  # Async wait before checking the status
-                            async with session.post(
-                                "https://api.slashimagine.pro/v3/result",
-                                json={"taskId": task_id},
-                                headers=headers,
-                            ) as check_response:
-                                if check_response.status == 200:
-                                    result = await check_response.json()
-                                    if result["status"] == "completed":
-                                        yield result
-                                        break
-                                    elif result["status"] in ["pending", "processing"]:
-                                        yield result
-                                        continue
-                                    else:
-                                        yield {
-                                            "error": "Unknown status or error occurred"
-                                        }
-                                        break
-                                else:
-                                    yield {"error": "Failed to check task status"}
-                                    break
-                    else:
-                        yield {"error": "Failed to start image generation task"}
-            except Exception as e:
-                print(str(e))
-                yield {"error": str(e)}
+      token = 'user:854-V7k7U7b6qOpZf00CR1VnP'
+
+      async def check_job_status(session, jobid):
+          apiUrl = f"https://api.useapi.net/v2/jobs/?jobid={jobid}"
+          headers = {
+              "Content-Type": "application/json",
+              "Authorization": f"Bearer {token}"
+          }
+          while True:
+              await asyncio.sleep(2)  # Async wait before checking the status
+              async with session.get(apiUrl, headers=headers) as response:
+                  if response.status == 200:
+                      result = await response.json()
+                      if result["status"] == "completed":
+                          yield {"imageURL": result["attachments"][0]["url"]} if result.get("attachments") else {"error": "Image URL not found"}
+                          break
+                      elif result["status"] in ["created", "started", "progress"]:
+                          yield {"status": result["status"]}
+                          continue
+                      else:
+                          yield {"error": "Unknown status or error occurred"}
+                          break
+                  else:
+                      yield {"error": "Failed to check job status"}
+                      break
+
+      async with aiohttp.ClientSession() as session:
+          apiUrl = "https://api.useapi.net/v2/jobs/imagine"
+          token = "API token"  # Replace with your actual API token
+          headers = {
+              "Content-Type": "application/json",
+              "Authorization": f"Bearer {token}"
+          }
+          body = {
+              "prompt": prompt,
+          }
+
+          try:
+              async with session.post(apiUrl, headers=headers, json=body) as response:
+                  if response.status == 200:
+                      response_json = await response.json()
+                      jobid = response_json.get("jobid")
+                      if not jobid:
+                          yield {"error": "No job ID received"}
+                          return
+                      async for status in check_job_status(session, jobid):
+                          yield status
+                  else:
+                      yield {"error": "Failed to start image generation task"}
+          except Exception as e:
+              yield {"error": str(e)}
 
     return generate_image_from_prompt_async(prompt)
