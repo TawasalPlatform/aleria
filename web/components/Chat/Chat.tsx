@@ -111,9 +111,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
             />
           </div>
           <ChatActions
-            error={error}
             isLoading={isLoading}
-            reload={reload}
             messages={messages}
             onClear={onClear}
             onDelete={onDelete}
