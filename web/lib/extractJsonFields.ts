@@ -18,16 +18,12 @@ interface ToolBox {
   generate_image_from_prompt: (jsonData: JsonData) => string;
 }
 
-
-function parseContent(input: string): string {
-  const promptRegex = /\*\*(.*?)\*\*/;
+function parseContent(input: string) {
   const percentageRegex = /\((\d+%)\)/;
 
-  const promptMatch = input.match(promptRegex);
   const percentageMatch = input.match(percentageRegex);
 
   if (percentageMatch) {
-    // const prompt = promptMatch[1];
     return percentageMatch[1];
   }
 }

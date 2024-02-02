@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useState } from "react";
 import { Message, nanoid } from "ai";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -29,7 +29,7 @@ interface ChatView {
 export default function ChatView({ messages, isLoading, input, handleInputChange, handleSubmit, agent, preview, reload, setMessages }: ChatView) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [editedMessage, setEditedMessage] = useState<string>('');
-  const [editedMsgIndex, setEditedIndex] = useState<number>();
+  const [editedMsgIndex, setEditedIndex] = useState<number>(0);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

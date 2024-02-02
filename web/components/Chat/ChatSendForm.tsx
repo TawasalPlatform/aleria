@@ -1,7 +1,7 @@
 import { UpdateChatKnowledge } from "@/components/update-chat-knowledge";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Check, ChevronRight, Loader2, Pencil, SaveIcon, X, XCircle } from "lucide-react";
+import { Check, ChevronRight, Loader2, Pencil, XCircle } from "lucide-react";
 import { Agent } from "@/types/common";
 import { ChangeEvent, ChangeEventHandler, Dispatch, FormEvent, SetStateAction, useState } from "react";
 import { ChatRequestOptions, Message } from "ai";
@@ -9,7 +9,7 @@ import { setAgent } from "@/app/actions";
 
 interface ChatSendForm {
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
-  agent: Agent | undefined;
+  agent: Agent;
   preview: boolean | undefined;
   inputValue: string;
   isLoading: boolean;
@@ -34,14 +34,16 @@ export default function ChatSendForm({ onSubmit, inputValue, onChange, agent, pr
     setEditedContent(e.target.value);
   };
 
+  const { history } = agent;
+
   const handleSaveEdited = async () => {
     if(editedContent !== editedMessage) {
-      const formattedHistory: Message[] = agent?.history.map((msg, i) => {
+      const formattedHistory: Message[] = history.map((msg, i) => {
         if (i === index) {
-          return { role: "user", content: editedContent };
+          return { ...msg, content: editedContent };
         }
         return msg;
-      })
+      });
       if (formattedHistory && index != agent?.history.length - 1) {
         formattedHistory.splice(index + 1, 1);
       }
