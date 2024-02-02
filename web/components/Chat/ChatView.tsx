@@ -7,11 +7,12 @@ import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 import { extractJsonFields } from "@/lib/extractJsonFields";
-import { ChatLoadingState } from "./ChatLoadingState";
+import { FunctionCallState } from "./FunctionCallState";
 import ChatSendForm from "./ChatSendForm";
 import useChatAutoScroll from "./useChatAutoScroll";
 import bg from "@/public/aleria.png";
 import { RefreshCcw, Pencil } from "lucide-react";
+import { ImgGeneratorState } from "@/components/Chat/ImgGeneratorState";
 
 interface ChatView {
   messages: Message[];
@@ -65,11 +66,11 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
         >
           {messages.map(({ role, content }: any, index) => {
             return (
-              <div key={nanoid()}>
+              <div key={nanoid()} className="flex flex-col">
                 <Markdown
                   key={index}
                   remarkPlugins={[remarkGfm]}
-                  components={{ h4: ChatLoadingState }}
+                  components={{ h4: FunctionCallState, h3: ImgGeneratorState }}
                   className={cn(
                     "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
                     role === "user" && userCn
@@ -77,10 +78,14 @@ export default function ChatView({ messages, isLoading, input, handleInputChange
                 >
                   {extractJsonFields(content)}
                 </Markdown>
+
+                {index === messages.length - 2 && role === 'user' && (
+                  <Pencil className="flex self-end" size={15} onClick={() => startEdit(messages[messages.length - 2].content)} />
+                )}
+
                 {index === messages.length - 1 && role === 'assistant' && !isLoading && !isEditing && (
-                  <div className="flex gap-4 px-2">
+                  <div className="flex px-2">
                     <RefreshCcw size={15} onClick={reload} />
-                    <Pencil size={15} onClick={() => startEdit(messages[messages.length - 2].content)} />
                   </div>
                 )}
               </div>
