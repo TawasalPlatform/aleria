@@ -20,6 +20,7 @@ interface ChatView {
   handleSubmit: any;
   agent: any;
   preview: any;
+  onClear: () => void;
 }
 
 export default function ChatView({
@@ -30,6 +31,7 @@ export default function ChatView({
   handleSubmit,
   agent,
   preview,
+  onClear
 }: ChatView) {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -87,6 +89,7 @@ export default function ChatView({
         preview={preview}
         isLoading={isLoading}
         messages={messages}
+        onClear={onClear}
       />
     </div>
   );

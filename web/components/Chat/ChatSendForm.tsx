@@ -14,6 +14,7 @@ interface ChatSendForm {
   isLoading: boolean;
   onChange: ChangeEventHandler<HTMLTextAreaElement> | undefined;
   messages: Message[];
+  onClear: () => void;
 }
 
 export default function ChatSendForm({
@@ -24,10 +25,11 @@ export default function ChatSendForm({
   preview,
   isLoading,
   messages,
+  onClear
 }: ChatSendForm) {
+
   return (
     <div className="w-full p-[1%] bg-card absolute left-0 bottom-0 h-[90px]">
-      {/* todo for kirill: add onClick */}
       {/* btw probably markup is bad, tested on macbook only, try to fix? */}
       {messages?.length > 5 && (
         <div className="bg-destructive text-destructive-foreground text-sm px-4 py-2 -mt-10 -mx-2 mb-2">
@@ -35,6 +37,7 @@ export default function ChatSendForm({
           <Button
             variant="link"
             className="p-0 m-0 underline underline-offset-4 rounded-none text-inherit h-auto"
+            onClick={onClear}
           >
             Clear chat
           </Button>{" "}

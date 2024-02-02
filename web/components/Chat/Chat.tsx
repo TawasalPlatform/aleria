@@ -135,6 +135,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
           handleSubmit={handleSubmit}
           agent={agent}
           preview={preview}
+          onClear={onClear}
         />
       </ResizablePanel>
       {!preview && (
