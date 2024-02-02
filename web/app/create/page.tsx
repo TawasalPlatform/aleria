@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { toast } from "sonner"
+import { toast } from "sonner";
 import Chat from "@/components/Chat";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { nanoid } from "ai";
@@ -48,14 +48,16 @@ export default function Create() {
       }
       replace(`${pathname}?${params.toString()}`);
     },
-    300
+    300,
   );
 
   const handleDeleteFile = (fileName: string) => {
-    const updatedKnowledge = agent.knowledge.filter((file) => file.name != fileName);
+    const updatedKnowledge = agent.knowledge.filter(
+      (file) => file.name != fileName,
+    );
     setAgent((prevAgent) => ({
       ...prevAgent,
-      knowledge: updatedKnowledge
+      knowledge: updatedKnowledge,
     }));
   };
 
@@ -66,7 +68,7 @@ export default function Create() {
 
       toast("Saved " + formData.get("name"));
     } catch (err) {
-      console.log('error while creating agent');
+      console.log("error while creating agent");
       throw err;
     }
     redirect("/chat/" + id);

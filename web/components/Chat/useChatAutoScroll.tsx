@@ -8,7 +8,7 @@ const useChatAutoScroll = (isLoading: boolean, messages: Message[]) => {
 
   useEffect(() => {
     const handleScroll = () => {
-      if(chatRef?.current) {
+      if (chatRef?.current) {
         const elementHeight = chatRef?.current.clientHeight;
         const scrollHeight = chatRef?.current.scrollHeight;
         const scrollTop = chatRef?.current.scrollTop;

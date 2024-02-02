@@ -31,23 +31,20 @@ export async function POST(req: Request) {
 
   const systemPrompt = `Your name is ${name}. Strictly act this: ${instructions}. ${prompt}`;
 
-  const messagesWithSystemPrompt: ChatMessage[] =
-    messages.length === 1
-      ? [
-          {
-            role: "system",
-            content: systemPrompt,
-          },
-          ...messages,
-        ]
-      : clearContext(messages);
+  const messagesWithSystemPrompt: ChatMessage[] = [
+    {
+      role: "system",
+      content: systemPrompt,
+    },
+    ...clearContext(messages),
+  ];
 
-  console.log('messages:', messagesWithSystemPrompt)
+  console.log("messages:", messagesWithSystemPrompt);
 
   const chatBody: ChatQuery & { doc_ids: string[] } = {
     stream: true,
     model: model,
-    max_tokens: 512,
+    max_tokens: 2048,
     doc_ids: agent.knowledge.map((knowledge) => knowledge.doc_id),
     messages: messagesWithSystemPrompt,
     temperature: temperature,

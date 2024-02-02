@@ -3,12 +3,16 @@ import { AlertCircle } from "lucide-react";
 import { Message } from "ai";
 
 interface ChatHeader {
-  instructions: string | undefined
-  messages: Message[]
-  preview: boolean | undefined
+  instructions: string | undefined;
+  messages: Message[];
+  preview: boolean | undefined;
 }
 
-export default function ChatHeader({ instructions, messages, preview }: ChatHeader) {
+export default function ChatHeader({
+  instructions,
+  messages,
+  preview,
+}: ChatHeader) {
   return (
     <>
       <p className="text-sm text-muted-foreground mt-4 whitespace-pre-wrap">
@@ -23,5 +27,5 @@ export default function ChatHeader({ instructions, messages, preview }: ChatHead
         </Alert>
       )}
     </>
-  )
+  );
 }

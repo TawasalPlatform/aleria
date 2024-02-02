@@ -6,11 +6,16 @@ import ChatActions from "./ChatActions";
 import ChatHeader from "./ChatHeader";
 import ChatView from "./ChatView";
 
+import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { del, setAgent } from "@/app/actions";
 import { useEffect, useState } from "react";
 import { ChatTooltip } from "@/components/Chat/ChatTooltip";
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@/components/ui/resizable";
 
 interface ChatProps {
   id?: string;
@@ -19,7 +24,7 @@ interface ChatProps {
 }
 
 export default function Chat({ id, agent, preview }: ChatProps) {
-  const [isDeletingKnowledge, setDeleting] = useState<string>('')
+  const [isDeletingKnowledge, setDeleting] = useState<string>("");
   const router = useRouter();
   const { instructions, knowledge, history } = agent || {};
   const {
@@ -72,7 +77,9 @@ export default function Chat({ id, agent, preview }: ChatProps) {
 
   async function onDeleteKnowledge(fileName: string) {
     if (knowledge && agent && id) {
-      const formattedKnowledge: Knowledge[] = knowledge?.filter((file) => file.name != fileName);
+      const formattedKnowledge: Knowledge[] = knowledge?.filter(
+        (file) => file.name != fileName,
+      );
       setDeleting(fileName);
       try {
         await setAgent(id, {
@@ -83,13 +90,16 @@ export default function Chat({ id, agent, preview }: ChatProps) {
         console.log("error occured while deleting knowledge: ", err);
         throw err;
       } finally {
-        setDeleting('')
+        setDeleting("");
       }
     }
   }
 
   return (
-    <ResizablePanelGroup className="w-full flex flex-col justify-between transition-all overflow-hidden max-h-[calc(100vh_-_40px)]" direction="horizontal">
+    <ResizablePanelGroup
+      className="w-full flex flex-col justify-between transition-all overflow-hidden max-h-[calc(100vh_-_40px)]"
+      direction="horizontal"
+    >
       <ResizablePanel defaultSize={80} minSize={60}>
       <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
         <div className="flex justify-between">

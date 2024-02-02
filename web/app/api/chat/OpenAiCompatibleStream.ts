@@ -1,4 +1,8 @@
-import { AIStream, type AIStreamCallbacksAndOptions, type AIStreamParser, } from "ai";
+import {
+  AIStream,
+  type AIStreamCallbacksAndOptions,
+  type AIStreamParser,
+} from "ai";
 
 function parseOpenAILikeStream(): AIStreamParser {
   return (data) => {
@@ -24,7 +28,7 @@ function parseOpenAILikeStream(): AIStreamParser {
 
 export function OpenAILikeStream(
   res: Response,
-  cb?: AIStreamCallbacksAndOptions
+  cb?: AIStreamCallbacksAndOptions,
 ): ReadableStream {
   return AIStream(res, parseOpenAILikeStream(), cb);
 }

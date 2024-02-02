@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { pdfjs } from "react-pdf";
 import { Document, Page } from "react-pdf";
@@ -14,13 +14,19 @@ import { getJsons } from "@/lib/extractJsonFields";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.js",
-  import.meta.url
+  import.meta.url,
 ).toString();
 
 const resizeObserverOptions = {};
 const maxWidth = 800;
 
-export const PdfViewer = ({ agent, messages }: { agent: Agent, messages: ChatMessage[] }) => {
+export const PdfViewer = ({
+  agent,
+  messages,
+}: {
+  agent: Agent;
+  messages: ChatMessage[];
+}) => {
   const [containerRef, setContainerRef] = useState<HTMLElement | null>(null);
   const [containerWidth, setContainerWidth] = useState<number>();
 
@@ -54,9 +60,9 @@ export const PdfViewer = ({ agent, messages }: { agent: Agent, messages: ChatMes
           }
         });
       },
-      [jsonFields]
+      [jsonFields],
     );
-  })
+  });
   return (
     <Document file="/JCDecaux for Tawasal - Dubai International Airport.pdf">
       <Page pageNumber={1} width={pageWidth} />
@@ -69,5 +75,5 @@ export const PdfViewer = ({ agent, messages }: { agent: Agent, messages: ChatMes
       <hr className="my-2" />
       <Page pageNumber={5} width={pageWidth} />
     </Document>
-  )
-}
+  );
+};
