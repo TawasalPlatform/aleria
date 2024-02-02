@@ -49,56 +49,58 @@ async def generate_image_from_prompt(prompt: str):
     """
 
     async def generate_image_from_prompt_async(prompt: str):
-      token = 'user:854-V7k7U7b6qOpZf00CR1VnP'
+        token = 'user:854-V7k7U7b6qOpZf00CR1VnP'
 
-      async def check_job_status(session, jobid):
-          apiUrl = f"https://api.useapi.net/v2/jobs/?jobid={jobid}"
-          headers = {
-              "Content-Type": "application/json",
-              "Authorization": f"Bearer {token}"
-          }
-          while True:
-              await asyncio.sleep(2)  # Async wait before checking the status
-              async with session.get(apiUrl, headers=headers) as response:
-                  if response.status == 200:
-                      result = await response.json()
-                      if result["status"] == "completed":
-                          yield {"imageURL": result["attachments"][0]["url"]} if result.get("attachments") else {"error": "Image URL not found"}
-                          break
-                      elif result["status"] in ["created", "started", "progress"]:
-                          yield {"status": result["status"]}
-                          continue
-                      else:
-                          yield {"error": "Unknown status or error occurred"}
-                          break
-                  else:
-                      yield {"error": "Failed to check job status"}
-                      break
+        async def check_job_status(session, jobid):
+            apiUrl = f"https://api.useapi.net/v2/jobs/?jobid={jobid}"
+            headers = {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {token}"
+            }
+            while True:
+                await asyncio.sleep(2)  # Async wait before checking the status
+                async with session.get(apiUrl, headers=headers) as response:
+                    if response.status == 200:
+                        result = await response.json()
+                        if result["status"] == "completed":
+                            yield {"imageURL": result["attachments"][0]["url"]} if result.get("attachments") else {"error": "Image URL not found"}
+                            break
+                        elif result["status"] in ["created", "started", "progress"]:
+                            yield {'status':result.get('content', 'some error...')}
+                            continue
+                        else:
+                            yield {"error": "Unknown status or error occurred"}
+                            break
+                    else:
+                        yield {"error": "Failed to check job status"}
+                        break
 
-      async with aiohttp.ClientSession() as session:
-          apiUrl = "https://api.useapi.net/v2/jobs/imagine"
-          token = "API token"  # Replace with your actual API token
-          headers = {
-              "Content-Type": "application/json",
-              "Authorization": f"Bearer {token}"
-          }
-          body = {
-              "prompt": prompt,
-          }
+        async with aiohttp.ClientSession() as session:
+            apiUrl = "https://api.useapi.net/v2/jobs/imagine"
+            token = f"{token}"  # Replace with your actual API token
+            headers = {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {token}"
+            }
+            body = {
+                "prompt": prompt,
+            }
 
-          try:
-              async with session.post(apiUrl, headers=headers, json=body) as response:
-                  if response.status == 200:
-                      response_json = await response.json()
-                      jobid = response_json.get("jobid")
-                      if not jobid:
-                          yield {"error": "No job ID received"}
-                          return
-                      async for status in check_job_status(session, jobid):
-                          yield status
-                  else:
-                      yield {"error": "Failed to start image generation task"}
-          except Exception as e:
-              yield {"error": str(e)}
+            try:
+                async with session.post(apiUrl, headers=headers, json=body) as response:
+                    print(response)
+                    if response.status == 200:
+                        response_json = await response.json()
+                        jobid = response_json.get("jobid")
+                        if not jobid:
+                            yield {"error": "No job ID received"}
+                            return
+                        async for status in check_job_status(session, jobid):
+                            yield status
+                    else:
+                        yield {"error": "Failed to start image generation task"}
+            except Exception as e:
+                print(e)
+                yield {"error": str(e)}
 
     return generate_image_from_prompt_async(prompt)
