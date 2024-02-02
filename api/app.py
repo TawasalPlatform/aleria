@@ -69,7 +69,7 @@ from utils import generate_hermes, extract_function_calls
 import asyncio
 import aiohttp
 
-from tools import search_in_stocks, generate_image_from_prompt
+from tools import search_in_stocks, generate_image_from_prompt, generate_video_from_prompt
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
@@ -487,7 +487,7 @@ async def execute_fcalls(
                         {"context": result.get(
                             "context"), "pages": result.get("pages")}
                     )
-                elif fname == "generate_image_from_prompt":
+                elif fname in ["generate_image_from_prompt", "generate_video_from_prompt"]:
                     all_status_messages = []
                     async for status_message in result:
                         all_status_messages.append(status_message)
@@ -745,12 +745,14 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
             retrieve,
             search_in_stocks,
             generate_image_from_prompt,
+            generate_video_from_prompt,
         ]
         FUNCTION_MAP = {
             "search_online": search_online_headlines,
             "retrieve": retrieve,
             "search_in_stocks": search_in_stocks,
             "generate_image_from_prompt": generate_image_from_prompt,
+            "generate_video_from_prompt": generate_video_from_prompt
         }
 
         FCALLS_CONTEXT_MESSAGES = -3

@@ -5,6 +5,7 @@ import asyncio
 
 useapiToken = 'user:854-V7k7U7b6qOpZf00CR1VnP'
 
+
 async def search_in_stocks(index_name: str) -> Optional[dict]:
     """
     Retrieves JSON data related to stock market indices, stocks, and exchanges based on the provided ticker.
@@ -103,6 +104,7 @@ async def generate_image_from_prompt(prompt: str):
 
     return generate_image_from_prompt_async(prompt)
 
+
 async def generate_video_from_prompt(prompt: str):
     """
     Initiates an video generation task based on a provided text prompt and returns the result.
@@ -126,57 +128,59 @@ async def generate_video_from_prompt(prompt: str):
     Note:
         The function uses asynchronous HTTP requests to interact with the video generation API. It's designed to wait (asynchronously pause execution) for a couple of seconds between status checks to avoid overwhelming the server with requests. The function will continue to check the status of the video generation task until it's completed, ensuring that the final video URL is only returned once the video is fully generated.
     """
-
-    async def generate_video_from_prompt_async(prompt: str):
+    async def generate_video_from_prompt_generator(prompt: str):
         async def check_job_status(session, jobid):
             apiUrl = f"https://api.useapi.net/v1/pika/jobs/?jobid={jobid}"
             headers = {
-                "Content-Type": "application/json",
                 "Authorization": f"Bearer {useapiToken}"
             }
             while True:
-                await asyncio.sleep(2)  # Async wait before checking the status
+                # Wait a bit before each check to not overwhelm the server
+                await asyncio.sleep(2)
                 async with session.get(apiUrl, headers=headers) as response:
                     if response.status == 200:
                         result = await response.json()
+                        print(result)
                         if result["status"] == "completed":
                             yield {"videoURL": result["attachments"][0]["url"]} if result.get("attachments") else {"error": "Video URL not found"}
-                            break
+                            break  # Exit the loop after yielding completion
                         elif result["status"] in ["created", "started", "progress"]:
-                            yield {'status':result.get('content', 'some error...')}
-                            continue
+                            try:
+                                yield {'status': result['status'], 'content': result['content']}
+                            except Exception as e:
+                                print(e)
+                                yield result
                         else:
                             yield {"error": "Unknown status or error occurred"}
-                            break
+                            break  # Exit the loop on error
                     else:
-                        yield {"error": "Failed to check job status"}
-                        break
+                        yield {"error": f"Failed to check job status, HTTP status: {response.status}"}
+                        break  # Exit the loop on HTTP error
 
         async with aiohttp.ClientSession() as session:
             apiUrl = "https://api.useapi.net/v1/pika/create"
+            data = aiohttp.FormData()
+            # Ensure correct content type for the field
+            data.add_field('prompt', prompt, content_type='text/plain')
+
             headers = {
-                "Content-Type": "application/json",
                 "Authorization": f"Bearer {useapiToken}"
-            }
-            body = {
-                "prompt": prompt,
             }
 
             try:
-                async with session.post(apiUrl, headers=headers, json=body) as response:
-                    print(response)
+                async with session.post(apiUrl, data=data, headers=headers) as response:
                     if response.status == 200:
                         response_json = await response.json()
                         jobid = response_json.get("jobid")
                         if not jobid:
                             yield {"error": "No job ID received"}
-                            return
-                        async for status in check_job_status(session, jobid):
-                            yield status
+                        else:
+                            # Use async for to yield from the asynchronous generator
+                            async for status_update in check_job_status(session, jobid):
+                                yield status_update
                     else:
-                        yield {"error": "Failed to start video generation task"}
+                        response_text = await response.text()
+                        yield {"error": f"Failed to start video generation task. Response: {response_text}"}
             except Exception as e:
-                print(e)
                 yield {"error": str(e)}
-
-    return generate_video_from_prompt_async(prompt)
+    return generate_video_from_prompt_generator(prompt)
