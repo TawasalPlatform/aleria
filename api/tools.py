@@ -3,6 +3,7 @@ import requests
 import aiohttp
 import asyncio
 
+useapiToken = 'user:854-V7k7U7b6qOpZf00CR1VnP'
 
 async def search_in_stocks(index_name: str) -> Optional[dict]:
     """
@@ -49,13 +50,11 @@ async def generate_image_from_prompt(prompt: str):
     """
 
     async def generate_image_from_prompt_async(prompt: str):
-        token = 'user:854-V7k7U7b6qOpZf00CR1VnP'
-
         async def check_job_status(session, jobid):
             apiUrl = f"https://api.useapi.net/v2/jobs/?jobid={jobid}"
             headers = {
                 "Content-Type": "application/json",
-                "Authorization": f"Bearer {token}"
+                "Authorization": f"Bearer {useapiToken}"
             }
             while True:
                 await asyncio.sleep(2)  # Async wait before checking the status
@@ -77,10 +76,9 @@ async def generate_image_from_prompt(prompt: str):
 
         async with aiohttp.ClientSession() as session:
             apiUrl = "https://api.useapi.net/v2/jobs/imagine"
-            token = f"{token}"  # Replace with your actual API token
             headers = {
                 "Content-Type": "application/json",
-                "Authorization": f"Bearer {token}"
+                "Authorization": f"Bearer {useapiToken}"
             }
             body = {
                 "prompt": prompt,
@@ -104,3 +102,81 @@ async def generate_image_from_prompt(prompt: str):
                 yield {"error": str(e)}
 
     return generate_image_from_prompt_async(prompt)
+
+async def generate_video_from_prompt(prompt: str):
+    """
+    Initiates an video generation task based on a provided text prompt and returns the result.
+
+    This function interfaces with an video generation API, which accepts a text prompt to generate a corresponding video. The process involves sending the prompt to the API, initiating an video generation task, and then periodically checking the status of this task until completion.
+
+    Args:
+        prompt (str): A text string that describes or specifies what the generated video should depict. This prompt acts as an input for the video generation model. It's important to note that the prompt should be in English, as the underlying model is optimized for English language inputs. The prompt should be descriptive and can include details about the subject, style, color, and mood of the desired video. For example, "A futuristic cityscape at sunset, in a cyberpunk style" is a prompt that provides specific thematic and stylistic guidance to the video generation model.
+
+    Returns:
+        dict: A dictionary containing the result of the video generation task. The key 'videoURL' in the dictionary points to the URL of the generated video. If the task is not successful or an error occurs, the dictionary will contain an 'error' key with an error message.
+
+    Raises:
+        requests.RequestException: If an HTTP request to the video generation API fails.
+
+    Example:
+        To use this function, simply pass a descriptive text prompt as an argument. For instance:
+        generate_video_from_prompt("A serene landscape with mountains in the background and a clear blue lake in the foreground")
+        This will return a dictionary with the URL of the generated video, assuming the task completes successfully.
+
+    Note:
+        The function uses asynchronous HTTP requests to interact with the video generation API. It's designed to wait (asynchronously pause execution) for a couple of seconds between status checks to avoid overwhelming the server with requests. The function will continue to check the status of the video generation task until it's completed, ensuring that the final video URL is only returned once the video is fully generated.
+    """
+
+    async def generate_video_from_prompt_async(prompt: str):
+        async def check_job_status(session, jobid):
+            apiUrl = f"https://api.useapi.net/v1/pika/jobs/?jobid={jobid}"
+            headers = {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {useapiToken}"
+            }
+            while True:
+                await asyncio.sleep(2)  # Async wait before checking the status
+                async with session.get(apiUrl, headers=headers) as response:
+                    if response.status == 200:
+                        result = await response.json()
+                        if result["status"] == "completed":
+                            yield {"videoURL": result["attachments"][0]["url"]} if result.get("attachments") else {"error": "Video URL not found"}
+                            break
+                        elif result["status"] in ["created", "started", "progress"]:
+                            yield {'status':result.get('content', 'some error...')}
+                            continue
+                        else:
+                            yield {"error": "Unknown status or error occurred"}
+                            break
+                    else:
+                        yield {"error": "Failed to check job status"}
+                        break
+
+        async with aiohttp.ClientSession() as session:
+            apiUrl = "https://api.useapi.net/v1/pika/create"
+            headers = {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {useapiToken}"
+            }
+            body = {
+                "prompt": prompt,
+            }
+
+            try:
+                async with session.post(apiUrl, headers=headers, json=body) as response:
+                    print(response)
+                    if response.status == 200:
+                        response_json = await response.json()
+                        jobid = response_json.get("jobid")
+                        if not jobid:
+                            yield {"error": "No job ID received"}
+                            return
+                        async for status in check_job_status(session, jobid):
+                            yield status
+                    else:
+                        yield {"error": "Failed to start video generation task"}
+            except Exception as e:
+                print(e)
+                yield {"error": str(e)}
+
+    return generate_video_from_prompt_async(prompt)
