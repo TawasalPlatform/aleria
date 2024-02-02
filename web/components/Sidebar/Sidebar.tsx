@@ -33,7 +33,7 @@ async function Sidebar() {
           >
             Aleria AI
             <Badge variant="destructive" className="text-xs ml-1">
-              action-small-v1.0-alpha
+              action-small-v1.2-alpha
             </Badge>
           </Link>
         </div>
