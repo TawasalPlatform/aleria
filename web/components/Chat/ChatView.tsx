@@ -35,9 +35,10 @@ export default function ChatView({
   handleSubmit,
   agent,
   preview,
+  reload,
+  setMessages,
   onClear
 }: ChatView) {
-export default function ChatView({ messages, isLoading, input, handleInputChange, handleSubmit, agent, preview, reload, setMessages }: ChatView) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [editedMessage, setEditedMessage] = useState<string>('');
   const [editedMsgIndex, setEditedIndex] = useState<number>(0);

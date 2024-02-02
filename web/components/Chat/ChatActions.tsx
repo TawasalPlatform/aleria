@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Trash2, X, MoreVertical } from "lucide-react";
-import { ChatRequestOptions, Message } from "ai";
+import { Message } from "ai";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -10,11 +10,7 @@ import React from "react";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 
 interface ChatActions {
-  error: Error | undefined;
   isLoading: boolean;
-  reload: (
-    chatRequestOptions?: ChatRequestOptions,
-  ) => Promise<string | null | undefined>;
   messages: Message[];
   onClear: () => void;
   onDelete: () => void;

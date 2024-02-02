@@ -24,7 +24,23 @@ interface ChatSendForm {
   onClear: () => void;
 }
 
-export default function ChatSendForm({ onSubmit, inputValue, onChange, agent, preview, isLoading, isEditing, editedMessage, setIsEditing, setMessages, reload, index, messages, onClear }: ChatSendForm) {
+export default function ChatSendForm(props: ChatSendForm) {
+  const {
+    onSubmit,
+    inputValue,
+    editedMessage,
+    setIsEditing,
+    isEditing,
+    index,
+    onClear,
+    messages,
+    setMessages,
+    agent,
+    preview,
+    isLoading,
+    reload,
+    onChange
+  } = props
   const [editedContent, setEditedContent] = useState<string>('');
 
   const onFocus = (e: ChangeEvent<HTMLTextAreaElement>) => {
