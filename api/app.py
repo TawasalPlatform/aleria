@@ -65,10 +65,11 @@ import aiofiles
 import inspect
 import json
 
-from copy import deepcopy
-from utils import generate_hermes, extract_function_calls, serialize_function_to_json
+from utils import generate_hermes, extract_function_calls
 import asyncio
 import aiohttp
+
+from tools import search_in_stocks, generate_image_from_prompt
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
@@ -197,32 +198,6 @@ async def process_pdf(file: UploadFile):
             metadatas.append(page_metadata)
             ids.append(page_id)
     return documents, metadatas, ids
-
-
-@app.post("/v2/ingest")
-async def ingest(file: UploadFile, request: Request):
-    documents, metadatas, ids = await process_pdf(file)
-
-    documents_with_keywords = []
-    for page_text in documents:
-        chat_history = [
-            {
-                "role": "user",
-                "content": f"{page_text} ### Analyze the provided text, which is a chunk of pdf document. Your task is to meticulously identify and extract the 10 most pivotal words that encapsulate the essence of the document. Focus particularly on keywords that are central to the main themes or topics discussed. These could be nouns, verbs, or adjectives, and their significance should be assessed based on criteria such as frequency of occurrence, contextual importance, or their ability to succinctly summarize key concepts. This analysis aims to provide a concise overview of the document’s content, aiding in understanding its primary focus and thematic elements.",
-            }
-        ]
-        res = await call_chat_completions(chat_history, request, max_tokens=256)
-        keywords = str(res[0])
-        documents_with_keywords.append(
-            page_text + " [KEYWORDS SEPARATOR] " + keywords)
-
-    collection.add(documents=documents_with_keywords,
-                   metadatas=metadatas, ids=ids)
-    document_data = [
-        {"object": {}, "doc_id": doc_id, "doc_metadata": meta}
-        for doc, doc_id, meta in zip(documents_with_keywords, ids, metadatas)
-    ]
-    return JSONResponse(content={"data": document_data})
 
 
 @app.post("/v1/ingest")
@@ -546,19 +521,19 @@ def setup_completions(request):
 
 
 def setup_sampling_params(request) -> SamplingParams:
-    name, value = "presence_penalty", 0.2
-    if not getattr(request, name, None):
-        setattr(request, name, value)
-        print(f"set {name} to {str(value)}")
-    else:
-        print(f"{name} is set to {str(getattr(request, name, None))}")
+    # name, value = "presence_penalty", 0.2
+    # if not getattr(request, name, None):
+    #     setattr(request, name, value)
+    #     print(f"set {name} to {str(value)}")
+    # else:
+    #     print(f"{name} is set to {str(getattr(request, name, None))}")
 
-    name, value = "frequency_penalty", 0.3
-    if not getattr(request, name, None):
-        setattr(request, name, value)
-        print(f"set {name} to {str(value)}")
-    else:
-        print(f"{name} is set to {str(getattr(request, name, None))}")
+    # name, value = "frequency_penalty", 0.3
+    # if not getattr(request, name, None):
+    #     setattr(request, name, value)
+    #     print(f"set {name} to {str(value)}")
+    # else:
+    #     print(f"{name} is set to {str(getattr(request, name, None))}")
 
     return SamplingParams(
         n=request.n,
@@ -1067,53 +1042,6 @@ async def summarize_search_v2(query: str, links: list):
         return {"query": query, "links": links}
 
 
-async def summarize_search(query: str, links: List[str], request: Request):
-    try:
-        print(links)
-        if links:
-            webtexts = []
-            for link in links:
-                try:
-                    content = None
-                    async with async_playwright() as playwright:
-                        browser = await playwright.chromium.launch(headless=True)
-                        page = await browser.new_page()
-                        await page.goto(link)
-                        content = await page.evaluate("() => document.body.innerText")
-                    if content:
-                        webtexts.append(content)
-                        print(f"{link} parsed successfully")
-                        print(content)
-                except Exception as e:
-                    print(f"FAILED {link}")
-                    print(e)
-            webtexts = " [DOCEND] ".join(webtexts)
-
-            MAX_TOKENS = 2048
-            tokens = tokenizer(webtexts)["input_ids"]
-            if len(tokens) > MAX_TOKENS:
-                webtexts = tokenizer.decode(
-                    tokens[:MAX_TOKENS], skip_special_tokens=True
-                )
-                print("webtexts CROPPED")
-            print(f"webtexts: {webtexts}")
-
-            res = await call_chat_completions(
-                [
-                    {
-                        "role": "user",
-                        "content": f"Based on the information provided: '{webtexts}', summarize the key points relevant to: '{query}'. Generate as much relevant data as possible.",
-                    }
-                ],
-                request,
-                max_tokens=8192,
-            )
-            return res[0]
-    except:
-        return {"query": query, "links": links, "r": request}
-
-
-# @app.get("/v2/retrieve")
 async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:
     """
     Retrieves data from user database based on the given query.
@@ -1156,173 +1084,6 @@ async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:
             }
     except Exception as e:
         return {"error": "No relevant docs found"}
-
-
-async def retrieve_onlystr(query: str, doc_ids: str) -> Optional[dict]:
-    """
-    Retrieves data based on the given query and doc_ids.
-    If doc_ids are not provided result will be None.
-    query (str): The query string for data retrieval.
-    doc_ids (str): The comma separated document IDs to be considered in the retrieval process.
-    Returns:
-        Optional[dict]: A dictionary containing the retrieved data, or None if an error occurs.
-    """
-    if not doc_ids:
-        return "You have no accessable documents."
-    doc_ids_list = doc_ids.split(",") if doc_ids else None
-    data = collection.query(
-        query_texts=[query], n_results=5, where={"id": {"$in": doc_ids_list}}
-    )
-    try:
-        documents = list(data["documents"][0])
-        retstr = " [DOCUMENT SEPARATOR] ".join(documents)
-        print(f"returninf {retstr}")
-        return retstr
-    except:
-        return "Nothing found."
-
-
-async def search_in_stocks(index_name: str) -> Optional[dict]:
-    """
-    Retrieves JSON data related to stock market indices, stocks, and exchanges based on the provided ticker.
-    However, only has access to UAE stocks. If user asks about USA or EU stocks its better to search online.
-    index_name (str): Ticker of stock to retrieve info.
-    Returns:
-        Optional[dict]: A dictionary containing the JSON data if the query is successful; otherwise, None if an error occurs or if the query does not match any data.
-    """
-    headers = {"authorization": "Fake 1234"}
-    url = f"https://stocks.tawasal.ae/search?input={index_name}"
-    try:
-        response = requests.get(url, headers=headers)
-        response.raise_for_status()
-        return response.json()
-    except requests.exceptions.RequestException:
-        return None
-    except (KeyError, TypeError):
-        return None
-
-
-async def generate_image_from_prompt(prompt: str):
-    """
-    Initiates an image generation task based on a provided text prompt and returns the result.
-
-    This function interfaces with an image generation API, which accepts a text prompt to generate a corresponding image. The process involves sending the prompt to the API, initiating an image generation task, and then periodically checking the status of this task until completion.
-
-    Args:
-        prompt (str): A text string that describes or specifies what the generated image should depict. This prompt acts as an input for the image generation model. It's important to note that the prompt should be in English, as the underlying model is optimized for English language inputs. The prompt should be descriptive and can include details about the subject, style, color, and mood of the desired image. For example, "A futuristic cityscape at sunset, in a cyberpunk style" is a prompt that provides specific thematic and stylistic guidance to the image generation model.
-
-    Returns:
-        dict: A dictionary containing the result of the image generation task. The key 'imageURL' in the dictionary points to the URL of the generated image. If the task is not successful or an error occurs, the dictionary will contain an 'error' key with an error message.
-
-    Raises:
-        requests.RequestException: If an HTTP request to the image generation API fails.
-
-    Example:
-        To use this function, simply pass a descriptive text prompt as an argument. For instance:
-        generate_image_from_prompt("A serene landscape with mountains in the background and a clear blue lake in the foreground")
-        This will return a dictionary with the URL of the generated image, assuming the task completes successfully.
-
-    Note:
-        The function uses asynchronous HTTP requests to interact with the image generation API. It's designed to wait (asynchronously pause execution) for a couple of seconds between status checks to avoid overwhelming the server with requests. The function will continue to check the status of the image generation task until it's completed, ensuring that the final image URL is only returned once the image is fully generated.
-    """
-
-    async def generate_image_from_prompt_async(prompt: str):
-        async with aiohttp.ClientSession() as session:
-            try:
-                print("ENTER IMAGE GENERATION")
-                headers = {
-                    "Authorization": "3018c68e-3156-4b89-804c-02b853c4e935",
-                    "Content-Type": "application/json",
-                }
-                async with session.post(
-                    "https://api.slashimagine.pro/v3/imagine",
-                    json={"prompt": prompt, "mode": "turbo"},
-                    headers=headers,
-                ) as response:
-                    if response.status == 200:
-                        response_json = await response.json()
-                        task_id = response_json.get("taskId")
-                        if not task_id:
-                            yield {"error": "No task ID received"}
-                            return
-                        while True:
-                            print("Trying after sleep")
-                            await asyncio.sleep(
-                                2
-                            )  # Async wait before checking the status
-                            async with session.post(
-                                "https://api.slashimagine.pro/v3/result",
-                                json={"taskId": task_id},
-                                headers=headers,
-                            ) as check_response:
-                                if check_response.status == 200:
-                                    result = await check_response.json()
-                                    if result["status"] == "completed":
-                                        yield result
-                                        break
-                                    elif result["status"] in ["pending", "processing"]:
-                                        yield result
-                                        continue
-                                    else:
-                                        yield {
-                                            "error": "Unknown status or error occurred"
-                                        }
-                                        break
-                                else:
-                                    yield {"error": "Failed to check task status"}
-                                    break
-                    else:
-                        yield {"error": "Failed to start image generation task"}
-            except Exception as e:
-                print(str(e))
-                yield {"error": str(e)}
-
-    return generate_image_from_prompt_async(prompt)
-
-
-@app.get("/needs_search")
-async def needs_search(query, request: Request):
-    fewshot = [
-        {
-            "role": "user",
-            "content": "Your knowledge cut-off is April 2024. If my request is fresher than your cut-off, reply with 'true', if you have answer, reply with 'false'. Do you need to search online to answer who is president of Russia? Answer with 'true' if yes or 'false' if no.",
-        },
-        {"role": "assistant", "content": "true"},
-        {
-            "role": "user",
-            "content": "Correct. Is my question 'what is space' fresher than your cut-off? Answer with 'true' if yes or 'false' if no.",
-        },
-        {"role": "assistant", "content": "false"},
-        {
-            "role": "user",
-            "content": "Correct. Is my question 'who is what is newest game releases' fresher than your cut-off? Answer with 'true' if yes or 'false' if no.",
-        },
-        {"role": "assistant", "content": "true"},
-        {
-            "role": "user",
-            "content": "Correct. Is my question 'mass of sun' fresher than your cut-off? Answer with 'true' if yes or 'false' if no.",
-        },
-        {"role": "assistant", "content": "false"},
-        {
-            "role": "user",
-            "content": "Correct. Is my question 'what do i need to do if my partner dont want to talk with me' fresher than your cut-off? Answer with 'true' if yes or 'false' if no.",
-        },
-        {"role": "assistant", "content": "false"},
-        {
-            "role": "user",
-            "content": "Correct. Is my question 'nvidia news 2024 january' fresher than your cut-off? Answer with 'true' if yes or 'false' if no.",
-        },
-        {"role": "assistant", "content": "true"},
-        {
-            "role": "user",
-            "content": f"Is my question '{query}' fresher than your cut-off? Answer with 'true' if yes or 'false' if no.",
-        },
-    ]
-    needsearch = await call_chat_completions(fewshot, request, max_tokens=8)
-    try:
-        return int("true" in needsearch[0].lower())
-    except:
-        return 0
 
 
 @app.post("/v1/completions")
