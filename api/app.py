@@ -403,100 +403,61 @@ class ChatCompletionRequestWithDocs(BaseModel):
     echo: Optional[bool] = False
     repetition_penalty: Optional[float] = 1.0
     min_p: Optional[float] = 0.0
-
+    
+    
+def get_chunk_json(content, request_id, created_time, model_name, chunk_object_type):
+    choice_data = ChatCompletionResponseStreamChoice(
+        index=0,
+        delta=DeltaMessage(content=str(content)),
+        finish_reason=None)
+    chunk = ChatCompletionStreamResponse(
+        id=request_id,
+        object=chunk_object_type,
+        created=created_time,
+        choices=[choice_data],
+        model=model_name)
+    return chunk.json(exclude_unset=True, ensure_ascii=False)
+    
 async def execute_fcalls(fcalls, request_id, chunk_object_type, created_time, model_name, request, fdict):
-    if fcalls and (len(fcalls) < 6):
+    if fcalls and (len(fcalls) < 6):    
         for fcall in fcalls:
             try:
                 fname = fcall['name']
-                print(f'ENTERED FUNC : {fname}')
                 fargs = fcall['arguments']
-                print(f'WITH FARGS {str(fargs)}')
-                deltamsg = json.dumps(fcall)
-                if deltamsg:
-                    choice_data = ChatCompletionResponseStreamChoice(
-                        index=0,
-                        delta=DeltaMessage(content=str(deltamsg)),
-                        finish_reason=None)
-                    chunk = ChatCompletionStreamResponse(
-                        id=request_id,
-                        object=chunk_object_type,
-                        created=created_time,
-                        choices=[choice_data],
-                        model=model_name)
-
-                    data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                
+                fcalls_yield = json.dumps(fcall)
+                if fcalls_yield:
+                    data = get_chunk_json(fcalls_yield, request_id, created_time, model_name, chunk_object_type)
                     yield f"data: {data}\n\n"
 
+                if fname == 'retrieve' and getattr(request, 'doc_ids', None): 
+                    fargs['doc_ids'] = request.doc_ids
+
+                result = await fdict[fname](**fargs)
+                    
                 if fname == 'retrieve':
-                    if getattr(request, 'doc_ids', None):
-                        print('injecting doc id')
-                        fargs['doc_ids'] = request.doc_ids
-
-                try:
-                    result = await fdict[fname](**fargs)
-                except Exception as e:
-                    print(f'SUPER CRITICAL: {str(e)}')
-                print(f'COMPLETED FUNC : {fname}, RESULT: {str(result)}')
-
-                if fname == 'retrieve':
-                    try:
-                        doc_ids = result['doc_ids']
-                        pages = result['pages']
-                        resp = {'name':'retrieve_result','doc_ids':doc_ids,'pages':pages}
-                        resp_json = json.dumps(resp)
-
-                        choice_data = ChatCompletionResponseStreamChoice(
-                            index=0,
-                            delta=DeltaMessage(content='\n\n' + str(resp_json) + '\n\n'),
-                            finish_reason=None)
-                        chunk = ChatCompletionStreamResponse(
-                            id=request_id,
-                            object=chunk_object_type,
-                            created=created_time,
-                            choices=[choice_data],
-                            model=model_name)
-
-                        data = chunk.json(exclude_unset=True, ensure_ascii=False)
+                    doc_ids = result['doc_ids']
+                    pages = result['pages']
+                    resp = {'name':'retrieve_result','doc_ids':doc_ids,'pages':pages}
+                    pages_yield = json.dumps(resp)
+                    pages_yield = '\n\n' + str(pages_yield) + '\n\n'
+                    data = get_chunk_json(pages_yield, request_id, created_time, model_name, chunk_object_type)
+                    yield f"data: {data}\n\n"
+                    yield str({'context':result.get('context'),'pages':result.get('pages')})
+                elif fname == 'generate_image_from_prompt':
+                    all_status_messages = []
+                    async for status_message in result:
+                        all_status_messages.append(status_message)
+                        resp_json = json.dumps(status_message)
+                        status_message = str(resp_json)+'\n'
+                        data = get_chunk_json(status_message, request_id, created_time, model_name, chunk_object_type)
                         yield f"data: {data}\n\n"
-                    except Exception as e:
-                        print('DOC IDS AND PAGES FAILED ON')
-                        print(e)
-
-                all_status_messages = []
-                if fname == 'generate_image_from_prompt':
-                    print('ENTER GENERATE IMAGE FROM PROMPT STREAM')
-                    try:
-                        async for status_message in result:
-                            all_status_messages.append(status_message)
-                            if status_message:
-                                delta_text = json.dumps(status_message)
-                                choice_data = ChatCompletionResponseStreamChoice(
-                                    index=0,
-                                    delta=DeltaMessage(content=delta_text),
-                                    finish_reason=None)
-                                chunk = ChatCompletionStreamResponse(
-                                    id=request_id,
-                                    object=chunk_object_type,
-                                    created=created_time,
-                                    choices=[choice_data],
-                                    model=model_name)
-                                data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                                yield f"data: {data}\n\n"
-                            else:
-                                print('NO MESSAGE IN IMAGE GEN CRITICAL')
-                        if all_status_messages:
-                            yield str(all_status_messages[-1])
-                    except Exception as e:
-                        print(f'YIELD ERROR CRITICAL: {e}')
+                    if all_status_messages:
+                        yield str(all_status_messages[-1])
                 else:
-                    if fname == 'retrieve':
-                        yield str({'context':result.get('context'),'pages':result.get('pages')})
-                    else:
-                        yield result
+                    yield result
             except Exception as e:
-                print(e)
-                yield f'{fname} failed'
+                print(f'{str(fcall)} FCALL FAILED WITH {e}')
 
 def setup_completions(request):
         if not request.max_tokens:

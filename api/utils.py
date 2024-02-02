@@ -86,7 +86,7 @@ Do not use functions if user says hello or just talks to you.<|im_end|>"""
 
         tokenizer.chat_template = template
         prompt = tokenizer.apply_chat_template(messages, tokenize=False)
-        print(f'FUNCGEN PROMPT_ : {prompt}')
+        # print(f'FUNCGEN PROMPT_ : {prompt}')
         
         gens = []
         async for gen in engine.generate(prompt, SamplingParams(max_tokens=256, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
