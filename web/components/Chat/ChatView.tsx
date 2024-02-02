@@ -7,10 +7,11 @@ import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 import { extractJsonFields } from "@/lib/extractJsonFields";
-import { ChatLoadingState } from "./ChatLoadingState";
+import { FunctionCallState } from "./FunctionCallState";
 import ChatSendForm from "./ChatSendForm";
 import useChatAutoScroll from "./useChatAutoScroll";
 import bg from "@/public/aleria.png";
+import { ImgGeneratorState } from "@/components/Chat/ImgGeneratorState";
 
 interface ChatView {
   messages: Message[];
@@ -62,7 +63,7 @@ export default function ChatView({
             <div key={nanoid()}>
               <Markdown
                 remarkPlugins={[remarkGfm]}
-                components={{ h4: ChatLoadingState }}
+                components={{ h4: FunctionCallState, h3: ImgGeneratorState }}
                 className={cn(
                   "flex w-max flex-col rounded-lg px-3 py-2 text-sm bg-muted max-w-[75%] prose prose-slate prose-sm dark:prose-invert",
                   role === "user" && userCn,
