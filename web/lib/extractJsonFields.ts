@@ -8,7 +8,8 @@ interface JsonData {
   };
   status?: string;
   content?: string;
-  imageURL?: string
+  imageURL?: string;
+  videoURL?: string
 }
 
 interface ToolBox {
@@ -16,6 +17,7 @@ interface ToolBox {
   search_online: (jsonData: JsonData) => string;
   search_in_stocks: (jsonData: JsonData) => string;
   generate_image_from_prompt: (jsonData: JsonData) => string;
+  generate_video_from_prompt: (jsonData: JsonData) => string;
 }
 
 function parseContent(input: string) {
@@ -42,6 +44,9 @@ export const toolbox: ToolBox = {
   generate_image_from_prompt: function (jsonData: JsonData) {
     return `\n #### generating image with prompt '${jsonData?.arguments?.prompt}'\n`;
   },
+  generate_video_from_prompt: function (jsonData: JsonData) {
+    return `\n #### generating video with prompt '${jsonData?.arguments?.prompt}'\n`;
+  }
 };
 
 export function getJsons(input: string): (object | null)[] | null {
@@ -75,25 +80,29 @@ export function extractJsonFields(input: string): string {
   }
   const formattedJsonArray: string[] = [];
   const trash: string[] = [];
+  let processPercentage = 10;
 
   jsonMatches.forEach((jsonMatch) => {
     try {
       const jsonData: JsonData = JSON.parse(jsonMatch.replace(/'/g, '"'));
       const status = jsonData?.status;
       const imageURL = jsonData?.imageURL;
+      const videoURL = jsonData?.videoURL;
 
       if (status) {
         if (status === 'started') {
-          formattedJsonArray.splice(1, 2, `\n ### Image processed for 0%..\n`);
+          formattedJsonArray.splice(1, 2, `\n ### Processed for 0%..\n`);
           trash.push(jsonMatch);
         }
         if (status === 'progress') {
-          const percentage = parseContent(jsonMatch);
-          formattedJsonArray.splice(1, 2, `\n ### Image processed for ${percentage} ..\n`);
+          formattedJsonArray.splice(1, 2, `\n ### Processed for ${processPercentage} ..\n`);
           trash.push(jsonMatch);
+          if(processPercentage < 90) {
+            processPercentage += 9
+          }
         }
       }
-      if (imageURL) {
+      if (imageURL || videoURL) {
         formattedJsonArray.splice(1, 2, ``);
         trash.push(jsonMatch)
       }
