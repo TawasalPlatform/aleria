@@ -784,16 +784,14 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
 
         if results:
             results = "\n\n".join(results)
-        MAXLEN_CONTEXT = 16000
-        tokens = tokenizer(results).input_ids
-        tokenlen = len(tokens)
-        print(f"RESULTS_: {results}")
-        print(f"RESULT LEN: {tokenlen}")
-        if tokenlen >= MAXLEN_CONTEXT:
-            print(
-                f'CONTEXT OVERFLOW WITH LEN {tokenlen} len, cropping to {MAXLEN_CONTEXT}')
-            tokens = tokens[-MAXLEN_CONTEXT:]
-            results = tokenizer.decode(tokens)
+            MAXLEN_CONTEXT = 16000
+            tokens = tokenizer(results).input_ids
+            tokenlen = len(tokens)
+            if tokenlen >= MAXLEN_CONTEXT:
+                print(
+                    f'CONTEXT OVERFLOW WITH LEN {tokenlen} len, cropping to {MAXLEN_CONTEXT}')
+                tokens = tokens[-MAXLEN_CONTEXT:]
+                results = tokenizer.decode(tokens)
 
         setup_tokenizer(tokenizer, fcalls, results,
                         user_system_prompt=system_prompt)
@@ -805,7 +803,6 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         tokenlen = len(tokens)
         print(f"PROMPT_ :{tokenizer.decode(tokens)}")
         print(f"PROMPT LEN: {tokenlen}")
-
         MAXLEN_PROMPT = 30000
         if tokenlen >= MAXLEN_PROMPT:
             print(
