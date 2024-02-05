@@ -55,21 +55,18 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 
 from search.search_service import SearchService
-from playwright.async_api import async_playwright
-from serpapi import GoogleSearch
-import ast
 
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel
 from typing import List, Dict, Optional
 import aiofiles
-import inspect
 import json
 
 from utils import generate_hermes, extract_function_calls
 import asyncio
-import aiohttp
 
 from tools import search_in_stocks, generate_image_from_prompt, generate_video_from_prompt
+from tools import search_online, search_online_headlines
+
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
@@ -202,6 +199,10 @@ async def process_pdf(file: UploadFile):
 
 @app.post("/v1/ingest")
 async def upload_knowledge(file: UploadFile, request: Request):
+
+    # check xlsx csv -> plain text
+    # check jpg png -> captions -> plain text (???)
+
     documents, metadatas, ids = await process_pdf(file)
     collection.add(documents=documents, metadatas=metadatas, ids=ids)
 
@@ -484,8 +485,11 @@ async def execute_fcalls(
                     )
                     yield f"data: {data}\n\n"
                     yield str(
-                        {"context": result.get(
-                            "context"), "pages": result.get("pages")}
+                        {
+                            "context": result.get("context"),
+                            "pages": result.get("pages"),
+                            'file_names': result.get('file_names')
+                        }
                     )
                 elif fname in ["generate_image_from_prompt", "generate_video_from_prompt"]:
                     all_status_messages = []
@@ -780,17 +784,35 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
 
         if results:
             results = "\n\n".join(results)
+        MAXLEN_CONTEXT = 16000
+        tokens = tokenizer(results).input_ids
+        tokenlen = len(tokens)
         print(f"RESULTS_: {results}")
+        print(f"RESULT LEN: {tokenlen}")
+        if tokenlen >= MAXLEN_CONTEXT:
+            print(
+                f'CONTEXT OVERFLOW WITH LEN {tokenlen} len, cropping to {MAXLEN_CONTEXT}')
+            tokens = tokens[-MAXLEN_CONTEXT:]
+            results = tokenizer.decode(tokens)
+
         setup_tokenizer(tokenizer, fcalls, results,
                         user_system_prompt=system_prompt)
-
         prompt = tokenizer.apply_chat_template(
             conversation=request.messages,
             tokenize=False,
         )
         tokens = tokenizer(prompt).input_ids
+        tokenlen = len(tokens)
         print(f"PROMPT_ :{tokenizer.decode(tokens)}")
-        print(f"PROMPT LEN: {len(tokens)}")
+        print(f"PROMPT LEN: {tokenlen}")
+
+        MAXLEN_PROMPT = 30000
+        if tokenlen >= MAXLEN_PROMPT:
+            print(
+                f'PROMPT OVERFLOW WITH LEN {tokenlen} len, cropping to {MAXLEN_PROMPT}')
+            tokens = tokens[-MAXLEN_PROMPT:]
+            prompt = tokenizer.decode(tokens)
+
         sampling_params = setup_sampling_params(request)
         result_generator = engine.generate(
             prompt=prompt,
@@ -798,7 +820,6 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
             request_id=request_id,
             prompt_token_ids=tokens,
         )
-        # result_generator = engine.generate(prompt, sampling_params=sampling_params, request_id=request_id, tokens=tokens)
 
         role = get_role(request)
 
@@ -822,226 +843,6 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
     return StreamingResponse(
         completion_stream_generator(), media_type="text/event-stream"
     )
-
-
-async def call_chat_completions(chat_history, request, max_tokens=256, temperature=0.1):
-    data = {
-        "model": served_model,
-        "messages": chat_history,
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-        "n": 1,
-    }
-    r = await create_chat_completion(ChatCompletionRequest(**data), request)
-    generated_texts = [choice.message.content for choice in r.choices]
-    return generated_texts
-
-
-class SearchResult(BaseModel):
-    position: int
-    link: HttpUrl
-    title: str
-    snippet: str
-
-    def get_prompt(self):
-        return (
-            f"Snippet: {self.snippet}\nTitle: {self.title}\nPosition: {self.position}"
-        )
-
-
-async def search_online(query: str) -> List:
-    """
-    Searches data online based on user query. Costs money.
-    Only use if you dont know answer or user asks for something online, lately (2024 year) or nieche thing you dont know.
-    query (str): The query string for online search.
-    Returns:
-        str: search result
-    """
-    search = GoogleSearch(
-        {
-            "api_key": "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
-            "q": query,
-        }
-    ).get_dict()
-    sr = [SearchResult(**a) for a in search["organic_results"]]
-    return sr
-
-
-async def search_online_headlines(query: str) -> str:
-    """
-    Searches data online via serpapi.
-    query (str): The query to search online.
-    Returns:
-        str: dict containing organic_results, top_stories and knowledge graph.
-    """
-    search = GoogleSearch(
-        {
-            "api_key": "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
-            "q": query,
-        }
-    ).get_dict()
-    try:
-        search_organic = search.get("organic_results")
-        if search_organic:
-            search_organic = [
-                {
-                    "title": a.get("title"),
-                    "snippet": a.get("snippet"),
-                    "link": a.get("link"),
-                }
-                for a in search_organic
-            ]
-
-        search_top_stories = search.get("top_stories")
-        if search_top_stories:
-            search_top_stories = [
-                {
-                    "title": a.get("title"),
-                    "snippet": a.get("snippet"),
-                    "link": a.get("link"),
-                }
-                for a in search_top_stories
-            ]
-
-        kg = search.get("knowledge_graph")
-        if kg:
-            knowledge = {
-                "type": kg.get("type", ""),
-                "stock_price": kg.get("stock_price", ""),
-                "description": kg.get("description", ""),
-                "founders": kg.get("founders", ""),
-                "headquarters": kg.get("headquarters", ""),
-                "born": kg.get("born", ""),
-            }
-            if knowledge:
-                knowledge = {k: v for k, v in knowledge.items() if v}
-        else:
-            knowledge = ""
-
-        context = json.dumps(
-            {
-                "organic": search_organic,
-                "top_stories": search_top_stories,
-                "knowledge": knowledge,
-            }
-        )
-        print(context)
-        return context
-    except Exception as e:
-        print("SEARCH FAILED")
-        print(e)
-        return "[SEARCH FAILED]"
-
-
-async def rerank_search(search_result: List[SearchResult], query):
-    """
-    Reranks searchresults based on relevance to query
-    """
-    print("enter rerank search")
-    prompt = f"{[a.get_prompt() for a in search_result]} ### EXTRACT 3 POSITIONS OF OBJECTS MOST RELEVANT TO {query} FORMAT YOUR ANSWER AS PYTHON LIST OF INTEGERS"
-    gens = []
-    async for gen in engine.generate(
-        prompt,
-        SamplingParams(max_tokens=32, temperature=0.1),
-        request_id=f"cmpl-{random_uuid()}",
-    ):
-        gens.append(gen)
-    out2 = gens[-1].outputs[0].text
-
-    try:
-        choice = ast.literal_eval(out2)
-        choice = [int(a) for a in choice if a]
-        linkslist = [a.link for a in search_result if a.position in choice]
-        if not linkslist:
-            print(
-                "FAIL AT rerank_search: linkslist is empty, trying to return first three"
-            )
-            linkslist = [
-                a.link for a in search_result if a.position in [1, 2, 3]]
-        return {"choice": choice, "links": linkslist}
-    except Exception as e:
-        print(f"FAIL AT RERANK SEARCH: {e}")
-        print("LIST EVAL FAIL, RETURN FIRST 3")
-        linkslist = [a.link for a in search_result if a.position in [1, 2, 3]]
-        if out2:
-            return {"choice": out2, "links": linkslist}
-        else:
-            return {"choice": "fail", "links": linkslist}
-
-
-async def easy_search(query: str):
-    """returns summary of internet searches about query
-    query: any string"""
-    search = await search_online(query)
-    print(f"search: {search}")
-    print(type(search))
-
-    search_reranked = await rerank_search(search, query)
-    print(f"search_reranked: {search_reranked}")
-    print(type(search_reranked))
-
-    summary = await summarize_search_v2(query, search_reranked["links"])
-    print(f"summary: {summary}")
-    print(type(summary))
-
-    return summary
-
-
-async def get_webtext(link, browser, timeout=10):
-    try:
-        page = await browser.new_page()
-        # Set a timeout for the page.goto operation
-        await asyncio.wait_for(page.goto(link), timeout)
-        content = await page.evaluate("() => document.body.innerText")
-        await page.close()
-        return content
-    except asyncio.TimeoutError:
-        print(f"Timeout exceeded while trying to access {link}")
-        await page.close()
-        return None
-    except Exception as e:
-        print(f"Failed to retrieve content from {link}: {e}")
-        await page.close()
-        return None
-
-
-async def summarize_search_v2(query: str, links: list):
-    try:
-        if not links:
-            return "No links provided."
-
-        async with async_playwright() as p:
-            browser = await p.chromium.launch(headless=True)
-            tasks = [get_webtext(link, browser) for link in links]
-            webtexts = await asyncio.gather(*tasks)
-            webtexts = [text for text in webtexts if text is not None]
-            await browser.close()
-
-        if not webtexts:
-            return "No content retrieved from links."
-        print(webtexts)
-        CROP_LEN = 2000
-        if webtexts:
-            cropped_texts = " [DOC SEP]".join(
-                [
-                    tokenizer.decode(
-                        tokenizer(
-                            a).input_ids[:CROP_LEN], skip_special_tokens=True
-                    )
-                    for a in webtexts
-                ]
-            )
-        print("SEARCH_")
-        print(f"SEARCH pages used: {len(webtexts)}")
-        print(f"SEARCH return: {cropped_texts}")
-        return cropped_texts
-        # print('TRYING TO RETURN ENGINE')
-        # return engine.generate(f"{cropped_texts} summarize the key points relevant to '{query}'.",
-        #                        SamplingParams(max_tokens=1024, temperature=0.1),
-        #                        request_id=f"cmpl-{random_uuid()}")
-    except Exception as e:
-        print(f"{e} at SEARCH")
-        return {"query": query, "links": links}
 
 
 async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:
@@ -1081,6 +882,7 @@ async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:
                 "source": "knowledge",
                 "doc_ids": doc_ids_chosen,
                 "distances": distances,
+                "documents": documents,
                 "file_names": file_names,
                 "pages": pages,
             }
