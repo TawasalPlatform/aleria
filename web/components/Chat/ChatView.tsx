@@ -25,6 +25,7 @@ interface ChatView {
   reload: any;
   setMessages: (messages: Message[]) => void;
   onClear: () => void;
+  streamStarted: boolean;
 }
 
 export default function ChatView({
@@ -37,7 +38,8 @@ export default function ChatView({
   preview,
   reload,
   setMessages,
-  onClear
+  onClear,
+  streamStarted
 }: ChatView) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [editedMessage, setEditedMessage] = useState<string>('');
@@ -103,7 +105,7 @@ export default function ChatView({
               </div>
             );
           })}
-          {isLoading && (
+          {isLoading && !streamStarted && (
             <div className="flex">
               <Loader2 className="animate-spin text-primary" />
             </div>

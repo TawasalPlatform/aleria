@@ -24,6 +24,7 @@ interface ChatProps {
 
 export default function Chat({ id, agent, preview }: ChatProps) {
   const [isDeletingKnowledge, setDeleting] = useState<string>("");
+  const [streamStarted, setStreamStarted] = useState<boolean>(false)
   const router = useRouter();
   const { instructions, knowledge, history } = agent || {};
   const {
@@ -38,6 +39,12 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     body: { agent },
     api: "/api/chat",
     initialMessages: history,
+    onResponse: () => {
+      setStreamStarted(true);
+    },
+    onFinish: () => {
+      setStreamStarted(false);
+    }
   });
 
   useEffect(() => {
@@ -132,6 +139,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
         preview={preview}
         reload={reload}
         onClear={onClear}
+        streamStarted={streamStarted}
       />
       </ResizablePanel>
       {!preview && (

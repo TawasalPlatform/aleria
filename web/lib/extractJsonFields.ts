@@ -84,17 +84,17 @@ export function extractJsonFields(input: string): string {
 
       if (status) {
         if (status === 'started') {
-          formattedJsonArray.splice(0, 1, `\n ### Image processed for 0%..\n`);
+          formattedJsonArray.splice(1, 2, `\n ### Image processed for 0%..\n`);
           trash.push(jsonMatch);
         }
         if (status === 'progress') {
           const percentage = parseContent(jsonMatch);
-          formattedJsonArray.splice(0, 1, `\n ### Image processed for ${percentage} ..\n`);
+          formattedJsonArray.splice(1, 2, `\n ### Image processed for ${percentage} ..\n`);
           trash.push(jsonMatch);
         }
       }
       if (imageURL) {
-        formattedJsonArray.splice(0, 1, ``);
+        formattedJsonArray.splice(1, 2, ``);
         trash.push(jsonMatch)
       }
 
