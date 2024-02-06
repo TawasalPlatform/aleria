@@ -10,11 +10,11 @@ import { FormEvent } from "react";
 import { Agent } from "@/types/common";
 
 interface MainPage {
-  agent: Agent
+  agent: Agent;
 }
 
 export function MainPage({ agent }: MainPage) {
-  const { history } = agent || {};
+  const { history, id } = agent || {};
 
   const {
     input,
@@ -64,7 +64,7 @@ export function MainPage({ agent }: MainPage) {
         Can be inaccurate, wrong, messy. Proceed with caution. Action Model is
         very alpha software.
       </p>
-      <SlideNavigation messages={messages} />
+      <SlideNavigation messages={messages} id={id} />
     </div>
   );
 }
