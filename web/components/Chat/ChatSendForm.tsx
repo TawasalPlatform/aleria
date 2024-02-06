@@ -144,7 +144,7 @@ export default function ChatSendForm(props: ChatSendForm) {
             {!preview && agent && <UpdateChatKnowledge hidden agent={agent} />}
             <Textarea
               placeholder="Message…"
-              value={isEditing ? editedMessage : inputValue}
+              value={inputValue}
               onChange={onChange}
               rows={1}
               className="text-md min-h-[44px]"
