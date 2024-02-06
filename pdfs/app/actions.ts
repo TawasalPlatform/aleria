@@ -1,0 +1,191 @@
+"use server";
+
+import { Agent, Knowledge } from "@/types/common";
+import { kv } from "@vercel/kv";
+import { Message as AiMessage } from "ai";
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
+
+type Message = AiMessage & {
+  source?: string | null;
+};
+
+export async function create(
+  id: string,
+  formData: FormData,
+  knowledge: Knowledge[],
+) {
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  };
+  const userData = await supabase().auth.getUser();
+  const user = userData?.data?.user?.id;
+
+  const name = formData.get("name");
+  const description = formData.get("descriptions");
+  const instructions = formData.get("instructions");
+
+  const values = {
+    id,
+    name,
+    description,
+    instructions,
+    knowledge,
+    history: [],
+  };
+
+  try {
+    await kv.set(`${user}:${values.id}`, values);
+    await kv.lpush(`${user}:agents`, { id: values.id, name: values.name });
+    revalidatePath("/");
+    console.log("CREATED AGENT", values);
+  } catch (err) {
+    console.log("error while setting agent data");
+    throw err;
+  }
+}
+
+export async function get(id: string) {
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  };
+  const userData = await supabase().auth.getUser();
+  const user = userData?.data?.user?.id;
+  try {
+    return await kv.get<Agent>(`${user}:${id}`);
+  } catch (err) {
+    console.log("error while getting agent data");
+    throw err;
+  }
+}
+
+export async function getAgentList() {
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  };
+  const userData = await supabase().auth.getUser();
+  const user = userData?.data?.user?.id;
+  try {
+    return await kv.lrange<{ name: string; id: string }>(
+      `${user}:agents`,
+      0,
+      100,
+    );
+  } catch (err) {
+    console.log("error while getting agent list");
+    throw err;
+  }
+}
+
+export async function pushAgentHistory(id: string, message: Message) {
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  };
+  const userData = await supabase().auth.getUser();
+  const user = userData?.data?.user?.id;
+  try {
+    await kv.rpush(`${user}:${id}`, message);
+    revalidatePath("/chat/" + id);
+    revalidatePath("/");
+  } catch (err) {
+    console.log("error while fetching history");
+    throw err;
+  }
+}
+
+export async function setAgent(id: string, agent: Agent) {
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  };
+  const userData = await supabase().auth.getUser();
+  const user = userData?.data?.user?.id;
+  console.log("setAgentuser", user);
+  try {
+    await kv.set(`${user}:${id}`, agent);
+    revalidatePath("/chat/" + id);
+    revalidatePath("/");
+  } catch (err) {
+    console.log("error while setting agent data");
+    throw err;
+  }
+}
+
+export async function del(id: string) {
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  };
+  const userData = await supabase().auth.getUser();
+  const user = userData?.data?.user?.id;
+  try {
+    await kv.del(`${user}:${id}`);
+    const agents = await kv.lrange<{ name: string; id: string }>(
+      `${user}:agents`,
+      0,
+      -1,
+    );
+    const agentToDelete = agents.find((agent) => agent.id === id);
+
+    if (agentToDelete) {
+      await kv.lrem(`${user}:agents`, 0, agentToDelete);
+    }
+    revalidatePath("/chat/" + id);
+    revalidatePath("/");
+  } catch (err) {
+    console.log("error while fetching agent");
+    throw err;
+  }
+}
+
+export async function getUserData() {
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  };
+  try {
+    return await supabase().auth.getUser();
+  } catch (err) {
+    console.log("error while getting user data");
+    throw err;
+  }
+}
+
+export async function signInWithEmail(email: string, password: string) {
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  };
+  try {
+    const { data, error } = await supabase().auth.signInWithPassword({
+      email: email,
+      password: password,
+    });
+    return { data, error };
+  } catch (err) {
+    console.log("error while authorization", err);
+    throw err;
+  }
+}
+
+export async function signUpUser(email: string, password: string) {
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  };
+  try {
+    const { data, error } = await supabase().auth.signUp({
+      email: email,
+      password: password,
+    });
+    return { data, error };
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+}
