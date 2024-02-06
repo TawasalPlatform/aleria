@@ -1,4 +1,5 @@
 import { Message } from "ai";
+import { EditElement } from "@/components/Slide/EditElement";
 
 interface Slide {
   message: Message
@@ -7,9 +8,13 @@ interface Slide {
 export function Slide({ message }: Slide) {
   return (
       <div
-        className="flex max-w-50 h-60 rounded-lg shadow-md transition-transform duration-300 hover:transform hover:scale-105 hover:shadow-lg justify-around items-center dark:bg-card">
-        {message.role}:
-        {message.content}
+        className="flex flex-col max-w-50 h-60 rounded-lg shadow-md justify-around items-center dark:bg-card min-h-[500px]">
+        <EditElement>
+          {message.role}
+        </EditElement>
+        <EditElement>
+          {message.content}
+        </EditElement>
       </div>
   )
 }

@@ -26,7 +26,7 @@ export default function SliderPage({agent}: {agent: Agent}) {
     <div className="flex flex-col gap-5 p-3">
       <Slide message={messages[selectedSlide]} />
       <h3>Other slides:</h3>
-      <SlideNavigation messages={messages} id={agent.id} handleSelect={handleSelectSlide} />
+      <SlideNavigation messages={messages} id={agent.id} handleSelect={handleSelectSlide} selectedSlide={selectedSlide} />
     </div>
   )
 }

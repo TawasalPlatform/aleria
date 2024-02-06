@@ -1,5 +1,4 @@
 import bg from "@/public/aleria.png";
-import { MainPage } from "@/components/MainPage/MainPage";
 
 export default function MainPage() {
   return (
