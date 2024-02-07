@@ -296,7 +296,105 @@ export async function getPresentation(id: string) {
     .from('presentations')
     .select()
     .eq('id', id)
+    .neq('id', nanoid())
     return data;
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+}
+
+export async function updateTitle(title: string, id: string) {
+  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const supabase = createClient(supabaseLink, supabaseAnon);
+
+  try {
+    const {data, error} = await supabase
+    .from('presentations')
+    .update({title: title})
+    .eq('id', id)
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+}
+
+export async function addSlide(slides: ContentNode[], id: string) {
+  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const supabase = createClient(supabaseLink, supabaseAnon);
+
+  console.log('slides from action: ', slides)
+  console.log('id from action: ', id)
+
+  const defaultSlide: ContentNode = {
+    id: "root",
+    content: {
+      direction: "col",
+      children: [
+        {
+          size: 1,
+          content: {
+            id: "title-1",
+            content: {
+              type: "text",
+              value: "Slide Header",
+            },
+          },
+        },
+        {
+          size: 1,
+          content: {
+            id: "block-1",
+            content: {
+              direction: "row",
+              children: [
+                {
+                  size: 1,
+                  content: {
+                    id: "content-1",
+                    content: {
+                      type: "text",
+                      value: "Some Content",
+                    },
+                  },
+                },
+                {
+                  size: 1,
+                  content: {
+                    id: "img-1",
+                    content: {
+                      type: "image",
+                      value: "https://via.placeholder.com/150",
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        },
+        {
+          size: 1,
+          content: {
+            id: "btn-1",
+            content: {
+              type: "text",
+              value: "Click me",
+            },
+          },
+        },
+      ],
+    },
+  };
+
+  const newSlides = [...slides, defaultSlide];
+
+  try {
+    await supabase
+    .from('presentations')
+    .update({slides: newSlides})
+    .eq('id', id);
   } catch (err) {
     console.log(err);
     throw err;

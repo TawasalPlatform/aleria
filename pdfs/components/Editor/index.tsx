@@ -5,6 +5,7 @@ import { EscapeKeyListener } from "@/components/Editor/EscapeKeyListener";
 
 type EditorProps = {
   content: ContentNode;
+  id: string;
 };
 
 type Element = ContentNode | undefined;
@@ -43,7 +44,7 @@ const Editor = (props: EditorProps) => {
   return (
     <PopupContextProvider>
       <EscapeKeyListener />
-      <div className="h-full flex flex-col items-center justify-center bg-gray-100 ">
+      <div className="h-full flex flex-col items-center justify-center bg-gray-100" id={props.id}>
         <Debug />
         <div className="w-4/5 aspect-video bg-white rounded-3xl flex p-4">
           <PopupContainer node={props.content} />

@@ -6,6 +6,7 @@ export default async function Presentations() {
   const userData = await getUserData();
   const userEmail = userData?.data?.user?.email || '';
   const presentations = await getPresentations(userEmail) || [];
+  console.log('got presentations as: ', presentations)
 
   return (
     <div className="grid grid-cols-[20%_80%]">
