@@ -334,17 +334,15 @@ async def show_available_models():
 async def function_calls(messages, engine, funcs, old_tokenizer):
     """Returns function calls corresponding to input string"""
     try:
-        gens = []
         extractions = []
         res = await generate_hermes(
             messages, engine=engine, funcs=funcs, old_tokenizer=old_tokenizer
         )
         if not res:
-            logger.info("No fcalls needed")
+            logger.info("NO RETURN FROM FCALL GENERATOR")
             return None
         gen = res.outputs[-1].text
-        gens.append(gen)
-        logger.info(f"FUNCTION CALL GENERATION: {str(gen)}")
+        logger.info(f"FCALL FULL GENERATION: {str(gen)}")
         try:
             extraction = extract_function_calls(gen)
             if extraction:
@@ -354,6 +352,7 @@ async def function_calls(messages, engine, funcs, old_tokenizer):
         except Exception as e:
             return None
         if extractions[-1]:
+            logger.info(f"FCALL RETURN: {extractions[-1]}")
             return extractions[-1]
         return None
     except Exception as e:
