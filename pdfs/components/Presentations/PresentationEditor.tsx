@@ -59,7 +59,7 @@ const PresentationEditor = ({ presentation }: { presentation: Presentation }) =>
             onClick={() => handleSlideClick(index)}
           >
             <div className="flex items-center justify-between">
-              <div className="w-40 h-20 bg-gray-200 mr-2 flex-shrink-0">
+              <div className="w-40 h-20 mr-2 flex-shrink-0">
                 {slideThumbnails[index] && (
                   <img src={slideThumbnails[index]} alt={`Slide ${index + 1}`} className="w-full h-full object-cover" />
                 )}

@@ -8,6 +8,7 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
   title: "Aleria AI",
+  cacheControl: "no-cache, no-store, must-revalidate"
 };
 
 export default function RootLayout({

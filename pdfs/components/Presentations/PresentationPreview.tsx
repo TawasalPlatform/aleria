@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Presentation } from "@/types/common";
 
 export const PresentationPreview = ({ presentation }: { presentation: Presentation }) => {
-
   return (
     <Link
       href={`/presentations/${presentation.id}`}
