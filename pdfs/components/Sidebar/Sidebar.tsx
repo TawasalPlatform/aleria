@@ -1,9 +1,15 @@
 import React from "react";
 import Link from "next/link";
-import { ScrollArea } from "../ui/scroll-area";
+import { ChevronRight } from "lucide-react";
+
+import { getAgentList, getUserData } from "@/app/actions";
 import { Badge } from "@/components/ui/badge";
+import { SidebarDropdown } from "@/components/Sidebar/SidebarDropdown";
 
 async function Sidebar() {
+  const links = await getAgentList();
+  const userData = await getUserData();
+  const userEmail = userData?.data?.user?.email;
 
   return (
     <div className="w-full sticky top-0 h-screen flex flex-col py-4 px-4 pt-12">
@@ -29,18 +35,22 @@ async function Sidebar() {
             </Badge>
           </Link>
         </div>
-      </div>
-      <ScrollArea>
-        <div className="flex flex-col">
 
-        </div>
-      </ScrollArea>
+        <Link
+          href="/presentations"
+          className="rounded-sm py-3 px-4 mb-4 flex justify-between border group"
+        >
+          My presentations
+          <ChevronRight className="group-hover:translate-x-1 transition-transform" />
+        </Link>
+      </div>
 
       <div className="flex grow items-end">
-
+        <SidebarDropdown email={userEmail} />
       </div>
     </div>
   );
 }
 
 export default Sidebar;
+

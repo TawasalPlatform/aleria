@@ -64,7 +64,11 @@ import json
 from utils import generate_hermes, extract_function_calls
 import asyncio
 
-from tools import search_in_stocks, generate_image_from_prompt, generate_video_from_prompt
+from tools import (
+    search_in_stocks,
+    generate_image_from_prompt,
+    generate_video_from_prompt,
+)
 from tools import search_online, search_online_headlines
 
 
@@ -222,7 +226,7 @@ def get_retrieval(
     limit: int = Query(10, description="Results limit"),
     doc_ids: str = Query(None, description="Comma-separated document IDs"),
 ):
-    print(q, limit)
+    logger.info(q, limit)
 
     try:
         # Разделение строки doc_ids на список идентификаторов, если она предоставлена
@@ -263,8 +267,7 @@ def load_chat_template(args, tokenizer):
             chat_template = codecs.decode(args.chat_template, "unicode_escape")
 
         tokenizer.chat_template = chat_template
-        logger.info(
-            f"Using supplied chat template:\n{tokenizer.chat_template}")
+        logger.info(f"Using supplied chat template:\n{tokenizer.chat_template}")
     elif tokenizer.chat_template is not None:
         logger.info(f"Using default chat template:\n{tokenizer.chat_template}")
     else:
@@ -294,8 +297,7 @@ async def check_length(
     assert not (prompt is None and prompt_ids is None) and not (
         prompt is not None and prompt_ids is not None
     ), "Either prompt or prompt_ids should be provided."
-    input_ids = prompt_ids if prompt_ids is not None else tokenizer(
-        prompt).input_ids
+    input_ids = prompt_ids if prompt_ids is not None else tokenizer(prompt).input_ids
     token_num = len(input_ids)
 
     if request.max_tokens is None:
@@ -323,8 +325,7 @@ async def health() -> Response:
 async def show_available_models():
     """Show available models. Right now we only have one model."""
     model_cards = [
-        ModelCard(id=served_model, root=served_model,
-                  permission=[ModelPermission()])
+        ModelCard(id=served_model, root=served_model, permission=[ModelPermission()])
     ]
     return ModelList(data=model_cards)
 
@@ -333,17 +334,15 @@ async def show_available_models():
 async def function_calls(messages, engine, funcs, old_tokenizer):
     """Returns function calls corresponding to input string"""
     try:
-        gens = []
         extractions = []
         res = await generate_hermes(
             messages, engine=engine, funcs=funcs, old_tokenizer=old_tokenizer
         )
         if not res:
-            print("No fcalls needed")
+            logger.info("NO RETURN FROM FCALL GENERATOR")
             return None
         gen = res.outputs[-1].text
-        gens.append(gen)
-        print(f"FUNCTION CALL GENERATION: {str(gen)}")
+        logger.info(f"FCALL FULL GENERATION: {str(gen)}")
         try:
             extraction = extract_function_calls(gen)
             if extraction:
@@ -353,10 +352,11 @@ async def function_calls(messages, engine, funcs, old_tokenizer):
         except Exception as e:
             return None
         if extractions[-1]:
+            logger.info(f"FCALL RETURN: {extractions[-1]}")
             return extractions[-1]
         return None
     except Exception as e:
-        print(f"AT FUNCTION CALLS:{e}")
+        logger.info(f"AT FUNCTION CALLS:{e}")
         return None
 
 
@@ -383,8 +383,7 @@ def create_logprobs(
         if len(logprobs.text_offset) == 0:
             logprobs.text_offset.append(initial_text_offset)
         else:
-            logprobs.text_offset.append(
-                logprobs.text_offset[-1] + last_token_len)
+            logprobs.text_offset.append(logprobs.text_offset[-1] + last_token_len)
         last_token_len = len(token)
 
         if num_output_top_logprobs:
@@ -488,10 +487,13 @@ async def execute_fcalls(
                         {
                             "context": result.get("context"),
                             "pages": result.get("pages"),
-                            'file_names': result.get('file_names')
+                            "file_names": result.get("file_names"),
                         }
                     )
-                elif fname in ["generate_image_from_prompt", "generate_video_from_prompt"]:
+                elif fname in [
+                    "generate_image_from_prompt",
+                    "generate_video_from_prompt",
+                ]:
                     all_status_messages = []
                     async for status_message in result:
                         all_status_messages.append(status_message)
@@ -510,12 +512,12 @@ async def execute_fcalls(
                 else:
                     yield result
             except Exception as e:
-                print(f"{str(fcall)} FCALL FAILED WITH {e}")
+                logger.info(f"{str(fcall)} FCALL FAILED WITH {e}")
 
 
 def setup_completions(request):
     if not request.max_tokens:
-        print("REQUEST MAX TOKENS IS NOT SET SETTING TO 2048")
+        logger.info("REQUEST MAX TOKENS IS NOT SET SETTING TO 2048")
         request.max_tokens = 2048
     model_name = request.model
     request_id = f"cmpl-{random_uuid()}"
@@ -528,16 +530,16 @@ def setup_sampling_params(request) -> SamplingParams:
     # name, value = "presence_penalty", 0.2
     # if not getattr(request, name, None):
     #     setattr(request, name, value)
-    #     print(f"set {name} to {str(value)}")
+    #     logger.info(f"set {name} to {str(value)}")
     # else:
-    #     print(f"{name} is set to {str(getattr(request, name, None))}")
+    #     logger.info(f"{name} is set to {str(getattr(request, name, None))}")
 
     # name, value = "frequency_penalty", 0.3
     # if not getattr(request, name, None):
     #     setattr(request, name, value)
-    #     print(f"set {name} to {str(value)}")
+    #     logger.info(f"set {name} to {str(value)}")
     # else:
-    #     print(f"{name} is set to {str(getattr(request, name, None))}")
+    #     logger.info(f"{name} is set to {str(getattr(request, name, None))}")
 
     return SamplingParams(
         n=request.n,
@@ -654,7 +656,7 @@ async def handle_response_stream(
     previous_texts = [""] * request.n
     previous_num_tokens = [0] * request.n
     finish_reason_sent = [False] * request.n
-    FINAL_RESPONSE = []
+    # FINAL_RESPONSE = []
     async for res in result_generator:
         res: RequestOutput
         for output in res.outputs:
@@ -664,8 +666,8 @@ async def handle_response_stream(
                 continue
             if output.finish_reason is None:
                 # Send token-by-token response for each request.n
-                delta_text = output.text[len(previous_texts[i]):]
-                FINAL_RESPONSE.append(delta_text)
+                delta_text = output.text[len(previous_texts[i]) :]
+                # FINAL_RESPONSE.append(delta_text)
                 previous_texts[i] = output.text
                 previous_num_tokens[i] = len(output.token_ids)
                 choice_data = ChatCompletionResponseStreamChoice(
@@ -679,11 +681,11 @@ async def handle_response_stream(
                     model=model_name,
                 )
                 data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                # print(data)
+                # logger.info(data)
                 yield f"data: {data}\n\n"
             else:
                 # Send the finish response for each request.n only once
-                print("enter last token")
+                logger.info("enter last token")
                 prompt_tokens = len(res.prompt_token_ids)
                 final_usage = UsageInfo(
                     prompt_tokens=prompt_tokens,
@@ -705,30 +707,28 @@ async def handle_response_stream(
                 data = chunk.json(
                     exclude_unset=True, exclude_none=True, ensure_ascii=False
                 )
-                # print(data)
+                # logger.info(data)
                 yield f"data: {data}\n\n"
                 finish_reason_sent[i] = True
     # Send the final done message after all response.n are finished
-    print(f"FINAL RESPONSE: {FINAL_RESPONSE}")
+    # logger.info(f"FINAL RESPONSE: {FINAL_RESPONSE}")
 
 
 @app.post("/v1/chat/completions")
 async def create_chat_completion(request: ChatCompletionRequestWithDocs):
-    print(f"req : {str(request)}")
+    logger.info(f"req : {str(request)}")
 
     async def completion_stream_generator() -> AsyncGenerator[str, None]:
         if await check_model(request):
-            print("WRONG MODEL NAME")
+            logger.info("WRONG MODEL NAME")
 
-        system_messages = [
-            a for a in request.messages if a.get("role") == "system"]
+        system_messages = [a for a in request.messages if a.get("role") == "system"]
         if system_messages:
             system_prompt = system_messages[-1].get("content")
         else:
             system_prompt = None
-        print(f"user system prompt: {system_prompt}")
-        request.messages = [
-            a for a in request.messages if a.get("role") != "system"]
+        logger.info(f"user system prompt: {system_prompt}")
+        request.messages = [a for a in request.messages if a.get("role") != "system"]
 
         CONTEXT_MESSAGES = -5
         request.messages = request.messages[CONTEXT_MESSAGES:]
@@ -739,7 +739,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
             except:
                 pass
 
-        print(f"req without system messages: {request.messages}")
+        logger.info(f"req without system messages: {request.messages}")
         model_name, request_id, created_time, chunk_object_type = setup_completions(
             request
         )
@@ -756,7 +756,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
             "retrieve": retrieve,
             "search_in_stocks": search_in_stocks,
             "generate_image_from_prompt": generate_image_from_prompt,
-            "generate_video_from_prompt": generate_video_from_prompt
+            "generate_video_from_prompt": generate_video_from_prompt,
         }
 
         FCALLS_CONTEXT_MESSAGES = -3
@@ -784,29 +784,30 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
 
         if results:
             results = "\n\n".join(results)
-            MAXLEN_CONTEXT = 16000
             tokens = tokenizer(results).input_ids
             tokenlen = len(tokens)
+            MAXLEN_CONTEXT = 16000
             if tokenlen >= MAXLEN_CONTEXT:
-                print(
-                    f'CONTEXT OVERFLOW WITH LEN {tokenlen} len, cropping to {MAXLEN_CONTEXT}')
+                logger.info(
+                    f"CONTEXT OVERFLOW WITH LEN {tokenlen} len, cropping to {MAXLEN_CONTEXT}"
+                )
                 tokens = tokens[-MAXLEN_CONTEXT:]
                 results = tokenizer.decode(tokens)
 
-        setup_tokenizer(tokenizer, fcalls, results,
-                        user_system_prompt=system_prompt)
+        setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=system_prompt)
         prompt = tokenizer.apply_chat_template(
             conversation=request.messages,
             tokenize=False,
         )
         tokens = tokenizer(prompt).input_ids
         tokenlen = len(tokens)
-        print(f"PROMPT_ :{tokenizer.decode(tokens)}")
-        print(f"PROMPT LEN: {tokenlen}")
+        logger.info(f"PROMPT_ :{tokenizer.decode(tokens)}")
+        logger.info(f"PROMPT LEN: {tokenlen}")
         MAXLEN_PROMPT = 30000
         if tokenlen >= MAXLEN_PROMPT:
-            print(
-                f'PROMPT OVERFLOW WITH LEN {tokenlen} len, cropping to {MAXLEN_PROMPT}')
+            logger.info(
+                f"PROMPT OVERFLOW WITH LEN {tokenlen} len, cropping to {MAXLEN_PROMPT}"
+            )
             tokens = tokens[-MAXLEN_PROMPT:]
             prompt = tokenizer.decode(tokens)
 
@@ -825,6 +826,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         ):
             yield data
 
+        FINAL_RES = []
         async for data in handle_response_stream(
             result_generator,
             request,
@@ -833,8 +835,21 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
             created_time,
             model_name,
         ):
+            FINAL_RES.append(data)
             yield data
-
+        logger.info(f"FINAL_RESULT: {FINAL_RES}")
+        try:
+            result = []
+            for chunk in FINAL_RES:
+                result.append(
+                    json.loads(chunk.split("data: ")[-1])["choices"][0]["delta"].get(
+                        "content", "FINISH"
+                    )
+                )
+            FINAL_RES = "".join(result)
+            logger.info(f"FINAL_RESULT clean: {FINAL_RES}")
+        except Exception as e:
+            logger.info(f"FINAL_RESULT extraction error: {str(e)}")
         yield "data: [DONE]\n\n"
 
     return StreamingResponse(
@@ -852,17 +867,17 @@ async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:
     Returns:
         Optional[dict]: A dictionary containing the retrieved data.
     """
-    print(f"doc_ids_type: type(doc_ids)")
+    logger.info(f"doc_ids_type: type(doc_ids)")
     if not doc_ids:
         return {"error": "You have no uploaded docs"}
     # doc_ids_list = doc_ids.split(',') if doc_ids else None
     if type(doc_ids) == str:
-        print("WRONG DOC_IDS TYPE STR, converting")
+        logger.info("WRONG DOC_IDS TYPE STR, converting")
         doc_ids = doc_ids.split(",")
     data = collection.query(
         query_texts=[query], n_results=5, where={"id": {"$in": doc_ids}}
     )
-    print(data)
+    logger.info(data)
     THRESH = 1
     try:
         distances = list(data["distances"][0])
@@ -871,7 +886,7 @@ async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:
         pages = [a["page"] for a in metas]
         file_names = [a["file_name"] for a in metas]
         doc_ids = [a["id"] for a in metas]
-        print(distances, documents)
+        logger.info(distances, documents)
         if min(distances) < THRESH:
             doc_ids_chosen = doc_ids
             return {
@@ -1027,10 +1042,10 @@ async def create_completion(request: CompletionRequest, raw_request: Request):
             res: RequestOutput
             for output in res.outputs:
                 i = output.index
-                delta_text = output.text[len(previous_texts[i]):]
-                token_ids = output.token_ids[previous_num_tokens[i]:]
+                delta_text = output.text[len(previous_texts[i]) :]
+                token_ids = output.token_ids[previous_num_tokens[i] :]
                 if request.logprobs is not None:
-                    top_logprobs = output.logprobs[previous_num_tokens[i]:]
+                    top_logprobs = output.logprobs[previous_num_tokens[i] :]
                 else:
                     top_logprobs = None
                 offsets = len(previous_texts[i])
@@ -1136,8 +1151,7 @@ async def create_completion(request: CompletionRequest, raw_request: Request):
         choices.append(choice_data)
 
     num_prompt_tokens = len(final_res.prompt_token_ids)
-    num_generated_tokens = sum(len(output.token_ids)
-                               for output in final_res.outputs)
+    num_generated_tokens = sum(len(output.token_ids) for output in final_res.outputs)
     usage = UsageInfo(
         prompt_tokens=num_prompt_tokens,
         completion_tokens=num_generated_tokens,
