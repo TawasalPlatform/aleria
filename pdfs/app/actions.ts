@@ -192,10 +192,13 @@ export async function signUpUser(email: string, password: string) {
 }
 
 export async function createPresentation(id: string, title: string, user: string, content?: string) {
-  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const supabase = createClient(supabaseLink, supabaseAnon);
   const defaultSlides: Slide[] = [{
     content: ''
   }]
+
   try {
     const { error } = await supabase
     .from('presentations')
@@ -208,13 +211,15 @@ export async function createPresentation(id: string, title: string, user: string
 }
 
 export async function getPresentations(user: string) {
-  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const supabase = createClient(supabaseLink, supabaseAnon);
+
   try {
     const { data, error } = await supabase
     .from('presentations')
     .select()
     .eq('author', user)
-    console.log(data.slides)
     return data;
   } catch (err) {
     console.log(err);
@@ -223,7 +228,10 @@ export async function getPresentations(user: string) {
 }
 
 export async function getPresentation(id: string) {
-  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const supabase = createClient(supabaseLink, supabaseAnon);
+
   try {
     const { data } = await supabase
     .from('presentations')

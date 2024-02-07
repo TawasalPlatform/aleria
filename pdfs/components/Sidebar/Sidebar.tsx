@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { ScrollArea } from "../ui/scroll-area";
 
 import { getAgentList, getUserData } from "@/app/actions";
 import { Badge } from "@/components/ui/badge";
@@ -45,15 +44,6 @@ async function Sidebar() {
           <ChevronRight className="group-hover:translate-x-1 transition-transform" />
         </Link>
       </div>
-      <ScrollArea>
-        {/*<div className="flex flex-col">*/}
-        {/*  {links.map(({ name, id }) => (*/}
-        {/*    <SidebarLink href={`/chat/${id}`} key={id}>*/}
-        {/*      {name}*/}
-        {/*    </SidebarLink>*/}
-        {/*  ))}*/}
-        {/*</div>*/}
-      </ScrollArea>
 
       <div className="flex grow items-end">
         <SidebarDropdown email={userEmail} />

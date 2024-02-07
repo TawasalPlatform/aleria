@@ -2,26 +2,27 @@
 
 import React, { useState, useEffect } from 'react';
 import html2canvas from 'html2canvas';
+import { Presentation } from "@/types/common";
 
-const PresentationEditor = ({ presentation }) => {
+const PresentationEditor = ({ presentation }: { presentation: Presentation }) => {
   const [selectedSlideIndex, setSelectedSlideIndex] = useState(0);
   const [slideThumbnails, setSlideThumbnails] = useState([]);
 
-  useEffect(() => {
-    const generateThumbnails = async () => {
-      const thumbnails = [];
-      for (let i = 0; i < presentation.slides.length; i++) {
-        const slideContent = presentation.slides[i].content;
-        const canvas = await html2canvas(slideContent);
-        console.log(canvas)
-        thumbnails.push(canvas.toDataURL('image/png'));
-      }
-      setSlideThumbnails(thumbnails);
-    };
-    generateThumbnails();
-  }, [presentation.slides]);
+  // useEffect(() => {
+  //   const generateThumbnails = async () => {
+  //     const thumbnails = [];
+  //     for (let i = 0; i < presentation.slides.length; i++) {
+  //       const slideContent = presentation.slides[i].content;
+  //       const canvas = await html2canvas(slideContent);
+  //       console.log(canvas)
+  //       thumbnails.push(canvas.toDataURL('image/png'));
+  //     }
+  //     setSlideThumbnails(thumbnails);
+  //   };
+  //   generateThumbnails();
+  // }, [presentation.slides]);
 
-  const handleSlideClick = (index) => {
+  const handleSlideClick = (index: number) => {
     setSelectedSlideIndex(index);
   };
 
