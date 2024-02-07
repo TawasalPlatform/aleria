@@ -1,5 +1,6 @@
 import { Presentation } from "@/types/common";
 import { PresentationPreview } from "@/components/Presentations/PresentationPreview";
+import { CreatePresentation } from "@/components/Presentations/CreatePresentation";
 
 export const PresentationsPage = ({ presentations }: { presentations: Presentation[] }) => {
   return (
@@ -9,6 +10,7 @@ export const PresentationsPage = ({ presentations }: { presentations: Presentati
         {presentations.map((pres) => (
           <PresentationPreview presentation={pres} />
         ))}
+        <CreatePresentation />
       </div>
     </div>
   )
