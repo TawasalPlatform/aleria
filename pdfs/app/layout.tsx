@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
 import { MainPageHeader } from "@/components/MainPageHeader";
+import Sidebar from "@/components/Sidebar";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -23,7 +24,6 @@ export default function RootLayout({ children }: {
         enableSystem
         disableTransitionOnChange
         >
-          <MainPageHeader />
           {children}
           <Toaster />
         </ThemeProvider>

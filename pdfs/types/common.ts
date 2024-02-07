@@ -106,3 +106,15 @@ interface Usage {
   total_tokens: number;
   completion_tokens: number;
 }
+
+  export interface Slide {
+    content: string
+  }
+
+export interface Presentation {
+  title: string;
+  author: string;
+  content?: string;
+  id: string
+  slides: Slide[]
+}
