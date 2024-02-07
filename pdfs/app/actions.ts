@@ -1,11 +1,12 @@
 "use server";
 
-import { Agent, Knowledge } from "@/types/common";
+import { Agent, Knowledge, Slide } from "@/types/common";
 import { kv } from "@vercel/kv";
-import { Message as AiMessage } from "ai";
+import { Message as AiMessage, nanoid } from "ai";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
+import { createClient } from '@supabase/supabase-js'
 
 type Message = AiMessage & {
   source?: string | null;
@@ -184,6 +185,51 @@ export async function signUpUser(email: string, password: string) {
       password: password,
     });
     return { data, error };
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+}
+
+export async function createPresentation(id: string, title: string, user: string, content?: string) {
+  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const defaultSlides: Slide[] = [{
+    content: ''
+  }]
+  try {
+    const { error } = await supabase
+    .from('presentations')
+    .insert({ id: id, title: title, author: user, content: content, slides: defaultSlides });
+
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+}
+
+export async function getPresentations(user: string) {
+  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  try {
+    const { data, error } = await supabase
+    .from('presentations')
+    .select()
+    .eq('author', user)
+    console.log(data.slides)
+    return data;
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+}
+
+export async function getPresentation(id: string) {
+  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  try {
+    const { data } = await supabase
+    .from('presentations')
+    .select()
+    .eq('id', id)
+    return data;
   } catch (err) {
     console.log(err);
     throw err;

@@ -1,32 +1,10 @@
 import EditPresentation from "@/components/Presentations/EditPresentation";
-import { Presentation } from "@/types/common";
-
-const presentation: Presentation = {
-  title: 'Presentation 1',
-  author: 'Kiryl Kirzha',
-  id: '1',
-  slides: [
-    {
-      content: 'Wonderful slide number 1' +
-        'Wonderful slide number 1' +
-        'Wonderful slide number 1' +
-        'Wonderful slide number 1' +
-        'Wonderful slide number 1' +
-        'Wonderful slide number 1' +
-        'Wonderful slide number 1'
-    },
-    {
-      content: 'Wonderful slide number 2'
-    },
-    {
-      content: 'Wonderful slide number 3'
-    },
-  ]
-}
+import { getPresentation } from "@/app/actions";
 
 export default async function Presentation({ params }: { params: { id: string } }) {
-  // here get presentation from kv
+  const presentation = await getPresentation(params.id)
+
   return(
-    <EditPresentation presentation={presentation} />
+    <EditPresentation presentation={presentation[0]} />
   )
 }

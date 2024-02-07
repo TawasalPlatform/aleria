@@ -51,7 +51,7 @@ const PresentationEditor = ({ presentation }) => {
       </div>
 
       <div className="w-4/5 bg-white p-4">
-        <h2 className="text-xl font-bold mb-4">Slide {selectedSlideIndex + 1}</h2>
+        <h2 className="text-xl font-bold mb-4">{presentation.title}</h2>
         <textarea
           className="w-full h-full border border-gray-300 rounded p-2"
           value={presentation.slides[selectedSlideIndex].content}
