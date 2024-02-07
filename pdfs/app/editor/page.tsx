@@ -5,7 +5,7 @@ import { ContentNode } from "@/components/Editor/types";
 
 const Editor = dynamic(() => import("@/components/Editor"), { ssr: false });
 
-const generatedMock: ContentNode = {
+export const generatedMock: ContentNode = {
   id: "root",
   content: {
     direction: "col",

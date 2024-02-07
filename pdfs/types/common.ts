@@ -1,4 +1,5 @@
 import { Message } from "ai";
+import { ContentNode } from "@/components/Editor/types";
 
 export type Agent = {
   name: string;
@@ -117,5 +118,5 @@ export interface Presentation {
   title: string;
   author: string;
   content?: string;
-  slides: Slide[]
+  slides: ContentNode[]
 }

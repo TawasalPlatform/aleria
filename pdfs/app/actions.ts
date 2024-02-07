@@ -7,6 +7,8 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
 import { createClient } from '@supabase/supabase-js'
+import { ContentNode } from "@/components/Editor/types";
+import { generatedMock } from "@/app/editor/page";
 
 type Message = AiMessage & {
   source?: string | null;
@@ -195,10 +197,67 @@ export async function createPresentation(id: string, title: string, user: string
   const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
   const supabase = createClient(supabaseLink, supabaseAnon);
-  const defaultSlides: Slide[] = [{
-    content: ''
-  }]
+  const defaultSlides: ContentNode[] = [{
+    id: "root",
+    content: {
+      direction: "col",
+      children: [
+        {
+          size: 1,
+          content: {
+            id: "title-1",
+            content: {
+              type: "text",
+              value: "Slide Header",
+            },
+          },
+        },
+        {
+          size: 1,
+          content: {
+            id: "block-1",
+            content: {
+              direction: "row",
+              children: [
+                {
+                  size: 1,
+                  content: {
+                    id: "content-1",
+                    content: {
+                      type: "text",
+                      value: "Some Content",
+                    },
+                  },
+                },
+                {
+                  size: 1,
+                  content: {
+                    id: "img-1",
+                    content: {
+                      type: "image",
+                      value: "https://via.placeholder.com/150",
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        },
+        {
+          size: 1,
+          content: {
+            id: "btn-1",
+            content: {
+              type: "text",
+              value: "Click me",
+            },
+          },
+        },
+      ],
+    },
+  }];
 
+  console.log(defaultSlides);
   try {
     const { error } = await supabase
     .from('presentations')

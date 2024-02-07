@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import html2canvas from 'html2canvas';
 import { Presentation } from "@/types/common";
+import Editor from "@/components/Editor";
 
 const PresentationEditor = ({ presentation }: { presentation: Presentation }) => {
   const [selectedSlideIndex, setSelectedSlideIndex] = useState(0);
@@ -53,14 +54,7 @@ const PresentationEditor = ({ presentation }: { presentation: Presentation }) =>
 
       <div className="w-4/5 bg-white p-4">
         <h2 className="text-xl font-bold mb-4">{presentation.title}</h2>
-        <textarea
-          className="w-full h-full border border-gray-300 rounded p-2"
-          value={presentation.slides[selectedSlideIndex].content}
-          onChange={(e) => {
-            const updatedSlides = [...presentation.slides];
-            updatedSlides[selectedSlideIndex].content = e.target.value;
-          }}
-        />
+        <Editor content={presentation.slides[selectedSlideIndex]} />
       </div>
     </div>
   );
