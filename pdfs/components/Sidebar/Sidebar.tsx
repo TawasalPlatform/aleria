@@ -40,7 +40,7 @@ async function Sidebar() {
 
         {presentations.map((pres, index) => (
           <SidebarLink
-            href={`presentations/${pres.id}`}
+            href={`presentations/${pres.id}/1`}
             key={index}
           >
             {pres.title}

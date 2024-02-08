@@ -1,3 +1,5 @@
+"use client";
+
 import React, { ReactNode, useState } from "react";
 import { ContentNode } from "@/components/Editor/types";
 import { PopupContainer } from "@/components/Editor/PopupContainer";
