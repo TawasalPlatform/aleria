@@ -10,11 +10,14 @@ import { Presentation } from "@/types/common";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { usePathname } from 'next/navigation';
+import { SaveEditedSlide } from "@/components/Presentations/SaveEditedSlide";
 
 export const PresentationEditorHeader = ({presentation}: {presentation: Presentation}) => {
   const [title, setTitle] = useState<string>(presentation.title);
   const pathname = usePathname();
   const router = useRouter();
+  const slide_id = pathname.split('/')[3];
+
   const handleChangeTitle = async () => {
     try {
       await updateTitle(title, presentation.id);
@@ -45,7 +48,7 @@ export const PresentationEditorHeader = ({presentation}: {presentation: Presenta
         <Button
           variant="outline"
           className="bg-primary"
-          onClick={() => savePresentationToPDF(presentation, pathname.split('/')[3])}
+          onClick={() => savePresentationToPDF(presentation, slide_id)}
         >
           Save pdf
         </Button>

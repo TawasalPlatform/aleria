@@ -335,22 +335,6 @@ export async function addSlide(slides: ContentNode[], id: string) {
   }
 }
 
-export async function updateSlide() {
-  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-  const supabase = createClient(supabaseLink, supabaseAnon);
-
-  try {
-    await supabase
-    .from('presentations')
-    .update({ slides: newSlides })
-    .eq('id', id);
-  } catch (err) {
-    console.log(err);
-    throw err;
-  }
-}
-
 export async function setPresentation(presentation: Presentation) {
   const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
