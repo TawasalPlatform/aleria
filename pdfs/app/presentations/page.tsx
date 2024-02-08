@@ -11,7 +11,7 @@ export default async function Presentations() {
   return (
     <div className="grid grid-cols-[20%_80%]">
       <Sidebar />
-      <PresentationsPage presentations={presentations} userEmail={userEmail} />
+      {/*<PresentationsPage presentations={presentations} userEmail={userEmail} />*/}
     </div>
   )
 }

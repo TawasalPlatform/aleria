@@ -5,7 +5,7 @@ import { kv } from "@vercel/kv";
 import { Message as AiMessage, nanoid } from "ai";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
+import { createClientComponentClient, createServerActionClient } from "@supabase/auth-helpers-nextjs";
 import { createClient } from '@supabase/supabase-js'
 import { ContentNode } from "@/components/Editor/types";
 import { generatedMock } from "@/app/editor/page";
@@ -395,6 +395,20 @@ export async function addSlide(slides: ContentNode[], id: string) {
     .from('presentations')
     .update({slides: newSlides})
     .eq('id', id);
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+}
+
+export async function signOutUser() {
+  const supabase = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  };
+
+  try {
+    await supabase().auth.signOut();
   } catch (err) {
     console.log(err);
     throw err;

@@ -1,4 +1,5 @@
 "use client";
+
 import { Plus } from "lucide-react"
 import { addSlide } from "@/app/actions";
 import { ContentNode } from "@/components/Editor/types";

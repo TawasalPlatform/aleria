@@ -1,15 +1,15 @@
-import React from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 
-import { getAgentList, getUserData } from "@/app/actions";
+import { getPresentations, getUserData } from "@/app/actions";
 import { Badge } from "@/components/ui/badge";
 import { SidebarDropdown } from "@/components/Sidebar/SidebarDropdown";
+import { SidebarLink } from "@/components/Sidebar/SidebarLink";
+import { CreatePresentation } from "@/components/Presentations/CreatePresentation";
 
 async function Sidebar() {
-  const links = await getAgentList();
   const userData = await getUserData();
-  const userEmail = userData?.data?.user?.email;
+  const userEmail = userData?.data?.user?.email || '';
+  const presentations = await getPresentations(userEmail);
 
   return (
     <div className="w-full sticky top-0 h-screen flex flex-col py-4 px-4 pt-12">
@@ -36,13 +36,16 @@ async function Sidebar() {
           </Link>
         </div>
 
-        <Link
-          href="/presentations"
-          className="rounded-sm py-3 px-4 mb-4 flex justify-between border group"
-        >
-          My presentations
-          <ChevronRight className="group-hover:translate-x-1 transition-transform" />
-        </Link>
+        <CreatePresentation userEmail={userEmail} />
+
+        {presentations.map((pres, index) => (
+          <SidebarLink
+            href={`presentations/${pres.id}`}
+            key={index}
+          >
+            {pres.title}
+          </SidebarLink>
+        ))}
       </div>
 
       <div className="flex grow items-end">

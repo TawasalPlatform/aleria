@@ -65,7 +65,7 @@ export const generatedMock: ContentNode = {
   },
 };
 
-export default async function EditorPage() {
+export default function EditorPage() {
   return (
     <div className="h-screen w-full">
       <Editor content={generatedMock} />

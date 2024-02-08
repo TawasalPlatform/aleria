@@ -1,6 +1,6 @@
 "use client"
 
-import { Plus } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { createPresentation } from "@/app/actions";
 import { nanoid } from "ai";
 import { useRouter } from "next/navigation";
@@ -25,10 +25,10 @@ export function CreatePresentation({userEmail}: {userEmail: string}) {
   return (
     <div
       onClick={handleCreate}
-      className="bg-white shadow-lg rounded-lg p-6 transition duration-300 transform hover:scale-105 cursor-pointer dark:bg-card">
+      className="rounded-sm py-3 px-4 mb-4 flex justify-between border group cursor-pointer">
       <div className="flex gap-2 items-center">
-        <Plus size={25} />
-        <h2 className="flex text-xl font-bold">Create new presentation</h2>
+        Create new presentation
+        <ChevronRight className="group-hover:translate-x-1 transition-transform" />
       </div>
     </div>
   )
