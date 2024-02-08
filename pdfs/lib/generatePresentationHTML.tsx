@@ -9,7 +9,7 @@ export const generatePresentationHTML = (presentation: Presentation) => {
     htmlContent += `<div style="page-break-after: always; display: flex; flex-direction: column; gap: 20px; height: 100%">`;
     htmlContent += `<h2>Slide ${index + 1}</h2>`;
 
-    const slideComponentHTML = ReactDOMServer.renderToString(<Editor content={slide} id={presentation.id} />);
+    const slideComponentHTML = ReactDOMServer.renderToString(<Editor presentation={presentation} id={presentation.id} />);
     htmlContent += slideComponentHTML;
 
     htmlContent += `</div>`;

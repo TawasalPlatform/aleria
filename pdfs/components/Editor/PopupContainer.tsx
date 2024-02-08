@@ -63,7 +63,7 @@ const Popup = (props: { node: ContentNode }) => {
           ${loading ? "animate-pulse" : ""}
           `}
       >
-        <StarsIcon className="text-pink-400 mx-1" />
+        <StarsIcon className="text-primary mx-1" />
         <Input
           disabled={loading}
           value={input}
