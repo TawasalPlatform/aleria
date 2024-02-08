@@ -33,8 +33,8 @@ const PresentationEditor = ({ presentation }: { presentation: Presentation }) =>
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-100 ">
-      <div className="flex flex-col overflow-y-auto bg-gray-100 p-4 mt-4">
+    <div className="flex flex-col h-screen bg-card ">
+      <div className="flex flex-col overflow-y-auto bg-card p-4 mt-4">
         {presentation.slides.map((slide, index) => (
           <div
             key={index}

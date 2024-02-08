@@ -25,7 +25,7 @@ export const PresentationEditorHeader = ({presentation}: {presentation: Presenta
   }
 
   return (
-    <div className="bg-gray-100 p-4">
+    <div className="bg-card p-4">
       <div className="flex gap-2 items-center mb-2">
         <Button
           onClick={() => router.push('/')}
@@ -42,7 +42,7 @@ export const PresentationEditorHeader = ({presentation}: {presentation: Presenta
         />
         <Button
           variant="outline"
-          className="bg-primary hover:bg-primary"
+          className="bg-primary"
           onClick={() => savePresentationToPDF(presentation)}
         >
           Save pdf
