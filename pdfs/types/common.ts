@@ -118,5 +118,6 @@ export interface Presentation {
   title: string;
   author: string;
   content?: string;
-  slides: ContentNode[]
+  slides: ContentNode[];
+  knowledge: Knowledge[];
 }

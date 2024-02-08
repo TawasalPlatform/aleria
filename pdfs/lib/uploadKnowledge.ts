@@ -1,11 +1,11 @@
-import { setAgent } from "@/app/actions";
-import { Agent, Document } from "@/types/common";
+import { setPresentation } from "@/app/actions";
+import { Document, Presentation } from "@/types/common";
 
-export const uploadKnowledge = async (file: File, agent: Agent) => {
+export const uploadKnowledge = async (file: File, presentation: Presentation) => {
   const formData = new FormData();
   formData.append("file", file);
 
-  const { id, knowledge } = agent;
+  const { id, knowledge } = presentation || [];
 
   try {
     const response = await fetch(
@@ -21,8 +21,8 @@ export const uploadKnowledge = async (file: File, agent: Agent) => {
 
     const { data }: { data: Document[] } = await response.json();
     console.log(`File uploaded successfully ${file.name}:`, data);
-    await setAgent(id, {
-      ...agent,
+    await setPresentation({
+      ...presentation,
       knowledge: [
         ...knowledge,
         ...data.map(({ doc_id, doc_metadata }) => ({

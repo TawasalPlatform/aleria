@@ -9,21 +9,24 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Loader2, File } from "lucide-react";
-import { Agent } from "@/types/common";
+import { Presentation } from "@/types/common";
 import { uploadKnowledge } from "@/lib/uploadKnowledge";
+import { useRouter } from "next/navigation";
 
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 interface UploadChatKnowledgeProps {
-  agent: Agent;
+  presentation: Presentation;
   hidden?: boolean;
 }
 
 export const UpdateChatKnowledge = ({
-  agent,
+  presentation,
   hidden,
 }: UploadChatKnowledgeProps) => {
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     setIsLoading(true);
@@ -35,7 +38,7 @@ export const UpdateChatKnowledge = ({
       await Promise.all(
         filesArray.map(async (file, index) => {
           try {
-            await uploadKnowledge(file, agent);
+            await uploadKnowledge(file, presentation);
           } catch (error) {
             console.error(`Error uploading file ${index + 1}:`, error);
             throw error;
@@ -47,6 +50,7 @@ export const UpdateChatKnowledge = ({
       throw error;
     } finally {
       setIsLoading(false);
+      router.refresh();
     }
   };
 
@@ -58,13 +62,16 @@ export const UpdateChatKnowledge = ({
             {isLoading ? (
               <Loader2 className="animate-spin mr-2" />
             ) : (
-              <label
-                htmlFor="file"
-                aria-disabled={isLoading}
-                className="mr-2 rounded-sm text-muted-foreground cursor-pointer"
-              >
-                <File size={18} />
-              </label>
+              <Button type="outline">
+                <label
+                  htmlFor="file"
+                  aria-disabled={isLoading}
+                  className="mr-2 rounded-sm cursor-pointer flex items-center gap-2"
+                >
+                  Upload
+                  <File size={18} />
+                </label>
+              </Button>
             )}
           </TooltipTrigger>
           <TooltipContent>

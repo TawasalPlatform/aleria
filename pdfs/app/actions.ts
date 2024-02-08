@@ -1,6 +1,6 @@
 "use server";
 
-import { Agent, Knowledge } from "@/types/common";
+import { Agent, Knowledge, Presentation } from "@/types/common";
 import { kv } from "@vercel/kv";
 import { Message as AiMessage, nanoid } from "ai";
 import { revalidatePath } from "next/cache";
@@ -259,8 +259,7 @@ export async function createPresentation(id: string, title: string, user: string
   try {
     await supabase
     .from('presentations')
-    .insert({ id: id, title: title, author: user, content: content, slides: [defaultSlide] });
-
+    .insert({ id: id, title: title, author: user, content: content, slides: [defaultSlide], knowledge: [] });
   } catch (err) {
     console.log(err);
     throw err;
@@ -310,7 +309,7 @@ export async function updateTitle(title: string, id: string) {
   try {
     await supabase
     .from('presentations')
-    .update({title: title})
+    .update({ title: title })
     .eq('id', id)
   } catch (err) {
     console.log(err);
@@ -328,7 +327,7 @@ export async function addSlide(slides: ContentNode[], id: string) {
   try {
     await supabase
     .from('presentations')
-    .update({slides: newSlides})
+    .update({ slides: newSlides })
     .eq('id', id);
   } catch (err) {
     console.log(err);
@@ -344,10 +343,29 @@ export async function updateSlide() {
   try {
     await supabase
     .from('presentations')
-    .update({slides: newSlides})
+    .update({ slides: newSlides })
     .eq('id', id);
   } catch (err) {
     console.log(err);
+    throw err;
+  }
+}
+
+export async function setPresentation(presentation: Presentation) {
+  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const supabase = createClient(supabaseLink, supabaseAnon);
+
+  const { id, title, author, content, slides, knowledge } = presentation;
+
+  try {
+    await supabase
+    .from('presentations')
+    .upsert({ id: id, title: title, author: author, content: content, slides: slides, knowledge: knowledge })
+    .eq('id', id)
+    .neq('id', nanoid())
+  } catch (err) {
+    console.log("error while setting agent data");
     throw err;
   }
 }

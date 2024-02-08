@@ -2,22 +2,25 @@
 
 import React, { useState, useEffect } from 'react';
 import html2canvas from 'html2canvas';
-import { Presentation } from "@/types/common";
+import { Knowledge, Presentation } from "@/types/common";
 import { AddNewSlide } from "@/components/Presentations/AddNewSlide";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { UpdateChatKnowledge } from "@/components/update-chat-knowledge";
+import { ChatTooltip } from "@/components/Presentations/ChatTooltip";
+import { setPresentation } from "@/app/actions";
 
 const PresentationEditor = ({ presentation }: { presentation: Presentation }) => {
   const [selectedSlideIndex, setSelectedSlideIndex] = useState(0);
   const [slideThumbnails, setSlideThumbnails] = useState([]);
+  const [isDeletingKnowledge, setDeleting] = useState<string>("");
   const router = useRouter();
 
   useEffect(() => {
     const generateThumbnails = async () => {
       const thumbnails = [];
       for (let i = 0; i < presentation.slides.length; i++) {
-        const slideContent = document.getElementById(`slide`);
+        const slideContent = document.getElementById(`slide-${i + 1}`);
         console.log(document.getElementById(`slide`));
         const canvas = await html2canvas(slideContent);
         thumbnails.push(canvas.toDataURL('image/png'));
@@ -32,8 +35,39 @@ const PresentationEditor = ({ presentation }: { presentation: Presentation }) =>
     setSelectedSlideIndex(index);
   };
 
+  const { knowledge, id } = presentation || {};
+
+  async function onDeleteKnowledge(fileName: string) {
+    if (knowledge && presentation && id) {
+      const formattedKnowledge: Knowledge[] = knowledge?.filter(
+        (file) => file.name != fileName,
+      );
+      setDeleting(fileName);
+      try {
+        await setPresentation({
+          ...presentation,
+          knowledge: formattedKnowledge,
+        });
+        router.refresh();
+      } catch (err) {
+        console.log("error occured while deleting knowledge: ", err);
+        throw err;
+      } finally {
+        setDeleting("");
+      }
+    }
+  }
+
   return (
     <div className="flex flex-col h-screen bg-card ">
+      <div className="flex items-center justify-center mt-4">
+        <UpdateChatKnowledge presentation={presentation} hidden />
+        <ChatTooltip
+          knowledge={presentation.knowledge}
+          isDeletingKnowledge={isDeletingKnowledge}
+          onDeleteKnowledge={onDeleteKnowledge}
+        />
+      </div>
       <div className="flex flex-col overflow-y-auto bg-card p-4 mt-4">
         {presentation.slides.map((slide, index) => (
           <div
