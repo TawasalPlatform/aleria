@@ -12,7 +12,7 @@ import { setPresentation } from "@/app/actions";
 
 const PresentationEditor = ({ presentation }: { presentation: Presentation }) => {
   const [selectedSlideIndex, setSelectedSlideIndex] = useState(0);
-  const [slideThumbnails, setSlideThumbnails] = useState([]);
+  const [slideThumbnails, setSlideThumbnails] = useState<string[]>([]);
   const [isDeletingKnowledge, setDeleting] = useState<string>("");
   const router = useRouter();
 
@@ -22,7 +22,7 @@ const PresentationEditor = ({ presentation }: { presentation: Presentation }) =>
       for (let i = 0; i < presentation.slides.length; i++) {
         const slideContent = document.getElementById(`slide`);
         console.log(document.getElementById(`slide`));
-        const canvas = await html2canvas(slideContent);
+        const canvas = await html2canvas(slideContent as HTMLElement);
         thumbnails.push(canvas.toDataURL('image/png'));
       }
       setSlideThumbnails(thumbnails);

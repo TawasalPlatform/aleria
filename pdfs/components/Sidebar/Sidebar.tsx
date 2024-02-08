@@ -42,14 +42,16 @@ async function Sidebar() {
 
       <ScrollArea>
         <div className="flex flex-col">
-          {presentations.map((pres, index) => (
-            <SidebarLink
-              href={`presentations/${pres.id}/1`}
-              key={index}
-            >
-              {pres.title}
-            </SidebarLink>
-          ))}
+          {presentations &&
+            presentations.map((pres, index) => (
+              <SidebarLink
+                href={`presentations/${pres.id}/1`}
+                key={index}
+              >
+                {pres.title}
+              </SidebarLink>
+            ))
+          }
         </div>
       </ScrollArea>
 

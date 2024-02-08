@@ -62,7 +62,7 @@ export const UpdateChatKnowledge = ({
             {isLoading ? (
               <Loader2 className="animate-spin mr-2" />
             ) : (
-              <Button type="outline">
+              <Button variant="outline">
                 <label
                   htmlFor="file"
                   aria-disabled={isLoading}

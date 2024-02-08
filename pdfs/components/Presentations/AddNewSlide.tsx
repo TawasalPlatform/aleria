@@ -20,7 +20,7 @@ export const AddNewSlide = ({ id, slides }: AddNewSlide) => {
       router.refresh();
     } catch (err) {
       console.log(err);
-      toast('Something went wrong: ', err)
+      toast(`Something went wrong: ${err}`)
       throw err;
     }
   }
