@@ -12,7 +12,7 @@ export const generatedMock: ContentNode = {
     children: [
       {
         size: 1,
-        content: {
+        node: {
           id: "title-1",
           content: {
             type: "text",
@@ -22,7 +22,7 @@ export const generatedMock: ContentNode = {
       },
       {
         size: 1,
-        content: {
+        node: {
           id: "block-1",
           content: {
             direction: "row",
@@ -53,7 +53,7 @@ export const generatedMock: ContentNode = {
       },
       {
         size: 1,
-        content: {
+        node: {
           id: "btn-1",
           content: {
             type: "text",

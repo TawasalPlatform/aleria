@@ -12,9 +12,12 @@ export const List = (props: { node: ContentNode<ListType> }) => {
       className={`flex flex-1 justify-stretch flex-${props.node.content.direction}`}
     >
       {props.node.content.children.map((child) => {
+        if (!child.node) {
+          return <></>;
+        }
         return (
-          <div key={child.content.id} className={`flex-${child.size}`}>
-            <PopupContainer node={child.content} />
+          <div key={child.node.id} className={`flex-${child.size}`}>
+            <PopupContainer node={child.node} />
           </div>
         );
       })}
