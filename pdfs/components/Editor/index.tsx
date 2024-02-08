@@ -18,6 +18,7 @@ import { Agent, Presentation } from "@/types/common";
 import { useChat } from "ai/react";
 import { Message, nanoid } from "ai";
 import { extractLastJson } from "@/components/Editor/parser";
+import { SaveEditedSlide } from "@/components/Presentations/SaveEditedSlide";
 
 type EditorProps = {
   presentation: Presentation;
@@ -224,6 +225,11 @@ const Editor = (props: EditorProps) => {
           onChange={(slide) => setSlide(slide)}
         />
       </div>
+      <SaveEditedSlide
+        presentation={props.presentation}
+        editedSlide={slide}
+        slide_id={props.id}
+      />
     </PopupContextProvider>
   );
 };

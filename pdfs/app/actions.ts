@@ -1,6 +1,6 @@
 "use server";
 
-import { Agent, Knowledge } from "@/types/common";
+import { Agent, Knowledge, Presentation } from "@/types/common";
 import { kv } from "@vercel/kv";
 import { Message as AiMessage, nanoid } from "ai";
 import { revalidatePath } from "next/cache";
@@ -355,7 +355,7 @@ export async function setPresentation(presentation: Presentation) {
     .eq('id', id)
     .neq('id', nanoid())
   } catch (err) {
-    console.log("error while setting agent data");
+    console.log(err);
     throw err;
   }
 }

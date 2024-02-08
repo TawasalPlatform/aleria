@@ -14,7 +14,7 @@ interface SaveEditedSlide {
 export function SaveEditedSlide({ presentation, editedSlide, slide_id }: SaveEditedSlide) {
   console.log(presentation);
   const handleSave = async () => {
-    const newSlides = presentation.slides.map((slide, index) => {
+    const newSlides: ContentNode[] = presentation.slides.map((slide, index) => {
       if(index === Number(slide_id) - 1) {
         console.log('editedSlide: ', editedSlide);
         return editedSlide;
