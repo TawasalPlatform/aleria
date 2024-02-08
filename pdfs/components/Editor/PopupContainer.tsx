@@ -87,17 +87,17 @@ const Popup = (props: { node: ContentNode }) => {
           {loading ? "..." : <SendHorizontal size={16} />}
         </Button>
       </div>
-      <div className="mt-2 px-1 py-2 bg-white border border-gray-200 shadow-xl space-y-1 rounded-sm w-64">
-        {buttons.map((b) => (
-          <div
-            key={b}
-            className="px-2 py-1 text-xs hover:bg-gray-100 flex items-center rounded"
-          >
-            <StarsIcon className="text-pink-400 mx-1" size={12} />
-            {b}
-          </div>
-        ))}
-      </div>
+      {/*<div className="mt-2 px-1 py-2 bg-white border border-gray-200 shadow-xl space-y-1 rounded-sm w-64">*/}
+      {/*  {buttons.map((b) => (*/}
+      {/*    <div*/}
+      {/*      key={b}*/}
+      {/*      className="px-2 py-1 text-xs hover:bg-gray-100 flex items-center rounded"*/}
+      {/*    >*/}
+      {/*      <StarsIcon className="text-pink-400 mx-1" size={12} />*/}
+      {/*      {b}*/}
+      {/*    </div>*/}
+      {/*  ))}*/}
+      {/*</div>*/}
     </div>
   );
 };
