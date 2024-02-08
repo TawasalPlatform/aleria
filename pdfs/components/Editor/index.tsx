@@ -38,11 +38,12 @@ const PopupContextProvider = (props: { children: ReactNode }) => {
   );
 };
 
-function Debug() {
+function Debug(props: any) {
   const { selected, hovered } = React.useContext(PopupContext);
   return (
     <div className="w-4/5">
-      selected = #{selected?.id} hovered = #{hovered?.id}
+      slideID = #{props.slideID} selected = #{selected?.id} hovered = #
+      {hovered?.id}
     </div>
   );
 }
@@ -124,9 +125,11 @@ const Editor = (props: EditorProps) => {
         className="h-full flex flex-col items-center justify-center bg-secondary"
         id={props.id}
       >
-        <Debug />
+        <Debug slideID={props.id} />
         <div className="w-4/5 aspect-video bg-card rounded-3xl flex p-4">
-          <PopupContainer node={props.presentation.slides[0]} />
+          <PopupContainer
+            node={props.presentation.slides[Number(props.id) - 1]}
+          />
         </div>
         <SlideAIInput />
       </div>
