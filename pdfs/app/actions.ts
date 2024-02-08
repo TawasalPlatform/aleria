@@ -8,7 +8,66 @@ import { cookies } from "next/headers";
 import { createClientComponentClient, createServerActionClient } from "@supabase/auth-helpers-nextjs";
 import { createClient } from '@supabase/supabase-js'
 import { ContentNode } from "@/components/Editor/types";
-import { generatedMock } from "@/app/editor/page";
+
+const defaultSlide: ContentNode = {
+  id: "root",
+  content: {
+    direction: "col",
+    children: [
+      {
+        size: 1,
+        content: {
+          id: "title-1",
+          content: {
+            type: "text",
+            value: "Slide Header",
+          },
+        },
+      },
+      {
+        size: 1,
+        content: {
+          id: "block-1",
+          content: {
+            direction: "row",
+            children: [
+              {
+                size: 1,
+                content: {
+                  id: "content-1",
+                  content: {
+                    type: "text",
+                    value: "Some Content",
+                  },
+                },
+              },
+              {
+                size: 1,
+                content: {
+                  id: "img-1",
+                  content: {
+                    type: "image",
+                    value: "https://via.placeholder.com/150",
+                  },
+                },
+              },
+            ],
+          },
+        },
+      },
+      {
+        size: 1,
+        content: {
+          id: "btn-1",
+          content: {
+            type: "text",
+            value: "Click me",
+          },
+        },
+      },
+    ],
+  },
+};
 
 type Message = AiMessage & {
   source?: string | null;
@@ -197,71 +256,10 @@ export async function createPresentation(id: string, title: string, user: string
   const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
   const supabase = createClient(supabaseLink, supabaseAnon);
-  const defaultSlides: ContentNode[] = [{
-    id: "root",
-    content: {
-      direction: "col",
-      children: [
-        {
-          size: 1,
-          content: {
-            id: "title-1",
-            content: {
-              type: "text",
-              value: "Slide Header",
-            },
-          },
-        },
-        {
-          size: 1,
-          content: {
-            id: "block-1",
-            content: {
-              direction: "row",
-              children: [
-                {
-                  size: 1,
-                  content: {
-                    id: "content-1",
-                    content: {
-                      type: "text",
-                      value: "Some Content",
-                    },
-                  },
-                },
-                {
-                  size: 1,
-                  content: {
-                    id: "img-1",
-                    content: {
-                      type: "image",
-                      value: "https://via.placeholder.com/150",
-                    },
-                  },
-                },
-              ],
-            },
-          },
-        },
-        {
-          size: 1,
-          content: {
-            id: "btn-1",
-            content: {
-              type: "text",
-              value: "Click me",
-            },
-          },
-        },
-      ],
-    },
-  }];
-
-  console.log(defaultSlides);
   try {
-    const { error } = await supabase
+    await supabase
     .from('presentations')
-    .insert({ id: id, title: title, author: user, content: content, slides: defaultSlides });
+    .insert({ id: id, title: title, author: user, content: content, slides: [defaultSlide] });
 
   } catch (err) {
     console.log(err);
@@ -275,7 +273,7 @@ export async function getPresentations(user: string) {
   const supabase = createClient(supabaseLink, supabaseAnon);
 
   try {
-    const { data, error } = await supabase
+    const { data } = await supabase
     .from('presentations')
     .select()
     .eq('author', user)
@@ -310,7 +308,7 @@ export async function updateTitle(title: string, id: string) {
   const supabase = createClient(supabaseLink, supabaseAnon);
 
   try {
-    const {data, error} = await supabase
+    await supabase
     .from('presentations')
     .update({title: title})
     .eq('id', id)
@@ -324,69 +322,6 @@ export async function addSlide(slides: ContentNode[], id: string) {
   const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
   const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
   const supabase = createClient(supabaseLink, supabaseAnon);
-
-  console.log('slides from action: ', slides)
-  console.log('id from action: ', id)
-
-  const defaultSlide: ContentNode = {
-    id: "root",
-    content: {
-      direction: "col",
-      children: [
-        {
-          size: 1,
-          content: {
-            id: "title-1",
-            content: {
-              type: "text",
-              value: "Slide Header",
-            },
-          },
-        },
-        {
-          size: 1,
-          content: {
-            id: "block-1",
-            content: {
-              direction: "row",
-              children: [
-                {
-                  size: 1,
-                  content: {
-                    id: "content-1",
-                    content: {
-                      type: "text",
-                      value: "Some Content",
-                    },
-                  },
-                },
-                {
-                  size: 1,
-                  content: {
-                    id: "img-1",
-                    content: {
-                      type: "image",
-                      value: "https://via.placeholder.com/150",
-                    },
-                  },
-                },
-              ],
-            },
-          },
-        },
-        {
-          size: 1,
-          content: {
-            id: "btn-1",
-            content: {
-              type: "text",
-              value: "Click me",
-            },
-          },
-        },
-      ],
-    },
-  };
 
   const newSlides = [...slides, defaultSlide];
 
