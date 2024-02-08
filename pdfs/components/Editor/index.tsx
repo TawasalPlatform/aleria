@@ -1,9 +1,13 @@
 "use client";
 
-import React, { ReactNode, useState } from "react";
+import React, { ReactNode, useCallback, useState } from "react";
 import { ContentNode } from "@/components/Editor/types";
 import { PopupContainer } from "@/components/Editor/PopupContainer";
 import { EscapeKeyListener } from "@/components/Editor/EscapeKeyListener";
+import { SendHorizontal, StarsIcon } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { useCMDListener, useKeyListener } from "@/components/Editor/hooks";
 
 type EditorProps = {
   content: ContentNode;
@@ -42,15 +46,88 @@ function Debug() {
   );
 }
 
+function SlideAIInput() {
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const [input, setInput] = useState("");
+  const [focused, setFocused] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const performThink = useCallback(() => {
+    setLoading(true);
+    // perform api request here
+    setTimeout(() => {
+      setInput("");
+      setLoading(false);
+    }, 1000);
+  }, []);
+
+  useCMDListener("k", () => {
+    console.log("CMD + K pressed", focused);
+    if (focused) {
+      inputRef.current?.blur();
+    } else {
+      inputRef.current?.focus();
+    }
+  });
+  useKeyListener("Escape", () => {
+    inputRef.current?.blur();
+  });
+
+  return (
+    <div className="relative">
+      <div className="-bottom-14 left-0 right-0 absolute flex justify-center">
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className={`p-2 space-x-2 mb-0 rounded-sm bg-card border border-input shadow-xl flex items-center transition
+          ${loading ? "animate-pulse" : ""}
+          ${focused ? "scale-110 mb-2" : ""}
+          `}
+        >
+          <StarsIcon className="text-primary mx-1" />
+          <Input
+            ref={inputRef}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            disabled={loading}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                performThink();
+              }
+            }}
+            className="h-8 w-64"
+            placeholder={!focused ? "CMD + K to Ask AI" : "Ask AI"}
+          />
+          <Button
+            disabled={!input || loading}
+            className="h-8 w-12"
+            size="sm"
+            onClick={() => {
+              performThink();
+            }}
+          >
+            {loading ? "..." : <SendHorizontal size={16} />}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const Editor = (props: EditorProps) => {
   return (
     <PopupContextProvider>
       <EscapeKeyListener />
-      <div className="h-full flex flex-col items-center justify-center bg-gray-100" id={props.id}>
+      <div
+        className="h-full flex flex-col items-center justify-center bg-secondary"
+        id={props.id}
+      >
         <Debug />
-        <div className="w-4/5 aspect-video bg-white rounded-3xl flex p-4">
+        <div className="w-4/5 aspect-video bg-card rounded-3xl flex p-4">
           <PopupContainer node={props.content} />
         </div>
+        <SlideAIInput />
       </div>
     </PopupContextProvider>
   );
