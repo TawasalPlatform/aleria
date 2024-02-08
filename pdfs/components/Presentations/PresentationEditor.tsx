@@ -72,17 +72,21 @@ const PresentationEditor = ({ presentation }: { presentation: Presentation }) =>
           </div>
         ))}
         <AddNewSlide id={presentation.id} slides={presentation.slides} />
-        <Button variant="outline" onClick={() => savePresentationToPDF(presentation)}>Save to pdf</Button>
       </div>
 
       <div className="w-4/5 bg-white p-4">
         <div className="flex gap-2 items-center mb-2">
-          <Input className="text-xl font-bold" onChange={e => setTitle(e.target.value)} value={title} />
+          <Input
+            className="text-xl font-bold"
+            onChange={e => setTitle(e.target.value)}
+            value={title}
+            onBlur={handleChangeTitle}
+          />
           <Button
             variant="outline"
-            onClick={handleChangeTitle}
+            onClick={() => savePresentationToPDF(presentation)}
           >
-            Save
+            Save pdf
           </Button>
         </div>
         <Editor id={`slide`} content={presentation.slides[selectedSlideIndex]} />
