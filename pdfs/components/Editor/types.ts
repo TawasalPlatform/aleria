@@ -7,7 +7,7 @@ export type ListType = {
   direction?: "row" | "col";
   children: {
     size: number; // flex grow
-    content: ContentNode<any>;
+    node: ContentNode<any>;
   }[];
 };
 

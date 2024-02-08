@@ -1,6 +1,6 @@
 "use server";
 
-import { Agent, Knowledge, Presentation } from "@/types/common";
+import { Agent, Knowledge } from "@/types/common";
 import { kv } from "@vercel/kv";
 import { Message as AiMessage, nanoid } from "ai";
 import { revalidatePath } from "next/cache";
@@ -16,7 +16,7 @@ const defaultSlide: ContentNode = {
     children: [
       {
         size: 1,
-        content: {
+        node: {
           id: "title-1",
           content: {
             type: "text",
@@ -26,14 +26,14 @@ const defaultSlide: ContentNode = {
       },
       {
         size: 1,
-        content: {
+        node: {
           id: "block-1",
           content: {
             direction: "row",
             children: [
               {
                 size: 1,
-                content: {
+                node: {
                   id: "content-1",
                   content: {
                     type: "text",
@@ -43,7 +43,7 @@ const defaultSlide: ContentNode = {
               },
               {
                 size: 1,
-                content: {
+                node: {
                   id: "img-1",
                   content: {
                     type: "image",
@@ -57,7 +57,7 @@ const defaultSlide: ContentNode = {
       },
       {
         size: 1,
-        content: {
+        node: {
           id: "btn-1",
           content: {
             type: "text",
@@ -252,14 +252,23 @@ export async function signUpUser(email: string, password: string) {
   }
 }
 
-export async function createPresentation(id: string, title: string, user: string, content?: string) {
-  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+export async function createPresentation(
+  id: string,
+  title: string,
+  user: string,
+  content?: string,
+) {
+  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
   const supabase = createClient(supabaseLink, supabaseAnon);
   try {
-    await supabase
-    .from('presentations')
-    .insert({ id: id, title: title, author: user, content: content, slides: [defaultSlide], knowledge: [] });
+    await supabase.from("presentations").insert({
+      id: id,
+      title: title,
+      author: user,
+      content: content,
+      slides: [defaultSlide],
+    });
   } catch (err) {
     console.log(err);
     throw err;
@@ -267,15 +276,15 @@ export async function createPresentation(id: string, title: string, user: string
 }
 
 export async function getPresentations(user: string) {
-  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
   const supabase = createClient(supabaseLink, supabaseAnon);
 
   try {
     const { data } = await supabase
-    .from('presentations')
-    .select()
-    .eq('author', user)
+      .from("presentations")
+      .select()
+      .eq("author", user);
     return data;
   } catch (err) {
     console.log(err);
@@ -284,16 +293,16 @@ export async function getPresentations(user: string) {
 }
 
 export async function getPresentation(id: string) {
-  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
   const supabase = createClient(supabaseLink, supabaseAnon);
 
   try {
     const { data } = await supabase
-    .from('presentations')
-    .select()
-    .eq('id', id)
-    .neq('id', nanoid())
+      .from("presentations")
+      .select()
+      .eq("id", id)
+      .neq("id", nanoid());
     return data;
   } catch (err) {
     console.log(err);
@@ -302,15 +311,12 @@ export async function getPresentation(id: string) {
 }
 
 export async function updateTitle(title: string, id: string) {
-  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
   const supabase = createClient(supabaseLink, supabaseAnon);
 
   try {
-    await supabase
-    .from('presentations')
-    .update({ title: title })
-    .eq('id', id)
+    await supabase.from("presentations").update({ title: title }).eq("id", id);
   } catch (err) {
     console.log(err);
     throw err;
@@ -318,17 +324,17 @@ export async function updateTitle(title: string, id: string) {
 }
 
 export async function addSlide(slides: ContentNode[], id: string) {
-  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
   const supabase = createClient(supabaseLink, supabaseAnon);
 
   const newSlides = [...slides, defaultSlide];
 
   try {
     await supabase
-    .from('presentations')
-    .update({ slides: newSlides })
-    .eq('id', id);
+      .from("presentations")
+      .update({ slides: newSlides })
+      .eq("id", id);
   } catch (err) {
     console.log(err);
     throw err;

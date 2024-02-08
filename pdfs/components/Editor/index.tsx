@@ -1,6 +1,12 @@
 "use client";
 
-import React, { ReactNode, useCallback, useEffect, useState } from "react";
+import React, {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { ContentNode } from "@/components/Editor/types";
 import { PopupContainer } from "@/components/Editor/PopupContainer";
 import { EscapeKeyListener } from "@/components/Editor/EscapeKeyListener";
@@ -12,7 +18,6 @@ import { Agent, Presentation } from "@/types/common";
 import { useChat } from "ai/react";
 import { Message, nanoid } from "ai";
 import { extractLastJson } from "@/components/Editor/parser";
-import { SaveEditedSlide } from "@/components/Presentations/SaveEditedSlide";
 
 type EditorProps = {
   presentation: Presentation;
@@ -45,7 +50,7 @@ const PopupContextProvider = (props: { children: ReactNode }) => {
 function Debug(props: any) {
   const { selected, hovered } = React.useContext(PopupContext);
   return (
-    <div className="w-4/5">
+    <div className="w-1/3">
       slideID = #{props.slideID} selected = #{selected?.id} hovered = #
       {hovered?.id}
     </div>
@@ -110,7 +115,6 @@ const SlideAIInput = (props: {
     knowledge: [],
   });
 
-  const [action, setAction] = useState<Action>();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [input, setInput] = useState("");
   const [focused, setFocused] = useState(false);
@@ -119,17 +123,21 @@ const SlideAIInput = (props: {
   const performThink = useCallback(() => {
     chat.send(input);
   }, [input]);
+  const action = useMemo(() => {
+    const lastJson = extractLastJson(chat.lastMessage?.content);
+    if (isAction(lastJson)) {
+      console.log("Changing last action", lastJson);
+      return lastJson;
+    }
+    return undefined;
+  }, [chat.lastMessage?.content]);
   useEffect(() => {
     if (chat.lastMessage?.role === "assistant") {
       const lastJson = extractLastJson(chat.lastMessage.content);
-      console.log("last message arrived", chat.lastMessage?.content);
+      console.log("last message arrived", chat.lastMessage?.content, lastJson);
       if (!loading && isContentNode(lastJson)) {
-        setAction(undefined);
-        console.log("Changing last content node");
+        console.log("Changing last content node", lastJson);
         props.onChange(lastJson as ContentNode);
-      } else if (isAction(lastJson)) {
-        setAction(lastJson);
-        console.log("Changing last action");
       }
       //
     }
@@ -149,41 +157,45 @@ const SlideAIInput = (props: {
 
   return (
     <div className="relative">
-      <div>{action?.content || (loading ? "working..." : "")}</div>
-      <div className="-bottom-14 left-0 right-0 absolute flex justify-center">
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className={`p-2 space-x-2 mb-0 rounded-sm bg-card border border-input shadow-xl flex items-center transition
+      <div className="top-full mt-1 left-0 right-0 absolute">
+        <div className="flex flex-col items-center justify-center">
+          <div className="text-xs text-center mb-1 w-96 text-nowrap">
+            {action?.content || (loading ? "working..." : "")}
+          </div>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`p-2 space-x-2 mb-0 rounded-sm bg-card border border-input shadow-xl flex items-center transition
           ${loading ? "animate-pulse" : ""}
           ${focused ? "scale-110 mb-2" : ""}
           `}
-        >
-          <StarsIcon className="text-primary mx-1" />
-          <Input
-            ref={inputRef}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            disabled={loading}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                performThink();
-              }
-            }}
-            className="h-8 w-64"
-            placeholder={!focused ? "CMD + K to Ask AI" : "Ask AI"}
-          />
-          <Button
-            disabled={!input || loading}
-            className="h-8 w-12"
-            size="sm"
-            onClick={() => {
-              performThink();
-            }}
           >
-            {loading ? "..." : <SendHorizontal size={16} />}
-          </Button>
+            <StarsIcon className="text-primary mx-1" />
+            <Input
+              ref={inputRef}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              disabled={loading}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  performThink();
+                }
+              }}
+              className="h-8 w-64"
+              placeholder={!focused ? "CMD + K to Ask AI" : "Ask AI"}
+            />
+            <Button
+              disabled={!input || loading}
+              className="h-8 w-12"
+              size="sm"
+              onClick={() => {
+                performThink();
+              }}
+            >
+              {loading ? "..." : <SendHorizontal size={16} />}
+            </Button>
+          </div>
         </div>
       </div>
     </div>
@@ -191,18 +203,19 @@ const SlideAIInput = (props: {
 };
 
 const Editor = (props: EditorProps) => {
-  const [slide, setSlide] = useState(
+  const [slide, setSlide] = useState<ContentNode>(
     props.presentation.slides[Number(props.id) - 1],
   );
+  console.log("Editor render", slide);
   return (
     <PopupContextProvider>
       <EscapeKeyListener />
       <div
-        className="h-full flex flex-col items-center justify-center bg-secondary"
-        id={'slide'}
+        className="h-full flex flex-col items-center pt-5 bg-secondary"
+        id={props.id}
       >
         <Debug slideID={props.id} />
-        <div className="w-4/5 aspect-video bg-card rounded-3xl flex p-4">
+        <div className="max-h-svh h-5/6 max-w-screen-md aspect-pdf bg-card rounded-3xl flex p-4">
           <PopupContainer node={slide} />
         </div>
         <SlideAIInput
@@ -211,11 +224,6 @@ const Editor = (props: EditorProps) => {
           onChange={(slide) => setSlide(slide)}
         />
       </div>
-      <SaveEditedSlide
-        presentation={props.presentation}
-        editedSlide={slide}
-        slide_id={props.id}
-      />
     </PopupContextProvider>
   );
 };
