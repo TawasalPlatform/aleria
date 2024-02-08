@@ -20,7 +20,7 @@ const PresentationEditor = ({ presentation }: { presentation: Presentation }) =>
     const generateThumbnails = async () => {
       const thumbnails = [];
       for (let i = 0; i < presentation.slides.length; i++) {
-        const slideContent = document.getElementById(`slide-${i + 1}`);
+        const slideContent = document.getElementById(`slide`);
         console.log(document.getElementById(`slide`));
         const canvas = await html2canvas(slideContent);
         thumbnails.push(canvas.toDataURL('image/png'));

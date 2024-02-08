@@ -198,7 +198,7 @@ const Editor = (props: EditorProps) => {
       <EscapeKeyListener />
       <div
         className="h-full flex flex-col items-center justify-center bg-secondary"
-        id={props.id}
+        id={'slide'}
       >
         <Debug slideID={props.id} />
         <div className="w-4/5 aspect-video bg-card rounded-3xl flex p-4">

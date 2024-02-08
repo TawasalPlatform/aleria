@@ -9,9 +9,11 @@ import { toast } from "sonner";
 import { Presentation } from "@/types/common";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import { usePathname } from 'next/navigation';
 
 export const PresentationEditorHeader = ({presentation}: {presentation: Presentation}) => {
   const [title, setTitle] = useState<string>(presentation.title);
+  const pathname = usePathname();
   const router = useRouter();
   const handleChangeTitle = async () => {
     try {
@@ -43,7 +45,7 @@ export const PresentationEditorHeader = ({presentation}: {presentation: Presenta
         <Button
           variant="outline"
           className="bg-primary"
-          onClick={() => savePresentationToPDF(presentation)}
+          onClick={() => savePresentationToPDF(presentation, pathname.split('/')[3])}
         >
           Save pdf
         </Button>
