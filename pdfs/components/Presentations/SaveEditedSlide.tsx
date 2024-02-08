@@ -12,13 +12,14 @@ interface SaveEditedSlide {
 }
 
 export function SaveEditedSlide({ presentation, editedSlide, slide_id }: SaveEditedSlide) {
-  console.log(presentation);
   const handleSave = async () => {
     const newSlides: ContentNode[] = presentation.slides.map((slide, index) => {
+      console.log('slide id: ', slide_id);
       if(index === Number(slide_id) - 1) {
         console.log('editedSlide: ', editedSlide);
         return editedSlide;
       }
+      return slide;
     });
     console.log('new slides: ', newSlides);
     try{
@@ -34,13 +35,15 @@ export function SaveEditedSlide({ presentation, editedSlide, slide_id }: SaveEdi
     }
   }
   return(
-    <Button
-      onClick={handleSave}
-      variant="outline"
-      className="bg-primary flex gap-2 items-center"
-    >
-      <Brush size={20} />
-      Save changes
-    </Button>
+    <div className="flex w-1/8 self-end">
+      <Button
+        onClick={handleSave}
+        variant="outline"
+        className="bg-primary flex gap-2 items-center"
+      >
+        <Brush size={20} />
+        Save changes
+      </Button>
+    </div>
   )
 }

@@ -213,10 +213,10 @@ const Editor = (props: EditorProps) => {
       <EscapeKeyListener />
       <div
         className="h-full flex flex-col items-center pt-5 bg-secondary"
-        id={props.id}
+        id={'slide'}
       >
         <Debug slideID={props.id} />
-        <div className="max-h-svh h-5/6 max-w-screen-md aspect-pdf bg-card rounded-3xl flex p-4">
+        <div className="max-h-[600px] h-5/6 max-w-screen-md aspect-pdf bg-card rounded-3xl flex p-4 overflow-scroll">
           <PopupContainer node={slide} />
         </div>
         <SlideAIInput
