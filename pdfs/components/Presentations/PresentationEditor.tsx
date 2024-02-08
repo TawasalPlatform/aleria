@@ -5,10 +5,13 @@ import html2canvas from 'html2canvas';
 import { Presentation } from "@/types/common";
 import { AddNewSlide } from "@/components/Presentations/AddNewSlide";
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 const PresentationEditor = ({ presentation }: { presentation: Presentation }) => {
   const [selectedSlideIndex, setSelectedSlideIndex] = useState(0);
   const [slideThumbnails, setSlideThumbnails] = useState([]);
+  const router = useRouter();
 
   useEffect(() => {
     const generateThumbnails = async () => {
@@ -30,8 +33,8 @@ const PresentationEditor = ({ presentation }: { presentation: Presentation }) =>
   };
 
   return (
-    <div className="flex h-screen">
-      <div className="overflow-y-auto bg-gray-100 p-4">
+    <div className="flex flex-col h-screen bg-gray-100 ">
+      <div className="flex flex-col overflow-y-auto bg-gray-100 p-4 mt-4">
         {presentation.slides.map((slide, index) => (
           <div
             key={index}

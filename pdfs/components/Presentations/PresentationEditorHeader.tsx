@@ -8,6 +8,7 @@ import { updateTitle } from "@/app/actions";
 import { toast } from "sonner";
 import { Presentation } from "@/types/common";
 import { useRouter } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
 
 export const PresentationEditorHeader = ({presentation}: {presentation: Presentation}) => {
   const [title, setTitle] = useState<string>(presentation.title);
@@ -26,6 +27,13 @@ export const PresentationEditorHeader = ({presentation}: {presentation: Presenta
   return (
     <div className="bg-gray-100 p-4">
       <div className="flex gap-2 items-center mb-2">
+        <Button
+          onClick={() => router.push('/')}
+          variant="outline"
+        >
+          <ChevronLeft size={20} />
+          Back
+        </Button>
         <Input
           className="text-xl font-bold"
           onChange={e => setTitle(e.target.value)}
@@ -34,6 +42,7 @@ export const PresentationEditorHeader = ({presentation}: {presentation: Presenta
         />
         <Button
           variant="outline"
+          className="bg-primary hover:bg-primary"
           onClick={() => savePresentationToPDF(presentation)}
         >
           Save pdf

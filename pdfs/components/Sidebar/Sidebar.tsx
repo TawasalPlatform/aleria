@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { SidebarDropdown } from "@/components/Sidebar/SidebarDropdown";
 import { SidebarLink } from "@/components/Sidebar/SidebarLink";
 import { CreatePresentation } from "@/components/Presentations/CreatePresentation";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 async function Sidebar() {
   const userData = await getUserData();
@@ -35,18 +36,22 @@ async function Sidebar() {
             </Badge>
           </Link>
         </div>
-
-        <CreatePresentation userEmail={userEmail} />
-
-        {presentations.map((pres, index) => (
-          <SidebarLink
-            href={`presentations/${pres.id}/1`}
-            key={index}
-          >
-            {pres.title}
-          </SidebarLink>
-        ))}
       </div>
+
+      <CreatePresentation userEmail={userEmail} />
+
+      <ScrollArea>
+        <div className="flex flex-col">
+          {presentations.map((pres, index) => (
+            <SidebarLink
+              href={`presentations/${pres.id}/1`}
+              key={index}
+            >
+              {pres.title}
+            </SidebarLink>
+          ))}
+        </div>
+      </ScrollArea>
 
       <div className="flex grow items-end">
         <SidebarDropdown email={userEmail} />

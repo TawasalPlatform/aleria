@@ -13,7 +13,7 @@ export function CreatePresentation({userEmail}: {userEmail: string}) {
   const handleCreate = async () => {
     try {
       await createPresentation(id, 'untitled', userEmail, '');
-      router.push(`/presentations/${id}`);
+      router.push(`/presentations/${id}/1`);
       toast('successfully created new presentation');
     } catch (err) {
       console.log(err);
