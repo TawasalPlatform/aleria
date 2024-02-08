@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { useCMDListener, useKeyListener } from "@/components/Editor/hooks";
 import { Agent, Presentation } from "@/types/common";
 import { useChat } from "ai/react";
-import { nanoid } from "ai";
+import { Message, nanoid } from "ai";
+import { extractLastJson } from "@/components/Editor/parser";
 
 type EditorProps = {
   presentation: Presentation;
@@ -75,10 +76,24 @@ const useAI = (agent: Agent) => {
     console.log("sent", chat);
   };
 
-  const lastMessage = chat.messages[chat.messages.length - 1];
+  const lastMessage: Message | undefined =
+    chat.messages[chat.messages.length - 1];
 
   return { loading, send, lastMessage };
 };
+
+function isContentNode(lastJson: any): lastJson is ContentNode {
+  return lastJson && lastJson.content && !lastJson.status;
+}
+
+type Action = {
+  content: string;
+  status: string;
+};
+
+function isAction(lastJson: any): lastJson is Action {
+  return lastJson && lastJson.content && lastJson.status;
+}
 
 const SlideAIInput = (props: {
   agentID: any;
@@ -94,6 +109,7 @@ const SlideAIInput = (props: {
     knowledge: [],
   });
 
+  const [action, setAction] = useState<Action>();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [input, setInput] = useState("");
   const [focused, setFocused] = useState(false);
@@ -103,11 +119,20 @@ const SlideAIInput = (props: {
     chat.send(input);
   }, [input]);
   useEffect(() => {
-    if (chat.lastMessage?.role === "assistant" && !chat.loading) {
-      console.log("last message arrived", chat.lastMessage);
-      props.onChange(JSON.parse(chat.lastMessage.content));
+    if (chat.lastMessage?.role === "assistant") {
+      const lastJson = extractLastJson(chat.lastMessage.content);
+      console.log("last message arrived", chat.lastMessage?.content);
+      if (!loading && isContentNode(lastJson)) {
+        setAction(undefined);
+        console.log("Changing last content node");
+        props.onChange(lastJson as ContentNode);
+      } else if (isAction(lastJson)) {
+        setAction(lastJson);
+        console.log("Changing last action");
+      }
+      //
     }
-  }, [chat.lastMessage, chat.loading]);
+  }, [chat.lastMessage?.content, chat.loading]);
 
   useCMDListener("k", () => {
     console.log("CMD + K pressed", focused);
@@ -123,6 +148,7 @@ const SlideAIInput = (props: {
 
   return (
     <div className="relative">
+      <div>{action?.content || (loading ? "working..." : "")}</div>
       <div className="-bottom-14 left-0 right-0 absolute flex justify-center">
         <div
           onClick={(e) => e.stopPropagation()}
