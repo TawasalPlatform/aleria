@@ -1,19 +1,12 @@
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { PopupContext } from "@/components/Editor/index";
+import { useKeyListener } from "@/components/Editor/hooks";
 
 export const EscapeKeyListener = () => {
   // catch escape key and clear selection
   const { setSelected } = useContext(PopupContext);
-  React.useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setSelected(undefined);
-      }
-    };
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, []);
+  useKeyListener("Escape", () => {
+    setSelected(undefined);
+  });
   return null;
 };

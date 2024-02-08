@@ -59,7 +59,7 @@ const Popup = (props: { node: ContentNode }) => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`mt-2 p-2 space-x-2 rounded-sm bg-white border border-gray-200 shadow-xl flex items-center
+        className={`mt-2 p-2 space-x-2 rounded-sm bg-card border border-card-foreground shadow-xl flex items-center
           ${loading ? "animate-pulse" : ""}
           `}
       >
@@ -134,7 +134,7 @@ export const PopupContainer = ({ node }: { node: ContentNode }) => {
         border-2 border-transparent
         rounded-xl
         transition
-        ${hovered?.id && hovered?.id == node.id ? " bg-gray-100" : ""}
+        ${hovered?.id && hovered?.id == node.id ? " bg-secondary" : ""}
         ${selected?.id && selected?.id == node.id ? "border-pink-400" : ""}
       `}
       onPointerOver={(e) => {
