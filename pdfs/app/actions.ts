@@ -1,11 +1,11 @@
 "use server";
 
-import { Agent, Knowledge, Slide } from "@/types/common";
+import { Agent, Knowledge } from "@/types/common";
 import { kv } from "@vercel/kv";
 import { Message as AiMessage, nanoid } from "ai";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { createClientComponentClient, createServerActionClient } from "@supabase/auth-helpers-nextjs";
+import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
 import { createClient } from '@supabase/supabase-js'
 import { ContentNode } from "@/components/Editor/types";
 
@@ -336,6 +336,22 @@ export async function addSlide(slides: ContentNode[], id: string) {
   }
 }
 
+export async function updateSlide() {
+  const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const supabase = createClient(supabaseLink, supabaseAnon);
+
+  try {
+    await supabase
+    .from('presentations')
+    .update({slides: newSlides})
+    .eq('id', id);
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+}
+
 export async function signOutUser() {
   const supabase = () => {
     cookies().getAll();
@@ -349,3 +365,4 @@ export async function signOutUser() {
     throw err;
   }
 }
+

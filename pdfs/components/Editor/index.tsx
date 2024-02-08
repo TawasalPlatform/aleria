@@ -8,9 +8,10 @@ import { SendHorizontal, StarsIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useCMDListener, useKeyListener } from "@/components/Editor/hooks";
+import { Presentation } from "@/types/common";
 
 type EditorProps = {
-  content: ContentNode;
+  presentation: Presentation;
   id: string;
 };
 
@@ -125,7 +126,7 @@ const Editor = (props: EditorProps) => {
       >
         <Debug />
         <div className="w-4/5 aspect-video bg-card rounded-3xl flex p-4">
-          <PopupContainer node={props.content} />
+          <PopupContainer node={props.presentation.slides[0]} />
         </div>
         <SlideAIInput />
       </div>
