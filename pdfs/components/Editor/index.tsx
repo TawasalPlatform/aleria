@@ -1,6 +1,6 @@
 "use client";
 
-import React, { ReactNode, useCallback, useState } from "react";
+import React, { ReactNode, useCallback, useEffect, useState } from "react";
 import { ContentNode } from "@/components/Editor/types";
 import { PopupContainer } from "@/components/Editor/PopupContainer";
 import { EscapeKeyListener } from "@/components/Editor/EscapeKeyListener";
@@ -8,7 +8,9 @@ import { SendHorizontal, StarsIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useCMDListener, useKeyListener } from "@/components/Editor/hooks";
-import { Presentation } from "@/types/common";
+import { Agent, Presentation } from "@/types/common";
+import { useChat } from "ai/react";
+import { nanoid } from "ai";
 
 type EditorProps = {
   presentation: Presentation;
@@ -48,20 +50,64 @@ function Debug(props: any) {
   );
 }
 
-function SlideAIInput() {
+const useAI = (agent: Agent) => {
+  const [loading, setLoading] = useState(false);
+  const chat = useChat({
+    body: { agent },
+    api: "/api/chat",
+    initialMessages: [],
+    onResponse: () => {
+      // кайф
+    },
+    onFinish: () => {
+      setLoading(false);
+    },
+  });
+  // console.log("usAI render", chat.messages);
+  const send = async (input: string) => {
+    setLoading(true);
+    chat.setMessages([]);
+    const response = await chat.append({
+      id: nanoid(),
+      content: input,
+      role: "user",
+    });
+    console.log("sent", chat);
+  };
+
+  const lastMessage = chat.messages[chat.messages.length - 1];
+
+  return { loading, send, lastMessage };
+};
+
+const SlideAIInput = (props: {
+  agentID: any;
+  slide: ContentNode;
+  onChange: (slide: ContentNode) => void;
+}) => {
+  const chat = useAI({
+    id: props.agentID,
+    description: "",
+    history: [],
+    instructions: "",
+    name: "",
+    knowledge: [],
+  });
+
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [input, setInput] = useState("");
   const [focused, setFocused] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const loading = chat.loading;
 
   const performThink = useCallback(() => {
-    setLoading(true);
-    // perform api request here
-    setTimeout(() => {
-      setInput("");
-      setLoading(false);
-    }, 1000);
-  }, []);
+    chat.send(input);
+  }, [input]);
+  useEffect(() => {
+    if (chat.lastMessage?.role === "assistant" && !chat.loading) {
+      console.log("last message arrived", chat.lastMessage);
+      props.onChange(JSON.parse(chat.lastMessage.content));
+    }
+  }, [chat.lastMessage, chat.loading]);
 
   useCMDListener("k", () => {
     console.log("CMD + K pressed", focused);
@@ -115,9 +161,12 @@ function SlideAIInput() {
       </div>
     </div>
   );
-}
+};
 
 const Editor = (props: EditorProps) => {
+  const [slide, setSlide] = useState(
+    props.presentation.slides[Number(props.id) - 1],
+  );
   return (
     <PopupContextProvider>
       <EscapeKeyListener />
@@ -127,11 +176,13 @@ const Editor = (props: EditorProps) => {
       >
         <Debug slideID={props.id} />
         <div className="w-4/5 aspect-video bg-card rounded-3xl flex p-4">
-          <PopupContainer
-            node={props.presentation.slides[Number(props.id) - 1]}
-          />
+          <PopupContainer node={slide} />
         </div>
-        <SlideAIInput />
+        <SlideAIInput
+          agentID={props.presentation.id}
+          slide={slide}
+          onChange={(slide) => setSlide(slide)}
+        />
       </div>
     </PopupContextProvider>
   );
