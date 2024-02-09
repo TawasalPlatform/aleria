@@ -19,6 +19,7 @@ import { useChat } from "ai/react";
 import { Message, nanoid } from "ai";
 import { extractLastJson } from "@/components/Editor/parser";
 import { SaveEditedSlide } from "@/components/Presentations/SaveEditedSlide";
+import { useDebouncedCallback } from "use-debounce";
 
 type EditorProps = {
   presentation: Presentation;
@@ -148,16 +149,19 @@ const SlideAIInput = (props: {
     return undefined;
   }, [chat.lastMessage?.content]);
   useEffect(() => {
-    if (chat.lastMessage?.role === "assistant") {
+    if (chat.lastMessage?.role === "assistant" && !loading) {
       const lastJson = extractLastJson(chat.lastMessage.content);
       console.log("last message arrived", chat.lastMessage?.content, lastJson);
-      if (!loading && isContentNode(lastJson)) {
+      if (isContentNode(lastJson)) {
         console.log("Changing last content node", lastJson);
         props.onChange(lastJson as ContentNode);
       }
       //
     }
   }, [chat.lastMessage?.content, chat.loading]);
+  useDebouncedCallback(() => {
+    console.log("new content arrived", chat.lastMessage?.content);
+  }, 300);
 
   useCMDListener("k", () => {
     console.log("CMD + K pressed", focused);
@@ -230,7 +234,7 @@ const Editor = (props: EditorProps) => {
         className="h-full flex flex-col items-center pt-5 bg-secondary"
         id={"slide"}
       >
-        <Debug slideID={props.id} />
+        {/*<Debug slideID={props.id} />*/}
         <div className="max-h-[600px] h-5/6 max-w-screen-md aspect-pdf bg-card rounded-3xl flex p-4 overflow-scroll">
           <PopupContainer node={slide} />
         </div>
