@@ -22,7 +22,7 @@ export type Document = {
 };
 
 export interface ChatMessage {
-  role: string;
+  role: "user" | "assistant";
   content: string;
 }
 
@@ -109,12 +109,12 @@ interface Usage {
 }
 
 export interface Slide {
-  content: string
+  content: string;
 }
 
 export interface Presentation {
   id: string;
-  created_at?: string
+  created_at?: string;
   title: string;
   author: string;
   content?: string;

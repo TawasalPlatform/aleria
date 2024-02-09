@@ -20,6 +20,7 @@ import { Message, nanoid } from "ai";
 import { extractLastJson } from "@/components/Editor/parser";
 import { SaveEditedSlide } from "@/components/Presentations/SaveEditedSlide";
 import { useDebouncedCallback } from "use-debounce";
+import { pdfFewShot } from "@/components/prompts";
 
 type EditorProps = {
   presentation: Presentation;
@@ -111,6 +112,11 @@ function toolText(name: string, args: any) {
   return name + " " + JSON.stringify(args);
 }
 
+function useDebouncedMemo<T>(mapper: () => T, deps = [], delay: number): T {
+  // add debounce here
+  return useMemo(mapper, deps);
+}
+
 const SlideAIInput = (props: {
   agentID: any;
   slide: ContentNode;
@@ -120,7 +126,7 @@ const SlideAIInput = (props: {
   const chat = useAI({
     id: props.agentID,
     description: "",
-    history: [],
+    history: pdfFewShot.map((i) => ({ id: nanoid(), ...i })),
     instructions: "",
     name: "",
     knowledge: props.presentation.knowledge || [],
@@ -134,24 +140,29 @@ const SlideAIInput = (props: {
   const performThink = useCallback(() => {
     chat.send(input);
   }, [input]);
-  const action = useMemo(() => {
-    const lastJson = extractLastJson(chat.lastMessage?.content);
-    console.log("checking action", lastJson);
-    if (isAction(lastJson)) {
-      console.log("Changing last action", lastJson);
-      return lastJson;
-    }
+  const action = useDebouncedMemo(
+    () => {
+      const lastJson = extractLastJson(chat.lastMessage?.content);
+      // console.log("checking action", lastJson);
+      if (isAction(lastJson)) {
+        // console.log("Changing last action", lastJson);
+        return lastJson;
+      }
 
-    if (isTool(lastJson)) {
-      console.log("tool detected");
-      return { content: toolText(lastJson.name, lastJson.arguments) };
-    }
-    return undefined;
-  }, [chat.lastMessage?.content]);
+      if (isTool(lastJson)) {
+        console.log("tool detected");
+        return { content: toolText(lastJson.name, lastJson.arguments) };
+      }
+      return undefined;
+    },
+    [chat.lastMessage?.content],
+    300,
+  );
+
   useEffect(() => {
     if (chat.lastMessage?.role === "assistant" && !loading) {
       const lastJson = extractLastJson(chat.lastMessage.content);
-      console.log("last message arrived", chat.lastMessage?.content, lastJson);
+      // console.log("last message arrived", chat.lastMessage?.content, lastJson);
       if (isContentNode(lastJson)) {
         console.log("Changing last content node", lastJson);
         props.onChange(lastJson as ContentNode);

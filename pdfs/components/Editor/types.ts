@@ -1,5 +1,5 @@
 export type ContentNode<T = ListType | ElementType> = {
-  id: string;
+  id?: string;
   content: T;
 };
 
