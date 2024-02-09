@@ -135,9 +135,11 @@ const SlideAIInput = (props: {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [input, setInput] = useState("");
   const [focused, setFocused] = useState(false);
+  const [error, setError] = useState<string | undefined>();
   const loading = chat.loading;
 
   const performThink = useCallback(() => {
+    setError(undefined);
     chat.send(input);
   }, [input]);
   const action = useDebouncedMemo(
@@ -166,6 +168,8 @@ const SlideAIInput = (props: {
       if (isContentNode(lastJson)) {
         // console.log("Changing last content node", lastJson);
         props.onChange(lastJson as ContentNode);
+      } else {
+        setError("Error happened");
       }
       //
     }
@@ -191,8 +195,13 @@ const SlideAIInput = (props: {
       <div className="top-full mt-1 left-0 right-0 absolute">
         <div className="flex flex-col items-center justify-center">
           {(action?.content || loading) && (
-            <div className="text-xs text-center mb-1 w-96 text-nowrap text-ring">
+            <div className="text-xs text-center mb-1 w-96 text-nowrap text-ring animate-pulse">
               🚀 {action?.content || (loading ? "Computing..." : "")} 🚀
+            </div>
+          )}
+          {error && (
+            <div className="text-xs text-center mb-1 w-96 text-nowrap text-red-500 animate-pulse">
+              {error}
             </div>
           )}
           <div
