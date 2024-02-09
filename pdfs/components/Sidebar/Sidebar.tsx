@@ -9,7 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 
 async function Sidebar() {
   const userData = await getUserData();
-  const userEmail = userData?.data?.user?.email || '';
+  const userEmail = userData?.data?.user?.email || "";
   const presentations = await getPresentations(userEmail);
 
   return (
@@ -30,7 +30,7 @@ async function Sidebar() {
             href="/"
             className="text-xl font-bold flex items-center align-middle"
           >
-            Aleria AI
+            "pdfs"
             <Badge variant="destructive" className="text-xs ml-1">
               action-small-v1.2-alpha
             </Badge>
@@ -44,14 +44,10 @@ async function Sidebar() {
         <div className="flex flex-col">
           {presentations &&
             presentations.map((pres, index) => (
-              <SidebarLink
-                href={`presentations/${pres.id}/1`}
-                key={index}
-              >
+              <SidebarLink href={`presentations/${pres.id}/1`} key={index}>
                 {pres.title}
               </SidebarLink>
-            ))
-          }
+            ))}
         </div>
       </ScrollArea>
 
@@ -63,4 +59,3 @@ async function Sidebar() {
 }
 
 export default Sidebar;
-
