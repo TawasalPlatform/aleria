@@ -103,7 +103,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
       className="w-full flex flex-col justify-between transition-all overflow-hidden max-h-[calc(100vh_-_40px)]"
       direction="horizontal"
     >
-      <ResizablePanel defaultSize={80} minSize={60}>
+      <ResizablePanel defaultSize={100} minSize={60}>
       <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
         <div className="flex justify-between">
           <div className="flex items-center gap-2">
@@ -142,20 +142,20 @@ export default function Chat({ id, agent, preview }: ChatProps) {
         streamStarted={streamStarted}
       />
       </ResizablePanel>
-      {!preview && (
-        <>
-          <ResizableHandle withHandle />
-          <ResizablePanel
-            defaultSize={20}
-            minSize={0}
-            maxSize={50}
-            className="px-4 text-center max-h-screen flex align-middle items-center"
-          >
-            <p>pdf view will be here in the next update</p>
-            {/*<PdfViewer agent={agent} messages={messages} />*/}
-          </ResizablePanel>
-        </>
-      )}
+      {/*{!preview && (*/}
+      {/*  <>*/}
+      {/*    <ResizableHandle withHandle />*/}
+      {/*    <ResizablePanel*/}
+      {/*      defaultSize={20}*/}
+      {/*      minSize={0}*/}
+      {/*      maxSize={50}*/}
+      {/*      className="px-4 text-center max-h-screen flex align-middle items-center"*/}
+      {/*    >*/}
+      {/*      <p>pdf view will be here in the next update</p>*/}
+      {/*      /!*<PdfViewer agent={agent} messages={messages} />*!/*/}
+      {/*    </ResizablePanel>*/}
+      {/*  </>*/}
+      {/*)}*/}
     </ResizablePanelGroup>
   );
 }
