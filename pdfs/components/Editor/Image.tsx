@@ -15,7 +15,7 @@ export const Image = (props: { node: ContentNode<ElementType> }) => {
           mode: "no-cors"
         });
         const blob = await response.blob();
-        const newBlob = new Blob([blob], {type: 'image/png'});
+        const newBlob = new Blob([blob], { type: 'image/png' });
         const reader = new FileReader();
         reader.readAsDataURL(newBlob);
         reader.onload = () => {
@@ -34,7 +34,7 @@ export const Image = (props: { node: ContentNode<ElementType> }) => {
 
   }, [props.node.content.value]);
 
-  return base64Image ? (
-    <img className="m-2" src={base64Image} alt="image"></img>
-  ) : <img className="m-2" src={props.node.content.value} alt="image"></img>;
+  return (
+    <img className="m-2" src={props.node.content.value} alt="image"></img>
+  )
 };
