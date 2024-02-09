@@ -106,6 +106,7 @@ const SlideAIInput = (props: {
   agentID: any;
   slide: ContentNode;
   onChange: (slide: ContentNode) => void;
+  presentation: Presentation;
 }) => {
   const chat = useAI({
     id: props.agentID,
@@ -113,7 +114,7 @@ const SlideAIInput = (props: {
     history: [],
     instructions: "",
     name: "",
-    knowledge: [],
+    knowledge: props.presentation.knowledge || [],
   });
 
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -223,6 +224,7 @@ const Editor = (props: EditorProps) => {
           agentID={props.presentation.id}
           slide={slide}
           onChange={(slide) => setSlide(slide)}
+          presentation={props.presentation}
         />
       </div>
       <SaveEditedSlide

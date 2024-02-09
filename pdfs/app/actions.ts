@@ -268,6 +268,7 @@ export async function createPresentation(
       author: user,
       content: content,
       slides: [defaultSlide],
+      knowledge: []
     });
   } catch (err) {
     console.log(err);

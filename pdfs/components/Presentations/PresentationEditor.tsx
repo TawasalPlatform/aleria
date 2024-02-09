@@ -9,6 +9,8 @@ import { useRouter } from "next/navigation";
 import { UpdateChatKnowledge } from "@/components/update-chat-knowledge";
 import { ChatTooltip } from "@/components/Presentations/ChatTooltip";
 import { setPresentation } from "@/app/actions";
+import ReactDOMServer from "react-dom/server";
+import Editor from "@/components/Editor";
 
 const PresentationEditor = ({ presentation }: { presentation: Presentation }) => {
   const [selectedSlideIndex, setSelectedSlideIndex] = useState(0);
@@ -20,9 +22,9 @@ const PresentationEditor = ({ presentation }: { presentation: Presentation }) =>
     const generateThumbnails = async () => {
       const thumbnails = [];
       for (let i = 0; i < presentation.slides.length; i++) {
-        const slideContent = document.getElementById(`slide`);
-        console.log(document.getElementById(`slide`));
-        const canvas = await html2canvas(slideContent as HTMLElement);
+        const slideComponentHTML = ReactDOMServer.renderToString(<Editor presentation={presentation} id={String(i + 1)} />);
+        const canvas = await html2canvas(slideComponentHTML as HTMLElement);
+        console.log('canvas', canvas);
         thumbnails.push(canvas.toDataURL('image/png'));
       }
       setSlideThumbnails(thumbnails);
