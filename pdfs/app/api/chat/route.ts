@@ -1,7 +1,7 @@
 import { Agent, ChatMessage, ChatQuery } from "@/types/common";
 import { Message as AiMessage, StreamingTextResponse, nanoid } from "ai";
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
-import { temperature, model } from "@/components/prompts";
+import { temperature, model, pdfFewShot } from "@/components/prompts";
 
 import { setAgent } from "@/app/actions";
 import {
@@ -31,22 +31,23 @@ export async function POST(req: Request) {
 
   const systemPrompt = `Your name is ${name}. Strictly act this: ${instructions}. ${prompt}`;
 
-  const messagesWithSystemPrompt: ChatMessage[] = [
+  const messagesWithSystemPromptAndFewShot: ChatMessage[] = [
     {
       role: "system",
       content: systemPrompt,
     },
+    ...pdfFewShot,
     ...clearContext(messages),
   ];
 
-  console.log("messages:", messagesWithSystemPrompt);
+  console.log("messages:", messagesWithSystemPromptAndFewShot);
 
   const chatBody: ChatQuery & { doc_ids: string[] } = {
     stream: true,
     model: model,
     max_tokens: 2048,
     doc_ids: agent.knowledge.map((knowledge) => knowledge.doc_id),
-    messages: messagesWithSystemPrompt,
+    messages: messagesWithSystemPromptAndFewShot,
     temperature: temperature,
   };
 
@@ -60,12 +61,12 @@ export async function POST(req: Request) {
         JSON.stringify(
           {
             agent,
-            messagesWithSystemPrompt,
+            messagesWithSystemPromptAndFewShot,
             completion,
           },
           null,
-          2
-        )
+          2,
+        ),
       );
 
       await setAgent(id, {
