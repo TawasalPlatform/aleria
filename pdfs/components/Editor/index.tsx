@@ -150,7 +150,7 @@ const SlideAIInput = (props: {
       }
 
       if (isTool(lastJson)) {
-        console.log("tool detected");
+        // console.log("tool detected");
         return { content: toolText(lastJson.name, lastJson.arguments) };
       }
       return undefined;
@@ -164,14 +164,14 @@ const SlideAIInput = (props: {
       const lastJson = extractLastJson(chat.lastMessage.content);
       // console.log("last message arrived", chat.lastMessage?.content, lastJson);
       if (isContentNode(lastJson)) {
-        console.log("Changing last content node", lastJson);
+        // console.log("Changing last content node", lastJson);
         props.onChange(lastJson as ContentNode);
       }
       //
     }
   }, [chat.lastMessage?.content, chat.loading]);
   useDebouncedCallback(() => {
-    console.log("new content arrived", chat.lastMessage?.content);
+    // console.log("new content arrived", chat.lastMessage?.content);
   }, 300);
 
   useCMDListener("k", () => {
@@ -190,9 +190,11 @@ const SlideAIInput = (props: {
     <div className="relative">
       <div className="top-full mt-1 left-0 right-0 absolute">
         <div className="flex flex-col items-center justify-center">
-          <div className="text-xs text-center mb-1 w-96 text-nowrap">
-            {action?.content || (loading ? "working..." : "")}
-          </div>
+          {(action?.content || loading) && (
+            <div className="text-xs text-center mb-1 w-96 text-nowrap text-ring">
+              🚀 {action?.content || (loading ? "Computing..." : "")} 🚀
+            </div>
+          )}
           <div
             onClick={(e) => e.stopPropagation()}
             className={`p-2 space-x-2 mb-0 rounded-sm bg-card border border-input shadow-xl flex items-center transition
