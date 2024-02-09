@@ -46,7 +46,7 @@
     "next": "^14.0.4",
     "next-themes": "^0.2.1",
     "openai": "4.16.1",
-    "partial-json": "^0.1.5",
+    "partial-json": "git://github.com/kioltk/partial-json-parser-js#23a8cf3a0ec9936cb1ef19d6eb6052d4933c6c3e",
     "prettier": "^3.2.5",
     "qs": "^6.11.2",
     "react": "^18",

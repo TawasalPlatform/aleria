@@ -161,22 +161,25 @@ const SlideAIInput = (props: {
     300,
   );
 
-  useEffect(() => {
-    if (chat.lastMessage?.role === "assistant" && !loading) {
+  const debouncedCheck = useDebouncedCallback(() => {
+    if (chat.lastMessage?.role === "assistant") {
       const lastJson = extractLastJson(chat.lastMessage.content);
-      // console.log("last message arrived", chat.lastMessage?.content, lastJson);
+      console.log("last message arrived", chat.lastMessage?.content, lastJson);
       if (isContentNode(lastJson)) {
-        // console.log("Changing last content node", lastJson);
+        console.log("Changing last content node", lastJson);
         props.onChange(lastJson as ContentNode);
       } else {
-        setError("Error happened");
+        if (!loading) {
+          setError("Error happened");
+        }
       }
       //
     }
-  }, [chat.lastMessage?.content, chat.loading]);
-  useDebouncedCallback(() => {
-    // console.log("new content arrived", chat.lastMessage?.content);
-  }, 300);
+  }, 100);
+
+  useEffect(() => {
+    debouncedCheck();
+  }, [chat.lastMessage?.content]);
 
   useCMDListener("k", () => {
     console.log("CMD + K pressed", focused);
