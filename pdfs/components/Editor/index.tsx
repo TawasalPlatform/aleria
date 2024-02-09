@@ -102,6 +102,14 @@ function isAction(lastJson: any): lastJson is Action {
   return lastJson && lastJson.content && lastJson.status;
 }
 
+function isTool(row: any): row is { name: string; arguments: any } {
+  return row && row.name && row.arguments;
+}
+
+function toolText(name: string, args: any) {
+  return name + " " + JSON.stringify(args);
+}
+
 const SlideAIInput = (props: {
   agentID: any;
   slide: ContentNode;
@@ -127,9 +135,15 @@ const SlideAIInput = (props: {
   }, [input]);
   const action = useMemo(() => {
     const lastJson = extractLastJson(chat.lastMessage?.content);
+    console.log("checking action", lastJson);
     if (isAction(lastJson)) {
       console.log("Changing last action", lastJson);
       return lastJson;
+    }
+
+    if (isTool(lastJson)) {
+      console.log("tool detected");
+      return { content: toolText(lastJson.name, lastJson.arguments) };
     }
     return undefined;
   }, [chat.lastMessage?.content]);
@@ -214,7 +228,7 @@ const Editor = (props: EditorProps) => {
       <EscapeKeyListener />
       <div
         className="h-full flex flex-col items-center pt-5 bg-secondary"
-        id={'slide'}
+        id={"slide"}
       >
         <Debug slideID={props.id} />
         <div className="max-h-[600px] h-5/6 max-w-screen-md aspect-pdf bg-card rounded-3xl flex p-4 overflow-scroll">
