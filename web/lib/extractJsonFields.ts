@@ -95,7 +95,7 @@ export function extractJsonFields(input: string): string {
           trash.push(jsonMatch);
         }
         if (status === 'progress') {
-          formattedJsonArray.splice(1, 2, `\n ### Processed for ${processPercentage} ..\n`);
+          formattedJsonArray.splice(1, 2, `\n ### Processed for ${processPercentage}% ..\n`);
           trash.push(jsonMatch);
           if(processPercentage < 90) {
             processPercentage += 9
