@@ -15,19 +15,18 @@ export const Image = (props: { node: ContentNode<ElementType> }) => {
           mode: "no-cors"
         });
         const blob = await response.blob();
+        const newBlob = new Blob([blob], {type: 'image/png'});
         const reader = new FileReader();
-        reader.readAsDataURL(blob);
-        reader.onloadend = () => {
+        reader.readAsDataURL(newBlob);
+        reader.onload = () => {
           const base64data = reader.result as string;
-          console.log('base64: ', base64data)
-          if (base64data && base64data.startsWith('data:image')) {
-            setBase64Image(base64data);
-          } else {
-            console.error('Ошибка при преобразовании изображения в base64: некорректный формат данных');
-          }
+          setBase64Image(base64data);
+        };
+        reader.onerror = () => {
+          throw new Error('Ошибка при чтении данных изображения');
         };
       } catch (error) {
-        console.error('Ошибка при загрузке изображения:', error);
+        console.error(error.message);
       }
     };
 
@@ -37,5 +36,5 @@ export const Image = (props: { node: ContentNode<ElementType> }) => {
 
   return base64Image ? (
     <img className="m-2" src={base64Image} alt="image"></img>
-  ) : null;
+  ) : <img className="m-2" src={props.node.content.value} alt="image"></img>;
 };

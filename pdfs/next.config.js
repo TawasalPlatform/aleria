@@ -4,8 +4,12 @@ module.exports = {
 		return [
 			{
 				source: '/api/:path*',
-				destination: 'https://via.placeholder.com/:path*', // Пример для via.placeholder.com
+				destination: 'https://via.placeholder.com/:path*',
 			},
+			{
+				source: '/api/:path*',
+				destination: 'https://cdn.discordapp.com/attachments/:path*'
+			}
 		]
 	},
 }
