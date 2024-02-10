@@ -175,7 +175,7 @@ const SlideAIInput = (props: {
       }
       //
     }
-  }, 100);
+  }, 10);
 
   useEffect(() => {
     debouncedCheck();

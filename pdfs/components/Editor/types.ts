@@ -1,18 +1,18 @@
 export type ContentNode<T = ListType | ElementType> = {
   id?: string;
-  content: T;
+  content?: T;
 };
 
 export type ListType = {
   direction?: "row" | "col";
-  children: {
-    size: number; // flex grow
-    node: ContentNode<any>;
+  children?: {
+    size?: number; // flex grow
+    node?: ContentNode<any>;
   }[];
 };
 
 export type ElementType = {
   className?: string;
-  type: "text" | "image";
-  value: string;
+  type?: "text" | "image";
+  value?: string;
 };

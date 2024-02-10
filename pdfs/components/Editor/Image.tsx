@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 
 export const isImage = (
   node: ContentNode<any>,
-): node is ContentNode<ElementType> => node.content.type === "image";
+): node is ContentNode<ElementType> => node.content?.type === "image";
 
 export const Image = (props: { node: ContentNode<ElementType> }) => {
   const [base64Image, setBase64Image] = useState<string | null>(null);
@@ -11,11 +11,11 @@ export const Image = (props: { node: ContentNode<ElementType> }) => {
   useEffect(() => {
     const getImageAsBase64 = async () => {
       try {
-        const response = await fetch(props.node.content.value, {
-          mode: "no-cors"
+        const response = await fetch(props.node?.content?.value ?? "", {
+          mode: "no-cors",
         });
         const blob = await response.blob();
-        const newBlob = new Blob([blob], { type: 'image/png' });
+        const newBlob = new Blob([blob], { type: "image/png" });
         const reader = new FileReader();
         reader.readAsDataURL(newBlob);
         reader.onload = () => {
@@ -23,18 +23,17 @@ export const Image = (props: { node: ContentNode<ElementType> }) => {
           setBase64Image(base64data);
         };
         reader.onerror = () => {
-          throw new Error('Ошибка при чтении данных изображения');
+          throw new Error("Ошибка при чтении данных изображения");
         };
-      } catch (error) {
+      } catch (error: any) {
         console.error(error.message);
       }
     };
 
     getImageAsBase64();
-
-  }, [props.node.content.value]);
+  }, [props.node?.content?.value]);
 
   return (
-    <img className="m-2" src={props.node.content.value} alt="image"></img>
-  )
+    <img className="m-2" src={props.node?.content?.value} alt="image"></img>
+  );
 };

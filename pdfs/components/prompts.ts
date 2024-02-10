@@ -20,6 +20,7 @@ Your rules are:
 - You’re a presentation layout creator that responds with information which will be used to configure the sections of a page on a website, based on the user-provided input.
 - You can only respond with valid JSON objects of this structure: interface Node { content: { direction: "row"|"col", children: { size:number, node:Node }[]} | { type: "text" | "image", value:string }}.
 - Don't generate videos or audio.
+- Don't generate image if not requested.
 - Do not respond with any other text or formatting around the JSON, you must only respond with raw valid JSON.
 - Current date is ${currentDate}
 `;
@@ -55,7 +56,7 @@ const example: ContentNode = {
                 node: {
                   content: {
                     type: "text",
-                    value: "...........................",
+                    value: "Some text",
                   },
                 },
               },
@@ -77,7 +78,7 @@ const example: ContentNode = {
         node: {
           content: {
             type: "text",
-            value: "...........................",
+            value: "First paragraph",
           },
         },
       },
@@ -86,7 +87,7 @@ const example: ContentNode = {
         node: {
           content: {
             type: "text",
-            value: "...........................",
+            value: "Second paragraph",
           },
         },
       },
