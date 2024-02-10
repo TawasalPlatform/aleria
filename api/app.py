@@ -581,13 +581,8 @@ def setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=None):
     )
 
     tokenizer.chat_template = (
-        """<|im_start|>system
-Either use ![Your Link Text](URL) if you see image or [Your Link Text](URL) if you see link.
-Always use markdown, especially if you encounter links or images. Never use tabulations to build tables.
-"""
+        """<|im_start|>system\n"""
         + user_system_prompt
-        # prob don't needing because chain of thought
-        # + """ If context is provided, you got it from search online, user and company database or after generated image or video."""
         + """<|im_end|>
 {% for message in messages %}
 {{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}

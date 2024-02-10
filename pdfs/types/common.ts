@@ -22,7 +22,7 @@ export type Document = {
 };
 
 export interface ChatMessage {
-  role: "user" | "assistant";
+  role: "user" | "assistant" | "system";
   content: string;
 }
 

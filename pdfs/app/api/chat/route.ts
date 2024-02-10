@@ -6,7 +6,7 @@ import { temperature, model, pdfFewShot } from "@/components/prompts";
 import { setAgent } from "@/app/actions";
 import {
   systemPrompt as prompt,
-  defaultInstructions,
+  systemPromptForPdf as pdfPrompt,
 } from "@/components/prompts";
 import { getChatResponse } from "@/lib/getChatResponse";
 import { clearContext } from "@/lib/clearContext";
@@ -23,53 +23,82 @@ interface RequestBody {
   agent: Agent;
 }
 
+async function getRawResult(req: Request) {
+  return new Promise(async (resolve) => {
+    const { messages, agent }: RequestBody = await req?.json();
+
+    console.log(messages);
+
+    const messagesWithSystemPrompt: ChatMessage[] = [
+      {
+        role: "system",
+        content: prompt,
+      },
+      ...clearContext(messages),
+    ];
+
+    const chatBody: ChatQuery & { doc_ids: string[] } = {
+      doc_ids: agent.knowledge.map((knowledge) => knowledge.doc_id),
+      messages: messagesWithSystemPrompt,
+
+      temperature: temperature,
+      stream: true,
+      model: model,
+      max_tokens: 2048,
+    };
+
+    console.log({ messagesWithSystemPrompt, chatBody });
+    const chatResponse = await getChatResponse(chatBody);
+
+    OpenAILikeStream(chatResponse, {
+      onFinal: (response) => {
+        console.log(response);
+        resolve(response);
+      },
+    });
+  });
+}
+
 export async function POST(req: Request) {
-  // consts
-  const { messages, agent }: RequestBody = await req?.json();
-  const { name, id } = agent;
-  const instructions = agent.instructions || defaultInstructions;
+  const response = await getRawResult(req);
+  const { agent, messages }: RequestBody = await req?.json();
 
-  const systemPrompt = `Your name is ${name}. Strictly act this: ${instructions}. ${prompt}`;
+  console.log({ response });
 
-  const messagesWithSystemPromptAndFewShot: ChatMessage[] = [
+  const requestWithSystemPrompt: ChatMessage[] = [
     {
       role: "system",
-      content: systemPrompt,
+      content: pdfPrompt,
     },
     ...pdfFewShot,
-    ...clearContext(messages),
+    {
+      role: "user",
+      content: `format this as slide in our format: ${response}`,
+    },
   ];
 
-  console.log("messages:", messagesWithSystemPromptAndFewShot);
+  const chatBody: ChatQuery = {
+    messages: requestWithSystemPrompt,
 
-  const chatBody: ChatQuery & { doc_ids: string[] } = {
+    temperature: temperature,
     stream: true,
     model: model,
     max_tokens: 2048,
-    doc_ids: agent.knowledge.map((knowledge) => knowledge.doc_id),
-    messages: messagesWithSystemPromptAndFewShot,
-    temperature: temperature,
   };
 
-  console.log(JSON.stringify({ chatBody }, null, 2));
+  console.log({ requestWithSystemPrompt, chatBody });
 
   const chatResponse = await getChatResponse(chatBody);
 
   const textStream = OpenAILikeStream(chatResponse, {
     onFinal: async (completion) => {
-      console.log(
-        JSON.stringify(
-          {
-            agent,
-            messagesWithSystemPromptAndFewShot,
-            completion,
-          },
-          null,
-          2,
-        ),
-      );
+      console.log({
+        agent,
+        requestWithSystemPrompt,
+        completion,
+      });
 
-      await setAgent(id, {
+      await setAgent(agent.id, {
         ...agent,
         history: [
           ...messages,
