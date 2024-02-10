@@ -1,5 +1,10 @@
 import { Agent, ChatMessage, ChatQuery } from "@/types/common";
-import { Message as AiMessage, StreamingTextResponse, nanoid } from "ai";
+import {
+  Message as AiMessage,
+  StreamingTextResponse,
+  nanoid,
+  streamToResponse,
+} from "ai";
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
 import { temperature, model, pdfFewShot } from "@/components/prompts";
 
@@ -24,33 +29,34 @@ interface RequestBody {
 }
 
 async function getRawResult(req: Request) {
-  return new Promise(async (resolve) => {
-    const { messages, agent }: RequestBody = await req?.json();
+  const { messages, agent }: RequestBody = await req?.json();
 
-    console.log(messages);
+  const messagesWithSystemPrompt: ChatMessage[] = [
+    {
+      role: "system",
+      content: prompt,
+    },
+    ...clearContext(messages),
+  ];
 
-    const messagesWithSystemPrompt: ChatMessage[] = [
-      {
-        role: "system",
-        content: prompt,
-      },
-      ...clearContext(messages),
-    ];
+  const chatBody: ChatQuery & { doc_ids: string[] } = {
+    doc_ids: agent.knowledge.map((knowledge) => knowledge.doc_id),
+    messages: messagesWithSystemPrompt,
 
-    const chatBody: ChatQuery & { doc_ids: string[] } = {
-      doc_ids: agent.knowledge.map((knowledge) => knowledge.doc_id),
-      messages: messagesWithSystemPrompt,
+    temperature: temperature,
+    stream: true,
+    model: model,
+    max_tokens: 2048,
+  };
 
-      temperature: temperature,
-      stream: true,
-      model: model,
-      max_tokens: 2048,
-    };
+  console.log({ messagesWithSystemPrompt, chatBody });
+  const chatResponse = await getChatResponse(chatBody);
 
-    console.log({ messagesWithSystemPrompt, chatBody });
-    const chatResponse = await getChatResponse(chatBody);
-
+  return new Promise(async function (resolve) {
     OpenAILikeStream(chatResponse, {
+      onToken: async (token) => {
+        console.log("Token received", token);
+      },
       onFinal: (response) => {
         console.log(response);
         resolve(response);
