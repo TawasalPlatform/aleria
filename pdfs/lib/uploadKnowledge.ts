@@ -1,13 +1,10 @@
-import { setPresentation } from "@/app/actions";
-import { Document, Knowledge, Presentation } from "@/types/common";
+import { Document, Knowledge } from "@/types/common";
 
-export const uploadKnowledge = async (file: File, presentation: Presentation) => {
+export const uploadKnowledge = async (file: File) => {
   const formData = new FormData();
   formData.append("file", file);
   console.log('func got file: ', file)
   console.log('file in form data: ', formData.getAll(file.name))
-
-  const { id, knowledge } = presentation || [];
 
   try {
     const response = await fetch(
@@ -28,14 +25,7 @@ export const uploadKnowledge = async (file: File, presentation: Presentation) =>
       name: data[0].doc_metadata.file_name,
       doc_id: data[0].doc_id
     }
-    await setPresentation({
-      ...presentation,
-      knowledge: [
-        ...knowledge,
-        uploadedFile
-      ],
-    });
-    console.log('presentation was reset with file')
+    return uploadedFile
   } catch (err) {
     console.log(`uploading file ${file.name}: ${err}`);
     throw err;

@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { setPresentation } from "@/app/actions";
 
 interface UploadChatKnowledgeProps {
   presentation: Presentation;
@@ -27,21 +28,34 @@ export const UpdateChatKnowledge = ({
 }: UploadChatKnowledgeProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const { knowledge } = presentation || {};
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     setIsLoading(true);
 
     const files = event.target.files || [];
     const filesArray = Array.from(files);
+    const uploadedFiles = [];
 
     try {
         for(let i = 0; i < filesArray.length; i++) {
           try {
-            await uploadKnowledge(filesArray[i], presentation);
+            console.log('entering await: ', i)
+            const uploadedFile = await uploadKnowledge(filesArray[i]);
+            uploadedFiles.push(uploadedFile)
           } catch (error) {
             console.error(`Error uploading file ${i + 1}:`, error);
           }
         }
+        console.log(uploadedFiles);
+        console.log(knowledge);
+        await setPresentation({
+          ...presentation,
+          knowledge: [
+            ...knowledge,
+            ...uploadedFiles
+          ],
+        });
     } catch (error) {
       console.log("Error uploading files:", error);
       throw error;
