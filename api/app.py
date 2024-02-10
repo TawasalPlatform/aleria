@@ -562,15 +562,15 @@ def setup_sampling_params(request) -> SamplingParams:
 
 
 def setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=None):
-    fcall_report = "You called no functions yet.\n"
+    fcall_report = "I doesn't have called functions yet.\n"
     if fcalls:
         fcall_report = str([a.get("name") for a in fcalls])
-        fcall_report = f"You called functions: {fcall_report}\n"
+        fcall_report = f"I called functions: {fcall_report}\n"
 
     completion_results = ""
     if results:
         completion_results = (
-            f"The result of completion is {str(results)}\nUse this info to help user.\n"
+            f"I got this info from called functions: {str(results)}\n"
         )
 
     if not user_system_prompt:
@@ -586,18 +586,18 @@ Either use ![Your Link Text](URL) if you see image or [Your Link Text](URL) if y
 Always use markdown, especially if you encounter links or images. Never use tabulations to build tables.
 """
         + user_system_prompt
-        + """ with access to internet, user and company database, able to generate images.
-"""
-        + fcall_report
-        + """
-"""
-        + completion_results
+        # prob don't needing because chain of thought
+        # + """ If context is provided, you got it from search online, user and company database or after generated image or video."""
         + """
 If the information is insufficient, inform the user and provide them with the most relevant data.<|im_end|>
 {% for message in messages %}
 {{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
 {% endfor %}
-<|im_start|>assistant"""
+<|im_start|>assistant
+My chain of thought:"""
+        + fcall_report
+        + completion_results
+        + """So, answer to user will be:\n"""
     )
 
 

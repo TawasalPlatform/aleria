@@ -14,6 +14,7 @@ export const systemPrompt = `
 - Don't generate videos or audio.
 - Don't generate image if not requested.
 - Do not respond with any other text or formatting around the JSON, you must only respond with raw valid JSON.
+- Use info from function calls as context for your final generation
 - Current date is ${currentDate}`;
 
 export const defaultInstructions = "You’re a presentation layout creator";
