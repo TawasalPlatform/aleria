@@ -5,5 +5,10 @@ const html2pdf = require('html2pdf.js');
 
 export const savePresentationToPDF = (presentation: Presentation, slide_id: string) => {
   const presentationHTML = generatePresentationHTML(presentation, slide_id);
-  html2pdf().from(presentationHTML).save();
+  const options = {
+    html2canvas: { scale: 2,useCORS: true },
+    image: { type: 'jpeg', quality: 0.90 },
+    jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+  }
+  html2pdf().set(options).from(presentationHTML).save();
 }
