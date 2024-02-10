@@ -862,9 +862,12 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
             logger.info(f"FINAL_RESULT extraction error: {str(e)}")
         yield "data: [DONE]\n\n"
 
-    return StreamingResponse(
-        completion_stream_generator(), media_type="text/event-stream"
-    )
+    if request.stream:
+        return StreamingResponse(
+            completion_stream_generator(), media_type="text/event-stream"
+        )
+    else:
+        return JSONResponse(content=completion_stream_generator.model_dump())
 
 
 async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:

@@ -22,13 +22,17 @@ function parseOpenAILikeStream(): AIStreamParser {
       }[];
     };
 
+    console.log(json?.choices[0]?.delta);
+
     return json?.choices[0]?.delta?.content;
   };
 }
 
 export function OpenAILikeStream(
   res: Response,
-  cb?: AIStreamCallbacksAndOptions,
+  callbacks?: AIStreamCallbacksAndOptions,
 ): ReadableStream {
-  return AIStream(res, parseOpenAILikeStream(), cb);
+  console.log({ res });
+
+  return AIStream(res, parseOpenAILikeStream(), callbacks);
 }
