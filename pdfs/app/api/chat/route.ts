@@ -44,25 +44,28 @@ async function getRawResult(req: Request) {
     messages: messagesWithSystemPrompt,
 
     temperature: temperature,
-    stream: true,
+    // stream: true,
     model: model,
     max_tokens: 2048,
   };
 
   console.log({ messagesWithSystemPrompt, chatBody });
   const chatResponse = await getChatResponse(chatBody);
+  const json = await chatResponse.json();
 
-  return new Promise(async function (resolve) {
-    OpenAILikeStream(chatResponse, {
-      onToken: async (token) => {
-        console.log("Token received", token);
-      },
-      onFinal: (response) => {
-        console.log(response);
-        resolve(response);
-      },
-    });
-  });
+  console.log({ json });
+
+  // return new Promise(async function (resolve) {
+  //   OpenAILikeStream(chatResponse, {
+  //     onToken: async (token) => {
+  //       console.log("Token received", token);
+  //     },
+  //     onFinal: (response) => {
+  //       console.log(response);
+  //       resolve(response);
+  //     },
+  //   });
+  // });
 }
 
 export async function POST(req: Request) {

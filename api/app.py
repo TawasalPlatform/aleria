@@ -867,7 +867,8 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
             completion_stream_generator(), media_type="text/event-stream"
         )
     else:
-        return JSONResponse(content=completion_stream_generator.model_dump())
+        all_data = [data async for data in completion_stream_generator()]
+        return JSONResponse(content=all_data)
 
 
 async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:
