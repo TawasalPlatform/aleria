@@ -28,13 +28,13 @@ def serialize_function_to_json(func):
             "type": "object",
             "properties": {}
         },
-        "returns": get_type_name(type_hints.get('return', 'Async Generator'))    
+        "returns": get_type_name(type_hints.get('return', 'Async Generator'))
         }
     for name, _ in signature.parameters.items():
         param_type = get_type_name(type_hints.get(name, type(None)))
         function_info["parameters"]["properties"][name] = {"type": param_type}
     return json.dumps(function_info, indent=2)
-    
+
 def extract_function_calls(completion):
     completion = completion.strip()
     pattern = r"(<multiplefunctions>(.*?)</multiplefunctions>)"
@@ -76,20 +76,10 @@ Do not use functions if user says hello or just talks to you.<|im_end|>"""
 {% endfor %}
 <|im_start|>assistant'''
 
-#         template =  """{{bos_token}}"""+prefix+"""
-# {% for message in messages %}
-# {% if message['role'] == 'user' %}
-# {{'[INST] ' + message['content'] + ' [/INST]'}}
-# {% elif message['role'] == 'assistant' %}
-# {{message['content']}}
-# {% endif %}
-# {% endfor %}"""
-
-
         tokenizer.chat_template = template
         prompt = tokenizer.apply_chat_template(messages, tokenize=False)
         # print(f'FUNCGEN PROMPT_ : {prompt}')
-        
+
         gens = []
         async for gen in engine.generate(prompt, SamplingParams(max_tokens=256, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
             gens.append(gen)
@@ -101,4 +91,3 @@ Do not use functions if user says hello or just talks to you.<|im_end|>"""
     except Exception as e:
         print(f'GENERATE_HERMES FAIL:{e}')
         return None
-    

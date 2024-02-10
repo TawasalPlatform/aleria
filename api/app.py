@@ -562,15 +562,15 @@ def setup_sampling_params(request) -> SamplingParams:
 
 
 def setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=None):
-    fcall_report = "You called no functions yet.\n"
+    fcall_report = "I doesn't have called functions yet.\n"
     if fcalls:
         fcall_report = str([a.get("name") for a in fcalls])
-        fcall_report = f"You called functions: {fcall_report}\n"
+        fcall_report = f"I called functions: {fcall_report}\n"
 
     completion_results = ""
     if results:
         completion_results = (
-            f"The result of completion is {str(results)}\nUse this info to help user.\n"
+            f"I got this info from called functions: {str(results)}\n"
         )
 
     if not user_system_prompt:
@@ -581,23 +581,18 @@ def setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=None):
     )
 
     tokenizer.chat_template = (
-        """<|im_start|>system
-Either use ![Your Link Text](URL) if you see image or [Your Link Text](URL) if you see link.
-Always use markdown, especially if you encounter links or images. Never use tabulations to build tables.
-"""
+        """<|im_start|>system\n"""
         + user_system_prompt
-        + """ with access to internet, user and company database, able to generate images.
-"""
-        + fcall_report
-        + """
-"""
-        + completion_results
-        + """
-If the information is insufficient, inform the user and provide them with the most relevant data.<|im_end|>
+        + """<|im_end|>
 {% for message in messages %}
 {{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
 {% endfor %}
-<|im_start|>assistant"""
+<|im_start|>assistant
+My internal chain of thought, which can't be accessed by user:\n"""
+        + fcall_report
+        + completion_results
+        + """And I need to be in character on history with user.\n"""
+        + """So, my answer will be:\n"""
     )
 
 
@@ -713,6 +708,21 @@ async def handle_response_stream(
     # Send the final done message after all response.n are finished
     # logger.info(f"FINAL RESPONSE: {FINAL_RESPONSE}")
 
+@app.post("/justgen")
+async def just_generate(prompt, samplingparams = None):
+    if not samplingparams:
+        samplingparams = SamplingParams(max_tokens=512, temperature=0.9)
+    else:
+        SamplingParams(**samplingparams)
+
+    gens = []
+    async for gen in engine.generate(
+            prompt,
+            samplingparams,
+            request_id=f"cmpl-{random_uuid()}",
+        ):
+        gens.append(gen)
+    return gens[-1].outputs[0].text
 
 @app.post("/v1/chat/completions")
 async def create_chat_completion(request: ChatCompletionRequestWithDocs):
