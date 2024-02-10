@@ -10,7 +10,6 @@ import { Presentation } from "@/types/common";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { usePathname } from 'next/navigation';
-import { SaveEditedSlide } from "@/components/Presentations/SaveEditedSlide";
 
 export const PresentationEditorHeader = ({presentation}: {presentation: Presentation}) => {
   const [title, setTitle] = useState<string>(presentation.title);
