@@ -597,7 +597,8 @@ If the information is insufficient, inform the user and provide them with the mo
 My chain of thought:"""
         + fcall_report
         + completion_results
-        + """So, answer to user will be:\n"""
+        + """And I need to be in character on history with user."""
+        + """So, my answer will be:\n"""
     )
 
 
@@ -719,7 +720,7 @@ async def just_generate(prompt, samplingparams = None):
         samplingparams = SamplingParams(max_tokens=512, temperature=0.9)
     else:
         SamplingParams(**samplingparams)
-    
+
     gens = []
     async for gen in engine.generate(
             prompt,
