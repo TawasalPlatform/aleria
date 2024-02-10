@@ -35,16 +35,13 @@ export const UpdateChatKnowledge = ({
     const filesArray = Array.from(files);
 
     try {
-      await Promise.all(
-        filesArray.map(async (file, index) => {
+        for(let i = 0; i < filesArray.length; i++) {
           try {
-            await uploadKnowledge(file, presentation);
+            await uploadKnowledge(filesArray[i], presentation);
           } catch (error) {
-            console.error(`Error uploading file ${index + 1}:`, error);
-            throw error;
+            console.error(`Error uploading file ${i + 1}:`, error);
           }
-        }),
-      );
+        }
     } catch (error) {
       console.log("Error uploading files:", error);
       throw error;
