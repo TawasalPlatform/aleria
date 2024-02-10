@@ -713,6 +713,21 @@ async def handle_response_stream(
     # Send the final done message after all response.n are finished
     # logger.info(f"FINAL RESPONSE: {FINAL_RESPONSE}")
 
+@app.post("/justgen")
+async def just_generate(prompt, samplingparams = None):
+    if not samplingparams:
+        samplingparams = SamplingParams(max_tokens=512, temperature=0.9)
+    else:
+        SamplingParams(**samplingparams)
+    
+    gens = []
+    async for gen in engine.generate(
+            prompt,
+            samplingparams,
+            request_id=f"cmpl-{random_uuid()}",
+        ):
+        gens.append(gen)
+    return gens[-1].outputs[0].text
 
 @app.post("/v1/chat/completions")
 async def create_chat_completion(request: ChatCompletionRequestWithDocs):
