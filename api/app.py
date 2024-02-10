@@ -562,15 +562,15 @@ def setup_sampling_params(request) -> SamplingParams:
 
 
 def setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=None):
-    fcall_report = "I doesn't have called functions yet.\n"
+    fcall_report = "1. You have called functions yet.\n"
     if fcalls:
         fcall_report = str([a.get("name") for a in fcalls])
-        fcall_report = f"I called functions: {fcall_report}\n"
+        fcall_report = f"1. You called functions: {fcall_report}\n"
 
     completion_results = ""
     if results:
         completion_results = (
-            f"I got this info from called functions: {str(results)}\n"
+            f"2. You got this info from called functions: {str(results)}\n"
         )
 
     if not user_system_prompt:
@@ -584,21 +584,19 @@ def setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=None):
         """<|im_start|>system
 Either use ![Your Link Text](URL) if you see image or [Your Link Text](URL) if you see link.
 Always use markdown, especially if you encounter links or images. Never use tabulations to build tables.
-"""
-        + user_system_prompt
-        # prob don't needing because chain of thought
-        # + """ If context is provided, you got it from search online, user and company database or after generated image or video."""
-        + """
 If the information is insufficient, inform the user and provide them with the most relevant data.<|im_end|>
 {% for message in messages %}
 {{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>'}}
 {% endfor %}
-<|im_start|>assistant
-My chain of thought:"""
+<|im_start|>user
+Your chain of thought:\n"""
         + fcall_report
         + completion_results
-        + """And I need to be in character on history with user."""
-        + """So, my answer will be:\n"""
+        + """3. You need to be in character on history with me.\n"""
+        + """4. User directed you follow this rules:\n"""
+        + user_system_prompt
+        + """<|im_end|>\n"""
+        + """<|im_start|>assistant\n"""
     )
 
 
