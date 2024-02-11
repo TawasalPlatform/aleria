@@ -2,7 +2,7 @@
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-// import { savePresentationToPDF } from "@/lib/saveToPDF";
+import { savePresentationToPDF } from "@/lib/saveToPDF";
 import React, { useState } from "react";
 import { updateTitle } from "@/app/actions";
 import { toast } from "sonner";
@@ -49,12 +49,12 @@ export const PresentationEditorHeader = ({
           value={title}
           onBlur={handleChangeTitle}
         />
-        {/* <Button
+        <Button
           type="button"
           onClick={() => savePresentationToPDF(presentation, slide_id)}
         >
           Save to .pdf
-        </Button> */}
+        </Button>
       </div>
     </div>
   );
