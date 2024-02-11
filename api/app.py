@@ -861,10 +861,18 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         except Exception as e:
             logger.info(f"FINAL_RESULT extraction error: {str(e)}")
         yield "data: [DONE]\n\n"
-
-    return StreamingResponse(
-        completion_stream_generator(), media_type="text/event-stream"
-    )
+    
+    generator = completion_stream_generator()
+    if request.stream:
+        return StreamingResponse(
+            generator, media_type="text/event-stream"
+        )
+    
+    total = []
+    async for res in generator:
+        total.append(res)
+    print(f'total:{total}')
+    return total
 
 
 async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:
