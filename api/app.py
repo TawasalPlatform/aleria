@@ -863,13 +863,39 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
     
     total = []
     async for res in generator:
-        # если надо только содержимое каждого чанка
-        # res = json.loads(res.split("data: ")[-1])["choices"][0]["delta"].get(
-        #                 "content", "FINISH"
-        #             )
-        total.append(res)
+        print(f'res:{res}')
+        try:
+            res = json.loads(res.split("data: ")[-1])["choices"][0]["delta"].get("content")
+            total.append(res)
+        except Exception as e:
+            print(f'generator parse error {str(e)}')
+    print(total)
+    
+    
+    model_name, request_id, created_time, _ = setup_completions(request)
+    total = [a for a in total if a]
+    fullstr = ''.join(total)   
+    choice = ChatCompletionResponseChoice(
+        index=0, 
+        message=ChatMessage(role='assistant',content=fullstr),
+        finish_reason="stop"
+    )
+    print(choice)
+    chunk = ChatCompletionResponse(
+        id=request_id,
+        object="chat.completion",
+        created=created_time,
+        choices=[choice],
+        model=model_name,
+        usage={"prompt_tokens":0,"completion_tokens":len(total), "total_tokens":len(total)}
+    )
+    print(chunk)
+    data = chunk.json(exclude_unset=True, ensure_ascii=False)
+    print(data)
+    
     print(f'total:{total}')
-    return total
+    print(f'data:{data}')
+    return data
 
 
 async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:
