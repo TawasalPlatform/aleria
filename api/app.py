@@ -654,15 +654,13 @@ async def handle_response_stream(
     # FINAL_RESPONSE = []
     async for res in result_generator:
         res: RequestOutput
-        for output in res.outputs:
-            i = output.index
-
+        for output_index, output in enumerate(res.outputs):
+            # i = output.index
+            i = output_index
             if finish_reason_sent[i]:
                 continue
             if output.finish_reason is None:
-                # Send token-by-token response for each request.n
                 delta_text = output.text[len(previous_texts[i]) :]
-                # FINAL_RESPONSE.append(delta_text)
                 previous_texts[i] = output.text
                 previous_num_tokens[i] = len(output.token_ids)
                 choice_data = ChatCompletionResponseStreamChoice(
@@ -676,10 +674,8 @@ async def handle_response_stream(
                     model=model_name,
                 )
                 data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                # logger.info(data)
                 yield f"data: {data}\n\n"
             else:
-                # Send the finish response for each request.n only once
                 logger.info("enter last token")
                 prompt_tokens = len(res.prompt_token_ids)
                 final_usage = UsageInfo(
@@ -702,11 +698,8 @@ async def handle_response_stream(
                 data = chunk.json(
                     exclude_unset=True, exclude_none=True, ensure_ascii=False
                 )
-                # logger.info(data)
                 yield f"data: {data}\n\n"
                 finish_reason_sent[i] = True
-    # Send the final done message after all response.n are finished
-    # logger.info(f"FINAL RESPONSE: {FINAL_RESPONSE}")
 
 @app.post("/justgen")
 async def just_generate(prompt, samplingparams = None):
@@ -861,13 +854,48 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         except Exception as e:
             logger.info(f"FINAL_RESULT extraction error: {str(e)}")
         yield "data: [DONE]\n\n"
-
+    
+    generator = completion_stream_generator()
     if request.stream:
         return StreamingResponse(
-            completion_stream_generator(), media_type="text/event-stream"
+            generator, media_type="text/event-stream"
         )
-    else:
-        return JSONResponse(content=completion_stream_generator.model_dump())
+    
+    total = []
+    async for res in generator:
+        print(f'res:{res}')
+        try:
+            res = json.loads(res.split("data: ")[-1])["choices"][0]["delta"].get("content")
+            total.append(res)
+        except Exception as e:
+            print(f'generator parse error {str(e)}')
+    print(total)
+    
+    
+    model_name, request_id, created_time, _ = setup_completions(request)
+    total = [a for a in total if a]
+    fullstr = ''.join(total)   
+    choice = ChatCompletionResponseChoice(
+        index=0, 
+        message=ChatMessage(role='assistant',content=fullstr),
+        finish_reason="stop"
+    )
+    print(choice)
+    chunk = ChatCompletionResponse(
+        id=request_id,
+        object="chat.completion",
+        created=created_time,
+        choices=[choice],
+        model=model_name,
+        usage={"prompt_tokens":0,"completion_tokens":len(total), "total_tokens":len(total)}
+    )
+    print(chunk)
+    data = chunk.json(exclude_unset=True, ensure_ascii=False)
+    print(data)
+    
+    print(f'total:{total}')
+    print(f'data:{data}')
+    return data
 
 
 async def retrieve(query: str, doc_ids: List[str]) -> Optional[dict]:

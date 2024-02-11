@@ -81,7 +81,7 @@ Do not use functions if user says hello or just talks to you.<|im_end|>"""
         # print(f'FUNCGEN PROMPT_ : {prompt}')
 
         gens = []
-        async for gen in engine.generate(prompt, SamplingParams(max_tokens=256, temperature=0.1), request_id=f"cmpl-{random_uuid()}"):
+        async for gen in engine.generate(prompt, SamplingParams(max_tokens=256, temperature=0.1, best_of=4), request_id=f"cmpl-{random_uuid()}"):
             gens.append(gen)
         if not gens:
             print(f'GENERATE_HERMES NO GEN')
