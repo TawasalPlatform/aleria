@@ -121,3 +121,27 @@ export interface Presentation {
   slides: ContentNode[];
   knowledge: Knowledge[];
 }
+
+export type OpenAiChatCompletionResponse = {
+  id: string;
+  object: string;
+  created: number;
+  model: string;
+  system_fingerprint: string;
+  choices: {
+    index: number;
+    message: ChatMessage;
+  }[];
+};
+
+export type OpenAiChatCompletionStreamingResponse =
+  OpenAiChatCompletionResponse & {
+    choices: {
+      index: number;
+      delta: {
+        role: string;
+        content: string;
+      };
+      finish_reason: string | null;
+    }[];
+  };

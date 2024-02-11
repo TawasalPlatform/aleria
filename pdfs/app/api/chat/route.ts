@@ -1,4 +1,9 @@
-import { Agent, ChatMessage, ChatQuery } from "@/types/common";
+import {
+  Agent,
+  ChatMessage,
+  ChatQuery,
+  OpenAiChatCompletionResponse,
+} from "@/types/common";
 import {
   Message as AiMessage,
   StreamingTextResponse,
@@ -28,9 +33,7 @@ interface RequestBody {
   agent: Agent;
 }
 
-async function getRawResult(req: Request) {
-  const { messages, agent }: RequestBody = await req?.json();
-
+async function getRawResult({ agent, messages }: RequestBody) {
   const messagesWithSystemPrompt: ChatMessage[] = [
     {
       role: "system",
@@ -51,26 +54,16 @@ async function getRawResult(req: Request) {
 
   console.log({ messagesWithSystemPrompt, chatBody });
   const chatResponse = await getChatResponse(chatBody);
-  const json = await chatResponse.json();
+  const json = JSON.parse(
+    await chatResponse.json(),
+  ) as OpenAiChatCompletionResponse;
 
-  console.log({ json });
-
-  // return new Promise(async function (resolve) {
-  //   OpenAILikeStream(chatResponse, {
-  //     onToken: async (token) => {
-  //       console.log("Token received", token);
-  //     },
-  //     onFinal: (response) => {
-  //       console.log(response);
-  //       resolve(response);
-  //     },
-  //   });
-  // });
+  return json?.choices[0]?.message?.content;
 }
 
 export async function POST(req: Request) {
-  const response = await getRawResult(req);
   const { agent, messages }: RequestBody = await req?.json();
+  const response = await getRawResult({ agent, messages });
 
   console.log({ response });
 
@@ -82,7 +75,7 @@ export async function POST(req: Request) {
     ...pdfFewShot,
     {
       role: "user",
-      content: `format this as slide in our format: ${response}`,
+      content: `format this information as slide, follow our format with interface Node: ${response}`,
     },
   ];
 
