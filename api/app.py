@@ -654,15 +654,13 @@ async def handle_response_stream(
     # FINAL_RESPONSE = []
     async for res in result_generator:
         res: RequestOutput
-        for output in res.outputs:
-            i = output.index
-
+        for output_index, output in enumerate(res.outputs):
+            # i = output.index
+            i = output_index
             if finish_reason_sent[i]:
                 continue
             if output.finish_reason is None:
-                # Send token-by-token response for each request.n
                 delta_text = output.text[len(previous_texts[i]) :]
-                # FINAL_RESPONSE.append(delta_text)
                 previous_texts[i] = output.text
                 previous_num_tokens[i] = len(output.token_ids)
                 choice_data = ChatCompletionResponseStreamChoice(
@@ -676,10 +674,8 @@ async def handle_response_stream(
                     model=model_name,
                 )
                 data = chunk.json(exclude_unset=True, ensure_ascii=False)
-                # logger.info(data)
                 yield f"data: {data}\n\n"
             else:
-                # Send the finish response for each request.n only once
                 logger.info("enter last token")
                 prompt_tokens = len(res.prompt_token_ids)
                 final_usage = UsageInfo(
@@ -702,11 +698,8 @@ async def handle_response_stream(
                 data = chunk.json(
                     exclude_unset=True, exclude_none=True, ensure_ascii=False
                 )
-                # logger.info(data)
                 yield f"data: {data}\n\n"
                 finish_reason_sent[i] = True
-    # Send the final done message after all response.n are finished
-    # logger.info(f"FINAL RESPONSE: {FINAL_RESPONSE}")
 
 @app.post("/justgen")
 async def just_generate(prompt, samplingparams = None):
@@ -870,6 +863,10 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
     
     total = []
     async for res in generator:
+        # если надо только содержимое каждого чанка
+        # res = json.loads(res.split("data: ")[-1])["choices"][0]["delta"].get(
+        #                 "content", "FINISH"
+        #             )
         total.append(res)
     print(f'total:{total}')
     return total
