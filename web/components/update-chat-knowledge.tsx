@@ -11,8 +11,11 @@ import {
 import { Loader2, File } from "lucide-react";
 import { Agent } from "@/types/common";
 import { uploadKnowledge } from "@/lib/uploadKnowledge";
+import { useRouter } from "next/navigation";
 
 import { cn } from "@/lib/utils";
+import { setAgent } from "@/app/actions";
+import { toast } from "sonner";
 
 interface UploadChatKnowledgeProps {
   agent: Agent;
@@ -24,29 +27,39 @@ export const UpdateChatKnowledge = ({
   hidden,
 }: UploadChatKnowledgeProps) => {
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     setIsLoading(true);
 
+    const { knowledge } = agent || {};
     const files = event.target.files || [];
     const filesArray = Array.from(files);
+    const uploadedFiles = [];
 
     try {
-      await Promise.all(
-        filesArray.map(async (file, index) => {
-          try {
-            await uploadKnowledge(file, agent);
-          } catch (error) {
-            console.error(`Error uploading file ${index + 1}:`, error);
-            throw error;
-          }
-        }),
-      );
+      for(let i = 0; i < filesArray.length; i++) {
+        try {
+          const uploadedFile = await uploadKnowledge(filesArray[i]);
+          uploadedFiles.push(uploadedFile)
+        } catch (error) {
+          console.error(`Error uploading file ${i + 1}:`, error);
+        }
+      }
+      await setAgent(agent.id, {
+        ...agent,
+        knowledge: [
+          ...knowledge,
+          ...uploadedFiles
+        ],
+      });
+      toast('Files uploaded successfully');
     } catch (error) {
       console.log("Error uploading files:", error);
       throw error;
     } finally {
       setIsLoading(false);
+      router.refresh();
     }
   };
 
