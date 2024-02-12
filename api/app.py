@@ -398,32 +398,6 @@ def create_logprobs(
     return logprobs
 
 
-class ChatCompletionRequestWithDocs(BaseModel):
-    doc_ids: Optional[List[str]] = None
-    model: str
-    messages: Union[str, List[Dict[str, str]]]
-    temperature: Optional[float] = 0.7
-    top_p: Optional[float] = 1.0
-    n: Optional[int] = 1
-    max_tokens: Optional[int] = None
-    stop: Optional[Union[str, List[str]]] = Field(default_factory=list)
-    stream: Optional[bool] = False
-    presence_penalty: Optional[float] = 0.0
-    frequency_penalty: Optional[float] = 0.0
-    logit_bias: Optional[Dict[str, float]] = None
-    user: Optional[str] = None
-    # Additional parameters supported by vLLM
-    best_of: Optional[int] = None
-    top_k: Optional[int] = -1
-    ignore_eos: Optional[bool] = False
-    use_beam_search: Optional[bool] = False
-    stop_token_ids: Optional[List[int]] = Field(default_factory=list)
-    skip_special_tokens: Optional[bool] = True
-    spaces_between_special_tokens: Optional[bool] = True
-    add_generation_prompt: Optional[bool] = True
-    echo: Optional[bool] = False
-    repetition_penalty: Optional[float] = 1.0
-    min_p: Optional[float] = 0.0
 
 
 def get_chunk_json(content, request_id, created_time, model_name, chunk_object_type):
@@ -717,6 +691,34 @@ async def just_generate(prompt, samplingparams = None):
         gens.append(gen)
     return gens[-1].outputs[0].text
 
+class ChatCompletionRequestWithDocs(BaseModel):
+    actions: Optional[bool] = True
+    doc_ids: Optional[List[str]] = None
+    model: str
+    messages: Union[str, List[Dict[str, str]]]
+    temperature: Optional[float] = 0.7
+    top_p: Optional[float] = 1.0
+    n: Optional[int] = 1
+    max_tokens: Optional[int] = None
+    stop: Optional[Union[str, List[str]]] = Field(default_factory=list)
+    stream: Optional[bool] = False
+    presence_penalty: Optional[float] = 0.0
+    frequency_penalty: Optional[float] = 0.0
+    logit_bias: Optional[Dict[str, float]] = None
+    user: Optional[str] = None
+    # Additional parameters supported by vLLM
+    best_of: Optional[int] = None
+    top_k: Optional[int] = -1
+    ignore_eos: Optional[bool] = False
+    use_beam_search: Optional[bool] = False
+    stop_token_ids: Optional[List[int]] = Field(default_factory=list)
+    skip_special_tokens: Optional[bool] = True
+    spaces_between_special_tokens: Optional[bool] = True
+    add_generation_prompt: Optional[bool] = True
+    echo: Optional[bool] = False
+    repetition_penalty: Optional[float] = 1.0
+    min_p: Optional[float] = 0.0
+    
 @app.post("/v1/chat/completions")
 async def create_chat_completion(request: ChatCompletionRequestWithDocs):
     logger.info(f"req : {str(request)}")
@@ -747,55 +749,59 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
             request
         )
 
-        FUNCTION_SIGNATURES = [
-            search_online,
-            retrieve,
-            search_in_stocks,
-            generate_image_from_prompt,
-            generate_video_from_prompt,
-        ]
-        FUNCTION_MAP = {
-            "search_online": search_online_headlines,
-            "retrieve": retrieve,
-            "search_in_stocks": search_in_stocks,
-            "generate_image_from_prompt": generate_image_from_prompt,
-            "generate_video_from_prompt": generate_video_from_prompt,
-        }
+        if request.actions:
+            FUNCTION_SIGNATURES = [
+                search_online,
+                retrieve,
+                search_in_stocks,
+                generate_image_from_prompt,
+                generate_video_from_prompt,
+            ]
+            FUNCTION_MAP = {
+                "search_online": search_online_headlines,
+                "retrieve": retrieve,
+                "search_in_stocks": search_in_stocks,
+                "generate_image_from_prompt": generate_image_from_prompt,
+                "generate_video_from_prompt": generate_video_from_prompt,
+            }
 
-        FCALLS_CONTEXT_MESSAGES = -3
-        fcalls = await function_calls(
-            request.messages[FCALLS_CONTEXT_MESSAGES:],
-            engine=engine,
-            funcs=FUNCTION_SIGNATURES,
-            old_tokenizer=tokenizer,
-        )
+            FCALLS_CONTEXT_MESSAGES = -3
+            fcalls = await function_calls(
+                request.messages[FCALLS_CONTEXT_MESSAGES:],
+                engine=engine,
+                funcs=FUNCTION_SIGNATURES,
+                old_tokenizer=tokenizer,
+            )
 
-        results = []
-        async for data in execute_fcalls(
-            fcalls,
-            request_id,
-            chunk_object_type,
-            created_time,
-            model_name,
-            request,
-            FUNCTION_MAP,
-        ):
-            if str(data).startswith("data: "):
-                yield data
-            else:
-                results.append(str(data))
+            results = []
+            async for data in execute_fcalls(
+                fcalls,
+                request_id,
+                chunk_object_type,
+                created_time,
+                model_name,
+                request,
+                FUNCTION_MAP,
+            ):
+                if str(data).startswith("data: "):
+                    yield data
+                else:
+                    results.append(str(data))
 
-        if results:
-            results = "\n\n".join(results)
-            tokens = tokenizer(results).input_ids
-            tokenlen = len(tokens)
-            MAXLEN_CONTEXT = 16000
-            if tokenlen >= MAXLEN_CONTEXT:
-                logger.info(
-                    f"CONTEXT OVERFLOW WITH LEN {tokenlen} len, cropping to {MAXLEN_CONTEXT}"
-                )
-                tokens = tokens[-MAXLEN_CONTEXT:]
-                results = tokenizer.decode(tokens)
+            if results:
+                results = "\n\n".join(results)
+                tokens = tokenizer(results).input_ids
+                tokenlen = len(tokens)
+                MAXLEN_CONTEXT = 16000
+                if tokenlen >= MAXLEN_CONTEXT:
+                    logger.info(
+                        f"CONTEXT OVERFLOW WITH LEN {tokenlen} len, cropping to {MAXLEN_CONTEXT}"
+                    )
+                    tokens = tokens[-MAXLEN_CONTEXT:]
+                    results = tokenizer.decode(tokens)
+        else:
+            results = None
+            fcalls = None
 
         setup_tokenizer(tokenizer, fcalls, results, user_system_prompt=system_prompt)
         prompt = tokenizer.apply_chat_template(
@@ -863,24 +869,22 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
     
     total = []
     async for res in generator:
-        print(f'res:{res}')
         try:
             res = json.loads(res.split("data: ")[-1])["choices"][0]["delta"].get("content")
             total.append(res)
         except Exception as e:
             print(f'generator parse error {str(e)}')
-    print(total)
     
     
     model_name, request_id, created_time, _ = setup_completions(request)
     total = [a for a in total if a]
+    print(f'total: {total}')
     fullstr = ''.join(total)   
     choice = ChatCompletionResponseChoice(
         index=0, 
         message=ChatMessage(role='assistant',content=fullstr),
         finish_reason="stop"
     )
-    print(choice)
     chunk = ChatCompletionResponse(
         id=request_id,
         object="chat.completion",
@@ -889,12 +893,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         model=model_name,
         usage={"prompt_tokens":0,"completion_tokens":len(total), "total_tokens":len(total)}
     )
-    print(chunk)
     data = chunk.json(exclude_unset=True, ensure_ascii=False)
-    print(data)
-    
-    print(f'total:{total}')
-    print(f'data:{data}')
     return data
 
 
