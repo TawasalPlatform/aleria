@@ -164,7 +164,7 @@ export const pdfFewShot: ChatMessage[] = [
   },
   {
     role: "assistant",
-    content: JSON.stringify(imageUrl),
+    content: JSON.stringify(imageExample),
   },
   {
     role: "user",
