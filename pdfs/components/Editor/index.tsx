@@ -257,7 +257,7 @@ const Editor = (props: EditorProps) => {
       <EscapeKeyListener />
       <div className="h-full items-center p-5 bg-secondary" id={"slide"}>
         {/*<Debug slideID={props.id} />*/}
-        <div className="h-5/6 bg-card rounded-3xl flex p-4 overflow-scroll">
+        <div className="h-5/6 bg-card rounded-3xl flex p-4 overflow-scroll" id="slide">
           <PopupContainer node={slide} />
         </div>
         <SlideAIInput
@@ -267,11 +267,11 @@ const Editor = (props: EditorProps) => {
           presentation={props.presentation}
         />
       </div>
-      {/* <SaveEditedSlide
+      <SaveEditedSlide
         presentation={props.presentation}
         editedSlide={slide}
         slide_id={props.id}
-      /> */}
+      />
     </PopupContextProvider>
   );
 };
