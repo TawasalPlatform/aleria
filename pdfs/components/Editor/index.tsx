@@ -228,7 +228,7 @@ const SlideAIInput = (props: {
                 }
               }}
               className="h-8 w-64"
-              placeholder={!focused ? "CMD + K to Ask AI" : "Ask AI"}
+              placeholder={!focused ? "CMD + K to Ask Aleria" : "Ask Aleria"}
             />
             <Button
               disabled={!input || loading}

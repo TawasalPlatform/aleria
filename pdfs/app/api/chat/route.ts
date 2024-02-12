@@ -4,16 +4,10 @@ import {
   ChatQuery,
   OpenAiChatCompletionResponse,
 } from "@/types/common";
-import {
-  Message as AiMessage,
-  StreamingTextResponse,
-  nanoid,
-  streamToResponse,
-} from "ai";
+import { Message as AiMessage, StreamingTextResponse } from "ai";
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
 import { temperature, model, pdfFewShot } from "@/components/prompts";
 
-import { setAgent } from "@/app/actions";
 import {
   systemPrompt as prompt,
   systemPromptForPdf as pdfPrompt,
@@ -42,12 +36,12 @@ async function getRawResult({ agent, messages }: RequestBody) {
     ...clearContext(messages),
   ];
 
-  const chatBody: ChatQuery & { doc_ids: string[] } = {
+  const chatBody: ChatQuery = {
     doc_ids: agent.knowledge.map((knowledge) => knowledge.doc_id),
     messages: messagesWithSystemPrompt,
 
     temperature: temperature,
-    // stream: true,
+    actions: true,
     model: model,
     max_tokens: 2048,
   };
@@ -86,6 +80,8 @@ export async function POST(req: Request) {
     stream: true,
     model: model,
     max_tokens: 2048,
+    actions: false,
+    best_of: 30,
   };
 
   console.log({ requestWithSystemPrompt, chatBody });
@@ -100,13 +96,13 @@ export async function POST(req: Request) {
         completion,
       });
 
-      await setAgent(agent.id, {
-        ...agent,
-        history: [
-          ...messages,
-          { role: "assistant", content: completion, id: nanoid() },
-        ],
-      });
+      // await setAgent(agent.id, {
+      //   ...agent,
+      //   history: [
+      //     ...messages,
+      //     { role: "assistant", content: completion, id: nanoid() },
+      //   ],
+      // });
     },
   });
 

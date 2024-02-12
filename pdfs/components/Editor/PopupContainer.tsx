@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { isList, List } from "@/components/Editor/List";
 import { Image, isImage } from "@/components/Editor/Image";
-import { isText, Text } from "@/components/Editor/Text";
+import { isText, Text, isHeading, Heading } from "@/components/Editor/Text";
 import { PopupContext } from "@/components/Editor/index";
 
 function useOnMountDelay(number: number) {
@@ -36,21 +36,21 @@ const Popup = (props: { node: ContentNode }) => {
 
   const mounted = useOnMountDelay(100);
 
-  const buttons = useMemo(
-    () => [
-      "Rewrite",
-      "Make shorter",
-      "Make longer",
-      "Make number of lines",
-      "Fix spelling & grammar",
-      "Improve writing",
-      "Simplify language",
-      "Change tone",
-      "Search Web",
-      "Upload media",
-    ],
-    [],
-  );
+  // const buttons = useMemo(
+  //   () => [
+  //     "Rewrite",
+  //     "Make shorter",
+  //     "Make longer",
+  //     "Make number of lines",
+  //     "Fix spelling & grammar",
+  //     "Improve writing",
+  //     "Simplify language",
+  //     "Change tone",
+  //     "Search Web",
+  //     "Upload media",
+  //   ],
+  //   [],
+  // );
   return (
     <div
       className={`absolute z-10 left-0 top-full opacity-0 transition transform translate-x-0
@@ -105,15 +105,10 @@ const Popup = (props: { node: ContentNode }) => {
 const getTag = (
   node: ContentNode,
 ): FC<{ node: ContentNode<any> }> | undefined => {
-  if (isList(node)) {
-    return List;
-  }
-  if (isImage(node)) {
-    return Image;
-  }
-  if (isText(node)) {
-    return Text;
-  }
+  if (isList(node)) return List;
+  if (isImage(node)) return Image;
+  if (isText(node)) return Text;
+  if (isHeading(node)) return Heading;
 };
 
 export const PopupContainer = ({ node }: { node: ContentNode }) => {
@@ -121,10 +116,7 @@ export const PopupContainer = ({ node }: { node: ContentNode }) => {
     useContext(PopupContext);
 
   const Tag = getTag(node);
-
-  if (Tag === undefined) {
-    return null;
-  }
+  if (Tag === undefined) return null;
 
   return (
     <div
@@ -150,7 +142,7 @@ export const PopupContainer = ({ node }: { node: ContentNode }) => {
         setSelected(node);
       }}
     >
-      {selected?.id && selected?.id == node.id && <Popup node={node} />}
+      {/* {selected?.id && selected?.id == node.id && <Popup node={node} />} */}
 
       <Tag node={node} />
     </div>
