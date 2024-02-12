@@ -92,7 +92,7 @@ export const UpdateChatKnowledge = ({
       <Input
         id="file"
         type="file"
-        accept="application/pdf"
+        accept="application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         onChange={handleFileChange}
         multiple
         className={cn("text-sm", hidden && "hidden")}
