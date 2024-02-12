@@ -4,7 +4,7 @@ import { SendHorizontal, StarsIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { isList, List } from "@/components/Editor/List";
-import { Image, isImage } from "@/components/Editor/Image";
+import { Image, isImage, Video, isVideo } from "@/components/Editor/Image";
 import { isText, Text, isHeading, Heading } from "@/components/Editor/Text";
 import { PopupContext } from "@/components/Editor/index";
 
@@ -109,6 +109,7 @@ const getTag = (
   if (isImage(node)) return Image;
   if (isText(node)) return Text;
   if (isHeading(node)) return Heading;
+  if (isVideo(node)) return Video;
 };
 
 export const PopupContainer = ({ node }: { node: ContentNode }) => {
@@ -116,6 +117,8 @@ export const PopupContainer = ({ node }: { node: ContentNode }) => {
     useContext(PopupContext);
 
   const Tag = getTag(node);
+
+  console.log({ Tag });
   if (Tag === undefined) return null;
 
   return (

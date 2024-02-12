@@ -13,6 +13,6 @@ export type ListType = {
 
 export type ElementType = {
   className?: string;
-  type?: "text" | "image";
+  type?: "text" | "image" | "video" | "heading";
   value?: string;
 };

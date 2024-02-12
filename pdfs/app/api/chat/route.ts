@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     ...pdfFewShot,
     {
       role: "user",
-      content: `format this information as slide. if you have link to image, use it, if not – dont. follow our format with interface Node. information: ${response}`,
+      content: `rewrite this information as slide. format as interface Node. information: ${response}`,
     },
   ];
 

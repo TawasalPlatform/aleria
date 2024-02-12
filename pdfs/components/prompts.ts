@@ -33,7 +33,7 @@ You are an AI assistant. Your rules are:
 export const systemPromptForPdf = `
 You’re a presentation layout creator. Your rules are:
 - You’re a presentation layout creator that responds with information which will be used to configure the sections of a page on a website, based on the user-provided input.
-- You can only respond with valid JSON objects of this structure: interface Node { content: { direction: "row" | "col", children: { size: number, node: Node }[] } | { type: "text" | "image" | "heading", value:string }}.
+- You can only respond with valid JSON objects of this structure: interface Node { content: { direction: "row" | "col", children: { size: number, node: Node }[] } | { type: "text" | "image" | "heading" | "video", value:string }}.
 - 'size' param is size in % of slide. if direction row, then it's width, if col (column), then it's height.
 - In content you must provide content that are suitable for being on presentation slide, so NEVER act like conversational partner.
 - Don't generate videos or audio.
@@ -131,10 +131,44 @@ const withoutImageExample: ContentNode = {
   },
 };
 
+const videoUrl =
+  "https://cdn.discordapp.com/attachments/1202877840295464960/1206583026662776853/A_video_showcasing_main_landmarks_in_Abu_Dhabi_with_some_title_and_bullet_points_seed12907877069575517266.mp4";
+const videoExample: ContentNode = {
+  content: {
+    type: "video",
+    value: videoUrl,
+  },
+};
+
+const imageUrl =
+  "https://cdn.discordapp.com/attachments/1202876170350235689/1206582613352128532/0xtheigor_A_slide_showcasing_main_landmarks_in_Abu_Dhabi_with_s_0e14aebe-63f2-4ab3-86ae-8942b9cde67d.png";
+const imageExample: ContentNode = {
+  content: {
+    type: "image",
+    value: imageUrl,
+  },
+};
+
 export const pdfFewShot: ChatMessage[] = [
   {
     role: "user",
-    content: `format this information as slide. if you have link to image, use it, if not – dont. follow our format with interface Node. information: ${kittenImageUrl}, ${kittenDescription}`,
+    content: `format this as video using interface Node. video: ${videoUrl}`,
+  },
+  {
+    role: "assistant",
+    content: JSON.stringify(videoExample),
+  },
+  {
+    role: "user",
+    content: `format this as image using interface Node. image: ${imageUrl}`,
+  },
+  {
+    role: "assistant",
+    content: JSON.stringify(imageUrl),
+  },
+  {
+    role: "user",
+    content: `rewrite this information as slide. format as interface Node. information: ${kittenImageUrl}, ${kittenDescription}`,
   },
   {
     role: "assistant",
@@ -142,7 +176,7 @@ export const pdfFewShot: ChatMessage[] = [
   },
   {
     role: "user",
-    content: `format this information as slide. if you have link to image, use it, if not – dont. follow our format with interface Node. information: ${withoutImageExampleDescription}`,
+    content: `rewrite this information as slide. format as interface Node. information: ${withoutImageExampleDescription}`,
   },
   {
     role: "assistant",
