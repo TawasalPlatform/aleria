@@ -22,21 +22,21 @@ const PresentationEditor = ({
   const [isDeletingKnowledge, setDeleting] = useState<string>("");
   const router = useRouter();
 
-  useEffect(() => {
-    const generateThumbnails = async () => {
-      const thumbnails = [];
-      for (let i = 0; i < presentation.slides.length; i++) {
-        const slideComponentHTML = ReactDOMServer.renderToString(
-          <Editor presentation={presentation} id={String(i + 1)} />,
-        );
-        const canvas = await html2canvas(slideComponentHTML as HTMLElement);
-        console.log("canvas", canvas);
-        thumbnails.push(canvas.toDataURL("image/png"));
-      }
-      setSlideThumbnails(thumbnails);
-    };
-    generateThumbnails();
-  }, [presentation.slides]);
+  // useEffect(() => {
+  //   const generateThumbnails = async () => {
+  //     const thumbnails = [];
+  //     for (let i = 0; i < presentation.slides.length; i++) {
+  //       const slideComponentHTML = ReactDOMServer.renderToString(
+  //         <Editor presentation={presentation} id={String(i + 1)} />,
+  //       );
+  //       const canvas = await html2canvas(slideComponentHTML as HTMLElement);
+  //       console.log("canvas", canvas);
+  //       thumbnails.push(canvas.toDataURL("image/png"));
+  //     }
+  //     setSlideThumbnails(thumbnails);
+  //   };
+  //   generateThumbnails();
+  // }, [presentation.slides]);
 
   const handleSlideClick = (index: number) => {
     setSelectedSlideIndex(index);
