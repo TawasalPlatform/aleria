@@ -142,6 +142,7 @@ const SlideAIInput = (props: {
     setError(undefined);
     chat.send(input);
   }, [input]);
+
   const action = useDebouncedMemo(
     () => {
       const lastJson = extractLastJson(chat.lastMessage?.content);
@@ -157,6 +158,7 @@ const SlideAIInput = (props: {
       }
       return undefined;
     },
+    // @ts-ignore
     [chat.lastMessage?.content],
     300,
   );

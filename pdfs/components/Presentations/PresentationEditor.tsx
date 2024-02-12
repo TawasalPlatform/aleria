@@ -29,6 +29,7 @@ const PresentationEditor = ({
         const slideComponentHTML = ReactDOMServer.renderToString(
           <Editor presentation={presentation} id={String(i + 1)} />,
         );
+        // @ts-ignore
         const canvas = await html2canvas(slideComponentHTML as HTMLElement);
         console.log("canvas", canvas);
         thumbnails.push(canvas.toDataURL("image/png"));
