@@ -150,7 +150,7 @@ const imageExample: ContentNode = {
 export const pdfFewShot: ChatMessage[] = [
   {
     role: "user",
-    content: `format this as video using interface Node. video: ${videoUrl}`,
+    content: `format this as video using interface Node. { videoUrl: "${videoUrl}" }`,
   },
   {
     role: "assistant",
@@ -158,19 +158,11 @@ export const pdfFewShot: ChatMessage[] = [
   },
   {
     role: "user",
-    content: `format this as image using interface Node. image: ${imageUrl}`,
+    content: `format this as image using interface Node. image: { imageUrl: "${imageUrl}" }`,
   },
   {
     role: "assistant",
     content: JSON.stringify(imageExample),
-  },
-  {
-    role: "user",
-    content: `rewrite this information as slide. format as interface Node. information: ${kittenImageUrl}, ${kittenDescription}`,
-  },
-  {
-    role: "assistant",
-    content: JSON.stringify(kittenExample),
   },
   {
     role: "user",
@@ -179,6 +171,14 @@ export const pdfFewShot: ChatMessage[] = [
   {
     role: "assistant",
     content: JSON.stringify(withoutImageExample),
+  },
+  {
+    role: "user",
+    content: `rewrite this information as slide. format as interface Node. information: {imageUrl: "${kittenImageUrl}" }; ${kittenDescription}`,
+  },
+  {
+    role: "assistant",
+    content: JSON.stringify(kittenExample),
   },
 
   // {

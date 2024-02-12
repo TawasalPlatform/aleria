@@ -261,7 +261,7 @@ const Editor = (props: EditorProps) => {
         <div className="flex justify-between items-center mb-2">
           <div>
             <h4 className="text-lg font-semibold">
-              action model (v.04) generated computer-readable response:
+              action model (v.05) generated computer-readable response:
             </h4>
             <pre className="max-w-[60rem] truncate">
               {JSON.stringify(slide)}
