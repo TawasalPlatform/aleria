@@ -10,7 +10,8 @@ export const savePresentationToPDF = (presentation: Presentation, slide_id: stri
   const options = {
     html2canvas: { scale: 2,useCORS: true },
     image: { type: 'jpeg', quality: 0.90 },
-    jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+    jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' },
+    filename: `${presentation.title}.pdf`,
   }
   html2pdf().set(options).from(presentationHTML).save();
 }
