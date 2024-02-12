@@ -7,8 +7,20 @@ export const isText = (
 
 export const Text = (props: { node?: ContentNode<ElementType> }) => {
   return (
-    <div {...props} className="m-2">
+    <p {...props} className="m-2">
       {props.node?.content?.value}
-    </div>
+    </p>
+  );
+};
+
+export const isHeading = (
+  node: ContentNode<any>,
+): node is ContentNode<ElementType> => node.content?.type === "heading";
+
+export const Heading = (props: { node?: ContentNode<ElementType> }) => {
+  return (
+    <h1 {...props} className="m-2 text-2xl font-semibold">
+      {props.node?.content?.value}
+    </h1>
   );
 };

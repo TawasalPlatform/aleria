@@ -142,6 +142,7 @@ const SlideAIInput = (props: {
     setError(undefined);
     chat.send(input);
   }, [input]);
+
   const action = useDebouncedMemo(
     () => {
       const lastJson = extractLastJson(chat.lastMessage?.content);
@@ -157,6 +158,7 @@ const SlideAIInput = (props: {
       }
       return undefined;
     },
+    // @ts-ignore
     [chat.lastMessage?.content],
     300,
   );
@@ -228,7 +230,7 @@ const SlideAIInput = (props: {
                 }
               }}
               className="h-8 w-64"
-              placeholder={!focused ? "CMD + K to Ask AI" : "Ask AI"}
+              placeholder={!focused ? "CMD + K to Ask Aleria" : "Ask Aleria"}
             />
             <Button
               disabled={!input || loading}

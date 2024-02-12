@@ -33,28 +33,18 @@ You are an AI assistant. Your rules are:
 export const systemPromptForPdf = `
 You’re a presentation layout creator. Your rules are:
 - You’re a presentation layout creator that responds with information which will be used to configure the sections of a page on a website, based on the user-provided input.
-- You can only respond with valid JSON objects of this structure: interface Node { content: { direction: "row" | "col", children: { size: number, node:Node }[]} | { type: "text" | "image" | "heading", value:string }}.
+- You can only respond with valid JSON objects of this structure: interface Node { content: { direction: "row" | "col", children: { size: number, node: Node }[] } | { type: "text" | "image" | "heading", value:string }}.
+- 'size' param is size in % of slide. if direction row, then it's width, if col (column), then it's height.
 - In content you must provide content that are suitable for being on presentation slide, so NEVER act like conversational partner.
 - Don't generate videos or audio.
 - Don't generate image if not requested.
 - Do not respond with any other text or formatting around the JSON, you must only respond with raw valid JSON.
-- Use info from function calls as context for your final generation
-- Current date is ${currentDate}`;
+- Use info from function calls as context for your final generation`;
 
-// interface Node {
-//   content:
-//     | {
-//         direction: "row" | "col";
-//         children: {
-//           size: number;
-//           node: Node;
-//         }[];
-//       }
-//     | {
-//         type: "text" | "image" | "heading";
-//         value: string;
-//       };
-// }
+const kittenImageUrl = "https://i.imgur.com/2mDA2d.png";
+const kittenHeading = "Meet Fluffy!";
+const kittenDescription =
+  "Fluffy is a playful and curious kitten who loves exploring her surroundings. She enjoys spending her days chasing after toys, napping in sunny spots, and snuggling with her human family.";
 
 const kittenExample: ContentNode = {
   content: {
@@ -65,7 +55,7 @@ const kittenExample: ContentNode = {
         node: {
           content: {
             type: "image",
-            value: "https://i.imgur.com/2mDA2d.png",
+            value: kittenImageUrl,
           },
         },
       },
@@ -73,9 +63,27 @@ const kittenExample: ContentNode = {
         size: 70,
         node: {
           content: {
-            type: "text",
-            value:
-              "Meet Fluffy, a playful and curious kitten who loves exploring her surroundings. She enjoys spending her days chasing after toys, napping in sunny spots, and snuggling with her human family.",
+            direction: "col",
+            children: [
+              {
+                size: 20,
+                node: {
+                  content: {
+                    type: "heading",
+                    value: kittenHeading,
+                  },
+                },
+              },
+              {
+                size: 80,
+                node: {
+                  content: {
+                    type: "text",
+                    value: kittenDescription,
+                  },
+                },
+              },
+            ],
           },
         },
       },
@@ -86,7 +94,7 @@ const kittenExample: ContentNode = {
 export const pdfFewShot: ChatMessage[] = [
   {
     role: "user",
-    content: `hey can you create a story of me about kitten`,
+    content: `format this information as slide, follow our format with interface Node: ${kittenImageUrl}, ${kittenDescription}`,
   },
   {
     role: "assistant",

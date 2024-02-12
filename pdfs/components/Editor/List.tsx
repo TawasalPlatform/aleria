@@ -3,7 +3,7 @@ import React from "react";
 import { PopupContainer } from "@/components/Editor/PopupContainer";
 
 export const isList = (node: ContentNode<any>): node is ContentNode<ListType> =>
-  node.content?.children != undefined;
+  node?.content?.children != undefined;
 
 export const List = (props: { node: ContentNode<ListType> }) => {
   return (

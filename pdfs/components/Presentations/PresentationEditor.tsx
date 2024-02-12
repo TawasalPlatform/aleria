@@ -9,6 +9,8 @@ import { useRouter } from "next/navigation";
 import { UpdateChatKnowledge } from "@/components/update-chat-knowledge";
 import { ChatTooltip } from "@/components/Presentations/ChatTooltip";
 import { setPresentation } from "@/app/actions";
+import ReactDOMServer from "react-dom/server";
+import Editor from "@/components/Editor";
 
 const PresentationEditor = ({
   presentation,
@@ -16,22 +18,25 @@ const PresentationEditor = ({
   presentation: Presentation;
 }) => {
   const [selectedSlideIndex, setSelectedSlideIndex] = useState(0);
-  const [slideThumbnail, setSlideThumbnail] = useState<string>('');
+  const [slideThumbnails, setSlideThumbnails] = useState<string[]>([]);
   const [isDeletingKnowledge, setDeleting] = useState<string>("");
   const router = useRouter();
 
-  // useEffect(() => {
-  //   const generateThumbnails = async () => {
-  //     for (let i = 0; i < presentation.slides.length; i++) {
-  //       const slideContent = document.getElementById(`slide`);
-  //       console.log(document.getElementById(`slide`));
-  //       const canvas = await html2canvas(slideContent as HTMLElement);
-  //       const thumbnail = (canvas.toDataURL('image/png'));
-  //       setSlideThumbnail(thumbnail);
-  //     }
-  //   };
-  //   generateThumbnails();
-  // }, [presentation.slides]);
+  useEffect(() => {
+    const generateThumbnails = async () => {
+      const thumbnails = [];
+      for (let i = 0; i < presentation.slides.length; i++) {
+        const slideComponentHTML = ReactDOMServer.renderToString(
+          <Editor presentation={presentation} id={String(i + 1)} />,
+        );
+        const canvas = await html2canvas(slideComponentHTML as HTMLElement);
+        console.log("canvas", canvas);
+        thumbnails.push(canvas.toDataURL("image/png"));
+      }
+      setSlideThumbnails(thumbnails);
+    };
+    generateThumbnails();
+  }, [presentation.slides]);
 
   const handleSlideClick = (index: number) => {
     setSelectedSlideIndex(index);

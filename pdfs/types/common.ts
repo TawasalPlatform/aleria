@@ -32,6 +32,9 @@ export interface ChatQuery {
   messages: ChatMessage[];
   max_tokens?: number;
   stream?: boolean;
+  actions?: boolean;
+  doc_ids?: string[];
+  best_of?: number;
 }
 
 export interface Chunk {
