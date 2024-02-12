@@ -91,14 +91,62 @@ const kittenExample: ContentNode = {
   },
 };
 
+const withoutImageExampleTitle = "Alpha Dhabi Holding";
+const withoutImageExampleDescription =
+  "\n\nAlpha Dhabi Holding, a subsidiary of International Holding Company (IHC), operates in various countries across the globe. While the company's primary focus is on the United Arab Emirates (UAE), it also has a significant presence in other countries. Here's a list of some of the countries where Alpha Dhabi Holding operates:\n\n- United Arab Emirates\n- Saudi Arabia\n- Egypt\n- Jordan\n- Oman\n- Kuwait\n- Bahrain\n- Qatar\n- United Kingdom\n- United States\n- India\n- China\n- Singapore\n- Malaysia\n- Indonesia\n- Australia\n\nAlpha Dhabi Holding's diverse portfolio of subsidiaries and investments allows it to operate in multiple sectors and countries, contributing to its overall growth and success.";
+
+const withoutImageExample: ContentNode = {
+  content: {
+    direction: "row",
+    children: [
+      {
+        size: 100,
+        node: {
+          content: {
+            direction: "col",
+            children: [
+              {
+                size: 20,
+                node: {
+                  content: {
+                    type: "heading",
+                    value: withoutImageExampleTitle,
+                  },
+                },
+              },
+              {
+                size: 80,
+                node: {
+                  content: {
+                    type: "text",
+                    value: withoutImageExampleDescription,
+                  },
+                },
+              },
+            ],
+          },
+        },
+      },
+    ],
+  },
+};
+
 export const pdfFewShot: ChatMessage[] = [
   {
     role: "user",
-    content: `format this information as slide, follow our format with interface Node: ${kittenImageUrl}, ${kittenDescription}`,
+    content: `format this information as slide. if you have link to image, use it, if not – dont. follow our format with interface Node. information: ${kittenImageUrl}, ${kittenDescription}`,
   },
   {
     role: "assistant",
     content: JSON.stringify(kittenExample),
+  },
+  {
+    role: "user",
+    content: `format this information as slide. if you have link to image, use it, if not – dont. follow our format with interface Node. information: ${withoutImageExampleDescription}`,
+  },
+  {
+    role: "assistant",
+    content: JSON.stringify(withoutImageExample),
   },
 
   // {
