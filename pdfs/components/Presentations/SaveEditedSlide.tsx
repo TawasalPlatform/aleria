@@ -1,9 +1,12 @@
+"use client";
+
 import { setPresentation } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { ContentNode } from "@/components/Editor/types";
 import { toast } from "sonner";
 import { Brush } from "lucide-react"
 import { Presentation } from "@/types/common";
+import { useRouter } from "next/navigation";
 
 interface SaveEditedSlide {
   slide_id: string;
@@ -12,6 +15,7 @@ interface SaveEditedSlide {
 }
 
 export function SaveEditedSlide({ presentation, editedSlide, slide_id }: SaveEditedSlide) {
+  const router = useRouter();
   const handleSave = async () => {
     const newSlides: ContentNode[] = presentation.slides.map((slide, index) => {
       console.log('slide id: ', slide_id);
@@ -27,6 +31,7 @@ export function SaveEditedSlide({ presentation, editedSlide, slide_id }: SaveEdi
         ...presentation,
         slides: newSlides
       });
+      router.refresh();
       toast('Successfully saved');
     } catch (err) {
       console.log(err);
