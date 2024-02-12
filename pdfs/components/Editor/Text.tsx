@@ -1,5 +1,6 @@
 import { ContentNode, ElementType } from "@/components/Editor/types";
 import React from "react";
+import Markdown from "react-markdown";
 
 export const isText = (
   node: ContentNode<any>,
@@ -7,9 +8,9 @@ export const isText = (
 
 export const Text = (props: { node?: ContentNode<ElementType> }) => {
   return (
-    <p {...props} className="m-2">
+    <Markdown className="prose prose-slate prose-sm dark:prose-invert">
       {props.node?.content?.value}
-    </p>
+    </Markdown>
   );
 };
 
