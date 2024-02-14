@@ -33,7 +33,7 @@ export const UploadChatKnowledge = ({
             console.error(`Error uploading file ${index + 1}:`, error);
             throw error;
           }
-        })
+        }),
       );
     } catch (error) {
       console.error("Error uploading files:", error);
@@ -42,40 +42,42 @@ export const UploadChatKnowledge = ({
     }
   };
 
-  const uploadFile = useCallback(async (file: File, index: number) => {
-    const formData = new FormData();
-    formData.append("file", file);
+  const uploadFile = useCallback(
+    async (file: File, index: number) => {
+      const formData = new FormData();
+      formData.append("file", file);
 
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/v2/ingest`,
-        {
-          method: "POST",
-          body: formData,
-          headers: {
-            Accept: "application/json",
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/v1/ingest`,
+          {
+            method: "POST",
+            body: formData,
+            headers: {
+              Accept: "application/json",
+            },
           },
-        }
-      );
+        );
 
-      const { data }: { data: Document[] } = await response.json();
-      console.log(`File ${index + 1} uploaded successfully:`, data);
-      setAgent((prevAgent) => ({
-        ...prevAgent,
-        knowledge: [
-          ...prevAgent.knowledge,
-          ...data.map(({ doc_id, doc_metadata }) => ({
-            name: doc_metadata.file_name,
-            doc_id,
-          })),
-        ],
-      }));
-    } catch (err) {
-      console.log(`Error uploading file ${index + 1}: ${err}`);
-      throw err;
-    }
-  }, [setAgent])
-
+        const { data }: { data: Document[] } = await response.json();
+        console.log(`File ${index + 1} uploaded successfully:`, data);
+        setAgent((prevAgent) => ({
+          ...prevAgent,
+          knowledge: [
+            ...prevAgent.knowledge,
+            ...data.map(({ doc_id, doc_metadata }) => ({
+              name: doc_metadata.file_name,
+              doc_id,
+            })),
+          ],
+        }));
+      } catch (err) {
+        console.log(`Error uploading file ${index + 1}: ${err}`);
+        throw err;
+      }
+    },
+    [setAgent],
+  );
 
   return (
     <div className="flex flex-col gap-2">

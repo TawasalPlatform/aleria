@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import Chat from "@/components/Chat";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { nanoid } from "ai";
@@ -22,7 +22,6 @@ export default function Create() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { replace } = useRouter();
-  const { toast } = useToast();
 
   const initialAgent: Agent = {
     name: searchParams.get("name") || "",
@@ -49,26 +48,34 @@ export default function Create() {
       }
       replace(`${pathname}?${params.toString()}`);
     },
-    300
+    300,
   );
+
+  const handleDeleteFile = (fileName: string) => {
+    const updatedKnowledge = agent.knowledge.filter(
+      (file) => file.name != fileName,
+    );
+    setAgent((prevAgent) => ({
+      ...prevAgent,
+      knowledge: updatedKnowledge,
+    }));
+  };
 
   async function onSubmit(formData: FormData) {
     const id = nanoid();
     try {
       await create(id, formData, agent.knowledge);
 
-      toast({
-        title: "Saved " + formData.get("name"),
-      });
+      toast("Saved " + formData.get("name"));
     } catch (err) {
-      console.log('error while creating agent');
+      console.log("error while creating agent");
       throw err;
     }
     redirect("/chat/" + id);
   }
 
   return (
-    <div className="flex flex-col md:flex-row w-full relative">
+    <div className="flex flex-col md:flex-row w-full relative max-h-[calc(100vh_+_100px)] overflow-hidden">
       <Tabs
         defaultValue="configure"
         className={`flex justify-center pt-4 md:hidden`}
@@ -102,6 +109,7 @@ export default function Create() {
           isFilesLoading={isFilesLoading}
           setIsFilesLoading={setIsFilesLoading}
           setAgent={setAgent}
+          onDelete={handleDeleteFile}
         />
       </section>
 

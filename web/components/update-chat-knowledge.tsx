@@ -11,73 +11,89 @@ import {
 import { Loader2, File } from "lucide-react";
 import { Agent } from "@/types/common";
 import { uploadKnowledge } from "@/lib/uploadKnowledge";
+import { useRouter } from "next/navigation";
 
 import { cn } from "@/lib/utils";
+import { setAgent } from "@/app/actions";
+import { toast } from "sonner";
 
 interface UploadChatKnowledgeProps {
   agent: Agent;
   hidden?: boolean;
 }
 
-export const UpdateChatKnowledge = ({ agent, hidden }: UploadChatKnowledgeProps) => {
+export const UpdateChatKnowledge = ({
+  agent,
+  hidden,
+}: UploadChatKnowledgeProps) => {
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     setIsLoading(true);
 
+    const { knowledge } = agent || {};
     const files = event.target.files || [];
     const filesArray = Array.from(files);
+    const uploadedFiles = [];
 
     try {
-      await Promise.all(
-        filesArray.map(async (file, index) => {
-          try {
-            await uploadKnowledge(file, agent);
-          } catch (error) {
-            console.error(`Error uploading file ${index + 1}:`, error);
-            throw error;
-          }
-        })
-      );
+      for(let i = 0; i < filesArray.length; i++) {
+        try {
+          const uploadedFile = await uploadKnowledge(filesArray[i]);
+          uploadedFiles.push(uploadedFile)
+        } catch (error) {
+          console.error(`Error uploading file ${i + 1}:`, error);
+        }
+      }
+      await setAgent(agent.id, {
+        ...agent,
+        knowledge: [
+          ...knowledge,
+          ...uploadedFiles
+        ],
+      });
+      toast('Files uploaded successfully');
     } catch (error) {
       console.log("Error uploading files:", error);
       throw error;
     } finally {
       setIsLoading(false);
+      router.refresh();
     }
   };
 
-    return (
-      <div className="flex gap-2">
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              {isLoading ? (
-                <Loader2 className="animate-spin mr-2" />
-              ) : (
-                <label
-                  htmlFor="file"
-                  aria-disabled={isLoading}
-                  className="mr-2 rounded-sm text-muted-foreground cursor-pointer"
-                >
-                  <File size={18} />
-                </label>
-              )}
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Add more files to knowledge</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-        <Input
-          id="file"
-          type="file"
-          accept="application/pdf"
-          onChange={handleFileChange}
-          multiple
-          className={cn("text-sm", hidden && "hidden")}
-          hidden={hidden}
-        />
-      </div>
-    );
+  return (
+    <div className="flex gap-2">
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            {isLoading ? (
+              <Loader2 className="animate-spin mr-2" />
+            ) : (
+              <label
+                htmlFor="file"
+                aria-disabled={isLoading}
+                className="mr-2 rounded-sm text-muted-foreground cursor-pointer"
+              >
+                <File size={18} />
+              </label>
+            )}
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>Add more files to knowledge</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      <Input
+        id="file"
+        type="file"
+        accept="application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        onChange={handleFileChange}
+        multiple
+        className={cn("text-sm", hidden && "hidden")}
+        hidden={hidden}
+      />
+    </div>
+  );
 };

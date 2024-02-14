@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createMiddlewareClient } from '@supabase/auth-helpers-nextjs'
 
 export const config = {
   matcher: ["/", "/create", "/chat", "/chat/:id*", "/api/chat"],
@@ -12,28 +13,15 @@ const users = [
   ["testuser", "5wYnTEXk2tb6"],
 ];
 
-export function middleware(req: NextRequest) {
-  const basicAuth = req.headers.get("authorization");
-  const url = req.nextUrl;
+export async function middleware(req: NextRequest) {
+  const res = NextResponse.next();
+  const supabase = createMiddlewareClient({ req, res });
 
-  if (basicAuth) {
-    const authValue = basicAuth.split(" ")[1];
-    const [user, pwd] = atob(authValue).split(":");
+  const data = await supabase.auth.getSession();
+  const userSession = data?.data?.session;
 
-    const isValidUser = users.some(
-      ([validUser, validPassword]) =>
-        user === validUser && pwd === validPassword
-    );
-
-    const newHeaders = new Headers(req.headers);
-    newHeaders.set("user", user);
-
-    if (isValidUser) {
-      return NextResponse.next({ request: { headers: newHeaders } });
-    }
+  if (!userSession) {
+    return NextResponse.redirect(new URL('/auth/sign-in', req.url))
   }
-
-  url.pathname = "/api/auth";
-
-  return NextResponse.rewrite(url);
+  return res;
 }

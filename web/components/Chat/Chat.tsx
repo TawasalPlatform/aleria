@@ -1,21 +1,20 @@
 "use client";
 
-import _ from "lodash";
-
-import { Agent } from "@/types/common";
+import { Agent, Knowledge } from "@/types/common";
 import { useChat } from "ai/react";
 import ChatActions from "./ChatActions";
-import ChatSendForm from "./ChatSendForm";
-import ChatHeader from './ChatHeader'
-import ChatView from './ChatView'
-import { Info } from "lucide-react";
-import bg from "@/public/aleria.png";
+import ChatHeader from "./ChatHeader";
+import ChatView from "./ChatView";
 
-import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { del, setAgent } from "@/app/actions";
-import { FormEvent, useEffect } from "react";
-import useChatAutoScroll from "./useChatAutoScroll";
+import { useEffect, useState } from "react";
+import { ChatTooltip } from "@/components/Chat/ChatTooltip";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@/components/ui/resizable";
 
 interface ChatProps {
   id?: string;
@@ -24,8 +23,10 @@ interface ChatProps {
 }
 
 export default function Chat({ id, agent, preview }: ChatProps) {
+  const [isDeletingKnowledge, setDeleting] = useState<string>("");
+  const [streamStarted, setStreamStarted] = useState<boolean>(false)
   const router = useRouter();
-  const { instructions, knowledge, history } = agent || {}
+  const { instructions, knowledge, history } = agent || {};
   const {
     messages,
     input,
@@ -33,25 +34,29 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     handleSubmit,
     isLoading,
     setMessages,
-    error,
     reload,
   } = useChat({
     body: { agent },
     api: "/api/chat",
     initialMessages: history,
+    onResponse: () => {
+      setStreamStarted(true);
+    },
+    onFinish: () => {
+      setStreamStarted(false);
+    }
   });
 
   useEffect(() => {
     console.log({ agent });
   }, [agent]);
 
-
   async function onDelete() {
-    if (id && confirm("Do you really want to delete?")) {
+    if (id) {
       try {
         await del(id);
       } catch (err) {
-        console.log('error occured while deleting agent: ', err)
+        console.log("error occured while deleting agent: ", err);
         throw err;
       }
       router.push("/");
@@ -59,7 +64,6 @@ export default function Chat({ id, agent, preview }: ChatProps) {
   }
 
   async function onClear() {
-    if (confirm("Do you really want to clear?")) {
       if (id && agent) {
         try {
           await setAgent(id, {
@@ -68,89 +72,90 @@ export default function Chat({ id, agent, preview }: ChatProps) {
           });
           setMessages([]);
         } catch (err) {
-          console.log('error occured while clearing history: ', err);
+          console.log("error occured while clearing history: ", err);
           throw err;
         }
+      }
+  }
+
+  async function onDeleteKnowledge(fileName: string) {
+    if (knowledge && agent && id) {
+      const formattedKnowledge: Knowledge[] = knowledge?.filter(
+        (file) => file.name != fileName,
+      );
+      setDeleting(fileName);
+      try {
+        await setAgent(id, {
+          ...agent,
+          knowledge: formattedKnowledge,
+        });
+      } catch (err) {
+        console.log("error occured while deleting knowledge: ", err);
+        throw err;
+      } finally {
+        setDeleting("");
       }
     }
   }
 
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    window.scrollTo({
-      top: document.documentElement.scrollHeight,
-      behavior: "smooth",
-    });
-
-    handleSubmit(e);
-  }
-
-  // function like({ index, ...message }: any) {
-  //   const prevMessage = messages[index - 1];
-  //   const sample = `User: ${prevMessage.content}. Correct answer: ${message.content}`;
-
-  //   const file = new File(
-  //     [sample],
-  //     `rhlf-${nanoid()}-${prevMessage.content}.txt`,
-  //     { type: "text/plain" }
-  //   );
-
-  //   agent && uploadKnowledge(file, agent);
-  // }
-
-  useChatAutoScroll(isLoading, messages);
-
   return (
-    <div
-      className={cn(
-        "h-full w-full flex flex-col justify-between bg-no-repeat bg-center transition-all"
-      )}
-      style={{
-        backgroundImage: messages.length < 1 ? `url(${bg.src})` : "none",
-        backgroundSize: 300,
-      }}
+    <ResizablePanelGroup
+      className="w-full flex flex-col justify-between transition-all overflow-hidden max-h-[calc(100vh_-_40px)]"
+      direction="horizontal"
     >
-      <div>
-        <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
-          <div className="flex justify-between">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center">
-                <h1 className="text-3xl font-bold">{agent?.name}</h1>
-                <div className="flex flex-col gap-2 ml-2">
-                  <p className="ml-2 mt-1 text-xs text-muted-foreground flex">
-                    <Info className="mr-1" size={16} />{" "}
-                    {_.uniqBy(knowledge, "name").length} docs
-                  </p>
-                </div>
-              </div>
-            </div>
-            <ChatActions
-              error={error}
-              isLoading={isLoading}
-              reload={reload}
-              messages={messages}
-              onClear={onClear}
-              onDelete={onDelete}
-              preview={preview}
+      <ResizablePanel defaultSize={100} minSize={60}>
+      <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
+        <div className="flex justify-between">
+          <div className="flex items-center gap-2">
+            <h1 className="text-3xl font-bold">{agent?.name}</h1>
+            <ChatTooltip
+              knowledge={agent?.knowledge}
+              isDeletingKnowledge={isDeletingKnowledge}
+              onDeleteKnowledge={onDeleteKnowledge}
             />
           </div>
-          <ChatHeader
-            preview={preview}
-            instructions={instructions}
+          <ChatActions
+            isLoading={isLoading}
             messages={messages}
+            onClear={onClear}
+            onDelete={onDelete}
+            preview={preview}
           />
         </div>
-        <ChatView messages={messages} isLoading={isLoading} />
+        <ChatHeader
+          preview={preview}
+          instructions={instructions}
+          messages={messages}
+        />
       </div>
-      <ChatSendForm
-        onSubmit={onSubmit}
-        inputValue={input}
-        onChange={handleInputChange}
+      <ChatView
+        messages={messages}
+        setMessages={setMessages}
+        isLoading={isLoading}
+        input={input}
+        handleInputChange={handleInputChange}
+        handleSubmit={handleSubmit}
         agent={agent}
         preview={preview}
-        isLoading={isLoading}
+        reload={reload}
+        onClear={onClear}
+        streamStarted={streamStarted}
       />
-    </div>
+      </ResizablePanel>
+      {/*{!preview && (*/}
+      {/*  <>*/}
+      {/*    <ResizableHandle withHandle />*/}
+      {/*    <ResizablePanel*/}
+      {/*      defaultSize={20}*/}
+      {/*      minSize={0}*/}
+      {/*      maxSize={50}*/}
+      {/*      className="px-4 text-center max-h-screen flex align-middle items-center"*/}
+      {/*    >*/}
+      {/*      <p>pdf view will be here in the next update</p>*/}
+      {/*      /!*<PdfViewer agent={agent} messages={messages} />*!/*/}
+      {/*    </ResizablePanel>*/}
+      {/*  </>*/}
+      {/*)}*/}
+    </ResizablePanelGroup>
   );
 }

@@ -96,7 +96,7 @@ function MultiSelect({
                   onChange(
                     selected.includes(option.value)
                       ? selected.filter((item) => item !== option.value)
-                      : [...selected, option.value]
+                      : [...selected, option.value],
                   );
                   setOpen(true);
                 }}
@@ -106,7 +106,7 @@ function MultiSelect({
                     "mr-2 h-4 w-4",
                     selected.includes(option.value)
                       ? "opacity-100"
-                      : "opacity-0"
+                      : "opacity-0",
                   )}
                 />
                 {option.label}
