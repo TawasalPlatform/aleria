@@ -81,7 +81,7 @@ export default function CreateAgentForm(props: CreateAgentFormProps) {
             key={item.doc_id}
           >
             <File size={16} className="mr-1" />
-            {item.name}
+            <span className="max-w-3/4 overflow-x-scroll">{item.name}</span>
             <X size={16} className="mr-1" onClick={() => onDelete(item.name)} />
           </span>
         ))}
