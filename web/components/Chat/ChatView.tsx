@@ -107,9 +107,7 @@ export default function ChatView({
             ))
           )}
           {isLoading && !streamStarted && (
-            <MessageBox role="assistant">
-              <Loader2 className="animate-spin text-primary" />
-            </MessageBox>
+            <Loader2 className="animate-spin text-primary" />
           )}
         </div>
 
