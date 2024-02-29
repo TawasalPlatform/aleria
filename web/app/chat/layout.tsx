@@ -5,28 +5,8 @@ import {
   ResizablePanel,
   ResizableHandle,
 } from "@/components/ui/resizable";
+import { SidebarLayout } from "@/components/Sidebar/SidebarLayout";
 
-export default function ChatLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <ResizablePanelGroup
-      direction="horizontal"
-      className="grid grid-cols-[20%_0%_80%]"
-    >
-      <ResizablePanel defaultSize={20} minSize={16}>
-        <Sidebar />
-      </ResizablePanel>
-      <ResizableHandle />
-      <ResizablePanel defaultSize={80} minSize={70}>
-        <div className="px-4 py-2 bg-destructive text-destructive-foreground text-sm font-semibold">
-          Technical works 2 February. Model is unstable.
-        </div>
-        {children}
-        <Toaster />
-      </ResizablePanel>
-    </ResizablePanelGroup>
-  );
-}
+const ChatLayout = SidebarLayout
+
+export default ChatLayout

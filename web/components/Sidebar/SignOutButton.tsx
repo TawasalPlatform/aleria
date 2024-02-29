@@ -1,9 +1,8 @@
 "use client";
 import { LogOut } from "lucide-react";
-import { signOutUser } from "@/lib/signOutUser";
+import { signOutUser } from "@/app/actions";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
 
 export const SignOutButton = () => {
   const router = useRouter();
@@ -21,8 +20,10 @@ export const SignOutButton = () => {
   };
 
   return (
-    <button onClick={onSubmit} className="flex align-middle items-center">
-      <LogOut size={16} className="mr-1" /> Logout
-    </button>
+    <form action={onSubmit}>
+      <button className="flex align-middle items-center">
+        <LogOut size={16} className="mr-1" /> Logout
+      </button>
+    </form>
   );
 };

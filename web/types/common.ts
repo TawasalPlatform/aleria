@@ -7,6 +7,7 @@ export type Agent = {
   knowledge: Knowledge[];
   id: string;
   history: Message[];
+  created_at?: string;
 };
 
 export type Knowledge = { name: string; doc_id: string };

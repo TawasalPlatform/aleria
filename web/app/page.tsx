@@ -1,10 +1,12 @@
 import bg from "@/public/aleria.png";
 import Sidebar from "@/components/Sidebar";
+import { SidebarLayout } from "@/components/Sidebar/SidebarLayout";
+import { SidebarHeader } from "@/components/Sidebar/SidebarHeader";
 
-export default function Chat() {
+export default function Home() {
   return (
-    <div className="grid grid-cols-[20%_80%]">
-      <Sidebar />
+    <SidebarLayout>
+      <SidebarHeader />
       <div
         className="h-full w-full flex flex-col justify-between bg-no-repeat bg-center transition-all dark:saturate-200"
         style={{
@@ -12,6 +14,6 @@ export default function Chat() {
           backgroundSize: 300,
         }}
       />
-    </div>
+    </SidebarLayout>
   );
 }

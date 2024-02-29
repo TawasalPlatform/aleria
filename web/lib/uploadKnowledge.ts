@@ -17,11 +17,14 @@ export const uploadKnowledge = async (file: File) => {
     );
 
     const { data }: { data: Document[] } = await response.json();
-    const uploadedFile: Knowledge = {
-      name: data[0].doc_metadata.file_name,
-      doc_id: data[0].doc_id
-    };
-    return uploadedFile;
+    const uploadedFiles: Knowledge[] = [];
+    data.map(({doc_id, doc_metadata}) => {
+      uploadedFiles.push({
+        name: doc_metadata.file_name,
+        doc_id,
+      })
+    })
+    return uploadedFiles;
   } catch (err) {
     console.log(`uploading file ${file.name}: ${err}`);
     throw err;

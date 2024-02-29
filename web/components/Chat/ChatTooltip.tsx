@@ -23,7 +23,7 @@ export const ChatTooltip = ({
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger>
-          <p className="ml-2 mt-1 text-sm text-muted-foreground flex align-middle items-center">
+          <p className="text-sm text-muted-foreground flex align-middle items-center md:text-nowrap">
             <Info className="mr-1" size={18} />{" "}
             {_.uniqBy(knowledge, "name").length} docs
           </p>
@@ -31,8 +31,8 @@ export const ChatTooltip = ({
         {knowledge && knowledge?.length > 0 && (
           <TooltipContent side="bottom" avoidCollisions>
             <ul className="list-disc py-2 pl-4 flex-col gap-1">
-              {_.uniqBy(knowledge, "name").map(({ name }) => (
-                <li key={name} className="flex items-center gap-1">
+              {_.uniqBy(knowledge, "name").map(({ name }, index) => (
+                <li key={index} className="flex items-center gap-1">
                   <a
                     href={`${process.env.NEXT_PUBLIC_API_URL}/data/docs/${name}`}
                     className="text-blue-600"

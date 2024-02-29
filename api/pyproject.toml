@@ -2,13 +2,17 @@
 name = "api"
 version = "0.1.0"
 description = ""
-authors = ["timothy <git@timothyklim.com>"]
+authors = ["timothy", "mark", "david"]
 readme = "README.md"
+
+[tool.poetry.scripts]
+dev = "api.dev:run"
+prod = "api.prod:run"
 
 [tool.poetry.dependencies]
 python = "^3.11"
-fastapi = "^0.105.0"
-uvicorn = "^0.24.0.post1"
+fastapi = "^0.109.2"
+uvicorn = "^0.27.1"
 python-multipart = "^0.0.6"
 chromadb = "^0.4.20"
 frontend = "^0.0.3"
@@ -28,11 +32,19 @@ playwright = "^1.40.0"
 sentence-transformers = "^2.2.2"
 aiofiles = "^23.2.1"
 aiohttp = "^3.9.3"
+python-docx = "^1.1.0"
+nanoid = "^2.0.0"
+aiortc = "^1.7.0"
+aiohttp-cors = "^0.7.0"
+resend = "^0.7.2"
+markdown2 = "^2.4.12"
+partial-json-parser = "^0.1.2.1"
+nest-asyncio = "^1.6.0"
 
 [tool.poetry.group.cuda]
 optional = true
 [tool.poetry.group.cuda.dependencies]
-vllm = "^0.2.7"
+vllm = "^0.3.2"
 
 [build-system]
 requires = ["poetry-core"]

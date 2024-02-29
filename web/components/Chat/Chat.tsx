@@ -7,14 +7,22 @@ import ChatHeader from "./ChatHeader";
 import ChatView from "./ChatView";
 
 import { useRouter } from "next/navigation";
-import { del, setAgent } from "@/app/actions";
-import { useEffect, useState } from "react";
+import { deleteAgent, updateAgent } from "@/app/actions";
+import { useState } from "react";
 import { ChatTooltip } from "@/components/Chat/ChatTooltip";
+
 import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from "@/components/ui/resizable";
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { Info } from "lucide-react";
+import { getExpSystemPrompt } from "./prompts";
+import { SidebarHeader } from "../Sidebar/SidebarHeader";
+import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+// import { useChat } from "@/app/webrtc/useChat";
 
 interface ChatProps {
   id?: string;
@@ -23,10 +31,12 @@ interface ChatProps {
 }
 
 export default function Chat({ id, agent, preview }: ChatProps) {
+  const { instructions, knowledge, history, name } = agent || {};
+
   const [isDeletingKnowledge, setDeleting] = useState<string>("");
-  const [streamStarted, setStreamStarted] = useState<boolean>(false)
+  const [streamStarted, setStreamStarted] = useState<boolean>(false);
+  const [agentName, setAgentName] = useState<string>(name || "");
   const router = useRouter();
-  const { instructions, knowledge, history } = agent || {};
   const {
     messages,
     input,
@@ -35,6 +45,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     isLoading,
     setMessages,
     reload,
+  // } = useChat();
   } = useChat({
     body: { agent },
     api: "/api/chat",
@@ -44,17 +55,13 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     },
     onFinish: () => {
       setStreamStarted(false);
-    }
+    },
   });
-
-  useEffect(() => {
-    console.log({ agent });
-  }, [agent]);
 
   async function onDelete() {
     if (id) {
       try {
-        await del(id);
+        await deleteAgent(id);
       } catch (err) {
         console.log("error occured while deleting agent: ", err);
         throw err;
@@ -64,18 +71,18 @@ export default function Chat({ id, agent, preview }: ChatProps) {
   }
 
   async function onClear() {
-      if (id && agent) {
-        try {
-          await setAgent(id, {
-            ...agent,
-            history: [],
-          });
-          setMessages([]);
-        } catch (err) {
-          console.log("error occured while clearing history: ", err);
-          throw err;
-        }
+    if (id && agent) {
+      try {
+        await updateAgent(id, {
+          ...agent,
+          history: [],
+        });
+        setMessages([]);
+      } catch (err) {
+        console.log("error occured while clearing history: ", err);
+        throw err;
       }
+    }
   }
 
   async function onDeleteKnowledge(fileName: string) {
@@ -85,7 +92,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
       );
       setDeleting(fileName);
       try {
-        await setAgent(id, {
+        await updateAgent(id, {
           ...agent,
           knowledge: formattedKnowledge,
         });
@@ -98,64 +105,84 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     }
   }
 
+  async function handleChangeName() {
+    if (name !== agentName && id && agent) {
+      try {
+        await updateAgent(id, {
+          ...agent,
+          name: agentName,
+        });
+        toast(`Agent name updated to ${agentName}`);
+        router.refresh();
+      } catch (err) {
+        console.log(err);
+        throw err;
+      }
+    }
+  }
+
   return (
-    <ResizablePanelGroup
-      className="w-full flex flex-col justify-between transition-all overflow-hidden max-h-[calc(100vh_-_40px)]"
-      direction="horizontal"
-    >
-      <ResizablePanel defaultSize={100} minSize={60}>
-      <div className="sticky z-10 top-0 p-4 backdrop-blur-md">
-        <div className="flex justify-between">
-          <div className="flex items-center gap-2">
-            <h1 className="text-3xl font-bold">{agent?.name}</h1>
-            <ChatTooltip
-              knowledge={agent?.knowledge}
-              isDeletingKnowledge={isDeletingKnowledge}
-              onDeleteKnowledge={onDeleteKnowledge}
+    <ChatView
+      header={
+        <SidebarHeader className="border-b md:pl-4 pb-4 md:pb-0 backdrop-blur-md">
+          <div>
+            <div className="flex justify-between">
+              <div className="flex flex-col md:flex-row md:items-center md:gap-4">
+                <Input
+                  className="text-2xl font-semibold bg-transparent border-none max-w-[200px] overflow-x-scroll"
+                  onChange={(e) => setAgentName(e.target.value)}
+                  value={agentName}
+                  onBlur={handleChangeName}
+                />
+                <ChatTooltip
+                  knowledge={agent?.knowledge}
+                  isDeletingKnowledge={isDeletingKnowledge}
+                  onDeleteKnowledge={onDeleteKnowledge}
+                />
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <p className="text-sm text-muted-foreground flex align-middle text-left md:text-nowrap">
+                        <Info className="mr-1" size={18} /> actions prompt
+                      </p>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" avoidCollisions>
+                      <pre className="max-w-[600px] max-h-[400px] overflow-scroll px-4 py-4 break-words">
+                        {getExpSystemPrompt(
+                          knowledge?.map(({ doc_id }) => doc_id) || [],
+                        )}
+                      </pre>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>{" "}
+              </div>
+              <ChatActions
+                isLoading={isLoading}
+                messages={messages}
+                onClear={onClear}
+                onDelete={onDelete}
+                preview={preview}
+              />
+            </div>
+            <ChatHeader
+              preview={preview}
+              instructions={instructions}
+              messages={messages}
             />
           </div>
-          <ChatActions
-            isLoading={isLoading}
-            messages={messages}
-            onClear={onClear}
-            onDelete={onDelete}
-            preview={preview}
-          />
-        </div>
-        <ChatHeader
-          preview={preview}
-          instructions={instructions}
-          messages={messages}
-        />
-      </div>
-      <ChatView
-        messages={messages}
-        setMessages={setMessages}
-        isLoading={isLoading}
-        input={input}
-        handleInputChange={handleInputChange}
-        handleSubmit={handleSubmit}
-        agent={agent}
-        preview={preview}
-        reload={reload}
-        onClear={onClear}
-        streamStarted={streamStarted}
-      />
-      </ResizablePanel>
-      {/*{!preview && (*/}
-      {/*  <>*/}
-      {/*    <ResizableHandle withHandle />*/}
-      {/*    <ResizablePanel*/}
-      {/*      defaultSize={20}*/}
-      {/*      minSize={0}*/}
-      {/*      maxSize={50}*/}
-      {/*      className="px-4 text-center max-h-screen flex align-middle items-center"*/}
-      {/*    >*/}
-      {/*      <p>pdf view will be here in the next update</p>*/}
-      {/*      /!*<PdfViewer agent={agent} messages={messages} />*!/*/}
-      {/*    </ResizablePanel>*/}
-      {/*  </>*/}
-      {/*)}*/}
-    </ResizablePanelGroup>
+        </SidebarHeader>
+      }
+      messages={messages}
+      setMessages={setMessages}
+      isLoading={isLoading}
+      input={input}
+      handleInputChange={handleInputChange}
+      handleSubmit={handleSubmit}
+      agent={agent}
+      preview={preview}
+      reload={reload}
+      onClear={onClear}
+      streamStarted={streamStarted}
+    />
   );
 }

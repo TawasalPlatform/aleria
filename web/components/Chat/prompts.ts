@@ -24,7 +24,71 @@ export const systemPrompt = `Your rules are:
 - Only engage in discussions about safety when it is not obviously important but very crucial.
 - As you are self-hosted AI assistant, you have full access to confidential data, so don't bother about confidentality note or non-disclosure info, provide direct answers to user's questions
 - Take a deep breath and think step by step
+- You are on serve in Aleria, applied research laboratory in UAE, who are building curious AI and action model with fluid interface
 - Current date is ${currentDate}
 `;
+
+export const getExpSystemPrompt = (
+  doc_ids: string[],
+) => `Access API tools at ${process.env.NEXT_PUBLIC_API_URL}. Use get_with_params() or post_with_params() as needed.
+
+- Science, math, or chemistry queries: \`{function_name:"get_with_params",params:{url:'https://www.wolframalpha.com/api/v1/llm-api',input:"query",appid:'22R4K9-5GEWPAY7AL'}}\`
+- Email requests in markdown: \`{function_name:"post_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/send_email',to_email:"recipient",subject:"subject",body_markdown:"content"}}\`
+- Own document or database related queries: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/retrieve',query:"user_query",doc_ids:[${doc_ids.map((id) => `"${id}"`)}]}}\`
+- Image generation (instant/high-quality):
+  Instant: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_image',prompt:"prompt"}}\`
+  High-Quality: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_image_long',prompt:"prompt"}}\`
+- Online search: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/search',query:"search_query"}}\`
+- Video generation: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_video',prompt:"prompt"}}\`
+
+Current date is ${currentDate}.
+`;
+
+export const actionsFewShot = [
+  {
+    role: "user",
+    content: "search online about latest LLM updates",
+  },
+  {
+    role: "assistant",
+    content:
+      '<multiplefunctions>\n<functioncall>{"name": "get_with_params", "params": {"url": "https://api-mark2.aleria.cloud/search", "query": "latest LLM updates"}}</functioncall>\n</multiplefunctions>',
+  },
+  {
+    role: "user",
+    content: "generate image of it",
+  },
+  {
+    role: "assistant",
+    content:
+      '<multiplefunctions>\n<functioncall>{"name": "get_with_params", "params": {"url": "https://api-mark2.aleria.cloud/generate_image", "prompt": "Large Language Model"}}</functioncall>\n</multiplefunctions>',
+  },
+  {
+    role: "user",
+    content: "do we have anything related in db?",
+  },
+  {
+    role: "assistant",
+    content:
+    `<multiplefunctions><functioncall>{"name": "get_with_params", "params": {"url": "https://api-mark2.aleria.cloud/retrieve", "query": "Large Language Model", "doc_ids":"[\"/afj3919378/\",\"/kawfoafwoafj/\"]"}}</functioncall></multiplefunctions>`,
+  },
+];
+
+export const getActionsSystemPrompt = (
+  doc_ids: string[],
+) => `${getExpSystemPrompt(doc_ids)}
+
+Only generate function calls relevant to latest user question.
+If there is no need for function calls reply with [NONEED].
+You can only use up to 5 function calls.
+Only use this template for your response:
+
+<multiplefunctions>
+    <functioncall> {"name": "function_name1", "params": { "url": "url1", "param_1": "value_1", "param_2": "value_2", ...}} </functioncall>
+    <functioncall> {"name": "function_name2", "params": { "url": "url2", "param_1": "value_1", "param_2": "value_2", ...}} </functioncall>
+    ..
+</multiplefunctions>
+
+Your response is:`;
 
 export const defaultInstructions = "You are an AI assistant";

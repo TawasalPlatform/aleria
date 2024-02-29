@@ -21,24 +21,7 @@ interface ChatActions {
 export default function ChatActions(props: ChatActions) {
   const { messages, preview, isLoading, onClear, onDelete } = props;
   return (
-    <div className="flex gap-4 items-center">
-      {messages.length > 0 && (
-        <Alert
-          btn={
-            <Button
-              disabled={isLoading}
-              size="sm"
-              variant="ghost"
-              className="text-muted-foreground mr-1"
-            >
-              <X size={16} className="mr-1" />
-              Clear Chat
-            </Button>
-          }
-          title={'Do you really want to clear chat?'}
-          onAccept={onClear}
-        />
-      )}
+    <div className="flex gap-4 p-4 md:items-center">
       {!preview && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -47,7 +30,21 @@ export default function ChatActions(props: ChatActions) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={e => e.preventDefault()}>
+            {messages.length > 0 && (
+              <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                <Alert
+                  btn={
+                    <div className="flex items-center">
+                      <X size={16} className="mr-1" />
+                      Clear Chat
+                    </div>
+                  }
+                  title={"Do you really want to clear chat?"}
+                  onAccept={onClear}
+                />
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
               <Alert
                 btn={
                   <div className="flex items-center">
@@ -55,7 +52,7 @@ export default function ChatActions(props: ChatActions) {
                     Delete Agent
                   </div>
                 }
-                title={'Do you really want to delete this agent?'}
+                title={"Do you really want to delete this agent?"}
                 onAccept={onDelete}
               />
             </DropdownMenuItem>

@@ -1,9 +1,15 @@
 import { Agent, ChatMessage, ChatQuery } from "@/types/common";
-import { Message as AiMessage, StreamingTextResponse, nanoid } from "ai";
+import { Message as Message, StreamingTextResponse, nanoid } from "ai";
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
-import { temperature, model } from "@/components/Chat/prompts";
+import {
+  temperature,
+  model,
+  // getActionsHistory,
+  actionsFewShot,
+  getActionsSystemPrompt,
+} from "@/components/Chat/prompts";
 
-import { setAgent } from "@/app/actions";
+import { updateAgent } from "@/app/actions";
 import {
   systemPrompt as prompt,
   defaultInstructions,
@@ -11,42 +17,64 @@ import {
 import { getChatResponse } from "@/lib/getChatResponse";
 import { clearContext } from "@/lib/clearContext";
 
-// export const runtime = "edge";
 export const maxDuration = 300;
-
-type Message = AiMessage & {
-  source?: string | null;
-};
 
 interface RequestBody {
   messages: Message[];
   agent: Agent;
 }
 
+type ChatQueryWithActions = ChatQuery & {
+  actions: {
+    enabled?: boolean;
+    messages?: any; // fuck ts
+  };
+};
+
 export async function POST(req: Request) {
   // consts
   const { messages, agent }: RequestBody = await req?.json();
-  const { name, id } = agent;
+  const { name, id, knowledge } = agent;
   const instructions = agent.instructions || defaultInstructions;
 
   const systemPrompt = `Your name is ${name}. Strictly act this: ${instructions}. ${prompt}`;
+  const clearedMessages = clearContext(messages).filter(
+    ({ role }) => role !== "system",
+  );
 
   const messagesWithSystemPrompt: ChatMessage[] = [
     {
       role: "system",
       content: systemPrompt,
     },
-    ...clearContext(messages),
+    ...clearedMessages,
   ];
 
   console.log("messages:", messagesWithSystemPrompt);
 
-  const chatBody: ChatQuery & { doc_ids: string[] } = {
+  const actionsN = -4;
+
+  const chatBody: ChatQueryWithActions = {
     stream: true,
     model: model,
     max_tokens: 2048,
-    doc_ids: agent.knowledge.map((knowledge) => knowledge.doc_id),
     messages: messagesWithSystemPrompt,
+    actions: {
+      enabled: true,
+      messages: [
+        {
+          role: "system",
+          content: `Example of dialogue with using actions below:\n${JSON.stringify(actionsFewShot, null, 2)}`,
+        },
+        ...clearedMessages.slice(actionsN),
+        {
+          role: "system",
+          content: getActionsSystemPrompt(
+            knowledge.map(({ doc_id }) => doc_id),
+          ),
+        },
+      ],
+    },
     temperature: temperature,
   };
 
@@ -60,15 +88,15 @@ export async function POST(req: Request) {
         JSON.stringify(
           {
             agent,
-            messagesWithSystemPrompt,
+            chatBody,
             completion,
           },
           null,
-          2
-        )
+          2,
+        ),
       );
 
-      await setAgent(id, {
+      await updateAgent(id, {
         ...agent,
         history: [
           ...messages,

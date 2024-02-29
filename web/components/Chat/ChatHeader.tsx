@@ -15,9 +15,11 @@ export default function ChatHeader({
 }: ChatHeader) {
   return (
     <>
-      <p className="text-sm text-muted-foreground mt-4 whitespace-pre-wrap">
-        {instructions}
-      </p>
+      {instructions && (
+        <p className="text-sm text-muted-foreground mt-4 whitespace-pre-wrap">
+          {instructions}
+        </p>
+      )}
       {messages.length > 0 && preview && (
         <Alert className="flex mt-2 gap-2 max-w-fit" variant="destructive">
           <AlertCircle className="h-4 w-4" />
