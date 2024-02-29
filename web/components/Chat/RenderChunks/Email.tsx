@@ -17,7 +17,7 @@ export const Email = ({ result, params }: { params?: any; result?: any }) => {
             <AvatarImage alt={params.to_email} />
             <AvatarFallback>
               {params.to_email
-                .split(" ")
+                ?.split(" ")
                 .map((chunk: string) => chunk[0])
                 .join("")}
             </AvatarFallback>
