@@ -13,13 +13,7 @@ const supabase = createClient(supabaseLink, supabaseAnon);
 
 export async function createAgent(
   id: string,
-  // formData: FormData,
-  // knowledge: Knowledge[],
 ) {
-  // const name = formData.get("name");
-  // const description = formData.get("descriptions");
-  // const instructions = formData.get("instructions");
-
   const sb = () => {
     cookies().getAll();
     return createServerActionClient({ cookies });
