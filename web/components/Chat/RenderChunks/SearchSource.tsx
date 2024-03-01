@@ -29,7 +29,7 @@ export const SearchSource = memo(
           <Book size={16} />
           Sources:
         </p>
-        <div className="grid md:grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
           {props.sources.map((source, index) => {
             const domain = new URL(source.link).hostname;
 
@@ -41,7 +41,10 @@ export const SearchSource = memo(
                 className="flex items-center gap-2 justify-between rounded-full px-4 py-2 bg-card text-sm text-muted-foreground border hover:bg-primary/20 cursor-pointer"
               >
                 <p className="overflow-x-hidden truncate">
-                  {index + 1}. {domain}
+                  {domain.replace("www.", "")}{" "}
+                  <sup className="text-muted-foreground/50 ml-[2px]">
+                    {index + 1}
+                  </sup>
                 </p>
                 <img
                   src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
