@@ -21,7 +21,7 @@ from api.chat.completions.utils.create_logprobs import create_logprobs
 from api.chat.tools.routes import process_docx, process_pdf
 from api.chat.tools.tools import get_with_params, post_with_params
 from api.utils.args import parse_args
-from api.utils.logs import send_log_to_supabase
+from api.utils.logs import create_logger
 
 from fastapi import APIRouter, Request, UploadFile
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -51,28 +51,29 @@ import json
 
 import time
 
-logger = logging.getLogger("completion")
+
+logger = create_logger("completion")
 logger.setLevel("INFO")
 
 router = APIRouter()
-
 
 @router.post("/v1/chat/completions")
 async def create_chat_completion(request: ChatCompletionRequestWithDocs):
     engine = get_engine()
     tokenizer = get_engine_tokenizer()
+    logger.extra["user_id"] = request.user_id
     logger.info(f"req : {str(request)}")
 
     async def completion_stream_generator() -> AsyncGenerator[str, None]:
         # if await check_model(request):
-        #     logger.info("WRONG MODEL NAME")
+        #     user_specific_logger.info("WRONG MODEL NAME")
 
         # system_messages = [a for a in request.messages if a.get("role") == "system"]
         # if system_messages:
         #     system_prompt = system_messages[-1].get("content")
         # else:
         #     system_prompt = None
-        # logger.info(f"user system prompt: {system_prompt}")
+        # user_specific_logger.info(f"user system prompt: {system_prompt}")
         # request.messages = [a for a in request.messages if a.get("role") != "system"]
 
         # CONTEXT_MESSAGES = -5
@@ -83,7 +84,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
                 a["content"] = a["content"].strip()
                 a["role"] = a["role"].strip()
             except Exception as e:
-                print(str(e))
+                logger.info(str(e))
                 pass
 
         model_name, request_id, created_time, chunk_object_type = setup_completions(
@@ -96,7 +97,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
                     a["content"] = a["content"].strip()
                     a["role"] = a["role"].strip()
                 except Exception as e:
-                    print(str(e))
+                    logger.info(str(e))
                     pass
 
             fcalls = await function_calls(
@@ -186,7 +187,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         ):
             FINAL_RES.append(data)
             yield data
-        # logger.info(f"FINAL_RESULT: {FINAL_RES}")
+        # user_specific_logger.info(f"FINAL_RESULT: {FINAL_RES}")
         try:
             result = []
             for chunk in FINAL_RES:
@@ -197,7 +198,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
                 )
             FINAL_RES = "".join(result)
             logger.info(f"FINAL_RESULT clean: {FINAL_RES}")
-            await send_log_to_supabase(str(FINAL_RES))
+            await logger.info(str(FINAL_RES))
         except Exception as e:
             logger.info(f"FINAL_RESULT extraction error: {str(e)}")
         yield "data: [DONE]\n\n"
@@ -215,6 +216,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
             total.append(res)
         except Exception as e:
             print(f"generator parse error {str(e)}")
+            logger.info(f"generator parse error {str(e)}")
 
     model_name, request_id, created_time, _ = setup_completions(request)
     total = [a for a in total if a]
@@ -546,13 +548,16 @@ async def function_calls(messages, engine, sampling_params, old_tokenizer):
                 return None
         except Exception as e:
             print(f"EXCEPTION AT FCALLS {str(e)}")
+            logger.info(f"EXCEPTION AT FCALLS {str(e)}")
             return None
         if extractions[-1]:
             print(f"FCALL RETURN: {extractions[-1]}")
+            logger.info(f"FCALL RETURN: {extractions[-1]}")
             return extractions[-1]
         return None
     except Exception as e:
         print(f"AT FUNCTION CALLS:{e}")
+        logger.info(f"AT FUNCTION CALLS:{e}")
         return None
 
 
@@ -578,7 +583,7 @@ async def upload_knowledge(file: UploadFile):
         # Возвращение списка документов в ответе
         return JSONResponse(content={"data": document_data})
     except Exception as e:
-        print(str(e))
+        logger.info(str(e))
 
 
 @router.get("/v1/models")

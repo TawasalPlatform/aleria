@@ -2,6 +2,7 @@ import asyncio
 import logging
 from typing import AsyncGenerator
 from api.chat.llm.engine import Engine
+from api.utils.logs import create_logger
 from nanoid import generate as nanoid
 from api.chat.webrtc.conversations.converstaion import Conversation
 from vllm import RequestOutput
@@ -11,7 +12,7 @@ from vllm.engine.async_llm_engine import AsyncLLMEngine
 from vllm.sampling_params import SamplingParams
 from vllm.transformers_utils.tokenizer import get_tokenizer
 
-logger = logging.getLogger("webrtc.conversation.llm")
+logger = create_logger("webrtc.conversation.llm")
 
 
 class LLMConversation(Conversation):

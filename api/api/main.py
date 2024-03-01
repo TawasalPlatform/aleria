@@ -54,5 +54,4 @@ app.include_router(tools_router)
 
 @app.on_event("startup")
 async def startup_event():
-
     nest_asyncio.apply()

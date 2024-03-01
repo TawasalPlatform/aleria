@@ -12,6 +12,7 @@ from api.chat.tools.useapi.generate_image_from_prompt_long import (
 )
 from api.chat.tools.useapi.generate_video_from_prompt import generate_video_from_prompt
 from api.chat.tools.search_service import SearchService
+from api.utils.logs import create_logger
 from bs4 import BeautifulSoup
 from docx import Document
 from fastapi import APIRouter, HTTPException, Query, Request, UploadFile
@@ -25,7 +26,7 @@ import resend
 from vllm import SamplingParams
 from vllm.utils import random_uuid
 
-logger = logging.getLogger("tools")
+logger = create_logger("tools")
 
 
 router = APIRouter()
@@ -77,10 +78,10 @@ async def process_docx(file: UploadFile):
                     ids.append(page_id)
                 # print(f'PARSED DOCX: page_text{page_text}, page_metadata{page_metadata}, page_id{page_id}')
             except Exception as e:
-                print(f"docx ingest error: {str(e)}")
+                logger.error(f"docx ingest error: {str(e)}")
         return documents, metadatas, ids
     except Exception as e:
-        print(str(e))
+        logger.error(f"Error processing docx: {str(e)}")
 
 
 @router.get("/search")
@@ -118,16 +119,16 @@ resend.api_key = "re_FYicP8ec_PEv72Jkbk61JYuJ2K5QYjZVV"
 
 @router.post("/send_email")
 async def send_email(request: EmailSchema):
-    print("START EMAIL")
-    print(request.body_markdown)
+    logger.info("START EMAIL")
+    logger.info(request.body_markdown)
     markdown = markdown2.markdown(request.body_markdown)
     soup = BeautifulSoup(markdown, "html.parser")
     if not str(soup):
-        print("html parse failed")
+        logger.info("html parse failed")
         soup = BeautifulSoup(request.body_markdown, "html.parser")
 
     if not str(soup):
-        print("extracting text")
+        logger.info("extracting text")
         soup = soup.get_text(separator=" ", strip=True)
 
     soup = str(soup)
@@ -240,10 +241,10 @@ async def retrieve(query: str, doc_ids: Optional[List[str]] = Query(None)):
                 "documents": documents,
                 # "doc_ids": doc_ids,
             }
-            print(f"retrieve enpoint res: {ret}")
+            logger.info(f"retrieve enpoint res: {ret}")
             return ret
     except Exception as e:
-        print(str(e))
+        logger.error(f"retrieve error: {str(e)}")
         return {"error": "No relevant docs found"}
 
 
@@ -276,7 +277,7 @@ async def generate_image(prompt: str):  # , stream: bool = False):
     # else:
     total = []
     async for update in gen:
-        print(f"imagegen stream {str(update)}")
+        logger.info(f"imagegen stream {str(update)}")
         total.append(update)
     if total:
         return JSONResponse(content=total[-1])

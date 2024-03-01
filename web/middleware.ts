@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createMiddlewareClient } from '@supabase/auth-helpers-nextjs'
 
 export const config = {
-  matcher: ["/", "/create", "/chat", "/chat/:id*", "/api/chat"],
+  matcher: ["/", "/create", "/chat", "/chat/:id*", "/api/chat", "/logs"],
 };
 
 export async function middleware(req: NextRequest) {

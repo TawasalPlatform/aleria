@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Trash2, X, MoreVertical } from "lucide-react";
+import { Trash2, X, MoreVertical, FileClock } from "lucide-react";
 import { Message } from "ai";
 import {
   DropdownMenuContent,
@@ -9,6 +9,7 @@ import {
 import React from "react";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 import { Alert } from "@/components/Chat/Alert";
+import Link from "next/link";
 
 interface ChatActions {
   isLoading: boolean;
@@ -56,6 +57,16 @@ export default function ChatActions(props: ChatActions) {
                 onAccept={onDelete}
               />
             </DropdownMenuItem>
+            {process.env.NODE_ENV === 'development' && (
+              <DropdownMenuItem>
+                <Link href={'/logs'}>
+                  <div className="flex items-center">
+                    <FileClock size={16} className="mr-1" />
+                    Check logs
+                  </div>
+                </Link>
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       )}

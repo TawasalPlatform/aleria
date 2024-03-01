@@ -1,4 +1,5 @@
 import logging
+from api.utils.logs import create_logger
 from vllm.entrypoints.openai.protocol import (
     ChatCompletionResponseStreamChoice,
     ChatCompletionStreamResponse,
@@ -8,7 +9,7 @@ from vllm.entrypoints.openai.protocol import (
 from vllm.outputs import RequestOutput
 
 
-logger = logging.getLogger("app")
+logger = create_logger("app")
 
 
 async def handle_response_stream(

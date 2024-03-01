@@ -1,8 +1,10 @@
 import logging
+from api.utils.logs import create_logger
 from vllm.utils import random_uuid
 import time
 
-logger = logging.getLogger("completions")
+
+logger = create_logger("completions")
 
 
 def setup_completions(request):

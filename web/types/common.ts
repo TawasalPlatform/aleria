@@ -30,6 +30,7 @@ export interface ChatQuery {
   model: string;
   temperature: number;
   messages: ChatMessage[];
+  user_id: string;
   max_tokens?: number;
   stream?: boolean;
 }

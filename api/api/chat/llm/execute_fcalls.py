@@ -1,9 +1,14 @@
+import logging
 from api.chat.completions.utils.get_chunk_json import get_chunk_json
+from api.utils.logs import create_logger
 from vllm.utils import random_uuid
 
 
 import json
 import time
+
+
+logger = create_logger("tools")
 
 
 async def execute_fcalls(
@@ -41,10 +46,10 @@ async def execute_fcalls(
 
                 try:
                     json.loads(result)
-                    print("FCALL RES IS STRING")
+                    logger.info("FCALL RES IS STRING")
                 except:
                     result = json.dumps(result)
-                    print("FCALL RES IS OBJECT, CASTING TO STRING")
+                    logger.info("FCALL RES IS OBJECT, CASTING TO STRING")
                 result = (
                     json.dumps(
                         {
@@ -67,10 +72,10 @@ async def execute_fcalls(
                 try:
                     yield f"data: {data}\n\n"
                 except Exception as e:
-                    print(f"STREAM YIELD FAIL: {str(e)}")
+                    logger.info(f"STREAM YIELD FAIL: {str(e)}")
                 try:
                     yield result
                 except Exception as e:
-                    print(f"CONTEXT YIELD FAIL: {str(e)}")
+                    logger.info(f"CONTEXT YIELD FAIL: {str(e)}")
             except Exception as e:
-                print(e)
+                logger.info(e)

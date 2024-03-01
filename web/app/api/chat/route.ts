@@ -16,6 +16,8 @@ import {
 } from "@/components/Chat/prompts";
 import { getChatResponse } from "@/lib/getChatResponse";
 import { clearContext } from "@/lib/clearContext";
+import { cookies } from "next/headers";
+import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
 
 export const maxDuration = 300;
 
@@ -33,6 +35,12 @@ type ChatQueryWithActions = ChatQuery & {
 
 export async function POST(req: Request) {
   // consts
+  const sb = () => {
+    cookies().getAll();
+    return createServerActionClient({ cookies });
+  };
+  const userData = await sb().auth.getUser();
+  const user = userData?.data?.user?.id || '';
   const { messages, agent }: RequestBody = await req?.json();
   const { name, id, knowledge } = agent;
   const instructions = agent.instructions || defaultInstructions;
@@ -58,6 +66,7 @@ export async function POST(req: Request) {
     stream: true,
     model: model,
     max_tokens: 2048,
+    user_id: user,
     messages: messagesWithSystemPrompt,
     actions: {
       enabled: true,

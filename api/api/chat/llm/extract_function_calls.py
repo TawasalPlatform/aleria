@@ -1,5 +1,10 @@
+import logging
+from api.utils.logs import create_logger
 from partial_json_parser import loads
 import re
+
+
+logger = create_logger("app")
 
 
 def extract_function_calls(completion):
@@ -16,9 +21,10 @@ def extract_function_calls(completion):
                 res.append(fn_call)
             except Exception as e:
                 print(f"EXCEPTION AT FCALL {match}:")
-                print(str(e))
+                logger.info(f"EXCEPTION AT FCALL {match}:")
         if res:
             return res
         return None
     except Exception as e:
         print("EXCEPTION AT FCALL" + str(e))
+        logger.info("EXCEPTION AT FCALL" + str(e))
