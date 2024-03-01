@@ -1,12 +1,14 @@
 import logging
 from datetime import datetime
+import sys
 import time
 from types import TracebackType
 from typing import Mapping, Optional
 
 import supabase
 
-logging.getLogger('httpx').setLevel(logging.WARNING)
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
 
 class SupabaseLoggingHandler(logging.Handler):
     def __init__(self, *args, **kwargs):
@@ -30,7 +32,7 @@ class SupabaseLoggingHandler(logging.Handler):
             print(f"Error logging to Supabase: {e}")
 
 
-handlers = [logging.StreamHandler(), SupabaseLoggingHandler()]
+handlers = [logging.StreamHandler(sys.stdout), SupabaseLoggingHandler()]
 
 
 class ContextLogger(logging.Logger):

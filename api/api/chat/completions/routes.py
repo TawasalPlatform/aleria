@@ -57,6 +57,7 @@ logger.setLevel("INFO")
 
 router = APIRouter()
 
+
 @router.post("/v1/chat/completions")
 async def create_chat_completion(request: ChatCompletionRequestWithDocs):
     engine = get_engine()
@@ -198,7 +199,7 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
                 )
             FINAL_RES = "".join(result)
             logger.info(f"FINAL_RESULT clean: {FINAL_RES}")
-            await logger.info(str(FINAL_RES))
+            logger.info(str(FINAL_RES))
         except Exception as e:
             logger.info(f"FINAL_RESULT extraction error: {str(e)}")
         yield "data: [DONE]\n\n"

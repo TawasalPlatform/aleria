@@ -11,11 +11,16 @@ export async function middleware(req: NextRequest) {
 
   const { data, error } = await supabase.auth.refreshSession();
   const { session, user } = data;
+  const { pathname } = req.nextUrl
+
+  if (process.env.NODE_ENV === "production" && pathname === '/logs') {
+    return NextResponse.redirect(new URL('/', req.url))
+  }
 
   if (!user) {
     return NextResponse.redirect(new URL('/auth/sign-in', req.url))
   }
-  if(error) {
+  if (error) {
     console.log('error: ', error)
   }
   return res;
