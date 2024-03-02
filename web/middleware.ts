@@ -2,25 +2,31 @@ import { updateSession } from "@/supabase/middleware";
 import { createClient } from "@/supabase/server";
 import { NextRequest } from "next/server";
 
-export async function middleware(request: NextRequest) {
+export async function middleware(req: NextRequest) {
   const supabase = createClient();
+
+  const { nextUrl } = req;
 
   const isLoggedIn = (await supabase.auth.getUser()).data.user;
   const isAuthRoute = ["/auth/sign-in", "/auth/sign-up"].includes(
-    request.nextUrl.pathname,
+    nextUrl.pathname,
   );
 
   if (isAuthRoute) {
     if (isLoggedIn) {
-      return Response.redirect(new URL("/", request.nextUrl));
+      return Response.redirect(new URL("/", nextUrl));
     }
   } else {
     if (!isLoggedIn) {
-      return Response.redirect(new URL("/auth/sign-in", request.nextUrl));
+      return Response.redirect(new URL("/auth/sign-in", nextUrl));
     }
   }
 
-  return await updateSession(request);
+  if (process.env.NODE_ENV === "production" && nextUrl.pathname === "/logs") {
+    return Response.redirect(new URL("/", req.url));
+  }
+
+  return await updateSession(req);
 }
 
 export const config = {
