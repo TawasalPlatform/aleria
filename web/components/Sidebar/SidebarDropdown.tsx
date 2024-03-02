@@ -9,21 +9,32 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
 import { Button } from "@/components/ui/button";
-import { MailWarning, Moon, Settings, Sun } from "lucide-react";
-import { SignOutButton } from "@/components/Sidebar/SignOutButton";
-import React from "react";
+import { LogOut, MailWarning, Moon, Settings, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+
 import Link from "next/link";
+import { signOut } from "@/app/auth/actions";
+import { cn } from "@/lib/utils";
+
+import useServerAction from "@/lib/useServerAction";
 
 export const SidebarDropdown = ({ email }: { email: string | undefined }) => {
   const { setTheme } = useTheme();
+  const [logout, isLoading] = useServerAction<void, void>(signOut);
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild className="w-full">
-        <Button variant="outline">
-          <Settings size={18} className="mr-1" /> {email}
+        <Button variant="outline" disabled={isLoading}>
+          {isLoading ? (
+            <p className={cn(isLoading && "animate-pulse")}>Logging out...</p>
+          ) : (
+            <>
+              <Settings size={18} className="mr-1" /> {email}
+            </>
+          )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -47,11 +58,11 @@ export const SidebarDropdown = ({ email }: { email: string | undefined }) => {
             </DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
-        <DropdownMenuItem>
-          <SignOutButton />
+        <DropdownMenuItem onClick={async () => logout()}>
+          <LogOut size={16} className="mr-1" /> Logout
         </DropdownMenuItem>
-        <DropdownMenuItem>
-          <Link href={'mailto:support@aleria.cloud'}>
+        <DropdownMenuItem asChild>
+          <Link href={"mailto:support@aleria.cloud"}>
             <div className="flex items-center">
               <MailWarning size={16} className="mr-1" />
               Write to support

@@ -16,8 +16,7 @@ import {
 } from "@/components/Chat/prompts";
 import { getChatResponse } from "@/lib/getChatResponse";
 import { clearContext } from "@/lib/clearContext";
-import { cookies } from "next/headers";
-import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
+import { createClient } from "@/supabase/server";
 
 export const maxDuration = 300;
 
@@ -35,12 +34,10 @@ type ChatQueryWithActions = ChatQuery & {
 
 export async function POST(req: Request) {
   // consts
-  const sb = () => {
-    cookies().getAll();
-    return createServerActionClient({ cookies });
-  };
-  const userData = await sb().auth.getUser();
-  const user = userData?.data?.user?.id || '';
+  const supabase = createClient();
+
+  const userData = await supabase.auth.getUser();
+  const user = userData?.data?.user?.id || "";
   const { messages, agent }: RequestBody = await req?.json();
   const { name, id, knowledge } = agent;
   const instructions = agent.instructions || defaultInstructions;
