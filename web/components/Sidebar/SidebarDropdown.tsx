@@ -22,7 +22,7 @@ import useServerAction from "@/lib/useServerAction";
 
 export const SidebarDropdown = ({ email }: { email: string | undefined }) => {
   const { setTheme } = useTheme();
-  const [logout, isLoading] = useServerAction<void, void>(signOut);
+  const [logout, isLoading] = useServerAction<void, string>(signOut);
 
   return (
     <DropdownMenu>

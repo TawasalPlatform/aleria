@@ -1,9 +1,12 @@
+"use client";
+
 import { ChevronRight } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import SubmitButton from "@/components/submit-button";
+import { useFormState } from "react-dom";
 
 export function AuthForm({
   title,
@@ -12,12 +15,14 @@ export function AuthForm({
   secondaryLink,
   authAction,
 }: {
-  authAction: (formData: FormData) => Promise<void>;
+  authAction: (previousState: any, formData: FormData) => Promise<string>;
   title: string;
   actionTitle: string;
   secondaryAction: string;
   secondaryLink: string;
 }) {
+  const [errorMessage, auth] = useFormState(authAction, undefined);
+
   return (
     <>
       <div className="md:hidden">
@@ -67,7 +72,7 @@ export function AuthForm({
             <div className="flex flex-col space-y-2 text-center">
               <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
             </div>
-            <form action={authAction}>
+            <form action={auth}>
               <div className="grid gap-3">
                 <div className="grid gap-2">
                   <Label className="sr-only" htmlFor="email">
@@ -96,6 +101,7 @@ export function AuthForm({
                   />
                 </div>
                 <SubmitButton>{actionTitle}</SubmitButton>
+                <p className="text-destructive mx-auto">{errorMessage}</p>
               </div>
             </form>
             <Button variant="link" asChild>

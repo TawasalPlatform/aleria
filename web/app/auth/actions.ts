@@ -4,7 +4,7 @@ import { createClient } from "@/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-export async function signIn(formData: FormData) {
+export async function signIn(previousState: string, formData: FormData) {
   const supabase = createClient();
 
   const data = {
@@ -12,13 +12,20 @@ export async function signIn(formData: FormData) {
     password: formData.get("password") as string,
   };
 
-  await supabase.auth.signInWithPassword(data);
+  try {
+    const { error } = await supabase.auth.signInWithPassword(data);
+    if (error) {
+      return error.message;
+    }
+  } catch (error) {
+    throw error;
+  }
 
   revalidatePath("/");
   redirect("/");
 }
 
-export async function signUp(formData: FormData) {
+export async function signUp(previousState: string, formData: FormData) {
   const supabase = createClient();
 
   const data = {
@@ -26,7 +33,14 @@ export async function signUp(formData: FormData) {
     password: formData.get("password") as string,
   };
 
-  await supabase.auth.signUp(data);
+  try {
+    const { error } = await supabase.auth.signUp(data);
+    if (error) {
+      return error.message;
+    }
+  } catch (error) {
+    throw error;
+  }
 
   revalidatePath("/");
   redirect("/");
@@ -35,7 +49,14 @@ export async function signUp(formData: FormData) {
 export async function signOut() {
   const supabase = createClient();
 
-  await supabase.auth.signOut();
+  try {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      return error.message;
+    }
+  } catch (error) {
+    throw error;
+  }
 
   revalidatePath("/");
   redirect("/auth/sign-in");
