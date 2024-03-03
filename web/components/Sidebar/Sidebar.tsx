@@ -1,6 +1,4 @@
-"use server";
 import React from "react";
-import Link from "next/link";
 import { ScrollArea } from "../ui/scroll-area";
 
 import { SidebarLink } from "@/components/Sidebar/SidebarLink";
@@ -82,6 +80,7 @@ async function Sidebar(props: { className?: string }) {
 }
 
 export default Sidebar;
+
 function createTitle(agent: Agent): string {
   return new Date(agent.created_at ?? "").toLocaleDateString("en-US", {
     month: "long",

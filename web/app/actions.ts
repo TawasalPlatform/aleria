@@ -1,25 +1,13 @@
 "use server";
 
-import { Agent, Knowledge } from "@/types/common";
+import { createClient } from "@/supabase/server";
+import { Agent } from "@/types/common";
 import { nanoid } from "ai";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
-import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
-import { createClient } from "@supabase/supabase-js";
 
-const supabaseLink = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-const supabase = createClient(supabaseLink, supabaseAnon);
-
-export async function createAgent(
-  id: string,
-) {
-  const sb = () => {
-    cookies().getAll();
-    return createServerActionClient({ cookies });
-  };
-
-  const userData = await sb().auth.getUser();
+export async function createAgent(id: string) {
+  const supabase = createClient();
+  const userData = await supabase.auth.getUser();
   const user = userData?.data?.user?.id;
 
   try {
@@ -41,6 +29,7 @@ export async function createAgent(
 }
 
 export async function getAgent(id: string) {
+  const supabase = createClient();
   try {
     const { data } = await supabase
       .from("agents")
@@ -59,12 +48,8 @@ export async function getAgentsList(): Promise<{
   data: Agent[] | null;
   email: string | undefined;
 }> {
-  const sb = () => {
-    cookies().getAll();
-    return createServerActionClient({ cookies });
-  };
-
-  const userData = await sb().auth.getUser();
+  const supabase = createClient();
+  const userData = await supabase.auth.getUser();
   const user = userData?.data?.user?.id;
   const email = userData?.data?.user?.email;
 
@@ -84,6 +69,7 @@ export async function getAgentsList(): Promise<{
 }
 
 export async function updateAgent(id: string, agent: Agent) {
+  const supabase = createClient();
   const { name, description, instructions, history, knowledge } = agent;
 
   try {
@@ -109,6 +95,7 @@ export async function updateAgent(id: string, agent: Agent) {
 }
 
 export async function deleteAgent(id: string) {
+  const supabase = createClient();
   try {
     await supabase.from("agents").delete().eq("id", id);
 
@@ -120,66 +107,10 @@ export async function deleteAgent(id: string) {
   }
 }
 
-export async function signInWithEmail(email: string, password: string) {
-  const supabase = () => {
-    cookies().getAll();
-    return createServerActionClient({ cookies });
-  };
-
-  try {
-    const { data, error } = await supabase().auth.signInWithPassword({
-      email: email,
-      password: password,
-    });
-
-    return { data, error };
-  } catch (err) {
-    console.log("error while authorization", err);
-    throw err;
-  }
-}
-
-export async function signUpUser(email: string, password: string) {
-  const supabase = () => {
-    cookies().getAll();
-    return createServerActionClient({ cookies });
-  };
-
-  try {
-    const { data, error } = await supabase().auth.signUp({
-      email: email,
-      password: password,
-    });
-
-    return { data, error };
-  } catch (err) {
-    console.log(err);
-    throw err;
-  }
-}
-
-export async function signOutUser() {
-  const supabase = () => {
-    cookies().getAll();
-    return createServerActionClient({ cookies });
-  };
-
-  try {
-    await supabase().auth.signOut();
-  } catch (err) {
-    console.log(err);
-    throw err;
-  }
-}
-
 export async function getLogs() {
   try {
-    const sb = () => {
-      cookies().getAll();
-      return createServerActionClient({ cookies });
-    };
-
-    const userData = await sb().auth.getUser();
+    const supabase = createClient();
+    const userData = await supabase.auth.getUser();
     const userID = userData?.data?.user?.id;
 
     const { data, error } = await supabase
@@ -189,6 +120,7 @@ export async function getLogs() {
       .order("id", { ascending: false })
       .neq("timestamp", nanoid())
       .limit(20);
+
     return data;
   } catch (err) {
     console.log(err);

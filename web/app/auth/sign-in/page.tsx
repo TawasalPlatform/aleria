@@ -1,10 +1,10 @@
-import { signInWithEmail } from "@/app/actions";
-import { AuthForm } from "@/app/auth/AuthForm";
+import { signIn } from "@/app/auth/actions";
+import { AuthForm } from "@/app/auth/form";
 
-export default function LoginPage() {
+export default function Login() {
   return (
     <AuthForm
-      authAction={signInWithEmail}
+      authAction={signIn}
       title={"Login into Aleria"}
       actionTitle={"Sign In with Email"}
       secondaryAction={"Don't have an account? Sign up"}

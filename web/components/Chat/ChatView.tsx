@@ -75,7 +75,7 @@ export default function ChatView({
     <div className={className}>
       <div
         ref={chatRef}
-        className="w-full pwa:h-screen h-dvh relative overflow-scroll flex flex-col"
+        className="w-full pwa:h-screen h-dvh relative overflow-auto flex flex-col"
       >
         <div className="sticky left-0 right-0 top-0">{header}</div>
         <div className="p-4 space-y-2 grow flex flex-col justify-end">

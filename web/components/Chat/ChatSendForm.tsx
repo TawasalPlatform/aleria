@@ -42,7 +42,7 @@ export default function ChatSendForm(props: ChatSendForm) {
       <>
         <form
           onSubmit={onSubmit}
-          className={"w-full flex py-2 px-4 items-center"}
+          className="w-full flex pt-2 pb-7 md:pb-2 px-4 items-center"
         >
           {!preview && agent && <UpdateChatKnowledge hidden agent={agent} />}
           <Textarea

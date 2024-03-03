@@ -1,51 +1,27 @@
 "use client";
-import { ChevronRight, Loader2 } from "lucide-react";
+
+import { ChevronRight } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import Link from "next/link";
+import SubmitButton from "@/components/submit-button";
+import { useFormState } from "react-dom";
 
-interface AuthForm {
-  authAction: (email: string, password: string) => any;
-  title: string;
-  actionTitle: string;
-  secondaryAction: string;
-  secondaryLink: string;
-}
-
-export const AuthForm = ({
+export function AuthForm({
   title,
   actionTitle,
   secondaryAction,
   secondaryLink,
   authAction,
-}: AuthForm) => {
-  const router = useRouter();
-  const [email, setEmail] = useState<string>("");
-  const [password, setPassword] = useState<string>("");
-  const [isLoading, setLoading] = useState<boolean>(false);
-
-  async function onSubmit(e: any) {
-    e.preventDefault();
-
-    try {
-      setLoading(true);
-      const { data, error } = await authAction(email, password);
-      if (error) {
-        toast(`Something went wrong: ${error?.message}`);
-      }
-      if (data?.session?.access_token) {
-        toast(`Logged in successfully`);
-        router.push("/");
-      }
-    } catch (err) {
-      throw err;
-    }
-
-    setLoading(false);
-  }
+}: {
+  authAction: (previousState: any, formData: FormData) => Promise<string>;
+  title: string;
+  actionTitle: string;
+  secondaryAction: string;
+  secondaryLink: string;
+}) {
+  const [errorMessage, auth] = useFormState(authAction, undefined);
 
   return (
     <>
@@ -96,50 +72,44 @@ export const AuthForm = ({
             <div className="flex flex-col space-y-2 text-center">
               <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
             </div>
-            <form onSubmit={onSubmit}>
+            <form action={auth}>
               <div className="grid gap-3">
                 <div className="grid gap-2">
                   <Label className="sr-only" htmlFor="email">
                     Email
                   </Label>
                   <Input
+                    name="email"
                     id="email"
                     placeholder="name@example.com"
                     type="email"
                     autoCapitalize="none"
                     autoComplete="email"
                     autoCorrect="off"
-                    disabled={isLoading}
-                    onChange={(e) => setEmail(e.target.value)}
                   />
 
                   <Label className="sr-only" htmlFor="password">
                     Password
                   </Label>
                   <Input
+                    name="password"
                     id="password"
                     placeholder="password"
                     type="password"
                     autoCapitalize="none"
                     autoCorrect="off"
-                    disabled={isLoading}
-                    onChange={(e) => setPassword(e.target.value)}
                   />
                 </div>
-                <Button disabled={isLoading}>
-                  {isLoading && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  )}
-                  {actionTitle}
-                </Button>
+                <SubmitButton>{actionTitle}</SubmitButton>
+                <p className="text-destructive mx-auto">{errorMessage}</p>
               </div>
             </form>
-            <Button variant="link" onClick={() => router.push(secondaryLink)}>
-              {secondaryAction}
+            <Button variant="link" asChild>
+              <Link href={`/auth/${secondaryLink}`}>{secondaryAction}</Link>
             </Button>
           </div>
         </div>
       </div>
     </>
   );
-};
+}
