@@ -5,7 +5,6 @@ import { ChevronRight, Loader2 } from "lucide-react";
 import { Agent } from "@/types/common";
 import { ChangeEventHandler, FormEvent, useState } from "react";
 import { Message } from "ai";
-import { Alert } from "@/components/Chat/Alert";
 import { cn } from "@/lib/utils";
 
 interface ChatSendForm {
