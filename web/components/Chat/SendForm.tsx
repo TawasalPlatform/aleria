@@ -7,7 +7,7 @@ import { ChangeEventHandler, FormEvent, useState } from "react";
 import { Message } from "ai";
 import { cn } from "@/lib/utils";
 
-interface ChatSendForm {
+interface SendForm {
   className?: string;
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
   agent: Agent;
@@ -20,7 +20,7 @@ interface ChatSendForm {
   onClear: () => void;
 }
 
-export default function ChatSendForm(props: ChatSendForm) {
+export default function ChatSendForm(props: SendForm) {
   const [focus, setFocus] = useState<boolean>(false);
   const {
     onSubmit,

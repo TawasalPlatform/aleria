@@ -4,7 +4,7 @@ import Chat from "@/components/Chat";
 import useWebRTC from "./useWebRTC";
 import { useEffect, useRef } from "react";
 import { useChat } from "./useChat";
-import ChatView from "@/components/Chat/ChatView";
+import View from "@/components/Chat/View";
 import { Message } from "ai";
 
 export default function ChatPage() {
@@ -32,7 +32,7 @@ export default function ChatPage() {
 
   return (
     <>
-      <ChatView
+      <View
         messages={messages}
         input={input}
         handleInputChange={handleInputChange}

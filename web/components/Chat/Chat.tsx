@@ -2,14 +2,14 @@
 
 import { Agent, Knowledge } from "@/types/common";
 import { useChat } from "ai/react";
-import ChatActions from "./ChatActions";
+import ChatActions from "./Actions";
 import ChatHeader from "./ChatHeader";
-import ChatView from "./ChatView";
+import View from "./View";
 
 import { useRouter } from "next/navigation";
 import { deleteAgent, updateAgent } from "@/app/actions";
 import { useState } from "react";
-import { ChatTooltip } from "@/components/Chat/ChatTooltip";
+import { ChatTooltip } from "@/components/Chat/Tooltip";
 
 import {
   Tooltip,
@@ -122,7 +122,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
   }
 
   return (
-    <ChatView
+    <View
       header={
         <SidebarHeader className="border-b md:pl-4 pb-4 md:pb-0 backdrop-blur-md">
           <div>

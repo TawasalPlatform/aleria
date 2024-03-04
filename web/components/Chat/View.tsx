@@ -3,7 +3,7 @@
 import { FormEvent, ReactNode, useState } from "react";
 import { Message } from "ai";
 import { Loader2 } from "lucide-react";
-import ChatSendForm from "./ChatSendForm";
+import ChatSendForm from "./SendForm";
 import useChatAutoScroll from "./useChatAutoScroll";
 import bg from "@/public/aleria.png";
 import MessageComp  from "./Message";
@@ -24,7 +24,7 @@ interface Props {
   streamStarted: boolean;
 }
 
-export default function ChatView({
+export default function View({
   header,
   className,
   messages,
