@@ -1,6 +1,6 @@
 "use client";
 
-import Chat from "@/components/Chat";
+import { Chat } from "@/components/Chat/Chat";
 import { useEffect, useRef } from "react";
 import View from "@/components/Chat/View";
 import { Message } from "ai";

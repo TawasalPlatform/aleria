@@ -1,6 +1,6 @@
 "use client";
 
-import Chat from "@/components/Chat";
+import { Chat } from "@/components/Chat/Chat";
 import useWebRTC from "./useWebRTC";
 import { useEffect, useRef } from "react";
 import { useChat } from "./useChat";

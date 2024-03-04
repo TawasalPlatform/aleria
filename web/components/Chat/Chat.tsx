@@ -30,7 +30,7 @@ interface ChatProps {
   preview?: boolean;
 }
 
-export default function Chat({ id, agent, preview }: ChatProps) {
+export function Chat({ id, agent, preview }: ChatProps) {
   const { instructions, knowledge, history, name } = agent || {};
 
   const [isDeletingKnowledge, setDeleting] = useState<string>("");
