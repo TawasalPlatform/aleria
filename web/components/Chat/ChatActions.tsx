@@ -32,7 +32,10 @@ export default function ChatActions(props: ChatActions) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {messages.length > 0 && (
-              <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+              <DropdownMenuItem
+                onSelect={(e) => e.preventDefault()}
+                disabled={isLoading}
+              >
                 <Alert
                   btn={
                     <div className="flex items-center">
@@ -45,7 +48,10 @@ export default function ChatActions(props: ChatActions) {
                 />
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+            <DropdownMenuItem
+              onSelect={(e) => e.preventDefault()}
+              disabled={isLoading}
+            >
               <Alert
                 btn={
                   <div className="flex items-center">
