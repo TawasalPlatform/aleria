@@ -1,15 +1,19 @@
 "use client";
 
-import { Agent, Knowledge } from "@/types/common";
+import { Agent } from "@/types/common";
 import { useChat } from "ai/react";
-import ChatActions from "./Actions";
+import ChatActions from "./AgentActions";
 import ChatHeader from "./ChatHeader";
 import View from "./View";
 
-import { useRouter } from "next/navigation";
-import { deleteAgent, updateAgent } from "@/app/actions";
 import { useState } from "react";
 import { ChatTooltip } from "@/components/Chat/Tooltip";
+import {
+  handleChangeName,
+  onClearAgent,
+  onDeleteAgent,
+  onDeleteKnowledge
+} from "@/components/Chat/RenderChunks/actions";
 
 import {
   Tooltip,
@@ -20,7 +24,6 @@ import {
 import { Info } from "lucide-react";
 import { getExpSystemPrompt } from "./prompts";
 import { SidebarHeader } from "../Sidebar/SidebarHeader";
-import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 // import { useChat } from "@/app/webrtc/useChat";
 
@@ -30,13 +33,12 @@ interface ChatProps {
   preview?: boolean;
 }
 
-export function Chat({ id, agent, preview }: ChatProps) {
+export function Chat({ agent, preview }: ChatProps) {
   const { instructions, knowledge, history, name } = agent || {};
 
   const [isDeletingKnowledge, setDeleting] = useState<string>("");
   const [streamStarted, setStreamStarted] = useState<boolean>(false);
   const [agentName, setAgentName] = useState<string>(name || "");
-  const router = useRouter();
   const {
     messages,
     input,
@@ -58,66 +60,25 @@ export function Chat({ id, agent, preview }: ChatProps) {
     },
   });
 
-  async function onDelete() {
-    if (id) {
-      try {
-        await deleteAgent(id);
-      } catch (err) {
-        console.log("error occured while deleting agent: ", err);
-        throw err;
-      }
-      router.push("/");
-    }
-  }
-
   async function onClear() {
-    if (id && agent) {
-      try {
-        await updateAgent(id, {
-          ...agent,
-          history: [],
-        });
-        setMessages([]);
-      } catch (err) {
-        console.log("error occured while clearing history: ", err);
-        throw err;
-      }
+    try {
+      await onClearAgent(agent);
+      setMessages([]);
+    } catch (err) {
+      console.log("error occured while clearing history: ", err);
+      throw err;
     }
   }
 
-  async function onDeleteKnowledge(fileName: string) {
-    if (knowledge && agent && id) {
-      const formattedKnowledge: Knowledge[] = knowledge?.filter(
-        (file) => file.name != fileName,
-      );
+  async function handleDeleteKnowledge(fileName: string) {
+    try {
       setDeleting(fileName);
-      try {
-        await updateAgent(id, {
-          ...agent,
-          knowledge: formattedKnowledge,
-        });
-      } catch (err) {
-        console.log("error occured while deleting knowledge: ", err);
-        throw err;
-      } finally {
-        setDeleting("");
-      }
-    }
-  }
-
-  async function handleChangeName() {
-    if (name !== agentName && id && agent) {
-      try {
-        await updateAgent(id, {
-          ...agent,
-          name: agentName,
-        });
-        toast(`Agent name updated to ${agentName}`);
-        router.refresh();
-      } catch (err) {
-        console.log(err);
-        throw err;
-      }
+      await onDeleteKnowledge(fileName, agent);
+    } catch (err) {
+      console.log("error occurred while deleting knowledge: ", err);
+      throw err;
+    } finally {
+      setDeleting("");
     }
   }
 
@@ -132,12 +93,12 @@ export function Chat({ id, agent, preview }: ChatProps) {
                   className="text-2xl font-semibold bg-transparent border-none max-w-[200px] overflow-x-scroll"
                   onChange={(e) => setAgentName(e.target.value)}
                   value={agentName}
-                  onBlur={handleChangeName}
+                  onBlur={() => handleChangeName(agentName, agent)}
                 />
                 <ChatTooltip
                   knowledge={agent?.knowledge}
                   isDeletingKnowledge={isDeletingKnowledge}
-                  onDeleteKnowledge={onDeleteKnowledge}
+                  onDeleteKnowledge={handleDeleteKnowledge}
                 />
                 <TooltipProvider>
                   <Tooltip>
@@ -160,7 +121,7 @@ export function Chat({ id, agent, preview }: ChatProps) {
                 isLoading={isLoading}
                 messages={messages}
                 onClear={onClear}
-                onDelete={onDelete}
+                onDelete={async () => onDeleteAgent(agent)}
                 preview={preview}
               />
             </div>

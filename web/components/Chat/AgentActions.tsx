@@ -11,7 +11,7 @@ import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 import { Alert } from "@/components/Chat/Alert";
 import Link from "next/link";
 
-interface Actions {
+interface AgentActions {
   isLoading: boolean;
   messages: Message[];
   onClear: () => void;
@@ -19,7 +19,7 @@ interface Actions {
   preview: boolean | undefined;
 }
 
-export default function ChatActions(props: Actions) {
+export default function ChatActions(props: AgentActions) {
   const { messages, preview, isLoading, onClear, onDelete } = props;
   return (
     <div className="flex gap-4 p-4 md:items-center">
