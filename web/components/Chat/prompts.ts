@@ -99,12 +99,12 @@ export const generateToolPrompt = `
   You have to generate tools in the format specified below.
   Choose get_with_params or post_with_params function names accordingly to the method provided by user.
   Don't generate any other function names.
-  You must respond with raw text, also put the tool name above the tool description.
+  You must respond with raw text, also put the action name above the action description.
 `
 
 export const toolsGenFewshot = [{
   role: "user",
-  content: 'Generate tool to access selector endpoint in Lizandre API:' +
+  content: 'Generate action to access selector endpoint in Lizandre API:' +
     'method: GET' +
     '"https://demo.lizandre.com:5675/selector"' +
     'Headers: ' +
@@ -122,7 +122,7 @@ export const toolsGenFewshot = [{
     ' params: {"Mano": "manufacture number", (optional) "country": "F" or "P" or "E", (optional) "lang": "15" or "6" or "8"}}}'
 }, {
   role: "user",
-  content: 'Generate tool to login into Lizandre API' +
+  content: 'Generate action to login into Lizandre API' +
     'method: POST' +
     '"https://demo.lizandre.com:5675/login"' +
     'Headers: ' +

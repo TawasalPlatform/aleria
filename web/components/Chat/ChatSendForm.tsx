@@ -52,7 +52,7 @@ export default function ChatSendForm(props: ChatSendForm) {
             onBlur={(e) => {
               setFocus(false);
             }}
-            placeholder={preview ? "Describe tool" : "Message…"}
+            placeholder={preview ? "Describe action" : "Message…"}
             value={inputValue}
             onChange={onChange}
             rows={1}

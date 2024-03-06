@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import EditAgentForm from "@/app/agents/[id]/edit/EditAgentForm";
 import Chat from "@/components/Chat";
 import { Agent } from "@/types/common";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Info, Loader2, X } from "lucide-react";
+import _ from "lodash";
 
 export const EditAgent = ({ agent }: { agent: Agent }) => {
   const { id } = agent || {};
@@ -47,9 +50,27 @@ export const EditAgent = ({ agent }: { agent: Agent }) => {
       <section
         className={`flex-col md:flex border-l w-full md:w-1/2 items-center pt-4`}
       >
-        <h1 className="w-full mx-auto text-center text-lg font-semibold mb-2 hidden md:inline">
-          Generate prompt with custom tools
-        </h1>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger>
+              <h1 className="text-lg font-semibold text-muted-foreground flex align-middle items-center md:text-nowrap">
+                <Info className="mr-1" size={22} />{" "}
+                Generate prompt with custom actions
+              </h1>
+            </TooltipTrigger>
+              <TooltipContent side="bottom" avoidCollisions>
+                Be explicit and describe actions clearly.
+                <ul className="list-disc py-2 pl-4 flex-col gap-1">
+                  Example:
+                  <li>Method: GET</li>
+                  <li>Url: 'https://my-custom-url'</li>
+                  <li>Headers: 'header1': 'header1'</li>
+                  <li>Params: 'param1': 'param1'</li>
+                  <li>Body: 'param1': 'param1'</li>
+                </ul>
+              </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
         <Chat agent={agent} preview prompt_generation />
       </section>
     </div>
