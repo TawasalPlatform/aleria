@@ -36,7 +36,6 @@ export default function Chat({ id, agent, preview, prompt_generation }: ChatProp
 
   const [isDeletingKnowledge, setDeleting] = useState<string>("");
   const [streamStarted, setStreamStarted] = useState<boolean>(false);
-  const [agentName, setAgentName] = useState<string>(name || "");
   const router = useRouter();
   const {
     messages,
@@ -106,22 +105,6 @@ export default function Chat({ id, agent, preview, prompt_generation }: ChatProp
     }
   }
 
-  async function handleChangeName() {
-    if (name !== agentName && id && agent) {
-      try {
-        await updateAgent(id, {
-          ...agent,
-          name: agentName,
-        });
-        toast(`Agent name updated to ${agentName}`);
-        router.refresh();
-      } catch (err) {
-        console.log(err);
-        throw err;
-      }
-    }
-  }
-
   return (
     <ChatView
       header={!preview &&
@@ -129,12 +112,7 @@ export default function Chat({ id, agent, preview, prompt_generation }: ChatProp
           <div>
             <div className="flex justify-between">
               <div className="flex flex-col md:flex-row md:items-center md:gap-4">
-                <Input
-                  className="text-2xl font-semibold bg-transparent border-none max-w-[200px] overflow-x-scroll"
-                  onChange={(e) => setAgentName(e.target.value)}
-                  value={agentName}
-                  onBlur={handleChangeName}
-                />
+	              <h1 className="text-3xl font-bold">{name}</h1>
                 <ChatTooltip
                   knowledge={agent?.knowledge}
                   isDeletingKnowledge={isDeletingKnowledge}

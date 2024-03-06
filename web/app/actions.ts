@@ -141,6 +141,7 @@ export async function addCustomAction(action: string, agent: Agent) {
       });
       revalidatePath(`/agents/${id}/edit`);
     }
+    return;
   } catch (err) {
     console.log(err);
     throw err;

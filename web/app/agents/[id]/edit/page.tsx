@@ -1,7 +1,7 @@
 import { getAgent } from "@/app/actions";
 import { EditAgent } from "@/app/agents/[id]/edit/EditAgent";
 
-export default async function Create({ params }: { params: { id: string } }) {
+export default async function Edit({ params }: { params: { id: string } }) {
   const agent = await getAgent(params.id)
 
   return(

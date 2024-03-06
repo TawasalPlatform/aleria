@@ -4,8 +4,7 @@ import EditAgentForm from "@/app/agents/[id]/edit/EditAgentForm";
 import Chat from "@/components/Chat";
 import { Agent } from "@/types/common";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Info, Loader2, X } from "lucide-react";
-import _ from "lodash";
+import { Info } from "lucide-react";
 
 export const EditAgent = ({ agent }: { agent: Agent }) => {
   const { id } = agent || {};
