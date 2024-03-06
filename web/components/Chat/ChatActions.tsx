@@ -17,7 +17,7 @@ interface ChatActions {
   onClear: () => void;
   onDelete: () => void;
   preview: boolean | undefined;
-  id: string;
+  id: string | undefined;
 }
 
 export default function ChatActions(props: ChatActions) {

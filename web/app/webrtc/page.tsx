@@ -41,6 +41,7 @@ export default function ChatPage() {
         agent={undefined}
         preview={undefined}
         reload={undefined}
+        prompt_generation={false}
         setMessages={function (messages: Message[]): void {
           throw new Error("Function not implemented.");
         }}
