@@ -1,7 +1,7 @@
 import { Agent } from "@/types/common";
 import { Input, Label } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { SubmitButton } from "@/app/edit/[id]/SubmitButton";
+import { SubmitButton } from "@/app/agents/[id]/edit/SubmitButton";
 import { getExpSystemPrompt } from "@/components/Chat/prompts";
 
 interface CreateAgentFormProps {

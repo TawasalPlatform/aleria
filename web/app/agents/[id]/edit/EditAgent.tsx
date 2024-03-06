@@ -3,7 +3,7 @@
 import { updateAgent } from "@/app/actions";
 import { toast } from "sonner";
 import { redirect } from "next/navigation";
-import EditAgentForm from "@/app/edit/[id]/EditAgentForm";
+import EditAgentForm from "@/app/agents/[id]/edit/EditAgentForm";
 import Chat from "@/components/Chat";
 import { Agent } from "@/types/common";
 

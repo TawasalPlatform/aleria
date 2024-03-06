@@ -59,7 +59,7 @@ export default function ChatActions(props: ChatActions) {
               />
             </DropdownMenuItem>
             <DropdownMenuItem>
-              <Link href={`/edit/${id}`}>
+              <Link href={`/agents/${id}/edit`}>
                 <div className="flex items-center">
                   <Wrench size={16} className="mr-1" />
                   Customize tools

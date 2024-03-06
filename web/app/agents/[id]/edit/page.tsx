@@ -1,5 +1,5 @@
 import { getAgent } from "@/app/actions";
-import { EditAgent } from "@/app/edit/[id]/EditAgent";
+import { EditAgent } from "@/app/agents/[id]/edit/EditAgent";
 
 export default async function Create({ params }: { params: { id: string } }) {
   const agent = await getAgent(params.id)
