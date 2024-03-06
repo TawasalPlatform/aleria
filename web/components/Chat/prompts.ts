@@ -29,18 +29,41 @@ export const systemPrompt = `Your rules are:
 - Current date is ${currentDate}
 `;
 
-export const getExpSystemPrompt = (
-  doc_ids: string[],
-) => `Access API tools at ${process.env.NEXT_PUBLIC_API_URL}. Use get_with_params() or post_with_params() as needed.
-
+export const defaultActionsPrompt = `
+  Access API tools at ${process.env.NEXT_PUBLIC_API_URL}. Use get_with_params() or post_with_params() as needed.
 - Science, math, or chemistry queries: \`{function_name:"get_with_params",params:{url:'https://www.wolframalpha.com/api/v1/llm-api',input:"query",appid:'22R4K9-5GEWPAY7AL'}}\`
 - Email requests in markdown: \`{function_name:"post_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/send_email',to_email:"recipient",subject:"subject",body_markdown:"content"}}\`
-- Own document or database related queries: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/retrieve',query:"user_query",doc_ids:[${doc_ids.map((id) => `"${id}"`)}]}}\`
 - Image generation (instant/high-quality):
   Instant: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_image',prompt:"prompt"}}\`
   High-Quality: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_image_long',prompt:"prompt"}}\`
 - Online search: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/search',query:"search_query"}}\`
 - Video generation: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_video',prompt:"prompt"}}\`
+
+Current date is ${currentDate}.
+`
+
+export const getDefaultActionPrompt = (prompt: string, doc_ids: string[]) => {
+  const pattern = /- Own document or database related queries:.*?;/;
+
+  const newDocIdsString = doc_ids.map((id) => `${id}`).join(',');
+  const newActionPrompt = `- Own document or database related queries: \{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/retrieve',query:"user_query",doc_ids:[${newDocIdsString}]}}\;`
+
+  return prompt.replace(pattern, newActionPrompt);
+
+}
+
+export const getExpSystemPrompt = (
+  doc_ids: string[],
+) => `Access API tools at ${process.env.NEXT_PUBLIC_API_URL}. Use get_with_params() or post_with_params() as needed.
+
+- Science, math, or chemistry queries: \`{function_name:"get_with_params",params:{url:'https://www.wolframalpha.com/api/v1/llm-api',input:"query",appid:'22R4K9-5GEWPAY7AL'}}\`;
+- Email requests in markdown: \`{function_name:"post_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/send_email',to_email:"recipient",subject:"subject",body_markdown:"content"}}\`;
+- Own document or database related queries: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/retrieve',query:"user_query",doc_ids:[${doc_ids.map((id) => `"${id}"`)}]}}\`;
+- Image generation (instant/high-quality):
+  Instant: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_image',prompt:"prompt"}}\`;
+  High-Quality: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_image_long',prompt:"prompt"}}\`;
+- Online search: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/search',query:"search_query"}}\`;
+- Video generation: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_video',prompt:"prompt"}}\`;
 
 Current date is ${currentDate}.
 `;
@@ -71,7 +94,7 @@ export const actionsFewShot = [
   {
     role: "assistant",
     content:
-    `<multiplefunctions><functioncall>{"name": "get_with_params", "params": {"url": "https://api-mark2.aleria.cloud/retrieve", "query": "Large Language Model", "doc_ids":"[\"/afj3919378/\",\"/kawfoafwoafj/\"]"}}</functioncall></multiplefunctions>`,
+      `<multiplefunctions><functioncall>{"name": "get_with_params", "params": {"url": "https://api-mark2.aleria.cloud/retrieve", "query": "Large Language Model", "doc_ids":"[\"/afj3919378/\",\"/kawfoafwoafj/\"]"}}</functioncall></multiplefunctions>`,
   },
 ];
 

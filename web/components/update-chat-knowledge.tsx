@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { updateAgent } from "@/app/actions";
 import { toast } from "sonner";
+import { getDefaultActionPrompt, getExpSystemPrompt } from "@/components/Chat/prompts";
 
 interface UploadChatKnowledgeProps {
   agent: Agent;
@@ -33,7 +34,7 @@ export const UpdateChatKnowledge = ({
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     setIsLoading(true);
 
-    const { knowledge } = agent || {};
+    const { knowledge, actions_prompt } = agent || {};
     const files = event.target.files || [];
     const filesArray = Array.from(files);
 
@@ -53,6 +54,9 @@ export const UpdateChatKnowledge = ({
           ...knowledge,
           ...uploadedFiles
         ],
+        actions_prompt: getDefaultActionPrompt(
+          actions_prompt,[...knowledge, ...uploadedFiles]?.map(({ doc_id }) => doc_id) || []
+        )
       });
     } catch (error) {
       console.log("Error uploading files:", error);
