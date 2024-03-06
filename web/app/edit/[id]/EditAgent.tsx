@@ -9,6 +9,7 @@ import { Agent } from "@/types/common";
 
 export const EditAgent = ({ agent }: { agent: Agent }) => {
   const { id } = agent || {};
+
   async function onSubmit(formData: FormData) {
     const name = formData.get("name");
     const instructions = formData.get("instructions");
@@ -51,7 +52,7 @@ export const EditAgent = ({ agent }: { agent: Agent }) => {
         <h1 className="w-full mx-auto text-center text-lg font-semibold mb-2 hidden md:inline">
           Generate prompt with custom tools
         </h1>
-        <Chat agent={agent} preview />
+        <Chat agent={agent} preview prompt_generation />
       </section>
     </div>
   );

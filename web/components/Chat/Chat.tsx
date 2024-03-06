@@ -28,9 +28,10 @@ interface ChatProps {
   id?: string;
   agent?: Agent;
   preview?: boolean;
+  prompt_generation?: boolean
 }
 
-export default function Chat({ id, agent, preview }: ChatProps) {
+export default function Chat({ id, agent, preview, prompt_generation }: ChatProps) {
   const { instructions, knowledge, history, name, actions_prompt } = agent || {};
 
   const [isDeletingKnowledge, setDeleting] = useState<string>("");
@@ -47,9 +48,9 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     reload,
   // } = useChat();
   } = useChat({
-    body: { agent },
+    body: { agent, prompt_generation },
     api: "/api/chat",
-    initialMessages: history,
+    initialMessages: preview ? [] : history,
     onResponse: () => {
       setStreamStarted(true);
     },
