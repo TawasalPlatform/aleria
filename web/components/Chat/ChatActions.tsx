@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Trash2, X, MoreVertical, FileClock } from "lucide-react";
+import { Trash2, X, MoreVertical, FileClock, Wrench } from "lucide-react";
 import { Message } from "ai";
 import {
   DropdownMenuContent,
@@ -17,10 +17,11 @@ interface ChatActions {
   onClear: () => void;
   onDelete: () => void;
   preview: boolean | undefined;
+  id: string;
 }
 
 export default function ChatActions(props: ChatActions) {
-  const { messages, preview, isLoading, onClear, onDelete } = props;
+  const { messages, preview, isLoading, onClear, onDelete, id } = props;
   return (
     <div className="flex gap-4 p-4 md:items-center">
       {!preview && (
@@ -57,9 +58,17 @@ export default function ChatActions(props: ChatActions) {
                 onAccept={onDelete}
               />
             </DropdownMenuItem>
+            <DropdownMenuItem>
+              <Link href={`/edit/${id}`}>
+                <div className="flex items-center">
+                  <Wrench size={16} className="mr-1" />
+                  Customize tools
+                </div>
+              </Link>
+            </DropdownMenuItem>
             {process.env.NODE_ENV === 'development' && (
               <DropdownMenuItem>
-                <Link href={'/logs'}>
+                <Link href={"/logs"}>
                   <div className="flex items-center">
                     <FileClock size={16} className="mr-1" />
                     Check logs

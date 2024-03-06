@@ -123,7 +123,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
 
   return (
     <ChatView
-      header={
+      header={!preview &&
         <SidebarHeader className="border-b md:pl-4 pb-4 md:pb-0 backdrop-blur-md">
           <div>
             <div className="flex justify-between">
@@ -162,6 +162,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
                 onClear={onClear}
                 onDelete={onDelete}
                 preview={preview}
+                id={id}
               />
             </div>
             <ChatHeader
