@@ -7,6 +7,7 @@ import {
   // getActionsHistory,
   actionsFewShot,
   getActionsSystemPrompt,
+  toolsGenFewshot, generateToolPrompt
 } from "@/components/Chat/prompts";
 
 import { updateAgent } from "@/app/actions";
@@ -85,9 +86,33 @@ export async function POST(req: Request) {
     temperature: temperature,
   };
 
+  const messagesWithCustomToolsPrompt: ChatMessage[] = [
+    {
+      role: "system",
+      content: generateToolPrompt,
+    },
+    {
+      role: "system",
+      content: `Here are examples of generated tools: ${JSON.stringify(toolsGenFewshot)}`
+    },
+    ...clearedMessages,
+  ];
+
+  const chatBodyForCustom: ChatQueryWithActions = {
+    stream: true,
+    model: model,
+    max_tokens: 2048,
+    user_id: user,
+    messages: messagesWithCustomToolsPrompt,
+    actions: {
+      enabled: false
+    },
+    temperature: temperature
+  }
+
   console.log(JSON.stringify({ chatBody }, null, 2));
 
-  const chatResponse = await getChatResponse(chatBody);
+  const chatResponse = await getChatResponse(prompt_generation ? chatBodyForCustom : chatBody);
 
   const textStream = OpenAILikeStream(chatResponse, {
     onFinal: async (completion) => {

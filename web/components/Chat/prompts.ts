@@ -94,3 +94,47 @@ Only use this template for your response:
 Your response is:`;
 
 export const defaultInstructions = "You are an AI assistant";
+
+export const generateToolPrompt = `
+  You have to generate tools in the format specified below.
+  Choose get_with_params or post_with_params function names accordingly to the method provided by user.
+  Don't generate any other function names.
+  You must respond with raw text, also put the tool name above the tool description.
+`
+
+export const toolsGenFewshot = [{
+  role: "user",
+  content: 'Generate tool to access selector endpoint in Lizandre API:' +
+    'method: GET' +
+    '"https://demo.lizandre.com:5675/selector"' +
+    'Headers: ' +
+    '"x-access-tokens": "authentication token"' +
+    'Parameters:' +
+    '1. Mano: any number' +
+    '2. (optional) "country": "F" or "P" or "E"' +
+    '3. (optional) "lang": "15" or "6" or "8"'
+}, {
+  role: "assistant",
+  content: ' -Selector endpoint Lizandre API:' +
+    ' {"function_name": "get_with_params",' +
+    ' params: {"url": "https://demo.lizandre.com:5675/selector",' +
+    ' headers: {"x-access-tokens": "access-token"},' +
+    ' params: {"Mano": "manufacture number", (optional) "country": "F" or "P" or "E", (optional) "lang": "15" or "6" or "8"}}}'
+}, {
+  role: "user",
+  content: 'Generate tool to login into Lizandre API' +
+    'method: POST' +
+    '"https://demo.lizandre.com:5675/login"' +
+    'Headers: ' +
+    '"Content-Type": "application/json"' +
+    'body: ' +
+    'username: username' +
+    'password: password'
+}, {
+  role: "assistant",
+  content: ' -Login Lizandre API:' +
+    ' {"function_name": "post_with_params",' +
+    ' "params": {"url": "https://demo.lizandre.com:5675/login",' +
+    ' headers: {"Content-Type": "application/json"},' +
+    ' body: {"username": "username", "password": "password"}}}'
+}]

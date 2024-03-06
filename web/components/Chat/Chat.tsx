@@ -185,6 +185,7 @@ export default function Chat({ id, agent, preview, prompt_generation }: ChatProp
       reload={reload}
       onClear={onClear}
       streamStarted={streamStarted}
+      prompt_generation={prompt_generation}
     />
   );
 }

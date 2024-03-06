@@ -11,6 +11,8 @@ import { RenderTools } from "./RenderTools";
 import Markdown from "react-markdown";
 import { CodeBlock } from "./CodeBlock";
 import remarkGfm from "remark-gfm";
+import { updateAgent } from "@/app/actions";
+import { revalidatePath } from "next/cache";
 
 const messageCn =
   "flex flex-col prose prose-slate dark:prose-invert rounded-lg px-3 py-2 bg-muted";
@@ -46,7 +48,23 @@ const MessageComp = ({
   setIsEditing: Dispatch<SetStateAction<boolean>>;
   startEdit: (message: string, index: number) => void;
 }) => {
+
   const tools = extractTools(content);
+  const { actions_prompt, id } = agent || {};
+
+  const handleAddAction = async (action: string) => {
+    try {
+      await updateAgent(id, {
+        ...agent,
+        actions_prompt: actions_prompt + action
+      });
+    } catch(err) {
+      console.log(err);
+      throw err;
+    }
+    revalidatePath(`/agents/${id}/edit`)
+  }
+
   return (
     <div className="flex flex-col w-full">
       {isEditing && index === editedMsgIndex && role === "user" ? (
@@ -105,12 +123,20 @@ const MessageComp = ({
               role === "assistant" &&
               !isLoading &&
               !isEditing && (
-                <button
-                  className="ml-3 mt-2 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
-                  onClick={() => reload()}
-                >
-                  <RefreshCcw size={16} />
-                </button>
+                <div className="flex gap-2 items-center">
+                  <button
+                    className="ml-3 mt-2 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+                    onClick={() => reload()}
+                  >
+                    <RefreshCcw size={16} />
+                  </button>
+                  <button
+                    className="ml-3 mt-2 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+                    onClick={() => handleAddAction(content)}
+                  >
+                    Add to actions
+                  </button>
+                </div>
               )}
           </div>
         </div>

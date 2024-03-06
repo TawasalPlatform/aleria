@@ -31,6 +31,7 @@ interface Props {
   setMessages: (messages: Message[]) => void;
   onClear: () => void;
   streamStarted: boolean;
+  prompt_generation: boolean | undefined;
 }
 
 export default function ChatView({
@@ -47,6 +48,7 @@ export default function ChatView({
   setMessages,
   onClear,
   streamStarted,
+  prompt_generation
 }: Props) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [editedMessage, setEditedMessage] = useState<string>("");
@@ -103,6 +105,7 @@ export default function ChatView({
                 setIsEditing={setIsEditing}
                 startEdit={startEdit}
                 isLoading={isLoading}
+                prompt_generation={prompt_generation}
               />
             ))
           )}
