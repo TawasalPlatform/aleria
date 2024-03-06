@@ -15,14 +15,14 @@ export const EditAgent = ({ agent }: { agent: Agent }) => {
     const name = formData.get("name");
     const instructions = formData.get("instructions");
     const description = formData.get("description");
-    const actions_prompt = formData.get("actions_prompt")
+    const actions_prompt = formData.get("actions_prompt");
     try {
       await updateAgent(id, {
         ...agent,
-        name: name,
-        instructions: instructions,
-        description: description,
-        actions_prompt: actions_prompt,
+        name: name as string,
+        instructions: instructions as string,
+        description: description as string,
+        actions_prompt: actions_prompt as string,
       });
     } catch (err) {
       console.log("error while creating agent");

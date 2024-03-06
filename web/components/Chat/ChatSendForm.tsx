@@ -35,10 +35,12 @@ export default function ChatSendForm(props: ChatSendForm) {
 
   return (
     <div className={cn("w-full", props.className, !focus && "pb-safe")}>
-      <div className="bg-amber-500 text-amber-900 text-sm pl-4 py-1">
-        Be explicit in every message, small action model doesn't keep context
-        well
-      </div>
+      {!preview &&
+				<div className="bg-amber-500 text-amber-900 text-sm pl-4 py-1">
+					Be explicit in every message, small action model doesn't keep context
+					well
+				</div>
+      }
       <>
         <form
           onSubmit={onSubmit}

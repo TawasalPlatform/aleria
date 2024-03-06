@@ -24,6 +24,7 @@ export const maxDuration = 300;
 interface RequestBody {
   messages: Message[];
   agent: Agent;
+  prompt_generation?: boolean
 }
 
 type ChatQueryWithActions = ChatQuery & {
