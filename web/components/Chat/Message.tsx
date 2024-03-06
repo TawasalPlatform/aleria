@@ -11,8 +11,7 @@ import { RenderTools } from "./RenderTools";
 import Markdown from "react-markdown";
 import { CodeBlock } from "./CodeBlock";
 import remarkGfm from "remark-gfm";
-import { updateAgent } from "@/app/actions";
-import { revalidatePath } from "next/cache";
+import { addCustomAction } from "@/app/actions"
 
 const messageCn =
   "flex flex-col prose prose-slate dark:prose-invert rounded-lg px-3 py-2 bg-muted";
@@ -32,6 +31,7 @@ const MessageComp = ({
   agent,
   setIsEditing,
   startEdit,
+  prompt_generation
 }: {
   content: string;
   role: string;
@@ -47,23 +47,9 @@ const MessageComp = ({
   agent: any;
   setIsEditing: Dispatch<SetStateAction<boolean>>;
   startEdit: (message: string, index: number) => void;
+  prompt_generation: boolean | undefined;
 }) => {
-
   const tools = extractTools(content);
-  const { actions_prompt, id } = agent || {};
-
-  const handleAddAction = async (action: string) => {
-    try {
-      await updateAgent(id, {
-        ...agent,
-        actions_prompt: actions_prompt + action
-      });
-    } catch(err) {
-      console.log(err);
-      throw err;
-    }
-    revalidatePath(`/agents/${id}/edit`)
-  }
 
   return (
     <div className="flex flex-col w-full">
@@ -130,12 +116,14 @@ const MessageComp = ({
                   >
                     <RefreshCcw size={16} />
                   </button>
-                  <button
-                    className="ml-3 mt-2 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
-                    onClick={() => handleAddAction(content)}
-                  >
-                    Add to actions
-                  </button>
+                  {prompt_generation &&
+	                  <button
+		                  className="ml-3 mt-2 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+		                  onClick={() => addCustomAction(content, agent)}
+	                  >
+		                  Add to actions
+	                  </button>
+                  }
                 </div>
               )}
           </div>

@@ -53,7 +53,7 @@ export const EditAgent = ({ agent }: { agent: Agent }) => {
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger>
-              <h1 className="text-lg font-semibold text-muted-foreground flex align-middle items-center md:text-nowrap">
+              <h1 className="text-lg font-semibold text-muted-foreground flex align-middle items-center md:text-nowrap mb-3">
                 <Info className="mr-1" size={22} />{" "}
                 Generate prompt with custom actions
               </h1>

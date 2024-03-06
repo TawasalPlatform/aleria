@@ -4,6 +4,7 @@ import { createClient } from "@/supabase/server";
 import { Agent } from "@/types/common";
 import { nanoid } from "ai";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 export async function createAgent(id: string) {
   const supabase = createClient();
@@ -125,6 +126,21 @@ export async function getLogs() {
 
     return data;
   } catch (err) {
+    console.log(err);
+    throw err;
+  }
+}
+
+export async function addCustomAction(action: string, agent: Agent) {
+  const { id, actions_prompt } = agent || {};
+  try {
+    await updateAgent(id, {
+      ...agent,
+      actions_prompt: actions_prompt + '\n' + action
+    });
+    revalidatePath(`/agents/${id}/edit`)
+    redirect(`/agents/${id}/edit`)
+  } catch(err) {
     console.log(err);
     throw err;
   }
