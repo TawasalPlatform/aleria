@@ -4,12 +4,15 @@ import { createClient } from "@/supabase/server";
 import { Agent } from "@/types/common";
 import { nanoid } from "ai";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { getExpSystemPrompt } from "@/components/Chat/prompts";
 
 export async function createAgent(id: string) {
   const supabase = createClient();
   const userData = await supabase.auth.getUser();
   const user = userData?.data?.user?.id;
+  const defaultActions = getExpSystemPrompt(
+    [].map(({ doc_id }) => doc_id) || [],
+  )
 
   try {
     await supabase.from("agents").insert({
@@ -20,7 +23,7 @@ export async function createAgent(id: string) {
       name: "New Agent",
       description: "",
       user: user,
-      actions_prompt: "",
+      actions_prompt: defaultActions,
     });
 
     revalidatePath("/");
