@@ -1,7 +1,4 @@
-"use client";
-
 import { updateAgent } from "@/app/actions";
-import { toast } from "sonner";
 import { redirect } from "next/navigation";
 import EditAgentForm from "@/app/agents/[id]/edit/EditAgentForm";
 import Chat from "@/components/Chat";
@@ -11,6 +8,8 @@ export const EditAgent = ({ agent }: { agent: Agent }) => {
   const { id } = agent || {};
 
   async function onSubmit(formData: FormData) {
+    "use server";
+
     const name = formData.get("name");
     const instructions = formData.get("instructions");
     const description = formData.get("description");
@@ -23,12 +22,11 @@ export const EditAgent = ({ agent }: { agent: Agent }) => {
         description: description,
         actions_prompt: actions_prompt,
       });
-      toast("Saved " + formData.get("name"));
     } catch (err) {
       console.log("error while creating agent");
       throw err;
     }
-    redirect("/chat/" + id);
+    redirect(`/chat/${id}`);
   }
 
   return (
