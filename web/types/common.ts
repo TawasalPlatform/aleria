@@ -7,6 +7,7 @@ export type Agent = {
   knowledge: Knowledge[];
   id: string;
   history: Message[];
+  actions_prompt: string;
   created_at?: string;
 };
 

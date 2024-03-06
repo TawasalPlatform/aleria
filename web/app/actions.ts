@@ -19,6 +19,7 @@ export async function createAgent(id: string) {
       name: "New Agent",
       description: "",
       user: user,
+      actions_prompt: "",
     });
 
     revalidatePath("/");
@@ -70,7 +71,7 @@ export async function getAgentsList(): Promise<{
 
 export async function updateAgent(id: string, agent: Agent) {
   const supabase = createClient();
-  const { name, description, instructions, history, knowledge } = agent;
+  const { name, description, instructions, history, knowledge, actions_prompt } = agent;
 
   try {
     await supabase
@@ -82,6 +83,7 @@ export async function updateAgent(id: string, agent: Agent) {
         instructions: instructions,
         history: history,
         knowledge: knowledge,
+        actions_prompt: actions_prompt
       })
       .eq("id", id)
       .neq("id", nanoid());

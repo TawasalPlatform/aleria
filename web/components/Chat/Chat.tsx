@@ -31,7 +31,7 @@ interface ChatProps {
 }
 
 export default function Chat({ id, agent, preview }: ChatProps) {
-  const { instructions, knowledge, history, name } = agent || {};
+  const { instructions, knowledge, history, name, actions_prompt } = agent || {};
 
   const [isDeletingKnowledge, setDeleting] = useState<string>("");
   const [streamStarted, setStreamStarted] = useState<boolean>(false);
@@ -148,7 +148,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
                     </TooltipTrigger>
                     <TooltipContent side="bottom" avoidCollisions>
                       <pre className="max-w-[600px] max-h-[400px] overflow-scroll px-4 py-4 break-words">
-                        {getExpSystemPrompt(
+                        {actions_prompt ? actions_prompt : getExpSystemPrompt(
                           knowledge?.map(({ doc_id }) => doc_id) || [],
                         )}
                       </pre>

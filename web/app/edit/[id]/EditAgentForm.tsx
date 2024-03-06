@@ -1,45 +1,28 @@
 import { Agent } from "@/types/common";
 import { Input, Label } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import _ from "lodash";
-import { File, X } from "lucide-react";
 import { SubmitButton } from "@/app/edit/[id]/SubmitButton";
-import { ReadonlyURLSearchParams } from "next/navigation";
-import { UploadChatKnowledge } from "@/components/upload-chat-knowledge";
-import { Dispatch, SetStateAction } from "react";
+import { getExpSystemPrompt } from "@/components/Chat/prompts";
 
 interface CreateAgentFormProps {
   onSubmit: (formData: FormData) => void;
   agent: Agent;
-  handleSearch: (key: keyof Agent, term: string) => void;
-  searchParams: ReadonlyURLSearchParams;
-  isFilesLoading: boolean;
-  setIsFilesLoading: Dispatch<SetStateAction<boolean>>;
-  setAgent: Dispatch<SetStateAction<Agent>>;
-  onDelete: (name: string) => void;
+  // onDelete: (name: string) => void;
 }
 
 export default function EditAgentForm(props: CreateAgentFormProps) {
   const {
     onSubmit,
     agent,
-    handleSearch,
-    searchParams,
-    isFilesLoading,
-    setIsFilesLoading,
-    setAgent,
-    onDelete,
   } = props;
+  const { knowledge, name, instructions, description, actions_prompt } = agent || {};
 
   return (
     <form action={onSubmit} className="space-y-4">
       <div className="flex flex-col gap-2">
         <Label>Name</Label>
         <Input
-          onChange={(e) => {
-            handleSearch("name", e.target.value);
-          }}
-          defaultValue={searchParams.get("name")?.toString()}
+          defaultValue={name}
           name="name"
           placeholder="Name your AI"
         />
@@ -47,10 +30,7 @@ export default function EditAgentForm(props: CreateAgentFormProps) {
       <div className="flex flex-col gap-2">
         <Label>Description</Label>
         <Input
-          onChange={(e) => {
-            handleSearch("description", e.target.value);
-          }}
-          defaultValue={searchParams.get("description")?.toString()}
+          defaultValue={description}
           name="description"
           placeholder="Add short description about what it does"
         />
@@ -58,35 +38,43 @@ export default function EditAgentForm(props: CreateAgentFormProps) {
       <div className="flex flex-col gap-2">
         <Label>Instructions</Label>
         <Textarea
-          onChange={(e) => {
-            handleSearch("instructions", e.target.value);
-          }}
-          defaultValue={searchParams.get("instructions")?.toString()}
+          defaultValue={instructions}
           name="instructions"
           placeholder="What does it do? What it should behave like? What it should avoid doing? Better to start with You are..."
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label>Knowledge</Label>
-        <UploadChatKnowledge
-          isLoading={isFilesLoading}
-          setIsLoading={setIsFilesLoading}
-          setAgent={setAgent}
-          agent={agent}
+        <Label>Agent actions</Label>
+        <Textarea
+          defaultValue={actions_prompt ? actions_prompt : getExpSystemPrompt(
+            knowledge?.map(({ doc_id }) => doc_id) || [],
+          )}
+          className="min-h-[250px]"
+          name="actions_prompt"
+          placeholder="Define actions for your agent"
         />
-
-        {_.uniqBy(agent.knowledge, "name").map((item) => (
-          <span
-            className="text-xs p-1 py-2 border rounded inline-flex text-muted-foreground items-center whitespace-nowrap"
-            key={item.doc_id}
-          >
-            <File size={16} className="mr-1" />
-            {item.name}
-            <X size={16} className="mr-1" onClick={() => onDelete(item.name)} />
-          </span>
-        ))}
       </div>
-      <SubmitButton isFilesLoading={isFilesLoading} />
+      <div className="flex flex-col gap-2">
+        <Label>Knowledge</Label>
+        {/*<UploadChatKnowledge*/}
+        {/*  isLoading={isFilesLoading}*/}
+        {/*  setIsLoading={setIsFilesLoading}*/}
+        {/*  setAgent={setAgent}*/}
+        {/*  agent={agent}*/}
+        {/*/>*/}
+
+        {/*{_.uniqBy(agent.knowledge, "name").map((item) => (*/}
+        {/*  <span*/}
+        {/*    className="text-xs p-1 py-2 border rounded inline-flex text-muted-foreground items-center whitespace-nowrap"*/}
+        {/*    key={item.doc_id}*/}
+        {/*  >*/}
+        {/*    <File size={16} className="mr-1" />*/}
+        {/*    {item.name}*/}
+        {/*    <X size={16} className="mr-1" onClick={() => onDelete(item.name)} />*/}
+        {/*  </span>*/}
+        {/*))}*/}
+      </div>
+      <SubmitButton />
     </form>
   );
 }

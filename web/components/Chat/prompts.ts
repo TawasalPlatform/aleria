@@ -76,8 +76,9 @@ export const actionsFewShot = [
 ];
 
 export const getActionsSystemPrompt = (
+  actions_prompt: string,
   doc_ids: string[],
-) => `${getExpSystemPrompt(doc_ids)}
+) => `${actions_prompt ? actions_prompt : getExpSystemPrompt(doc_ids)}
 
 Only generate function calls relevant to latest user question.
 If there is no need for function calls reply with [NONEED].

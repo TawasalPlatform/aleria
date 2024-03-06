@@ -39,7 +39,7 @@ export async function POST(req: Request) {
   const userData = await supabase.auth.getUser();
   const user = userData?.data?.user?.id || "";
   const { messages, agent }: RequestBody = await req?.json();
-  const { name, id, knowledge } = agent;
+  const { name, id, knowledge, actions_prompt } = agent;
   const instructions = agent.instructions || defaultInstructions;
 
   const systemPrompt = `Your name is ${name}. Strictly act this: ${instructions}. ${prompt}`;
@@ -76,6 +76,7 @@ export async function POST(req: Request) {
         {
           role: "system",
           content: getActionsSystemPrompt(
+            actions_prompt,
             knowledge.map(({ doc_id }) => doc_id),
           ),
         },
