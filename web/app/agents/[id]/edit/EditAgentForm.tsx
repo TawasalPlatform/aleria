@@ -54,8 +54,8 @@ export default function EditAgentForm(props: CreateAgentFormProps) {
           placeholder="Define actions for your agent"
         />
       </div>
-      <div className="flex flex-col gap-2">
-        <Label>Knowledge</Label>
+      {/*<div className="flex flex-col gap-2">*/}
+        {/*<Label>Knowledge</Label>*/}
         {/*<UploadChatKnowledge*/}
         {/*  isLoading={isFilesLoading}*/}
         {/*  setIsLoading={setIsFilesLoading}*/}
@@ -73,7 +73,7 @@ export default function EditAgentForm(props: CreateAgentFormProps) {
         {/*    <X size={16} className="mr-1" onClick={() => onDelete(item.name)} />*/}
         {/*  </span>*/}
         {/*))}*/}
-      </div>
+      {/*</div>*/}
       <SubmitButton />
     </form>
   );
