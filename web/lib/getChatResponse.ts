@@ -1,6 +1,7 @@
 import { ChatQuery } from "@/types/common";
 
 export async function getChatResponse(chatBody: ChatQuery) {
+  console.log('inside getChatResp: ', chatBody)
   try {
     return await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/v1/chat/completions`,

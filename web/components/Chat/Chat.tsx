@@ -28,14 +28,14 @@ interface ChatProps {
   id?: string;
   agent?: Agent;
   preview?: boolean;
+  prompt_generation?: boolean
 }
 
-export default function Chat({ id, agent, preview }: ChatProps) {
-  const { instructions, knowledge, history, name } = agent || {};
+export default function Chat({ id, agent, preview, prompt_generation }: ChatProps) {
+  const { instructions, knowledge, history, name, actions_prompt } = agent || {};
 
   const [isDeletingKnowledge, setDeleting] = useState<string>("");
   const [streamStarted, setStreamStarted] = useState<boolean>(false);
-  const [agentName, setAgentName] = useState<string>(name || "");
   const router = useRouter();
   const {
     messages,
@@ -47,9 +47,9 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     reload,
   // } = useChat();
   } = useChat({
-    body: { agent },
+    body: { agent, prompt_generation },
     api: "/api/chat",
-    initialMessages: history,
+    initialMessages: preview ? [] : history,
     onResponse: () => {
       setStreamStarted(true);
     },
@@ -105,35 +105,14 @@ export default function Chat({ id, agent, preview }: ChatProps) {
     }
   }
 
-  async function handleChangeName() {
-    if (name !== agentName && id && agent) {
-      try {
-        await updateAgent(id, {
-          ...agent,
-          name: agentName,
-        });
-        toast(`Agent name updated to ${agentName}`);
-        router.refresh();
-      } catch (err) {
-        console.log(err);
-        throw err;
-      }
-    }
-  }
-
   return (
     <ChatView
-      header={
+      header={!preview &&
         <SidebarHeader className="border-b md:pl-4 pb-4 md:pb-0 backdrop-blur-md">
           <div>
             <div className="flex justify-between">
               <div className="flex flex-col md:flex-row md:items-center md:gap-4">
-                <Input
-                  className="text-2xl font-semibold bg-transparent border-none max-w-[200px] overflow-x-scroll"
-                  onChange={(e) => setAgentName(e.target.value)}
-                  value={agentName}
-                  onBlur={handleChangeName}
-                />
+	              <h1 className="text-3xl font-bold">{name}</h1>
                 <ChatTooltip
                   knowledge={agent?.knowledge}
                   isDeletingKnowledge={isDeletingKnowledge}
@@ -148,7 +127,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
                     </TooltipTrigger>
                     <TooltipContent side="bottom" avoidCollisions>
                       <pre className="max-w-[600px] max-h-[400px] overflow-scroll px-4 py-4 break-words">
-                        {getExpSystemPrompt(
+                        {actions_prompt ? actions_prompt : getExpSystemPrompt(
                           knowledge?.map(({ doc_id }) => doc_id) || [],
                         )}
                       </pre>
@@ -162,6 +141,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
                 onClear={onClear}
                 onDelete={onDelete}
                 preview={preview}
+                id={id}
               />
             </div>
             <ChatHeader
@@ -183,6 +163,7 @@ export default function Chat({ id, agent, preview }: ChatProps) {
       reload={reload}
       onClear={onClear}
       streamStarted={streamStarted}
+      prompt_generation={prompt_generation}
     />
   );
 }

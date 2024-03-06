@@ -7,6 +7,7 @@ import {
   // getActionsHistory,
   actionsFewShot,
   getActionsSystemPrompt,
+  toolsGenFewshot, generateToolPrompt
 } from "@/components/Chat/prompts";
 
 import { updateAgent } from "@/app/actions";
@@ -23,6 +24,7 @@ export const maxDuration = 300;
 interface RequestBody {
   messages: Message[];
   agent: Agent;
+  prompt_generation?: boolean
 }
 
 type ChatQueryWithActions = ChatQuery & {
@@ -38,10 +40,10 @@ export async function POST(req: Request) {
 
   const userData = await supabase.auth.getUser();
   const user = userData?.data?.user?.id || "";
-  const { messages, agent }: RequestBody = await req?.json();
-  const { name, id, knowledge } = agent;
+  const { messages, agent, prompt_generation }: RequestBody = await req?.json();
+  const { name, id, knowledge, actions_prompt } = agent;
   const instructions = agent.instructions || defaultInstructions;
-
+  console.log('prompt: ', prompt_generation)
   const systemPrompt = `Your name is ${name}. Strictly act this: ${instructions}. ${prompt}`;
   const clearedMessages = clearContext(messages).filter(
     ({ role }) => role !== "system",
@@ -76,6 +78,7 @@ export async function POST(req: Request) {
         {
           role: "system",
           content: getActionsSystemPrompt(
+            actions_prompt,
             knowledge.map(({ doc_id }) => doc_id),
           ),
         },
@@ -84,9 +87,33 @@ export async function POST(req: Request) {
     temperature: temperature,
   };
 
+  const messagesWithCustomToolsPrompt: ChatMessage[] = [
+    {
+      role: "system",
+      content: generateToolPrompt,
+    },
+    {
+      role: "system",
+      content: `Here are examples of generated tools: ${JSON.stringify(toolsGenFewshot)}`
+    },
+    ...clearedMessages,
+  ];
+
+  const chatBodyForCustom: ChatQueryWithActions = {
+    stream: true,
+    model: model,
+    max_tokens: 2048,
+    user_id: user,
+    messages: messagesWithCustomToolsPrompt,
+    actions: {
+      enabled: false
+    },
+    temperature: temperature
+  }
+
   console.log(JSON.stringify({ chatBody }, null, 2));
 
-  const chatResponse = await getChatResponse(chatBody);
+  const chatResponse = await getChatResponse(prompt_generation ? chatBodyForCustom : chatBody);
 
   const textStream = OpenAILikeStream(chatResponse, {
     onFinal: async (completion) => {

@@ -70,7 +70,7 @@ async function Sidebar(props: { className?: string }) {
       <div className="flex-none">
         <div className="text-center p-4">
           <Badge className="text-xs mb-3">
-            action model with fluid ui v2.0
+            action model with fluid ui v2.1
           </Badge>
           <SidebarDropdown email={email} />
         </div>
