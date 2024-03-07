@@ -83,7 +83,7 @@ const MessageComp = ({
           )}
 
           <div>
-            <RenderTools tools={tools} />
+            <RenderTools tools={tools} agent={agent} />
             <MessageBox role={role}>
               {role === "user" ? (
                 <div>

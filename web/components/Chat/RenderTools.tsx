@@ -11,9 +11,11 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Agent } from "@/types/common";
 
-export const RenderTools = (props: { tools: ToolCalls }) => {
+export const RenderTools = (props: { tools: ToolCalls, agent: Agent }) => {
   const toolsArray = Object.entries(props.tools);
+  const { actions_prompt } = props.agent || {};
 
   if (toolsArray.length > 0) {
     return (
@@ -77,6 +79,21 @@ export const RenderTools = (props: { tools: ToolCalls }) => {
                 error={result?.error}
               />
             );
+          } else if (url?.match(/lizandre/)) {
+            return (
+              <Accordion type="single" collapsible className="mb-2">
+                <AccordionItem value="item-1">
+                  <AccordionTrigger className="text-primary font-semibold py-2">
+                    Used Lizandre API
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <pre className="break-words max-w-[550px] overflow-auto">
+                      {JSON.stringify(updates, null, 2)}
+                    </pre>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            )
           }
 
           return (
