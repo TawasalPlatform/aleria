@@ -12,6 +12,7 @@ import Markdown from "react-markdown";
 import { CodeBlock } from "./CodeBlock";
 import remarkGfm from "remark-gfm";
 import { addCustomAction } from "@/app/actions"
+import { AddActionBtn } from "@/components/Chat/AddActionsBtn";
 
 const messageCn =
   "flex flex-col prose prose-slate dark:prose-invert rounded-lg px-3 py-2 bg-muted";
@@ -117,12 +118,7 @@ const MessageComp = ({
                     <RefreshCcw size={16} />
                   </button>
                   {prompt_generation &&
-	                  <button
-		                  className="ml-3 mt-2 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
-		                  onClick={() => addCustomAction(content, agent)}
-	                  >
-		                  Add to actions
-	                  </button>
+	                  <AddActionBtn action={content} agent={agent} />
                   }
                 </div>
               )}
