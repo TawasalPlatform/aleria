@@ -8,7 +8,7 @@ import ChatView from "./ChatView";
 
 import { useRouter } from "next/navigation";
 import { deleteAgent, updateAgent } from "@/app/actions";
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { ChatTooltip } from "@/components/Chat/ChatTooltip";
 
 import {
@@ -22,6 +22,7 @@ import { getExpSystemPrompt } from "./prompts";
 import { SidebarHeader } from "../Sidebar/SidebarHeader";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+
 // import { useChat } from "@/app/webrtc/useChat";
 
 interface ChatProps {
@@ -29,9 +30,16 @@ interface ChatProps {
   agent?: Agent;
   preview?: boolean;
   prompt_generation?: boolean
+  header?: ReactNode;
 }
 
-export default function Chat({ id, agent, preview, prompt_generation }: ChatProps) {
+export default function Chat({
+  id,
+  agent,
+  preview,
+  prompt_generation,
+  header
+}: ChatProps) {
   const { instructions, knowledge, history, name, actions_prompt } = agent || {};
 
   const [isDeletingKnowledge, setDeleting] = useState<string>("");
@@ -45,7 +53,7 @@ export default function Chat({ id, agent, preview, prompt_generation }: ChatProp
     isLoading,
     setMessages,
     reload,
-  // } = useChat();
+    // } = useChat();
   } = useChat({
     body: { agent, prompt_generation },
     api: "/api/chat",
@@ -107,12 +115,12 @@ export default function Chat({ id, agent, preview, prompt_generation }: ChatProp
 
   return (
     <ChatView
-      header={!preview &&
+      header={prompt_generation ? header :
         <SidebarHeader className="border-b md:pl-4 pb-4 md:pb-0 backdrop-blur-md">
           <div>
             <div className="flex justify-between">
               <div className="flex flex-col md:flex-row md:items-center md:gap-4">
-	              <h1 className="text-3xl font-bold">{name}</h1>
+                <h1 className="text-3xl font-bold">{name}</h1>
                 <ChatTooltip
                   knowledge={agent?.knowledge}
                   isDeletingKnowledge={isDeletingKnowledge}
@@ -152,6 +160,7 @@ export default function Chat({ id, agent, preview, prompt_generation }: ChatProp
           </div>
         </SidebarHeader>
       }
+      className="w-full"
       messages={messages}
       setMessages={setMessages}
       isLoading={isLoading}

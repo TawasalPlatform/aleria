@@ -49,6 +49,7 @@ export default function EditAgentForm(props: CreateAgentFormProps) {
           value={actions_prompt ? actions_prompt : getExpSystemPrompt(
             knowledge?.map(({ doc_id }) => doc_id) || [],
           )}
+          readOnly
           className="min-h-[250px]"
           name="actions_prompt"
           placeholder="Define actions for your agent"

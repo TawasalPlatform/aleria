@@ -1,16 +1,5 @@
-import { Toaster } from "sonner";
-import Sidebar from "@/components/Sidebar";
+import { SidebarLayout } from "@/components/Sidebar/SidebarLayout";
 
-export default function CreateAgentLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="grid grid-cols-[20%_80%]">
-      <Sidebar />
-      {children}
-      <Toaster />
-    </div>
-  );
-}
+const EditLayout = SidebarLayout;
+
+export default EditLayout;

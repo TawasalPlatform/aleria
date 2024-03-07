@@ -79,7 +79,12 @@ export default function ChatView({
         ref={chatRef}
         className="w-full pwa:h-screen h-dvh relative overflow-auto flex flex-col"
       >
-        <div className="sticky left-0 right-0 top-0">{header}</div>
+        <div className={cn("sticky left-0 right-0 top-0",
+          prompt_generation ? "flex justify-center w-full" : ""
+        )}
+        >
+          {header}
+        </div>
         <div className="p-4 space-y-2 grow flex flex-col justify-end">
           {!messages.length ? (
             <div

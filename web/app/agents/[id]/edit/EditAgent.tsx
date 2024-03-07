@@ -32,7 +32,7 @@ export const EditAgent = ({ agent }: { agent: Agent }) => {
   }
 
   return (
-    <div className="flex flex-col md:flex-row w-full relative max-h-[calc(100vh_+_100px)] overflow-hidden">
+    <div className="flex flex-col md:flex-row w-full">
       <section
         className={`flex-col md:flex md:bg-card w-full md:w-1/2 p-4`}
       >
@@ -47,30 +47,37 @@ export const EditAgent = ({ agent }: { agent: Agent }) => {
       </section>
 
       <section
-        className={`flex-col md:flex border-l w-full md:w-1/2 items-center pt-4`}
+        className={`flex-col grow md:flex pwa:h-screen h-dvh overflow-scroll border-l w-max md:w-1/2 items-center`}
       >
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger>
-              <h1 className="text-lg font-semibold text-muted-foreground flex align-middle items-center md:text-nowrap mb-3">
-                <Info className="mr-1" size={22} />{" "}
-                Generate prompt with custom actions
-              </h1>
-            </TooltipTrigger>
-              <TooltipContent side="bottom" avoidCollisions>
-                Be explicit and describe actions clearly.
-                <ul className="list-disc py-2 pl-4 flex-col gap-1">
-                  Example:
-                  <li>Method: GET</li>
-                  <li>Url: 'https://my-custom-url'</li>
-                  <li>Headers: 'header1': 'header1'</li>
-                  <li>Params: 'param1': 'param1'</li>
-                  <li>Body: 'param1': 'param1'</li>
-                </ul>
-              </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-        <Chat agent={agent} preview prompt_generation />
+        <Chat
+          agent={agent}
+          preview
+          prompt_generation
+          header={
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <h1
+                    className="text-lg font-semibold text-muted-foreground flex align-middle items-center md:text-nowrap mt-3">
+                    <Info className="mr-1" size={22} />{" "}
+                    Generate prompt with custom actions
+                  </h1>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" avoidCollisions>
+                  Be explicit and describe actions clearly.
+                  <ul className="list-disc py-2 pl-4 flex-col gap-1">
+                    Example:
+                    <li>Method: GET</li>
+                    <li>Url: 'https://my-custom-url'</li>
+                    <li>Headers: 'header1': 'header1'</li>
+                    <li>Params: 'param1': 'param1'</li>
+                    <li>Body: 'param1': 'param1'</li>
+                  </ul>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          }
+        />
       </section>
     </div>
   );
