@@ -1,5 +1,5 @@
 export const CustomData = ({ data }: { data: any }) => {
-  const renderData = (data) => {
+  const renderData = (data: any) => {
     if (Array.isArray(data)) {
       return (
         <ul>
