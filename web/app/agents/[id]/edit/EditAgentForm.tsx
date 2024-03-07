@@ -46,7 +46,7 @@ export default function EditAgentForm(props: CreateAgentFormProps) {
       <div className="flex flex-col gap-2">
         <Label>Agent actions</Label>
         <Textarea
-          defaultValue={actions_prompt ? actions_prompt : getExpSystemPrompt(
+          value={actions_prompt ? actions_prompt : getExpSystemPrompt(
             knowledge?.map(({ doc_id }) => doc_id) || [],
           )}
           className="min-h-[250px]"
