@@ -12,6 +12,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Agent } from "@/types/common";
+import { CustomData } from "@/components/Chat/RenderChunks/CustomData";
 
 export const RenderTools = (props: { tools: ToolCalls, agent: Agent }) => {
   const toolsArray = Object.entries(props.tools);
@@ -88,7 +89,7 @@ export const RenderTools = (props: { tools: ToolCalls, agent: Agent }) => {
                   </AccordionTrigger>
                   <AccordionContent>
                     <pre className="break-words max-w-[550px] overflow-auto">
-                      {JSON.stringify(updates, null, 2)}
+                      <CustomData data={updates}/>
                     </pre>
                   </AccordionContent>
                 </AccordionItem>
