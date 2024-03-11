@@ -9,12 +9,12 @@ import {
 } from "@/components/ui/table"
 
 
-export const JsonToTable = ({ obj }, { obj: any }) => {
+export const JsonToTable = ({ obj }: { obj: any }) => {
   if (typeof obj !== 'object' || obj === null || obj === undefined) {
     return;
   }
 
-  const renderValue = (value) => {
+  const renderValue = (value: any) => {
     if (Array.isArray(value)) {
       return (
         <TableCell>
@@ -33,7 +33,7 @@ export const JsonToTable = ({ obj }, { obj: any }) => {
   };
 
   return (
-    <Table border="1">
+    <Table>
       <TableBody>
       {Object.entries(obj).map(([key, value], index) => (
         key !== undefined ? (
