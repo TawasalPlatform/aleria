@@ -16,6 +16,7 @@ import bg from "@/public/aleria.png";
 import { MessageOnEdit } from "@/components/Chat/MessageOnEdit";
 import { RenderTools } from "@/components/Chat/RenderTools";
 import MessageComp, { MessageBox } from "./Message";
+import { Hints } from "@/components/Chat/Hints";
 
 interface Props {
   header?: ReactNode;
@@ -87,13 +88,17 @@ export default function ChatView({
         </div>
         <div className="p-4 space-y-2 grow flex flex-col justify-end">
           {!messages.length ? (
-            <div
-              className="bg-no-repeat bg-center grow"
-              style={{
-                backgroundImage: `url(${bg.src})`,
-                backgroundSize: 300,
-              }}
-            ></div>
+            <>
+              <div
+                className="bg-no-repeat bg-center grow"
+                style={{
+                  backgroundImage: `url(${bg.src})`,
+                  backgroundSize: 300,
+                }}
+              >
+              </div>
+              <Hints />
+            </>
           ) : (
             messages.map(({ role, content }, index) => (
               <MessageComp
