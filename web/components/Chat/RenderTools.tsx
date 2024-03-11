@@ -80,12 +80,12 @@ export const RenderTools = (props: { tools: ToolCalls, agent: Agent }) => {
                 error={result?.error}
               />
             );
-          } else if (url?.match(/lizandre/)) {
+          } else if (actions_prompt.includes(url)) {
             return (
               <Accordion type="single" collapsible className="mb-2">
                 <AccordionItem value="item-1">
                   <AccordionTrigger className="text-primary font-semibold py-2">
-                    Used Lizandre API
+                    Used custom action
                   </AccordionTrigger>
                   <AccordionContent>
                     <pre className="break-words max-w-[550px] overflow-auto">
@@ -102,7 +102,7 @@ export const RenderTools = (props: { tools: ToolCalls, agent: Agent }) => {
               <Accordion type="single" collapsible className="mb-2">
                 <AccordionItem value="item-1">
                   <AccordionTrigger className="text-primary font-semibold py-2">
-                    used unparsed tool
+                    used unparsed action
                   </AccordionTrigger>
                   <AccordionContent>
                     <pre className="break-words max-w-[550px] overflow-auto">
