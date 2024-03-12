@@ -97,7 +97,7 @@ export default function ChatView({
                 }}
               >
               </div>
-              <Hints />
+              {!prompt_generation && <Hints />}
             </>
           ) : (
             messages.map(({ role, content }, index) => (
