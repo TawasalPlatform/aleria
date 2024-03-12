@@ -25,7 +25,7 @@ export function AuthForm({
   const [errorMessage, auth] = useFormState(authAction, undefined);
   const [passwordVisible, setVisible] = useState<boolean>(false);
 
-  const handleShowPassword = (e: ChangeEvent<HTMLButtonElement>) => {
+  const handleShowPassword = (e: any) => {
     e.preventDefault();
     setVisible(!passwordVisible)
   }
