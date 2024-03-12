@@ -2,12 +2,10 @@ import { Agent } from "@/types/common";
 import { Input, Label } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SubmitButton } from "@/app/agents/[id]/edit/SubmitButton";
-import { getExpSystemPrompt } from "@/components/Chat/prompts";
 
 interface CreateAgentFormProps {
   onSubmit: (formData: FormData) => void;
   agent: Agent;
-  // onDelete: (name: string) => void;
 }
 
 export default function EditAgentForm(props: CreateAgentFormProps) {
@@ -15,7 +13,7 @@ export default function EditAgentForm(props: CreateAgentFormProps) {
     onSubmit,
     agent,
   } = props;
-  const { knowledge, name, instructions, description, actions_prompt } = agent || {};
+  const { name, instructions, description, actions_prompt } = agent || {};
 
   return (
     <form action={onSubmit} className="space-y-4">

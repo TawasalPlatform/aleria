@@ -67,7 +67,7 @@ export const Collapsable = ({
         </ResizablePanel>
         <ResizableHandle />
         <ResizablePanel defaultSize={80} minSize={70}>
-          <div className="pwa:h-screen h-dvh">{children}</div>
+          <div className="pwa:h-screen h-dvh sm:h-full sm:overflow-scroll">{children}</div>
           <Toaster />
         </ResizablePanel>
       </ResizablePanelGroup>
