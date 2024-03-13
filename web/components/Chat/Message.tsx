@@ -2,7 +2,7 @@ import {
   extractResponseWithoutTools,
   extractTools,
 } from "@/lib/extractJsonFields";
-import { Dispatch, ReactNode, SetStateAction } from "react";
+import { Dispatch, ReactNode, SetStateAction, Fragment } from "react";
 import { MessageOnEdit } from "./MessageOnEdit";
 import { ChatRequestOptions, Message } from "ai";
 import { cn } from "@/lib/utils";
@@ -87,11 +87,11 @@ const MessageComp = ({
             <MessageBox role={role}>
               {role === "user" ? (
                 <div>
-                  {content.split("\n").map((line) => (
-                    <>
+                  {content.split("\n").map((line, index) => (
+                    <Fragment key={index}>
                       {line}
                       <br />
-                    </>
+                    </Fragment>
                   ))}
                 </div>
               ) : (

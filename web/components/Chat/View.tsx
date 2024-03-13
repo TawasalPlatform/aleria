@@ -2,20 +2,11 @@
 
 import { FormEvent, ReactNode, useState } from "react";
 import { Message } from "ai";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import { cn } from "@/lib/utils";
-import { Loader2, Pencil, RefreshCcw } from "lucide-react";
-import {
-  extractResponseWithoutTools,
-  extractTools,
-} from "@/lib/extractJsonFields";
-import ChatSendForm from "./ChatSendForm";
+import { Loader2 } from "lucide-react";
+import ChatSendForm from "./SendForm";
 import useChatAutoScroll from "./useChatAutoScroll";
 import bg from "@/public/aleria.png";
-import { MessageOnEdit } from "@/components/Chat/MessageOnEdit";
-import { RenderTools } from "@/components/Chat/RenderTools";
-import MessageComp, { MessageBox } from "./Message";
+import MessageComp  from "./Message";
 
 interface Props {
   header?: ReactNode;
@@ -34,7 +25,7 @@ interface Props {
   prompt_generation: boolean | undefined;
 }
 
-export default function ChatView({
+export default function View({
   header,
   className,
   messages,

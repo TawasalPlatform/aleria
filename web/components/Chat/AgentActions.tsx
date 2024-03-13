@@ -11,7 +11,7 @@ import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 import { Alert } from "@/components/Chat/Alert";
 import Link from "next/link";
 
-interface ChatActions {
+interface AgentActions {
   isLoading: boolean;
   messages: Message[];
   onClear: () => void;
@@ -20,7 +20,7 @@ interface ChatActions {
   id: string | undefined;
 }
 
-export default function ChatActions(props: ChatActions) {
+export default function ChatActions(props: AgentActions) {
   const { messages, preview, isLoading, onClear, onDelete, id } = props;
   return (
     <div className="flex gap-4 p-4 md:items-center">
@@ -33,7 +33,10 @@ export default function ChatActions(props: ChatActions) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {messages.length > 0 && (
-              <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+              <DropdownMenuItem
+                onSelect={(e) => e.preventDefault()}
+                disabled={isLoading}
+              >
                 <Alert
                   btn={
                     <div className="flex items-center">
@@ -46,7 +49,10 @@ export default function ChatActions(props: ChatActions) {
                 />
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+            <DropdownMenuItem
+              onSelect={(e) => e.preventDefault()}
+              disabled={isLoading}
+            >
               <Alert
                 btn={
                   <div className="flex items-center">
@@ -68,7 +74,7 @@ export default function ChatActions(props: ChatActions) {
             </DropdownMenuItem>
             {process.env.NODE_ENV === 'development' && (
               <DropdownMenuItem>
-                <Link href={"/logs"}>
+                <Link href={'/logs'}>
                   <div className="flex items-center">
                     <FileClock size={16} className="mr-1" />
                     Check logs

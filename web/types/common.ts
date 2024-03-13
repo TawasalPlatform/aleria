@@ -45,22 +45,6 @@ export interface Chunk {
   next_texts: string[];
 }
 
-export interface ChunksResponse {
-  object: unknown;
-  model: unknown;
-  data: Chunk[];
-}
-
-export type ChatMode = "retrieval" | "web";
-
-export interface Completion {
-  id: string;
-  object: string;
-  created: number;
-  model: Record<string, unknown>; // You may want to specify a more specific type for "model"
-  choices: Choice[];
-}
-
 export interface ChatCompletion {
   id: string;
   object: string;
@@ -70,16 +54,6 @@ export interface ChatCompletion {
   usage: Usage;
 }
 
-interface Choice {
-  finish_reason: string;
-  delta: {
-    content: string;
-  };
-  text: string;
-  sources: Source[];
-  index: number;
-}
-
 interface ChatChoice {
   index: number;
   message: {
@@ -87,21 +61,6 @@ interface ChatChoice {
     content: string;
   };
   finish_reason: string;
-}
-
-interface Source {
-  object: Record<string, unknown>; // You may want to specify a more specific type for "object"
-  score: number;
-  document: {
-    object: Record<string, unknown>; // You may want to specify a more specific type for "object"
-    doc_id: string;
-    doc_metadata: {
-      [key: string]: Record<string, unknown>; // You may want to specify a more specific type for "string"
-    };
-  };
-  text: string;
-  previous_texts: string[];
-  next_texts: string[];
 }
 
 interface Usage {

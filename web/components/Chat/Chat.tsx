@@ -1,15 +1,18 @@
 "use client";
 
-import { Agent, Knowledge } from "@/types/common";
+import { Agent } from "@/types/common";
 import { useChat } from "ai/react";
-import ChatActions from "./ChatActions";
+import ChatActions from "./AgentActions";
 import ChatHeader from "./ChatHeader";
-import ChatView from "./ChatView";
+import View from "./View";
 
-import { useRouter } from "next/navigation";
-import { deleteAgent, updateAgent } from "@/app/actions";
-import { ReactNode, useState } from "react";
-import { ChatTooltip } from "@/components/Chat/ChatTooltip";
+import { useState } from "react";
+import { ChatTooltip } from "@/components/Chat/Tooltip";
+import {
+  onClearAgent,
+  onDeleteAgent,
+  onDeleteKnowledge
+} from "@/components/Chat/RenderChunks/actions";
 
 import {
   Tooltip,
@@ -20,9 +23,7 @@ import {
 import { Info } from "lucide-react";
 import { getExpSystemPrompt } from "./prompts";
 import { SidebarHeader } from "../Sidebar/SidebarHeader";
-import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
-
 // import { useChat } from "@/app/webrtc/useChat";
 
 interface ChatProps {
@@ -44,7 +45,7 @@ export default function Chat({
 
   const [isDeletingKnowledge, setDeleting] = useState<string>("");
   const [streamStarted, setStreamStarted] = useState<boolean>(false);
-  const router = useRouter();
+  const [agentName, setAgentName] = useState<string>(name || "");
   const {
     messages,
     input,
@@ -53,7 +54,7 @@ export default function Chat({
     isLoading,
     setMessages,
     reload,
-    // } = useChat();
+  // } = useChat();
   } = useChat({
     body: { agent, prompt_generation },
     api: "/api/chat",
@@ -66,55 +67,30 @@ export default function Chat({
     },
   });
 
-  async function onDelete() {
-    if (id) {
-      try {
-        await deleteAgent(id);
-      } catch (err) {
-        console.log("error occured while deleting agent: ", err);
-        throw err;
-      }
-      router.push("/");
-    }
-  }
-
   async function onClear() {
-    if (id && agent) {
-      try {
-        await updateAgent(id, {
-          ...agent,
-          history: [],
-        });
-        setMessages([]);
-      } catch (err) {
-        console.log("error occured while clearing history: ", err);
-        throw err;
-      }
+    try {
+      await onClearAgent(agent);
+      setMessages([]);
+    } catch (err) {
+      console.log("error occured while clearing history: ", err);
+      throw err;
     }
   }
 
-  async function onDeleteKnowledge(fileName: string) {
-    if (knowledge && agent && id) {
-      const formattedKnowledge: Knowledge[] = knowledge?.filter(
-        (file) => file.name != fileName,
-      );
+  async function handleDeleteKnowledge(fileName: string) {
+    try {
       setDeleting(fileName);
-      try {
-        await updateAgent(id, {
-          ...agent,
-          knowledge: formattedKnowledge,
-        });
-      } catch (err) {
-        console.log("error occured while deleting knowledge: ", err);
-        throw err;
-      } finally {
-        setDeleting("");
-      }
+      await onDeleteKnowledge(fileName, agent);
+    } catch (err) {
+      console.log("error occurred while deleting knowledge: ", err);
+      throw err;
+    } finally {
+      setDeleting("");
     }
   }
 
   return (
-    <ChatView
+    <View
       header={prompt_generation ? header :
         <SidebarHeader className="border-b md:pl-4 pb-4 md:pb-0 backdrop-blur-md">
           <div>
@@ -124,7 +100,7 @@ export default function Chat({
                 <ChatTooltip
                   knowledge={agent?.knowledge}
                   isDeletingKnowledge={isDeletingKnowledge}
-                  onDeleteKnowledge={onDeleteKnowledge}
+                  onDeleteKnowledge={handleDeleteKnowledge}
                 />
                 <TooltipProvider>
                   <Tooltip>
@@ -147,7 +123,7 @@ export default function Chat({
                 isLoading={isLoading}
                 messages={messages}
                 onClear={onClear}
-                onDelete={onDelete}
+                onDelete={async () => onDeleteAgent(agent)}
                 preview={preview}
                 id={id}
               />

@@ -12,7 +12,7 @@ import {
 import { ReactNode } from "react";
 
 interface Alert {
-  btn: ReactNode
+  btn: ReactNode;
   title: string;
   desc?: string;
   onAccept: () => void;

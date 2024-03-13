@@ -8,7 +8,7 @@ import { Info, Loader2, X } from "lucide-react";
 import _ from "lodash";
 import { Knowledge } from "@/types/common";
 
-interface ChatTooltip {
+interface Tooltip {
   knowledge: Knowledge[] | undefined;
   isDeletingKnowledge: string;
   onDeleteKnowledge: (fileName: string) => void;
@@ -18,7 +18,7 @@ export const ChatTooltip = ({
   knowledge,
   isDeletingKnowledge,
   onDeleteKnowledge,
-}: ChatTooltip) => {
+}: Tooltip) => {
   return (
     <TooltipProvider>
       <Tooltip>

@@ -1,4 +1,4 @@
-import { Agent, Document, Knowledge } from "@/types/common";
+import { Document, Knowledge } from "@/types/common";
 
 export const uploadKnowledge = async (file: File) => {
   const formData = new FormData();
