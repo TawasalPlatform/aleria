@@ -6,7 +6,7 @@ import ChatActions from "./AgentActions";
 import ChatHeader from "./ChatHeader";
 import View from "./View";
 
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { ChatTooltip } from "@/components/Chat/Tooltip";
 import {
   onClearAgent,
@@ -23,7 +23,6 @@ import {
 import { Info } from "lucide-react";
 import { getExpSystemPrompt } from "./prompts";
 import { SidebarHeader } from "../Sidebar/SidebarHeader";
-import { Input } from "@/components/ui/input";
 // import { useChat } from "@/app/webrtc/useChat";
 
 interface ChatProps {
@@ -34,7 +33,7 @@ interface ChatProps {
   header?: ReactNode;
 }
 
-export default function Chat({
+export function Chat({
   id,
   agent,
   preview,
@@ -45,7 +44,6 @@ export default function Chat({
 
   const [isDeletingKnowledge, setDeleting] = useState<string>("");
   const [streamStarted, setStreamStarted] = useState<boolean>(false);
-  const [agentName, setAgentName] = useState<string>(name || "");
   const {
     messages,
     input,

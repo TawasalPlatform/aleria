@@ -7,6 +7,7 @@ import ChatSendForm from "./SendForm";
 import useChatAutoScroll from "./useChatAutoScroll";
 import bg from "@/public/aleria.png";
 import MessageComp  from "./Message";
+import { cn } from "@/lib/utils";
 
 interface Props {
   header?: ReactNode;

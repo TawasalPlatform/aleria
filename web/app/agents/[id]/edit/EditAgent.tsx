@@ -1,7 +1,7 @@
 import { updateAgent } from "@/app/actions";
 import { redirect } from "next/navigation";
 import EditAgentForm from "@/app/agents/[id]/edit/EditAgentForm";
-import Chat from "@/components/Chat";
+import { Chat } from "@/components/Chat/Chat";
 import { Agent } from "@/types/common";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Info } from "lucide-react";
