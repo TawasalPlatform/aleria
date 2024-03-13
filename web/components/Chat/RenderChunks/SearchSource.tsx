@@ -42,9 +42,9 @@ export const SearchSource = memo(
               >
                 <p className="overflow-x-hidden truncate">
                   {domain.replace("www.", "")}{" "}
-                  <sup className="text-muted-foreground/50 ml-[2px]">
+                  <span className="text-muted-foreground/50 ml-[2px]">
                     {index + 1}
-                  </sup>
+                  </span>
                 </p>
                 <img
                   src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
