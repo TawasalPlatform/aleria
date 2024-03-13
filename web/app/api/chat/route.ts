@@ -43,7 +43,6 @@ export async function POST(req: Request) {
   const { messages, agent, prompt_generation }: RequestBody = await req?.json();
   const { name, id, knowledge, actions_prompt } = agent;
   const instructions = agent.instructions || defaultInstructions;
-  console.log('prompt: ', prompt_generation)
   const systemPrompt = `Your name is ${name}. Strictly act this: ${instructions}. ${prompt}`;
   const clearedMessages = clearContext(messages).filter(
     ({ role }) => role !== "system",
