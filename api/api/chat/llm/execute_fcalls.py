@@ -1,6 +1,6 @@
 import logging
 from api.chat.completions.utils.get_chunk_json import get_chunk_json
-from api.utils.logs import create_logger
+from api.logger.ContextLogger import create_logger
 from vllm.utils import random_uuid
 
 

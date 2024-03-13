@@ -1,5 +1,8 @@
+from api.logger.ContextLogger import create_logger
 from vllm.sampling_params import SamplingParams
 from vllm.utils import random_uuid
+
+logger = create_logger("hermes")
 
 
 async def generate_hermes(messages, engine, old_tokenizer, sampling_params):
@@ -22,10 +25,10 @@ async def generate_hermes(messages, engine, old_tokenizer, sampling_params):
 
         tokens = old_tokenizer(prompt).input_ids
         if len(tokens) > 8000:
-            print("CROPPING FOR FCALLS")
+            logger.info("CROPPING FOR FCALLS")
             tokens = tokens[8000:]
         prompt = old_tokenizer.decode(tokens)
-        print(f"FCALLS PROMPT : {prompt}")
+        logger.info(f"FCALLS PROMPT : {prompt}")
 
         gens = []
         async for gen in engine.generate(
@@ -34,8 +37,8 @@ async def generate_hermes(messages, engine, old_tokenizer, sampling_params):
             request_id=f"cmpl-{random_uuid()}",
         ):
             gens.append(gen)
-        print(f"GENERATE_HERMES_ : {str(gens[-1])}")
+        logger.info(f"GENERATE_HERMES_ : {str(gens[-1])}")
         return gens[-1]
     except Exception as e:
-        print(f"GENERATE_HERMES FAIL:{e}")
+        logger.info(f"GENERATE_HERMES FAIL:{e}")
         return None

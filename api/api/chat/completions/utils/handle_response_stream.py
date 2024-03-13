@@ -1,5 +1,5 @@
 import logging
-from api.utils.logs import create_logger
+from api.logger.ContextLogger import create_logger
 from vllm.entrypoints.openai.protocol import (
     ChatCompletionResponseStreamChoice,
     ChatCompletionStreamResponse,

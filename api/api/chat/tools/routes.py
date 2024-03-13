@@ -12,7 +12,7 @@ from api.chat.tools.useapi.generate_image_from_prompt_long import (
 )
 from api.chat.tools.useapi.generate_video_from_prompt import generate_video_from_prompt
 from api.chat.tools.search_service import SearchService
-from api.utils.logs import create_logger
+from api.logger.ContextLogger import create_logger
 from bs4 import BeautifulSoup
 from docx import Document
 from fastapi import APIRouter, HTTPException, Query, Request, UploadFile

@@ -21,7 +21,7 @@ from api.chat.completions.utils.create_logprobs import create_logprobs
 from api.chat.tools.routes import process_docx, process_pdf
 from api.chat.tools.tools import get_with_params, post_with_params
 from api.utils.args import parse_args
-from api.utils.logs import create_logger
+from api.logger.ContextLogger import create_logger
 
 from fastapi import APIRouter, Request, UploadFile
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -216,7 +216,6 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
             )
             total.append(res)
         except Exception as e:
-            print(f"generator parse error {str(e)}")
             logger.info(f"generator parse error {str(e)}")
 
     model_name, request_id, created_time, _ = setup_completions(request)
@@ -551,12 +550,10 @@ async def function_calls(messages, engine, sampling_params, old_tokenizer):
             logger.info(f"EXCEPTION AT FCALLS {str(e)}")
             return None
         if extractions[-1]:
-            print(f"FCALL RETURN: {extractions[-1]}")
             logger.info(f"FCALL RETURN: {extractions[-1]}")
             return extractions[-1]
         return None
     except Exception as e:
-        print(f"AT FUNCTION CALLS:{e}")
         logger.info(f"AT FUNCTION CALLS:{e}")
         return None
 

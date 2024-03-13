@@ -2,7 +2,7 @@ import asyncio
 import logging
 from typing import Optional
 from api.utils.args import parse_args
-from api.utils.logs import create_logger
+from api.logger.ContextLogger import create_logger
 from vllm import AsyncEngineArgs, AsyncLLMEngine
 from vllm.transformers_utils.tokenizer import get_tokenizer
 from vllm.engine.metrics import add_global_metrics_labels

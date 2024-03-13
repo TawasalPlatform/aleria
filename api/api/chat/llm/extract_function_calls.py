@@ -1,5 +1,5 @@
 import logging
-from api.utils.logs import create_logger
+from api.logger.ContextLogger import create_logger
 from partial_json_parser import loads
 import re
 

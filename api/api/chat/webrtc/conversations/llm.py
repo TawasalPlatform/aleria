@@ -2,7 +2,7 @@ import asyncio
 import logging
 from typing import AsyncGenerator
 from api.chat.llm.engine import Engine
-from api.utils.logs import create_logger
+from api.logger.ContextLogger import create_logger
 from nanoid import generate as nanoid
 from api.chat.webrtc.conversations.converstaion import Conversation
 from vllm import RequestOutput

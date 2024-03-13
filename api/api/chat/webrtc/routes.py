@@ -15,7 +15,7 @@ from aiortc import (
 from aiortc.contrib.media import MediaBlackhole, MediaPlayer, MediaRelay
 from api.chat.llm.engine import Engine, get_engine
 from api.chat.webrtc.conversations.llm import LLMConversation
-from api.utils.logs import create_logger
+from api.logger.ContextLogger import create_logger
 from fastapi import Depends, FastAPI, Request
 from fastapi.openapi.docs import HTMLResponse
 from fastapi.responses import JSONResponse

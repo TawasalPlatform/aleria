@@ -1,6 +1,7 @@
 from api.chat.completions.utils.create_error_response import create_error_response
 from api.chat.llm.engine import run_engine
 from http import HTTPStatus
+from api.logger.ContextMiddleware import ContextMiddleware
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
@@ -26,6 +27,8 @@ logger = init_logger(__name__)
 served_model = None
 app = FastAPI(debug=True)
 
+
+app.add_middleware(ContextMiddleware)
 
 engine = None
 response_role = None

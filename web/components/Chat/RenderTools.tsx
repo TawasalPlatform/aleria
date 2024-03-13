@@ -1,9 +1,9 @@
-import { ToolCalls } from "@/lib/extractJsonFields";
-import { SearchSource } from "@/components/Chat/RenderChunks/SearchSource";
+import { CustomData } from "@/components/Chat/RenderChunks/CustomData";
+import { Email } from "@/components/Chat/RenderChunks/Email";
 import { ImageChunk } from "@/components/Chat/RenderChunks/ImageChunk";
 import { RetrieveDocs } from "@/components/Chat/RenderChunks/RetrieveDocs";
+import { SearchSource } from "@/components/Chat/RenderChunks/SearchSource";
 import { VideoChunk } from "@/components/Chat/RenderChunks/VideoChunk";
-import { Email } from "@/components/Chat/RenderChunks/Email";
 import { WolframAlpha } from "@/components/Chat/RenderChunks/WolframAlpha";
 import {
   Accordion,
@@ -11,10 +11,10 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { ToolCalls } from "@/lib/extractJsonFields";
 import { Agent } from "@/types/common";
-import { CustomData } from "@/components/Chat/RenderChunks/CustomData";
 
-export const RenderTools = (props: { tools: ToolCalls, agent: Agent }) => {
+export const RenderTools = (props: { tools: ToolCalls; agent: Agent }) => {
   const toolsArray = Object.entries(props.tools);
   const { actions_prompt } = props.agent || {};
 
@@ -82,19 +82,19 @@ export const RenderTools = (props: { tools: ToolCalls, agent: Agent }) => {
             );
           } else if (url?.match(/lizandre/)) {
             return (
-              <Accordion type="single" collapsible className="mb-2">
+              <Accordion key={key} type="single" collapsible className="mb-2">
                 <AccordionItem value="item-1">
                   <AccordionTrigger className="text-primary font-semibold py-2">
                     Used Lizandre API
                   </AccordionTrigger>
                   <AccordionContent>
                     <pre className="break-words max-w-[550px] overflow-auto">
-                      <CustomData data={updates}/>
+                      <CustomData data={updates} />
                     </pre>
                   </AccordionContent>
                 </AccordionItem>
               </Accordion>
-            )
+            );
           }
 
           return (

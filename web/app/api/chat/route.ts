@@ -39,7 +39,7 @@ export async function POST(req: Request) {
   const supabase = createClient();
 
   const userData = await supabase.auth.getUser();
-  const user = userData?.data?.user?.id || "";
+  const userID = userData?.data?.user?.id || "";
   const { messages, agent, prompt_generation }: RequestBody = await req?.json();
   const { name, id, knowledge, actions_prompt } = agent;
   const instructions = agent.instructions || defaultInstructions;
@@ -64,7 +64,6 @@ export async function POST(req: Request) {
     stream: true,
     model: model,
     max_tokens: 2048,
-    user_id: user,
     messages: messagesWithSystemPrompt,
     actions: {
       enabled: true,
@@ -102,7 +101,6 @@ export async function POST(req: Request) {
     stream: true,
     model: model,
     max_tokens: 2048,
-    user_id: user,
     messages: messagesWithCustomToolsPrompt,
     actions: {
       enabled: false
@@ -112,7 +110,7 @@ export async function POST(req: Request) {
 
   console.log(JSON.stringify({ chatBody }, null, 2));
 
-  const chatResponse = await getChatResponse(prompt_generation ? chatBodyForCustom : chatBody);
+  const chatResponse = await getChatResponse(prompt_generation ? chatBodyForCustom : chatBody, userID, agent.id);
 
   const textStream = OpenAILikeStream(chatResponse, {
     onFinal: async (completion) => {
