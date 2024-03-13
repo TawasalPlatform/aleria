@@ -6,7 +6,7 @@ from api.chat.llm.engine import get_engine
 from api.chat.tools.docs import chunk_by_heuristic, extract_elements, save_to_disk_async
 from api.chat.tools.generate_image_from_prompt import generate_image_from_prompt
 from api.chat.tools.search_online import search_online_headlines
-from api.chat.tools.tools import get_with_params
+from api.chat.tools.http.tools import get_with_params
 from api.chat.tools.useapi.generate_image_from_prompt_long import (
     generate_image_from_prompt_long,
 )

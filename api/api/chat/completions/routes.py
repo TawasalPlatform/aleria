@@ -19,7 +19,7 @@ from api.chat.completions.utils.check_length import check_length
 from api.chat.completions.utils.create_error_response import create_error_response
 from api.chat.completions.utils.create_logprobs import create_logprobs
 from api.chat.tools.routes import process_docx, process_pdf
-from api.chat.tools.tools import get_with_params, post_with_params
+from api.chat.tools.http.tools import get_with_params, post_with_params
 from api.utils.args import parse_args
 from api.logger.ContextLogger import create_logger
 

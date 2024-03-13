@@ -1,8 +1,7 @@
 import ast
 from typing import List
-from api.chat.tools.search_online import search_online
+from api.chat.tools.search_online import SearchResult, search_online
 from api.chat.tools.summarize_search_v2 import summarize_search_v2
-from api.chat.tools.tools import SearchResult
 from vllm.sampling_params import SamplingParams
 from vllm.utils import random_uuid
 
