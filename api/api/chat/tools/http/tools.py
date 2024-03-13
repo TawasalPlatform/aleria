@@ -1,7 +1,5 @@
 import aiohttp
-from api.utils.logs import create_logger
-import requests
-
+from api.logger.ContextLogger import create_logger
 
 logger = create_logger("api.chat.tools.http")
 
