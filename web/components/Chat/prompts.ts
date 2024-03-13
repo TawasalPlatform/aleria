@@ -45,7 +45,7 @@ Current date is ${currentDate}.
 export const getDefaultActionPrompt = (prompt: string, doc_ids: string[]) => {
   const pattern = /- Own document or database related queries:.*?;/;
 
-  const newDocIdsString = doc_ids.map((id) => `${id}`).join(',');
+  const newDocIdsString = doc_ids.map((id) => `"${id}"`).join(',');
   const newActionPrompt = `- Own document or database related queries: \{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/retrieve',query:"user_query",doc_ids:[${newDocIdsString}]}}\;`
 
   return prompt.replace(pattern, newActionPrompt);
@@ -76,7 +76,7 @@ export const actionsFewShot = [
   {
     role: "assistant",
     content:
-      '<multiplefunctions>\n<functioncall>{"name": "get_with_params", "params": {"url": "https://api-mark2.aleria.cloud/search", "query": "latest LLM updates"}}</functioncall>\n</multiplefunctions>',
+      '<multiplefunctions>\n<functioncall>{"name": "get_with_params", "params": {"url": "https://api-mark.aleria.cloud/search", "query": "latest LLM updates"}}</functioncall>\n</multiplefunctions>',
   },
   {
     role: "user",
@@ -85,7 +85,7 @@ export const actionsFewShot = [
   {
     role: "assistant",
     content:
-      '<multiplefunctions>\n<functioncall>{"name": "get_with_params", "params": {"url": "https://api-mark2.aleria.cloud/generate_image", "prompt": "Large Language Model"}}</functioncall>\n</multiplefunctions>',
+      '<multiplefunctions>\n<functioncall>{"name": "get_with_params", "params": {"url": "https://api-mark.aleria.cloud/generate_image", "prompt": "Large Language Model"}}</functioncall>\n</multiplefunctions>',
   },
   {
     role: "user",
@@ -94,7 +94,7 @@ export const actionsFewShot = [
   {
     role: "assistant",
     content:
-      `<multiplefunctions><functioncall>{"name": "get_with_params", "params": {"url": "https://api-mark2.aleria.cloud/retrieve", "query": "Large Language Model", "doc_ids":"[\"/afj3919378/\",\"/kawfoafwoafj/\"]"}}</functioncall></multiplefunctions>`,
+      `<multiplefunctions><functioncall>{"name": "get_with_params", "params": {"url": "https://api-mark.aleria.cloud/retrieve", "query": "Large Language Model", "doc_ids":"[\"/afj3919378/\",\"/kawfoafwoafj/\"]"}}</functioncall></multiplefunctions>`,
   },
 ];
 
