@@ -548,7 +548,6 @@ async def function_calls(messages, engine, sampling_params, old_tokenizer):
             else:
                 return None
         except Exception as e:
-            print(f"EXCEPTION AT FCALLS {str(e)}")
             logger.info(f"EXCEPTION AT FCALLS {str(e)}")
             return None
         if extractions[-1]:
