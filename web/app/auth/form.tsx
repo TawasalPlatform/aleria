@@ -1,12 +1,13 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Eye, EyeOff } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import SubmitButton from "@/components/submit-button";
 import { useFormState } from "react-dom";
+import { ChangeEvent, useState } from "react";
 
 export function AuthForm({
   title,
@@ -22,6 +23,12 @@ export function AuthForm({
   secondaryLink: string;
 }) {
   const [errorMessage, auth] = useFormState(authAction, undefined);
+  const [passwordVisible, setVisible] = useState<boolean>(false);
+
+  const handleShowPassword = (e: any) => {
+    e.preventDefault();
+    setVisible(!passwordVisible)
+  }
 
   return (
     <>
@@ -41,7 +48,8 @@ export function AuthForm({
           className="hidden dark:block"
         /> */}
       </div>
-      <div className="container relative h-screen items-center grid grid-cols-2 max-w-none px-0 sm:flex sm:flex-col sm:gap-10  sm:justify-around">
+      <div
+        className="container relative h-screen items-center grid grid-cols-2 max-w-none px-0 sm:flex sm:flex-col sm:gap-10  sm:justify-around">
         <div className="relative h-full flex-col bg-muted p-10 text-white flex dark:border-r sm:hidden">
           <div className="absolute inset-0 bg-zinc-900" />
           <div className="relative z-20 flex items-center text-lg font-medium">
@@ -91,14 +99,22 @@ export function AuthForm({
                   <Label className="sr-only" htmlFor="password">
                     Password
                   </Label>
-                  <Input
-                    name="password"
-                    id="password"
-                    placeholder="password"
-                    type="password"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                  />
+                  <div className="relative flex items-center">
+                    <Input
+                      name="password"
+                      id="password"
+                      placeholder="password"
+                      type={passwordVisible ? "text" : "password"}
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                    />
+                    <button
+                      className="absolute right-3"
+                      onClick={(e) => handleShowPassword(e)}
+                    >
+                      {passwordVisible ? <EyeOff size={20} /> : <Eye size={20} />}
+                    </button>
+                  </div>
                 </div>
                 <SubmitButton>{actionTitle}</SubmitButton>
                 <p className="text-destructive mx-auto">{errorMessage}</p>

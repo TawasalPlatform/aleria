@@ -32,9 +32,9 @@ export const EditAgent = ({ agent }: { agent: Agent }) => {
   }
 
   return (
-    <div className="flex flex-col md:flex-row w-full">
+    <div className="flex flex-col md:flex-row w-full sm:flex-col sm:overflow-scroll">
       <section
-        className={`flex-col md:flex md:bg-card w-full md:w-1/2 p-4`}
+        className="flex-col md:flex md:bg-card md:w-1/2 sm:w-full p-4"
       >
         <h1 className="w-full mx-auto text-center text-lg font-semibold mb-2 hidden md:inline">
           Agent settings
@@ -42,12 +42,11 @@ export const EditAgent = ({ agent }: { agent: Agent }) => {
         <EditAgentForm
           onSubmit={onSubmit}
           agent={agent}
-          // onDelete={handleDeleteFile}
         />
       </section>
 
       <section
-        className={`flex-col grow md:flex pwa:h-screen h-dvh overflow-scroll border-l w-max md:w-1/2 items-center`}
+        className="flex-col grow md:flex pwa:h-screen overflow-scroll border-l md:w-1/2 items-center sm:w-full"
       >
         <Chat
           agent={agent}

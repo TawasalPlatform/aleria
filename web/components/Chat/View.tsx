@@ -8,6 +8,7 @@ import useChatAutoScroll from "./useChatAutoScroll";
 import bg from "@/public/aleria.png";
 import MessageComp  from "./Message";
 import { cn } from "@/lib/utils";
+import { Hints } from "@/components/Chat/Hints";
 
 interface Props {
   header?: ReactNode;
@@ -79,13 +80,17 @@ export default function View({
         </div>
         <div className="p-4 space-y-2 grow flex flex-col justify-end">
           {!messages.length ? (
-            <div
-              className="bg-no-repeat bg-center grow"
-              style={{
-                backgroundImage: `url(${bg.src})`,
-                backgroundSize: 300,
-              }}
-            ></div>
+            <>
+              <div
+                className="bg-no-repeat bg-center grow"
+                style={{
+                  backgroundImage: `url(${bg.src})`,
+                  backgroundSize: 300,
+                }}
+              >
+              </div>
+              {!prompt_generation && <Hints />}
+            </>
           ) : (
             messages.map(({ role, content }, index) => (
               <MessageComp

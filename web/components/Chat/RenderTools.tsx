@@ -1,4 +1,3 @@
-import { CustomData } from "@/components/Chat/RenderChunks/CustomData";
 import { Email } from "@/components/Chat/RenderChunks/Email";
 import { ImageChunk } from "@/components/Chat/RenderChunks/ImageChunk";
 import { RetrieveDocs } from "@/components/Chat/RenderChunks/RetrieveDocs";
@@ -13,6 +12,7 @@ import {
 } from "@/components/ui/accordion";
 import { ToolCalls } from "@/lib/extractJsonFields";
 import { Agent } from "@/types/common";
+import { JsonToTable } from "@/components/Chat/RenderChunks/CustomTable";
 
 export const RenderTools = (props: { tools: ToolCalls; agent: Agent }) => {
   const toolsArray = Object.entries(props.tools);
@@ -80,21 +80,25 @@ export const RenderTools = (props: { tools: ToolCalls; agent: Agent }) => {
                 error={result?.error}
               />
             );
-          } else if (url?.match(/lizandre/)) {
+          } else if (actions_prompt.includes(url)) {
             return (
-              <Accordion key={key} type="single" collapsible className="mb-2">
+              <Accordion type="single" collapsible className="mb-2">
                 <AccordionItem value="item-1">
                   <AccordionTrigger className="text-primary font-semibold py-2">
-                    Used Lizandre API
+                    Used custom action
                   </AccordionTrigger>
                   <AccordionContent>
-                    <pre className="break-words max-w-[550px] overflow-auto">
-                      <CustomData data={updates} />
-                    </pre>
+                    {/*<pre className="break-words max-w-[550px] overflow-auto">*/}
+                    {/*{JSON.stringify(updates, null, 2)}*/}
+                    {process.env.NODE_ENV === 'development' &&
+											<JsonToTable obj={updates} />
+                    }
+                    <JsonToTable obj={result} />
+                    {/*</pre>*/}
                   </AccordionContent>
                 </AccordionItem>
               </Accordion>
-            );
+            )
           }
 
           return (
@@ -102,11 +106,15 @@ export const RenderTools = (props: { tools: ToolCalls; agent: Agent }) => {
               <Accordion type="single" collapsible className="mb-2">
                 <AccordionItem value="item-1">
                   <AccordionTrigger className="text-primary font-semibold py-2">
-                    used unparsed tool
+                    Used custom action
                   </AccordionTrigger>
                   <AccordionContent>
                     <pre className="break-words max-w-[550px] overflow-auto">
-                      {JSON.stringify(updates, null, 2)}
+                      {/*{JSON.stringify(updates, null, 2)}*/}
+                      {process.env.NODE_ENV === 'development' &&
+		                    <JsonToTable obj={updates} />
+                      }
+                      <JsonToTable obj={result} />
                     </pre>
                   </AccordionContent>
                 </AccordionItem>
