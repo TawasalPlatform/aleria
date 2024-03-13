@@ -82,7 +82,7 @@ export const RenderTools = (props: { tools: ToolCalls; agent: Agent }) => {
             );
           } else if (actions_prompt.includes(url)) {
             return (
-              <Accordion type="single" collapsible className="mb-2">
+              <Accordion type="single" collapsible className="mb-2" key={key}>
                 <AccordionItem value="item-1">
                   <AccordionTrigger className="text-primary font-semibold py-2">
                     Used custom action
