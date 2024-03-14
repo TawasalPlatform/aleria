@@ -25,7 +25,7 @@ export const EditAgent = ({ agent }: { agent: Agent }) => {
         actions_prompt: actions_prompt as string,
       });
     } catch (err) {
-      console.log("error while creating agent");
+      console.log("error while editing agent");
       throw err;
     }
     redirect(`/chat/${id}`);
