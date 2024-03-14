@@ -88,13 +88,10 @@ export const RenderTools = (props: { tools: ToolCalls; agent: Agent }) => {
                     Used custom action
                   </AccordionTrigger>
                   <AccordionContent>
-                    {/*<pre className="break-words max-w-[550px] overflow-auto">*/}
-                    {/*{JSON.stringify(updates, null, 2)}*/}
-                    {process.env.NODE_ENV === 'development' &&
-											<JsonToTable obj={updates} />
-                    }
+                    <pre className="break-words max-w-[550px] overflow-auto">
+                      {JSON.stringify(updates, null, 2)}
+                    </pre>
                     <JsonToTable obj={result} />
-                    {/*</pre>*/}
                   </AccordionContent>
                 </AccordionItem>
               </Accordion>
@@ -110,10 +107,7 @@ export const RenderTools = (props: { tools: ToolCalls; agent: Agent }) => {
                   </AccordionTrigger>
                   <AccordionContent>
                     <pre className="break-words max-w-[550px] overflow-auto">
-                      {/*{JSON.stringify(updates, null, 2)}*/}
-                      {process.env.NODE_ENV === 'development' &&
-		                    <JsonToTable obj={updates} />
-                      }
+                      {JSON.stringify(updates, null, 2)}
                       <JsonToTable obj={result} />
                     </pre>
                   </AccordionContent>
