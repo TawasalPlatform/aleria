@@ -1,8 +1,9 @@
-import supabase
 
 
 import logging
 from datetime import datetime, timezone
+
+from api.supabase.client import client
 
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
@@ -10,10 +11,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 class SupabaseLoggingHandler(logging.Handler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.client = supabase.create_client(
-            "https://acdqyzkmxtenyoamguom.supabase.co",
-            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFjZHF5emtteHRlbnlvYW1ndW9tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MDU5MTQ2OTcsImV4cCI6MjAyMTQ5MDY5N30.i7msIsu-JGOouLWz_v9MJVLWtbfi_gXZEWWjR5xGMhc",
-        )
+        self.client = client()
 
     def emit(self, record: logging.LogRecord):
         log_data = {

@@ -13,6 +13,7 @@ from api.chat.tools.useapi.generate_image_from_prompt_long import (
 from api.chat.tools.useapi.generate_video_from_prompt import generate_video_from_prompt
 from api.chat.tools.search_service import SearchService
 from api.logger.ContextLogger import create_logger
+from api.supabase.agents import get_doc_ids
 from bs4 import BeautifulSoup
 from docx import Document
 from fastapi import APIRouter, HTTPException, Query, Request, UploadFile
@@ -202,7 +203,7 @@ def search(request: Request, query: str, limit: int):
 
 
 @router.get("/retrieve")
-async def retrieve(query: str, doc_ids: Optional[List[str]] = Query(None)):
+async def retrieve(query: str, agent_id: str = Query(None)):
     """
     Retrieves data from user database based on the given query.
     If user refers to our database or some pdf, he probably wants this.
@@ -212,6 +213,11 @@ async def retrieve(query: str, doc_ids: Optional[List[str]] = Query(None)):
     Returns:
         Optional[dict]: A dictionary containing the retrieved data.
     """
+
+    if agent_id is None:
+        return {"error": "No agent_id provided"}
+
+    doc_ids = get_doc_ids(agent_id)
 
     logger.info(f"doc_ids: {doc_ids}")
     if type(doc_ids) == str:

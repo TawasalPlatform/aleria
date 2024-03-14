@@ -1,20 +1,22 @@
 import asyncio
 
-from api.chat.tools.tools import get_with_params
+from api.chat.tools.http.tools import get_with_params
+from api.chat.tools.routes import retrieve
 
 
-asyncio.run(
-    get_with_params(
-        "https://api-david.aleria.cloud/retrieve",
+# asyncio.run(
+#     get_with_params(
+#         "https://api-david.aleria.cloud/retrieve",
+#         query="research paper",
+#         agent_id="lGJ5Ojh",
+#     )
+# )
+
+r = asyncio.run(
+    retrieve(
         query="research paper",
-        doc_ids=[
-            "ynxgAWSY5D",
-            "x32AdQ2rbd",
-            "qpmuz2DfSQ",
-            "iNtfgGdxs-",
-            "L__-rbOo5s",
-            "UGVXr7P1GY",
-            "Um_QXOPpzh",
-        ],
+        agent_id="lGJ5Ojh",
     )
 )
+
+assert r["pages"][0] == 1
