@@ -1,18 +1,19 @@
+import { Dispatch, Fragment, ReactNode, SetStateAction } from "react";
+import { cn } from "@/lib/utils";
+import { ChatRequestOptions, Message } from "ai";
+import { Pencil, RefreshCcw } from "lucide-react";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+
+import { AddActionBtn } from "@/components/Chat/AddActionsBtn";
+import { CodeBlock } from "@/components/Chat/CodeBlock";
+import { MessageOnEdit } from "@/components/Chat/MessageOnEdit";
+import { RenderTools } from "@/components/Chat/RenderTools";
+
 import {
   extractResponseWithoutTools,
   extractTools,
 } from "@/lib/extractJsonFields";
-import { Dispatch, ReactNode, SetStateAction, Fragment } from "react";
-import { MessageOnEdit } from "./MessageOnEdit";
-import { ChatRequestOptions, Message } from "ai";
-import { cn } from "@/lib/utils";
-import { Pencil, RefreshCcw } from "lucide-react";
-import { RenderTools } from "./RenderTools";
-import Markdown from "react-markdown";
-import { CodeBlock } from "./CodeBlock";
-import remarkGfm from "remark-gfm";
-import { addCustomAction } from "@/app/actions"
-import { AddActionBtn } from "@/components/Chat/AddActionsBtn";
 
 const messageCn =
   "flex flex-col prose prose-slate dark:prose-invert rounded-lg px-3 py-2 bg-muted";
@@ -32,7 +33,7 @@ const MessageComp = ({
   agent,
   setIsEditing,
   startEdit,
-  prompt_generation
+  prompt_generation,
 }: {
   content: string;
   role: string;
@@ -117,9 +118,9 @@ const MessageComp = ({
                   >
                     <RefreshCcw size={16} />
                   </button>
-                  {prompt_generation &&
-	                  <AddActionBtn action={content} agent={agent} />
-                  }
+                  {prompt_generation && (
+                    <AddActionBtn action={content} agent={agent} />
+                  )}
                 </div>
               )}
           </div>
