@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.3.1
 # use the official Bun image
 # see all versions at https://hub.docker.com/r/oven/bun/tags
-FROM oven/bun:1.1 as base
+FROM oven/bun:1.1.3 as base
 WORKDIR /app
 
 # install dependencies into temp directory
@@ -20,11 +20,6 @@ COPY drizzle/package.json drizzle/bun.lockb /temp/dev/drizzle/
 COPY package.json bun.lockb /temp/dev/
 
 RUN cd /temp/dev && bun install
-
-# install with --production (exclude devDependencies)
-RUN mkdir -p /temp/prod
-COPY . /temp/prod/
-RUN cd /temp/prod && bun install --production
 
 ENV NODE_ENV=production
 
