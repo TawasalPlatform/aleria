@@ -29,7 +29,7 @@ import {
 import Link from "next/link";
 
 import { DocNode } from "@/app/agents/[id]/docs/tree/page";
-import { Alert } from "@/components/chat/Alert";
+import { Alert } from "@/components/chat/alert";
 import {
   Popover,
   PopoverContent,
