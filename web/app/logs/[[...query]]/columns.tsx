@@ -15,7 +15,7 @@ const columnHelper = createColumnHelper<Log>();
 export const columns = {
   id: columnHelper.display({
     id: "id",
-    size: 100,
+    size: 50,
     cell: (props) => <pre>{props.row.original.id}</pre>,
   }),
   timestamp: columnHelper.display({
@@ -25,7 +25,7 @@ export const columns = {
   }),
   event: columnHelper.display({
     id: "event",
-    size: 500,
+    size: 100,
     cell: (props) => (
       <pre className="text-wrap">
         {props.row.original.message
@@ -38,7 +38,7 @@ export const columns = {
   }),
   payload: columnHelper.display({
     id: "payload",
-    size: 100,
+    size: 500,
     cell: (props) => {
       const log = props.row.original;
       const json = JSON.stringify(log.extra);

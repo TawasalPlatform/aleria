@@ -4,14 +4,12 @@ import LogsQueryInput from "@/app/logs/[[...query]]/QueryInput";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Log } from "@/types/common";
 import { Loader2 } from "lucide-react";
-import Link from "next/link";
 // import LogsRealtimeListener from "./effects/RealtimeListener";
 
 import LoadingListener from "@/app/logs/[[...query]]/LoadingListener";
 import NewListener from "@/app/logs/[[...query]]/NewListener";
 import LogsTimePicker from "@/app/logs/[[...query]]/TimePicker";
 import { defaultPageLimit } from "@/app/logs/utils/paging";
-import { Menubar, MenubarMenu, MenubarTrigger } from "@/components/ui/menubar";
 import { useMemo } from "react";
 import LogsColumnsPicker from "./ColumnsPicker";
 import ResizeableAndDraggableTable from "./ResizeableTable";
@@ -34,17 +32,7 @@ export function LogsList(props: {
 
   return (
     <div className="flex flex-col max-h-[100vh] overflow-hidden">
-      <div className="flex flex-col p-4 gap-4">
-        <Menubar defaultValue="logs">
-          <MenubarMenu>
-            <MenubarTrigger asChild>
-              <Link href="/">Aleria</Link>
-            </MenubarTrigger>
-          </MenubarMenu>
-          <MenubarMenu value="logs">
-            <MenubarTrigger>Logs</MenubarTrigger>
-          </MenubarMenu>
-        </Menubar>
+      <div className="flex flex-col p-2 gap-4">
         {/* <LogsGraph graph={props.graph} /> */}
         <div className="flex gap-1">
           <LogsCleanup />
@@ -60,7 +48,7 @@ export function LogsList(props: {
         header={
           <TableRow className="">
             <TableCell
-              className="p-0 border-t"
+              className="p-0 border-t text-xs"
               colSpan={mappedColumns.length + 1}
             >
               <NewListener>

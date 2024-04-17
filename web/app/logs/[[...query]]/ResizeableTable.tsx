@@ -61,19 +61,20 @@ const StickyDraggableResizableHead = (props: {
     whiteSpace: "nowrap",
     width: props.header.column.getSize(),
   };
+
   return (
     <TableHead
       className={cn(
-        "sticky top-0 z-10 bg-background p-0",
+        "h-8 sticky top-0 z-10 bg-background border-t border-b px-3 py-1",
         isDragging ? "z-20" : "z-10",
       )}
       ref={setNodeRef}
       style={style}
     >
-      <div className="border-t border-b p-4 pr-6">{props.children}</div>
+      {props.children}
       <button
         className={cn(
-          "absolute right-0 top-0 bottom-0 p-1",
+          "absolute right-0 top-0 bottom-0 mr-1",
           isDragging ? "cursor-grabbing" : "cursor-grab",
         )}
         {...attributes}
@@ -117,7 +118,7 @@ const StickyDraggableCell = ({ cell }: { cell: Cell<Log, Log> }) => {
   return (
     <TableCell
       className={cn(
-        "align-top px-2 py-1",
+        "align-top px-3 py-1",
         getLevelBG(cell.row.original.extra?.level),
       )}
       style={style}
@@ -189,7 +190,7 @@ const ResizeableAndDraggableTable = (props: {
       >
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id} className="border-none">
+            <TableRow key={headerGroup.id}>
               <SortableContext
                 items={columnOrder}
                 strategy={horizontalListSortingStrategy}
@@ -243,7 +244,7 @@ const ResizeHandle = ({ header }: { header: Header<Log, unknown> }) => {
         onDoubleClick: () => header.column.resetSize(),
         onMouseDown: header.getResizeHandler(),
         onTouchStart: header.getResizeHandler(),
-        className: `absolute top-0 h-full right-0 select-none cursor-col-resize
+        className: `absolute top-0 bottom-0 right-0 select-none cursor-col-resize
         w-px hover:w-1
         bg-border hover:bg-foreground/25
         ${header.column.getIsResizing() ? "bg-foreground/50 w-1" : ""}`,

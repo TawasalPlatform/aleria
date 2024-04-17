@@ -21,7 +21,7 @@ export default function LogsColumnsPicker() {
   return (
     <Menubar>
       <MenubarMenu>
-        <MenubarTrigger className="text-nowrap">
+        <MenubarTrigger className="text-nowrap py-0 px-2">
           Columns {columns.length ?? "+"}
         </MenubarTrigger>
         <MenubarContent>

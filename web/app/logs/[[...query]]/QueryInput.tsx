@@ -19,8 +19,8 @@ export default function LogsQueryInput() {
 
   return (
     <Input
-      key={"logs-query-input"}
-      className="w-full"
+      key="logs-query-input"
+      className="w-full h-9"
       value={value}
       onChange={(e) => {
         const query = e.target.value;
