@@ -19,10 +19,10 @@ To run the Trigger.dev and PostgreSQL services, use Docker Compose.
 
 ```bash
 # Start triggerdotdev service
-docker-compose up triggerdotdev -f docker-compose-dev.yml -d
+docker-compose -f docker-compose-dev.yml up triggerdotdev -d
 
 # Start aleria-db (PostgreSQL) service
-docker-compose up aleria-db -f docker-compose-dev.yml -d
+docker-compose -f docker-compose-dev.yml up aleria-db -d
 ```
 
 ## Launch Web Application
