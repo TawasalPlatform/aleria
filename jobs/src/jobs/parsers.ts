@@ -148,6 +148,7 @@ export const parseXlsxJob = client.defineJob({
           .values({
             id: payload.id,
             description: `${fileName}, sheet ${index}`,
+            rawData: payload.content,
             kind: "file",
             parentDocId: parentId,
             filePath,
@@ -235,6 +236,7 @@ export const parsePptxJob = client.defineJob({
           .values({
             id: payload.id,
             description: `${fileName}, slide ${index}`,
+            rawData: payload.content,
             kind: "file",
             parentDocId: parentId,
             filePath,
@@ -321,6 +323,7 @@ export const parseDocxJob = client.defineJob({
           .values({
             id: payload.id,
             description: `${fileName}, page ${index}`,
+            rawData: payload.content,
             kind: "file",
             parentDocId: parentId,
             filePath,
