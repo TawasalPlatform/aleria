@@ -19,12 +19,12 @@ COPY web/package.json web/bun.lockb /temp/dev/web/
 COPY drizzle/package.json drizzle/bun.lockb /temp/dev/drizzle/
 COPY package.json bun.lockb /temp/dev/
 
-RUN cd /temp/dev && bun install --frozen-lockfile
+RUN cd /temp/dev && bun install
 
 # install with --production (exclude devDependencies)
 RUN mkdir -p /temp/prod
 COPY . /temp/prod/
-RUN cd /temp/prod && bun install --frozen-lockfile --production
+RUN cd /temp/prod && bun install --production
 
 ENV NODE_ENV=production
 
