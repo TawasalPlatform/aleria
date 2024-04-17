@@ -58,8 +58,8 @@ export function Sidebar({ agents, email }: { agents: Agent[]; email: string }) {
           href="/"
           className="md:ml-2 md:text-2xl py-2 text-lg font-bold items-center flex gap-3"
         >
-          <Image src={logo} width={24} height={24} alt="Aleria" />
-          <LogoText className="dark:fill-white" height={20} />
+          <Image src={logo} width={22} height={24} alt="Aleria" />
+          <LogoText className="dark:fill-white" height={18} />
         </Link>
       </div>
       <form className="px-6">

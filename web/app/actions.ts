@@ -4,7 +4,7 @@ import { Agent } from "@/types/common";
 import { revalidatePath } from "next/cache";
 
 import { auth } from "@/auth";
-import { defaultActionsPrompt } from "@/components/Chat/prompts";
+import { defaultActionsPrompt } from "@/components/chat/prompts";
 import logger from "@/lib/logger";
 import { agents, db, queries } from "@aleria/drizzle";
 import { Message, nanoid } from "ai";
@@ -131,8 +131,7 @@ export async function updateMessages(agentId: string, history: Message[]) {
     throw error;
   }
 
-  revalidatePath("/chat/");
-  revalidatePath(`/chat/${agentId}`);
+  revalidatePath(`/agents/${agentId}`);
 }
 
 export async function createNewAgent() {

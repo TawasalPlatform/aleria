@@ -1,4 +1,4 @@
-import { Source } from "@/components/Chat/RenderChunks/SearchSource";
+import { Source } from "@/components/chat/tools/search-source";
 import { agents, logs } from "@aleria/drizzle";
 
 export type Agent = typeof agents.$inferSelect;

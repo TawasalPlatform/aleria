@@ -2,7 +2,7 @@ import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../ui/button";
 
-export const CodeBlock = (props: { children?: React.ReactNode }) => {
+export const CodeBlock = ({ children }: { children?: React.ReactNode }) => {
   const [copied, setCopied] = useState<boolean>(false);
 
   return (
@@ -11,7 +11,7 @@ export const CodeBlock = (props: { children?: React.ReactNode }) => {
         <div className="text-xs text-gray-400 dark:text-gray-500 flex items-center justify-between">
           <span>
             {/* @ts-expect-error idk */}
-            {props.node?.children?.[0]?.properties?.className?.[0]?.replace?.(
+            {children?.[0]?.properties?.className?.[0]?.replace?.(
               "language-",
               "",
             )}
@@ -24,7 +24,7 @@ export const CodeBlock = (props: { children?: React.ReactNode }) => {
             onClick={() => {
               navigator.clipboard.writeText(
                 // @ts-expect-error idk
-                props.node?.children?.[0]?.children?.[0]?.value,
+                children?.[0]?.children?.[0]?.value,
               );
               setCopied(true);
             }}
@@ -34,7 +34,7 @@ export const CodeBlock = (props: { children?: React.ReactNode }) => {
         </div>
       </div>
       <pre className="m-0 w-full overflow-scroll rounded-none bg-none">
-        {props.children}
+        {children}
       </pre>
     </div>
   );

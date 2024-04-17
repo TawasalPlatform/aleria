@@ -6,7 +6,15 @@ import { ChatRequestOptions, Message } from "ai";
 import { Check, X } from "lucide-react";
 import { ChangeEvent, Dispatch, SetStateAction, useState } from "react";
 
-interface MessageOnEdit {
+export const MessageEdit = ({
+  message,
+  setIsEditing,
+  setMessages,
+  index,
+  reload,
+  agent,
+  messages,
+}: {
   message: string;
   setIsEditing: Dispatch<SetStateAction<boolean>>;
   agent: Agent;
@@ -16,17 +24,7 @@ interface MessageOnEdit {
     chatRequestOptions?: ChatRequestOptions,
   ) => Promise<string | null | undefined>;
   setMessages: (messages: Message[]) => void;
-}
-
-export const MessageOnEdit = ({
-  message,
-  setIsEditing,
-  setMessages,
-  index,
-  reload,
-  agent,
-  messages,
-}: MessageOnEdit) => {
+}) => {
   const [editedMessage, setEditedMessage] = useState<string>(message);
 
   const handleSaveEdited = async () => {

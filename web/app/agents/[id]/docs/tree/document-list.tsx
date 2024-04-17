@@ -22,7 +22,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { deleteDoc, setDocActive } from "@/app/agents/[id]/dataroom/actions";
-import { ItemTypes } from "@/components/Chat/View";
+import { ItemTypes } from "@/components/chat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

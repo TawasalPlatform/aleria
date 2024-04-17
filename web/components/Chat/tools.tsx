@@ -1,20 +1,22 @@
-import { JsonToTable } from "@/components/Chat/RenderChunks/CustomTable";
-import { Email } from "@/components/Chat/RenderChunks/Email";
-import { ImageChunk } from "@/components/Chat/RenderChunks/ImageChunk";
-import { RenderChart } from "@/components/Chat/RenderChunks/RenderChart";
-import { RetrieveDocs } from "@/components/Chat/RenderChunks/RetrieveDocs";
-import { SearchSource } from "@/components/Chat/RenderChunks/SearchSource";
-import { VideoChunk } from "@/components/Chat/RenderChunks/VideoChunk";
-import { WolframAlpha } from "@/components/Chat/RenderChunks/WolframAlpha";
+import { RenderChart } from "@/components/chat/tools/chart";
+import { JsonToTable } from "@/components/chat/tools/custom-table";
+import { Email } from "@/components/chat/tools/email";
+import { ImageChunk } from "@/components/chat/tools/image";
+import { RetrieveDocs } from "@/components/chat/tools/retrieve";
+import { SearchSource } from "@/components/chat/tools/search-source";
+import { VideoChunk } from "@/components/chat/tools/video";
+import { WolframAlpha } from "@/components/chat/tools/wolfram";
+
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+
 import { Agent, ToolCalls, ToolResult } from "@/types/common";
 
-export const RenderTools = (props: { tools: ToolCalls; agent: Agent }) => {
+export const Tools = (props: { tools: ToolCalls; agent: Agent }) => {
   const toolsArray = Object.entries(props.tools);
   const { actionsPrompt } = props.agent;
 

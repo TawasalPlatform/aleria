@@ -1,7 +1,7 @@
 import { getAgentsList } from "@/app/actions";
 import { auth } from "@/auth";
 import CustomDndProvider from "@/components/dnd-provider";
-import { Sidebar } from "@/components/sidebar/sidebar";
+import { Sidebar } from "@/components/sidebar";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TriggerProvider } from "@trigger.dev/react";
 import { Toaster } from "sonner";

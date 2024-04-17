@@ -1,10 +1,9 @@
 import { PropsWithChildren } from "react";
 
-import { Chat } from "@/components/Chat/Chat";
-
 import { getAgent, getHistory } from "@/app/actions";
 import { getAgentDocs } from "@/app/agents/[id]/dataroom/actions";
 import { transformToHierarchy } from "@/app/agents/[id]/dataroom/utils";
+import { Chat } from "@/components/chat";
 
 export default async function AgentLayout({
   children,

@@ -35,7 +35,9 @@ export const RetrieveDocs = ({
 
     return (
       <div className="flex flex-col gap-2">
-        <p className="text-primary">Retrieved by query &quot;{args?.query}&quot;:</p>
+        <p className="text-primary">
+          Retrieved by query &quot;{args?.query}&quot;:
+        </p>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
           {fileNames.map((name, index) => (
             <Button variant="outline" asChild key={index}>

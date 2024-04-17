@@ -8,7 +8,7 @@ import {
   model,
   temperature,
   toolsGenFewshot,
-} from "@/components/Chat/prompts";
+} from "@/components/chat/prompts";
 import { Agent, ChatMessage, ChatQuery } from "@/types/common";
 import { Message, StreamingTextResponse, nanoid } from "ai";
 import { OpenAILikeStream } from "./OpenAiCompatibleStream";
@@ -22,7 +22,7 @@ import { auth } from "@/auth";
 import {
   defaultInstructions,
   systemPrompt as prompt,
-} from "@/components/Chat/prompts";
+} from "@/components/chat/prompts";
 import { clearContext } from "@/lib/clearContext";
 import { getChatResponse } from "@/lib/getChatResponse";
 import logger from "@/lib/logger";

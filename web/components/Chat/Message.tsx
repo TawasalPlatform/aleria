@@ -1,14 +1,14 @@
 import { cn } from "@/lib/utils";
-import { ChatRequestOptions, Message } from "ai";
+import { ChatRequestOptions, Message as MessageType } from "ai";
 import { Pencil, RefreshCcw } from "lucide-react";
 import { Dispatch, Fragment, ReactNode, SetStateAction } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import { AddActionBtn } from "@/components/Chat/AddActionsBtn";
-import { CodeBlock } from "@/components/Chat/CodeBlock";
-import { MessageOnEdit } from "@/components/Chat/MessageOnEdit";
-import { RenderTools } from "@/components/Chat/RenderTools";
+import { AddActionBtn } from "@/components/chat/actions-button";
+import { CodeBlock } from "@/components/chat/code-block";
+import { MessageEdit } from "@/components/chat/message-edit";
+import { Tools } from "@/components/chat/tools";
 
 import {
   extractResponseWithoutTools,
@@ -21,7 +21,7 @@ const messageCn =
 
 const userCn = "bg-primary text-green-900 dark:text-primary-foreground";
 
-const MessageComp = ({
+export const Message = ({
   content,
   role,
   isLoading,
@@ -42,11 +42,11 @@ const MessageComp = ({
   isLoading: boolean;
   index: number;
   editedMsgIndex: number;
-  setMessages: (messages: Message[]) => void;
+  setMessages: (messages: MessageType[]) => void;
   reload: (
     chatRequestOptions?: ChatRequestOptions,
   ) => Promise<string | null | undefined>;
-  messages: Message[];
+  messages: MessageType[];
   agent: Agent;
   setIsEditing: Dispatch<SetStateAction<boolean>>;
   startEdit: (message: string, index: number) => void;
@@ -57,7 +57,7 @@ const MessageComp = ({
   return (
     <div className="flex flex-col">
       {isEditing && index === editedMsgIndex && role === "user" ? (
-        <MessageOnEdit
+        <MessageEdit
           setMessages={setMessages}
           message={content}
           setIsEditing={setIsEditing}
@@ -85,7 +85,7 @@ const MessageComp = ({
           )}
 
           <div>
-            <RenderTools tools={tools} agent={agent} />
+            <Tools tools={tools} agent={agent} />
             <MessageBox role={role}>
               {role === "user" ? (
                 <div>
@@ -130,7 +130,6 @@ const MessageComp = ({
     </div>
   );
 };
-export default MessageComp;
 
 export const MessageBox = (props: { role: string; children: ReactNode }) => {
   return (

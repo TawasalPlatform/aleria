@@ -1,17 +1,18 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import {
   AgCartesianChartOptions,
-  AgChartOptions, AgCharts,
+  AgChartOptions,
+  AgCharts,
   AgChartTheme,
   AgHierarchyChartOptions,
   AgPolarChartOptions,
   AgTopologyChartOptions,
 } from "ag-charts-community";
 import { AgChartsReact } from "ag-charts-react";
-import { Button } from "@/components/ui/button";
-import { useCallback, useRef, useState } from "react";
 import html2canvas from "html2canvas";
+import { useCallback, useRef, useState } from "react";
 
 const chartTheme: AgChartTheme = {
   baseTheme: "ag-default-dark",
@@ -57,11 +58,13 @@ export const RenderChart = ({
     theme: chartTheme,
     series: options,
     background: {
-      fill: 'rgb(30, 41, 59)'
-    }
+      fill: "rgb(30, 41, 59)",
+    },
   };
 
-  const [chartSetting, setChartSetting] = useState<AgChartOptions>(chartOptions as AgChartOptions)
+  const [chartSetting, setChartSetting] = useState<AgChartOptions>(
+    chartOptions as AgChartOptions,
+  );
   const chartRef = useRef<any>(null);
 
   const toggleStackedChart = useCallback(() => {
@@ -84,14 +87,14 @@ export const RenderChart = ({
     clone.series = clone.series.map((series) => ({
       ...series,
       //@ts-expect-error idk
-      direction: series.direction === 'vertical' ? 'horizontal' : 'vertical'
+      direction: series.direction === "vertical" ? "horizontal" : "vertical",
     }));
     if (chartRef.current !== null) {
       AgCharts.updateDelta(chartRef.current.chart, chartSetting);
     }
 
     setChartSetting(clone);
-  }, [chartSetting])
+  }, [chartSetting]);
 
   const handleCopyPng = (id: string) => {
     const input = document.getElementById(id);
@@ -101,10 +104,10 @@ export const RenderChart = ({
           navigator.clipboard.write([
             new ClipboardItem(
               // @ts-expect-error idk
-              { "image/png": blob }
-            )]
-          );
-        }, 'image/png');
+              { "image/png": blob },
+            ),
+          ]);
+        }, "image/png");
         setCopied(true);
       });
     }
@@ -113,22 +116,13 @@ export const RenderChart = ({
   return (
     <div className="md:w-[600px] flex flex-col bg-chart text-chart p-3 rounded-sm">
       <div className="flex gap-3 self-center">
-        <Button
-          onClick={toggleStackedChart}
-          variant="secondary"
-        >
+        <Button onClick={toggleStackedChart} variant="secondary">
           Stack data
         </Button>
-        <Button
-          onClick={toggleDirection}
-          variant="secondary"
-        >
+        <Button onClick={toggleDirection} variant="secondary">
           Change direction
         </Button>
-        <Button
-          onClick={() => handleCopyPng(id)}
-          variant="secondary"
-        >
+        <Button onClick={() => handleCopyPng(id)} variant="secondary">
           {copied ? "Copied!" : "Copy png"}
         </Button>
       </div>
