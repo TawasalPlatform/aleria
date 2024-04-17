@@ -22,7 +22,6 @@ export const RenderTools = (props: { tools: ToolCalls; agent: Agent }) => {
     return (
       <div className="pb-4">
         {toolsArray.map(([key, updates]) => {
-          const args = updates[0]?.arguments;
           const url = updates[0]?.arguments?.url;
           const name = updates[0]?.name;
           const lastUpdate = updates[updates.length - 1];

@@ -23,7 +23,7 @@ export const RetrieveDocs = ({
     return (
       <p className="flex text-primary items-center align-middle">
         <Loader2 size={20} className="mr-1 animate-spin" /> Retrieving files by
-        query "{args?.query}"
+        query &quot;{args?.query}&quot;
       </p>
     );
   }
@@ -35,7 +35,7 @@ export const RetrieveDocs = ({
 
     return (
       <div className="flex flex-col gap-2">
-        <p className="text-primary">Retrieved by query "{args?.query}":</p>
+        <p className="text-primary">Retrieved by query &quot;{args?.query}&quot;:</p>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
           {fileNames.map((name, index) => (
             <Button variant="outline" asChild key={index}>

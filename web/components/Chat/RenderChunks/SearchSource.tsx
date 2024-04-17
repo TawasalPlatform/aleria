@@ -34,7 +34,7 @@ export const SearchSource = memo(
           Sources:
         </p>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-          {props.sources.map((source, index) => {
+          {props.sources.map((source) => {
             const domain = new URL(source.link).hostname;
 
             return (
