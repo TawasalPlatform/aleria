@@ -1,3 +1,4 @@
+import logger from "@/lib/logger";
 import { ChatQuery } from "@/types/common";
 import { nanoid } from "nanoid";
 
@@ -6,23 +7,22 @@ export async function getChatResponse(
   userID: string,
   agentID: string,
 ) {
-  console.log('inside getChatResp: ', chatBody)
+  const url = `${process.env.NEXT_PUBLIC_API_URL}/v1/chat/completions`;
+  // logger.log("inside getChatResp: ", { url, chatBody });
+
   try {
-    return await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/v1/chat/completions`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-USER-ID": userID,
-          "X-REQUEST-ID": nanoid(),
-          "X-AGENT-ID": agentID,
-        },
-        body: JSON.stringify(chatBody),
+    return await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-USER-ID": userID,
+        "X-REQUEST-ID": nanoid(),
+        "X-AGENT-ID": agentID,
       },
-    );
-  } catch (err) {
-    console.log("while fetching response", err);
-    throw err;
+      body: JSON.stringify(chatBody),
+    });
+  } catch (error) {
+    logger.error("cannot fetch response", { error });
+    throw error;
   }
 }

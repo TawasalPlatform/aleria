@@ -1,9 +1,10 @@
+import { updateMessages } from "@/app/actions";
 import { Textarea } from "@/components/ui/textarea";
-import { Check, X } from "lucide-react";
-import { ChangeEvent, Dispatch, SetStateAction, useState } from "react";
-import { updateAgent } from "@/app/actions";
+import logger from "@/lib/logger";
 import { Agent } from "@/types/common";
 import { ChatRequestOptions, Message } from "ai";
+import { Check, X } from "lucide-react";
+import { ChangeEvent, Dispatch, SetStateAction, useState } from "react";
 
 interface MessageOnEdit {
   message: string;
@@ -36,7 +37,7 @@ export const MessageOnEdit = ({
         }
         return msg;
       });
-      if (formattedHistory && index != agent?.history.length - 1) {
+      if (formattedHistory && messages && index != messages.length - 1) {
         formattedHistory.splice(index + 1);
       }
 
@@ -44,15 +45,12 @@ export const MessageOnEdit = ({
 
       if (agent && message) {
         try {
-          await updateAgent(agent.id, {
-            ...agent,
-            history: formattedHistory,
-          });
+          await updateMessages(agent.id, formattedHistory);
           setIsEditing(false);
           await reload();
-        } catch (err) {
-          console.log("error occured while setting new history: ", err);
-          throw err;
+        } catch (error) {
+          logger.error("error occured while setting new history: ", { error });
+          throw error;
         }
       }
     }
@@ -77,6 +75,12 @@ export const MessageOnEdit = ({
           rows={1}
           onChange={(e) => onEdit(e)}
           onFocus={(e) => onFocus(e)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              // @ts-expect-error idk
+              handleSaveEdited(e);
+            }
+          }}
           autoFocus
         >
           {editedMessage}

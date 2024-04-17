@@ -1,13 +1,13 @@
 "use client";
 
-import { ChevronRight, Eye, EyeOff } from "lucide-react";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
 import SubmitButton from "@/components/submit-button";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ChevronRight, Eye, EyeOff } from "lucide-react";
+import Link from "next/link";
+import { MouseEvent, useState } from "react";
 import { useFormState } from "react-dom";
-import { ChangeEvent, useState } from "react";
 
 export function AuthForm({
   title,
@@ -16,7 +16,10 @@ export function AuthForm({
   secondaryLink,
   authAction,
 }: {
-  authAction: (previousState: any, formData: FormData) => Promise<string>;
+  authAction: (
+    previousState: string | undefined,
+    formData: FormData,
+  ) => Promise<string | undefined>;
   title: string;
   actionTitle: string;
   secondaryAction: string;
@@ -25,10 +28,10 @@ export function AuthForm({
   const [errorMessage, auth] = useFormState(authAction, undefined);
   const [passwordVisible, setVisible] = useState<boolean>(false);
 
-  const handleShowPassword = (e: any) => {
+  const handleShowPassword = (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    setVisible(!passwordVisible)
-  }
+    setVisible(!passwordVisible);
+  };
 
   return (
     <>
@@ -48,8 +51,7 @@ export function AuthForm({
           className="hidden dark:block"
         /> */}
       </div>
-      <div
-        className="container relative h-screen items-center grid grid-cols-2 max-w-none px-0 sm:flex sm:flex-col sm:gap-10  sm:justify-around">
+      <div className="container relative h-screen items-center grid grid-cols-2 max-w-none px-0 sm:flex sm:flex-col sm:gap-10  sm:justify-around">
         <div className="relative h-full flex-col bg-muted p-10 text-white flex dark:border-r sm:hidden">
           <div className="absolute inset-0 bg-zinc-900" />
           <div className="relative z-20 flex items-center text-lg font-medium">
@@ -112,12 +114,18 @@ export function AuthForm({
                       className="absolute right-3"
                       onClick={(e) => handleShowPassword(e)}
                     >
-                      {passwordVisible ? <EyeOff size={20} /> : <Eye size={20} />}
+                      {passwordVisible ? (
+                        <EyeOff size={20} />
+                      ) : (
+                        <Eye size={20} />
+                      )}
                     </button>
                   </div>
                 </div>
                 <SubmitButton>{actionTitle}</SubmitButton>
-                <p className="text-destructive mx-auto">{errorMessage}</p>
+                {errorMessage && (
+                  <p className="text-destructive mx-auto">{errorMessage}</p>
+                )}
               </div>
             </form>
             <Button variant="link" asChild>

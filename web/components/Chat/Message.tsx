@@ -1,7 +1,7 @@
-import { Dispatch, Fragment, ReactNode, SetStateAction } from "react";
 import { cn } from "@/lib/utils";
 import { ChatRequestOptions, Message } from "ai";
 import { Pencil, RefreshCcw } from "lucide-react";
+import { Dispatch, Fragment, ReactNode, SetStateAction } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -14,6 +14,7 @@ import {
   extractResponseWithoutTools,
   extractTools,
 } from "@/lib/extractJsonFields";
+import { Agent } from "@/types/common";
 
 const messageCn =
   "flex flex-col prose prose-slate dark:prose-invert rounded-lg px-3 py-2 bg-muted";
@@ -46,7 +47,7 @@ const MessageComp = ({
     chatRequestOptions?: ChatRequestOptions,
   ) => Promise<string | null | undefined>;
   messages: Message[];
-  agent: any;
+  agent: Agent;
   setIsEditing: Dispatch<SetStateAction<boolean>>;
   startEdit: (message: string, index: number) => void;
   prompt_generation: boolean | undefined;
@@ -54,7 +55,7 @@ const MessageComp = ({
   const tools = extractTools(content);
 
   return (
-    <div className="flex flex-col w-full">
+    <div className="flex flex-col">
       {isEditing && index === editedMsgIndex && role === "user" ? (
         <MessageOnEdit
           setMessages={setMessages}

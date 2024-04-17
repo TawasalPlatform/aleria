@@ -1,10 +1,11 @@
 "use client";
 
 import { addCustomAction } from "@/app/actions";
+import logger from "@/lib/logger";
 import { Agent } from "@/types/common";
-import { toast } from "sonner";
-import { useState } from "react";
 import { Loader2 } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 interface AddActionsBtn {
   agent: Agent;
@@ -13,18 +14,18 @@ interface AddActionsBtn {
 
 export const AddActionBtn = ({ agent, action }: AddActionsBtn) => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const { actions_prompt } = agent || {};
+  const { actionsPrompt } = agent || {};
 
   const handleAddAction = async () => {
-    if (!actions_prompt.includes(action)) {
+    if (!actionsPrompt.includes(action)) {
       try {
         setIsLoading(true);
         await addCustomAction(action, agent);
         toast("Agent's actions list updated");
-      } catch (err) {
-        console.log(err);
+      } catch (error) {
+        logger.error("Cannot add action", { error });
         toast("An error occurred while updating actions list");
-        throw err;
+        throw error;
       } finally {
         setIsLoading(false);
       }
@@ -38,7 +39,11 @@ export const AddActionBtn = ({ agent, action }: AddActionsBtn) => {
       className="ml-3 mt-2 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
       onClick={handleAddAction}
     >
-      {isLoading ? <Loader2 size={20} className="animate-spin" /> : "Add to actions"}
+      {isLoading ? (
+        <Loader2 size={20} className="animate-spin" />
+      ) : (
+        "Add to actions"
+      )}
     </button>
-  )
-}
+  );
+};

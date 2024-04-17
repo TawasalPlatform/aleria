@@ -1,7 +1,7 @@
-import * as React from "react";
 import { cn } from "@/lib/utils";
+import * as React from "react";
 
-import { Check, X, ChevronsUpDown } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -15,7 +15,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Badge } from "@/components/ui/badge";
+import { Check, ChevronsUpDown, X } from "lucide-react";
 
 export type OptionType = {
   label: string;

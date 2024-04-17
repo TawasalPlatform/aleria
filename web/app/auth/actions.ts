@@ -1,63 +1,58 @@
 "use server";
 
-import { createClient } from "@/supabase/server";
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { signIn as _signIn, signOut as _signOut } from "@/auth";
+import logger from "@/lib/logger";
+import { db, queries, users } from "@aleria/drizzle";
+import { genSaltSync, hashSync } from "bcrypt-ts";
+import { AuthError } from "next-auth";
 
-export async function signIn(previousState: string, formData: FormData) {
-  const supabase = createClient();
-
-  const data = {
-    email: formData.get("email") as string,
-    password: formData.get("password") as string,
-  };
-
+export async function signIn(
+  prevState: string | undefined,
+  formData: FormData,
+): Promise<string | undefined> {
   try {
-    const { error } = await supabase.auth.signInWithPassword(data);
-    if (error) {
-      return error.message;
-    }
+    await _signIn("credentials", formData);
   } catch (error) {
+    if (error instanceof AuthError) {
+      switch (error.type) {
+        case "CredentialsSignin":
+          return "Invalid credentials.";
+        default:
+          return "Something went wrong.";
+      }
+    }
+    logger.log("cannot signin", { error });
     throw error;
   }
-
-  revalidatePath("/");
-  redirect("/");
 }
 
-export async function signUp(previousState: string, formData: FormData) {
-  const supabase = createClient();
-
+export async function signUp(
+  previousState: string | undefined,
+  formData: FormData,
+) {
   const data = {
     email: formData.get("email") as string,
     password: formData.get("password") as string,
   };
 
-  try {
-    const { error } = await supabase.auth.signUp(data);
-    if (error) {
-      return error.message;
-    }
-  } catch (error) {
-    throw error;
-  }
+  const salt = genSaltSync(10);
+  const hash = hashSync(data.password, salt);
 
-  revalidatePath("/");
-  redirect("/");
+  try {
+    const user = await queries.findUser(data.email);
+
+    if (user) {
+      return "User already exists";
+    }
+
+    await db.insert(users).values({ ...data, password: hash });
+  } catch (error) {
+    logger.log("cannot signup", { error });
+    return "Something went wrong.";
+  }
+  await _signIn("credentials", formData);
 }
 
 export async function signOut() {
-  const supabase = createClient();
-
-  try {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      return error.message;
-    }
-  } catch (error) {
-    throw error;
-  }
-
-  revalidatePath("/");
-  redirect("/auth/sign-in");
+  await _signOut();
 }

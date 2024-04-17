@@ -20,9 +20,9 @@ def extract_function_calls(completion):
                 fn_call = loads(match)
                 res.append(fn_call)
             except Exception as e:
-                logger.info(f"EXCEPTION AT FCALL {match}:, {str(e)}")
+                logger.info(f"fcall extraction error", {"match": match, "error": e})
         if res:
             return res
         return None
     except Exception as e:
-        logger.info("EXCEPTION AT FCALL" + str(e))
+        logger.info(f"fcall extraction error", {"error": e})

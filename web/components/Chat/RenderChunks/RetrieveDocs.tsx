@@ -1,13 +1,16 @@
+import { Button } from "@/components/ui/button";
+import { RetrieveDocsToolResult } from "@/types/common";
+import _ from "lodash";
 import { ChevronRight, FileIcon, Loader2 } from "lucide-react";
 import Link from "next/link";
-import _ from "lodash";
-import { Button } from "@/components/ui/button";
 
-interface RetrieveDocs {
-  result?: any;
-}
-
-export const RetrieveDocs = ({ result }: RetrieveDocs) => {
+export const RetrieveDocs = ({
+  result,
+  args,
+}: {
+  result: RetrieveDocsToolResult;
+  args: any; // fix
+}) => {
   if (result?.error) {
     return (
       <p className="text-red-700 font-semibold flex items-center">
@@ -16,32 +19,37 @@ export const RetrieveDocs = ({ result }: RetrieveDocs) => {
     );
   }
 
-  if (!result?.file_names) {
+  if (!result?.data?.length) {
     return (
       <p className="flex text-primary items-center align-middle">
-        <Loader2 size={20} className="mr-1 animate-spin" /> retrieving files
+        <Loader2 size={20} className="mr-1 animate-spin" /> Retrieving files by
+        query "{args?.query}"
       </p>
     );
   }
 
-  const fileNames = _.uniq(result?.file_names);
+  if (result?.data) {
+    const fileNames = _.uniq(
+      result?.data.map(({ description }) => description),
+    );
 
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-primary">Info found in files:</p>
-      <div className="grid grid-cols-[1fr_1fr_1fr] gap-2">
-        {fileNames.map((name, index) => (
-          <Button variant="outline" asChild key={index}>
-            <Link
-              key={index}
-              href={`${process.env.NEXT_PUBLIC_API_URL}/data/docs/${name}`}
-            >
-              <FileIcon size={16} />
-              <p className="text-sm ml-1">{name as string}</p>
-            </Link>
-          </Button>
-        ))}
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-primary">Retrieved by query "{args?.query}":</p>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+          {fileNames.map((name, index) => (
+            <Button variant="outline" asChild key={index}>
+              <Link
+                key={index}
+                href={`${process.env.NEXT_PUBLIC_API_URL}/data/docs/${name}`}
+              >
+                <FileIcon size={16} />
+                <p className="text-sm ml-1 truncate">{name as string}</p>
+              </Link>
+            </Button>
+          ))}
+        </div>
       </div>
-    </div>
-  );
+    );
+  }
 };

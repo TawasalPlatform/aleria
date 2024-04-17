@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
-type Logs = {
-  dataChannelLog: string[];
-  iceConnectionLog: string[];
-  iceGatheringLog: string[];
-  signalingLog: string[];
-};
+// type Logs = {
+//   dataChannelLog: string[];
+//   iceConnectionLog: string[];
+//   iceGatheringLog: string[];
+//   signalingLog: string[];
+// };
 
 type RTCMessageChunk = {
   token: string;
@@ -18,23 +18,25 @@ type RTCMessageChunk = {
 const useWebRTC = (
   conversationType: "llm" | "fake",
   onMessage: (message: RTCMessageChunk) => void,
-  onData: () => void,
+  // onData: () => void,
 ) => {
-  const config: RTCConfiguration = {
-    iceServers: [
-      {
-        urls: "turn:212.102.34.21:4080",
-        username: "imooZ6zohk8ooLahsheh3adu",
-        credential: "iu2Augh3cheingae5oeleith",
-      },
-      {
-        urls: "turn:212.102.34.21:4080?transport=tcp",
-        username: "imooZ6zohk8ooLahsheh3adu",
-        credential: "iu2Augh3cheingae5oeleith",
-      },
-    ],
-  };
-  const [state, setState] = useState<string>();
+  const config: RTCConfiguration = useMemo(() => {
+    return {
+      iceServers: [
+        {
+          urls: "turn:212.102.34.21:4080",
+          username: "imooZ6zohk8ooLahsheh3adu",
+          credential: "iu2Augh3cheingae5oeleith",
+        },
+        {
+          urls: "turn:212.102.34.21:4080?transport=tcp",
+          username: "imooZ6zohk8ooLahsheh3adu",
+          credential: "iu2Augh3cheingae5oeleith",
+        },
+      ],
+    };
+  }, []);
+  const [, setState] = useState<string>();
   // State for logs and peer connection
   const [logs, setLog] = useState<string[]>([]);
   const pushLog = (event: string, value: string) => {
@@ -45,7 +47,7 @@ const useWebRTC = (
   const [sdp, setSdp] = useState<string>();
   const pcRef = useRef<RTCPeerConnection>();
   const dcRef = useRef<RTCDataChannel>();
-  const [useDataChannel, setUseDataChannel] = useState(true);
+  const [useDataChannel] = useState(true);
 
   const sendMessage = useCallback((messageContent: string) => {
     const dc = dcRef.current;
@@ -71,7 +73,6 @@ const useWebRTC = (
       }
     };
     pc.onicecandidateerror = (evt) => {
-      // @ts-ignore
       pushLog("pc.onicecandidateerror", evt.errorText);
     };
     pc.addEventListener(
@@ -110,7 +111,7 @@ const useWebRTC = (
     // });
 
     return pc;
-  }, []);
+  }, [config]);
 
   const negotiate = useCallback(() => {
     const pc = pcRef.current;
@@ -128,7 +129,7 @@ const useWebRTC = (
             pushLog("negotiate", "ice gathering immediate complete");
             resolve();
           } else {
-            var timer: any;
+            let timer: Timer | undefined = undefined;
             const checkState = () => {
               clearTimeout(timer);
               // if (pc?.iceGatheringState === 'complete') {
@@ -150,8 +151,8 @@ const useWebRTC = (
         });
       })
       .then(() => {
-        var offer = pc.localDescription;
-        var codec;
+        const offer = pc.localDescription;
+        // let codec;
 
         // codec = document.getElementById('audio-codec').value;
         // if (codec !== 'default') {
@@ -190,7 +191,7 @@ const useWebRTC = (
       .catch((e) => {
         pushLog("negotiate", e.message);
       });
-  }, []);
+  }, [conversationType]);
 
   // Function to start the WebRTC process, e.g., creating data channels, negotiating, etc.
   const start = useCallback(() => {
@@ -199,19 +200,19 @@ const useWebRTC = (
 
     const pc = createPeerConnection();
 
-    var time_start: number | null = null;
+    // let time_start: number | null = null;
 
-    const current_stamp = () => {
-      if (time_start === null) {
-        time_start = new Date().getTime();
-        return 0;
-      } else {
-        return new Date().getTime() - time_start;
-      }
-    };
+    // const current_stamp = () => {
+    //   if (time_start === null) {
+    //     time_start = new Date().getTime();
+    //     return 0;
+    //   } else {
+    //     return new Date().getTime() - time_start;
+    //   }
+    // };
 
     if (useDataChannel) {
-      var parameters = { ordered: true };
+      const parameters = { ordered: true };
       console.log("creating data channel");
       const dc = pc.createDataChannel("chat", parameters);
       dcRef.current = dc;
@@ -289,7 +290,7 @@ const useWebRTC = (
     // }
 
     // document.getElementById('stop').style.display = 'inline-block';
-  }, []);
+  }, [createPeerConnection, negotiate, onMessage, useDataChannel]);
 
   // Function to stop the WebRTC process
   const stop = useCallback(() => {

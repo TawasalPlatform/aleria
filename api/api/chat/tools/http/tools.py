@@ -9,7 +9,7 @@ def excluding(d: dict, key: str):
 
 
 async def make_request(method: str, url: str, **kwargs) -> dict:
-    logger.debug(f"{method} {url} ->  request: {kwargs}")
+    logger.debug(f"http tool: {method} {url} ->  request: {kwargs}")
 
     headers = kwargs.pop("headers", {})
     params = kwargs.pop("params", kwargs if method == "GET" else {})
@@ -27,11 +27,17 @@ async def make_request(method: str, url: str, **kwargs) -> dict:
         ) as response:
             try:
                 content = await response.json()
-                logger.debug(f"{method} {url} <- response: {content}")
+                logger.info(
+                    f"http tool: {method} {url} {params} {body} ← response",
+                    {"url": url, "params": params, "body": body, "response": content},
+                )
                 return content
             except Exception:
                 content = await response.text()
-                logger.debug(f"{method} {url} <-   error: {content}")
+                logger.info(
+                    f"http tool: {method} {url} {params} {body} ← error",
+                    {"url": url, "params": params, "body": body, "response": content},
+                )
                 return content
 
 

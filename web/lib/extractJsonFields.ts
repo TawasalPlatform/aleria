@@ -1,3 +1,5 @@
+import { ToolCalls } from "@/types/common";
+
 interface JsonData {
   name: string;
   arguments?: {
@@ -45,13 +47,6 @@ export function extractResponseWithoutTools(input: string): string {
 }
 
 // maybe break down to unique calls?
-export type ToolCalls = {
-  [callID: string]: {
-    name: string;
-    arguments: any | undefined;
-    result?: any;
-  }[];
-};
 
 export function extractTools(input: string) {
   const chunks = input.split("\n");
@@ -61,7 +56,6 @@ export function extractTools(input: string) {
       // maybe add some more determenistic check here like chunk.type === 'tool'
       if (chunk.id && chunk.name) {
         const callID = chunk.id;
-        const args = chunk.arguments;
         if (!acc[callID]) {
           acc[callID] = [];
         }

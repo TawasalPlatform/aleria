@@ -20,7 +20,9 @@ class ContextMiddleware(BaseHTTPMiddleware):
             "remote_ip": request.headers.get("x-real-ip") or request.client.host,
             "request_id": request.headers.get("X-Request-ID"),
             "agent_id": request.headers.get("X-Agent-ID"),
-            "user_id": request.headers.get("X-User-ID"),
+            "user": {
+                "id": request.headers.get("X-User-ID"),
+            },
         }
 
         http_request_context.set(http_request)

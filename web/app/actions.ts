@@ -1,153 +1,146 @@
 "use server";
 
-import { createClient } from "@/supabase/server";
 import { Agent } from "@/types/common";
-import { nanoid } from "ai";
 import { revalidatePath } from "next/cache";
-import { getExpSystemPrompt } from "@/components/Chat/prompts";
+
+import { auth } from "@/auth";
+import { defaultActionsPrompt } from "@/components/Chat/prompts";
+import logger from "@/lib/logger";
+import { agents, db, queries } from "@aleria/drizzle";
+import { Message, nanoid } from "ai";
+import { redirect } from "next/navigation";
 
 export async function createAgent(id: string) {
-  const supabase = createClient();
-  const userData = await supabase.auth.getUser();
-  const user = userData?.data?.user?.id;
-  const defaultActions = getExpSystemPrompt(
-    [].map(({ doc_id }) => doc_id) || [],
-  )
-
+  const user = (await auth())?.user;
   try {
-    await supabase.from("agents").insert({
-      id: id,
-      knowledge: [],
+    await db.insert(agents).values({
+      id,
       instructions: "",
-      history: [],
       name: "New Agent",
       description: "",
-      user: user,
-      actions_prompt: defaultActions,
+      user: user.id,
+      actionsPrompt: defaultActionsPrompt,
     });
 
     revalidatePath("/");
-  } catch (err) {
-    console.log("error while creating agent: ", err);
-    throw err;
+  } catch (error) {
+    logger.error("error while creating agent: ", { error });
+    throw error;
   }
 }
 
 export async function getAgent(id: string) {
-  const supabase = createClient();
   try {
-    const { data } = await supabase
-    .from("agents")
-    .select()
-    .eq("id", id)
-    .neq("id", nanoid());
-
-    return data;
-  } catch (err) {
-    console.log(err);
-    throw err;
+    logger.info("getting agent", { id });
+    return (await queries.findAgent(id))!;
+  } catch (error) {
+    logger.error("cannot get agent", { error });
+    throw error;
   }
 }
 
-export async function getAgentsList(): Promise<{
-  data: Agent[] | null;
-  email: string | undefined;
-}> {
-  const supabase = createClient();
-  const userData = await supabase.auth.getUser();
-  const user = userData?.data?.user?.id;
-  const email = userData?.data?.user?.email;
+export async function getAgentsList() {
+  const user = (await auth())?.user;
 
   try {
-    const { data } = await supabase
-    .from("agents")
-    .select()
-    .eq("user", user)
-    .neq("id", nanoid())
-    .order("created_at", { ascending: false });
-
-    return { data, email };
-  } catch (err) {
-    console.log(err);
-    throw err;
+    const result = await queries.findAgents(user.id);
+    console.log(result);
+    return result;
+  } catch (error) {
+    logger.log("cannot get agenst list", { error });
+    throw error;
   }
 }
 
 export async function updateAgent(id: string, agent: Agent) {
-  const supabase = createClient();
-  const { name, description, instructions, history, knowledge, actions_prompt } = agent;
+  const { name, description, instructions, actionsPrompt } = agent;
 
   try {
-    await supabase
-    .from("agents")
-    .upsert({
-      id: id,
-      name: name,
-      description: description,
-      instructions: instructions,
-      history: history,
-      knowledge: knowledge,
-      actions_prompt: actions_prompt
-    })
-    .eq("id", id)
-    .neq("id", nanoid());
+    await db
+      .insert(agents)
+      .values({
+        id,
+        name,
+        description,
+        instructions,
+        actionsPrompt,
+      })
+      .onConflictDoUpdate({
+        target: agents.id,
+        set: {
+          name,
+          description,
+          instructions,
+          actionsPrompt,
+        },
+      });
 
-    revalidatePath("/chat/" + id);
+    revalidatePath("/agents/" + id);
     revalidatePath("/");
-  } catch (err) {
-    console.log(err);
-    throw err;
+  } catch (error) {
+    logger.log("cannot update agent", { error });
+    throw error;
   }
 }
 
 export async function deleteAgent(id: string) {
-  const supabase = createClient();
   try {
-    await supabase.from("agents").delete().eq("id", id);
+    await queries.deleteAgent(id);
 
-    revalidatePath("/chat/" + id);
+    revalidatePath("/agents/" + id);
     revalidatePath("/");
-  } catch (err) {
-    console.log("error while deleting agent: ", err);
-    throw err;
-  }
-}
-
-export async function getLogs() {
-  try {
-    const supabase = createClient();
-    const userData = await supabase.auth.getUser();
-    const userID = userData?.data?.user?.id;
-
-    const { data, error } = await supabase
-    .from("logs")
-    .select()
-    .eq("user_id", userID)
-    .order("id", { ascending: false })
-    .neq("timestamp", nanoid())
-    .limit(20);
-
-    return data;
-  } catch (err) {
-    console.log(err);
-    throw err;
+  } catch (error) {
+    logger.log("error while deleting agent: ", { error });
+    throw error;
   }
 }
 
 export async function addCustomAction(action: string, agent: Agent) {
-  const { id, actions_prompt } = agent || {};
+  const { id, actionsPrompt } = agent || {};
   try {
-    if (!actions_prompt.includes(action)) {
+    if (!actionsPrompt.includes(action)) {
       await updateAgent(id, {
         ...agent,
-        actions_prompt: actions_prompt + '\n' + action
+        actionsPrompt: actionsPrompt + "\n" + action,
       });
       revalidatePath(`/agents/${id}/edit`);
     }
     return;
-  } catch (err) {
-    console.log(err);
-    throw err;
+  } catch (error) {
+    logger.log("cannot add custom action", { error });
+    throw error;
   }
 }
 
+export async function getHistory(agentId: string) {
+  try {
+    return queries.getMessages(agentId);
+  } catch (error) {
+    logger.log("error occurred while getting messages list: ", { error });
+    throw error;
+  }
+}
+
+export async function updateMessages(agentId: string, history: Message[]) {
+  try {
+    await queries.replaceHistory(agentId, history);
+  } catch (error) {
+    logger.log("error occurred while updating messages: ", { error });
+    throw error;
+  }
+
+  revalidatePath("/chat/");
+  revalidatePath(`/chat/${agentId}`);
+}
+
+export async function createNewAgent() {
+  try {
+    const id = nanoid();
+
+    await createAgent(id);
+    redirect(`/agents/${id}`);
+  } catch (error) {
+    logger.error("cannot create agent", { error });
+    throw error;
+  }
+}

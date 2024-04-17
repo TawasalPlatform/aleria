@@ -1,20 +1,20 @@
 from api.chat.completions.utils.create_error_response import create_error_response
-from api.chat.llm.engine import run_engine
 from http import HTTPStatus
+from api.logger.ContextLogger import create_logger
 from api.logger.ContextMiddleware import ContextMiddleware
 
+from api.utils.config import get_config
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from vllm.logger import init_logger
 
 import nest_asyncio
 import os
 
-from api.chat.tools.search_service import SearchService
 
+logger = create_logger("api.main")
 
 from api.chat.completions.routes import router as completions_router
 from api.chat.tools.routes import router as tools_router
@@ -23,7 +23,6 @@ from api.chat.webrtc.routes import router as webrts_router
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 
-logger = init_logger(__name__)
 served_model = None
 app = FastAPI(debug=True)
 
@@ -39,19 +38,26 @@ async def validation_exception_handler(_, exc):
     return create_error_response(HTTPStatus.BAD_REQUEST, str(exc))
 
 
+@app.get("/")
+async def home() -> Response:
+    """Home."""
+    return JSONResponse({"message": "Say hello to Aleria!"})
+
+
 @app.get("/health")
 async def health() -> Response:
     """Health check."""
+    logger.info("Health check")
     return Response(status_code=200)
 
-
-search_service = SearchService()
 
 
 app.mount("/data", StaticFiles(directory="data"), name="data")
 
-app.include_router(completions_router)
-app.include_router(webrts_router)
+if get_config().model:
+    app.include_router(completions_router)
+    app.include_router(webrts_router)
+
 app.include_router(tools_router)
 
 

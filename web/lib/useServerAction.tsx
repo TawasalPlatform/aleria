@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 
 const useServerAction = <P, R>(
   action: (_: P) => Promise<R>,
-  onFinished?: (_: R | undefined) => void
+  onFinished?: (_: R | undefined) => void,
 ): [(_: P) => Promise<R | undefined>, boolean] => {
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<R>();

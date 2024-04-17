@@ -1,13 +1,14 @@
-import "./globals.css";
-import { Inter } from "next/font/google";
-import { Toaster } from "sonner";
-import { cn } from "@/lib/utils";
+import CustomDndProvider from "@/components/dnd-provider";
 import { ThemeProvider } from "@/components/theme-provider";
+import { TriggerProvider } from "@trigger.dev/react";
+import { Toaster } from "sonner";
+import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+// import { Inter } from "next/font/google";
+// const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
-  title: "Aleria AI",
+  title: "Aleria",
   cacheControl: "no-cache, no-store, must-revalidate",
 };
 
@@ -19,15 +20,21 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <PWAMetas />
-      <body className={cn(inter.className)}>
+      <body>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
-          {children}
-          <Toaster />
+          <TriggerProvider
+            publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
+            apiUrl={process.env.NEXT_PUBLIC_TRIGGER_API_URL!}
+          >
+            <CustomDndProvider>
+              {children} <Toaster />
+            </CustomDndProvider>
+          </TriggerProvider>
         </ThemeProvider>
       </body>
     </html>

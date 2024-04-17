@@ -6,7 +6,11 @@ export interface Source {
 }
 
 export const SearchSource = memo(
-  (props: { sources?: Source[]; query?: string; error?: string }) => {
+  (props: {
+    sources?: Source[] | undefined;
+    query?: string | undefined;
+    error?: string | undefined;
+  }) => {
     if (props.error) {
       return (
         <p className="text-red-700 font-semibold flex items-center">
@@ -17,8 +21,8 @@ export const SearchSource = memo(
     if (!props.sources) {
       return (
         <p className="flex text-primary items-center align-middle">
-          <Loader2 size={20} className="mr-1 animate-spin" /> Searching '
-          {props.query ?? ""}' online...
+          <Loader2 size={20} className="mr-1 animate-spin" /> Searching &apos;
+          {props.query ?? ""}&apos; online...
         </p>
       );
     }
@@ -42,16 +46,15 @@ export const SearchSource = memo(
               >
                 <p className="overflow-x-hidden truncate">
                   {domain.replace("www.", "")}{" "}
-                  <span className="text-muted-foreground/50 ml-[2px]">
-                    {index + 1}
-                  </span>
                 </p>
-                <img
-                  src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
-                  alt="source"
-                  width="12"
-                  height="12"
-                />
+                <picture>
+                  <img
+                    src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
+                    alt="source"
+                    width="12"
+                    height="12"
+                  />
+                </picture>
               </a>
             );
           })}
@@ -60,3 +63,5 @@ export const SearchSource = memo(
     );
   },
 );
+
+SearchSource.displayName = "SearchSource";

@@ -1,49 +1,57 @@
-import { Agent, ChatMessage, ChatQuery } from "@/types/common";
-import { Message as Message, StreamingTextResponse, nanoid } from "ai";
-import { OpenAILikeStream } from "./OpenAiCompatibleStream";
 import {
-  temperature,
-  model,
   // getActionsHistory,
   actionsFewShot,
+  generateToolPrompt,
   getActionsSystemPrompt,
-  toolsGenFewshot, generateToolPrompt
+  insertDocsContext,
+  insertRetrieveAction,
+  model,
+  temperature,
+  toolsGenFewshot,
 } from "@/components/Chat/prompts";
+import { Agent, ChatMessage, ChatQuery } from "@/types/common";
+import { Message, StreamingTextResponse, nanoid } from "ai";
+import { OpenAILikeStream } from "./OpenAiCompatibleStream";
 
-import { updateAgent } from "@/app/actions";
+import { updateMessages } from "@/app/actions";
 import {
-  systemPrompt as prompt,
+  getActiveAgentDocsCount,
+  getAgentDocs,
+} from "@/app/agents/[id]/dataroom/actions";
+import { auth } from "@/auth";
+import {
   defaultInstructions,
+  systemPrompt as prompt,
 } from "@/components/Chat/prompts";
-import { getChatResponse } from "@/lib/getChatResponse";
 import { clearContext } from "@/lib/clearContext";
-import { createClient } from "@/supabase/server";
+import { getChatResponse } from "@/lib/getChatResponse";
+import logger from "@/lib/logger";
 
 export const maxDuration = 300;
 
 interface RequestBody {
   messages: Message[];
   agent: Agent;
-  prompt_generation?: boolean
+  prompt_generation?: boolean;
 }
 
 type ChatQueryWithActions = ChatQuery & {
   actions: {
     enabled?: boolean;
-    messages?: any; // fuck ts
+    messages?: { role: string; content: string }[];
   };
 };
 
 export async function POST(req: Request) {
-  // consts
-  const supabase = createClient();
-
-  const userData = await supabase.auth.getUser();
-  const userID = userData?.data?.user?.id || "";
+  const userID = (await auth())?.user.id;
   const { messages, agent, prompt_generation }: RequestBody = await req?.json();
-  const { name, id, knowledge, actions_prompt } = agent;
+  const { name, id, actionsPrompt } = agent;
+
+  const docs = await getAgentDocs(id);
+  const isContextNarrowed = (await getActiveAgentDocsCount(id))[0].count;
+
   const instructions = agent.instructions || defaultInstructions;
-  const systemPrompt = `Your name is ${name}. Strictly act this: ${instructions}. ${prompt}`;
+  const systemPrompt = `Your name is ${name}. Strictly act this: ${instructions}. ${insertDocsContext(docs, !!isContextNarrowed)} ${prompt}`;
   const clearedMessages = clearContext(messages).filter(
     ({ role }) => role !== "system",
   );
@@ -56,7 +64,7 @@ export async function POST(req: Request) {
     ...clearedMessages,
   ];
 
-  console.log("messages:", messagesWithSystemPrompt);
+  logger.log("completion request messages", { messagesWithSystemPrompt });
 
   const actionsN = -4;
 
@@ -76,8 +84,8 @@ export async function POST(req: Request) {
         {
           role: "system",
           content: getActionsSystemPrompt(
-            actions_prompt,
-            knowledge.map(({ doc_id }) => doc_id),
+            actionsPrompt,
+            insertRetrieveAction(docs.filter(({ isActive }) => isActive)),
           ),
         },
       ],
@@ -92,7 +100,7 @@ export async function POST(req: Request) {
     },
     {
       role: "system",
-      content: `Here are examples of generated tools: ${JSON.stringify(toolsGenFewshot)}`
+      content: `Here are examples of generated tools: ${JSON.stringify(toolsGenFewshot)}`,
     },
     ...clearedMessages,
   ];
@@ -103,14 +111,18 @@ export async function POST(req: Request) {
     max_tokens: 2048,
     messages: messagesWithCustomToolsPrompt,
     actions: {
-      enabled: false
+      enabled: false,
     },
-    temperature: temperature
-  }
+    temperature: temperature,
+  };
 
-  console.log(JSON.stringify({ chatBody }, null, 2));
+  logger.log("completion request body", { chatBody });
 
-  const chatResponse = await getChatResponse(prompt_generation ? chatBodyForCustom : chatBody, userID, agent.id);
+  const chatResponse = await getChatResponse(
+    prompt_generation ? chatBodyForCustom : chatBody,
+    userID,
+    agent.id,
+  );
 
   const textStream = OpenAILikeStream(chatResponse, {
     onFinal: async (completion) => {
@@ -126,13 +138,10 @@ export async function POST(req: Request) {
         ),
       );
 
-      await updateAgent(id, {
-        ...agent,
-        history: [
-          ...messages,
-          { role: "assistant", content: completion, id: nanoid() },
-        ],
-      });
+      await updateMessages(agent.id, [
+        ...messages,
+        { role: "assistant", content: completion, id: nanoid() },
+      ]);
     },
   });
 

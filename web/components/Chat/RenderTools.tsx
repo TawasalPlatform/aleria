@@ -1,5 +1,7 @@
+import { JsonToTable } from "@/components/Chat/RenderChunks/CustomTable";
 import { Email } from "@/components/Chat/RenderChunks/Email";
 import { ImageChunk } from "@/components/Chat/RenderChunks/ImageChunk";
+import { RenderChart } from "@/components/Chat/RenderChunks/RenderChart";
 import { RetrieveDocs } from "@/components/Chat/RenderChunks/RetrieveDocs";
 import { SearchSource } from "@/components/Chat/RenderChunks/SearchSource";
 import { VideoChunk } from "@/components/Chat/RenderChunks/VideoChunk";
@@ -10,24 +12,24 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ToolCalls } from "@/lib/extractJsonFields";
-import { Agent } from "@/types/common";
-import { JsonToTable } from "@/components/Chat/RenderChunks/CustomTable";
+import { Agent, ToolCalls, ToolResult } from "@/types/common";
 
 export const RenderTools = (props: { tools: ToolCalls; agent: Agent }) => {
   const toolsArray = Object.entries(props.tools);
-  const { actions_prompt } = props.agent || {};
+  const { actionsPrompt } = props.agent;
 
   if (toolsArray.length > 0) {
     return (
       <div className="pb-4">
         {toolsArray.map(([key, updates]) => {
+          const args = updates[0]?.arguments;
           const url = updates[0]?.arguments?.url;
+          const name = updates[0]?.name;
           const lastUpdate = updates[updates.length - 1];
-          const result: any | undefined = (() => {
+          const result: ToolResult | undefined = (() => {
             try {
               return lastUpdate.result
-                ? JSON.parse(lastUpdate.result)
+                ? JSON.parse(lastUpdate.result as string)
                 : undefined;
             } catch (e) {
               return undefined;
@@ -57,6 +59,15 @@ export const RenderTools = (props: { tools: ToolCalls; agent: Agent }) => {
                 result={result}
               />
             );
+          } else if (name?.includes("chart")) {
+            return (
+              <RenderChart
+                key={key}
+                id={key}
+                chartData={lastUpdate?.arguments?.data}
+                options={lastUpdate?.arguments?.series}
+              />
+            );
           } else if (url?.match(/\/send_email/)) {
             return (
               <Email key={key} params={lastUpdate?.arguments} result={result} />
@@ -71,7 +82,14 @@ export const RenderTools = (props: { tools: ToolCalls; agent: Agent }) => {
               />
             );
           } else if (url?.match(/\/retrieve/)) {
-            return <RetrieveDocs key={key} result={result} />;
+            return (
+              <RetrieveDocs
+                key={key}
+                // @ts-expect-error fix later
+                result={result}
+                args={lastUpdate.arguments}
+              />
+            );
           } else if (url?.match(/\/generate_video/)) {
             return (
               <VideoChunk
@@ -80,7 +98,7 @@ export const RenderTools = (props: { tools: ToolCalls; agent: Agent }) => {
                 error={result?.error}
               />
             );
-          } else if (actions_prompt.includes(url)) {
+          } else if (url && actionsPrompt.includes(url)) {
             return (
               <Accordion type="single" collapsible className="mb-2" key={key}>
                 <AccordionItem value="item-1">
@@ -95,7 +113,7 @@ export const RenderTools = (props: { tools: ToolCalls; agent: Agent }) => {
                   </AccordionContent>
                 </AccordionItem>
               </Accordion>
-            )
+            );
           }
 
           return (

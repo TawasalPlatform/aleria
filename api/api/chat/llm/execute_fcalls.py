@@ -37,7 +37,28 @@ async def execute_fcalls(
                 )
                 yield f"data: {data}\n\n"
 
-                result = await fdict[fname](**fargs)
+                yield json.dumps(
+                    {
+                        "id": fcall_id,
+                        "name": fname,
+                        "arguments": fargs,
+                        "timestamp": int(time.time()),
+                        "message": f"Function {fname} called, processing...",
+                    }
+                )
+                if fname not in fdict:
+                    return
+
+                try:
+                    result = await fdict[fname](**fargs)
+                except Exception as e:
+                    yield json.dumps(
+                        {
+                            "error": f"Function {fname} failed with error: {str(e)}",
+                            "id": fcall_id,
+                        }
+                    )
+                    return
 
                 try:
                     fargs["result"]["doc_ids"] = ""
@@ -46,18 +67,19 @@ async def execute_fcalls(
 
                 try:
                     json.loads(result)
-                    logger.info("FCALL RES IS STRING")
+                    logger.info("fcall result is json")
                 except:
                     result = json.dumps(result)
-                    logger.info("FCALL RES IS OBJECT, CASTING TO STRING")
+                    logger.info("fcall result is object, casting to string")
                 result = (
                     json.dumps(
                         {
+                            "id": fcall_id,
                             "name": fname,
                             "arguments": fargs,
                             "result": result,
-                            "id": fcall_id,
                             "timestamp": int(time.time()),
+                            "message": f"Function {fname} called, here is the result",
                         }
                     )
                     + "\n\n"

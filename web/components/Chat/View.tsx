@@ -1,26 +1,41 @@
 "use client";
 
-import { FormEvent, ReactNode, useState } from "react";
-import { Message } from "ai";
+import { Hints } from "@/components/Chat/Hints";
+import { cn } from "@/lib/utils";
+import bg from "@/public/aleria.svg";
+import { ChatRequestOptions, Message } from "ai";
 import { Loader2 } from "lucide-react";
+import { ChangeEvent, FormEvent, ReactNode, useState } from "react";
+import MessageComp from "./Message";
 import ChatSendForm from "./SendForm";
 import useChatAutoScroll from "./useChatAutoScroll";
-import bg from "@/public/aleria.png";
-import MessageComp  from "./Message";
-import { cn } from "@/lib/utils";
-import { Hints } from "@/components/Chat/Hints";
+
+import { Agent } from "@/types/common";
+import Image from "next/image";
+import { useDrop } from "react-dnd";
+
+export const ItemTypes = {
+  doc: "doc",
+};
 
 interface Props {
   header?: ReactNode;
   className?: string;
   messages: Message[];
   isLoading: boolean;
-  input: any;
-  handleInputChange: any;
-  handleSubmit: any;
-  agent: any;
-  preview: any;
-  reload: any;
+  input: string;
+  handleInputChange: (
+    e: ChangeEvent<HTMLInputElement> | ChangeEvent<HTMLTextAreaElement>,
+  ) => void;
+  handleSubmit: (
+    e: FormEvent<HTMLFormElement>,
+    chatRequestOptions?: ChatRequestOptions,
+  ) => void;
+  agent: Agent;
+  preview: boolean | undefined;
+  reload: (
+    chatRequestOptions?: ChatRequestOptions,
+  ) => Promise<string | null | undefined>;
   setMessages: (messages: Message[]) => void;
   onClear: () => void;
   streamStarted: boolean;
@@ -41,10 +56,10 @@ export default function View({
   setMessages,
   onClear,
   streamStarted,
-  prompt_generation
+  prompt_generation,
 }: Props) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
-  const [editedMessage, setEditedMessage] = useState<string>("");
+  const [, setEditedMessage] = useState<string>("");
   const [editedMsgIndex, setEditedIndex] = useState<number>(0);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -66,29 +81,32 @@ export default function View({
 
   const chatRef = useChatAutoScroll(isLoading, messages);
 
+  const [{}, drop] = useDrop(() => ({
+    accept: ItemTypes.doc,
+    drop: () => ({ name: "Dustbin" }),
+    collect: (monitor) => ({
+      isOver: monitor.isOver(),
+      canDrop: monitor.canDrop(),
+    }),
+  }));
+
   return (
-    <div className={className}>
+    <div ref={drop as any} className={className}>
       <div
-        ref={chatRef}
+        ref={chatRef as any}
         className="w-full pwa:h-screen h-dvh relative overflow-auto flex flex-col"
       >
-        <div className={cn("sticky left-0 right-0 top-0",
-          prompt_generation ? "flex justify-center w-full" : ""
-        )}
-        >
-          {header}
-        </div>
+        <div className={cn("sticky left-0 right-0 top-0")}>{header}</div>
         <div className="p-4 space-y-2 grow flex flex-col justify-end">
           {!messages.length ? (
             <>
-              <div
-                className="bg-no-repeat bg-center grow"
-                style={{
-                  backgroundImage: `url(${bg.src})`,
-                  backgroundSize: 300,
-                }}
-              >
-              </div>
+              <Image
+                src={bg}
+                className="bg-no-repeat bg-center mx-auto grow opacity-75 saturate-150"
+                width={150}
+                height={150}
+                alt="bg"
+              />
               {!prompt_generation && <Hints />}
             </>
           ) : (
@@ -121,7 +139,6 @@ export default function View({
           onSubmit={onSubmit}
           inputValue={input}
           onChange={handleInputChange}
-          agent={agent}
           preview={preview}
           isLoading={isLoading}
           messages={messages}

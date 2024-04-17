@@ -1,11 +1,10 @@
 import asyncio
-import logging
+import os
 from typing import Optional
-from api.utils.args import parse_args
 from api.logger.ContextLogger import create_logger
+from api.utils.config import Settings, get_config
 from vllm import AsyncEngineArgs, AsyncLLMEngine
 from vllm.transformers_utils.tokenizer import get_tokenizer
-from vllm.engine.metrics import add_global_metrics_labels
 
 logger = create_logger("engine")
 
@@ -38,13 +37,25 @@ def get_engine_tokenizer():
 
 def run_engine():
     global engine
-    args = parse_args()
-    engine_args = AsyncEngineArgs.from_cli_args(args)
-    if args.model is not None:
-        logger.info(f"Using model {args.model}. Starting engine")
+    config = get_config()
+    if config.model is not None:
+        logger.info(f"Using model {config.model}. Starting engine")
 
-        engine = AsyncLLMEngine.from_engine_args(engine_args)
+        engine = AsyncLLMEngine.from_engine_args(create_engine_args(config))
 
-        logger.info(f"Using model {args.model}. Engine started")
+        logger.info(f"Using model {config.model}. Engine started")
 
-        add_global_metrics_labels(model_name=engine_args.model)
+
+def create_engine_args(config: Settings):
+    os.environ["CUDA_VISIBLE_DEVICES"] = config.cuda_visible_devices
+    args = AsyncEngineArgs(
+        model=config.model,
+        trust_remote_code=config.trust_remote_code,
+        tensor_parallel_size=config.tensor_parallel_size,
+        dtype=config.dtype,
+        worker_use_ray=config.worker_use_ray,
+        max_num_batched_tokens=config.max_num_batched_tokens,
+        gpu_memory_utilization=config.gpu_memory_utilization,
+    )
+
+    return args

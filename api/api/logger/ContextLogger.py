@@ -5,7 +5,7 @@ import time
 from types import TracebackType
 from typing import Mapping, Optional
 from api.logger.ContextMiddleware import request_context
-from api.logger.SupabaseLoggingHandler import SupabaseLoggingHandler
+from api.logger.RemoteLoggingHandler import RemoteLoggingHandler
 
 stream = logging.StreamHandler(sys.stdout)
 stream.setFormatter(
@@ -14,7 +14,7 @@ stream.setFormatter(
         datefmt="%Y-%m-%d %H:%M:%S",
     )
 )
-handlers = [stream, SupabaseLoggingHandler()]
+handlers = [stream, RemoteLoggingHandler()]
 
 
 class ContextLogger(logging.Logger):
@@ -43,18 +43,25 @@ class ContextLogger(logging.Logger):
     ) -> logging.LogRecord:
         if extra is None:
             extra = {}
-        merged_extra = {**extra, "extra": {**request_context(), **env_context()}}
+        args_context = {"args": args[0]} if args else {}
+        merged_extra = {
+            **extra,
+            "extra": {
+                "level": logging.getLevelName(level).lower(),
+                **request_context(),
+                **env_context(),
+                **args_context,
+            },
+        }
 
         return super().makeRecord(
             name, level, fn, lno, msg, args, exc_info, func, merged_extra, sinfo
         )
 
+
 def env_context():
-    return {
-        "env": {
-            "machine": socket.gethostname()
-        }
-    }
+    return {"env": {"service": "api", "machine": socket.gethostname()}}
+
 
 def create_logger(name: str):
     return ContextLogger(name)

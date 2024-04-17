@@ -1,10 +1,14 @@
 .vscode
 
 .direnv/
-.env
 .vercel
 api/data*
 
 api/__pycache__
 api/search/__pycache__
 api/report.csv
+
+.env
+.env.trigger
+
+node_modules

@@ -2,47 +2,38 @@
 
 import { Agent } from "@/types/common";
 import { useChat } from "ai/react";
-import ChatActions from "./AgentActions";
-import ChatHeader from "./ChatHeader";
 import View from "./View";
 
+import { onClearAgent } from "@/app/chat/actions";
 import { ReactNode, useState } from "react";
-import { ChatTooltip } from "@/components/Chat/Tooltip";
-import {
-  onClearAgent,
-  onDeleteAgent,
-  onDeleteKnowledge
-} from "@/components/Chat/RenderChunks/actions";
 
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { Info } from "lucide-react";
-import { getExpSystemPrompt } from "./prompts";
-import { SidebarHeader } from "../Sidebar/SidebarHeader";
+import { Header } from "@/components/header";
+
+import { DocNode } from "@/app/agents/[id]/docs/tree/page";
+import logger from "@/lib/logger";
+import { messages } from "@aleria/drizzle";
+import { Message } from "ai";
+
 // import { useChat } from "@/app/webrtc/useChat";
 
 interface ChatProps {
   id?: string;
-  agent?: Agent;
+  agent: Agent;
   preview?: boolean;
-  prompt_generation?: boolean
+  prompt_generation?: boolean;
   header?: ReactNode;
+  initialMessages?: (typeof messages.$inferSelect)[];
+  docs?: DocNode[];
 }
 
 export function Chat({
-  id,
   agent,
   preview,
   prompt_generation,
-  header
+  header,
+  initialMessages,
+  docs,
 }: ChatProps) {
-  const { instructions, knowledge, history, name, actions_prompt } = agent || {};
-
-  const [isDeletingKnowledge, setDeleting] = useState<string>("");
   const [streamStarted, setStreamStarted] = useState<boolean>(false);
   const {
     messages,
@@ -52,11 +43,11 @@ export function Chat({
     isLoading,
     setMessages,
     reload,
-  // } = useChat();
+    // } = useChat();
   } = useChat({
     body: { agent, prompt_generation },
     api: "/api/chat",
-    initialMessages: preview ? [] : history,
+    initialMessages: preview ? [] : (initialMessages as Message[]) || [],
     onResponse: () => {
       setStreamStarted(true);
     },
@@ -67,72 +58,29 @@ export function Chat({
 
   async function onClear() {
     try {
-      await onClearAgent(agent);
+      await onClearAgent(agent.id);
       setMessages([]);
-    } catch (err) {
-      console.log("error occured while clearing history: ", err);
-      throw err;
-    }
-  }
-
-  async function handleDeleteKnowledge(fileName: string) {
-    try {
-      setDeleting(fileName);
-      await onDeleteKnowledge(fileName, agent);
-    } catch (err) {
-      console.log("error occurred while deleting knowledge: ", err);
-      throw err;
-    } finally {
-      setDeleting("");
+    } catch (error) {
+      logger.error("error occured while clearing history: ", { error });
+      throw error;
     }
   }
 
   return (
     <View
-      header={prompt_generation ? header :
-        <SidebarHeader className="border-b md:pl-4 pb-4 md:pb-0 backdrop-blur-md">
-          <div>
-            <div className="flex justify-between">
-              <div className="flex flex-col md:flex-row md:items-center md:gap-4">
-                <h1 className="text-3xl font-bold">{name}</h1>
-                <ChatTooltip
-                  knowledge={agent?.knowledge}
-                  isDeletingKnowledge={isDeletingKnowledge}
-                  onDeleteKnowledge={handleDeleteKnowledge}
-                />
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger>
-                      <p className="text-sm text-muted-foreground flex align-middle text-left md:text-nowrap">
-                        <Info className="mr-1" size={18} /> actions prompt
-                      </p>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom" avoidCollisions>
-                      <pre className="max-w-[600px] max-h-[400px] overflow-scroll px-4 py-4 break-words">
-                        {actions_prompt ? actions_prompt : getExpSystemPrompt(
-                          knowledge?.map(({ doc_id }) => doc_id) || [],
-                        )}
-                      </pre>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>{" "}
-              </div>
-              <ChatActions
-                isLoading={isLoading}
-                messages={messages}
-                onClear={onClear}
-                onDelete={async () => onDeleteAgent(agent)}
-                preview={preview}
-                id={id}
-              />
-            </div>
-            <ChatHeader
-              preview={preview}
-              instructions={instructions}
-              messages={messages}
-            />
-          </div>
-        </SidebarHeader>
+      header={
+        prompt_generation ? (
+          header
+        ) : (
+          <Header
+            agent={agent}
+            preview={preview}
+            isLoading={isLoading}
+            messages={messages}
+            setMessages={setMessages}
+            docs={docs}
+          />
+        )
       }
       className="w-full"
       messages={messages}

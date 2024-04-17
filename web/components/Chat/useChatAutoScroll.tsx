@@ -1,6 +1,6 @@
-import { useEffect, useState, useRef, RefObject } from "react";
-import _ from "lodash";
 import { Message } from "ai";
+import _ from "lodash";
+import { RefObject, useEffect, useRef, useState } from "react";
 
 const useChatAutoScroll = (isLoading: boolean, messages: Message[]) => {
   const [isBottom, setIsBottom] = useState<boolean>(false);
@@ -9,11 +9,12 @@ const useChatAutoScroll = (isLoading: boolean, messages: Message[]) => {
   const chatRef: RefObject<HTMLDivElement> = useRef(null);
 
   useEffect(() => {
+    const chatElement = chatRef.current;
     const handleScroll = () => {
-      if (chatRef.current) {
-        const elementHeight = chatRef.current.clientHeight;
-        const scrollHeight = chatRef.current.scrollHeight;
-        const scrollTop = chatRef.current.scrollTop;
+      if (chatElement) {
+        const elementHeight = chatElement.clientHeight;
+        const scrollHeight = chatElement.scrollHeight;
+        const scrollTop = chatElement.scrollTop;
 
         if (scrollTop > lastScrollTop.current) {
           setUserScrollingDown(true);
@@ -30,13 +31,13 @@ const useChatAutoScroll = (isLoading: boolean, messages: Message[]) => {
       }
     };
 
-    if (chatRef.current) {
-      chatRef.current.addEventListener("scroll", handleScroll);
+    if (chatElement) {
+      chatElement.addEventListener("scroll", handleScroll);
     }
 
     return () => {
-      if (chatRef.current) {
-        chatRef.current.removeEventListener("scroll", handleScroll);
+      if (chatElement) {
+        chatElement.removeEventListener("scroll", handleScroll);
       }
     };
   }, []);
@@ -52,7 +53,7 @@ const useChatAutoScroll = (isLoading: boolean, messages: Message[]) => {
 
   useEffect(() => {
     debouncedScrollToBottom();
-  }, [messages]);
+  }, [messages, debouncedScrollToBottom]);
 
   return chatRef;
 };

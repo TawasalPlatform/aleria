@@ -1,13 +1,79 @@
-main:
-  CUDA_VISIBLE_DEVICES=0,1,2,3 poetry run prod --trust-remote-code --host 0.0.0.0 --port 8004 --model Qwen/Qwen1.5-72B-Chat --tensor-parallel-size 4 --dtype auto --worker-use-ray --max-num-batched-tokens 32768 --gpu-memory-utilization 0.9 | tee -a ~/prod_log.log
-stage:
-  CUDA_VISIBLE_DEVICES=4,5,6,7 poetry run prod --trust-remote-code --host 0.0.0.0 --port 8005 --model Qwen/Qwen1.5-72B-Chat --tensor-parallel-size 4 --dtype auto --worker-use-ray --max-num-batched-tokens 32768 --gpu-memory-utilization 0.9 | tee -a ~/stage_log.log
+start:
+  #!/usr/bin/env bash
+  source ~/miniconda3/etc/profile.d/conda.sh
+  conda activate aleria
+  poetry run prod | tee -a ~/aleria/logs/main_$(date +%F_%T).log
+
+dev:
+  #!/usr/bin/env bash
+  source ~/miniconda3/etc/profile.d/conda.sh
+  conda activate aleria-dev
+  poetry run dev
 
 install:
   #!/usr/bin/env bash
+  if ! command -v conda; then
+    echo "Installing conda"
+    mkdir -p ~/miniconda3
+    curl https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh > ~/miniconda3/miniconda.sh
+    bash ~/miniconda3/miniconda.sh -b -u -p ~/miniconda3
+    rm -rf ~/miniconda3/miniconda.sh
+
+    source ~/miniconda3/etc/profile.d/conda.sh
+    # export PATH="~/miniconda3/bin:$PATH"
+
+    conda init bash
+    conda init zsh
+
+    conda config --set auto_activate_base false
+  else 
+    echo "Conda already installed"
+  fi
+
+  if [ ! -f .env ]; then
+    echo "Creating .env"
+    cp .env.example .env
+  fi
+
+  eval "$(conda shell.bash hook)"
+
+
+  echo "Creating aleria env"
+  conda env create
+
+  echo "Activating env"
+  conda activate aleria
+
+  poetry env use 3.11
   poetry install --with cuda
 
-  export ENV_PATH=$(poetry env info -p)
 
-  patchelf --set-interpreter "$(cat $NIX_CC/nix-support/dynamic-linker)" ${ENV_PATH}/lib/python3.11/site-packages/ray/core/src/ray/gcs/gcs_server
-  patchelf --set-interpreter "$(cat $NIX_CC/nix-support/dynamic-linker)" ${ENV_PATH}/lib/python3.11/site-packages/ray/core/src/ray/raylet/raylet
+install-dev:
+  #!/usr/bin/env bash
+  if ! command -v conda; then
+    echo "Installing conda"
+    mkdir -p ~/miniconda3
+    curl https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-arm64.sh > ~/miniconda3/miniconda.sh
+    bash ~/miniconda3/miniconda.sh -b -u -p ~/miniconda3
+    rm -rf ~/miniconda3/miniconda.sh
+
+    source ~/miniconda3/etc/profile.d/conda.sh
+    # export PATH="~/miniconda3/bin:$PATH"
+
+    conda init bash
+    conda init zsh
+
+    conda config --set auto_activate_base false
+  fi
+
+  eval "$(conda shell.bash hook)"
+
+
+  echo "Creating aleria env"
+  conda env create -f environment.dev.yml
+
+  echo "Activating env"
+  conda activate aleria-dev
+
+  poetry env use 3.11
+  poetry install

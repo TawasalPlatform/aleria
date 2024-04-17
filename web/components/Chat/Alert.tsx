@@ -8,7 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
 import { ReactNode } from "react";
 
 interface Alert {
@@ -21,13 +21,11 @@ interface Alert {
 export const Alert = ({ btn, title, desc, onAccept }: Alert) => {
   return (
     <AlertDialog>
-      <AlertDialogTrigger>{btn}</AlertDialogTrigger>
+      <AlertDialogTrigger asChild>{btn}</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {desc}
-          </AlertDialogDescription>
+          <AlertDialogDescription>{desc}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
@@ -35,5 +33,5 @@ export const Alert = ({ btn, title, desc, onAccept }: Alert) => {
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  )
-}
+  );
+};

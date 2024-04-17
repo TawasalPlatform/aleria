@@ -1,0 +1,24 @@
+[tool.poetry]
+name = "api"
+version = "0.1.0"
+description = ""
+authors = ["timothy", "mark", "david"]
+readme = "README.md"
+
+[tool.poetry.scripts]
+prod = "api.app:run"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.109.2"
+uvicorn = "^0.27.1"
+pydantic-settings = "^2.2.1"
+
+[tool.poetry.group.cuda]
+optional = true
+[tool.poetry.group.cuda.dependencies]
+sentence-transformers = "^2.6.1"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

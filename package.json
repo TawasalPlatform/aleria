@@ -1,0 +1,30 @@
+{
+  "name": "aleria-root",
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^7.1.0",
+    "@typescript-eslint/parser": "^7.1.0",
+    "autoprefixer": "^10.4.14",
+    "eslint": "^8.57.0",
+    "eslint-config-next": "13.4.12",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.2.5",
+    "prettier-plugin-organize-imports": "^3.2.4",
+    "pretty-quick": "^4.0.0",
+    "simple-git-hooks": "^2.11.1",
+    "typescript": "^5.3.3",
+    "typescript-eslint": "^7.1.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "workspaces": {
+    "packages": [
+      "drizzle",
+      "jobs",
+      "web"
+    ]
+  },
+  "simple-git-hooks": {
+    "pre-commit": "npx pretty-quick --staged"
+  }
+}

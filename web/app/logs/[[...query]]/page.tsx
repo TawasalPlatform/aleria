@@ -1,5 +1,5 @@
-import { LogsList } from "@/components/Logger/List";
-import { getLogs } from "./actions";
+import { LogsList } from "@/app/logs/[[...query]]/List";
+import { getLogs } from "@/app/logs/[[...query]]/actions";
 
 export const revalidate = 0;
 
@@ -8,11 +8,16 @@ export default async function LogsPage({
 }: {
   params: { query?: string[] };
 }) {
-  const logs = (await getLogs(params.query)) || [];
-
+  const {
+    logs,
+    columns,
+    // graph
+  } = (await getLogs(params.query)) || [];
   return (
-    <div className="bg-card">
-      <LogsList logs={logs} />
-    </div>
+    <LogsList
+      // graph={graph}
+      logs={logs}
+      columns={columns}
+    />
   );
 }

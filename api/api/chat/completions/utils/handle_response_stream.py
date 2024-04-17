@@ -44,7 +44,6 @@ async def handle_response_stream(
                 data = chunk.model_dump_json(exclude_unset=True)
                 yield f"data: {data}\n\n"
             else:
-                logger.info("enter last token")
                 prompt_tokens = len(res.prompt_token_ids)
                 final_usage = UsageInfo(
                     prompt_tokens=prompt_tokens,

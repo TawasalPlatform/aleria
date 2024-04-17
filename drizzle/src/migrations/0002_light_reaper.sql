@@ -1,0 +1,1 @@
+ALTER TABLE "docs_to_agents" ADD COLUMN "is_active" boolean DEFAULT false;

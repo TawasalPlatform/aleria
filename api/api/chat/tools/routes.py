@@ -1,7 +1,6 @@
 import io
 import logging
 from typing import List, Optional
-from api.chat.llm.chroma import get_collection
 from api.chat.llm.engine import get_engine
 from api.chat.tools.docs import chunk_by_heuristic, extract_elements, save_to_disk_async
 from api.chat.tools.generate_image_from_prompt import generate_image_from_prompt
@@ -11,9 +10,7 @@ from api.chat.tools.useapi.generate_image_from_prompt_long import (
     generate_image_from_prompt_long,
 )
 from api.chat.tools.useapi.generate_video_from_prompt import generate_video_from_prompt
-from api.chat.tools.search_service import SearchService
 from api.logger.ContextLogger import create_logger
-from api.supabase.agents import get_doc_ids
 from bs4 import BeautifulSoup
 from docx import Document
 from fastapi import APIRouter, HTTPException, Query, Request, UploadFile
@@ -164,94 +161,6 @@ async def send_email(request: EmailSchema):
 #     except Exception as e:
 #         print(str(e))
 #         raise HTTPException(status_code=400, detail=str(e))
-
-
-@router.get("/v1/retrieval")
-def get_retrieval(
-    q: str = Query(..., description="Search query"),
-    limit: int = Query(10, description="Results limit"),
-    doc_ids: str = Query(None, description="Comma-separated document IDs"),
-):
-    logger.info(q, limit)
-
-    try:
-        # Разделение строки doc_ids на список идентификаторов, если она предоставлена
-        doc_ids_list = doc_ids.split(",") if doc_ids else None
-
-        if doc_ids_list:
-            # Выполнение запроса с фильтрацией по doc_ids
-            collection = get_collection()
-            result = collection.query(
-                query_texts=[q],
-                n_results=limit,
-                include=["documents"],
-                where={"id": {"$in": doc_ids_list}},
-            )
-
-            return result
-
-        return HTTPException(status_code=400, detail="doc_ids doesn't specified")
-    except Exception as e:
-        # Возвращение ошибки, если что-то пошло не так
-        raise HTTPException(status_code=400, detail=str(e))
-
-
-@router.get("/v1/search")
-def search(request: Request, query: str, limit: int):
-    content = jsonable_encoder(SearchService.search(query, limit))
-    return JSONResponse(content=content)
-
-
-@router.get("/retrieve")
-async def retrieve(query: str, agent_id: str = Query(None)):
-    """
-    Retrieves data from user database based on the given query.
-    If user refers to our database or some pdf, he probably wants this.
-    Can also be used with random queries to forward info on user questions like what is in my db.
-
-    query (str): The query string for data retrieval.
-    Returns:
-        Optional[dict]: A dictionary containing the retrieved data.
-    """
-
-    if agent_id is None:
-        return {"error": "No agent_id provided"}
-
-    doc_ids = get_doc_ids(agent_id)
-
-    logger.info(f"doc_ids: {doc_ids}")
-    if type(doc_ids) == str:
-        doc_ids = doc_ids.split(",")
-    if len(doc_ids) == 1:
-        doc_ids = doc_ids[0].split(",")
-    if not doc_ids:
-        return {"error": "You have no uploaded docs"}
-    collection = get_collection()
-    data = collection.query(
-        query_texts=[query], n_results=10, where={"id": {"$in": doc_ids}}
-    )
-    logger.info(data)
-    THRESH = 1
-    try:
-        distances = data["distances"][0]
-        documents = data["documents"][0]
-        metas = data["metadatas"][0]
-        pages = [a["page"] for a in metas]
-        file_names = [a["file_name"] for a in metas]
-        doc_ids = [a["id"] for a in metas]
-
-        if min(distances) < THRESH:
-            ret = {
-                "file_names": file_names,
-                "pages": pages,
-                "documents": documents,
-                # "doc_ids": doc_ids,
-            }
-            logger.info(f"retrieve enpoint res: {ret}")
-            return ret
-    except Exception as e:
-        logger.error(f"retrieve error: {str(e)}")
-        return {"error": "No relevant docs found"}
 
 
 @router.get("/generate_image")

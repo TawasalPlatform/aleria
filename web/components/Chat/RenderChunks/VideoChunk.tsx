@@ -1,9 +1,8 @@
-import React from "react";
 import { Loader2 } from "lucide-react";
 
 export const VideoChunk = (props: {
   src?: string | undefined;
-  error?: string;
+  error?: string | undefined;
 }) => {
   if (!props.src) {
     return (

@@ -1,8 +1,9 @@
-import { Loader2, Check, FunctionSquare } from "lucide-react";
+import { ToolArgs, ToolResult } from "@/types/common";
+import { Check, FunctionSquare, Loader2 } from "lucide-react";
 
 interface props {
-  params?: any;
-  result?: any;
+  params?: ToolArgs | undefined;
+  result?: ToolResult | undefined;
 }
 
 export const WolframAlpha = ({ result, params }: props) => {

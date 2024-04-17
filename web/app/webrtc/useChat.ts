@@ -1,7 +1,6 @@
+import { uniqueId } from "lodash";
 import { useCallback, useEffect, useRef, useState } from "react";
 import useWebRTC from "./useWebRTC";
-import { bool } from "sharp";
-import { uniqueId } from "lodash";
 
 interface Message {
   id: string;
@@ -44,7 +43,7 @@ export const useChat = () => {
         return messages;
       });
     },
-    () => {},
+    // () => {},
   );
   useEffect(() => {
     if (mounted.current) return;
@@ -54,10 +53,10 @@ export const useChat = () => {
     } catch (error) {
       console.error(error);
     }
-  }, []);
+  }, [rtc]);
 
   const [input, setInput] = useState<string>("");
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading] = useState<boolean>(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInput(e.target.value);
@@ -80,7 +79,7 @@ export const useChat = () => {
       ]);
       setInput("");
     },
-    [input],
+    [input, rtc],
   );
   const reload = async () => {};
 

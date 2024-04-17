@@ -1,20 +1,23 @@
-from api.chat.llm.engine import run_engine
-from api.utils.args import parse_args
 import uvicorn
 
 from api.main import app
+from api.utils.config import get_config
 
 
 def run():
-    args = parse_args()
+    config = get_config()
 
-    run_engine()
+    if config.model:
+        from api.chat.llm.engine import run_engine
+
+        run_engine(config)
 
     uvicorn.run(
         app,
-        host=args.host,
-        port=args.port,
+        # "api.main:app",
+        host=config.host,
+        port=config.port,
         log_level="info",
-        reload=True,
+        # reload=True,
         loop="asyncio",
     )
