@@ -9,8 +9,6 @@ import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import Link from "next/link";
 
-import { ResizablePanel } from "@/components/ui/resizable";
-
 export default async function Dataroom({ params }: { params: { id: string } }) {
   const agent = await getAgent(params.id);
 
@@ -18,11 +16,7 @@ export default async function Dataroom({ params }: { params: { id: string } }) {
   const nestedDocs = transformToHierarchy(agentDocs);
 
   return (
-    <ResizablePanel
-      defaultSize={20}
-      minSize={15}
-      className="h-dvh absolute md:static z-50 md:z-0 bg-card top-0 bottom-0 right-0 left-0"
-    >
+    <div className="h-dvh basis-[420px] border-l grow absolute md:static z-50 md:z-0 bg-card top-0 bottom-0 right-0 left-0">
       <section>
         <header className="flex items-center justify-between border-b border-border/50 py-1 px-4">
           <h3 className="text-lg font-semibold">Data Room</h3>
@@ -39,7 +33,7 @@ export default async function Dataroom({ params }: { params: { id: string } }) {
             refresh page after upload
           </div>
 
-          <div className="h-screen overflow-y-auto mt-4 pb-20">
+          <div className="overflow-y-auto mt-4 pb-20">
             <ScrollArea className="pb-4">
               {nestedDocs.map((node, index) => (
                 <DocumentList key={index} node={node} agentId={agent.id} />
@@ -49,6 +43,6 @@ export default async function Dataroom({ params }: { params: { id: string } }) {
           </div>
         </section>
       </section>
-    </ResizablePanel>
+    </div>
   );
 }

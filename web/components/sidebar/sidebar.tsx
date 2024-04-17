@@ -13,7 +13,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 
-import logo from "@/app/aleria-green-logo-black-type.svg";
+import LogoText from "@/app/text-logo";
+import logo from "@/public/aleria.svg";
 
 export function Sidebar({ agents, email }: { agents: Agent[]; email: string }) {
   const { back } = useRouter();
@@ -43,7 +44,7 @@ export function Sidebar({ agents, email }: { agents: Agent[]; email: string }) {
   }
 
   return (
-    <div className="flex flex-col w-full h-full">
+    <div className="flex flex-col w-full h-full border-r">
       <div className="px-4 py-1 border-b border-border/50 flex items-center gap-2 mb-2">
         <Button
           size="icon"
@@ -53,8 +54,12 @@ export function Sidebar({ agents, email }: { agents: Agent[]; email: string }) {
         >
           <SidebarIcon size={20} />
         </Button>
-        <Link href="/" className="md:ml-2 md:text-2xl py-2 text-lg font-bold">
-          <Image src={logo.src} width={101} height={24} alt="Aleria" />
+        <Link
+          href="/"
+          className="md:ml-2 md:text-2xl py-2 text-lg font-bold items-center flex gap-3"
+        >
+          <Image src={logo} width={24} height={24} alt="Aleria" />
+          <LogoText className="dark:fill-white" height={20} />
         </Link>
       </div>
       <form className="px-6">

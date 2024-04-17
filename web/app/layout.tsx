@@ -1,4 +1,7 @@
+import { getAgentsList } from "@/app/actions";
+import { auth } from "@/auth";
 import CustomDndProvider from "@/components/dnd-provider";
+import { Sidebar } from "@/components/sidebar/sidebar";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TriggerProvider } from "@trigger.dev/react";
 import { Toaster } from "sonner";
@@ -12,11 +15,13 @@ export const metadata = {
   cacheControl: "no-cache, no-store, must-revalidate",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const agents = await getAgentsList();
+  const user = (await auth())?.user;
   return (
     <html lang="en" suppressHydrationWarning>
       <PWAMetas />
@@ -32,7 +37,13 @@ export default function RootLayout({
             apiUrl={process.env.NEXT_PUBLIC_TRIGGER_API_URL!}
           >
             <CustomDndProvider>
-              {children} <Toaster />
+              <div className="flex">
+                <div className="h-dvh absolute md:static w-full md:max-w-64 bg-card top-0 bottom-0 right-0 left-0">
+                  <Sidebar agents={agents} email={user.email} />
+                </div>
+                {children}
+              </div>
+              <Toaster />
             </CustomDndProvider>
           </TriggerProvider>
         </ThemeProvider>

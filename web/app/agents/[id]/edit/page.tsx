@@ -2,7 +2,6 @@ import { getAgent } from "@/app/actions";
 
 import EditAgentForm from "@/app/agents/[id]/edit/form";
 import { Button } from "@/components/ui/button";
-import { ResizablePanel } from "@/components/ui/resizable";
 import { X } from "lucide-react";
 import Link from "next/link";
 
@@ -14,11 +13,7 @@ export default async function Edit({ params }: { params: { id: string } }) {
   const customizeAgent = editAgent.bind(null, agent);
 
   return (
-    <ResizablePanel
-      defaultSize={20}
-      minSize={15}
-      className="h-dvh absolute md:static z-50 md:z-0 bg-card top-0 bottom-0 right-0 left-0"
-    >
+    <div className="h-dvh basis-[420px] border-l grow absolute md:static z-50 md:z-0 bg-card top-0 bottom-0 right-0 left-0">
       <main className="flex w-full">
         <div className="flex flex-col md:flex-row w-full sm:flex-col sm:overflow-scroll">
           <section className="flex-col md:flex md:bg-card w-full">
@@ -37,6 +32,6 @@ export default async function Edit({ params }: { params: { id: string } }) {
           </section>
         </div>
       </main>
-    </ResizablePanel>
+    </div>
   );
 }
