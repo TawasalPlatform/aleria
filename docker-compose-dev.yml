@@ -1,0 +1,112 @@
+services:
+  aleria-db:
+    image: pgvector/pgvector:pg16
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - 5432:5432
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - aleria
+
+  aleria-web:
+    restart: always
+    build:
+      context: .
+      dockerfile: ./web/Dockerfile
+    env_file:
+      - ./web/.env
+    ports:
+      - 3000:3000
+    depends_on:
+      - aleria-db
+    networks:
+      - aleria
+    volumes:
+      - ./data:/app/public
+
+  aleria-api:
+    restart: always
+    build:
+      context: ./api
+      # target: runner
+    env_file:
+      - ./api/.env
+    ports:
+      - 8888:8888
+    depends_on:
+      - aleria-db
+    networks:
+      - aleria
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  aleria-jobs:
+    restart: always
+    build:
+      context: .
+      dockerfile: ./jobs/Dockerfile
+    env_file:
+      - ./jobs/.env
+    ports:
+      - 4444:4444
+    depends_on:
+      - aleria-db
+    networks:
+      - aleria
+    volumes:
+      - ./data:/app/public
+
+  triggerdotdev:
+    image: ghcr.io/triggerdotdev/trigger.dev:latest
+    container_name: triggerdotdev
+    restart: always
+    env_file:
+      - .env.trigger
+    ports:
+      - 3030:3030
+    depends_on:
+      - aleria-db
+    networks:
+      - aleria
+
+  # metabase:
+  #   image: metabase/metabase:latest
+  #   container_name: metabase
+  #   hostname: metabase
+  #   volumes:
+  #     - /dev/urandom:/dev/random:ro
+  #   ports:
+  #     - 9999:3000
+  #   environment:
+  #     MB_DB_TYPE: postgres
+  #     MB_DB_DBNAME: ${MB_DB_NAME}
+  #     MB_DB_PORT: 5432
+  #     MB_DB_USER: ${MB_DB_USER}
+  #     MB_DB_PASS: ${MB_DB_PASS}
+  #     MB_DB_HOST: aleria-db
+  #   networks:
+  #     - aleria
+  #   healthcheck:
+  #     test: curl --fail -I http://localhost:9999/api/health || exit 1
+  #     interval: 15s
+  #     timeout: 5s
+  #     retries: 5
+
+volumes:
+  db_data:
+
+networks:
+  aleria:
+    driver: bridge
