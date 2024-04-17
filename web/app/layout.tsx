@@ -20,6 +20,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // I guess moving user dependent component (sidebar) to root layout is not good idea after all
   const agents = await getAgentsList();
   const user = (await auth())?.user;
   return (
@@ -38,9 +39,11 @@ export default async function RootLayout({
           >
             <CustomDndProvider>
               <div className="flex">
-                <div className="h-dvh absolute md:static w-full md:max-w-64 bg-card top-0 bottom-0 right-0 left-0">
-                  <Sidebar agents={agents} email={user.email} />
-                </div>
+                {user?.id && agents && (
+                  <div className="h-dvh absolute md:static w-full md:max-w-64 bg-card top-0 bottom-0 right-0 left-0">
+                    <Sidebar agents={agents} email={user.email} />
+                  </div>
+                )}
                 {children}
               </div>
               <Toaster />

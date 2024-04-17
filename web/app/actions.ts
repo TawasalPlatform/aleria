@@ -43,9 +43,11 @@ export async function getAgentsList() {
   const user = (await auth())?.user;
 
   try {
-    const result = await queries.findAgents(user.id);
-    console.log(result);
-    return result;
+    if (user?.id) {
+      const result = await queries.findAgents(user.id);
+      console.log(result);
+      return result;
+    }
   } catch (error) {
     logger.log("cannot get agenst list", { error });
     throw error;

@@ -102,7 +102,7 @@ export default function View({
             <>
               <Image
                 src={bg}
-                className="bg-no-repeat bg-center mx-auto grow opacity-75 saturate-150"
+                className="bg-no-repeat bg-center mx-auto grow"
                 width={150}
                 height={150}
                 alt="bg"
