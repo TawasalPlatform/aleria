@@ -1,11 +1,11 @@
-import { RenderChart } from "@/components/chat/tools/chart";
-import { JsonToTable } from "@/components/chat/tools/custom-table";
-import { Email } from "@/components/chat/tools/email";
-import { ImageChunk } from "@/components/chat/tools/image";
-import { RetrieveDocs } from "@/components/chat/tools/retrieve";
-import { SearchSource } from "@/components/chat/tools/search-source";
-import { VideoChunk } from "@/components/chat/tools/video";
-import { WolframAlpha } from "@/components/chat/tools/wolfram";
+import { RenderChart } from "@/app/actions/chart";
+import { JsonToTable } from "@/app/actions/custom-table";
+import { Email } from "@/app/actions/email";
+import { ImageChunk } from "@/app/actions/image";
+import { RetrieveDocs } from "@/app/actions/retrieve";
+import { SearchSource } from "@/app/actions/search-source";
+import { VideoChunk } from "@/app/actions/video";
+import { WolframAlpha } from "@/app/actions/wolfram";
 
 import {
   Accordion,
@@ -119,7 +119,7 @@ export const Tools = (props: { tools: ToolCalls; agent: Agent }) => {
 
           return (
             <>
-              <Accordion type="single" collapsible className="mb-2">
+              <Accordion type="single" collapsible className="mb-2" key={key}>
                 <AccordionItem value="item-1">
                   <AccordionTrigger className="text-primary font-semibold py-2">
                     Used custom action

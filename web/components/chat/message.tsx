@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { ChatRequestOptions, Message as MessageType } from "ai";
 import { Pencil, RefreshCcw } from "lucide-react";
-import { Dispatch, Fragment, ReactNode, SetStateAction } from "react";
+import { Dispatch, ReactNode, SetStateAction } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -20,6 +20,21 @@ const messageCn =
   "flex flex-col prose prose-slate dark:prose-invert rounded-lg px-3 py-2 bg-muted";
 
 const userCn = "bg-primary text-green-900 dark:text-primary-foreground";
+
+export const MessageBox = (props: { role: string; children: ReactNode }) => {
+  return (
+    <div
+      className={cn(
+        "flex flex-col max-w-full",
+        props.role === "user" ? "ml-auto whitespace-pre" : "mr-auto",
+      )}
+    >
+      <div className={cn(messageCn, props.role === "user" && userCn)}>
+        {props.children}
+      </div>
+    </div>
+  );
+};
 
 export const Message = ({
   content,
@@ -88,14 +103,7 @@ export const Message = ({
             <Tools tools={tools} agent={agent} />
             <MessageBox role={role}>
               {role === "user" ? (
-                <div>
-                  {content.split("\n").map((line, index) => (
-                    <Fragment key={index}>
-                      {line}
-                      <br />
-                    </Fragment>
-                  ))}
-                </div>
+                content
               ) : (
                 <Markdown
                   key={index}
@@ -127,21 +135,6 @@ export const Message = ({
           </div>
         </div>
       )}
-    </div>
-  );
-};
-
-export const MessageBox = (props: { role: string; children: ReactNode }) => {
-  return (
-    <div
-      className={cn(
-        "flex flex-col max-w-full",
-        props.role === "user" ? "ml-auto" : "mr-auto",
-      )}
-    >
-      <div className={cn(messageCn, props.role === "user" && userCn)}>
-        {props.children}
-      </div>
     </div>
   );
 };

@@ -5,6 +5,10 @@ export interface Source {
   link: string;
 }
 
+export const prompt = `- Online search:
+  \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/search',query:"search_query"}}\`
+`;
+
 export const SearchSource = memo(
   (props: {
     sources?: Source[] | undefined;

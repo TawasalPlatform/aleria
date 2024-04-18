@@ -11,10 +11,11 @@ interface Email {
   result?: ToolResult | undefined;
 }
 
-export const Email = ({ result, params }: Email) => {
-  // return <div>{JSON.stringify({ params, result }, null, 2)}</div>;
-  // { "params": { "to_email": "aleria@erodionov.ru", "subject": "Information Request", "body_markdown": "Dear Aleria,\n\nThis email is regarding the recent conversation. If you have any questions, please don't hesitate to reply.\n\nBest,\n[Your Name]" }, "result": { "message": "Email sent successfully.", "email_response": { "id": "723ef0fc-2fee-462a-be6c-7b39659c2946" } } }
+export const prompt = `- Email requests in markdown:
+  \`{function_name:"post_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/send_email',to_email:"recipient",subject:"subject",body_markdown:"content"}}\`
+`;
 
+export const Email = ({ result, params }: Email) => {
   return (
     <div className="border rounded-lg flex flex-1 flex-col">
       <div className="flex items-start p-4">

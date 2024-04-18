@@ -1,6 +1,6 @@
 "use client";
 
-import { onClearAgent } from "@/app/chat/actions";
+import { onClearAgent } from "@/app/agents/actions";
 
 import { clearActiveDocs } from "@/app/agents/[id]/dataroom/actions";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Agent } from "@/types/common";
 import { Message } from "ai";
 
-import { onDeleteAgent } from "@/app/chat/actions";
+import { onDeleteAgent } from "@/app/agents/actions";
 import {
   DropdownMenuContent,
   DropdownMenuItem,

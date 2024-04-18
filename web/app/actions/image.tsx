@@ -1,6 +1,11 @@
 import { Loader2 } from "lucide-react";
 import Image from "next/image";
 
+export const prompt = `- Image generation (instant/high-quality):
+  Instant: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_image',prompt:"prompt"}}\`
+  High-Quality: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_image_long',prompt:"prompt"}}\`
+`;
+
 export const ImageChunk = (props: {
   src?: string | undefined;
   query?: string | undefined;

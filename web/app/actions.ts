@@ -3,8 +3,8 @@
 import { Agent } from "@/types/common";
 import { revalidatePath } from "next/cache";
 
+import { prompt as actionsPrompt } from "@/app/actions/index";
 import { auth } from "@/auth";
-import { defaultActionsPrompt } from "@/components/chat/prompts";
 import logger from "@/lib/logger";
 import { agents, db, queries } from "@aleria/drizzle";
 import { Message, nanoid } from "ai";
@@ -19,7 +19,7 @@ export async function createAgent(id: string) {
       name: "New Agent",
       description: "",
       user: user.id,
-      actionsPrompt: defaultActionsPrompt,
+      actionsPrompt,
     });
 
     revalidatePath("/");

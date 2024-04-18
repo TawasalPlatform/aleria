@@ -1,5 +1,9 @@
 import { Loader2 } from "lucide-react";
 
+export const prompt = `- Video generation:
+  \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_video',prompt:"prompt"}}\`
+`;
+
 export const VideoChunk = (props: {
   src?: string | undefined;
   error?: string | undefined;

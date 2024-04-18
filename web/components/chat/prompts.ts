@@ -31,30 +31,6 @@ export const systemPrompt = `Your rules are:
 - Current date is ${currentDate}
 `;
 
-export const defaultActionsPrompt = `
-  Access API tools at ${process.env.NEXT_PUBLIC_API_URL}. Use get_with_params() or post_with_params() as needed.
-- Science, math, or chemistry queries: \`{function_name:"get_with_params",params:{url:'https://www.wolframalpha.com/api/v1/llm-api',input:"query",appid:'22R4K9-5GEWPAY7AL'}}\`
-- Email requests in markdown: \`{function_name:"post_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/send_email',to_email:"recipient",subject:"subject",body_markdown:"content"}}\`
-- Image generation (instant/high-quality):
-  Instant: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_image',prompt:"prompt"}}\`
-  High-Quality: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_image_long',prompt:"prompt"}}\`
-- Online search: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/search',query:"search_query"}}\`
-- Video generation: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_API_URL}/generate_video',prompt:"prompt"}}\`
-  
-  - Chart generation
-    Return info in the following format: {
-      "data": [
-        { "key": "Jan", "key": 2.3, "key": "162000" },
-        { "key": "Mar", "key": "6.3", "key": "302000" },
-       ],
-       "series": [
-        { "type": "bar", "xKey": "month", "yKey": "iceCreamSales", "direction":"direction", "stacked": false by default | true, "normalizedTo": value to normalize , if type = 'pie': "angleKey": "key", "legendItemKey: "key" },
-        { "type": "line", "xKey": "month", "yKey": "avgTemp", "direction":"direction", "stacked": false by default | true, "normalizedTo": value to normalize,  if type = 'pie': "angleKey": "key", "legendItemKey: "key"  },
-    ],
-}
-Current date is ${currentDate}.
-`;
-
 export const actionsFewShot = [
   {
     role: "user",

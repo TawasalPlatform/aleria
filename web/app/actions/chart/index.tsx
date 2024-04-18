@@ -36,6 +36,7 @@ const chartTheme: AgChartTheme = {
     },
   },
 };
+
 type AgChartOptionsSeries =
   | AgCartesianChartOptions["series"]
   | AgPolarChartOptions["series"]
