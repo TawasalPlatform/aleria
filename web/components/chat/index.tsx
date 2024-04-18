@@ -158,7 +158,7 @@ export function Chat({
               placeholder="Message…"
               value={input}
               onChange={handleInputChange}
-              className="text-md resize-none"
+              className="text-md resize-none border-border/50"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   onSubmit(e as unknown as FormEvent<HTMLFormElement>);

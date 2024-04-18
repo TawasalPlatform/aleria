@@ -44,7 +44,7 @@ export function Sidebar({ agents, email }: { agents: Agent[]; email: string }) {
   }
 
   return (
-    <div className="flex flex-col w-full h-full border-r">
+    <div className="flex flex-col w-full h-full border-r border-border/50">
       <div className="px-4 py-1 border-b border-border/50 flex items-center gap-2 mb-2">
         <Button
           size="icon"
@@ -62,18 +62,16 @@ export function Sidebar({ agents, email }: { agents: Agent[]; email: string }) {
           <TextLogo className="dark:fill-white" height={18} />
         </Link>
       </div>
-      <form className="px-6">
+      <form className="px-6" action={createNewAgent}>
         <button
-          formAction={createNewAgent}
-          className="mb-2 mt-3 flex justify-between group cursor-pointer"
+          type="submit"
+          className="mb-2 mt-3 flex justify-between group gap-1 font-semibold items-center"
         >
-          <div className="flex gap-1 font-semibold items-center">
-            Create agent
-            <ChevronRight
-              size={20}
-              className="group-hover:translate-x-1 transition-transform"
-            />
-          </div>
+          Create agent
+          <ChevronRight
+            size={20}
+            className="group-hover:translate-x-1 transition-transform"
+          />
         </button>
       </form>
       <ScrollArea className="flex flex-col px-2">

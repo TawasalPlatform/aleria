@@ -26,7 +26,7 @@ export const UserMenu = ({ email }: { email: string | undefined }) => {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild className="w-full">
+      <DropdownMenuTrigger asChild className="w-full border-border/50">
         <Button variant="outline" disabled={isLoading}>
           {isLoading ? (
             <p className={cn(isLoading && "animate-pulse")}>Logging out...</p>

@@ -65,7 +65,7 @@ export function Header({
   }
 
   return (
-    <div className="flex justify-between flex-row px-4 py-1 border-b backdrop-blur-md">
+    <div className="flex justify-between flex-row px-4 py-1 border-b border-border/50 backdrop-blur-md">
       <div className="flex items-center justify-end gap-2">
         <Button asChild size="icon" variant="ghost" className="flex md:hidden">
           <Link href={"/agents"}>
