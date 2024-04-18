@@ -4,7 +4,7 @@ import { NextAuthRequest } from "next-auth/lib";
 
 const { auth } = NextAuth(authConfig);
 
-const whitelist = [
+export const whitelist = [
   "mshaldzhiian@gmail.com",
   "kskirzha@edu.hse.ru",
   "kioltk@gmail.com",

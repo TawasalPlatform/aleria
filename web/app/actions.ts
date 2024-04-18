@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { prompt as actionsPrompt } from "@/app/actions/index";
 import { auth } from "@/auth";
 import logger from "@/lib/logger";
+import { whitelist } from "@/middleware";
 import { agents, db, queries } from "@aleria/drizzle";
 import { Message, nanoid } from "ai";
 import { redirect } from "next/navigation";
@@ -30,9 +31,16 @@ export async function createAgent(id: string) {
 }
 
 export async function getAgent(id: string) {
+  const user = (await auth())?.user;
+
   try {
     logger.info("getting agent", { id });
-    return (await queries.findAgent(id))!;
+    const agent = await queries.findAgent(id);
+    if (agent?.user === user.id || whitelist.includes(user.email)) {
+      return agent;
+    }
+
+    return null;
   } catch (error) {
     logger.error("cannot get agent", { error });
     throw error;
