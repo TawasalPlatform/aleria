@@ -7,6 +7,8 @@ class Settings(BaseSettings):
 
     host: str
     port: int
+    api_debug: bool = False
+    api_docs_enabled: bool = False
 
     db_connection: str
 

@@ -24,7 +24,10 @@ os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 
 served_model = None
-app = FastAPI(debug=True)
+app = FastAPI(
+    debug=get_config().api_debug,
+    openapi_url="/openapi.json" if get_config().api_docs_enabled else None,
+)
 
 
 app.add_middleware(ContextMiddleware)
@@ -49,7 +52,6 @@ async def health() -> Response:
     """Health check."""
     logger.info("Health check")
     return Response(status_code=200)
-
 
 
 app.mount("/data", StaticFiles(directory="data"), name="data")
