@@ -158,7 +158,8 @@ export function Chat({
               placeholder="Message…"
               value={input}
               onChange={handleInputChange}
-              className="text-md resize-none border-border/50"
+              rows={1}
+              className="text-md resize-none border-border/50 focus:border-transparent"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   onSubmit(e as unknown as FormEvent<HTMLFormElement>);
@@ -168,8 +169,8 @@ export function Chat({
             <Button
               type="submit"
               size="icon"
-              variant="secondary"
-              className="absolute right-6 md:bottom-4 bottom-9"
+              // variant="secondary"
+              className="ml-2 md:bottom-4 bottom-9"
               disabled={isLoading || isEditing}
             >
               {isLoading ? (
