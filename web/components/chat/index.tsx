@@ -3,7 +3,14 @@
 import { Agent } from "@/types/common";
 import { useChat } from "ai/react";
 
-import { FormEvent, LegacyRef, ReactNode, useState } from "react";
+import {
+  FormEvent,
+  LegacyRef,
+  ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { DocNode } from "@/app/agents/[id]/docs/tree/page";
 import { messages } from "@aleria/drizzle";
@@ -62,6 +69,18 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [, setEditedMessage] = useState<string>("");
   const [editedMsgIndex, setEditedIndex] = useState<number>(0);
+
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = "auto";
+      const scrollHeight = textarea.scrollHeight;
+      const maxHeight = 7 * 24;
+      textarea.style.height = `${Math.min(scrollHeight, maxHeight)}px`;
+    }
+  }, [input]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -145,14 +164,15 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
         <div className="w-full sticky left-0 right-0 bottom-0 backdrop-blur-md">
           <form
             onSubmit={onSubmit}
-            className="w-full flex pt-2 pb-7 md:pb-2 px-4 items-center relative"
+            className="w-full flex pt-2 pb-6 md:pb-2 px-4 items-end relative"
           >
             <Textarea
+              ref={textareaRef}
               placeholder="Message…"
               value={input}
               onChange={handleInputChange}
               rows={1}
-              className="text-md resize-none border-border/50 focus:border-transparent"
+              className="resize-none text-base border-border/50 focus:border-transparent min-h-[50px] items-center pr-10"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   onSubmit(e as unknown as FormEvent<HTMLFormElement>);
@@ -163,7 +183,7 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
               type="submit"
               size="icon"
               // variant="secondary"
-              className="ml-2 md:bottom-4 bottom-9"
+              className="ml-2 md:bottom-3 bottom-7 right-5 absolute"
               disabled={isLoading || isEditing}
             >
               {isLoading ? (

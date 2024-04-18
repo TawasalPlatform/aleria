@@ -25,7 +25,7 @@ export const MessageBox = (props: { role: string; children: ReactNode }) => {
     <div
       className={cn(
         "flex flex-col max-w-full",
-        props.role === "user" ? "ml-auto whitespace-pre" : "mr-auto",
+        props.role === "user" ? "ml-auto whitespace-pre-wrap" : "mr-auto",
       )}
     >
       <div className={cn(messageCn, props.role === "user" && userCn)}>

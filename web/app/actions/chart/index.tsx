@@ -127,7 +127,7 @@ export const RenderChart = ({
           {copied ? "Copied!" : "Copy png"}
         </Button>
       </div>
-      <div id={id}>
+      <div id={id} className="z-0">
         <AgChartsReact ref={chartRef} options={chartSetting} />
       </div>
     </div>
