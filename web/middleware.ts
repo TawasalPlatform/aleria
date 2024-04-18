@@ -13,10 +13,13 @@ const whitelist = [
   "intermyr@gmail.com",
 ];
 
-export default auth((req: NextAuthRequest) => {
+export default auth(async (req: NextAuthRequest) => {
   const { nextUrl } = req;
   const isLoggedIn = !!req.auth;
+  const userId = req.auth?.user?.id;
 
+  const agentId = nextUrl.pathname.split("/")[2];
+  const isPrivateRoute = nextUrl.pathname.includes("/agents");
   const isApiAuthRoute = nextUrl.pathname.startsWith("/api/auth");
   const isLogsRoute = nextUrl.pathname.startsWith("/logs");
 
@@ -33,6 +36,25 @@ export default auth((req: NextAuthRequest) => {
       return Response.redirect(new URL("/", nextUrl.toString()));
     }
     return;
+  }
+
+  if (isPrivateRoute) {
+    try {
+      const response = await fetch(new URL(`/api/access`, nextUrl.toString()), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ agentId: agentId }),
+      });
+      const data = await response.json();
+      const agentOwner = data.data[0].user;
+      if (agentOwner !== userId && !whitelist.includes(req.auth?.user.email)) {
+        return Response.redirect(new URL(`/`, nextUrl));
+      }
+    } catch (err) {
+      console.error("error while checking access:", err);
+    }
   }
 
   if (!isLoggedIn) {
