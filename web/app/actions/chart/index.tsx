@@ -66,7 +66,7 @@ export const RenderChart = ({
   const [chartSetting, setChartSetting] = useState<AgChartOptions>(
     chartOptions as AgChartOptions,
   );
-  const chartRef = useRef<any>(null);
+  const chartRef = useRef<AgChartsReact | null>(null);
 
   const toggleStackedChart = useCallback(() => {
     const clone = { ...chartSetting };

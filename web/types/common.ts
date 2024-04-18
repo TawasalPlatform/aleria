@@ -1,5 +1,5 @@
-import { Source } from "@/actions/search-source";
 import { agents, logs } from "@aleria/drizzle";
+import { Source } from "@/app/actions/search-source";
 
 export type Agent = typeof agents.$inferSelect;
 export type Log = typeof logs.$inferSelect & { extra: any };

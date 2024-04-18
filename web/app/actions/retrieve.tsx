@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { RetrieveDocsToolResult } from "@/types/common";
+import { RetrieveDocsToolResult, ToolArgs } from "@/types/common";
 import _ from "lodash";
 import { ChevronRight, FileIcon, Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -9,7 +9,7 @@ export const RetrieveDocs = ({
   args,
 }: {
   result: RetrieveDocsToolResult;
-  args: any; // fix
+  args: ToolArgs | undefined;
 }) => {
   if (result?.error) {
     return (

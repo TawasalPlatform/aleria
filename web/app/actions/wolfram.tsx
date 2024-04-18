@@ -15,8 +15,8 @@ export const WolframAlpha = ({ result, params }: props) => {
     <div className="min-w-[35rem] px-2">
       <div className="text-left flex justify-between items-center">
         <p className="flex text-primary">
-          <FunctionSquare size={24} className="mr-1" /> Using WolframAlpha for '
-          {params?.input}'
+          <FunctionSquare size={24} className="mr-1" /> Using WolframAlpha for &apos;
+          {params?.input}&apos;
         </p>
 
         {!result && <Loader2 size={24} className="animate-spin" />}
