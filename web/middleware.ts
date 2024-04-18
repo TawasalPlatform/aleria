@@ -50,7 +50,7 @@ export default auth(async (req: NextAuthRequest) => {
       const data = await response.json();
       const agentOwner = data.data[0].user;
       if (agentOwner !== userId && !whitelist.includes(req.auth?.user.email)) {
-        return Response.redirect(new URL(`/`, nextUrl));
+        return Response.redirect(new URL(`/`, nextUrl.toString()));
       }
     } catch (err) {
       console.error("error while checking access:", err);

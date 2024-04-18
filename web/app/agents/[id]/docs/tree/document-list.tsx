@@ -163,7 +163,7 @@ export default function DocumentList({
 
   return (
     node.doc.description && (
-      <Collapsible open={open} onOpenChange={setOpen} ref={drag}>
+      <Collapsible open={open} onOpenChange={setOpen} ref={drag as any}>
         <div className="flex gap-1 group items-center">
           <button
             onClick={() => setOpen(!open)}
