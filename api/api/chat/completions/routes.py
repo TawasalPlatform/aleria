@@ -159,11 +159,11 @@ async def create_chat_completion(request: ChatCompletionRequestWithDocs):
         logger.info(
             "comletion request with fcalls", {"prompt": tokenizer.decode(tokens)}
         )
-        MAXLEN_PROMPT = 30000
+        MAXLEN_CONTEXT = 30000
         tokenlen = len(tokens)
 
-        if tokenlen >= MAXLEN_PROMPT:
-            tokens = tokens[-MAXLEN_PROMPT:]
+        if tokenlen >= MAXLEN_CONTEXT:
+            tokens = tokens[-MAXLEN_CONTEXT:]
             prompt = tokenizer.decode(tokens)
 
             logger.info(
