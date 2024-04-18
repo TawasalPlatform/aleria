@@ -1,13 +1,11 @@
 import {
   // getActionsHistory,
   actionsFewShot,
-  generateToolPrompt,
   getActionsSystemPrompt,
   insertDocsContext,
   insertRetrieveAction,
   model,
   temperature,
-  toolsGenFewshot,
 } from "@/components/chat/prompts";
 import { Agent, ChatMessage, ChatQuery } from "@/types/common";
 import { Message, StreamingTextResponse, nanoid } from "ai";
@@ -32,7 +30,6 @@ export const maxDuration = 300;
 interface RequestBody {
   messages: Message[];
   agent: Agent;
-  prompt_generation?: boolean;
 }
 
 type ChatQueryWithActions = ChatQuery & {
@@ -44,7 +41,7 @@ type ChatQueryWithActions = ChatQuery & {
 
 export async function POST(req: Request) {
   const userID = (await auth())?.user.id;
-  const { messages, agent, prompt_generation }: RequestBody = await req?.json();
+  const { messages, agent }: RequestBody = await req?.json();
   const { name, id, actionsPrompt } = agent;
 
   const docs = await getAgentDocs(id);
@@ -93,36 +90,32 @@ export async function POST(req: Request) {
     temperature: temperature,
   };
 
-  const messagesWithCustomToolsPrompt: ChatMessage[] = [
-    {
-      role: "system",
-      content: generateToolPrompt,
-    },
-    {
-      role: "system",
-      content: `Here are examples of generated tools: ${JSON.stringify(toolsGenFewshot)}`,
-    },
-    ...clearedMessages,
-  ];
+  // const messagesWithCustomToolsPrompt: ChatMessage[] = [
+  //   {
+  //     role: "system",
+  //     content: generateToolPrompt,
+  //   },
+  //   {
+  //     role: "system",
+  //     content: `Here are examples of generated tools: ${JSON.stringify(toolsGenFewshot)}`,
+  //   },
+  //   ...clearedMessages,
+  // ];
 
-  const chatBodyForCustom: ChatQueryWithActions = {
-    stream: true,
-    model: model,
-    max_tokens: 2048,
-    messages: messagesWithCustomToolsPrompt,
-    actions: {
-      enabled: false,
-    },
-    temperature: temperature,
-  };
+  // const chatBodyForCustom: ChatQueryWithActions = {
+  //   stream: true,
+  //   model: model,
+  //   max_tokens: 2048,
+  //   messages: messagesWithCustomToolsPrompt,
+  //   actions: {
+  //     enabled: false,
+  //   },
+  //   temperature: temperature,
+  // };
 
   logger.log("completion request body", { chatBody });
 
-  const chatResponse = await getChatResponse(
-    prompt_generation ? chatBodyForCustom : chatBody,
-    userID,
-    agent.id,
-  );
+  const chatResponse = await getChatResponse(chatBody, userID, agent.id);
 
   const textStream = OpenAILikeStream(chatResponse, {
     onFinal: async (completion) => {

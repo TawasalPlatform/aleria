@@ -5,7 +5,6 @@ import { Dispatch, ReactNode, SetStateAction } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import { AddActionBtn } from "@/components/chat/actions-button";
 import { CodeBlock } from "@/components/chat/code-block";
 import { MessageEdit } from "@/components/chat/message-edit";
 import { Tools } from "@/components/chat/tools";
@@ -49,7 +48,6 @@ export const Message = ({
   agent,
   setIsEditing,
   startEdit,
-  prompt_generation,
 }: {
   content: string;
   role: string;
@@ -65,7 +63,6 @@ export const Message = ({
   agent: Agent;
   setIsEditing: Dispatch<SetStateAction<boolean>>;
   startEdit: (message: string, index: number) => void;
-  prompt_generation: boolean | undefined;
 }) => {
   const tools = extractTools(content);
 
@@ -127,9 +124,6 @@ export const Message = ({
                   >
                     <RefreshCcw size={16} />
                   </button>
-                  {prompt_generation && (
-                    <AddActionBtn action={content} agent={agent} />
-                  )}
                 </div>
               )}
           </div>

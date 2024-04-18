@@ -31,18 +31,12 @@ export const ItemTypes = {
 interface ChatProps {
   id?: string;
   agent: Agent;
-  prompt_generation?: boolean;
   header?: ReactNode;
   initialMessages?: (typeof messages.$inferSelect)[];
   docs?: DocNode[];
 }
 
-export function Chat({
-  agent,
-  prompt_generation,
-  initialMessages,
-  docs,
-}: ChatProps) {
+export function Chat({ agent, initialMessages, docs }: ChatProps) {
   const [streamStarted, setStreamStarted] = useState<boolean>(false);
 
   const {
@@ -54,7 +48,7 @@ export function Chat({
     setMessages,
     reload,
   } = useChat({
-    body: { agent, prompt_generation },
+    body: { agent },
     api: "/api/chat",
     initialMessages: (initialMessages as MessageType[]) || [],
     onResponse: () => {
@@ -140,7 +134,6 @@ export function Chat({
                 setIsEditing={setIsEditing}
                 startEdit={startEdit}
                 isLoading={isLoading}
-                prompt_generation={prompt_generation}
               />
             ))
           )}
