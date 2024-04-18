@@ -13,7 +13,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 
-import LogoText from "@/app/text-logo";
+import TextLogo from "@/app/text-logo";
 import logo from "@/public/aleria.svg";
 
 export function Sidebar({ agents, email }: { agents: Agent[]; email: string }) {
@@ -59,7 +59,7 @@ export function Sidebar({ agents, email }: { agents: Agent[]; email: string }) {
           className="md:ml-2 md:text-2xl py-2 text-lg font-bold items-center flex gap-3"
         >
           <Image src={logo} width={22} height={24} alt="Aleria" />
-          <LogoText className="dark:fill-white" height={18} />
+          <TextLogo className="dark:fill-white" height={18} />
         </Link>
       </div>
       <form className="px-6">

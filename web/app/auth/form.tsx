@@ -1,10 +1,13 @@
 "use client";
 
+import TextLogo from "@/app/text-logo";
 import SubmitButton from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ChevronRight, Eye, EyeOff } from "lucide-react";
+import logo from "@/public/aleria.svg";
+import { Eye, EyeOff } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { MouseEvent, useState } from "react";
 import { useFormState } from "react-dom";
@@ -35,53 +38,39 @@ export function AuthForm({
 
   return (
     <>
-      <div className="md:hidden">
-        {/* <ImageChunk
-          src="/examples/authentication-light.png"
-          width={1280}
-          height={843}
-          alt="Authentication"
-          className="block dark:hidden"
-        />
-        <ImageChunk
-          src="/examples/authentication-dark.png"
-          width={1280}
-          height={843}
-          alt="Authentication"
-          className="hidden dark:block"
-        /> */}
-      </div>
-      <div className="container relative h-screen items-center grid grid-cols-2 max-w-none px-0 sm:flex sm:flex-col sm:gap-10  sm:justify-around">
+      <div className="container relative h-screen w-full items-center grid grid-cols-2 max-w-none px-0 sm:flex sm:flex-col sm:gap-10  sm:justify-around">
         <div className="relative h-full flex-col bg-muted p-10 text-white flex dark:border-r sm:hidden">
           <div className="absolute inset-0 bg-zinc-900" />
           <div className="relative z-20 flex items-center text-lg font-medium">
-            {/* <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="mr-2 h-6 w-6"
+            <Link
+              href="/"
+              className="md:ml-2 md:text-2xl py-2 text-lg font-bold items-center flex gap-3"
             >
-              <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />
-            </svg> */}
-            aleria
+              <Image src={logo} width={22} height={24} alt="Aleria" />
+              <TextLogo className="fill-white" height={18} />
+            </Link>
           </div>
           <div className="relative z-20 mt-auto">
             <blockquote className="space-y-2">
               <p className="text-lg flex align-middle items-center">
-                <ChevronRight size={20} className="mr-1" /> curios ai, huh?
+                aleria is sovereign ai
               </p>
             </blockquote>
           </div>
         </div>
-        <div className="p-8">
+        <div className="w-full lg:p-8">
           <div className="mx-auto flex w-full flex-col justify-center space-y-6 max-w-[350px]">
-            <div className="flex flex-col space-y-2 text-center">
-              <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-            </div>
+            <Link
+              href="/"
+              className="md:hidden py-2 text-lg font-bold text-center items-center place-self-center flex gap-3"
+            >
+              <Image src={logo} width={22} height={24} alt="Aleria" />
+              <TextLogo className="dark:fill-white" height={18} />
+            </Link>
+
+            <h1 className="hidden md:block text-2xl text-center font-semibold tracking-tight">
+              {title}
+            </h1>
             <form action={auth}>
               <div className="grid gap-3">
                 <div className="grid gap-2">
@@ -111,6 +100,7 @@ export function AuthForm({
                       autoCorrect="off"
                     />
                     <button
+                      type="button"
                       className="absolute right-3"
                       onClick={(e) => handleShowPassword(e)}
                     >
