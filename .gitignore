@@ -2,7 +2,6 @@
 
 .direnv/
 .vercel
-api/data*
 
 api/__pycache__
 api/search/__pycache__
