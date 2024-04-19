@@ -1,9 +1,8 @@
 import { PropsWithChildren } from "react";
 
 import { getAgent, getHistory } from "@/app/actions";
-import { getAgentDocs } from "@/app/agents/[id]/dataroom/actions";
-import { transformToHierarchy } from "@/app/agents/[id]/dataroom/utils";
 import { Chat } from "@/components/chat";
+import { getActiveAgentDocs } from "@aleria/drizzle";
 
 export default async function AgentLayout({
   children,
@@ -12,8 +11,7 @@ export default async function AgentLayout({
   const agent = await getAgent(params.id);
   const initialMessages = await getHistory(params.id);
 
-  const agentDocs = await getAgentDocs(params.id);
-  const nestedDocs = transformToHierarchy(agentDocs);
+  const activeAgentDocs = await getActiveAgentDocs(params.id);
 
   return (
     <>
@@ -23,7 +21,7 @@ export default async function AgentLayout({
             id={agent.id}
             agent={agent}
             initialMessages={initialMessages}
-            docs={nestedDocs}
+            docs={activeAgentDocs}
           />
         )}
       </div>

@@ -3,13 +3,14 @@ import DocumentList from "@/app/agents/[id]/docs/tree/document-list";
 import { docs } from "@aleria/drizzle";
 import { transformToHierarchy } from "../../dataroom/utils";
 
-export type Doc = typeof docs.$inferSelect & {
-  path: string;
+export type Doc = typeof docs.$inferSelect;
+
+export type ExtendedDoc = Doc & {
   isActive: boolean | null;
 };
 
 export interface DocNode {
-  doc: Doc;
+  doc: ExtendedDoc;
   children?: DocNode[];
 }
 

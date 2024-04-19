@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 
-import { DocNode } from "@/app/agents/[id]/docs/tree/page";
+import { Doc } from "@/app/agents/[id]/docs/tree/page";
 import { messages } from "@aleria/drizzle";
 import { Message as MessageType } from "ai";
 
@@ -41,7 +41,7 @@ interface ChatProps {
   agent: Agent;
   header?: ReactNode;
   initialMessages?: (typeof messages.$inferSelect)[];
-  docs?: DocNode[];
+  docs?: Doc[];
 }
 
 export function Chat({ agent, initialMessages, docs }: ChatProps) {

@@ -49,10 +49,10 @@ export async function getAgentDocs(agentId: string) {
       .from(docsToAgents)
       .innerJoin(docs, eq(docsToAgents.docId, docs.id))
       .where(eq(docsToAgents.agentId, agentId))
+      .orderBy(docs.description)
   ).map(({ docs, docsToAgents: { isActive } }) => ({
     ...docs,
     isActive,
-    path: "",
   }));
 }
 
