@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadDataset } from "@/app/agents/[id]/docs/graph/actions";
 import { Input } from "@/components/ui/input";
 import logger from "@/lib/logger";
 import { Loader2 } from "lucide-react";
@@ -17,39 +18,6 @@ export function Upload({
 
   const router = useRouter();
 
-  async function uploadDataset(files: FileList) {
-    const formData = new FormData();
-
-    Array.from(files).forEach((file) => {
-      formData.append(`files`, file);
-    });
-
-    formData.append("userId", userId);
-
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_JOBS_API_URL}/ingest/${agentId}`,
-        {
-          method: "POST",
-          body: formData,
-          headers: {
-            Accept: "application/json",
-          },
-        },
-      );
-
-      const res = await response.json();
-
-      console.log({ res });
-
-      return res;
-    } catch (err) {
-      console.error(`uploading file: ${err}`);
-
-      throw err;
-    }
-  }
-
   // actually i don't liek it, need to change to ssr ASAP
   const handleDatasetFileChange = async (
     event: ChangeEvent<HTMLInputElement>,
@@ -61,8 +29,18 @@ export function Upload({
         logger.error("No files selected");
         return;
       }
-      logger.info("Uploading files", event.target.files);
-      await uploadDataset(event.target.files);
+      const fileNames = Array.from(event.target.files).map((file) => file.name);
+
+      logger.info("Uploading files", { filenames: fileNames.join(", ") });
+      const formData = new FormData();
+
+      Array.from(event.target.files).forEach((file) => {
+        formData.append(`files`, file);
+      });
+
+      formData.append("userId", userId);
+
+      await uploadDataset(formData, agentId);
     } catch (error) {
       console.log("Error uploading files:", error);
       throw error;

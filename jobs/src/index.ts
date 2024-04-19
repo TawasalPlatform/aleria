@@ -2,6 +2,7 @@ import { client } from "@/trigger";
 import { createMiddleware } from "@trigger.dev/hono";
 import { Hono } from "hono";
 import { serveStatic } from "hono/bun";
+import { cors } from "hono/cors";
 
 import { ingestJob } from "@/src/jobs/ingest";
 import { mkdir, writeFile } from "fs/promises";
@@ -67,6 +68,14 @@ app.post("/ingest/:agent", async (c) => {
 });
 
 app.use("/public/*", serveStatic({ root: "../public" }));
+
+app.use(
+  "/*",
+  cors({
+    origin: "localhost",
+    credentials: true,
+  }),
+);
 // Next up handling head errors
 app.notFound((c) => {
   return c.text("Not found!");
