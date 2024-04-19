@@ -16,7 +16,7 @@ export const options = {
   },
 };
 
-export default function () {
+export default function test() {
   const chatBody = {
     stream: false,
     model: "aleria",
@@ -96,20 +96,20 @@ export default function () {
 
           - Science, math, or chemistry queries:
             \`{function_name:"get_with_params",params:{url:'https://www.wolframalpha.com/api/v1/llm-api',input:"query",appid:'22R4K9-5GEWPAY7AL'}}\`
-          
+
           - Email requests in markdown:
             \`{function_name:"post_with_params",params:{url:'https://api.aleria.cloud/send_email',to_email:"recipient",subject:"subject",body_markdown:"content"}}\`
-          
+
           - Image generation (instant/high-quality):
             Instant: \`{function_name:"get_with_params",params:{url:'https://api.aleria.cloud/generate_image',prompt:"prompt"}}\`
             High-Quality: \`{function_name:"get_with_params",params:{url:'https://api.aleria.cloud/generate_image_long',prompt:"prompt"}}\`
-          
+
           - Online search:
             \`{function_name:"get_with_params",params:{url:'https://api.aleria.cloud/search',query:"search_query"}}\`
-          
+
           - Video generation:
             \`{function_name:"get_with_params",params:{url:'https://api.aleria.cloud/generate_video',prompt:"prompt"}}\`
-          
+
           - Chart generation:
           Return info in the following format: {
             "data": [
@@ -121,7 +121,7 @@ export default function () {
               { "type": "line", "xKey": "month", "yKey": "avgTemp", "direction":"direction", "stacked": false by default | true, "normalizedTo": value to normalize,  if type = 'pie': "angleKey": "key", "legendItemKey: "key"  },
               ]
           }
-          
+
           Current date is April 2024.`,
         },
       ],
@@ -141,6 +141,7 @@ export default function () {
     },
   });
 
+  // @ts-expect-error dont care
   console.log(JSON.stringify(res.body()));
 
   check(res, {
