@@ -127,6 +127,7 @@ export const ingestFile = client.defineJob({
         parentId,
         id,
         ext,
+        agentId,
       });
     }
 
@@ -136,6 +137,7 @@ export const ingestFile = client.defineJob({
         fileName,
         parentId,
         id,
+        agentId,
       });
     }
 
@@ -185,12 +187,13 @@ export const ingestFile = client.defineJob({
     }
 
     if (ext === ".csv") {
-      await parseCsvJob.invoke(`parsing csv ${fileName} by chunks`,{
+      await parseCsvJob.invoke(`parsing csv ${fileName} by chunks`, {
         filePath,
         fileName,
         parentId,
         id,
-      })
+        agentId,
+      });
     }
 
     // await summarizeFolders.invokeAndWaitForCompletion("summarizing folders", {

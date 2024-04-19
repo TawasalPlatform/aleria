@@ -123,43 +123,54 @@ export const parseXlsxJob = client.defineJob({
       parentId: z.string(),
       id: z.string(),
       ext: z.string(),
+      agentId: z.string(),
     }),
   }),
   run: async (payload, io) => {
-    const { filePath, fileName, parentId, id, ext } = payload;
+    const { filePath, fileName, parentId, id, ext, agentId } = payload;
     const xlsData: any = await parseExcel(filePath);
 
-    const xlsContentsBySheets = Object.values(xlsData).map((value) => {
-      const pageId = nanoid(8);
-
-      return {
-        payload: {
-          id: pageId,
-          content: JSON.stringify(value),
-          ext: "chunk",
-        },
-      };
-    });
-
-    await io.runTask(`insert in database sheets of ${fileName}`, async () => {
-      const results = xlsContentsBySheets.map(async ({ payload }, index) => {
-        return db
-          .insert(docs)
-          .values({
-            id: payload.id,
-            description: `${fileName}, sheet ${index}`,
-            rawData: payload.content,
-            kind: "file",
+    const idsFromDatabase = await io.runTask(
+      `insert in database sheets of ${fileName}`,
+      async () => {
+        const mapped = Object.values(xlsData).map((pageContent, index) => {
+          return {
+            id: nanoid(8),
+            description: `Sheet ${index + 1} of ${fileName}`,
+            rawData: JSON.stringify(pageContent),
+            kind: "chunk",
             parentDocId: parentId,
             filePath,
-          })
-          .returning({ id: docs.id, description: docs.description });
-      });
+          };
+        });
 
-      return await Promise.all(results);
-    });
+        const inserted = await db.insert(docs).values(mapped).returning({
+          id: docs.id,
+          description: docs.description,
+          content: docs.rawData,
+        });
 
-    const batches = chunk(xlsContentsBySheets, 25); // triggerdev's limitations
+        await db.insert(docsToAgents).values(
+          inserted.map((row) => ({
+            agentId,
+            docId: row.id,
+          })),
+        );
+
+        const resolved = await Promise.all(inserted);
+
+        return resolved.map(
+          (
+            value,
+          ): { payload: { ext: string; id: string; content: string } } => ({
+            // @ts-expect-error fix later
+            payload: { ...value, ext: "chunk" },
+          }),
+        );
+      },
+    );
+
+    const batches = chunk(idsFromDatabase, 25); // triggerdev's limitations
 
     const outputsByBatch = batches.map(async (batch, index) => {
       const runs = await summarizeJob.batchInvokeAndWaitForCompletion(
@@ -210,44 +221,55 @@ export const parsePptxJob = client.defineJob({
       fileName: z.string(),
       parentId: z.string(),
       id: z.string(),
+      agentId: z.string(),
     }),
   }),
   run: async (payload, io) => {
-    const { filePath, fileName, parentId, id } = payload;
+    const { filePath, fileName, parentId, id, agentId } = payload;
     const bufferArray = fs.readFileSync(filePath);
     const pptxData = (await getTextFromPPTX(bufferArray)) || [];
 
-    const pptxContentsBySlides = pptxData.map((value) => {
-      const pageId = nanoid(8);
-
-      return {
-        payload: {
-          id: pageId,
-          content: JSON.stringify(value),
-          ext: "chunk",
-        },
-      };
-    });
-
-    await io.runTask(`insert in database slides of ${fileName}`, async () => {
-      const results = pptxContentsBySlides.map(async ({ payload }, index) => {
-        return db
-          .insert(docs)
-          .values({
-            id: payload.id,
-            description: `${fileName}, slide ${index}`,
-            rawData: payload.content,
-            kind: "file",
+    const idsFromDatabase = await io.runTask(
+      `insert in database slides of ${fileName}`,
+      async () => {
+        const mapped = pptxData.map((pageContent, index) => {
+          return {
+            id: nanoid(8),
+            description: `Slide ${index + 1} of ${fileName}`,
+            rawData: pageContent,
+            kind: "chunk",
             parentDocId: parentId,
             filePath,
-          })
-          .returning({ id: docs.id, description: docs.description });
-      });
+          };
+        });
 
-      return await Promise.all(results);
-    });
+        const inserted = await db.insert(docs).values(mapped).returning({
+          id: docs.id,
+          description: docs.description,
+          content: docs.rawData,
+        });
 
-    const batches = chunk(pptxContentsBySlides, 25); // triggerdev's limitations
+        await db.insert(docsToAgents).values(
+          inserted.map((row) => ({
+            agentId,
+            docId: row.id,
+          })),
+        );
+
+        const resolved = await Promise.all(inserted);
+
+        return resolved.map(
+          (
+            value,
+          ): { payload: { ext: string; id: string; content: string } } => ({
+            // @ts-expect-error fix later
+            payload: { ...value, ext: "chunk" },
+          }),
+        );
+      },
+    );
+
+    const batches = chunk(idsFromDatabase, 25); // triggerdev's limitations
 
     const outputsByBatch = batches.map(async (batch, index) => {
       const runs = await summarizeJob.batchInvokeAndWaitForCompletion(
@@ -298,43 +320,54 @@ export const parseDocxJob = client.defineJob({
       fileName: z.string(),
       parentId: z.string(),
       id: z.string(),
+      agentId: z.string(),
     }),
   }),
   run: async (payload, io) => {
-    const { filePath, fileName, parentId, id } = payload;
+    const { filePath, fileName, parentId, id, agentId } = payload;
     const docxData = await parseDocx(filePath);
 
-    const docxContentByPages = docxData.map((value) => {
-      const pageId = nanoid(8);
-
-      return {
-        payload: {
-          id: pageId,
-          content: JSON.stringify(value),
-          ext: "chunk",
-        },
-      };
-    });
-
-    await io.runTask(`insert in database pages of ${fileName}`, async () => {
-      const results = docxContentByPages.map(async ({ payload }, index) => {
-        return db
-          .insert(docs)
-          .values({
-            id: payload.id,
-            description: `${fileName}, page ${index}`,
-            rawData: payload.content,
-            kind: "file",
+    const idsFromDatabase = await io.runTask(
+      `insert in database chunks of ${fileName}`,
+      async () => {
+        const mapped = docxData.map((pageContent, index) => {
+          return {
+            id: nanoid(8),
+            description: `Chunk ${index + 1} of ${fileName}`,
+            rawData: pageContent,
+            kind: "chunk",
             parentDocId: parentId,
             filePath,
-          })
-          .returning({ id: docs.id, description: docs.description });
-      });
+          };
+        });
 
-      return await Promise.all(results);
-    });
+        const inserted = await db.insert(docs).values(mapped).returning({
+          id: docs.id,
+          description: docs.description,
+          content: docs.rawData,
+        });
 
-    const batches = chunk(docxContentByPages, 25); // triggerdev's limitations
+        await db.insert(docsToAgents).values(
+          inserted.map((row) => ({
+            agentId,
+            docId: row.id,
+          })),
+        );
+
+        const resolved = await Promise.all(inserted);
+
+        return resolved.map(
+          (
+            value,
+          ): { payload: { ext: string; id: string; content: string } } => ({
+            // @ts-expect-error fix later
+            payload: { ...value, ext: "chunk" },
+          }),
+        );
+      },
+    );
+
+    const batches = chunk(idsFromDatabase, 25); // triggerdev's limitations
 
     const outputsByBatch = batches.map(async (batch, index) => {
       const runs = await summarizeJob.batchInvokeAndWaitForCompletion(
@@ -357,7 +390,7 @@ export const parseDocxJob = client.defineJob({
       (output, index) => `Page ${index}: ${output}`,
     );
 
-    const content = `Page: ${fileName}.\n` + withPages.join("\n");
+    const content = `Chunk: ${fileName}.\n` + withPages.join("\n");
 
     await summarizeJob.invokeAndWaitForCompletion(`summarize ${fileName}`, {
       id,
@@ -385,57 +418,90 @@ export const parseCsvJob = client.defineJob({
       fileName: z.string(),
       parentId: z.string(),
       id: z.string(),
+      agentId: z.string(),
     }),
   }),
   run: async (payload, io) => {
-    const { filePath, fileName, parentId, id } = payload;
+    const { filePath, fileName, parentId, id, agentId } = payload;
     const csvData = fs.readFileSync(filePath, "utf8");
     const pages = chunk(csvData.split("\n"), 1024);
 
-    const csvContentByPages = pages.map((value) => {
-      const pageId = nanoid(8);
+    const idsFromDatabase = await io.runTask(
+      `insert in database chunks of ${fileName}`,
+      async () => {
+        const mapped = pages.map((pageContent, index) => {
+          return {
+            id: nanoid(8),
+            description: `Chunk ${index + 1} of ${fileName}`,
+            rawData: pageContent,
+            kind: "chunk",
+            parentDocId: parentId,
+            filePath,
+          };
+        });
 
-      return {
-        payload: {
-          id: pageId,
-          content: JSON.stringify(value),
-          ext: "chunk",
-        },
-      };
-    });
+        const inserted = await db.insert(docs).values(mapped).returning({
+          id: docs.id,
+          description: docs.description,
+          content: docs.rawData,
+        });
 
-    await io.runTask(`insert in database chunks of ${fileName}`, async () => {
-      const results = csvContentByPages.map(async ({ payload }, index) => {
-        return db
-        .insert(docs)
-        .values({
-          id: payload.id,
-          description: `${fileName}, chunk ${index}`,
-          rawData: payload.content,
-          kind: "file",
-          parentDocId: parentId,
-          filePath,
-        })
-        .returning({ id: docs.id, description: docs.description });
-      });
+        await db.insert(docsToAgents).values(
+          inserted.map((row) => ({
+            agentId,
+            docId: row.id,
+          })),
+        );
 
-      return await Promise.all(results);
-    });
+        const resolved = await Promise.all(inserted);
 
-    const batches = chunk(csvContentByPages, 25); // triggerdev's limitations
+        return resolved.map(
+          (
+            value,
+          ): { payload: { ext: string; id: string; content: string } } => ({
+            // @ts-expect-error fix later
+            payload: { ...value, ext: "chunk" },
+          }),
+        );
+      },
+    );
 
-    batches.map(async (batch, index) => {
+    const batches = chunk(idsFromDatabase, 25); // triggerdev's limitations
+
+    const outputsByBatch = batches.map(async (batch, index) => {
+      const runs = await summarizeJob.batchInvokeAndWaitForCompletion(
+        `batch #${index} of file ${fileName} summarizing`,
+        batch,
+      );
+
       await createEmbedding.batchInvokeAndWaitForCompletion(
         `batch #${index} of file ${fileName} create embedding`,
         batch,
       );
+
+      // @ts-expect-error idk somehow it can find .output in RunNotification https://trigger.dev/docs/sdk/run-notification#properties
+      return runs.map((run) => run.output);
+    });
+
+    const outputsFromBatches = flatten(outputsByBatch);
+    const resolvedOutputs = await Promise.all(outputsFromBatches);
+    const withPages = resolvedOutputs.map(
+      (output, index) => `Page ${index}: ${output}`,
+    );
+
+    const content = `Chunk: ${fileName}.\n` + withPages.join("\n");
+
+    await summarizeJob.invokeAndWaitForCompletion(`summarize ${fileName}`, {
+      id,
+      ext: ".csv",
+      content: content,
     });
 
     await createEmbedding.invokeAndWaitForCompletion(
       `create embedding for ${fileName}`,
       {
         id,
-        content: JSON.stringify(csvData),
+        content,
       },
     );
   },

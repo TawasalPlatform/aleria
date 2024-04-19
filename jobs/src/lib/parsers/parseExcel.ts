@@ -17,6 +17,5 @@ export const parseExcel = async (filePath: string) => {
     const worksheet = workbook.Sheets[sheetName];
     workbookJson[sheetName] = XLSX.utils.sheet_to_json(worksheet);
   });
-  console.log(workbookJson);
   return workbookJson;
 };
