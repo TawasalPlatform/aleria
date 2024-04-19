@@ -217,7 +217,7 @@ const ResizeableAndDraggableTable = (props: {
         <TableBody className="relative">
           {props.header}
           {table.getRowModel().rows.map((row) => (
-            <TableRow key={row.id}>
+            <TableRow key={row.id} id={row.original.id}>
               {row.getVisibleCells().map((cell) => (
                 <SortableContext
                   key={cell.id}
