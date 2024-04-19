@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-import { DocNode } from "@/app/agents/[id]/docs/tree/page";
+import { Doc } from "@/app/agents/[id]/docs/tree/page";
 import { Alert } from "@/components/chat/alert";
 import {
   Popover,
@@ -41,7 +41,7 @@ interface Header {
   messages: Message[];
   setMessages: (messages: Message[]) => void;
   isLoading: boolean;
-  docs?: DocNode[];
+  docs?: Doc[];
 }
 
 export function Header({
@@ -77,44 +77,43 @@ export function Header({
             {name}
           </h1>
         </Link>
-        {docs &&
-          docs?.filter(({ doc: { isActive } }) => isActive).length > 0 && (
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="relative">
-                  <>
-                    <File size={20} />
-                    <Badge
-                      variant="outline"
-                      className="absolute flex items-center justify-center px-1 -top-0 -right-0 bg-card border-none text-green-500 text-[8px] w-[16px] h-[16px]"
-                    >
-                      {docs?.filter(({ doc: { isActive } }) => isActive).length}
+        {docs && docs.length > 0 && (
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="icon" className="relative">
+                <>
+                  <File size={20} />
+                  <Badge
+                    variant="outline"
+                    className="absolute flex items-center justify-center px-1 -top-0 -right-0 bg-card border-none text-green-500 text-[8px] w-[16px] h-[16px]"
+                  >
+                    {docs.length}
+                  </Badge>
+                </>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent>
+              <div className="max-h-[300px] overflow-scroll">
+                {docs?.map(({ description }) => (
+                  <Badge className="text-xs mr-2 mb-2" key={id}>
+                    {description}
+                  </Badge>
+                ))}
+                {docs && docs?.length > 0 && (
+                  <button
+                    className="flex items-center justify-center"
+                    onClick={async () => clearActiveDocs(id)}
+                  >
+                    <Badge className="text-xs mr-2 mb-2 hover:bg-destructive hover:text-foreground">
+                      <X size={16} />
+                      Clear
                     </Badge>
-                  </>
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent>
-                <div className="max-h-[100px] overflow-scroll">
-                  {docs?.map(({ doc: { description } }) => (
-                    <Badge className="text-xs mr-2 mb-2" key={id}>
-                      {description}
-                    </Badge>
-                  ))}
-                  {docs && docs?.length > 0 && (
-                    <button
-                      className="flex items-center justify-center"
-                      onClick={async () => clearActiveDocs(id)}
-                    >
-                      <Badge className="text-xs mr-2 mb-2 hover:bg-destructive hover:text-foreground">
-                        <X size={16} />
-                        Clear
-                      </Badge>
-                    </button>
-                  )}
-                </div>
-              </PopoverContent>
-            </Popover>
-          )}
+                  </button>
+                )}
+              </div>
+            </PopoverContent>
+          </Popover>
+        )}
       </div>
       <div className="flex items-center justify-end flex-row">
         <Button variant="ghost" asChild>

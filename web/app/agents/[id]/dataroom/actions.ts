@@ -21,15 +21,15 @@ export async function setDocActive(
   flag: boolean,
 ) {
   queries.setDocActive({ agentId, docId }, flag);
-  revalidatePath(`/agents/${agentId}/tree`);
+  revalidatePath(`/agents/${agentId}/dataroom`);
 }
 
 export async function deleteDoc(docId: string, agentId: string) {
   queries.deleteDoc(docId, agentId);
-  revalidatePath(`/agents/${agentId}/tree`);
+  revalidatePath(`/agents/${agentId}/dataroom`);
 }
 
 export async function clearActiveDocs(agentId: string) {
   queries.clearActiveDocs(agentId);
-  revalidatePath(`/agents/${agentId}/tree`);
+  revalidatePath(`/agents/${agentId}/dataroom`);
 }

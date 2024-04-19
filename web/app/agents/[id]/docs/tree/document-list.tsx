@@ -163,7 +163,7 @@ export default function DocumentList({
 
   return (
     node.doc.description && (
-      <Collapsible open={open} onOpenChange={setOpen} ref={drag as any}>
+      <Collapsible open={open} onOpenChange={setOpen}>
         <div className="flex gap-1 group items-center">
           <button
             onClick={() => setOpen(!open)}
@@ -171,6 +171,7 @@ export default function DocumentList({
               "flex items-center p-2 rounded-lg hover:bg-secondary/40 gap-2 w-fit text-left text-sm cursor-pointer",
               className,
             )}
+            ref={drag as any}
           >
             {getIcon()}
             {node.doc.description}

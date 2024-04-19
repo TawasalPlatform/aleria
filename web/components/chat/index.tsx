@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 
-import { DocNode } from "@/app/agents/[id]/docs/tree/page";
+import { Doc } from "@/app/agents/[id]/docs/tree/page";
 import { messages } from "@aleria/drizzle";
 import { Message as MessageType } from "ai";
 
@@ -30,6 +30,7 @@ import { Message } from "@/components/chat/message";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ChevronRight } from "lucide-react";
+import { Dropzone } from "../ui/dropzone";
 
 export const ItemTypes = {
   doc: "doc",
@@ -40,7 +41,7 @@ interface ChatProps {
   agent: Agent;
   header?: ReactNode;
   initialMessages?: (typeof messages.$inferSelect)[];
-  docs?: DocNode[];
+  docs?: Doc[];
 }
 
 export function Chat({ agent, initialMessages, docs }: ChatProps) {
@@ -101,7 +102,7 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
 
   const chatRef = useChatAutoScroll(isLoading, messages);
 
-  const [{}, drop] = useDrop(() => ({
+  const [{ canDrop }, drop] = useDrop(() => ({
     accept: ItemTypes.doc,
     drop: () => ({ name: "Dustbin" }),
     collect: (monitor) => ({
@@ -111,7 +112,11 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
   }));
 
   return (
-    <div ref={drop as unknown as LegacyRef<HTMLDivElement>}>
+    <div
+      className="relative"
+      ref={drop as unknown as LegacyRef<HTMLDivElement>}
+    >
+      {canDrop && <Dropzone />}
       <div
         ref={chatRef}
         className="w-full pwa:h-screen h-dvh relative overflow-auto flex flex-col"

@@ -1,4 +1,4 @@
-import { Doc } from "@/app/agents/[id]/docs/tree/page";
+import { Doc, ExtendedDoc } from "@/app/agents/[id]/docs/tree/page";
 import { format } from "date-fns";
 
 export const model = "aleria";
@@ -152,7 +152,7 @@ export const defaultInstructions = "You are an AI assistant";
 // ];
 
 export const insertDocsContext = (
-  docs: Doc[] | null,
+  docs: ExtendedDoc[] | null,
   isContextNarrowed: boolean,
 ) => {
   return `${docs && docs.length > 0 && "You have access to this documents"}
