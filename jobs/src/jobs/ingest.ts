@@ -18,6 +18,7 @@ import { db, docs, docsToAgents } from "@aleria/drizzle";
 
 import { createEmbedding } from "@/src/jobs/embeddings";
 import {
+  parseCsvJob,
   parseDocxJob,
   parsePdfJob,
   parsePptxJob,
@@ -184,22 +185,12 @@ export const ingestFile = client.defineJob({
     }
 
     if (ext === ".csv") {
-      const csvData = fs.readFileSync(filePath, "utf8");
-      const content = JSON.stringify(csvData);
-
-      await summarizeJob.invokeAndWaitForCompletion(`summarize ${fileName}`, {
+      await parseCsvJob.invoke(`parsing csv ${fileName} by chunks`,{
+        filePath,
+        fileName,
+        parentId,
         id,
-        ext,
-        content,
-      });
-
-      await createEmbedding.invokeAndWaitForCompletion(
-        `create embedding for ${fileName}`,
-        {
-          id,
-          content,
-        },
-      );
+      })
     }
 
     // await summarizeFolders.invokeAndWaitForCompletion("summarizing folders", {
