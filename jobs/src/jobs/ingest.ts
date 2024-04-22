@@ -256,7 +256,8 @@ export const ingestJob = client.defineJob({
         await io.runTask(`unzip ${file.name}`, async () => {
           await io.logger.debug(`file ${file.name}`, file);
 
-          const directory = await unzipper.Open.file(file.path);
+          const dirBuffer = fs.readFileSync(file.path);
+          const directory = await unzipper.Open.buffer(dirBuffer);
           const parseableFiles = directory.files.filter(
             (file) => !file.path.startsWith("__MACOSX"),
           );
@@ -276,8 +277,9 @@ export const ingestJob = client.defineJob({
 
                 const { dir } = path.parse(finalPath);
                 await mkdir(dir, { recursive: true });
-
-                entry.stream().pipe(fs.createWriteStream(finalPath));
+                if(entry.type === 'File') {
+                  entry.stream().pipe(fs.createWriteStream(finalPath));
+                }
               });
             }),
           );
