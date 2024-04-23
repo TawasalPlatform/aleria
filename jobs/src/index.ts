@@ -24,15 +24,18 @@ app.post("/ingest/:agent", async (c) => {
 
   const formData = await c.req.formData();
   const files = formData.getAll("files") as File[];
-
+  const fileNames = formData.getAll("fileNames") as string[];
+  const filesWithNames = files.map((file, index) => {
+    return new File([file], fileNames[index], {type: file.type});
+  })
   const userId = formData.get("userId") as string;
 
-  console.log("Ingest post", { userId, agentId });
+  console.log("Ingest post", { userId, agentId, fileNames });
 
   const filePaths = [];
 
   try {
-    for (const file of files) {
+    for (const file of filesWithNames) {
       console.log("Preparing file to ingest", { file });
       const buffer = Buffer.from(await file.arrayBuffer());
 

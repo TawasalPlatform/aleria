@@ -39,6 +39,7 @@ export function Upload({
       });
 
       formData.append("userId", userId);
+      formData.append("fileNames", fileNames);
 
       await uploadDataset(formData, agentId);
     } catch (error) {
