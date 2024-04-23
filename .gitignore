@@ -13,3 +13,6 @@ api/report.csv
 node_modules
 
 ios/aleria/aleria.xcodeproj/project.xcworkspace/xcuserdata/**
+
+**/.idea
+**/.gradle
