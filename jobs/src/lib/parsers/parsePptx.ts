@@ -20,7 +20,7 @@ export async function getTextFromPPTX(arrayBuffer: ArrayBuffer) {
     await zip.loadAsync(arrayBuffer);
 
     const aNamespace = "http://schemas.openxmlformats.org/drawingml/2006/main";
-    const textBySlides: string[] = [];
+    const textBySlides = {};
 
     let slideIndex = 1;
     while (true) {
@@ -33,7 +33,7 @@ export async function getTextFromPPTX(arrayBuffer: ArrayBuffer) {
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(slideXmlStr, "application/xml");
 
-      textBySlides.push(getTextFromNodes(xmlDoc, "t", aNamespace) + " ");
+      textBySlides[slideIndex] = (getTextFromNodes(xmlDoc, "t", aNamespace) + " ");
 
       slideIndex++;
     }

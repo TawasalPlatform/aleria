@@ -157,6 +157,7 @@ export const ingestFile = client.defineJob({
         fileName,
         parentId,
         id,
+        agentId
       });
     }
 

@@ -11,6 +11,7 @@ import fs from "fs";
 import { chunk, flatten } from "lodash";
 import { nanoid } from "nanoid";
 import z from "zod";
+import { parseCsv } from "@/src/lib/parsers/parseCsv";
 
 export const parsePdfJob = client.defineJob({
   id: "parse-pdf",
@@ -232,7 +233,7 @@ export const parsePptxJob = client.defineJob({
     const idsFromDatabase = await io.runTask(
       `insert in database slides of ${fileName}`,
       async () => {
-        const mapped = pptxData.map((pageContent, index) => {
+        const mapped = Object.values(pptxData).map((pageContent, index) => {
           return {
             id: nanoid(8),
             description: `Slide ${index + 1} of ${fileName}`,
@@ -330,7 +331,7 @@ export const parseDocxJob = client.defineJob({
     const idsFromDatabase = await io.runTask(
       `insert in database chunks of ${fileName}`,
       async () => {
-        const mapped = docxData.map((pageContent, index) => {
+        const mapped = Object.values(docxData).map((pageContent, index) => {
           return {
             id: nanoid(8),
             description: `Chunk ${index + 1} of ${fileName}`,
@@ -423,13 +424,12 @@ export const parseCsvJob = client.defineJob({
   }),
   run: async (payload, io) => {
     const { filePath, fileName, parentId, id, agentId } = payload;
-    const csvData = fs.readFileSync(filePath, "utf8");
-    const pages = chunk(csvData.split("\n"), 1024);
+    const csvData = await parseCsv(filePath);
 
     const idsFromDatabase = await io.runTask(
       `insert in database chunks of ${fileName}`,
       async () => {
-        const mapped = pages.map((pageContent, index) => {
+        const mapped = Object.values(csvData).map((pageContent, index) => {
           return {
             id: nanoid(8),
             description: `Chunk ${index + 1} of ${fileName}`,
