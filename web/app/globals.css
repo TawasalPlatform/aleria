@@ -75,3 +75,18 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+a,
+button,
+input {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+input,
+textarea,
+button,
+select,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
