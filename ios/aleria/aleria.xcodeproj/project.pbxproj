@@ -1,0 +1,597 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		040E16F62BD84C4E005485E6 /* aleriaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 040E16F52BD84C4E005485E6 /* aleriaApp.swift */; };
+		040E16F82BD84C4E005485E6 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 040E16F72BD84C4E005485E6 /* ContentView.swift */; };
+		040E16FA2BD84C4E005485E6 /* Item.swift in Sources */ = {isa = PBXBuildFile; fileRef = 040E16F92BD84C4E005485E6 /* Item.swift */; };
+		040E16FC2BD84C4F005485E6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 040E16FB2BD84C4F005485E6 /* Assets.xcassets */; };
+		040E16FF2BD84C4F005485E6 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 040E16FE2BD84C4F005485E6 /* Preview Assets.xcassets */; };
+		040E17092BD84C4F005485E6 /* aleriaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 040E17082BD84C4F005485E6 /* aleriaTests.swift */; };
+		040E17132BD84C50005485E6 /* aleriaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 040E17122BD84C50005485E6 /* aleriaUITests.swift */; };
+		040E17152BD84C50005485E6 /* aleriaUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 040E17142BD84C50005485E6 /* aleriaUITestsLaunchTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		040E17052BD84C4F005485E6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 040E16EA2BD84C4E005485E6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 040E16F12BD84C4E005485E6;
+			remoteInfo = aleria;
+		};
+		040E170F2BD84C50005485E6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 040E16EA2BD84C4E005485E6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 040E16F12BD84C4E005485E6;
+			remoteInfo = aleria;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		040E16F22BD84C4E005485E6 /* aleria.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = aleria.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		040E16F52BD84C4E005485E6 /* aleriaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = aleriaApp.swift; sourceTree = "<group>"; };
+		040E16F72BD84C4E005485E6 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		040E16F92BD84C4E005485E6 /* Item.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Item.swift; sourceTree = "<group>"; };
+		040E16FB2BD84C4F005485E6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		040E16FE2BD84C4F005485E6 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		040E17042BD84C4F005485E6 /* aleriaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = aleriaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		040E17082BD84C4F005485E6 /* aleriaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = aleriaTests.swift; sourceTree = "<group>"; };
+		040E170E2BD84C50005485E6 /* aleriaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = aleriaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		040E17122BD84C50005485E6 /* aleriaUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = aleriaUITests.swift; sourceTree = "<group>"; };
+		040E17142BD84C50005485E6 /* aleriaUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = aleriaUITestsLaunchTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		040E16EF2BD84C4E005485E6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		040E17012BD84C4F005485E6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		040E170B2BD84C50005485E6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		040E16E92BD84C4E005485E6 = {
+			isa = PBXGroup;
+			children = (
+				040E16F42BD84C4E005485E6 /* aleria */,
+				040E17072BD84C4F005485E6 /* aleriaTests */,
+				040E17112BD84C50005485E6 /* aleriaUITests */,
+				040E16F32BD84C4E005485E6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		040E16F32BD84C4E005485E6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				040E16F22BD84C4E005485E6 /* aleria.app */,
+				040E17042BD84C4F005485E6 /* aleriaTests.xctest */,
+				040E170E2BD84C50005485E6 /* aleriaUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		040E16F42BD84C4E005485E6 /* aleria */ = {
+			isa = PBXGroup;
+			children = (
+				040E16F52BD84C4E005485E6 /* aleriaApp.swift */,
+				040E16F72BD84C4E005485E6 /* ContentView.swift */,
+				040E16F92BD84C4E005485E6 /* Item.swift */,
+				040E16FB2BD84C4F005485E6 /* Assets.xcassets */,
+				040E16FD2BD84C4F005485E6 /* Preview Content */,
+			);
+			path = aleria;
+			sourceTree = "<group>";
+		};
+		040E16FD2BD84C4F005485E6 /* Preview Content */ = {
+			isa = PBXGroup;
+			children = (
+				040E16FE2BD84C4F005485E6 /* Preview Assets.xcassets */,
+			);
+			path = "Preview Content";
+			sourceTree = "<group>";
+		};
+		040E17072BD84C4F005485E6 /* aleriaTests */ = {
+			isa = PBXGroup;
+			children = (
+				040E17082BD84C4F005485E6 /* aleriaTests.swift */,
+			);
+			path = aleriaTests;
+			sourceTree = "<group>";
+		};
+		040E17112BD84C50005485E6 /* aleriaUITests */ = {
+			isa = PBXGroup;
+			children = (
+				040E17122BD84C50005485E6 /* aleriaUITests.swift */,
+				040E17142BD84C50005485E6 /* aleriaUITestsLaunchTests.swift */,
+			);
+			path = aleriaUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		040E16F12BD84C4E005485E6 /* aleria */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 040E17182BD84C50005485E6 /* Build configuration list for PBXNativeTarget "aleria" */;
+			buildPhases = (
+				040E16EE2BD84C4E005485E6 /* Sources */,
+				040E16EF2BD84C4E005485E6 /* Frameworks */,
+				040E16F02BD84C4E005485E6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = aleria;
+			productName = aleria;
+			productReference = 040E16F22BD84C4E005485E6 /* aleria.app */;
+			productType = "com.apple.product-type.application";
+		};
+		040E17032BD84C4F005485E6 /* aleriaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 040E171B2BD84C50005485E6 /* Build configuration list for PBXNativeTarget "aleriaTests" */;
+			buildPhases = (
+				040E17002BD84C4F005485E6 /* Sources */,
+				040E17012BD84C4F005485E6 /* Frameworks */,
+				040E17022BD84C4F005485E6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				040E17062BD84C4F005485E6 /* PBXTargetDependency */,
+			);
+			name = aleriaTests;
+			productName = aleriaTests;
+			productReference = 040E17042BD84C4F005485E6 /* aleriaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		040E170D2BD84C50005485E6 /* aleriaUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 040E171E2BD84C50005485E6 /* Build configuration list for PBXNativeTarget "aleriaUITests" */;
+			buildPhases = (
+				040E170A2BD84C50005485E6 /* Sources */,
+				040E170B2BD84C50005485E6 /* Frameworks */,
+				040E170C2BD84C50005485E6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				040E17102BD84C50005485E6 /* PBXTargetDependency */,
+			);
+			name = aleriaUITests;
+			productName = aleriaUITests;
+			productReference = 040E170E2BD84C50005485E6 /* aleriaUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		040E16EA2BD84C4E005485E6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1530;
+				LastUpgradeCheck = 1530;
+				TargetAttributes = {
+					040E16F12BD84C4E005485E6 = {
+						CreatedOnToolsVersion = 15.3;
+					};
+					040E17032BD84C4F005485E6 = {
+						CreatedOnToolsVersion = 15.3;
+						TestTargetID = 040E16F12BD84C4E005485E6;
+					};
+					040E170D2BD84C50005485E6 = {
+						CreatedOnToolsVersion = 15.3;
+						TestTargetID = 040E16F12BD84C4E005485E6;
+					};
+				};
+			};
+			buildConfigurationList = 040E16ED2BD84C4E005485E6 /* Build configuration list for PBXProject "aleria" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 040E16E92BD84C4E005485E6;
+			productRefGroup = 040E16F32BD84C4E005485E6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				040E16F12BD84C4E005485E6 /* aleria */,
+				040E17032BD84C4F005485E6 /* aleriaTests */,
+				040E170D2BD84C50005485E6 /* aleriaUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		040E16F02BD84C4E005485E6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				040E16FF2BD84C4F005485E6 /* Preview Assets.xcassets in Resources */,
+				040E16FC2BD84C4F005485E6 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		040E17022BD84C4F005485E6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		040E170C2BD84C50005485E6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		040E16EE2BD84C4E005485E6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				040E16F82BD84C4E005485E6 /* ContentView.swift in Sources */,
+				040E16FA2BD84C4E005485E6 /* Item.swift in Sources */,
+				040E16F62BD84C4E005485E6 /* aleriaApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		040E17002BD84C4F005485E6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				040E17092BD84C4F005485E6 /* aleriaTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		040E170A2BD84C50005485E6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				040E17152BD84C50005485E6 /* aleriaUITestsLaunchTests.swift in Sources */,
+				040E17132BD84C50005485E6 /* aleriaUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		040E17062BD84C4F005485E6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 040E16F12BD84C4E005485E6 /* aleria */;
+			targetProxy = 040E17052BD84C4F005485E6 /* PBXContainerItemProxy */;
+		};
+		040E17102BD84C50005485E6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 040E16F12BD84C4E005485E6 /* aleria */;
+			targetProxy = 040E170F2BD84C50005485E6 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		040E17162BD84C50005485E6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		040E17172BD84C50005485E6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		040E17192BD84C50005485E6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"aleria/Preview Content\"";
+				DEVELOPMENT_TEAM = 82R26AQ33T;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cloud.aleria.aleria;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		040E171A2BD84C50005485E6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"aleria/Preview Content\"";
+				DEVELOPMENT_TEAM = 82R26AQ33T;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cloud.aleria.aleria;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		040E171C2BD84C50005485E6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 82R26AQ33T;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cloud.aleria.aleriaTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/aleria.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/aleria";
+			};
+			name = Debug;
+		};
+		040E171D2BD84C50005485E6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 82R26AQ33T;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cloud.aleria.aleriaTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/aleria.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/aleria";
+			};
+			name = Release;
+		};
+		040E171F2BD84C50005485E6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 82R26AQ33T;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cloud.aleria.aleriaUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = aleria;
+			};
+			name = Debug;
+		};
+		040E17202BD84C50005485E6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 82R26AQ33T;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cloud.aleria.aleriaUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = aleria;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		040E16ED2BD84C4E005485E6 /* Build configuration list for PBXProject "aleria" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				040E17162BD84C50005485E6 /* Debug */,
+				040E17172BD84C50005485E6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		040E17182BD84C50005485E6 /* Build configuration list for PBXNativeTarget "aleria" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				040E17192BD84C50005485E6 /* Debug */,
+				040E171A2BD84C50005485E6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		040E171B2BD84C50005485E6 /* Build configuration list for PBXNativeTarget "aleriaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				040E171C2BD84C50005485E6 /* Debug */,
+				040E171D2BD84C50005485E6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		040E171E2BD84C50005485E6 /* Build configuration list for PBXNativeTarget "aleriaUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				040E171F2BD84C50005485E6 /* Debug */,
+				040E17202BD84C50005485E6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 040E16EA2BD84C4E005485E6 /* Project object */;
+}

@@ -11,3 +11,5 @@ api/report.csv
 .env.trigger
 
 node_modules
+
+ios/aleria/aleria.xcodeproj/project.xcworkspace/xcuserdata/**
