@@ -19,7 +19,7 @@ import { db, docs, docsToAgents } from "@aleria/drizzle";
 import { createEmbedding } from "@/src/jobs/embeddings";
 import {
   parseCsvJob,
-  parseDocxJob,
+  parseDocxJob, parseFileJob,
   parsePdfJob,
   parsePptxJob,
   parseXlsxJob,
@@ -121,7 +121,7 @@ export const ingestFile = client.defineJob({
     }
 
     if (ext === ".xlsx" || ext === ".xls") {
-      await parseXlsxJob.invoke(`parsing xlsx ${fileName} by sheets`, {
+      await parseFileJob.invoke(`parsing xlsx ${fileName} by sheets`, {
         filePath,
         fileName,
         parentId,
@@ -132,32 +132,35 @@ export const ingestFile = client.defineJob({
     }
 
     if (ext === ".pptx") {
-      await parsePptxJob.invoke(`parsing pptx ${fileName} by slides`, {
+      await parseFileJob.invoke(`parsing pptx ${fileName} by slides`, {
         filePath,
         fileName,
         parentId,
         id,
+        ext,
         agentId,
       });
     }
 
     if (ext === ".pdf") {
-      await parsePdfJob.invoke(`parsing pdf ${fileName} by pages`, {
+      await parseFileJob.invoke(`parsing pdf ${fileName} by pages`, {
         filePath,
         fileName,
         parentId,
         id,
+        ext,
         agentId,
       });
     }
 
     if (ext === ".docx") {
-      await parseDocxJob.invoke(`parsing docx ${fileName} by pages`, {
+      await parseFileJob.invoke(`parsing docx ${fileName} by pages`, {
         filePath,
         fileName,
         parentId,
         id,
-        agentId
+        ext,
+        agentId,
       });
     }
 
@@ -188,11 +191,12 @@ export const ingestFile = client.defineJob({
     }
 
     if (ext === ".csv") {
-      await parseCsvJob.invoke(`parsing csv ${fileName} by chunks`, {
+      await parseFileJob.invoke(`parsing csv ${fileName} by chunks`, {
         filePath,
         fileName,
         parentId,
         id,
+        ext,
         agentId,
       });
     }
