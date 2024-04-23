@@ -17,13 +17,7 @@ import { summarizeJob } from "@/src/jobs/llm";
 import { db, docs, docsToAgents } from "@aleria/drizzle";
 
 import { createEmbedding } from "@/src/jobs/embeddings";
-import {
-  parseCsvJob,
-  parseDocxJob, parseFileJob,
-  parsePdfJob,
-  parsePptxJob,
-  parseXlsxJob,
-} from "@/src/jobs/parsers";
+import { parseFileJob } from "@/src/jobs/parsers";
 
 async function addDocsToDb(
   agentId: string,
