@@ -40,7 +40,7 @@ export default async function RootLayout({
             <CustomDndProvider>
               <div className="flex">
                 {user?.id && agents && (
-                  <div className="h-dvh absolute md:static w-full md:max-w-64 bg-card top-0 bottom-0 right-0 left-0">
+                  <div className="h-dvh absolute md:static w-full md:max-w-64 bg-background md:bg-card top-0 bottom-0 right-0 left-0">
                     <Sidebar agents={agents} email={user.email} />
                   </div>
                 )}
