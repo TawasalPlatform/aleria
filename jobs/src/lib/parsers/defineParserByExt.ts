@@ -2,7 +2,6 @@ import { parsePdfFile } from "@/src/lib/parsers/parsePdf";
 import { parseExcel } from "@/src/lib/parsers/parseExcel";
 import { parseDocx } from "@/src/lib/parsers/parseDocx";
 import { getTextFromPPTX } from "@/src/lib/parsers/parsePptx";
-import { parseCsv } from "@/src/lib/parsers/parseCsv";
 
 export const defineParserByExt = async (ext: string, filePath: string) => {
   switch (ext) {
@@ -16,7 +15,5 @@ export const defineParserByExt = async (ext: string, filePath: string) => {
       return await parseDocx(filePath);
     case ".pptx":
       return await getTextFromPPTX(filePath);
-    case ".csv":
-      return await parseCsv(filePath);
   }
 }
