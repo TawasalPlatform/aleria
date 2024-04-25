@@ -33,7 +33,7 @@ export const parseFileJob = client.defineJob({
         const mapped = Object.values(parsedData).map((pageContent, index) => {
           return {
             id: nanoid(8),
-            description: `Page ${index + 1} of ${fileName}`,
+            description: `${index + 1} page of ${fileName}`,
             rawData: JSON.stringify(pageContent),
             kind: "chunk",
             parentDocId: parentId,

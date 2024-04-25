@@ -217,7 +217,9 @@ export default function DocumentList({
         <CollapsibleContent className="pl-4">
           {node.children &&
             node.children.length > 0 &&
-            sortBy(node.children, "doc.description").map((childNode, index) => (
+            sortBy(node.children, [function (children) {
+              return Number(children.doc.description.split(' ')[0])
+            }]).map((childNode, index) => (
               <DocumentList key={index} node={childNode} agentId={agentId} />
             ))}
         </CollapsibleContent>
