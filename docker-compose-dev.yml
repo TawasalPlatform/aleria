@@ -2,6 +2,7 @@ services:
   aleria-db:
     image: pgvector/pgvector:pg16
     restart: always
+    command: -c 'max_connections=1000' -c 'shared_buffers=1GB'
     env_file:
       - .env
     ports:
