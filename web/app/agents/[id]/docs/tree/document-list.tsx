@@ -218,7 +218,8 @@ export default function DocumentList({
           {node.children &&
             node.children.length > 0 &&
             sortBy(node.children, [function (children) {
-              return Number(children.doc.description.split(' ')[0])
+              const description = children?.doc?.description || "0";
+              return Number(description.split(' ')[0])
             }]).map((childNode, index) => (
               <DocumentList key={index} node={childNode} agentId={agentId} />
             ))}
