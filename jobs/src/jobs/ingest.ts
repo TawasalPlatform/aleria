@@ -17,12 +17,7 @@ import { summarizeJob } from "@/src/jobs/llm";
 import { db, docs, docsToAgents } from "@aleria/drizzle";
 
 import { createEmbedding } from "@/src/jobs/embeddings";
-import {
-  parseDocxJob,
-  parsePdfJob,
-  parsePptxJob,
-  parseXlsxJob,
-} from "@/src/jobs/parsers";
+import { parseFileJob } from "@/src/jobs/parsers";
 
 async function addDocsToDb(
   agentId: string,
@@ -120,40 +115,46 @@ export const ingestFile = client.defineJob({
     }
 
     if (ext === ".xlsx" || ext === ".xls") {
-      await parseXlsxJob.invoke(`parsing xlsx ${fileName} by sheets`, {
+      await parseFileJob.invoke(`parsing xlsx ${fileName} by sheets`, {
         filePath,
         fileName,
         parentId,
         id,
         ext,
+        agentId,
       });
     }
 
     if (ext === ".pptx") {
-      await parsePptxJob.invoke(`parsing pptx ${fileName} by slides`, {
+      await parseFileJob.invoke(`parsing pptx ${fileName} by slides`, {
         filePath,
         fileName,
         parentId,
         id,
+        ext,
+        agentId,
       });
     }
 
     if (ext === ".pdf") {
-      await parsePdfJob.invoke(`parsing pdf ${fileName} by pages`, {
+      await parseFileJob.invoke(`parsing pdf ${fileName} by pages`, {
         filePath,
         fileName,
         parentId,
         id,
+        ext,
         agentId,
       });
     }
 
     if (ext === ".docx") {
-      await parseDocxJob.invoke(`parsing docx ${fileName} by pages`, {
+      await parseFileJob.invoke(`parsing docx ${fileName} by pages`, {
         filePath,
         fileName,
         parentId,
         id,
+        ext,
+        agentId,
       });
     }
 
@@ -184,22 +185,14 @@ export const ingestFile = client.defineJob({
     }
 
     if (ext === ".csv") {
-      const csvData = fs.readFileSync(filePath, "utf8");
-      const content = JSON.stringify(csvData);
-
-      await summarizeJob.invokeAndWaitForCompletion(`summarize ${fileName}`, {
+      await parseFileJob.invoke(`parsing csv ${fileName} by chunks`, {
+        filePath,
+        fileName,
+        parentId,
         id,
         ext,
-        content,
+        agentId,
       });
-
-      await createEmbedding.invokeAndWaitForCompletion(
-        `create embedding for ${fileName}`,
-        {
-          id,
-          content,
-        },
-      );
     }
 
     // await summarizeFolders.invokeAndWaitForCompletion("summarizing folders", {
@@ -262,7 +255,8 @@ export const ingestJob = client.defineJob({
         await io.runTask(`unzip ${file.name}`, async () => {
           await io.logger.debug(`file ${file.name}`, file);
 
-          const directory = await unzipper.Open.file(file.path);
+          const dirBuffer = fs.readFileSync(file.path);
+          const directory = await unzipper.Open.buffer(dirBuffer);
           const parseableFiles = directory.files.filter(
             (file) => !file.path.startsWith("__MACOSX"),
           );
@@ -282,8 +276,9 @@ export const ingestJob = client.defineJob({
 
                 const { dir } = path.parse(finalPath);
                 await mkdir(dir, { recursive: true });
-
-                entry.stream().pipe(fs.createWriteStream(finalPath));
+                if(entry.type === 'File') {
+                  entry.stream().pipe(fs.createWriteStream(finalPath));
+                }
               });
             }),
           );

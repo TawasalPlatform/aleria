@@ -39,6 +39,9 @@ export function Upload({
       });
 
       formData.append("userId", userId);
+      fileNames.forEach((name) => {
+        formData.append('fileNames', name)
+      })
 
       await uploadDataset(formData, agentId);
     } catch (error) {
