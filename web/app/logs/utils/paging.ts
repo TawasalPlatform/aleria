@@ -12,4 +12,4 @@ export function extractPaging(rawQuery: string[] | undefined): {
   };
 }
 
-export const defaultPageLimit = 25;
+export const defaultPageLimit = 100;

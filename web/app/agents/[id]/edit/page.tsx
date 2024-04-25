@@ -12,7 +12,7 @@ export default async function Edit({ params }: { params: { id: string } }) {
 
   return (
     agent && (
-      <div className="h-dvh basis-[420px] border-l grow absolute md:static z-50 md:z-0 bg-card top-0 bottom-0 right-0 left-0">
+      <div className="h-dvh basis-[420px] border-l grow absolute md:static z-50 md:z-0 bg-background md:bg-card top-0 bottom-0 right-0 left-0">
         <main className="flex w-full">
           <div className="flex flex-col md:flex-row w-full sm:flex-col sm:overflow-scroll">
             <section className="flex-col md:flex md:bg-card w-full">

@@ -46,11 +46,6 @@ export const actionsFewShot = [
     content: "generate image of it",
   },
   {
-    role: "assistant",
-    content:
-      '<multiplefunctions>\n<functioncall>{"name": "get_with_params", "params": {"url": "https://api-mark.aleria.cloud/generate_image", "prompt": "Large Language Model"}}</functioncall>\n</multiplefunctions>',
-  },
-  {
     role: "user",
     content: "do we have anything related in db?",
   },

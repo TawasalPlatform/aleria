@@ -17,7 +17,7 @@ export default async function Dataroom({ params }: { params: { id: string } }) {
 
   return (
     agent && (
-      <div className="h-dvh basis-[420px] overflow-hidden border-l border-border/50 grow absolute md:static z-50 md:z-0 bg-card top-0 bottom-0 right-0 left-0">
+      <div className="h-dvh basis-[420px] overflow-hidden border-l border-border/50 grow absolute md:static z-50 md:z-0 bg-background md:bg-card top-0 bottom-0 right-0 left-0">
         <section>
           <header className="flex items-center justify-between border-b border-border/50 py-1 px-4">
             <h3 className="text-lg font-semibold">Data Room</h3>

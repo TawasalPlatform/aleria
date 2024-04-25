@@ -44,7 +44,7 @@ body {
   }
 
   .dark {
-    --background: 20 14.3% 4.1%;
+    --background: 0 0% 0%;
     --foreground: 0 0% 95%;
     --card: 24 9.8% 10%;
     --card-foreground: 0 0% 95%;
@@ -74,4 +74,19 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+}
+
+a,
+button,
+input {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+input,
+textarea,
+button,
+select,
+a {
+  -webkit-tap-highlight-color: transparent;
 }
