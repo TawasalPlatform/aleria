@@ -17,7 +17,7 @@ import { summarizeJob } from "@/src/jobs/llm";
 import { db, docs, docsToAgents } from "@aleria/drizzle";
 
 import { createEmbedding } from "@/src/jobs/embeddings";
-import { parseCsvJob, parseFileJob } from "@/src/jobs/parsers";
+import { parseFileJob } from "@/src/jobs/parsers";
 
 async function addDocsToDb(
   agentId: string,
@@ -185,11 +185,13 @@ export const ingestFile = client.defineJob({
     }
 
     if (ext === ".csv") {
-      await parseCsvJob.invoke(`parsing csv ${fileName} by chunks`, {
+      await parseFileJob.invoke(`parsing csv ${fileName} by chunks`, {
         filePath,
         fileName,
         parentId,
         id,
+        ext,
+        agentId,
       });
     }
 
