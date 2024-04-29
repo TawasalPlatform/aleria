@@ -16,6 +16,11 @@ const nextConfig = {
         hostname: "api-mark.aleria.cloud",
         port: "",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.discordapp.com",
+        port: "",
+      },
     ],
   },
   experimental: {

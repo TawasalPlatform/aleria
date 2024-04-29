@@ -78,7 +78,7 @@ export const Tools = (props: { tools: ToolCalls; agent: Agent }) => {
               <ImageChunk
                 key={key}
                 query={lastUpdate?.arguments?.prompt}
-                src={result?.choices?.[0]?.image_url as string}
+                src={result?.imageURL as string}
                 error={result?.error}
               />
             );
