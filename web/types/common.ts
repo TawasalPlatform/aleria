@@ -79,9 +79,7 @@ export type RetrieveDocsToolResult = {
 export type ToolResult = {
   organic?: Source[];
   error?: string;
-  choices?: {
-    image_url?: string;
-  }[];
+  imageURL?: string;
   videoURL?: string;
   description?: string[];
 };
