@@ -1,7 +1,16 @@
 import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { cosineDistance } from "pgvector/drizzle-orm";
-import { agents, db, docs, docsToAgents, logs, messages, users } from ".";
+import {
+  agents,
+  agentsSettings,
+  db,
+  docs,
+  docsToAgents,
+  logs,
+  messages,
+  users,
+} from ".";
 
 export const findAgents = (userID: any) =>
   db.query.agents.findMany({
@@ -12,6 +21,9 @@ export const findAgents = (userID: any) =>
 export const findAgent = (id: any) =>
   db.query.agents.findFirst({
     where: eq(agents.id, id),
+    with: {
+      settings: true,
+    },
   });
 
 export const deleteAgent = async (id: any) => {
@@ -186,4 +198,12 @@ export function getLogs() {
 
 export function addLogsFilter(query: any, filters: any) {
   return query.where(and(...filters));
+}
+
+// fix any please, it is in web/agents/actions as type = Settings
+export function updateAgentSettings(id: string, settings: any) {
+  return db
+    .update(agentsSettings)
+    .set(settings)
+    .where(eq(agentsSettings.agentId, id));
 }

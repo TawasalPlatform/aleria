@@ -1,6 +1,6 @@
 "use client";
 
-import { onClearAgent } from "@/app/agents/actions";
+import { clearHistory } from "@/app/agents/actions";
 
 import { clearActiveDocs } from "@/app/agents/[id]/dataroom/actions";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Agent } from "@/types/common";
 import { Message } from "ai";
 
-import { onDeleteAgent } from "@/app/agents/actions";
+import { cn } from "@/lib/utils";
+
+import { remove, updateSettings } from "@/app/agents/actions";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -17,6 +19,7 @@ import {
 
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
 import {
+  AudioWaveform,
   File,
   FileClock,
   Folder,
@@ -42,6 +45,8 @@ interface Header {
   setMessages: (messages: Message[]) => void;
   isLoading: boolean;
   docs?: Doc[];
+  isVoiceActivated: boolean;
+  setVoiceActivated: (is: boolean) => void;
 }
 
 export function Header({
@@ -50,12 +55,14 @@ export function Header({
   setMessages,
   isLoading,
   docs,
+  isVoiceActivated,
+  setVoiceActivated,
 }: Header) {
   const { name, id } = agent;
 
   async function onClear() {
     try {
-      await onClearAgent(id);
+      await clearHistory(id);
 
       if (setMessages) setMessages([]);
     } catch (err) {
@@ -64,10 +71,21 @@ export function Header({
     }
   }
 
+  async function updateVoiceSetting() {
+    setVoiceActivated(!isVoiceActivated);
+
+    updateSettings(id, { voiceEnabled: !isVoiceActivated });
+  }
+
   return (
     <div className="flex justify-between flex-row px-4 py-1 border-b border-border/50 backdrop-blur-md">
       <div className="flex items-center justify-end gap-2">
-        <Button asChild size="icon" variant="ghost" className="flex md:hidden">
+        <Button
+          asChild
+          size="icon"
+          variant="ghost"
+          className="-ml-2 flex md:hidden"
+        >
           <Link href={"/agents"}>
             <SidebarIcon size={20} />
           </Link>
@@ -80,9 +98,9 @@ export function Header({
         {docs && docs.length > 0 && (
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon" className="relative">
+              <Button variant="ghost" size="sm" className="relative">
                 <>
-                  <File size={20} />
+                  <File size={16} className="text-primary" />
                   <Badge
                     variant="outline"
                     className="absolute flex items-center justify-center px-1 -top-0 -right-0 bg-card border-none text-green-500 text-[8px] w-[16px] h-[16px]"
@@ -116,15 +134,23 @@ export function Header({
         )}
       </div>
       <div className="flex items-center justify-end flex-row">
-        <Button variant="ghost" asChild>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => updateVoiceSetting()}
+          className={cn(isVoiceActivated && "text-primary hover:text-primary")}
+        >
+          <AudioWaveform size={16} className="mr-2" /> Voice
+        </Button>
+        <Button size="sm" variant="ghost" asChild>
           <Link className="flex items-center" href={`/agents/${id}/dataroom`}>
             <Folder size={16} className="mr-2" />
-            Data Room
+            Data
           </Link>
         </Button>
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="sm" className="-mr-2">
               <MoreVertical size={16} />
             </Button>
           </DropdownMenuTrigger>
@@ -170,7 +196,7 @@ export function Header({
                   </button>
                 }
                 title="Do you really want to delete this agent?"
-                onAccept={() => onDeleteAgent(id)}
+                onAccept={() => remove(id)}
               />
             </DropdownMenuItem>
           </DropdownMenuContent>

@@ -3,11 +3,6 @@ from api.logger.ContextLogger import create_logger
 
 logger = create_logger("api.chat.tools.http")
 
-
-def excluding(d: dict, key: str):
-    return d
-
-
 async def make_request(method: str, url: str, **kwargs) -> dict:
     logger.debug(f"http tool: {method} {url} ->  request: {kwargs}")
 

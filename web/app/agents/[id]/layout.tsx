@@ -10,7 +10,6 @@ export default async function AgentLayout({
 }: PropsWithChildren<{ params: { id: string } }>) {
   const agent = await getAgent(params.id);
   const initialMessages = await getHistory(params.id);
-
   const activeAgentDocs = await getActiveAgentDocs(params.id);
 
   return (

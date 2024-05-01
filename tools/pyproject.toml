@@ -9,15 +9,17 @@ readme = "README.md"
 prod = "api.app:run"
 
 [tool.poetry.dependencies]
-python = "^3.11"
+python = "^3.10"
 fastapi = "^0.109.2"
 uvicorn = "^0.27.1"
 pydantic-settings = "^2.2.1"
-
-[tool.poetry.group.cuda]
-optional = true
-[tool.poetry.group.cuda.dependencies]
-sentence-transformers = "^2.6.1"
+nemo = "^5.5.2"
+soundfile = "^0.12.1"
+melotts = { git = "https://github.com/kioltk/MeloTTS", rev = "6ea698c" }
+sentence-transformers = "^2.7.0"
+mecab-python3 = "^1.0.9"
+unidic = "^1.1.0"
+nanoid = "^2.0.0"
 
 [build-system]
 requires = ["poetry-core"]

@@ -21,9 +21,9 @@ export default async function Dataroom({ params }: { params: { id: string } }) {
         <section>
           <header className="flex items-center justify-between border-b border-border/50 py-1 px-4">
             <h3 className="text-lg font-semibold">Data Room</h3>
-            <Button variant="ghost" size="icon" asChild>
+            <Button variant="ghost" size="sm" asChild>
               <Link href={`/agents/${params.id}`}>
-                <X size={18} />
+                <X size={16} />
               </Link>
             </Button>
           </header>

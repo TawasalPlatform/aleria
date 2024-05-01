@@ -17,10 +17,7 @@ import {
   getAgentDocs,
 } from "@/app/agents/[id]/dataroom/actions";
 import { auth } from "@/auth";
-import {
-  defaultInstructions,
-  systemPrompt as prompt,
-} from "@/components/chat/prompts";
+import { systemPrompt as prompt } from "@/components/chat/prompts";
 import { clearContext } from "@/lib/clearContext";
 import { getChatResponse } from "@/lib/getChatResponse";
 import logger from "@/lib/logger";
@@ -30,6 +27,7 @@ export const maxDuration = 300;
 interface RequestBody {
   messages: Message[];
   agent: Agent;
+  isAudioActive: boolean;
 }
 
 type ChatQueryWithActions = ChatQuery & {
@@ -41,14 +39,16 @@ type ChatQueryWithActions = ChatQuery & {
 
 export async function POST(req: Request) {
   const userID = (await auth())?.user.id;
-  const { messages, agent }: RequestBody = await req?.json();
+  const { messages, agent, isAudioActive }: RequestBody = await req?.json();
   const { name, id, actionsPrompt } = agent;
 
   const docs = await getAgentDocs(id);
   const isContextNarrowed = (await getActiveAgentDocsCount(id))[0].count;
 
-  const instructions = agent.instructions || defaultInstructions;
-  const systemPrompt = `Your name is ${name}. Strictly act this: ${instructions}. ${insertDocsContext(docs, !!isContextNarrowed)} ${prompt}`;
+  const systemPromptWithAudio = isAudioActive
+    ? `Audio mode is toggled in, your response must be VERY SHORT, 2 SENTENCES MAXIMUM, NO LONGER, because your answer will be generated as voice`
+    : "";
+  const systemPrompt = `Your name is ${name}. ${systemPromptWithAudio}. ${insertDocsContext(docs, !!isContextNarrowed)} ${prompt}`;
   const clearedMessages = clearContext(messages).filter(
     ({ role }) => role !== "system",
   );
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
   const chatBody: ChatQueryWithActions = {
     stream: true,
     model: model,
-    max_tokens: 2048,
+    max_tokens: 512,
     messages: messagesWithSystemPrompt,
     actions: {
       enabled: true,

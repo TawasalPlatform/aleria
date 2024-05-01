@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { ChatRequestOptions, Message as MessageType } from "ai";
-import { Pencil, RefreshCcw } from "lucide-react";
+import { AudioWaveform, Pencil, RefreshCcw } from "lucide-react";
 import { Dispatch, ReactNode, SetStateAction } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -35,20 +35,7 @@ export const MessageBox = (props: { role: string; children: ReactNode }) => {
   );
 };
 
-export const Message = ({
-  content,
-  role,
-  isLoading,
-  isEditing,
-  index,
-  editedMsgIndex,
-  setMessages,
-  reload,
-  messages,
-  agent,
-  setIsEditing,
-  startEdit,
-}: {
+type Props = {
   content: string;
   role: string;
   isEditing: boolean;
@@ -63,7 +50,24 @@ export const Message = ({
   agent: Agent;
   setIsEditing: Dispatch<SetStateAction<boolean>>;
   startEdit: (message: string, index: number) => void;
-}) => {
+  isVoiceActivated: boolean;
+};
+
+export const Message = ({
+  content,
+  role,
+  isLoading,
+  isEditing,
+  index,
+  editedMsgIndex,
+  setMessages,
+  reload,
+  messages,
+  agent,
+  setIsEditing,
+  startEdit,
+  isVoiceActivated,
+}: Props) => {
   const tools = extractTools(content);
 
   return (
@@ -98,6 +102,10 @@ export const Message = ({
 
           <div>
             <Tools tools={tools} agent={agent} />
+            {/* {role === "assistant" && (
+              <AudioPlay content={content} key={index} />
+            )} */}
+
             <MessageBox role={role}>
               {role === "user" ? (
                 content
@@ -113,19 +121,24 @@ export const Message = ({
                 </Markdown>
               )}
             </MessageBox>
-            {index === messages.length - 1 &&
-              role === "assistant" &&
-              !isLoading &&
-              !isEditing && (
-                <div className="flex gap-2 items-center">
+            {index === messages.length - 1 && role === "assistant" && (
+              <div className="flex ml-3 mt-2 items-center align-middle text-xs text-muted-foreground/40">
+                {!isLoading && !isEditing && (
                   <button
-                    className="ml-3 mt-2 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+                    className="hover:text-muted-foreground transition-colors"
                     onClick={() => reload()}
                   >
-                    <RefreshCcw size={16} />
+                    <RefreshCcw size={16} className="mr-2" />
                   </button>
-                </div>
-              )}
+                )}
+                {!isVoiceActivated && !isLoading && (
+                  <>
+                    Activate <AudioWaveform size={10} className="mx-1" /> Voice
+                    and Aleria will speak to you
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -12,15 +12,15 @@ export default async function Edit({ params }: { params: { id: string } }) {
 
   return (
     agent && (
-      <div className="h-dvh basis-[420px] border-l grow absolute md:static z-50 md:z-0 bg-background md:bg-card top-0 bottom-0 right-0 left-0">
+      <div className="h-dvh basis-[420px] grow border-l border-border/50 absolute md:static z-50 md:z-0 bg-background md:bg-card top-0 bottom-0 right-0 left-0">
         <main className="flex w-full">
           <div className="flex flex-col md:flex-row w-full sm:flex-col sm:overflow-scroll">
             <section className="flex-col md:flex md:bg-card w-full">
               <header className="flex items-center justify-between border-b border-border/50 py-1 px-4">
                 <h3 className="text-lg font-semibold">Settings</h3>
-                <Button variant="ghost" size="icon" asChild>
+                <Button variant="ghost" size="sm" asChild>
                   <Link href={`/agents/${params.id}`}>
-                    <X size={18} />
+                    <X size={16} />
                   </Link>
                 </Button>
               </header>

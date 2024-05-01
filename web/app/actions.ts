@@ -36,6 +36,7 @@ export async function getAgent(id: string) {
   try {
     logger.info("getting agent", { id });
     const agent = await queries.findAgent(id);
+
     if (agent?.user === user.id || whitelist.includes(user.email)) {
       return agent;
     }
@@ -53,7 +54,7 @@ export async function getAgentsList() {
   try {
     if (user?.id) {
       const result = await queries.findAgents(user.id);
-      console.log(result);
+
       return result;
     }
   } catch (error) {
@@ -89,18 +90,6 @@ export async function updateAgent(id: string, agent: Agent) {
     revalidatePath("/");
   } catch (error) {
     logger.log("cannot update agent", { error });
-    throw error;
-  }
-}
-
-export async function deleteAgent(id: string) {
-  try {
-    await queries.deleteAgent(id);
-
-    revalidatePath("/agents/" + id);
-    revalidatePath("/");
-  } catch (error) {
-    logger.log("error while deleting agent: ", { error });
     throw error;
   }
 }

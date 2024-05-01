@@ -1,16 +1,20 @@
 "use server";
 
-import { deleteAgent, updateAgent, updateMessages } from "@/app/actions";
+import { updateAgent, updateMessages } from "@/app/actions";
 import { Agent } from "@/types/common";
+import { queries } from "@aleria/drizzle";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import logger from "@/lib/logger";
 
-export async function onDeleteAgent(id: string) {
+export async function remove(id: string) {
   if (id) {
     try {
-      await deleteAgent(id);
+      await queries.deleteAgent(id);
+
+      revalidatePath("/agents/" + id);
+      revalidatePath("/");
     } catch (err) {
       logger.error("error deleting agent: ", { id, err });
       throw err;
@@ -20,7 +24,7 @@ export async function onDeleteAgent(id: string) {
   redirect("/");
 }
 
-export async function onClearAgent(id: string) {
+export async function clearHistory(id: string) {
   if (id) {
     try {
       await updateMessages(id, []);
@@ -31,10 +35,7 @@ export async function onClearAgent(id: string) {
   }
 }
 
-export async function handleChangeName(
-  agentName: string,
-  agent: Agent | undefined,
-) {
+export async function changeName(agentName: string, agent: Agent | undefined) {
   const { id, name } = agent || {};
 
   if (name !== agentName && id && agent) {
@@ -49,5 +50,25 @@ export async function handleChangeName(
       logger.error("error renaming agent: ", { id, err });
       throw err;
     }
+  }
+}
+
+type Settings = {
+  voiceEnabled: boolean;
+};
+
+export async function updateSettings(id: string, settings: Settings) {
+  try {
+    console.log({ queries });
+
+    const res = await queries.updateAgentSettings(id, settings);
+
+    console.log({ res });
+
+    return res;
+
+    revalidatePath("/agents/" + id);
+  } catch (e) {
+    logger.error("failed update settings", { e });
   }
 }

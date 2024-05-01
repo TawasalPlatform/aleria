@@ -1,6 +1,6 @@
 {
   "name": "@aleria/web",
-  "version": "5.5.1",
+  "version": "5.6-alpha",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -91,12 +91,14 @@
     "shadcn-ui": "^0.8.0",
     "sharp": "^0.33.0",
     "sonner": "^1.3.1",
+    "standardized-audio-context": "^25.3.71",
     "tailwind-merge": "^2.1.0",
     "tailwindcss-animate": "^1.0.7",
     "tailwindcss-safe-area": "^0.5.1",
     "unzipper": "^0.10.14",
     "url-slug": "^4.0.1",
     "use-debounce": "^10.0.0",
+    "use-sound": "^4.0.1",
     "uuid": "^9.0.1",
     "vaul": "^0.9.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.1/xlsx-0.20.1.tgz",

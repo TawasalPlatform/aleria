@@ -59,7 +59,7 @@ export const action = pgEnum("action", [
 ]);
 
 const defaultActionsPrompt =
-  "Access API tools at https://api-mark.aleria.cloud. Use get_with_params() or post_with_params() as needed.  - Science, math, or chemistry queries: `{function_name:\"get_with_params\",params:{url:''https://www.wolframalpha.com/api/v1/llm-api'',input:\"query\",appid:''22R4K9-5GEWPAY7AL''}}` - Email requests in markdown: `{function_name:\"post_with_params\",params:{url:''https://api-mark.aleria.cloud/send_email'',to_email:\"recipient\",subject:\"subject\",body_markdown:\"content\"}}` - Image generation: `{function_name:\"get_with_params\",params:{url:''https://api-mark.aleria.cloud/generate_image_long'',prompt:\"prompt\"}}` - Online search: `{function_name:\"get_with_params\",params:{url:''https://api-mark.aleria.cloud/search'',query:\"search_query\"}}` - Video generation: `{function_name:\"get_with_params\",params:{url:''https://api-mark.aleria.cloud/generate_video'',prompt:\"prompt\"}}`  Current date is March 2024.";
+  "Access API tools at https://api.aleria.cloud. Use get_with_params() or post_with_params() as needed.  - Science, math, or chemistry queries: `{function_name:\"get_with_params\",params:{url:''https://www.wolframalpha.com/api/v1/llm-api'',input:\"query\",appid:''22R4K9-5GEWPAY7AL''}}` - Email requests in markdown: `{function_name:\"post_with_params\",params:{url:''https://api.aleria.cloud/send_email'',to_email:\"recipient\",subject:\"subject\",body_markdown:\"content\"}}` - Image generation: `{function_name:\"get_with_params\",params:{url:''https://api.aleria.cloud/generate_image_long'',prompt:\"prompt\"}}` - Online search: `{function_name:\"get_with_params\",params:{url:''https://api.aleria.cloud/search'',query:\"search_query\"}}` - Video generation: `{function_name:\"get_with_params\",params:{url:''https://api.aleria.cloud/generate_video'',prompt:\"prompt\"}}`  Current date is March 2024.";
 
 export const users = pgTable("users", {
   id: uuid("id")
@@ -101,9 +101,26 @@ export const agents = pgTable(
   },
 );
 
-export const agentsRelations = relations(agents, ({ many }) => ({
+export const agentsSettings = pgTable("agents_settings", {
+  agentId: text("id")
+    .notNull()
+    .references(() => agents.id, {
+      onDelete: "set null",
+    }),
+  voiceEnabled: boolean("voice_enabled").default(true),
+});
+
+export const settingsRelations = relations(agentsSettings, ({ one }) => ({
+  agent: one(agents, {
+    fields: [agentsSettings.agentId],
+    references: [agents.id],
+  }),
+}));
+
+export const agentsRelations = relations(agents, ({ many, one }) => ({
   docsToAgents: many(docsToAgents),
   messages: many(messages),
+  settings: one(agentsSettings),
 }));
 
 export const messages = pgTable("messages", {

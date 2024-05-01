@@ -1,24 +1,17 @@
-"use client";
-
 import { createNewAgent } from "@/app/actions";
 import { AgentLink } from "@/components/sidebar/agent-link";
 import { UserMenu } from "@/components/sidebar/user-menu";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Agent } from "@/types/common";
-import { ChevronRight, SidebarIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-
-import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
 
 import TextLogo from "@/app/text-logo";
 import logo from "@/public/aleria.svg";
 
 export function Sidebar({ agents, email }: { agents: Agent[]; email: string }) {
-  const { back } = useRouter();
-
   const groupedAgents = agents?.reduce(
     (acc, agent) => {
       if (acc.length) {
@@ -46,23 +39,15 @@ export function Sidebar({ agents, email }: { agents: Agent[]; email: string }) {
   return (
     <div className="flex flex-col w-full h-full border-r border-border/50">
       <div className="px-4 py-1 border-b border-border/50 flex items-center gap-2 mb-2">
-        <Button
-          size="icon"
-          variant="ghost"
-          className="flex md:hidden"
-          onClick={back}
-        >
-          <SidebarIcon size={20} />
-        </Button>
         <Link
           href="/"
           className="md:ml-2 md:text-2xl py-2 text-lg font-bold items-center flex gap-3"
         >
-          <Image src={logo} width={22} height={24} alt="Aleria" />
+          <Image src={logo} width={18.5} height={17.5} alt="Aleria" />
           <TextLogo className="dark:fill-white" height={18} />
         </Link>
       </div>
-      <form className="px-6" action={createNewAgent}>
+      <form className="px-4" action={createNewAgent}>
         <button
           type="submit"
           className="mb-2 mt-3 flex justify-between group gap-1 font-semibold items-center"
@@ -81,12 +66,12 @@ export function Sidebar({ agents, email }: { agents: Agent[]; email: string }) {
               {group.agent.name}
             </AgentLink>
           ) : (
-            <div
+            <h4
               key={group.title}
-              className="pt-6 pb-1 px-4 text-xs text-gray-400"
+              className="pt-6 pb-2 px-2 text-xs text-gray-400"
             >
               {group.title}
-            </div>
+            </h4>
           ),
         )}
       </ScrollArea>

@@ -20,7 +20,7 @@ install:
     conda init zsh
 
     conda config --set auto_activate_base false
-  else 
+  else
     echo "Conda already installed"
   fi
 
@@ -39,8 +39,10 @@ install:
   conda activate aleria-tools
 
   poetry env use 3.11
-  poetry install --with cuda
+  poetry install
 
+  echo "Installing japanize deps??"
+  poetry run python -m unidic download
 
 install-dev:
   #!/usr/bin/env bash
@@ -63,11 +65,18 @@ install-dev:
   eval "$(conda shell.bash hook)"
 
 
-  echo "Creating aleria env"
+  echo "Creating conda env"
   conda env create -f environment.dev.yml
 
-  echo "Activating env"
-  conda activate aleria-dev
+  echo "Activating conda env"
+  conda activate aleria-tools
 
+  echo "Poetry using 3.11"
   poetry env use 3.11
+
+  echo "Poetry install"
   poetry install
+
+  echo "Installing japanize deps??"
+  poetry run python -m unidic download
+

@@ -35,7 +35,6 @@ COPY --from=builder /app/drizzle ./drizzle
 COPY --from=builder /app/web/package.json ./web/package.json
 
 RUN mkdir -p /app/web/public
-RUN chown -R nextjs:nodejs /app/web/*
 RUN chown -R nextjs:nodejs /app/web/public/ # cyka blyat
 
 USER nextjs

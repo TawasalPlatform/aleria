@@ -18,9 +18,8 @@ export function AgentLink({
   return (
     <Button
       variant="ghost"
-      size="lg"
       className={cn(
-        "justify-start rounded-sm py-3 px-4 mb-2 w-full",
+        "justify-start rounded-sm py-1 px-2 mb-2 w-full",
         isActive && "bg-secondary",
       )}
       asChild

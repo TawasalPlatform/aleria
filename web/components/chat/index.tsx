@@ -20,7 +20,8 @@ import { cn } from "@/lib/utils";
 import bg from "@/public/aleria.svg";
 import { Loader2 } from "lucide-react";
 
-import useChatAutoScroll from "@/components/chat/useChatAutoScroll";
+import { extractResponseWithoutTools } from "@/lib/extractJsonFields";
+
 import { Header } from "@/components/header";
 import Image from "next/image";
 import { useDrop } from "react-dnd";
@@ -44,8 +45,45 @@ interface ChatProps {
   docs?: Doc[];
 }
 
+const audioContext = new AudioContext();
+
 export function Chat({ agent, initialMessages, docs }: ChatProps) {
+  console.log({ agent });
+
   const [streamStarted, setStreamStarted] = useState<boolean>(false);
+  const [isVoiceActivated, setVoiceActivated] = useState(false);
+
+  function decodeAudioBuffer(arrayBuffer: ArrayBuffer) {
+    return audioContext.decodeAudioData(arrayBuffer);
+  }
+
+  async function fetchAudio(url: string) {
+    const response = await fetch(url);
+    const arrayBuffer = response.arrayBuffer();
+
+    return arrayBuffer;
+  }
+
+  const fetchAndBufferData = async (content: string) => {
+    const url = `${process.env.NEXT_PUBLIC_TOOLS_API_URL}/api/v1/audio/stream?prompt=${content}`;
+
+    const decodedBuffer = await decodeAudioBuffer(await fetchAudio(url));
+
+    // console.log({ audioContext });
+
+    if (decodedBuffer) {
+      const source = audioContext.createBufferSource();
+
+      source.buffer = decodedBuffer;
+      source.connect(audioContext.destination);
+      source.start();
+      source.onended = () => {
+        source.disconnect();
+      };
+
+      console.log({ source });
+    }
+  };
 
   const {
     messages,
@@ -56,14 +94,18 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
     setMessages,
     reload,
   } = useChat({
-    body: { agent },
+    body: { agent, isVoiceActivated },
     api: "/api/chat",
     initialMessages: (initialMessages as MessageType[]) || [],
     onResponse: () => {
       setStreamStarted(true);
     },
-    onFinish: () => {
+    onFinish: (message) => {
       setStreamStarted(false);
+
+      if (isVoiceActivated) {
+        fetchAndBufferData(extractResponseWithoutTools(message.content));
+      }
     },
   });
 
@@ -100,7 +142,7 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
     setEditedMessage(message);
   };
 
-  const chatRef = useChatAutoScroll(isLoading, messages);
+  // const chatRef = useChatAutoScroll(isLoading, messages);
 
   const [{ canDrop }, drop] = useDrop(() => ({
     accept: ItemTypes.doc,
@@ -118,7 +160,7 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
     >
       {canDrop && <Dropzone />}
       <div
-        ref={chatRef}
+        // ref={chatRef}
         className="w-full pwa:h-screen h-dvh relative overflow-auto flex flex-col"
       >
         <div className={cn("sticky left-0 right-0 top-0")}>
@@ -128,6 +170,8 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
             messages={messages}
             setMessages={setMessages}
             docs={docs}
+            isVoiceActivated={isVoiceActivated}
+            setVoiceActivated={setVoiceActivated}
           />
         </div>
         <div className="p-4 space-y-2 grow flex flex-col justify-end">
@@ -158,11 +202,12 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
                 setIsEditing={setIsEditing}
                 startEdit={startEdit}
                 isLoading={isLoading}
+                isVoiceActivated={isVoiceActivated}
               />
             ))
           )}
           {isLoading && !streamStarted && (
-            <Loader2 className="animate-spin text-primary" />
+            <Loader2 className="animate-spin text-primary ml-3" size={18} />
           )}
         </div>
 
