@@ -29,4 +29,4 @@ RUN chown -R nextjs:nodejs /app/jobs/public/
 # run the app
 USER nextjs
 EXPOSE 4444
-ENTRYPOINT [ "bun", "run", "jobs/src/index.ts" ]
+CMD npm run start
