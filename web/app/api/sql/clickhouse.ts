@@ -1,5 +1,5 @@
 import { createClient } from "@clickhouse/client";
 
-export const clickhouse = createClient({
+export const client = createClient({
   url: process.env.CLICKHOUSE_URL,
 });
