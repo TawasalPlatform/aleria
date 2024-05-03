@@ -53,10 +53,10 @@
     "@hono/node-server": "^1.11.1",
     "drizzle-kit": "^0.20.14",
     "drizzle-orm": "^0.30.2",
+    "tsx": "^4.7.2",
     "npm-run-all2": "^6.1.2"
   },
   "devDependencies": {
-    "tsx": "^4.7.2",
     "@types/bun": "^1.0.12",
     "@types/dagre": "^0.7.52",
     "@types/lodash": "^4.14.202",
