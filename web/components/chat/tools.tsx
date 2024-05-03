@@ -14,6 +14,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
+import { SqlQuery } from "@/app/actions/sqlquery";
 import { Agent, ToolCalls, ToolResult } from "@/types/common";
 
 export const Tools = (props: { tools: ToolCalls; agent: Agent }) => {
@@ -36,12 +37,6 @@ export const Tools = (props: { tools: ToolCalls; agent: Agent }) => {
               return undefined;
             }
           })();
-
-          // return (
-          //   <pre className="break-words max-w-[550px] overflow-auto">
-          //     {JSON.stringify(updates, null, 2)}
-          //   </pre>
-          // );
 
           if (url?.match(/\/search/)) {
             return (
@@ -89,6 +84,14 @@ export const Tools = (props: { tools: ToolCalls; agent: Agent }) => {
                 // @ts-expect-error fix later
                 result={result}
                 args={lastUpdate.arguments}
+              />
+            );
+          } else if (url?.match(/\/sql/)) {
+            return (
+              <SqlQuery
+                key={key}
+                data={result}
+                query={lastUpdate?.arguments?.query}
               />
             );
           } else if (url?.match(/\/generate_video/)) {

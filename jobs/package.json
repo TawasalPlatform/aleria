@@ -1,7 +1,10 @@
 {
   "name": "@aleria/jobs",
   "scripts": {
-    "dev": "bun run --hot src/index.ts"
+    "dev": "run-p dev:node dev:trigger",
+    "dev:node": "tsx watch ./src/index.ts",
+    "dev:trigger": "npx @trigger.dev/cli@latest dev -p 4444",
+    "start": "tsx ./src/index.ts"
   },
   "dependencies": {
     "@aleria/drizzle": "workspace:*",
@@ -46,9 +49,14 @@
     "url-slug": "^4.0.1",
     "uuid": "^9.0.1",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.1/xlsx-0.20.1.tgz",
-    "zod": "3.22.3"
+    "zod": "3.22.3",
+    "@hono/node-server": "^1.11.1",
+    "drizzle-kit": "^0.20.14",
+    "drizzle-orm": "^0.30.2",
+    "npm-run-all2": "^6.1.2"
   },
   "devDependencies": {
+    "tsx": "^4.7.2",
     "@types/bun": "^1.0.12",
     "@types/dagre": "^0.7.52",
     "@types/lodash": "^4.14.202",
@@ -60,7 +68,9 @@
     "eslint-config-prettier": "^9.1.0",
     "postcss": "^8.4.23",
     "typescript": "^5.3.3",
-    "typescript-eslint": "^7.1.0"
+    "typescript-eslint": "^7.1.0",
+    "@clickhouse/client": "^1.0.1",
+    "@clickhouse/client-common": "^1.0.1"
   },
   "trigger.dev": {
     "endpointId": "aleria-uCup"

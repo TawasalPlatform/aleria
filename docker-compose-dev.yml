@@ -25,6 +25,17 @@ services:
     networks:
       - aleria
 
+  clickhouse:
+    image: clickhouse/clickhouse-server
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "9000:9000"
+      - "8123:8123"
+    networks:
+      - aleria
+
 volumes:
   db_data:
 

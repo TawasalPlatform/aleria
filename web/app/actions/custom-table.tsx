@@ -1,4 +1,4 @@
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableRow, TableHead } from "@/components/ui/table";
 
 export const JsonToTable = ({ obj }: { obj: unknown }) => {
   if (typeof obj !== "object" || obj === null || obj === undefined) {
@@ -27,19 +27,23 @@ export const JsonToTable = ({ obj }: { obj: unknown }) => {
         </TableCell>
       );
     } else {
-      return <TableCell>{value?.toString()}</TableCell>;
+      return (
+        <TableCell>
+          {value?.toString()}
+        </TableCell>
+      );
     }
   };
 
   return (
     <Table>
-      <TableBody>
+      <TableBody className="flex">
         {Object.entries(obj).map(([key, value], index) =>
           key !== undefined ? (
-            <TableRow key={index}>
-              <TableCell>{key}</TableCell>
-              {renderValue(value)}
-            </TableRow>
+              <TableRow key={index} className="flex flex-col items-center p-2">
+                <TableHead>{key}</TableHead>
+                {renderValue(value)}
+              </TableRow>
           ) : null,
         )}
       </TableBody>

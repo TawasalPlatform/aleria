@@ -2,8 +2,8 @@ import {
   // getActionsHistory,
   actionsFewShot,
   getActionsSystemPrompt,
+  getRetrieveAction,
   insertDocsContext,
-  insertRetrieveAction,
   model,
   temperature,
 } from "@/components/chat/prompts";
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
           role: "system",
           content: getActionsSystemPrompt(
             actionsPrompt,
-            insertRetrieveAction(docs.filter(({ isActive }) => isActive)),
+            getRetrieveAction(docs.filter(({ isActive }) => isActive)),
           ),
         },
       ],

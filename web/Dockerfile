@@ -1,5 +1,4 @@
 FROM oven/bun:1.1.3 AS deps
-# RUN apt-get install libc6-compat
 WORKDIR /app
 
 COPY jobs/package.json jobs/bun.lockb ./jobs/
@@ -38,11 +37,8 @@ RUN mkdir -p /app/web/public
 RUN chown -R nextjs:nodejs /app/web/public/ # cyka blyat
 
 USER nextjs
-
 EXPOSE 3000
-
 ENV PORT 3000
-
 WORKDIR /app/web
 
 CMD HOSTNAME="0.0.0.0" node server.js

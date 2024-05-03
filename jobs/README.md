@@ -7,7 +7,7 @@ bun install
 To run:
 
 ```sh
-bun run dev
+npm run dev
 ```
 
 open http://localhost:8787

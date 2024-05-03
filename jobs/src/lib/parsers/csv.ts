@@ -1,5 +1,5 @@
-import { chunk } from "lodash";
 import fs from "fs";
+import { chunk } from "lodash";
 
 export const parseCsv = async (filePath: string) => {
   const csvData = fs.readFileSync(filePath, "utf8");
@@ -7,6 +7,6 @@ export const parseCsv = async (filePath: string) => {
   const contentByPages = {};
   pages.map((content, index) => {
     contentByPages[index] = content.join("");
-  })
+  });
   return contentByPages;
 };

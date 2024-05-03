@@ -18,11 +18,8 @@ cp jobs/env.example jobs/.env
 To run the Trigger.dev and PostgreSQL services, use Docker Compose.
 
 ```bash
-# Start triggerdotdev service
-docker-compose -f docker-compose-dev.yml up triggerdotdev -d
-
-# Start aleria-db (PostgreSQL) service
-docker-compose -f docker-compose-dev.yml up aleria-db -d
+# start clickhouse, triggerdev, postgres with exposed 5432
+docker-compose -f docker-compose-dev.yml up -d
 ```
 
 ## Launch Web Application
@@ -39,10 +36,7 @@ npm run dev
 Navigate to the `jobs` directory, run the jobs service, and then point the trigger to it.
 
 ```bash
-# Start jobs service
+# Start jobs service and point trigger to jobs service
 cd jobs
-bun run dev
-
-# Point trigger to jobs service
-npx @trigger.dev/cli@latest dev -p 4444
+npm run dev
 ```

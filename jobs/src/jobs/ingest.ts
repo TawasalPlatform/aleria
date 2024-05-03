@@ -1,7 +1,6 @@
 import { eq } from "drizzle-orm";
 import fs from "fs";
 import { mkdir } from "fs/promises";
-import { nanoid } from "nanoid";
 import path from "path";
 
 import { client } from "@/trigger";
@@ -16,14 +15,19 @@ import { TreeNode, createTree, removeKeys } from "@/src/lib/utils";
 import { summarizeJob } from "@/src/jobs/llm";
 import { db, docs, docsToAgents } from "@aleria/drizzle";
 
+import { insertCsvJob } from "@/src/jobs/csv";
 import { createEmbedding } from "@/src/jobs/embeddings";
 import { parseFileJob } from "@/src/jobs/parsers";
+
+import { customAlphabet } from "nanoid";
+const nanoid = customAlphabet("1234567890abcdef", 10);
 
 async function addDocsToDb(
   agentId: string,
   node: TreeNode | { [key: string]: TreeNode },
   outputDir: string,
   parentDocId?: null | string,
+  ext?: string | null,
 ): Promise<string[]> {
   const entries =
     "children" in node && node.children
@@ -67,7 +71,7 @@ async function addDocsToDb(
 
       const childIds = value.isFile
         ? []
-        : await addDocsToDb(agentId, value, outputDir, id);
+        : await addDocsToDb(agentId, value, outputDir, id, ext);
 
       return [id, ...childIds];
     }),
@@ -160,7 +164,7 @@ export const ingestFile = client.defineJob({
 
     if (ext === ".msg") {
       const msgFileBuffer = fs.readFileSync(filePath);
-      const msgBuffer = new MsgReader(msgFileBuffer);
+      const msgBuffer = new MsgReader(msgFileBuffer as unknown as ArrayBuffer);
 
       const msg = removeKeys(msgBuffer.getFileData(), [
         "headers",
@@ -185,13 +189,11 @@ export const ingestFile = client.defineJob({
     }
 
     if (ext === ".csv") {
-      await parseFileJob.invoke(`parsing csv ${fileName} by chunks`, {
+      await insertCsvJob.invoke(`inserting csv ${fileName} in clickhouse`, {
         filePath,
         fileName,
         parentId,
         id,
-        ext,
-        agentId,
       });
     }
 
@@ -204,7 +206,7 @@ export const ingestFile = client.defineJob({
 export const ingestJob = client.defineJob({
   id: "upload-files",
   name: "Upload files for ingest",
-  version: "0.2.5",
+  version: "0.2.6",
   trigger: invokeTrigger({
     schema: z.object({
       userId: z.string(),
@@ -232,6 +234,8 @@ export const ingestJob = client.defineJob({
         await io.runTask(`copying ${file.name}`, async () => {
           const finalPath = `${outputDir}/${file.name}`;
 
+          const ext = path.parse(finalPath).ext.toLowerCase();
+
           const { dir } = path.parse(finalPath);
           await mkdir(dir, { recursive: true });
 
@@ -242,6 +246,8 @@ export const ingestJob = client.defineJob({
               agentId,
               { [file.name]: { isFile: true, path: file.name } },
               outputDir,
+              null,
+              ext,
             );
 
             return { docIds };
@@ -276,7 +282,7 @@ export const ingestJob = client.defineJob({
 
                 const { dir } = path.parse(finalPath);
                 await mkdir(dir, { recursive: true });
-                if(entry.type === 'File') {
+                if (entry.type === "File") {
                   entry.stream().pipe(fs.createWriteStream(finalPath));
                 }
               });

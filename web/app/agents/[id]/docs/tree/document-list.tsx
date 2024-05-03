@@ -203,7 +203,6 @@ export default function DocumentList({
             onClick={async () => {
               await deleteDoc(node.doc.id, agentId);
             }}
-            disabled={isLoading}
             size="icon"
             variant={"ghost"}
           >

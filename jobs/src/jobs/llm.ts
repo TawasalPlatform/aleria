@@ -5,7 +5,7 @@ import z from "zod";
 import { db, docs, docsToAgents } from "@aleria/drizzle";
 import { and, eq } from "drizzle-orm";
 
-async function generateCompletion(
+export async function generateCompletion(
   messages: any[],
   temperature: number = 0.1,
   maxTokens: number = 4000,

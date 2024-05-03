@@ -18,7 +18,8 @@ export const SearchSource = memo(
     if (props.error) {
       return (
         <p className="text-red-700 font-semibold flex items-center">
-          <ChevronRight size={20} /> Search tool returned error: {props.error}
+          <ChevronRight size={20} className="mr-1" /> Search tool returned
+          error: {props.error}
         </p>
       );
     }

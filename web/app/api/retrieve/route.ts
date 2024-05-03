@@ -9,17 +9,27 @@ export async function GET(req: Request) {
   const query = searchParams.get("query");
   const docIDs = searchParams.getAll("doc_ids");
 
-  const allDocIDsPromises = queries.getNestedDocs(docIDs);
+  logger.info("/api/retrieve → request", { query, docIDs, url: req.url });
 
-  const allNestedIDs = await Promise.all(allDocIDsPromises);
+  try {
+    const allDocIDsPromises = queries.getNestedDocs(docIDs);
+    const allNestedIDs = await Promise.all(allDocIDsPromises);
 
-  const allDocIDs = uniq([...docIDs, ...allNestedIDs.flat()]);
+    logger.info("/api/retrieve → allNestedIDs", { allNestedIDs });
 
-  logger.info("retrieve request", { query, allDocIDs, url: req.url });
+    const allDocIDs = uniq([...docIDs, ...allNestedIDs.flat()]);
 
-  const embedding = query ? await generateEmbedding(query!) : undefined;
+    logger.info("/api/retrieve → info", { query, allDocIDs, url: req.url });
 
-  const result = await queries.getDocsByVector(embedding, allDocIDs);
+    const embedding = query ? await generateEmbedding(query!) : undefined;
+    const result = await queries.getDocsByVector(embedding, allDocIDs);
 
-  return Response.json({ data: result });
+    logger.info("/api/retrieve → result", { result });
+
+    return Response.json({ data: result });
+  } catch (error) {
+    logger.error("/api/retrieve → error", { error });
+
+    return Response.json({ message: "Internal Server Error" }, { status: 500 });
+  }
 }

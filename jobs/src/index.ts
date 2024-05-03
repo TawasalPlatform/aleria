@@ -1,7 +1,7 @@
 import { client } from "@/trigger";
+import { serve } from "@hono/node-server";
 import { createMiddleware } from "@trigger.dev/hono";
 import { Hono } from "hono";
-import { serveStatic } from "hono/bun";
 import { cors } from "hono/cors";
 
 import { ingestJob } from "@/src/jobs/ingest";
@@ -26,8 +26,8 @@ app.post("/ingest/:agent", async (c) => {
   const files = formData.getAll("files") as File[];
   const fileNames = formData.getAll("fileNames") as string[];
   const filesWithNames = files.map((file, index) => {
-    return new File([file], fileNames[index], {type: file.type});
-  })
+    return new File([file], fileNames[index], { type: file.type });
+  });
   const userId = formData.get("userId") as string;
 
   console.log("Ingest post", { userId, agentId, fileNames });
@@ -70,8 +70,6 @@ app.post("/ingest/:agent", async (c) => {
   }
 });
 
-app.use("/public/*", serveStatic({ root: "../public" }));
-
 app.use(
   "/*",
   cors({
@@ -89,7 +87,7 @@ app.onError((err, c) => {
   return c.text("Error!");
 });
 
-export default {
+serve({
   port: 4444,
   fetch: app.fetch,
-};
+});

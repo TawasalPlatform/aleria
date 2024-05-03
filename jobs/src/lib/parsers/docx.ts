@@ -8,6 +8,6 @@ export const parseDocx = async (filePath: string) => {
   const contentByPages = {};
   pages.map((content, index) => {
     contentByPages[index] = content.join("");
-  })
+  });
   return contentByPages;
 };

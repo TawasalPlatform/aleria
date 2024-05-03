@@ -1,6 +1,6 @@
 import { DOMParser } from "@xmldom/xmldom";
-import JSZip from "jszip";
 import fs from "fs";
+import JSZip from "jszip";
 
 function getTextFromNodes(
   node: Document,
@@ -35,7 +35,8 @@ export async function getTextFromPPTX(filePath: string) {
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(slideXmlStr, "application/xml");
 
-      textBySlides[slideIndex] = (getTextFromNodes(xmlDoc, "t", aNamespace) + " ");
+      textBySlides[slideIndex] =
+        getTextFromNodes(xmlDoc, "t", aNamespace) + " ";
 
       slideIndex++;
     }
