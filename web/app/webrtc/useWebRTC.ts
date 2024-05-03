@@ -129,7 +129,7 @@ const useWebRTC = (
             pushLog("negotiate", "ice gathering immediate complete");
             resolve();
           } else {
-            let timer: Timer | undefined = undefined;
+            let timer: NodeJS.Timeout | undefined = undefined;
             const checkState = () => {
               clearTimeout(timer);
               // if (pc?.iceGatheringState === 'complete') {

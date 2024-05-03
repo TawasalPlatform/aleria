@@ -12,18 +12,18 @@
     "pretty-quick": "^4.0.0",
     "simple-git-hooks": "^2.11.1",
     "typescript": "^5.3.3",
-    "typescript-eslint": "^7.1.0"
+    "typescript-eslint": "^7.1.0",
+    "drizzle-kit": "^0.20.14",
+    "drizzle-orm": "^0.30.2"
   },
   "engines": {
     "node": ">=20.0.0"
   },
-  "workspaces": {
-    "packages": [
-      "drizzle",
-      "jobs",
-      "web"
-    ]
-  },
+  "workspaces": [
+    "drizzle",
+    "jobs",
+    "web"
+  ],
   "simple-git-hooks": {
     "pre-commit": "npx pretty-quick --staged"
   }

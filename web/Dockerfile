@@ -1,15 +1,16 @@
-FROM oven/bun:1.1.3 AS deps
+FROM node:20-alpine AS deps
 WORKDIR /app
 
-COPY jobs/package.json jobs/bun.lockb ./jobs/
-COPY web/package.json web/bun.lockb ./web/
+COPY jobs/package.json ./jobs/
+COPY web/package.json ./web/
 COPY drizzle/ ./drizzle/
-COPY package.json bun.lockb ./
-RUN bun install
+COPY package.json package-lock.json ./
+RUN npm install
 
 FROM node:20-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/web/node_modules ./web/node_modules
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED 1
@@ -31,6 +32,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/web/.next/standalone ./web
 COPY --from=builder --chown=nextjs:nodejs /app/web/.next/static ./web/.next/static
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/drizzle ./drizzle
+COPY --from=builder /app/web/node_modules ./web/node_modules
 COPY --from=builder /app/web/package.json ./web/package.json
 
 RUN mkdir -p /app/web/public
