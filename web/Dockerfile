@@ -28,7 +28,7 @@ ENV NEXT_TELEMETRY_DISABLED 1
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
-COPY --from=builder --chown=nextjs:nodejs /app/web/.next/standalone ./web
+COPY --from=builder --chown=nextjs:nodejs /app/web/.next ./web/.next
 COPY --from=builder --chown=nextjs:nodejs /app/web/.next/static ./web/.next/static
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/drizzle ./drizzle
@@ -44,4 +44,4 @@ EXPOSE 3000
 ENV PORT 3000
 WORKDIR /app/web
 
-CMD HOSTNAME="0.0.0.0" node server.js
+CMD npm run start

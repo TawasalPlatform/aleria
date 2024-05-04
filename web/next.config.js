@@ -2,7 +2,6 @@ const { withSentryConfig } = require("@sentry/nextjs");
 
 const nextConfig = {
   reactStrictMode: true, // Enable React strict mode for improved error handling
-  output: "standalone",
   swcMinify: true, // Enable SWC minification for improved performance
   images: {
     remotePatterns: [
