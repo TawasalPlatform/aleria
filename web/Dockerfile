@@ -34,6 +34,7 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/drizzle ./drizzle
 COPY --from=builder /app/web/node_modules ./web/node_modules
 COPY --from=builder /app/web/package.json ./web/package.json
+COPY --from=builder /app/web/next.config.js ./web/next.config.js
 
 RUN mkdir -p /app/web/public
 RUN chown -R nextjs:nodejs /app/web/public/ # cyka blyat
