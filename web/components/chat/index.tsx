@@ -45,10 +45,8 @@ interface ChatProps {
   docs?: Doc[];
 }
 
-const audioContext = new AudioContext();
-
 export function Chat({ agent, initialMessages, docs }: ChatProps) {
-  console.log({ agent });
+  const [audioContext] = useState(new AudioContext());
 
   const [streamStarted, setStreamStarted] = useState<boolean>(false);
   const [isVoiceActivated, setVoiceActivated] = useState(false);
