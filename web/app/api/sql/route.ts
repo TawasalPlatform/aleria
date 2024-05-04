@@ -23,6 +23,9 @@ export async function GET(req: Request) {
   } catch (error) {
     logger.error("/api/sql → error", { error });
 
-    return Response.json({ message: "Internal Server Error" }, { status: 500 });
+    return Response.json(
+      { message: "Internal Server Error", error: error },
+      { status: 500 },
+    );
   }
 }

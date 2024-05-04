@@ -14,12 +14,13 @@ export const SqlQuery = ({
 }) => {
   return (
     <div className="flex flex-col gap-3 max-w-[600px]">
-      <p className="text-primary mb-1">
-        <ChevronRight size={20} className="mr-1" /> Retrieved from database by
+      <p className="text-primary mb-1 flex align-middle items-center">
+        <ChevronRight size={20} className="mr-.5" /> Retrieved from database by
         SQL query:
       </p>
-      <p className="text-muted mb-2">&quot;{query}&quot;</p>
       <JsonToTable obj={data} />
+
+      <p className="text-muted-foreground text-xs mb-2">&quot;{query}&quot;</p>
     </div>
   );
 };
