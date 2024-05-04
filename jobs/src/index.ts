@@ -1,4 +1,5 @@
 import { client } from "@/trigger";
+import { serve } from "@hono/node-server";
 import { createMiddleware } from "@trigger.dev/hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
@@ -86,7 +87,7 @@ app.onError((err, c) => {
   return c.text("Error!");
 });
 
-export default {
+serve({
   port: 4444,
   fetch: app.fetch,
-};
+});
