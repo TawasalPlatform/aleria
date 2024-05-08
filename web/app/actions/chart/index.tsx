@@ -57,7 +57,13 @@ export const RenderChart = ({
   const chartOptions = {
     data: chartData,
     theme: chartTheme,
-    series: options,
+    //@ts-expect-error idk
+    series: options.map((series) => {
+      return {
+        ...series,
+        connectMissingData: true,
+      };
+    }),
     background: {
       fill: "rgb(30, 41, 59)",
     },
