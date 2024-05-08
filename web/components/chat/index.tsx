@@ -161,7 +161,7 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
         // ref={chatRef}
         className="w-full pwa:h-screen h-dvh relative overflow-auto flex flex-col"
       >
-        <div className={cn("sticky left-0 right-0 top-0")}>
+        <div className={cn("sticky left-0 right-0 top-0 z-[3]")}>
           <Header
             agent={agent}
             isLoading={isLoading}
