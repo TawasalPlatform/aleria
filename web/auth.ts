@@ -8,9 +8,7 @@ import { z } from "zod";
 
 async function getUser(email: string) {
   try {
-    const user = await queries.findUser(email);
-
-    return user;
+    return await queries.findUser(email);
   } catch (error) {
     logger.error("Failed to fetch user:", { error });
   }

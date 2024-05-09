@@ -4,15 +4,6 @@ import { agents, logs } from "@aleria/drizzle";
 export type Agent = typeof agents.$inferSelect;
 export type Log = typeof logs.$inferSelect & { extra: any };
 
-export type Document = {
-  object: unknown;
-  doc_id: string;
-  doc_metadata: {
-    file_name: string;
-    [key: string]: unknown;
-  };
-};
-
 export interface ChatMessage {
   role: string;
   content: string;
@@ -24,39 +15,6 @@ export interface ChatQuery {
   messages: ChatMessage[];
   max_tokens?: number;
   stream?: boolean;
-}
-
-export interface Chunk {
-  object: unknown;
-  score: number;
-  document: Document;
-  text: string;
-  previous_texts: string[];
-  next_texts: string[];
-}
-
-export interface ChatCompletion {
-  id: string;
-  object: string;
-  created: number;
-  model: string;
-  choices: ChatChoice[];
-  usage: Usage;
-}
-
-interface ChatChoice {
-  index: number;
-  message: {
-    role: string;
-    content: string;
-  };
-  finish_reason: string;
-}
-
-interface Usage {
-  prompt_tokens: number;
-  total_tokens: number;
-  completion_tokens: number;
 }
 
 export type ToolArgs = {

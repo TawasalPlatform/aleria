@@ -1,26 +1,3 @@
-export type Document = {
-  object: unknown;
-  doc_id: string;
-  doc_metadata: {
-    file_name: string;
-    [key: string]: unknown;
-  };
-};
-
-export function filterDocumentsByFileName(
-  data: Document[],
-  fileName: string,
-): string[] {
-  return data
-    .filter(
-      (item) =>
-        item.object === "ingest.document" &&
-        item.doc_metadata &&
-        item.doc_metadata.file_name === fileName,
-    )
-    .map((item) => item.doc_id);
-}
-
 export type TreeNode = {
   isFile: boolean;
   path: string;
