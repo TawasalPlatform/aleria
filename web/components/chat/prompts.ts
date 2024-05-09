@@ -42,6 +42,15 @@ Changelog of you, Aleria:
 export const actionsFewShot = [
   {
     role: "user",
+    content: "Hello",
+  },
+  {
+    role: "assistant",
+    content:
+      "Hello! How can I assist you today?",
+  },
+  {
+    role: "user",
     content: "search online about latest LLM updates",
   },
   {
