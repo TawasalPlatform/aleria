@@ -118,48 +118,15 @@ export const ingestFile = client.defineJob({
       throw Error("we can process only " + parseable.join(", "));
     }
 
-    if (ext === ".xlsx" || ext === ".xls") {
-      await parseFileJob.invoke(`parsing xlsx ${fileName} by sheets`, {
+    if (parseable.includes(ext)) {
+      await parseFileJob.invoke(`parsing ${ext} ${fileName} by pages`, {
         filePath,
         fileName,
         parentId,
         id,
         ext,
         agentId,
-      });
-    }
-
-    if (ext === ".pptx") {
-      await parseFileJob.invoke(`parsing pptx ${fileName} by slides`, {
-        filePath,
-        fileName,
-        parentId,
-        id,
-        ext,
-        agentId,
-      });
-    }
-
-    if (ext === ".pdf") {
-      await parseFileJob.invoke(`parsing pdf ${fileName} by pages`, {
-        filePath,
-        fileName,
-        parentId,
-        id,
-        ext,
-        agentId,
-      });
-    }
-
-    if (ext === ".docx") {
-      await parseFileJob.invoke(`parsing docx ${fileName} by pages`, {
-        filePath,
-        fileName,
-        parentId,
-        id,
-        ext,
-        agentId,
-      });
+      })
     }
 
     if (ext === ".msg") {
