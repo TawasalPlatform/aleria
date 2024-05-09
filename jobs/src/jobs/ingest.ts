@@ -114,54 +114,52 @@ export const ingestFile = client.defineJob({
     const ext = path.parse(filePath).ext.toLowerCase();
     await io.logger.debug("payload & ext", { payload, ext });
 
-    if (!parseable.includes(ext)) {
-      throw Error("we can process only " + parseable.join(", "));
-    }
-
     if (parseable.includes(ext)) {
-      await parseFileJob.invoke(`parsing ${ext} ${fileName} by pages`, {
-        filePath,
-        fileName,
-        parentId,
-        id,
-        ext,
-        agentId,
-      })
-    }
-
-    if (ext === ".msg") {
-      const msgFileBuffer = fs.readFileSync(filePath);
-      const msgBuffer = new MsgReader(msgFileBuffer as unknown as ArrayBuffer);
-
-      const msg = removeKeys(msgBuffer.getFileData(), [
-        "headers",
-        "compressedRtf",
-      ]);
-
-      const content = JSON.stringify(msg);
-
-      await summarizeJob.invokeAndWaitForCompletion(`summarize ${fileName}`, {
-        id,
-        ext,
-        content,
-      });
-
-      await createEmbedding.invokeAndWaitForCompletion(
-        `create embedding for ${fileName}`,
-        {
+      if (ext === ".csv") {
+        await insertCsvJob.invoke(`inserting csv ${fileName} in clickhouse`, {
+          filePath,
+          fileName,
+          parentId,
           id,
-          content,
-        },
-      );
-    }
+        });
+      }
 
-    if (ext === ".csv") {
-      await insertCsvJob.invoke(`inserting csv ${fileName} in clickhouse`, {
-        filePath,
-        fileName,
-        parentId,
-        id,
-      });
+      if (ext === ".msg") {
+        const msgFileBuffer = fs.readFileSync(filePath);
+        const msgBuffer = new MsgReader(msgFileBuffer as unknown as ArrayBuffer);
+
+        const msg = removeKeys(msgBuffer.getFileData(), [
+          "headers",
+          "compressedRtf",
+        ]);
+
+        const content = JSON.stringify(msg);
+
+        await summarizeJob.invokeAndWaitForCompletion(`summarize ${fileName}`, {
+          id,
+          ext,
+          content,
+        });
+
+        await createEmbedding.invokeAndWaitForCompletion(
+          `create embedding for ${fileName}`,
+          {
+            id,
+            content,
+          },
+        );
+      } else {
+        await parseFileJob.invoke(`parsing ${ext} ${fileName} by pages`, {
+          filePath,
+          fileName,
+          parentId,
+          id,
+          ext,
+          agentId,
+        })
+      }
+    } else {
+      throw Error("we can process only " + parseable.join(", "));
     }
 
     // await summarizeFolders.invokeAndWaitForCompletion("summarizing folders", {

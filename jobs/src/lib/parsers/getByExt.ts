@@ -20,5 +20,7 @@ export const getParserByExt = async (ext: string, filePath: string) => {
       return parseTxt(filePath);
     case ".html":
       return parseTxt(filePath);
+    case ".json":
+      return parseTxt(filePath);
   }
 };
