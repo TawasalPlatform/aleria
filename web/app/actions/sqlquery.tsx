@@ -9,7 +9,7 @@ export const SqlQuery = ({
   data,
   query,
 }: {
-  data: any;
+  data: unknown;
   query: string | undefined;
 }) => {
   return (
