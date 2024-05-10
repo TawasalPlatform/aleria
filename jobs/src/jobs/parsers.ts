@@ -95,7 +95,7 @@ export const parseFileJob = client.defineJob({
 
     await summarizeJob.invokeAndWaitForCompletion(`summarize ${fileName}`, {
       id,
-      ext: ".csv",
+      ext: ext,
       content: content,
     });
 
