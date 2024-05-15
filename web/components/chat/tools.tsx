@@ -90,7 +90,7 @@ export const Tools = (props: { tools: ToolCalls; agent: Agent }) => {
             return (
               <SqlQuery
                 key={key}
-                data={result}
+                data={result?.data}
                 query={lastUpdate?.arguments?.query}
               />
             );

@@ -40,6 +40,7 @@ export type ToolResult = {
   imageURL?: string;
   videoURL?: string;
   description?: string[];
+  data?: any[];
 };
 
 export type ToolCall = {

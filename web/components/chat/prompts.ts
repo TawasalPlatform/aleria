@@ -191,7 +191,7 @@ export const getRetrieveAction = (docs: Doc[] | null) => {
   });
 
   const action = `
-  - Use this function if user asks anything about contents in files or documents or database, this is function of search in them: \{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/retrieve',query:"user_query",doc_ids:[${docIDs}]}}\;
+  - Use this function if user asks anything about contents in files or documents, this is function of search in them: \{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/retrieve',query:"user_query",doc_ids:[${docIDs}]}}\;
 
   ${csvs && csvs.length > 0 && `Request to docs in database: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/sql', query: "sql query"}}\`` + csvs.map(({ summary }) => summary).join(" ")}
   `;
