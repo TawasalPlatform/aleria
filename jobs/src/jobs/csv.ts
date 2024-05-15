@@ -78,9 +78,6 @@ export const insertCsvJob = client.defineJob({
         table: tableName,
         values: fileStream,
         format: "CSVWithNames",
-        clickhouse_settings: {
-          input_format_allow_errors_num: "99999999999999",
-        },
       });
     });
 
