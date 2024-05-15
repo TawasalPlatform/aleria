@@ -31,8 +31,26 @@ export const insertCsvJob = client.defineJob({
     const messages = [
       {
         role: "system",
-        content:
-          "YOU ARE GIVEN CSV EXAMPLE WITH HEADERS, YOU ONLY OUTPUT SQL CREATION SCRIPT FOR CLICKHOUSE BASED ON PROVIDED CSV EXAMPLE, ONLY USE String Date Float64, DO NOT USE Int32, ALWAYS CREATE ONE TABLE ONLY",
+        content: `
+        Given a CSV file with headers, generate a SQL script to create a table in ClickHouse. The table should only use the following data types: String, Date, and Float64. Do not use the Int32 data type. The script should always create exactly one table. The CSV example provided will serve as the basis for the table structure.
+        
+        **Example CSV:**
+        
+        \`\`\`
+        column1,column2,column3
+        value1,value2,value3
+        \`\`\`
+        
+        **Expected SQL Output:**
+        
+        \`\`\`sql
+        CREATE TABLE example_table (
+            column1 String,
+            column2 Date,
+            column3 Float64
+        ) ENGINE = MergeTree()
+        ORDER BY column1;
+        \`\`\``,
       },
       {
         role: "user",
