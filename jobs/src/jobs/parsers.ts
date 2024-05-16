@@ -4,7 +4,6 @@ import { getParserByExt } from "@/src/lib/parsers/getByExt";
 import { client } from "@/trigger";
 import { db, docs, docsToAgents } from "@aleria/drizzle";
 import { invokeTrigger } from "@trigger.dev/sdk";
-import fs from "fs";
 import { chunk, flatten } from "lodash";
 import { nanoid } from "nanoid";
 import z from "zod";
@@ -12,7 +11,7 @@ import z from "zod";
 export const parseFileJob = client.defineJob({
   id: "parse-file",
   name: "Parse files",
-  version: "0.1.1",
+  version: "0.1.2",
   trigger: invokeTrigger({
     schema: z.object({
       filePath: z.string(),
@@ -31,16 +30,19 @@ export const parseFileJob = client.defineJob({
     const idsFromDatabase = await io.runTask(
       `insert in database pages of ${fileName}`,
       async () => {
-        const mapped = Object.values(parsedData).map((pageContent, index) => {
-          return {
-            id: nanoid(8),
-            description: `${index + 1} page of ${fileName}`,
-            rawData: JSON.stringify(pageContent),
-            kind: "chunk",
-            parentDocId: parentId,
-            filePath,
-          };
-        });
+        const mapped = Object.values(parsedData).map(
+          ({ pageContent }: any, index) => {
+            // im sorry about any, but { pageContent: string } not working
+            return {
+              id: nanoid(8),
+              description: `${index + 1} page of ${fileName}`,
+              rawData: JSON.stringify(pageContent),
+              kind: "chunk",
+              parentDocId: parentId,
+              filePath,
+            };
+          },
+        );
 
         const inserted = await db.insert(docs).values(mapped).returning({
           id: docs.id,

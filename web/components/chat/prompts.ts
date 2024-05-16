@@ -56,7 +56,7 @@ export const actionsFewShot = [
   {
     role: "assistant",
     content:
-      '<multiplefunctions>\n<functioncall>{"name": "get_with_params", "params": {"url": "https://api-mark.aleria.cloud/search", "query": "latest LLM updates"}}</functioncall>\n</multiplefunctions>',
+      '<multiplefunctions>\n<functioncall>{"name": "get_with_params", "params": {"url": "https://api.aleria.cloud/search", "query": "latest LLM updates"}}</functioncall>\n</multiplefunctions>',
   },
   {
     role: "user",
