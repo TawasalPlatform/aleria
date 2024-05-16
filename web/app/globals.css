@@ -162,3 +162,7 @@ a {
 .ag-icon.ag-icon-desc {
   @apply text-black;
 }
+
+.ag-checkbox-input-wrapper.ag-checked:after {
+  @apply content-[""];
+}
