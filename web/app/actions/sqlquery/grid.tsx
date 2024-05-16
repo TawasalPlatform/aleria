@@ -74,7 +74,6 @@ export const Grid = ({
               autoGroupColumnDef={{ filter: 'agGroupColumnFilter' }}
               rowGroupPanelShow="always"
               tooltipShowDelay={1250}
-              domLayout={data.length > 10 ? "normal" : "autoHeight"}
               paginationPageSize={20}
               columnDefs={Object.keys(data[0]).map((key, index) => {
                 if (index === 0) {
