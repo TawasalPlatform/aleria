@@ -52,8 +52,11 @@ export default auth((req: NextAuthRequest) => {
     );
   }
 
-  if (isLogsRoute && nextUrl.host !== "localhost:3000") {
-    if (whitelist.includes(req.auth?.user.email)) {
+  if (isLogsRoute) {
+    if (
+      whitelist.includes(req.auth?.user.email) ||
+      nextUrl.host === "localhost:3000"
+    ) {
       return;
     }
     return Response.redirect(new URL(`/`, nextUrl.toString()));
