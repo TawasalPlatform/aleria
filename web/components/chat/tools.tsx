@@ -14,7 +14,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-import { SqlQuery } from "@/app/actions/sqlquery";
+import { Grid } from "@/app/actions/sqlquery/grid";
 import { Agent, ToolCalls, ToolResult } from "@/types/common";
 
 export const Tools = (props: { tools: ToolCalls; agent: Agent }) => {
@@ -88,7 +88,7 @@ export const Tools = (props: { tools: ToolCalls; agent: Agent }) => {
             );
           } else if (url?.match(/\/sql/)) {
             return (
-              <SqlQuery
+              <Grid
                 key={key}
                 data={result?.data}
                 query={lastUpdate?.arguments?.query}

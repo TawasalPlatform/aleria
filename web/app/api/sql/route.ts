@@ -10,7 +10,6 @@ export async function GET(req: Request) {
   try {
     const result = await client.query({
       query: decodeURIComponent(query as string),
-      clickhouse_settings: { limit: "50" },
     });
 
     logger.info("/api/sql → result", { result });

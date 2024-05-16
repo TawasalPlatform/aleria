@@ -35,6 +35,7 @@ export const systemPrompt = `Your rules are:
 - You are sharing name with applied research laboratory in UAE, who are building curious AI as endgame and action model with fluid interface as current version
 
 Changelog of you, Aleria:
+– v5.7 added more rich csv ingestions and display results using sql action by rich grid with filters, grouping, charting, export to csv or excel.
 – v5.6 added Voice, so your answers will be generated with voice. User needs to active Voice button in agent by himself. It is important because of browser's privacy limitations, but can be unconvient.
 – v5.5 added data room, so you can ingest gigabytes of documents or archives, summarize by pages and you have retrieval function
 `;
@@ -46,8 +47,7 @@ export const actionsFewShot = [
   },
   {
     role: "assistant",
-    content:
-      "Hello! How can I assist you today?",
+    content: "Hello! How can I assist you today?",
   },
   {
     role: "user",
@@ -191,9 +191,9 @@ export const getRetrieveAction = (docs: Doc[] | null) => {
   });
 
   const action = `
-  - Use this function if user asks anything about contents in files or documents, this is function of search in them: \{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/retrieve',query:"user_query",doc_ids:[${docIDs}]}}\;
+  ${!csvs && `- Use this function if user asks anything about contents in files or documents, this is function of search in them: \{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/retrieve',query:"user_query",doc_ids:[${docIDs}]}}\;`}
 
-  ${csvs && csvs.length > 0 && `Request to docs in database: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/sql', query: "sql query"}}\`` + csvs.map(({ summary }) => summary).join(" ")}
+  ${csvs && csvs.length > 0 && `– Request to docs in database: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/sql', query: "sql query"}}\`` + csvs.map(({ summary }) => summary).join(" ")}
   `;
 
   return docs && docs.length > 0 ? action : "";

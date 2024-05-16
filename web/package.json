@@ -1,6 +1,6 @@
 {
   "name": "@aleria/web",
-  "version": "5.6-alpha",
+  "version": "5.7",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -52,8 +52,10 @@
     "@xyflow/react": "^12.0.0-next.12",
     "add": "^2.0.6",
     "ag-charts-react": "9.2.1",
-    "ag-grid-community": "^31.3.1",
-    "ag-grid-react": "31.2.1",
+    "ag-grid-charts-enterprise": "^31.3.2",
+    "ag-grid-community": "~31.3.2",
+    "ag-grid-enterprise": "~31.3.2",
+    "ag-grid-react": "~31.3.2",
     "ai": "2.2.29",
     "bcrypt-ts": "^5.0.2",
     "class-variance-authority": "^0.7.0",

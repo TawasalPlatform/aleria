@@ -4,7 +4,7 @@ services:
     restart: always
     command: -c 'max_connections=1000' -c 'shared_buffers=1GB'
     env_file:
-      - .env
+      - .env.db
     volumes:
       - db_data:/var/lib/postgresql/data
     networks:
@@ -82,7 +82,7 @@ services:
     image: clickhouse/clickhouse-server
     restart: always
     env_file:
-      - .env
+      - .env.db
     networks:
       - aleria
 

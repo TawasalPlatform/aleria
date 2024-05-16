@@ -12,7 +12,7 @@ import z from "zod";
 export const insertCsvJob = client.defineJob({
   id: "insert-csv",
   name: "Insert csv file",
-  version: "0.1.4",
+  version: "0.1.6",
   trigger: invokeTrigger({
     schema: z.object({
       filePath: z.string(),
@@ -32,25 +32,27 @@ export const insertCsvJob = client.defineJob({
       {
         role: "system",
         content: `
-        Given a CSV file with headers, generate a SQL script to create a table in ClickHouse. The table should only use the following data types: String, Date, and Float64. Do not use the Int32 data type. The script should always create exactly one table. The CSV example provided will serve as the basis for the table structure.
-        
-        **Example CSV:**
-        
-        \`\`\`
-        column1,column2,column3
-        value1,value2,value3
-        \`\`\`
-        
-        **Expected SQL Output:**
-        
-        \`\`\`sql
-        CREATE TABLE example_table (
-            column1 String,
-            column2 Date,
-            column3 Float64
-        ) ENGINE = MergeTree()
-        ORDER BY column1;
-        \`\`\``,
+
+Given a CSV file with headers, generate a SQL script to create a table in ClickHouse. The table should only use the following data types: String, Date, and Float64. Do not use the Int32 data type. The script should always create exactly one table. Ensure that the table name does not include special characters such as parentheses. The CSV example provided will serve as the basis for the table structure.
+
+**Example CSV:**
+
+\`\`\`
+column1,column2,column3
+value1,value2,value3
+\`\`\`
+
+**Expected response:**
+
+\`\`\`sql
+CREATE TABLE example_table (
+    column1 String,
+    column2 Date,
+    column3 Float64
+) ENGINE = MergeTree()
+ORDER BY column1;
+\`\`\`
+`,
       },
       {
         role: "user",
@@ -74,11 +76,20 @@ export const insertCsvJob = client.defineJob({
     });
 
     await io.runTask(`insert data in clickhouse`, async () => {
-      await clickhouse.insert({
+      const result = await clickhouse.insert({
         table: tableName,
         values: fileStream,
         format: "CSVWithNames",
+        clickhouse_settings: {
+          throw_on_unsupported_query_inside_transaction: 1,
+        },
       });
+
+      io.logger.debug("result", { result });
+
+      if (!result.executed) {
+        throw new Error("Insert failed!");
+      }
     });
 
     await io.runTask(`update in database info of ${fileName}`, async () => {

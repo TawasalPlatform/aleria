@@ -92,19 +92,14 @@ export const Message = ({
           {role === "user" && (
             <button
               className="mr-2 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
-              onClick={() =>
-                startEdit(messages[messages.length - 2].content, index)
-              }
+              onClick={() => startEdit(content, index)}
             >
               <Pencil size={16} />
             </button>
           )}
 
-          <div>
+          <div className="w-full">
             <Tools tools={tools} agent={agent} />
-            {/* {role === "assistant" && (
-              <AudioPlay content={content} key={index} />
-            )} */}
 
             <MessageBox role={role}>
               {role === "user" ? (

@@ -8,6 +8,7 @@ api/search/__pycache__
 api/report.csv
 
 .env
+.env.db
 .env.trigger
 
 node_modules
