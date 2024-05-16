@@ -182,18 +182,22 @@ ${
 };
 
 export const getRetrieveAction = (docs: Doc[] | null) => {
-  const docIDs = docs?.map(({ id }) => `'${id}'`).join(", ");
-
   const csvs = docs?.filter(({ filePath }) => {
     const ext = path.parse(filePath).ext.toLowerCase();
 
     return ext === ".csv";
   });
 
-  const action = `
-  ${!csvs && `- Use this function if user asks anything about contents in files or documents, this is function of search in them: \{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/retrieve',query:"user_query",doc_ids:[${docIDs}]}}\;`}
+  const notCsvs = docs?.filter(({ filePath }) => {
+    const ext = path.parse(filePath).ext.toLowerCase();
 
-  ${csvs && csvs.length > 0 && `– Request to docs in database: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/sql', query: "sql query"}}\`` + csvs.map(({ summary }) => summary).join(" ")}
+    return ext !== ".csv";
+  });
+
+  const action = `
+  ${notCsvs && notCsvs.length > 0 && `- Use this function if user asks anything about contents in files or documents, this is function of search in them: \{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/retrieve',query:"user_query",doc_ids:[${notCsvs.map(({ id }) => `'${id}'`).join(", ")}}\;`}
+
+  ${csvs && csvs.length > 0 && `– Search in table structured database using sql: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/sql', query: "sql query"}}\`` + csvs.map(({ summary }) => summary).join(" ")}
   `;
 
   return docs && docs.length > 0 ? action : "";
