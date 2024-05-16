@@ -28,6 +28,8 @@ export const insertCsvJob = client.defineJob({
     const fileStream = fs.createReadStream(resolvedPath);
     const content = await getCsvExample(resolvedPath);
 
+    await io.logger.debug("example csv content", { content });
+
     const messages = [
       {
         role: "system",
@@ -70,6 +72,8 @@ export const insertCsvJob = client.defineJob({
 
     await io.runTask(`create table in clickhouse`, async () => {
       const createTableSql = `CREATE TABLE IF NOT EXISTS ${tableName} (${fields}) ENGINE = Memory;`;
+      await io.logger.debug("table creation query", { createTableSql });
+
       await clickhouse.query({ query: createTableSql });
     });
 
@@ -78,12 +82,9 @@ export const insertCsvJob = client.defineJob({
         table: tableName,
         values: fileStream,
         format: "CSVWithNames",
-        clickhouse_settings: {
-          throw_on_unsupported_query_inside_transaction: 1,
-        },
       });
 
-      io.logger.debug("result", { result });
+      await io.logger.debug("result", { result });
 
       if (!result.executed) {
         throw new Error("Insert failed!");
