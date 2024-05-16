@@ -154,3 +154,11 @@ a {
 .ag-icon-menu {
   @apply text-foreground;
 }
+
+.ag-icon.ag-icon-asc {
+  @apply text-black;
+}
+
+.ag-icon.ag-icon-desc {
+  @apply text-black;
+}
