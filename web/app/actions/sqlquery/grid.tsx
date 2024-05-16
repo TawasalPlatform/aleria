@@ -1,13 +1,15 @@
 import { QueryStatusPanel } from "@/app/actions/sqlquery/status-bar";
 import "ag-grid-charts-enterprise";
-import { LicenseManager } from "ag-grid-charts-enterprise";
 import { StatusPanelDef } from "ag-grid-community";
+import "ag-grid-charts-enterprise";
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-quartz.css";
 import "ag-grid-enterprise";
 import { AgGridReact } from "ag-grid-react";
 import { ChevronRight } from "lucide-react";
-import { useTheme } from "next-themes";
+import "../theme.css";
+import "@/app/globals.css";
+import { LicenseManager } from "ag-grid-charts-enterprise";
 import { useMemo } from "react";
 import "../theme.css";
 
@@ -26,7 +28,6 @@ export const Grid = ({
   data: any[] | undefined;
   query: string | undefined;
 }) => {
-  const { theme } = useTheme();
 
   const statusBar = useMemo<{
     statusPanels: StatusPanelDef[];
@@ -56,9 +57,7 @@ export const Grid = ({
             by SQL query
           </p>
           <div
-            className={
-              theme === "dark" ? "ag-theme-quartz-auto-dark" : "ag-theme-custom"
-            }
+            className={"ag-theme-custom"}
             style={{ height: 600, width: "100%" }}
           >
             <AgGridReact
@@ -72,7 +71,7 @@ export const Grid = ({
               groupAllowUnbalanced
               statusBar={statusBar}
               reactiveCustomComponents
-              autoGroupColumnDef={{ filter: "agGroupColumnFilter" }}
+              autoGroupColumnDef={{ filter: 'agGroupColumnFilter' }}
               rowGroupPanelShow="always"
               tooltipShowDelay={1250}
               paginationPageSize={20}
@@ -84,10 +83,11 @@ export const Grid = ({
                     pivot: true,
                     checkboxSelection: true,
                     enableRowGroup: true,
-                    filter: "agMultiColumnFilter",
+                    filter: 'agMultiColumnFilter',
+                    chartDataType: 'category',
                     filterParams: {
                       applyMiniFilterWhileTyping: true,
-                    },
+                    }
                   };
                 } else {
                   return {
@@ -95,10 +95,11 @@ export const Grid = ({
                     headerName: key,
                     pivot: true,
                     enableRowGroup: true,
-                    filter: "agMultiColumnFilter",
+                    filter: 'agMultiColumnFilter',
+                    chartDataType: 'series',
                     filterParams: {
                       applyMiniFilterWhileTyping: true,
-                    },
+                    }
                   };
                 }
               })}

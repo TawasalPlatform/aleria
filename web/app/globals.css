@@ -90,3 +90,67 @@ select,
 a {
   -webkit-tap-highlight-color: transparent;
 }
+
+.ag-column-drop-horizontal-empty-message {
+  @apply text-black;
+}
+
+.ag-icon {
+  @apply text-foreground;
+}
+
+.ag-header-cell-label {
+  @apply text-black;
+}
+
+.ag-header-cell-text {
+  @apply text-black;
+}
+
+.ag-list {
+  @apply bg-background opacity-[100%];
+}
+
+.ag-header-icon {
+  @apply text-black;
+}
+
+.ag-menu-option-part {
+  @apply text-foreground;
+}
+
+.ag-header-cell-text {
+  @apply text-black;
+}
+
+.ag-column-drop-cell-text {
+  @apply text-black;
+}
+
+.ag-menu {
+  @apply bg-background opacity-[100%];
+}
+
+.ag-header-icon .ag-icon-menu {
+  @apply text-black;
+}
+
+.ag-icon.ag-icon-cancel {
+  @apply text-black;
+}
+
+.ag-icon.ag-icon-grip {
+  @apply text-black;
+}
+
+.ag-icon.ag-icon-small-right {
+  @apply text-black;
+}
+
+.ag-icon.ag-column-drop-icon {
+  @apply text-black;
+}
+
+.ag-icon-menu {
+  @apply text-foreground;
+}
