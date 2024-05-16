@@ -94,7 +94,7 @@
     --ag-toggle-button-switch-background-color: var(--ag-background-color);
     --ag-checkbox-border-width: 1px;
     --ag-checkbox-border-radius: var(--ag-border-radius);
-    --ag-checkbox-unchecked-background-color: var(--ag-background-color);
+    --ag-checkbox-unchecked-background-color: var(--foreground);
     --ag-checkbox-unchecked-border-color: var(--foreground);
     --ag-checkbox-checked-background-color: var(--ag-accent-color);
     --ag-checkbox-checked-border-color: var(--ag-accent-color);
