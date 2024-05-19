@@ -3,6 +3,9 @@
 import { Agent } from "@/types/common";
 import { useChat } from "ai/react";
 
+import { Doc } from "@/app/agents/[id]/docs/tree/page";
+import { messages } from "@aleria/drizzle";
+import { Message as MessageType } from "ai";
 import {
   FormEvent,
   LegacyRef,
@@ -11,10 +14,6 @@ import {
   useRef,
   useState,
 } from "react";
-
-import { Doc } from "@/app/agents/[id]/docs/tree/page";
-import { messages } from "@aleria/drizzle";
-import { Message as MessageType } from "ai";
 
 import { cn } from "@/lib/utils";
 import bg from "@/public/aleria.svg";
@@ -112,6 +111,7 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
   const [editedMsgIndex, setEditedIndex] = useState<number>(0);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const chatRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -151,6 +151,15 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
     }),
   }));
 
+  useEffect(() => {
+    if (chatRef.current) {
+      chatRef.current.scrollTo({
+        top: chatRef.current.scrollHeight,
+        behavior: "instant",
+      });
+    }
+  }, []);
+
   return (
     <div
       className="relative"
@@ -158,7 +167,7 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
     >
       {canDrop && <Dropzone />}
       <div
-        // ref={chatRef}
+        ref={chatRef}
         className="w-full pwa:h-screen h-dvh relative overflow-auto flex flex-col"
       >
         <div className={cn("sticky left-0 right-0 top-0 z-[3]")}>
