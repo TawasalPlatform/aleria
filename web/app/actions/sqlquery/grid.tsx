@@ -1,15 +1,14 @@
 import { QueryStatusPanel } from "@/app/actions/sqlquery/status-bar";
+import "@/app/globals.css";
 import "ag-grid-charts-enterprise";
-import { GridApi, StatusPanelDef } from "ag-grid-community";
+import { GridReadyEvent, StatusPanelDef } from "ag-grid-community";
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-quartz.css";
 import "ag-grid-enterprise";
+import { LicenseManager } from "ag-grid-enterprise";
 import { AgGridReact } from "ag-grid-react";
 import { ChevronRight } from "lucide-react";
-import "../theme.css";
-import "@/app/globals.css";
-import { LicenseManager } from "ag-grid-charts-enterprise";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import "../theme.css";
 
 LicenseManager.setLicenseKey(
@@ -27,7 +26,7 @@ export const Grid = ({
   data: any[] | undefined;
   query: string | undefined;
 }) => {
-
+  const [containerHeight, setContainerHeight] = useState<number>();
   const statusBar = useMemo<{
     statusPanels: StatusPanelDef[];
   }>(() => {
@@ -47,6 +46,15 @@ export const Grid = ({
     };
   }, []);
 
+  const onGridReady = (params: GridReadyEvent) => {
+    const renderedRowCount = params.api.getDisplayedRowCount();
+    if (renderedRowCount < 14) {
+      setContainerHeight(180 + 30 * renderedRowCount);
+    } else {
+      setContainerHeight(600);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-3 w-full">
       {data && data[0] ? (
@@ -57,7 +65,7 @@ export const Grid = ({
           </p>
           <div
             className={"ag-theme-custom"}
-            style={{ height: 600, width: "100%" }}
+            style={{ height: containerHeight, width: "100%" }}
           >
             <AgGridReact
               rowData={data}
@@ -67,10 +75,11 @@ export const Grid = ({
               enableCharts
               enableRangeSelection
               enableRangeHandle
+              onGridReady={onGridReady}
               groupAllowUnbalanced
               statusBar={statusBar}
               reactiveCustomComponents
-              autoGroupColumnDef={{ filter: 'agGroupColumnFilter' }}
+              autoGroupColumnDef={{ filter: "agGroupColumnFilter" }}
               rowGroupPanelShow="always"
               tooltipShowDelay={1250}
               paginationPageSize={20}
@@ -82,11 +91,11 @@ export const Grid = ({
                     pivot: true,
                     checkboxSelection: true,
                     enableRowGroup: true,
-                    filter: 'agMultiColumnFilter',
-                    chartDataType: 'category',
+                    filter: "agMultiColumnFilter",
+                    chartDataType: "category",
                     filterParams: {
                       applyMiniFilterWhileTyping: true,
-                    }
+                    },
                   };
                 } else {
                   return {
@@ -94,11 +103,11 @@ export const Grid = ({
                     headerName: key,
                     pivot: true,
                     enableRowGroup: true,
-                    filter: 'agMultiColumnFilter',
-                    chartDataType: 'series',
+                    filter: "agMultiColumnFilter",
+                    chartDataType: "series",
                     filterParams: {
                       applyMiniFilterWhileTyping: true,
-                    }
+                    },
                   };
                 }
               })}
