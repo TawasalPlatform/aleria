@@ -74,6 +74,7 @@ export const Grid = ({
               pagination
               enableCharts
               enableRangeSelection
+              sideBar={"columns"}
               enableRangeHandle
               onGridReady={onGridReady}
               groupAllowUnbalanced

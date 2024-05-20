@@ -87,11 +87,11 @@
     --ag-toggle-button-height: 18px;
     --ag-toggle-button-border-width: 2px;
     --ag-toggle-button-on-border-color: var(--ag-accent-color);
-    --ag-toggle-button-on-background-color: var(--ag-accent-color);
-    --ag-toggle-button-off-border-color: color-mix(in srgb, var(--ag-background-color), var(--ag-foreground-color) 30%);
-    --ag-toggle-button-off-background-color: color-mix(in srgb, var(--ag-background-color), var(--ag-foreground-color) 30%);
+    --ag-toggle-button-on-background-color: var(--ag-background-color);
+    --ag-toggle-button-off-border-color: var(--ag-accent-color);
+    --ag-toggle-button-off-background-color: var(--ag-background-color);
     --ag-toggle-button-switch-border-color: var(--ag-toggle-button-off-border-color);
-    --ag-toggle-button-switch-background-color: var(--ag-background-color);
+    --ag-toggle-button-switch-background-color: var(--ag-accent-color);
     --ag-checkbox-border-width: 1px;
     --ag-checkbox-border-radius: var(--ag-border-radius);
     --ag-checkbox-unchecked-background-color: var(--ag-background-color);

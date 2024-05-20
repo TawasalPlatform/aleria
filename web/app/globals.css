@@ -91,7 +91,7 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-.ag-column-drop-horizontal-empty-message {
+.ag-column-drop-empty-message.ag-column-drop-horizontal-empty-message {
   @apply text-black;
 }
 
@@ -151,10 +151,6 @@ a {
   @apply text-black;
 }
 
-.ag-column-drop-empty-message {
-  @apply text-black;
-}
-
 .ag-icon.ag-column-drop-icon {
   @apply text-black;
 }
@@ -169,6 +165,14 @@ a {
 
 .ag-icon.ag-icon-desc {
   @apply text-black;
+}
+
+.ag-input-field-input.ag-toggle-button-input {
+  @apply bg-primary;
+}
+
+.ag-header.ag-pivot-on {
+  @apply bg-background text-foreground;
 }
 
 .ag-checkbox-input-wrapper.ag-checked:after {
