@@ -60,7 +60,7 @@
     --ag-value-change-delta-up-color: #43a047;
     --ag-value-change-delta-down-color: #e53935;
     --ag-value-change-value-highlight-background-color: #16a08580;
-    --ag-grid-size: 8px;
+    --ag-grid-size: 6px;
     --ag-font-size: 14px;
     --ag-row-height: calc(max(var(--ag-icon-size), var(--ag-font-size)) + var(--ag-grid-size) * 3.5 * var(--ag-row-vertical-padding-scale));
     --ag-row-vertical-padding-scale: 1;

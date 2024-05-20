@@ -115,6 +115,10 @@ a {
   @apply text-black;
 }
 
+.ag-menu-list {
+  @apply bg-background;
+}
+
 .ag-menu-option-part {
   @apply text-foreground;
 }
@@ -144,6 +148,10 @@ a {
 }
 
 .ag-icon.ag-icon-small-right {
+  @apply text-black;
+}
+
+.ag-column-drop-empty-message {
   @apply text-black;
 }
 
