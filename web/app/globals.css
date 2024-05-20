@@ -147,6 +147,10 @@ a {
   @apply text-black;
 }
 
+.ag-icon-grip.ag-drag-handle {
+  @apply text-foreground;
+}
+
 .ag-icon.ag-icon-small-right {
   @apply text-black;
 }
