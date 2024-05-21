@@ -179,6 +179,10 @@ a {
   @apply bg-background text-foreground;
 }
 
-.ag-checkbox-input-wrapper.ag-checked:after {
+.ag-checkbox-input-wrapper.ag-checked::after {
   @apply content-[""];
+}
+
+.ag-column-drop-cell {
+  @apply text-foreground bg-accent;
 }
