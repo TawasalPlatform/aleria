@@ -23,7 +23,11 @@ export const insertCsvJob = client.defineJob({
   }),
   run: async (payload, io) => {
     const { filePath, fileName, id } = payload;
-    const tableName = fileName + "_" + id;
+    const tableName =
+      fileName
+        .replace(/[^a-zA-Z\s]/g, "")
+        .replace(/\s/g, "_")
+        .toLowerCase() + id;
     const resolvedPath = path.resolve(process.cwd(), filePath);
     const fileStream = fs.createReadStream(resolvedPath);
     const content = await getCsvExample(resolvedPath);
@@ -34,7 +38,7 @@ export const insertCsvJob = client.defineJob({
       {
         role: "system",
         content: `
-        Given a CSV file with headers, generate a SQL script to create a table in ClickHouse. The table should only use the following data types: String, Date, and Float64. Do not use the Int32 data type. The script should always create exactly one table. The CSV example provided will serve as the basis for the table structure.
+        Given a CSV file with headers, generate a SQL script to create a table in ClickHouse. The table should only use the following data types: String, Date, and Float64. Do not use the Int32 data type. The script should always create exactly one table. Table column names should be lowercase and snakecase. The CSV example provided will serve as the basis for the table structure.
         
         **Example CSV:**
         
@@ -82,6 +86,9 @@ export const insertCsvJob = client.defineJob({
         table: tableName,
         values: fileStream,
         format: "CSVWithNames",
+        clickhouse_settings: {
+          format_csv_delimiter: ";",
+        },
       });
 
       await io.logger.debug("result", { result });
