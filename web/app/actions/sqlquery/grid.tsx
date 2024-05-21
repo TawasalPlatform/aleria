@@ -1,7 +1,7 @@
 import { QueryStatusPanel } from "@/app/actions/sqlquery/status-bar";
 import "@/app/globals.css";
 import "ag-grid-charts-enterprise";
-import { LicenseManager } from "ag-grid-charts-enterprise";
+import { LicenseManager } from "ag-grid-enterprise";
 import { GridReadyEvent, SideBarDef, StatusPanelDef } from "ag-grid-community";
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-quartz.css";

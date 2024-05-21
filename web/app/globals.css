@@ -186,3 +186,35 @@ a {
 .ag-column-drop-cell {
   @apply text-foreground bg-accent;
 }
+
+.ag-filter {
+  @apply bg-background;
+}
+
+.ag-column-select-header {
+  @apply bg-background;
+}
+
+.ag-virtual-list-viewport {
+  @apply bg-background;
+}
+
+.ag-select-list-item {
+  @apply bg-background opacity-[100%];
+}
+
+.ag-list-item.ag-select-list-item.ag-active-item {
+  @apply opacity-[100%] bg-accent;
+}
+
+.ag-icon.ag-icon-columns {
+  @apply text-black;
+}
+
+.ag-icon.ag-icon-filter {
+  @apply text-black;
+}
+
+.ag-icon.ag-icon-menu {
+  @apply text-black;
+}
