@@ -194,11 +194,19 @@ export const getRetrieveAction = (docs: Doc[] | null) => {
     return ext !== ".csv";
   });
 
-  const action = `
-  ${notCsvs && notCsvs.length > 0 && `- Use this function if user asks anything about contents in files or documents, this is function of search in them: \{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/retrieve',query:"user_query",doc_ids:[${notCsvs.map(({ id }) => `'${id}'`).join(", ")}}\;`}
+  const isNotCsvs = notCsvs && notCsvs.length > 0;
+  const isCsvs = csvs && csvs.length > 0;
 
-  ${csvs && csvs.length > 0 && `– Search in table structured database using sql: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/sql', query: "sql query"}}\`` + csvs.map(({ summary }) => summary).join(" ")}
-  `;
+  const action = `
+  ${isNotCsvs && `- Use this function if user asks anything about contents in files or documents, this is function of search in them: \{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/retrieve',query:"user_query",doc_ids:[${notCsvs.map(({ id }) => `'${id}'`).join(", ")}}\;`}
+
+  ${
+    isCsvs &&
+    `– Search in table structured database using sql: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/sql', query: "sql query"}}\`
+    ${csvs.map(({ summary }) => summary).join(" ")}`
+  }
+  Be thoughtful and create sql queries based only this schema, don't make up new columns besides provided. If user asks something relative dates, you must reason based on current date: ${currentDate}. If not asked about dates – don't use it.
+`;
 
   return docs && docs.length > 0 ? action : "";
 };

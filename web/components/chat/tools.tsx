@@ -104,7 +104,12 @@ export const Tools = (props: { tools: ToolCalls; agent: Agent }) => {
             );
           } else if (url && actionsPrompt.includes(url)) {
             return (
-              <Accordion type="single" collapsible className="mb-2 w-[60%]" key={key}>
+              <Accordion
+                type="single"
+                collapsible
+                className="mb-2 w-[60%]"
+                key={key}
+              >
                 <AccordionItem value="item-1">
                   <AccordionTrigger className="text-primary font-semibold py-2">
                     Used custom action
@@ -122,7 +127,12 @@ export const Tools = (props: { tools: ToolCalls; agent: Agent }) => {
 
           return (
             <>
-              <Accordion type="single" collapsible className="mb-2 w-[60%]" key={key}>
+              <Accordion
+                type="single"
+                collapsible
+                className="mb-2 w-[60%]"
+                key={key}
+              >
                 <AccordionItem value="item-1">
                   <AccordionTrigger className="text-primary font-semibold py-2">
                     Used custom action

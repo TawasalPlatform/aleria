@@ -39,16 +39,16 @@ export const insertCsvJob = client.defineJob({
         role: "system",
         content: `
         Given a CSV file with headers, generate a SQL script to create a table in ClickHouse. The table should only use the following data types: String, Date, and Float64. Do not use the Int32 data type. The script should always create exactly one table. Table column names should be lowercase and snakecase. The CSV example provided will serve as the basis for the table structure.
-        
+
         **Example CSV:**
-        
+
         \`\`\`
         column1,column2,column3
         value1,value2,value3
         \`\`\`
-        
+
         **Expected SQL Output:**
-        
+
         \`\`\`sql
         CREATE TABLE example_table (
             column1 String,
@@ -91,11 +91,11 @@ export const insertCsvJob = client.defineJob({
         },
       });
 
-      await io.logger.debug("result", { result });
-
       if (!result.executed) {
         throw new Error("Insert failed!");
       }
+
+      return result as {};
     });
 
     await io.runTask(`update in database info of ${fileName}`, async () => {
@@ -103,7 +103,8 @@ export const insertCsvJob = client.defineJob({
         query: `SHOW CREATE TABLE ${tableName}`,
       });
 
-      const summary = ((await schema.json()).data as any[])[0].statement;
+      const schemaParsed = ((await schema.json()).data as any[])[0].statement;
+      const summary = `This database contains this schema:\n${schemaParsed}`;
 
       await clickhouse.close();
 

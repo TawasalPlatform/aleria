@@ -1,11 +1,11 @@
 import { QueryStatusPanel } from "@/app/actions/sqlquery/status-bar";
 import "@/app/globals.css";
 import "ag-grid-charts-enterprise";
+import { LicenseManager } from "ag-grid-charts-enterprise";
 import { GridReadyEvent, SideBarDef, StatusPanelDef } from "ag-grid-community";
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-quartz.css";
 import "ag-grid-enterprise";
-import { LicenseManager } from "ag-grid-enterprise";
 import { AgGridReact } from "ag-grid-react";
 import { ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -16,7 +16,7 @@ LicenseManager.setLicenseKey(
 );
 
 export const prompt = `Request to docs in database:
-    \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/sql', query: "sql query"}}\`
+    \`– {function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/sql', query: "sql query"}}\`
 `;
 
 export const Grid = ({
@@ -27,6 +27,7 @@ export const Grid = ({
   query: string | undefined;
 }) => {
   const [containerHeight, setContainerHeight] = useState<number>();
+
   const statusBar = useMemo<{
     statusPanels: StatusPanelDef[];
   }>(() => {
