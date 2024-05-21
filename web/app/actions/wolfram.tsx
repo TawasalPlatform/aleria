@@ -12,7 +12,7 @@ export const prompt = `- Science, math, or chemistry queries:
 
 export const WolframAlpha = ({ result, params }: props) => {
   return (
-    <div className="min-w-[35rem] px-2">
+    <div className="min-w-[35rem] px-2 w-[60%]">
       <div className="text-left flex justify-between items-center">
         <p className="flex text-primary">
           <FunctionSquare size={24} className="mr-1" /> Using WolframAlpha for &apos;

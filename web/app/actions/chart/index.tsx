@@ -121,7 +121,7 @@ export const RenderChart = ({
   };
 
   return (
-    <div className="md:w-[600px] flex flex-col bg-chart text-chart p-3 rounded-sm">
+    <div className="md:w-[600px] flex flex-col bg-chart text-chart p-3 rounded-sm w-[60%]">
       <div className="flex gap-3 self-center">
         <Button onClick={toggleStackedChart} variant="secondary">
           Stack data

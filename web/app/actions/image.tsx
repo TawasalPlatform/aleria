@@ -12,7 +12,7 @@ export const ImageChunk = (props: {
 }) => {
   if (!props.src) {
     return (
-      <div className="flex items-center text-primary">
+      <div className="flex items-center text-primary w-[60%]">
         <Loader2 size={20} className="animate-spin mr-1" />
         Generating image by prompt &apos;{props.query ?? ""}&apos;, wait for
         it...

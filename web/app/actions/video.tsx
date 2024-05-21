@@ -22,7 +22,7 @@ export const VideoChunk = (props: {
   }
 
   return (
-    <div className="w-full md:w-[500px]">
+    <div className="w-full w-[60%]">
       <p className="px-2 py-1 text-xs rounded-t bg-primary text-primary-foreground">
         Video generated via video generation tool
       </p>

@@ -17,7 +17,7 @@ export const prompt = `- Email requests in markdown:
 
 export const Email = ({ result, params }: Email) => {
   return (
-    <div className="border rounded-lg flex flex-1 flex-col">
+    <div className="border rounded-lg flex flex-1 flex-col w-[60%]">
       <div className="flex items-start p-4">
         <div className="flex items-start gap-4 text-sm">
           <Avatar>

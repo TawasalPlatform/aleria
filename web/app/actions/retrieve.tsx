@@ -34,7 +34,7 @@ export const RetrieveDocs = ({
     );
 
     return (
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 w-[60%]">
         <p className="text-primary flex items-center">
           <ChevronRight size={20} className="mr-1" />
           Retrieved by query &quot;{args?.query}&quot;:
