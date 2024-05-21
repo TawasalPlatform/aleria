@@ -12,7 +12,7 @@ import z from "zod";
 export const insertCsvJob = client.defineJob({
   id: "insert-csv",
   name: "Insert csv file",
-  version: "0.1.6",
+  version: "0.1.7",
   trigger: invokeTrigger({
     schema: z.object({
       filePath: z.string(),
