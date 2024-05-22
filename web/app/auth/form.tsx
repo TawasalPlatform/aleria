@@ -53,7 +53,7 @@ export function AuthForm({
           <div className="relative z-20 mt-auto">
             <blockquote className="space-y-2">
               <p className="text-lg flex align-middle items-center">
-                aleria is sovereign ai
+                curious ai, huh?
               </p>
             </blockquote>
           </div>
