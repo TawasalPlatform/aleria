@@ -10,7 +10,7 @@ import { db, docs } from "@aleria/drizzle";
 export const createEmbedding = client.defineJob({
   id: "create-embedding",
   name: "Create Embedding",
-  version: "0.1.12",
+  version: "0.1.13",
   trigger: invokeTrigger({
     schema: z.object({
       id: z.string(),
@@ -27,9 +27,11 @@ export const createEmbedding = client.defineJob({
       async () => await generateEmbedding(content),
       {
         retry: {
-          limit: 3,
-          factor: 2,
-          minTimeoutInMs: 5000,
+          limit: 10,
+          factor: 1.8,
+          minTimeoutInMs: 500,
+          maxTimeoutInMs: 30_000,
+          randomize: false,
         },
       },
     );

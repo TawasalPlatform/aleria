@@ -68,7 +68,7 @@ const parseable = [
 export const summarizeJob = client.defineJob({
   id: "llm-summarize",
   name: "Summarize by LLM",
-  version: "0.0.11",
+  version: "0.0.12",
   trigger: invokeTrigger({
     schema: z.object({
       id: z.string(),
@@ -94,23 +94,35 @@ export const summarizeJob = client.defineJob({
 
     await io.logger.debug("messages", messages);
 
-    return await io.runTask(`summary`, async () => {
-      const summary = await generateCompletion(messages);
+    return await io.runTask(
+      `summary`,
+      async () => {
+        const summary = await generateCompletion(messages);
 
-      await io.runTask(`update db`, async () => {
-        const result = await db
-          .update(docs)
-          .set({
-            summary: summary,
-          })
-          .where(eq(docs.id, id))
-          .returning({ id: docs.id, summary: docs.summary });
+        await io.runTask(`update db`, async () => {
+          const result = await db
+            .update(docs)
+            .set({
+              summary: summary,
+            })
+            .where(eq(docs.id, id))
+            .returning({ id: docs.id, summary: docs.summary });
 
-        return result;
-      });
+          return result;
+        });
 
-      return summary;
-    });
+        return summary;
+      },
+      {
+        retry: {
+          limit: 10,
+          factor: 1.8,
+          minTimeoutInMs: 500,
+          maxTimeoutInMs: 30_000,
+          randomize: false,
+        },
+      },
+    );
   },
 });
 
