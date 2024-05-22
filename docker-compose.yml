@@ -65,6 +65,17 @@ services:
     volumes:
       - ./data:/app/public
 
+  triggerdotdev-db:
+    image: pgvector/pgvector:pg16
+    restart: always
+    command: -c 'max_connections=1000' -c 'shared_buffers=1GB'
+    env_file:
+      - .env.trigger
+    volumes:
+      - triggerdotdev_data:/var/lib/postgresql/data
+    networks:
+      - aleria
+
   triggerdotdev:
     image: ghcr.io/triggerdotdev/trigger.dev:latest
     container_name: triggerdotdev
@@ -88,6 +99,7 @@ services:
 
 volumes:
   db_data:
+  triggerdotdev_data:
 
 networks:
   aleria:
