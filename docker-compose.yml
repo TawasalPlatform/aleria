@@ -41,6 +41,7 @@ services:
       - aleria
     volumes:
       - ~/.cache/huggingface:/root/.cache/huggingface
+      - ./logs/api:/app/logs
     deploy:
       resources:
         reservations:

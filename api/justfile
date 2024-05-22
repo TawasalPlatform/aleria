@@ -2,7 +2,7 @@ start:
   #!/usr/bin/env bash
   source ~/miniconda3/etc/profile.d/conda.sh
   conda activate aleria
-  poetry run prod | tee -a logs/just/api-$(date +%F_%T).log
+  poetry run prod | tee -a logs/api/just-$(date +%F_%T).log
 
 dev:
   #!/usr/bin/env bash

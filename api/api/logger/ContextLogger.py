@@ -8,7 +8,7 @@ from typing import Mapping, Optional
 from api.logger.ContextMiddleware import request_context
 from api.logger.RemoteLoggingHandler import RemoteLoggingHandler
 
-file = logging.handlers.TimedRotatingFileHandler("logs/logger/api", when="m", interval=1)
+file = logging.handlers.TimedRotatingFileHandler("logs/api/logger.log", when="m", interval=1)
 file.suffix = "%Y-%m-%d_%H-%M.log"
 stream = logging.StreamHandler(sys.stdout)
 stream.setFormatter(
