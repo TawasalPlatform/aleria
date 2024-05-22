@@ -29,8 +29,8 @@ export const insertCsvJob = client.defineJob({
         .replace(/\s/g, "_")
         .toLowerCase() + id;
     const resolvedPath = path.resolve(process.cwd(), filePath);
-    const fileStream = fs.createReadStream(resolvedPath);
-    const content = await getCsvExample(resolvedPath);
+    const fileStream = fs.createReadStream(resolvedPath, { encoding: "utf-8" });
+    const content = await getCsvExample(fileStream);
 
     await io.logger.debug("example csv content", { content });
 
