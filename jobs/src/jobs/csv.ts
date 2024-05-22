@@ -75,12 +75,7 @@ export const insertCsvJob = client.defineJob({
     });
 
     await io.runTask(`create table in clickhouse`, async () => {
-      const createTableSql = `CREATE TABLE IF NOT EXISTS ${tableName} (${(
-        fields || ""
-      )
-        .replace(/[^a-zA-Z0-9\s]/g, "")
-        .replace(/\s/g, "_")
-        .toLowerCase()}) ENGINE = Memory;`;
+      const createTableSql = `CREATE TABLE IF NOT EXISTS ${tableName} (${fields}) ENGINE = Memory;`;
       await io.logger.debug("table creation query", { createTableSql });
 
       await clickhouse.query({ query: createTableSql });
