@@ -56,34 +56,6 @@ export const Grid = ({
     }
   };
 
-  const sideBar: SideBarDef = useMemo(() => {
-    return {
-      toolPanels: [
-        {
-          id: "columns",
-          labelDefault: "Columns",
-          labelKey: "columns",
-          iconKey: "columns",
-          toolPanel: "agColumnsToolPanel",
-          minWidth: 225,
-          maxWidth: 225,
-          width: 225,
-        },
-        {
-          id: "filters",
-          labelDefault: "Filters",
-          labelKey: "filters",
-          iconKey: "filter",
-          toolPanel: "agFiltersToolPanel",
-          minWidth: 225,
-          maxWidth: 225,
-          width: 225,
-        },
-      ],
-      position: "right",
-    };
-  }, []);
-
   return (
     <div className="flex flex-col gap-3 w-full">
       {data && data[0] ? (
@@ -103,7 +75,6 @@ export const Grid = ({
               pagination
               enableCharts
               enableRangeSelection
-              sideBar={sideBar}
               enableRangeHandle
               onGridReady={onGridReady}
               groupAllowUnbalanced
