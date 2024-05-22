@@ -27,7 +27,7 @@ export const createEmbedding = client.defineJob({
       async () => await generateEmbedding(content),
       {
         retry: {
-          limit: 10,
+          limit: 3,
           factor: 1.8,
           minTimeoutInMs: 500,
           maxTimeoutInMs: 30_000,
