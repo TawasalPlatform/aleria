@@ -11,6 +11,8 @@ logger = create_logger("engine")
 Engine = AsyncLLMEngine
 
 engine = None
+tokenizer = None
+engine_config = None
 
 
 def get_engine() -> Optional[Engine]:
@@ -25,23 +27,23 @@ def get_engine_model_config():
 
 
 def get_engine_tokenizer():
-    global engine
-    engine_model_config = asyncio.run(engine.get_model_config())
-    tokenizer = get_tokenizer(
-        engine_model_config.tokenizer,
-        tokenizer_mode=engine_model_config.tokenizer_mode,
-        trust_remote_code=engine_model_config.trust_remote_code,
-    )
+    global tokenizer
     return tokenizer
 
 
 def run_engine():
-    global engine
+    global engine, tokenizer, engine_config
     config = get_config()
     if config.model is not None:
         logger.info(f"Using model {config.model}. Starting engine")
 
         engine = AsyncLLMEngine.from_engine_args(create_engine_args(config))
+        engine_config = asyncio.run(engine.get_model_config())
+        tokenizer = get_tokenizer(
+            engine_config.tokenizer,
+            tokenizer_mode=engine_config.tokenizer_mode,
+            trust_remote_code=engine_config.trust_remote_code,
+        )
 
         logger.info(f"Using model {config.model}. Engine started")
 

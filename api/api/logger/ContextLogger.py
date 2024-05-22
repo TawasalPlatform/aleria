@@ -1,4 +1,5 @@
 import logging
+import logging.handlers
 import socket
 import sys
 import time
@@ -7,6 +8,8 @@ from typing import Mapping, Optional
 from api.logger.ContextMiddleware import request_context
 from api.logger.RemoteLoggingHandler import RemoteLoggingHandler
 
+file = logging.handlers.TimedRotatingFileHandler("logs/logger/api", when="m", interval=1)
+file.suffix = "%Y-%m-%d_%H-%M.log"
 stream = logging.StreamHandler(sys.stdout)
 stream.setFormatter(
     logging.Formatter(
@@ -14,7 +17,7 @@ stream.setFormatter(
         datefmt="%Y-%m-%d %H:%M:%S",
     )
 )
-handlers = [stream, RemoteLoggingHandler()]
+handlers = [file, stream, RemoteLoggingHandler()]
 
 
 class ContextLogger(logging.Logger):
