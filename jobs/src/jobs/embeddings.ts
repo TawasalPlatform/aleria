@@ -10,7 +10,7 @@ import { db, docs } from "@aleria/drizzle";
 export const createEmbedding = client.defineJob({
   id: "create-embedding",
   name: "Create Embedding",
-  version: "0.1.13",
+  version: "0.1.14",
   trigger: invokeTrigger({
     schema: z.object({
       id: z.string(),
