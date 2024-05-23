@@ -218,3 +218,15 @@ a {
 .ag-icon.ag-icon-menu {
   @apply text-black;
 }
+
+.ag-paging-row-summary-panel {
+  @apply whitespace-nowrap;
+}
+
+.ag-paging-description {
+  @apply whitespace-nowrap;
+}
+
+.ag-cell {
+  @apply bg-background;
+}
