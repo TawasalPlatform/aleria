@@ -59,7 +59,7 @@ export async function POST(req: Request) {
   const messagesWithSystemPrompt: ChatMessage[] = [
     {
       role: "system",
-      content: systemPrompt,
+      content: model === "aleria" ? systemPrompt : "you are deepseek",
     },
     ...clearedMessages,
   ];
