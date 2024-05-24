@@ -4,9 +4,9 @@ import { Agent } from "@/types/common";
 import { revalidatePath } from "next/cache";
 
 import { prompt as actionsPrompt } from "@/app/actions/index";
+import { whitelist } from "@/app/auth/whitelist";
 import { auth } from "@/auth";
 import logger from "@/lib/logger";
-import { whitelist } from "@/middleware";
 import { agents, db, queries } from "@aleria/drizzle";
 import { Message, nanoid } from "ai";
 import { redirect } from "next/navigation";
