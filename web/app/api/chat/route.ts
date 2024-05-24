@@ -71,10 +71,10 @@ export async function POST(req: Request) {
   const chatBody: ChatQueryWithActions = {
     stream: true,
     model: model,
-    max_tokens: 512,
+    max_tokens: model === "aleria" ? 4096 : 1024,
     messages: messagesWithSystemPrompt,
     actions: {
-      enabled: model === "aleria" ? true : false,
+      enabled: model === "aleria",
       messages: [
         {
           role: "system",

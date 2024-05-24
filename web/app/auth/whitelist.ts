@@ -7,4 +7,5 @@ export const whitelist = [
   "intermyr@gmail.com",
   "a.taylor012@outlook.com",
   "A.Taylor012@outlook.com",
+  "syed.basar@ihcuae.com",
 ];
