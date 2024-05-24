@@ -1,3 +1,4 @@
+import { Model } from "@/app/api/chat/route";
 import logger from "@/lib/logger";
 import { ChatQuery } from "@/types/common";
 import { nanoid } from "nanoid";
@@ -6,9 +7,12 @@ export async function getChatResponse(
   chatBody: ChatQuery,
   userID: string,
   agentID: string,
+  model: Model,
 ) {
-  const url = `${process.env.NEXT_PUBLIC_API_URL}/v1/chat/completions`;
+  const url = `${model === "aleria" ? process.env.NEXT_PUBLIC_API_URL : "https://api.deepseek.aleria.cloud"}/v1/chat/completions`;
   // logger.log("inside getChatResp: ", { url, chatBody });
+
+  console.log(url);
 
   try {
     return await fetch(url, {

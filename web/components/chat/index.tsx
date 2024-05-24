@@ -46,6 +46,7 @@ interface ChatProps {
 
 export function Chat({ agent, initialMessages, docs }: ChatProps) {
   const [audioContext] = useState(new AudioContext());
+  const [model, setModel] = useState("aleria");
 
   const [streamStarted, setStreamStarted] = useState<boolean>(false);
   const [isVoiceActivated, setVoiceActivated] = useState(false);
@@ -91,7 +92,7 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
     setMessages,
     reload,
   } = useChat({
-    body: { agent, isVoiceActivated },
+    body: { agent, isVoiceActivated, model },
     api: "/api/chat",
     initialMessages: (initialMessages as MessageType[]) || [],
     onResponse: () => {
@@ -179,6 +180,8 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
             docs={docs}
             isVoiceActivated={isVoiceActivated}
             setVoiceActivated={setVoiceActivated}
+            model={model}
+            setModel={setModel}
           />
         </div>
         <div className="p-4 space-y-2 grow flex flex-col justify-end">

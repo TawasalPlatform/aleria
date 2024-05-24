@@ -1,17 +1,9 @@
+import { whitelist } from "@/app/auth/whitelist";
 import { authConfig } from "@/auth.config";
 import NextAuth from "next-auth";
 import { NextAuthRequest } from "next-auth/lib";
 
 const { auth } = NextAuth(authConfig);
-
-export const whitelist = [
-  "mshaldzhiian@gmail.com",
-  "kskirzha@edu.hse.ru",
-  "kioltk@gmail.com",
-  "a.muratidi@tawasal.ae",
-  "aleria5@erodionov.ru",
-  "intermyr@gmail.com",
-];
 
 export default auth((req: NextAuthRequest) => {
   const { nextUrl } = req;

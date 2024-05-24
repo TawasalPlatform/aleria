@@ -8,6 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Agent } from "@/types/common";
 import { Message } from "ai";
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
 import { cn } from "@/lib/utils";
 
 import { remove, updateSettings } from "@/app/agents/actions";
@@ -32,12 +40,14 @@ import {
 import Link from "next/link";
 
 import { Doc } from "@/app/agents/[id]/docs/tree/page";
+import { whitelist } from "@/app/auth/whitelist";
 import { Alert } from "@/components/chat/alert";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useSession } from "next-auth/react";
 
 interface Header {
   agent: Agent;
@@ -47,6 +57,8 @@ interface Header {
   docs?: Doc[];
   isVoiceActivated: boolean;
   setVoiceActivated: (is: boolean) => void;
+  model: string;
+  setModel: (model: string) => void;
 }
 
 export function Header({
@@ -57,8 +69,12 @@ export function Header({
   docs,
   isVoiceActivated,
   setVoiceActivated,
+  model,
+  setModel,
 }: Header) {
   const { name, id } = agent;
+
+  const { data } = useSession();
 
   async function onClear() {
     try {
@@ -133,21 +149,41 @@ export function Header({
           </Popover>
         )}
       </div>
-      <div className="flex items-center justify-end flex-row">
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => updateVoiceSetting()}
-          className={cn(isVoiceActivated && "text-primary hover:text-primary")}
-        >
-          <AudioWaveform size={16} className="mr-2" /> Voice
-        </Button>
-        <Button size="sm" variant="ghost" asChild>
-          <Link className="flex items-center" href={`/agents/${id}/dataroom`}>
-            <Folder size={16} className="mr-2" />
-            Data
-          </Link>
-        </Button>
+      <div className="flex items-center justify-end gap-1 flex-row">
+        {model === "aleria" && (
+          <>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => updateVoiceSetting()}
+              className={cn(
+                isVoiceActivated && "text-primary hover:text-primary",
+              )}
+            >
+              <AudioWaveform size={16} className="mr-2" /> Voice
+            </Button>
+            <Button size="sm" variant="ghost" asChild>
+              <Link
+                className="flex items-center"
+                href={`/agents/${id}/dataroom`}
+              >
+                <Folder size={16} className="mr-2" />
+                Data
+              </Link>
+            </Button>
+          </>
+        )}
+        {data && whitelist.includes(data.user?.email || "") && (
+          <Select value={model} onValueChange={setModel}>
+            <SelectTrigger className="w-fit focus-visible:ring-transparent border-none gap-1">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="aleria">Aleria</SelectItem>
+              <SelectItem value="deepseek">DeepSeek</SelectItem>
+            </SelectContent>
+          </Select>
+        )}
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="sm" className="-mr-2">
@@ -155,12 +191,14 @@ export function Header({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem asChild>
-              <Link href={`/agents/${id}/edit`} className="flex items-center">
-                <Wrench size={16} className="mr-2" />
-                Customize
-              </Link>
-            </DropdownMenuItem>
+            {model === "aleria" && (
+              <DropdownMenuItem asChild>
+                <Link href={`/agents/${id}/edit`} className="flex items-center">
+                  <Wrench size={16} className="mr-2" />
+                  Customize
+                </Link>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem asChild>
               <Link href={`/logs/agent_id:${id}`} className="flex items-center">
                 <FileClock size={16} className="mr-2" />

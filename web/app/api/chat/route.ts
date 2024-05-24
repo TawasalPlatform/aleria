@@ -4,7 +4,6 @@ import {
   getActionsSystemPrompt,
   getRetrieveAction,
   insertDocsContext,
-  model,
   temperature,
 } from "@/components/chat/prompts";
 import { Agent, ChatMessage, ChatQuery } from "@/types/common";
@@ -24,10 +23,13 @@ import logger from "@/lib/logger";
 
 export const maxDuration = 300;
 
+export type Model = "aleria" | "deepseek";
+
 interface RequestBody {
   messages: Message[];
   agent: Agent;
   isAudioActive: boolean;
+  model: Model;
 }
 
 type ChatQueryWithActions = ChatQuery & {
@@ -39,7 +41,8 @@ type ChatQueryWithActions = ChatQuery & {
 
 export async function POST(req: Request) {
   const userID = (await auth())?.user.id;
-  const { messages, agent, isAudioActive }: RequestBody = await req?.json();
+  const { messages, agent, isAudioActive, model }: RequestBody =
+    await req?.json();
   const { name, id, actionsPrompt } = agent;
 
   const docs = await getAgentDocs(id);
@@ -71,7 +74,7 @@ export async function POST(req: Request) {
     max_tokens: 512,
     messages: messagesWithSystemPrompt,
     actions: {
-      enabled: true,
+      enabled: model === "aleria" ? true : false,
       messages: [
         {
           role: "system",
@@ -115,7 +118,7 @@ export async function POST(req: Request) {
 
   logger.log("completion request body", { chatBody });
 
-  const chatResponse = await getChatResponse(chatBody, userID, agent.id);
+  const chatResponse = await getChatResponse(chatBody, userID, agent.id, model);
 
   const textStream = OpenAILikeStream(chatResponse, {
     onFinal: async (completion) => {

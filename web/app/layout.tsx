@@ -4,15 +4,17 @@ import CustomDndProvider from "@/components/dnd-provider";
 import { Sidebar } from "@/components/sidebar";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TriggerProvider } from "@trigger.dev/react";
+import { SessionProvider } from "next-auth/react";
 import { Toaster } from "sonner";
 import "./globals.css";
 
 import { LicenseManager } from "ag-grid-charts-enterprise";
-LicenseManager.setLicenseKey("Using_this_{AG_Charts_and_AG_Grid}_Enterprise_key_{AG-060128}_in_excess_of_the_licence_granted_is_not_permitted___Please_report_misuse_to_legal@ag-grid.com___For_help_with_changing_this_key_please_contact_info@ag-grid.com___{Aleria}_is_granted_a_{Single_Application}_Developer_License_for_the_application_{Aleria}_only_for_{1}_Front-End_JavaScript_developer___All_Front-End_JavaScript_developers_working_on_{Aleria}_need_to_be_licensed___{Aleria}_has_been_granted_a_Deployment_License_Add-on_for_{1}_Production_Environment___This_key_works_with_{AG_Charts_and_AG_Grid}_Enterprise_versions_released_before_{16_May_2025}____[v3]_[0102]_MTc0NzM1MDAwMDAwMA==8b92f4a8b5e225442dbbddbf26a8c76b")
+LicenseManager.setLicenseKey(
+  "Using_this_{AG_Charts_and_AG_Grid}_Enterprise_key_{AG-060128}_in_excess_of_the_licence_granted_is_not_permitted___Please_report_misuse_to_legal@ag-grid.com___For_help_with_changing_this_key_please_contact_info@ag-grid.com___{Aleria}_is_granted_a_{Single_Application}_Developer_License_for_the_application_{Aleria}_only_for_{1}_Front-End_JavaScript_developer___All_Front-End_JavaScript_developers_working_on_{Aleria}_need_to_be_licensed___{Aleria}_has_been_granted_a_Deployment_License_Add-on_for_{1}_Production_Environment___This_key_works_with_{AG_Charts_and_AG_Grid}_Enterprise_versions_released_before_{16_May_2025}____[v3]_[0102]_MTc0NzM1MDAwMDAwMA==8b92f4a8b5e225442dbbddbf26a8c76b",
+);
 
 // import { Inter } from "next/font/google";
 // const inter = Inter({ subsets: ["latin"] });
-
 
 export const metadata = {
   title: "Aleria",
@@ -26,7 +28,8 @@ export default async function RootLayout({
 }) {
   // I guess moving user dependent component (sidebar) to root layout is not good idea after all
   const agents = await getAgentsList();
-  const user = (await auth())?.user;
+  const session = await auth();
+  const user = session?.user;
   return (
     <html lang="en" suppressHydrationWarning>
       <PWAMetas />
@@ -42,15 +45,17 @@ export default async function RootLayout({
             apiUrl={process.env.NEXT_PUBLIC_TRIGGER_API_URL!}
           >
             <CustomDndProvider>
-              <div className="flex">
-                {user?.id && agents && (
-                  <div className="h-dvh absolute md:static w-full md:max-w-64 bg-background md:bg-card top-0 bottom-0 right-0 left-0">
-                    <Sidebar agents={agents} email={user.email} />
-                  </div>
-                )}
-                {children}
-              </div>
-              <Toaster />
+              <SessionProvider session={session}>
+                <div className="flex">
+                  {user?.id && agents && (
+                    <div className="h-dvh absolute md:static w-full md:max-w-64 bg-background md:bg-card top-0 bottom-0 right-0 left-0">
+                      <Sidebar agents={agents} email={user.email} />
+                    </div>
+                  )}
+                  {children}
+                </div>
+                <Toaster />
+              </SessionProvider>
             </CustomDndProvider>
           </TriggerProvider>
         </ThemeProvider>
