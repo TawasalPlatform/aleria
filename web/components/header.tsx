@@ -175,7 +175,7 @@ export function Header({
         )}
         {data && whitelist.includes(data.user?.email || "") && (
           <Select value={model} onValueChange={setModel}>
-            <SelectTrigger className="w-fit focus-visible:ring-transparent border-none gap-1">
+            <SelectTrigger className="w-fit focus-visible:ring-transparent outline-none border-none gap-1 bg-transparent">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
