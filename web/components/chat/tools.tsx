@@ -1,3 +1,5 @@
+"use client";
+
 import { RenderChart } from "@/app/actions/chart";
 import { JsonToTable } from "@/app/actions/custom-table";
 import { Email } from "@/app/actions/email";

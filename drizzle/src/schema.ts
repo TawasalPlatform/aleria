@@ -121,6 +121,10 @@ export const agentsRelations = relations(agents, ({ many, one }) => ({
   docsToAgents: many(docsToAgents),
   messages: many(messages),
   settings: one(agentsSettings),
+  agentsWidgets: one(agentsWidgets, {
+    fields: [agents.id],
+    references: [agentsWidgets.agentId],
+  }),
 }));
 
 export const messages = pgTable("messages", {
@@ -187,3 +191,22 @@ export const logs = pgTable("logs", {
   domain: text("domain"),
   extra: json("extra"),
 });
+
+export const agentsWidgets = pgTable("agents_widgets", {
+  id: uuid("id")
+    .default(sql`gen_random_uuid()`)
+    .primaryKey()
+    .notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull(),
+  content: text("content").notNull(),
+  agentId: text("agent_id").notNull(),
+});
+
+export const agentsWidgetsRelations = relations(agentsWidgets, ({ one }) => ({
+  agentsWidgets: one(agents, {
+    fields: [agentsWidgets.agentId],
+    references: [agents.id],
+  }),
+}));

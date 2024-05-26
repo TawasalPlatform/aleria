@@ -16,6 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+import { Toggle } from "@/components/ui/toggle";
+
 import { cn } from "@/lib/utils";
 
 import { remove, updateSettings } from "@/app/agents/actions";
@@ -31,6 +33,7 @@ import {
   File,
   FileClock,
   Folder,
+  LayoutDashboardIcon,
   MoreVertical,
   SidebarIcon,
   Trash2,
@@ -59,6 +62,7 @@ interface Header {
   setVoiceActivated: (is: boolean) => void;
   model: string;
   setModel: (model: string) => void;
+  setDraggable: (draggable: boolean) => void;
 }
 
 export function Header({
@@ -71,6 +75,7 @@ export function Header({
   setVoiceActivated,
   model,
   setModel,
+  setDraggable,
 }: Header) {
   const { name, id } = agent;
 
@@ -94,7 +99,7 @@ export function Header({
   }
 
   return (
-    <div className="flex justify-between flex-row px-4 py-1 border-b border-border/50 backdrop-blur-md">
+    <div className="flex justify-between flex-row px-4 py-0.5 border-b border-border/50 backdrop-blur-md">
       <div className="flex items-center justify-end gap-2">
         <Button
           asChild
@@ -152,6 +157,11 @@ export function Header({
       <div className="flex items-center justify-end gap-1 flex-row">
         {model === "aleria" && (
           <>
+            <Toggle onPressedChange={(value) => setDraggable(value)} asChild>
+              <Link href={`/agents/${id}/dashboard`}>
+                <LayoutDashboardIcon size={16} className="mr-2" /> Dashboard
+              </Link>
+            </Toggle>
             <Button
               size="sm"
               variant="ghost"

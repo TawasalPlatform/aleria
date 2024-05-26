@@ -34,6 +34,7 @@ import { Dropzone } from "../ui/dropzone";
 
 export const ItemTypes = {
   doc: "doc",
+  widget: "widget",
 };
 
 interface ChatProps {
@@ -108,6 +109,7 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
   });
 
   const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [draggable, setDraggable] = useState(false);
   const [, setEditedMessage] = useState<string>("");
   const [editedMsgIndex, setEditedIndex] = useState<number>(0);
 
@@ -161,12 +163,14 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
     }
   }, []);
 
+  console.log(draggable);
+
   return (
     <div
       className="relative"
       ref={drop as unknown as LegacyRef<HTMLDivElement>}
     >
-      {canDrop && <Dropzone />}
+      {canDrop && <Dropzone>Drop files from Data Room</Dropzone>}
       <div
         ref={chatRef}
         className="w-full pwa:h-screen h-dvh relative overflow-auto flex flex-col"
@@ -182,6 +186,7 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
             setVoiceActivated={setVoiceActivated}
             model={model}
             setModel={setModel}
+            setDraggable={setDraggable}
           />
         </div>
         <div className="p-4 space-y-2 grow flex flex-col justify-end">
@@ -213,6 +218,7 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
                 startEdit={startEdit}
                 isLoading={isLoading}
                 isVoiceActivated={isVoiceActivated}
+                draggable={draggable}
               />
             ))
           )}
