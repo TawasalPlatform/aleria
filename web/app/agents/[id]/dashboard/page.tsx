@@ -2,9 +2,8 @@ import { getAgent } from "@/app/actions";
 import Canvas from "@/app/agents/[id]/dashboard/canvas";
 import Widget from "@/app/agents/[id]/dashboard/widget";
 import { Button } from "@/components/ui/button";
-import { agentsWidgets, db } from "@aleria/drizzle";
+import { queries } from "@aleria/drizzle";
 import { Slot } from "@radix-ui/react-slot";
-import { eq } from "drizzle-orm";
 import { X } from "lucide-react";
 import Link from "next/link";
 
@@ -15,9 +14,7 @@ export default async function Dashboard({
 }) {
   const agent = await getAgent(params.id);
 
-  const widgets = await db.query.agentsWidgets.findMany({
-    where: eq(agentsWidgets.agentId, params.id),
-  });
+  const widgets = await queries.getWidgets(params.id);
 
   return (
     agent && (

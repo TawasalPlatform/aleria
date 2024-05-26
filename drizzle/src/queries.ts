@@ -209,9 +209,15 @@ export function updateAgentSettings(id: string, settings: any) {
     .where(eq(agentsSettings.agentId, id));
 }
 
-export async function removeWidgets(id: string, settings: any) {
+export async function removeWidgets(id: string) {
   return await db
     .delete(agentsWidgets)
     .where(eq(agentsWidgets.id, id))
     .returning({ id: agentsWidgets.id });
+}
+
+export async function getWidgets(id: string) {
+  return await db.query.agentsWidgets.findMany({
+    where: eq(agentsWidgets.agentId, id),
+  });
 }
