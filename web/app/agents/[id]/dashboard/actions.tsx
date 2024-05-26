@@ -15,7 +15,7 @@ export async function addWidget(content: string, agentId: string) {
 }
 
 export async function deleteWidget(id: string, agentId: string) {
-  const widgetId = await queries.removeWidgets(id, agentId);
+  const widgetId = await queries.removeWidgets(id);
 
   revalidatePath(`/agents/${agentId}/dashboard`);
 
