@@ -1,7 +1,6 @@
 "use server";
 
-import { agentsWidgets, db } from "@aleria/drizzle";
-import { eq } from "drizzle-orm";
+import { agentsWidgets, db, queries } from "@aleria/drizzle";
 import { revalidatePath } from "next/cache";
 
 export async function addWidget(content: string, agentId: string) {
@@ -16,10 +15,7 @@ export async function addWidget(content: string, agentId: string) {
 }
 
 export async function deleteWidget(id: string, agentId: string) {
-  const widgetId = await db
-    .delete(agentsWidgets)
-    .where(eq(agentsWidgets.id, id))
-    .returning({ id: agentsWidgets.id });
+  const widgetId = await queries.removeWidgets(id, agentId);
 
   revalidatePath(`/agents/${agentId}/dashboard`);
 

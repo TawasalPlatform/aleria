@@ -4,6 +4,7 @@ import { cosineDistance } from "pgvector/drizzle-orm";
 import {
   agents,
   agentsSettings,
+  agentsWidgets,
   db,
   docs,
   docsToAgents,
@@ -206,4 +207,11 @@ export function updateAgentSettings(id: string, settings: any) {
     .update(agentsSettings)
     .set(settings)
     .where(eq(agentsSettings.agentId, id));
+}
+
+export async function removeWidgets(id: string, settings: any) {
+  return await db
+    .delete(agentsWidgets)
+    .where(eq(agentsWidgets.id, id))
+    .returning({ id: agentsWidgets.id });
 }
