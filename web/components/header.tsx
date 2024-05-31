@@ -190,7 +190,7 @@ export function Header({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="aleria">Aleria</SelectItem>
-              <SelectItem value="deepseek">DeepSeek</SelectItem>
+              <SelectItem value="deepseek">Aleria 🅱️</SelectItem>
             </SelectContent>
           </Select>
         )}
