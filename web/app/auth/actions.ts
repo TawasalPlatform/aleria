@@ -90,7 +90,7 @@ export async function subscribeWaitlist(
       email: email,
     });
   } catch (err) {
-    logger.log("cannot subscribe for waitlist", err);
+    logger.log("cannot subscribe for waitlist");
     return "Something went wrong.";
   }
 }
