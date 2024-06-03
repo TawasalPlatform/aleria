@@ -21,16 +21,19 @@ export function AuthForm({
   passwordProtected,
 }: {
   authAction: (
-    previousState: string | undefined,
+    previousState: { status: string; message: string },
     formData: FormData,
-  ) => Promise<string | undefined>;
+  ) => Promise<{ status: string; message: string } | undefined>;
   title: string;
   actionTitle: string;
   passwordProtected: boolean;
   secondaryAction?: string;
   secondaryLink?: string;
 }) {
-  const [errorMessage, auth] = useFormState(authAction, undefined);
+  const [formState, auth] = useFormState(authAction as any, {
+    status: "",
+    message: "",
+  });
   const [passwordVisible, setVisible] = useState<boolean>(false);
 
   const handleShowPassword = (e: MouseEvent<HTMLButtonElement>) => {
@@ -118,8 +121,15 @@ export function AuthForm({
                   )}
                 </div>
                 <SubmitButton>{actionTitle}</SubmitButton>
-                {errorMessage && (
-                  <p className="text-destructive mx-auto">{errorMessage}</p>
+                {formState?.status === "error" && (
+                  <p className="text-destructive mx-auto text-center">
+                    {formState?.message}
+                  </p>
+                )}
+                {formState?.status === "success" && (
+                  <p className="text-primary mx-auto text-center">
+                    {formState?.message}
+                  </p>
                 )}
               </div>
             </form>

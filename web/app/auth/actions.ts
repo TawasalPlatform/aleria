@@ -10,18 +10,18 @@ import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 
 export async function signIn(
-  prevState: string | undefined,
+  previousState: { status: string; message: string },
   formData: FormData,
-): Promise<string | undefined> {
+) {
   try {
     await _signIn("credentials", formData);
   } catch (error) {
     if (error instanceof AuthError) {
       switch (error.type) {
         case "CredentialsSignin":
-          return "Invalid credentials.";
+          return { status: "error", message: "Invalid credentials." };
         default:
-          return "Something went wrong.";
+          return { status: "error", message: "Something went wrong." };
       }
     }
 
@@ -32,7 +32,7 @@ export async function signIn(
 }
 
 export async function signUp(
-  previousState: string | undefined,
+  previousState: { status: string; message: string },
   formData: FormData,
 ) {
   const data = {
@@ -46,7 +46,7 @@ export async function signUp(
   const hash = hashSync(data.password, salt);
 
   if (user) {
-    return "User already exists";
+    return { status: "error", message: "User already exists" };
   }
 
   if (!domaintWhitelist.includes(domain)) {
@@ -57,7 +57,7 @@ export async function signUp(
     await db.insert(users).values({ ...data, password: hash });
   } catch (error) {
     logger.log("cannot signup", { error });
-    return "Something went wrong.";
+    return { status: "error", message: "Something went wrong." };
   }
   await _signIn("credentials", formData);
 }
@@ -67,7 +67,7 @@ export async function signOut() {
 }
 
 export async function subscribeWaitlist(
-  previousState: string | undefined,
+  previousState: { status: string; message: string },
   formData: FormData,
 ) {
   const email = formData.get("email") as string;
@@ -79,18 +79,25 @@ export async function subscribeWaitlist(
     });
 
     if (user) {
-      return "User already has access";
+      return { status: "error", message: "User already has access" };
     }
 
     if (waitlisted) {
-      return "User already subscribed for the waitlist";
+      return {
+        status: "error",
+        message: "User already subscribed for the waitlist",
+      };
     }
 
     await db.insert(waitlist).values({
       email: email,
     });
+    return {
+      status: "success",
+      message: "You have successfully subscribed for Aleria waitlist",
+    };
   } catch (err) {
     logger.log("cannot subscribe for waitlist");
-    return "Something went wrong.";
+    return { status: "error", message: "Something went wrong." };
   }
 }
