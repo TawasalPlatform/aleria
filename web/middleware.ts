@@ -12,9 +12,11 @@ export default auth((req: NextAuthRequest) => {
   const isApiAuthRoute = nextUrl.pathname.startsWith("/api/auth");
   const isLogsRoute = nextUrl.pathname.startsWith("/logs");
 
-  const isAuthRoute = ["/auth/sign-in", "/auth/sign-up"].includes(
-    nextUrl.pathname,
-  );
+  const isAuthRoute = [
+    "/auth/sign-in",
+    "/auth/sign-up",
+    "/auth/waitlist",
+  ].includes(nextUrl.pathname);
 
   if (isApiAuthRoute) {
     return;

@@ -1,10 +1,13 @@
 "use server";
 
+import { domaintWhitelist } from "@/app/auth/whitelist";
 import { signIn as _signIn, signOut as _signOut } from "@/auth";
 import logger from "@/lib/logger";
-import { db, getUserByEmail, users } from "@aleria/db";
+import { db, getUserByEmail, users, waitlist } from "@aleria/db";
 import { genSaltSync, hashSync } from "bcrypt-ts";
+import { eq } from "drizzle-orm";
 import { AuthError } from "next-auth";
+import { redirect } from "next/navigation";
 
 export async function signIn(
   prevState: string | undefined,
@@ -36,17 +39,21 @@ export async function signUp(
     email: formData.get("email") as string,
     password: formData.get("password") as string,
   };
+  const domain = data.email.split("@")[1];
+  const user = await getUserByEmail(data.email);
 
   const salt = genSaltSync(10);
   const hash = hashSync(data.password, salt);
 
+  if (user) {
+    return "User already exists";
+  }
+
+  if (!domaintWhitelist.includes(domain)) {
+    redirect("/auth/waitlist");
+  }
+
   try {
-    const user = await getUserByEmail(data.email);
-
-    if (user) {
-      return "User already exists";
-    }
-
     await db.insert(users).values({ ...data, password: hash });
   } catch (error) {
     logger.log("cannot signup", { error });
@@ -57,4 +64,33 @@ export async function signUp(
 
 export async function signOut() {
   await _signOut();
+}
+
+export async function subscribeWaitlist(
+  previousState: string | undefined,
+  formData: FormData,
+) {
+  const email = formData.get("email") as string;
+
+  try {
+    const user = await getUserByEmail(email);
+    const waitlisted = await db.query.waitlist.findFirst({
+      where: eq(waitlist.email, email),
+    });
+
+    if (user) {
+      return "User already has access";
+    }
+
+    if (waitlisted) {
+      return "User already subscribed for the waitlist";
+    }
+
+    await db.insert(waitlist).values({
+      email: email,
+    });
+  } catch (err) {
+    logger.log("cannot subscribe for waitlist", err);
+    return "Something went wrong.";
+  }
 }

@@ -55,3 +55,10 @@ export const usersToAgentsRelations = relations(usersToAgents, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+export const waitlist = pgTable("waitlist", {
+  email: varchar("email", { length: 64 }).notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull(),
+});

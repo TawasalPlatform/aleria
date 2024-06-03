@@ -9,6 +9,7 @@ export default function SignUp() {
       actionTitle={"Sign Up with Email"}
       secondaryAction={"Already have an account? Sign in"}
       secondaryLink={"sign-in"}
+      passwordProtected
     />
   );
 }
