@@ -4,6 +4,7 @@ import {
   getActionsSystemPrompt,
   getRetrieveAction,
   insertDocsContext,
+  promptsByModel,
   temperature,
 } from "@/components/chat/prompts";
 import { Agent, ChatMessage, ChatQuery } from "@/types/common";
@@ -16,7 +17,6 @@ import {
   getAgentDocs,
 } from "@/app/agents/[id]/dataroom/actions";
 import { auth } from "@/auth";
-import { systemPrompt as prompt } from "@/components/chat/prompts";
 import { clearContext } from "@/lib/clearContext";
 import { getChatResponse } from "@/lib/getChatResponse";
 import logger from "@/lib/logger";
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
   const systemPromptWithAudio = isAudioActive
     ? `Audio mode is toggled in, your response must be VERY SHORT, 2 SENTENCES MAXIMUM, NO LONGER, because your answer will be generated as voice`
     : "";
-  const systemPrompt = `Your name is ${name}. ${systemPromptWithAudio}. ${insertDocsContext(docs, !!isContextNarrowed)} ${prompt}`;
+  const systemPrompt = `Your name is ${name}. ${systemPromptWithAudio}. ${insertDocsContext(docs, !!isContextNarrowed)} ${promptsByModel.aleria}`;
   const clearedMessages = clearContext(messages).filter(
     ({ role }) => role !== "system",
   );
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
   const messagesWithSystemPrompt: ChatMessage[] = [
     {
       role: "system",
-      content: model === "aleria" ? systemPrompt : "you are deepseek",
+      content: model === "aleria" ? systemPrompt : promptsByModel.deepSeek,
     },
     ...clearedMessages,
   ];
