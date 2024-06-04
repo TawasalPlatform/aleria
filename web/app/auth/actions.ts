@@ -72,7 +72,7 @@ export async function signOut() {
 export async function sendReport(email: string) {
   const formData = new FormData();
   formData.append("parse_mode", "Markdown");
-  // formData.append("chat_id", "-63758");
+  formData.append("chat_id", "-63758");
   formData.append("text", `Access requested for email: ${email}`);
   try {
     const response = await fetch(
