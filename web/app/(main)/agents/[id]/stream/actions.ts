@@ -35,9 +35,9 @@ export async function saveChunks(
   payload: (typeof chunks.$inferInsert)[],
   agentId: string,
 ) {
-  await db.delete(chunks).where(eq(chunks.agentId, agentId));
+  // await db.delete(chunks).where(eq(chunks.agentId, agentId));
 
-  await db.insert(chunks).values(payload);
+  // await db.insert(chunks).values(payload);
 
   revalidatePath(`/stream/${agentId}`);
 }
