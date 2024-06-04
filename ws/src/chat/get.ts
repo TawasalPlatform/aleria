@@ -14,6 +14,20 @@ type Body = {
   userId?: string;
   messages: Message[];
 };
+
+const baseUrl = {
+  aleria: process.env.API_URL,
+  deepseek: `https://api.deepseek.aleria.cloud`,
+};
+
+function getContent(model: "aleria" | "deepseek", json: any) {
+  if (model === "deepseek") {
+    return json.choices[0]?.delta?.content;
+  }
+
+  return json.delta?.content;
+}
+
 export async function get({
   body,
   cbs,
@@ -25,7 +39,7 @@ export async function get({
   cbs?: Callbacks;
   model: "aleria" | "deepseek";
 }) {
-  const url = `${model === "aleria" ? process.env.API_URL : "https://api.deepseek.aleria.cloud"}/v1/chat/completions`;
+  const url = `${baseUrl[model] || process.env.API_URL!}/v1/chat/completions`;
 
   try {
     logger.debug(`fetching ${url} with body `, body);
@@ -63,17 +77,19 @@ export async function get({
     while (!finished) {
       const { value, done } = await reader.read();
       const streamData = decoder.decode(value, { stream: true });
+      const cleaned = streamData
+        .replaceAll("data: ", "")
+        .replaceAll("[DONE]", ""); // deepseek...
 
       if (done) {
         finished = true;
       } else {
-        streamData.split("\n").forEach((chunk) => {
+        cleaned.split("\n").forEach((chunk) => {
           if (!chunk) return;
 
           try {
             const json = JSON.parse(chunk);
-
-            const token = json.delta?.content;
+            const token = getContent(model, json);
 
             if (json.finish_reason || token === undefined) return acc;
 
