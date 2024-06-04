@@ -33,14 +33,19 @@ export const {
         if (parsedCredentials.success) {
           const { email, password } = parsedCredentials.data;
           const user = await getUser(email);
+
+          logger.debug("user", { user });
           if (!user) return null;
+
           const passwordsMatch = await compare(password, user.password);
 
-          if (passwordsMatch) {
-            return user;
-          }
+          logger.debug("passwordsMatch", { user, passwordsMatch });
+          if (passwordsMatch) return user;
+
           return null;
         }
+
+        logger.debug("parsedCredentials", { parsedCredentials });
 
         return null;
       },

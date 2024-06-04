@@ -21,7 +21,9 @@ export async function signIn(
           return "Something went wrong.";
       }
     }
+
     logger.log("cannot signin", { error });
+
     throw error;
   }
 }

@@ -68,11 +68,9 @@ export async function get({
         finished = true;
       } else {
         streamData.split("\n").forEach((chunk) => {
-          if (!chunk) {
-            return;
-          }
+          if (!chunk) return;
+
           try {
-            logger.debug("stream chunk arrived:", { chunk });
             const json = JSON.parse(chunk);
 
             const token = json.delta?.content;
