@@ -5,7 +5,7 @@ COPY jobs/package.json ./jobs/
 COPY web/package.json ./web/
 COPY db/ ./db/
 
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json* ./
 
 RUN npm install --verbose
 

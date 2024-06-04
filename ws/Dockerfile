@@ -10,7 +10,7 @@ COPY ws/package.json /temp/dev/ws/
 COPY web/package.json /temp/dev/web/
 COPY db/package.json /temp/dev/db/
 COPY actions/package.json /temp/dev/actions/
-COPY package.json package-lock.json /temp/dev/
+COPY package.json package-lock.json* /temp/dev/
 
 RUN cd /temp/dev && npm install --verbose
 

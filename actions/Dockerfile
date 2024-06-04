@@ -9,7 +9,7 @@ RUN mkdir -p /temp/dev
 COPY actions/package.json /temp/dev/actions/
 COPY web/package.json /temp/dev/web/
 COPY db/package.json /temp/dev/db/
-COPY package.json package-lock.json /temp/dev/
+COPY package.json package-lock.json* /temp/dev/
 
 RUN cd /temp/dev && npm install --verbose
 
