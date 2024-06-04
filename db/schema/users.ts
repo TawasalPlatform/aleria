@@ -41,7 +41,6 @@ export const usersToAgents = pgTable(
       .notNull()
       .references(() => users.id),
     agentId: text("agent_id")
-      .notNull()
       .references(() => agents.id, {
         onDelete: "set null",
       }),

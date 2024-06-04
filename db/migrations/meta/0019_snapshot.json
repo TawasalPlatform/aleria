@@ -1,6 +1,6 @@
 {
-  "id": "e8973295-395c-4e85-8607-2157df0e81f1",
-  "prevId": "b8a09c3e-e051-46ce-8e4e-267441b51787",
+  "id": "cad3bee3-e80c-499e-9f01-8f2e2fb11568",
+  "prevId": "f1165944-9469-4c84-b507-30f0e666ac2a",
   "version": "5",
   "dialect": "pg",
   "tables": {
@@ -56,7 +56,10 @@
       "indexes": {
         "agents_id_created_at_idx": {
           "name": "agents_id_created_at_idx",
-          "columns": ["id", "created_at"],
+          "columns": [
+            "id",
+            "created_at"
+          ],
           "isUnique": false
         }
       },
@@ -88,8 +91,12 @@
           "name": "agents_settings_id_agents_id_fk",
           "tableFrom": "agents_settings",
           "tableTo": "agents",
-          "columnsFrom": ["id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -154,20 +161,26 @@
           "primaryKey": true,
           "notNull": true
         },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "kind": {
           "name": "kind",
           "type": "kind",
           "primaryKey": false,
           "notNull": false
         },
-        "description": {
-          "name": "description",
+        "etag": {
+          "name": "etag",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "etag": {
-          "name": "etag",
+        "version_id": {
+          "name": "version_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -213,6 +226,13 @@
           "type": "vector(1024)",
           "primaryKey": false,
           "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         }
       },
       "indexes": {},
@@ -221,8 +241,12 @@
           "name": "docs_parent_doc_id_docs_id_fk",
           "tableFrom": "docs",
           "tableTo": "docs",
-          "columnsFrom": ["parent_doc_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "parent_doc_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -245,13 +269,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "is_active": {
-          "name": "is_active",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
         }
       },
       "indexes": {},
@@ -260,8 +277,12 @@
           "name": "docs_to_agents_doc_id_docs_id_fk",
           "tableFrom": "docs_to_agents",
           "tableTo": "docs",
-          "columnsFrom": ["doc_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "doc_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -269,8 +290,12 @@
           "name": "docs_to_agents_agent_id_agents_id_fk",
           "tableFrom": "docs_to_agents",
           "tableTo": "agents",
-          "columnsFrom": ["agent_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "agent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -278,7 +303,10 @@
       "compositePrimaryKeys": {
         "docs_to_agents_doc_id_agent_id_pk": {
           "name": "docs_to_agents_doc_id_agent_id_pk",
-          "columns": ["doc_id", "agent_id"]
+          "columns": [
+            "doc_id",
+            "agent_id"
+          ]
         }
       },
       "uniqueConstraints": {}
@@ -406,6 +434,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "roles": {
+          "name": "roles",
+          "type": "roles",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},
@@ -415,7 +449,9 @@
         "users_email_unique": {
           "name": "users_email_unique",
           "nullsNotDistinct": false,
-          "columns": ["email"]
+          "columns": [
+            "email"
+          ]
         }
       }
     },
@@ -442,8 +478,12 @@
           "name": "users_to_agents_user_id_users_id_fk",
           "tableFrom": "users_to_agents",
           "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -451,8 +491,12 @@
           "name": "users_to_agents_agent_id_agents_id_fk",
           "tableFrom": "users_to_agents",
           "tableTo": "agents",
-          "columnsFrom": ["agent_id"],
-          "columnsTo": ["id"],
+          "columnsFrom": [
+            "agent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -460,7 +504,10 @@
       "compositePrimaryKeys": {
         "users_to_agents_user_id_agent_id_pk": {
           "name": "users_to_agents_user_id_agent_id_pk",
-          "columns": ["user_id", "agent_id"]
+          "columns": [
+            "user_id",
+            "agent_id"
+          ]
         }
       },
       "uniqueConstraints": {}
@@ -473,6 +520,12 @@
         "file": "file",
         "folder": "folder",
         "chunk": "chunk"
+      }
+    },
+    "roles": {
+      "name": "roles",
+      "values": {
+        "whitelisted": "whitelisted"
       }
     }
   },

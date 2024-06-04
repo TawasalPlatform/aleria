@@ -18,7 +18,6 @@ export function AuthForm({
   secondaryAction,
   secondaryLink,
   authAction,
-  passwordProtected,
 }: {
   authAction: (
     previousState: { status: string; message: string },
@@ -26,9 +25,8 @@ export function AuthForm({
   ) => Promise<{ status: string; message: string } | undefined>;
   title: string;
   actionTitle: string;
-  passwordProtected: boolean;
-  secondaryAction?: string;
-  secondaryLink?: string;
+  secondaryAction: string;
+  secondaryLink: string;
 }) {
   const [formState, auth] = useFormState(authAction as any, {
     status: "",
@@ -91,34 +89,32 @@ export function AuthForm({
                     autoComplete="email"
                     autoCorrect="off"
                   />
-                  {passwordProtected && (
-                    <>
-                      <Label className="sr-only" htmlFor="password">
-                        Password
-                      </Label>
-                      <div className="relative flex items-center">
-                        <Input
-                          name="password"
-                          id="password"
-                          placeholder="password"
-                          type={passwordVisible ? "text" : "password"}
-                          autoCapitalize="none"
-                          autoCorrect="off"
-                        />
-                        <button
-                          type="button"
-                          className="absolute right-3"
-                          onClick={(e) => handleShowPassword(e)}
-                        >
-                          {passwordVisible ? (
-                            <EyeOff size={20} />
-                          ) : (
-                            <Eye size={20} />
-                          )}
-                        </button>
-                      </div>
-                    </>
-                  )}
+                  <>
+                    <Label className="sr-only" htmlFor="password">
+                      Password
+                    </Label>
+                    <div className="relative flex items-center">
+                      <Input
+                        name="password"
+                        id="password"
+                        placeholder="password"
+                        type={passwordVisible ? "text" : "password"}
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                      />
+                      <button
+                        type="button"
+                        className="absolute right-3"
+                        onClick={(e) => handleShowPassword(e)}
+                      >
+                        {passwordVisible ? (
+                          <EyeOff size={20} />
+                        ) : (
+                          <Eye size={20} />
+                        )}
+                      </button>
+                    </div>
+                  </>
                 </div>
                 <SubmitButton>{actionTitle}</SubmitButton>
                 {formState?.status === "error" && (
@@ -133,11 +129,9 @@ export function AuthForm({
                 )}
               </div>
             </form>
-            {secondaryAction && (
-              <Button variant="link" asChild>
-                <Link href={`/auth/${secondaryLink}`}>{secondaryAction}</Link>
-              </Button>
-            )}
+            <Button variant="link" asChild>
+              <Link href={`/auth/${secondaryLink}`}>{secondaryAction}</Link>
+            </Button>
           </div>
         </div>
       </div>
