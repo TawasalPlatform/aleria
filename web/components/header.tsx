@@ -24,7 +24,6 @@ import {
   FileClock,
   Folder,
   MoreVertical,
-  Podcast,
   SidebarIcon,
   Trash2,
   UserPlus2,
@@ -146,12 +145,12 @@ export function Header({
               <UserPlus2 size={16} className="md:mr-2" />
               <span className="md:block hidden">Invite</span>
             </Button>
-            <Button size="sm" variant="ghost" asChild>
+            {/* <Button size="sm" variant="ghost" asChild>
               <Link className="flex items-center" href={`/agents/${id}/stream`}>
                 <Podcast size={16} className="md:mr-2" />
                 <span className="md:block hidden">Streaming</span>
               </Link>
-            </Button>
+            </Button> */}
             <Button
               size="sm"
               variant="ghost"
