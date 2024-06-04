@@ -13,12 +13,10 @@ cp drizzle/env.example drizzle/.env
 cp jobs/env.example jobs/.env
 ```
 
-## Bootstrap Trigger.dev and PostgreSQL
-
-To run the Trigger.dev and PostgreSQL services, use Docker Compose.
+## Bootstrap storage services and triggerdev
 
 ```bash
-# start clickhouse, triggerdev, postgres with exposed 5432
+# start clickhouse, triggerdev, minio, postgres with exposed 5432
 docker-compose -f docker-compose-dev.yml up -d
 ```
 

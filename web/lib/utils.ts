@@ -55,3 +55,24 @@ export const removeKeys = (obj: unknown, keys: string[]): unknown =>
               }),
             {},
           );
+
+export function formatFileSize(bytes: number, si = false) {
+  let u,
+    b = bytes;
+
+  const t = si ? 1000 : 1024;
+  ["", si ? "k" : "K", ..."MGTPEZY"].find(
+    (x) => ((u = x), (b /= t), b ** 2 < 1),
+  );
+
+  return `${u ? (t * b).toFixed(1) : bytes} ${u}${si && u ? "" : ""}B`;
+}
+
+export function removeFilenameAndUserId(path: string) {
+  const pathArr = path.split("/");
+  pathArr.shift();
+  pathArr.pop();
+  const newPath = pathArr.join("/");
+
+  return newPath + "/";
+}

@@ -2,7 +2,7 @@
 
 import { signIn as _signIn, signOut as _signOut } from "@/auth";
 import logger from "@/lib/logger";
-import { db, queries, users } from "@aleria/drizzle";
+import { db, getUserByEmail, users } from "@aleria/db";
 import { genSaltSync, hashSync } from "bcrypt-ts";
 import { AuthError } from "next-auth";
 
@@ -39,7 +39,7 @@ export async function signUp(
   const hash = hashSync(data.password, salt);
 
   try {
-    const user = await queries.findUser(data.email);
+    const user = await getUserByEmail(data.email);
 
     if (user) {
       return "User already exists";

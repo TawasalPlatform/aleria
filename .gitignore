@@ -10,6 +10,7 @@ api/report.csv
 .env
 .env.db
 .env.trigger
+.env.minio
 
 node_modules
 
@@ -18,3 +19,4 @@ ios/aleria/aleria.xcodeproj/project.xcworkspace/xcuserdata/**
 **/.idea
 **/.gradle
 *.csv
+*.mp4

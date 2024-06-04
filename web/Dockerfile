@@ -3,9 +3,11 @@ WORKDIR /app
 
 COPY jobs/package.json ./jobs/
 COPY web/package.json ./web/
-COPY drizzle/ ./drizzle/
+COPY db/ ./db/
+
 COPY package.json package-lock.json ./
-RUN npm install
+
+RUN npm install --verbose
 
 FROM node:20-alpine AS builder
 WORKDIR /app
@@ -16,8 +18,6 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED 1
 
 RUN cd web && npm run build
-
-RUN ls -la ./web/.next
 
 FROM node:20-alpine AS runner
 WORKDIR /app
@@ -31,13 +31,10 @@ RUN adduser --system --uid 1001 nextjs
 COPY --from=builder --chown=nextjs:nodejs /app/web/.next ./web/.next
 COPY --from=builder --chown=nextjs:nodejs /app/web/.next/static ./web/.next/static
 COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/drizzle ./drizzle
+COPY --from=builder /app/db ./db
 COPY --from=builder /app/web/node_modules ./web/node_modules
 COPY --from=builder /app/web/package.json ./web/package.json
 COPY --from=builder /app/web/next.config.js ./web/next.config.js
-
-RUN mkdir -p /app/web/public
-RUN chown -R nextjs:nodejs /app/web/public/ # cyka blyat
 
 USER nextjs
 EXPOSE 3000

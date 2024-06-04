@@ -41,7 +41,7 @@ services:
       - aleria
     volumes:
       - ~/.cache/huggingface:/root/.cache/huggingface
-      - ./logs/api:/app/logs
+      - ./logs:/app/logs
     deploy:
       resources:
         reservations:
@@ -65,6 +65,34 @@ services:
       - aleria
     volumes:
       - ./data:/app/public
+
+  aleria-ws:
+    restart: always
+    build:
+      context: .
+      dockerfile: ./ws/Dockerfile
+    env_file:
+      - ./ws/.env
+    ports:
+      - 4445:4445
+    networks:
+      - aleria
+    depends_on:
+      - aleria-db
+
+  aleria-actions:
+    restart: always
+    build:
+      context: .
+      dockerfile: ./actions/Dockerfile
+    env_file:
+      - ./actions/.env
+    ports:
+      - 4446:4446
+    networks:
+      - aleria
+    depends_on:
+      - aleria-db
 
   triggerdotdev-db:
     image: pgvector/pgvector:pg16
@@ -98,8 +126,23 @@ services:
     networks:
       - aleria
 
+  minio:
+    image: quay.io/minio/minio
+    container_name: minio
+    restart: always
+    env_file:
+      - .env.minio
+    ports:
+      - 9001:9001
+    volumes:
+      - minio_data:/data
+    networks:
+      - aleria
+    command: server --console-address ":9001" /data
+
 volumes:
   db_data:
+  minio_data:
   triggerdotdev_data:
 
 networks:

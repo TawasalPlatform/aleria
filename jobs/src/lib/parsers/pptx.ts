@@ -1,5 +1,4 @@
 import { DOMParser } from "@xmldom/xmldom";
-import fs from "fs";
 import JSZip from "jszip";
 
 function getTextFromNodes(
@@ -15,14 +14,13 @@ function getTextFromNodes(
   return text.trim();
 }
 
-export async function getTextFromPPTX(filePath: string) {
+export async function getTextFromPPTX(bufferArray: Buffer) {
   try {
-    const bufferArray = fs.readFileSync(filePath);
     const zip = new JSZip();
     await zip.loadAsync(bufferArray);
 
     const aNamespace = "http://schemas.openxmlformats.org/drawingml/2006/main";
-    const textBySlides = {};
+    const textBySlides: Record<string, string> = {};
 
     let slideIndex = 1;
     while (true) {

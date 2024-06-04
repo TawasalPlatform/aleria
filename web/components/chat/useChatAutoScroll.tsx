@@ -1,4 +1,4 @@
-import { Message } from "ai";
+import { Message } from "@aleria/db";
 import _ from "lodash";
 import { RefObject, useEffect, useRef, useState } from "react";
 

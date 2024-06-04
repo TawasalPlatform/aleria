@@ -1,0 +1,33 @@
+import { auth } from "@/auth";
+import CustomDndProvider from "@/components/dnd-provider";
+import { ThemeProvider } from "@/components/theme-provider";
+import { SocketProvider } from "@/lib/chat/socket";
+import { TriggerProvider } from "@trigger.dev/react";
+import { SessionProvider } from "next-auth/react";
+import { PropsWithChildren } from "react";
+import { Toaster } from "sonner";
+
+export default async function Providers({ children }: PropsWithChildren) {
+  const session = await auth();
+
+  return (
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+    >
+      <TriggerProvider
+        publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
+        apiUrl={process.env.NEXT_PUBLIC_TRIGGER_API_URL!}
+      >
+        <CustomDndProvider>
+          <SessionProvider session={session}>
+            <SocketProvider>{children}</SocketProvider>
+          </SessionProvider>
+          <Toaster />
+        </CustomDndProvider>
+      </TriggerProvider>
+    </ThemeProvider>
+  );
+}

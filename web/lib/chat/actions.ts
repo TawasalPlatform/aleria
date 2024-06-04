@@ -1,0 +1,11 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+export async function revalidateAgent(agentId: string) {
+  revalidatePath(`/agents/${agentId}`);
+}
+
+export async function revalidateDataroom(agentId: string) {
+  revalidatePath(`/agents/${agentId}/dataroom`);
+}

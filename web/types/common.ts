@@ -1,10 +1,28 @@
-import { Source } from "@/app/actions/search-source";
-import { agents, logs } from "@aleria/drizzle";
+import { agents, logs, users } from "@aleria/db";
+import {
+  AgCartesianChartOptions,
+  AgChartOptions,
+  AgHierarchyChartOptions,
+  AgPolarChartOptions,
+  AgTopologyChartOptions,
+} from "ag-charts-community";
+
+export type { Message } from "@aleria/db";
 
 export type Agent = typeof agents.$inferSelect;
+export type User = typeof users.$inferSelect;
+
 export type Log = typeof logs.$inferSelect & { extra: any };
 
+type AgChartOptionsSeries =
+  | AgCartesianChartOptions["series"]
+  | AgPolarChartOptions["series"]
+  | AgHierarchyChartOptions["series"]
+  | AgTopologyChartOptions["series"]
+  | undefined;
+
 export interface ChatMessage {
+  userId: string | null;
   role: string;
   content: string;
 }
@@ -17,7 +35,7 @@ export interface ChatQuery {
   stream?: boolean;
 }
 
-export type ToolArgs = {
+export type ActionParams = {
   url?: string;
   query?: string;
   prompt?: string;
@@ -25,30 +43,30 @@ export type ToolArgs = {
   to_email?: string;
   subject?: string;
   body_markdown?: string;
-  data?: any;
-  series?: any;
+  data?: AgChartOptions["data"];
+  series?: AgChartOptionsSeries;
 };
 
-export type RetrieveDocsToolResult = {
-  error?: string;
-  data?: { description: string; rawData: string }[];
-};
-
-export type ToolResult = {
+export type ActionResult = {
   organic?: Source[];
   error?: string;
   imageURL?: string;
   videoURL?: string;
   description?: string[];
+  sent?: boolean;
   data?: any[];
 };
 
-export type ToolCall = {
-  name: string;
-  arguments?: ToolArgs;
-  result?: ToolResult;
+export type ActionCall = {
+  params: ActionParams;
+  result: ActionResult;
 };
 
-export type ToolCalls = {
-  [callID: string]: ToolCall[];
+export type ActionCalls = {
+  [callID: string]: ActionCall[];
 };
+
+export interface Source {
+  title: string;
+  link: string;
+}

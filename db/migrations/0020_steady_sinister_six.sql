@@ -1,0 +1,1 @@
+ALTER TABLE "docs" RENAME COLUMN "description" TO "name";

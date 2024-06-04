@@ -1,12 +1,8 @@
 "use client";
 
-import { Agent } from "@/types/common";
-import { useChat } from "ai/react";
+import { Agent, User } from "@/types/common";
 
-import { Doc } from "@/app/agents/[id]/docs/tree/page";
-import { messages } from "@aleria/drizzle";
-import { Message as MessageType } from "ai";
-import {
+import React, {
   FormEvent,
   LegacyRef,
   ReactNode,
@@ -15,22 +11,28 @@ import {
   useState,
 } from "react";
 
+import { MessageType } from "@aleria/db";
+
+import { useAudioContext } from "@/lib/chat/audio";
 import { cn } from "@/lib/utils";
 import bg from "@/public/aleria.svg";
-import { Loader2 } from "lucide-react";
 
-import { extractResponseWithoutTools } from "@/lib/extractJsonFields";
+import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 
 import { Header } from "@/components/header";
 import Image from "next/image";
 import { useDrop } from "react-dnd";
 
+import { Actions } from "@/components/chat/actions";
 import { Hints } from "@/components/chat/hints";
 import { Message } from "@/components/chat/message";
+import { useAgentEvents } from "@/components/chat/use-agent";
 import { Button } from "@/components/ui/button";
+import { Dropzone } from "@/components/ui/dropzone";
 import { Textarea } from "@/components/ui/textarea";
+import { useSocket } from "@/lib/chat/socket";
+import { useChat } from "@/lib/chat/useChat";
 import { ChevronRight } from "lucide-react";
-import { Dropzone } from "../ui/dropzone";
 
 export const ItemTypes = {
   doc: "doc",
@@ -40,17 +42,19 @@ export const ItemTypes = {
 interface ChatProps {
   id?: string;
   agent: Agent;
+  user: User;
   header?: ReactNode;
-  initialMessages?: (typeof messages.$inferSelect)[];
-  docs?: Doc[];
+  initialMessages?: MessageType[];
 }
 
-export function Chat({ agent, initialMessages, docs }: ChatProps) {
-  const [audioContext] = useState(new AudioContext());
-  const [model, setModel] = useState("aleria");
+export type Model = "aleria" | "deepseek";
 
-  const [streamStarted, setStreamStarted] = useState<boolean>(false);
+export function Chat({ agent, initialMessages, user }: ChatProps) {
+  const [audioContext] = useAudioContext();
+
+  const chatRef = useRef<HTMLDivElement>(null);
   const [isVoiceActivated, setVoiceActivated] = useState(false);
+  const [model, setModel] = useState<Model>("aleria");
 
   function decodeAudioBuffer(arrayBuffer: ArrayBuffer) {
     return audioContext.decodeAudioData(arrayBuffer);
@@ -76,11 +80,7 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
       source.buffer = decodedBuffer;
       source.connect(audioContext.destination);
       source.start();
-      source.onended = () => {
-        source.disconnect();
-      };
-
-      console.log({ source });
+      source.onended = () => source.disconnect();
     }
   };
 
@@ -91,37 +91,40 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
     handleSubmit,
     isLoading,
     setMessages,
-    reload,
+    setInput,
   } = useChat({
-    body: { agent, isVoiceActivated, model },
-    api: "/api/chat",
+    agentId: agent.id,
+    userId: user.id,
+    isVoiceActivated,
+    isActionsEnabled: true,
+    model,
     initialMessages: (initialMessages as MessageType[]) || [],
-    onResponse: () => {
-      setStreamStarted(true);
-    },
     onFinish: (message) => {
-      setStreamStarted(false);
-
-      if (isVoiceActivated) {
-        fetchAndBufferData(extractResponseWithoutTools(message.content));
+      if (isVoiceActivated && message.content) {
+        fetchAndBufferData(extractResponseWithoutActions(message.content));
       }
     },
   });
 
   const [isEditing, setIsEditing] = useState<boolean>(false);
-  const [draggable, setDraggable] = useState(false);
+  const [draggable] = useState(false);
   const [, setEditedMessage] = useState<string>("");
   const [editedMsgIndex, setEditedIndex] = useState<number>(0);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const chatRef = useRef<HTMLDivElement>(null);
+
+  const socket = useSocket();
+  useAgentEvents(agent.id, socket);
 
   useEffect(() => {
     const textarea = textareaRef.current;
+
     if (textarea) {
       textarea.style.height = "auto";
+
       const scrollHeight = textarea.scrollHeight;
       const maxHeight = 7 * 24;
+
       textarea.style.height = `${Math.min(scrollHeight, maxHeight)}px`;
     }
   }, [input]);
@@ -129,21 +132,21 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    window.scrollTo({
-      top: document.documentElement.scrollHeight,
-      behavior: "smooth",
-    });
+    if (chatRef.current) {
+      chatRef.current.scrollTo({
+        top: chatRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
 
     handleSubmit(e);
   }
 
-  const startEdit = (message: string, index: number) => {
+  const startEdit = async (message: string, index: number) => {
     setIsEditing(true);
     setEditedIndex(index);
     setEditedMessage(message);
   };
-
-  // const chatRef = useChatAutoScroll(isLoading, messages);
 
   const [{ canDrop }, drop] = useDrop(() => ({
     accept: ItemTypes.doc,
@@ -163,8 +166,6 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
     }
   }, []);
 
-  console.log(draggable);
-
   return (
     <div
       className="relative"
@@ -175,59 +176,63 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
         ref={chatRef}
         className="w-full pwa:h-screen h-dvh relative overflow-auto flex flex-col"
       >
-        <div className={cn("sticky left-0 right-0 top-0 z-[3]")}>
+        <div className={cn("sticky left-0 right-0 top-0 z-50")}>
           <Header
+            setModel={setModel}
+            model={model}
             agent={agent}
             isLoading={isLoading}
             messages={messages}
             setMessages={setMessages}
-            docs={docs}
             isVoiceActivated={isVoiceActivated}
             setVoiceActivated={setVoiceActivated}
-            model={model}
-            setModel={setModel}
-            setDraggable={setDraggable}
           />
         </div>
-        <div className="p-4 space-y-2 grow flex flex-col justify-end">
+        <div className="p-4 gap-3 grow flex flex-col justify-end">
           {!messages.length ? (
             <>
               <Image
                 src={bg}
-                className="bg-no-repeat bg-center mx-auto grow"
+                className="bg-no-repeat bg-center mx-auto grow select-none"
                 width={150}
                 height={150}
                 alt="bg"
               />
-              <Hints />
+              <Hints setInput={setInput} />
             </>
           ) : (
-            messages.map(({ role, content }, index) => (
-              <Message
-                key={index}
-                role={role}
-                content={content}
-                isEditing={isEditing}
-                index={index}
-                editedMsgIndex={editedMsgIndex}
-                setMessages={setMessages}
-                reload={reload}
-                messages={messages}
-                agent={agent}
-                setIsEditing={setIsEditing}
-                startEdit={startEdit}
-                isLoading={isLoading}
-                isVoiceActivated={isVoiceActivated}
-                draggable={draggable}
-              />
+            messages.map(({ id, role, content, userId, user }, index) => (
+              <React.Fragment key={id}>
+                {role !== "user" && role !== "assistant" && (
+                  <div className="max-w-[650px]">
+                    <Actions content={content} name={role as any} id={id} />
+                  </div>
+                )}
+
+                {(role === "user" || role === "assistant") && (
+                  <Message
+                    id={id}
+                    role={role}
+                    content={content}
+                    isEditing={isEditing}
+                    index={index}
+                    editedMsgIndex={editedMsgIndex}
+                    userId={userId}
+                    messages={messages}
+                    agent={agent}
+                    setIsEditing={setIsEditing}
+                    startEdit={startEdit}
+                    isLoading={isLoading}
+                    isVoiceActivated={isVoiceActivated}
+                    user={user}
+                    model={model}
+                  />
+                )}
+              </React.Fragment>
             ))
           )}
-          {isLoading && !streamStarted && (
-            <Loader2 className="animate-spin text-primary ml-3" size={18} />
-          )}
         </div>
-
-        <div className="w-full sticky left-0 right-0 bottom-0 backdrop-blur-md">
+        <div className="w-full sticky left-0 right-0 bottom-0 bg-background backdrop-blur-md">
           <form
             onSubmit={onSubmit}
             className="w-full flex pt-2 pb-6 md:pb-2 px-4 items-end relative"
@@ -238,7 +243,7 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
               value={input}
               onChange={handleInputChange}
               rows={1}
-              className="resize-none text-base border-border/50 focus:border-transparent min-h-[50px] items-center pr-10"
+              className="resize-none text-base border-border/50 focus-visible:ring-transparent min-h-[50px] items-center pr-10"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   onSubmit(e as unknown as FormEvent<HTMLFormElement>);
@@ -248,15 +253,10 @@ export function Chat({ agent, initialMessages, docs }: ChatProps) {
             <Button
               type="submit"
               size="icon"
-              // variant="secondary"
-              className="ml-2 md:bottom-3 bottom-7 right-5 absolute"
+              className="ml-2 md:bottom-[13px] bottom-7 right-5 absolute"
               disabled={isLoading || isEditing}
             >
-              {isLoading ? (
-                <Loader2 className="animate-spin" />
-              ) : (
-                <ChevronRight />
-              )}
+              <ChevronRight size={28} />
             </Button>
           </form>
         </div>

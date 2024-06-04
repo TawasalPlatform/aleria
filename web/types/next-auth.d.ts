@@ -1,4 +1,4 @@
-import { users } from "@aleria/drizzle";
+import { users } from "@aleria/db";
 import "next-auth";
 import { DefaultUser } from "next-auth";
 

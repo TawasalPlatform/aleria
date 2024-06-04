@@ -1,3 +1,28 @@
+import { Readable } from "stream";
+
+export type Document = {
+  object: unknown;
+  doc_id: string;
+  doc_metadata: {
+    file_name: string;
+    [key: string]: unknown;
+  };
+};
+
+export function filterDocumentsByFileName(
+  data: Document[],
+  fileName: string,
+): string[] {
+  return data
+    .filter(
+      (item) =>
+        item.object === "ingest.document" &&
+        item.doc_metadata &&
+        item.doc_metadata.file_name === fileName,
+    )
+    .map((item) => item.doc_id);
+}
+
 export type TreeNode = {
   isFile: boolean;
   path: string;
@@ -45,3 +70,23 @@ export const removeKeys = (obj: any, keys: string[]): any =>
             (acc, x) => Object.assign(acc, { [x]: removeKeys(obj[x], keys) }),
             {},
           );
+
+export function bufferToStream(buffer: Buffer) {
+  let offset = 0;
+
+  const stream = new Readable({
+    read(size) {
+      if (offset >= buffer.length) {
+        this.push(null); // Indicates end of stream
+        return;
+      }
+
+      const chunkSize = Math.min(size, buffer.length - offset);
+      const chunk = buffer.subarray(offset, offset + chunkSize);
+      this.push(chunk);
+      offset += chunkSize;
+    },
+  });
+
+  return stream;
+}

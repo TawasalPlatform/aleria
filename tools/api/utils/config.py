@@ -10,6 +10,8 @@ class Settings(BaseSettings):
 
     db_connection: str
 
+    cors_enabled: bool = False
+
     model_config = SettingsConfigDict(env_file=".env")
 
 

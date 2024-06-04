@@ -1,16 +1,5 @@
-import bg from "@/public/aleria.svg";
-import Image from "next/image";
+import { redirect } from "next/navigation";
 
 export default async function Home() {
-  return (
-    <div className="pwa:h-screen w-full h-dvh sm:h-full sm:overflow-scroll hidden md:flex">
-      <Image
-        src={bg}
-        className="bg-no-repeat bg-center mx-auto"
-        width={150}
-        height={150}
-        alt="bg"
-      />
-    </div>
-  );
+  redirect("/agents");
 }

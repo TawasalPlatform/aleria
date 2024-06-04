@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@/auth";
-import { db, logs } from "@aleria/drizzle";
+import { db, logs } from "@aleria/db";
 import { headers } from "next/headers";
 import os from "os";
 

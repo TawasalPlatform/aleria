@@ -1,0 +1,41 @@
+{
+  "name": "@aleria/ws",
+  "scripts": {
+    "dev": "tsx watch ./src/index.ts",
+    "start": "tsx ./src/index.ts"
+  },
+  "dependencies": {
+    "@aleria/actions": "*",
+    "@aleria/db": "*",
+    "@hono/node-server": "^1.11.1",
+    "date-fns": "^3.0.6",
+    "dotenv": "^16.4.5",
+    "eventsource-parser": "^1.1.2",
+    "hono": "^4.4.3",
+    "lodash": "^4.17.21",
+    "nanoid": "^5.0.4",
+    "pg": "8.10.0",
+    "pgvector": "^0.1.8",
+    "postgres": "^3.4.3",
+    "socket.io": "^4.7.5",
+    "tsx": "^4.11.0"
+  },
+  "devDependencies": {
+    "@clickhouse/client": "^1.0.1",
+    "@clickhouse/client-common": "^1.0.1",
+    "@types/dagre": "^0.7.52",
+    "@types/lodash": "^4.14.202",
+    "@types/uuid": "^9.0.7",
+    "@typescript-eslint/eslint-plugin": "^7.1.0",
+    "@typescript-eslint/parser": "^7.1.0",
+    "autoprefixer": "^10.4.14",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "postcss": "^8.4.23",
+    "typescript": "^5.3.3",
+    "typescript-eslint": "^7.1.0"
+  },
+  "trigger.dev": {
+    "endpointId": "aleria-uCup"
+  }
+}

@@ -1,0 +1,1 @@
+ALTER TABLE "docs" RENAME COLUMN "md5" TO "etag";

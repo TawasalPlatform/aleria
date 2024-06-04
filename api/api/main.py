@@ -17,8 +17,6 @@ import os
 logger = create_logger("api.main")
 
 from api.chat.completions.routes import router as completions_router
-from api.chat.tools.routes import router as tools_router
-from api.chat.webrtc.routes import router as webrts_router
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
@@ -38,7 +36,10 @@ response_role = None
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(_, exc):
-    return create_error_response(HTTPStatus.BAD_REQUEST, str(exc))
+    return JSONResponse(
+        {"message": str(exc), "type": "invalid_request_error"},
+        status_code=HTTPStatus.INTERNAL_SERVER_ERROR.value,
+    )
 
 
 @app.get("/")
@@ -47,20 +48,10 @@ async def home() -> Response:
     return JSONResponse({"message": "Say hello to Aleria!"})
 
 
-@app.get("/health")
-async def health() -> Response:
-    """Health check."""
-    logger.info("Health check")
-    return Response(status_code=200)
-
-
 app.mount("/data", StaticFiles(directory="data"), name="data")
 
 if get_config().model:
     app.include_router(completions_router)
-    app.include_router(webrts_router)
-
-app.include_router(tools_router)
 
 
 @app.on_event("startup")

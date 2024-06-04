@@ -1,7 +1,7 @@
-import { Model } from "@/app/api/chat/route";
 import logger from "@/lib/logger";
 import { ChatQuery } from "@/types/common";
 import { nanoid } from "nanoid";
+import { Model } from "@/components/chat";
 
 export async function getChatResponse(
   chatBody: ChatQuery,

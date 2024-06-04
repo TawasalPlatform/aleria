@@ -2,20 +2,6 @@ from vllm.sampling_params import SamplingParams
 
 
 def setup_sampling_params(request) -> SamplingParams:
-    # name, value = "presence_penalty", 0.2
-    # if not getattr(request, name, None):
-    #     setattr(request, name, value)
-    #     logger.info(f"set {name} to {str(value)}")
-    # else:
-    #     logger.info(f"{name} is set to {str(getattr(request, name, None))}")
-
-    # name, value = "frequency_penalty", 0.3
-    # if not getattr(request, name, None):
-    #     setattr(request, name, value)
-    #     logger.info(f"set {name} to {str(value)}")
-    # else:
-    #     logger.info(f"{name} is set to {str(getattr(request, name, None))}")
-
     return SamplingParams(
         n=request.n,
         presence_penalty=request.presence_penalty,

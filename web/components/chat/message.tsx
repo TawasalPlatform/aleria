@@ -1,115 +1,123 @@
 import { cn } from "@/lib/utils";
-import { ChatRequestOptions, Message as MessageType } from "ai";
-import { AudioWaveform, Pencil, RefreshCcw } from "lucide-react";
+import { AudioWaveform, Pencil } from "lucide-react";
 import { Dispatch, ReactNode, SetStateAction } from "react";
 import Markdown from "react-markdown";
+import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 
-import { CodeBlock } from "@/components/chat/code-block";
+import { CodeBlock, Pre } from "@/components/chat/code-block";
 import { MessageEdit } from "@/components/chat/message-edit";
-import { Tools } from "@/components/chat/tools";
 
-import { addWidget } from "@/app/agents/[id]/dashboard/actions";
-import { ItemTypes } from "@/components/chat";
-import {
-  extractResponseWithoutTools,
-  extractTools,
-} from "@/lib/extractJsonFields";
+import { Model } from "@/components/chat/index";
+import { extractChinese } from "@/lib/extractChinese";
+import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 import { Agent } from "@/types/common";
-import { useDrag } from "react-dnd";
+import { Message as MessageType } from "@aleria/db";
+import { useSession } from "next-auth/react";
 
 const messageCn =
-  "flex flex-col prose prose-slate dark:prose-invert rounded-lg px-3 py-2 bg-muted";
+  "prose prose-slate dark:prose-invert rounded-3xl px-3 py-2 bg-muted/50";
 
-const userCn = "bg-primary text-green-900 dark:text-primary-foreground";
+const userCn =
+  "bg-primary text-green-900 dark:text-primary-foreground whitespace-pre-wrap";
 
-export const MessageBox = (props: { role: string; children: ReactNode }) => {
+export const MessageBox = ({
+  children,
+  role,
+  className,
+  email,
+}: {
+  role: string;
+  children: ReactNode;
+  className?: string | undefined;
+  email?: string | undefined;
+}) => {
   return (
-    <div
-      className={cn(
-        "flex flex-col max-w-full",
-        props.role === "user" ? "ml-auto whitespace-pre-wrap" : "mr-auto",
-      )}
-    >
-      <div className={cn(messageCn, props.role === "user" && userCn)}>
-        {props.children}
+    <>
+      <div className={cn("flex flex-col w-full")}>
+        <div className={cn(messageCn, role === "user" && userCn, className)}>
+          {children}
+        </div>
       </div>
-    </div>
+      {email && (
+        <p className="text-xs text-muted-foreground/50 rounded-full px-3 pt-1">
+          {email}
+        </p>
+      )}
+    </>
   );
 };
 
 type Props = {
+  id?: string;
   content: string;
   role: string;
   isEditing: boolean;
   isLoading: boolean;
   index: number;
   editedMsgIndex: number;
-  setMessages: (messages: MessageType[]) => void;
-  reload: (
-    chatRequestOptions?: ChatRequestOptions,
-  ) => Promise<string | null | undefined>;
   messages: MessageType[];
   agent: Agent;
+  userId?: string | null;
+  user?: { email: string } | null;
   setIsEditing: Dispatch<SetStateAction<boolean>>;
   startEdit: (message: string, index: number) => void;
   isVoiceActivated: boolean;
-  draggable: boolean;
+  className?: string;
+  model: Model;
 };
 
 export const Message = ({
+  id,
   content,
   role,
   isLoading,
   isEditing,
   index,
   editedMsgIndex,
-  setMessages,
-  reload,
   messages,
   agent,
   setIsEditing,
   startEdit,
   isVoiceActivated,
-  draggable,
+  className,
+  userId,
+  user,
+  model,
 }: Props) => {
-  const tools = extractTools(content);
+  const { data } = useSession();
+  const contentWithoutActions = extractResponseWithoutActions(content).trim();
+  const contentWithoutChinese = extractChinese(contentWithoutActions);
 
-  const [{}, drag] = useDrag(() => ({
-    type: ItemTypes.widget,
-    item: { content },
-    end: async (item, monitor) => {
-      const dropResult = monitor.getDropResult();
-      if (item && dropResult) {
-        await addWidget(item.content, agent.id);
-      }
-    },
-    collect: (monitor) => ({
-      isDragging: monitor.isDragging(),
-      handlerId: monitor.getHandlerId(),
-    }),
-  }));
+  const showEditingMsg =
+    isEditing &&
+    index === editedMsgIndex &&
+    role === "user" &&
+    userId === data?.user?.id;
+  const showEditBtn = role === "user" && userId === data?.user?.id;
+  const isLatest = index === messages.length - 1 && role === "assistant";
 
   return (
     <div className="flex flex-col">
-      {isEditing && index === editedMsgIndex && role === "user" ? (
+      {showEditingMsg ? (
         <MessageEdit
-          setMessages={setMessages}
-          message={content}
+          id={id}
+          content={content}
           setIsEditing={setIsEditing}
           agent={agent}
-          index={index}
-          reload={reload}
-          messages={messages}
+          model={model}
         />
       ) : (
         <div
           className={cn(
             "flex align-top items-end",
-            role === "user" && "ml-auto items-center align-middle",
+            role === "user" && userId === data?.user?.id
+              ? "ml-auto items-center align-middle"
+              : "mr-auto",
           )}
         >
-          {role === "user" && (
+          {showEditBtn && (
             <button
               className="mr-2 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
               onClick={() => startEdit(content, index)}
@@ -119,38 +127,47 @@ export const Message = ({
           )}
 
           <div className="w-full">
-            <div ref={draggable ? drag : (null as any)}>
-              <Tools tools={tools} agent={agent} />
-            </div>
-            <MessageBox role={role}>
-              {role === "user" ? (
-                content
-              ) : (
-                <Markdown
-                  key={index}
-                  remarkPlugins={[remarkGfm]}
-                  components={{
-                    pre: CodeBlock,
-                  }}
-                >
-                  {extractResponseWithoutTools(content)}
-                </Markdown>
-              )}
-            </MessageBox>
-            {index === messages.length - 1 && role === "assistant" && (
-              <div className="flex ml-3 mt-2 items-center align-middle text-xs text-muted-foreground/40">
-                {!isLoading && !isEditing && (
-                  <button
-                    className="hover:text-muted-foreground transition-colors"
-                    onClick={() => reload()}
+            {contentWithoutChinese.length > 0 && (
+              <MessageBox
+                role={role}
+                className={className}
+                email={
+                  role === "user" && userId !== data?.user?.id
+                    ? user?.email
+                    : undefined
+                }
+              >
+                {role === "user" ? (
+                  decodeURI(content)
+                ) : (
+                  <Markdown
+                    key={index}
+                    remarkPlugins={[remarkGfm, remarkMath]}
+                    rehypePlugins={[rehypeKatex]}
+                    components={{
+                      pre: Pre,
+                      code: CodeBlock,
+                      img: (props) => {
+                        return (
+                          <img
+                            {...props}
+                            className="rounded-2xl not-prose my-1"
+                          />
+                        );
+                      },
+                    }}
                   >
-                    <RefreshCcw size={16} className="mr-2" />
-                  </button>
+                    {contentWithoutChinese}
+                  </Markdown>
                 )}
+              </MessageBox>
+            )}
+            {isLatest && (
+              <div className="flex ml-3 mt-1 items-center align-middle text-xs text-muted-foreground/40">
                 {!isVoiceActivated && !isLoading && (
                   <>
-                    Activate <AudioWaveform size={10} className="mx-1" /> Voice
-                    and Aleria will speak to you
+                    Activate <AudioWaveform size={10} className="mx-1" />
+                    Voice and Aleria will speak to you
                   </>
                 )}
               </div>

@@ -1,11 +1,11 @@
 import { DocxLoader } from "langchain/document_loaders/fs/docx";
 import { chunk } from "lodash";
 
-export const parseDocx = async (filePath: string) => {
-  const loader = new DocxLoader(filePath);
+export const parseDocx = async (file: Blob) => {
+  const loader = new DocxLoader(file);
   const content = await loader.load();
   const pages = chunk(content[0].pageContent.split(""), 4444);
-  const contentByPages = {};
+  const contentByPages: Record<string, string> = {};
   pages.map((content, index) => {
     contentByPages[index] = content.join("");
   });

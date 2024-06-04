@@ -1,7 +1,4 @@
-import fs from "fs";
 import * as XLSX from "xlsx";
-
-XLSX.set_fs(fs);
 
 interface WorkBook {
   [name: string]: {
@@ -9,8 +6,8 @@ interface WorkBook {
   }[];
 }
 
-export const parseExcel = async (filePath: string) => {
-  const workbook = XLSX.readFile(filePath);
+export const parseExcel = async (file: Buffer) => {
+  const workbook = XLSX.read(file);
   const sheetNames = workbook.SheetNames;
   const workbookJson: WorkBook = {};
   sheetNames.map((sheetName) => {

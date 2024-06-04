@@ -1,0 +1,57 @@
+import { relations, sql } from "drizzle-orm";
+import {
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
+import { agents } from "./agents";
+import { docs } from "./docs";
+
+export const users = pgTable("users", {
+  id: uuid("id")
+    .default(sql`gen_random_uuid()`)
+    .primaryKey()
+    .notNull(),
+  email: varchar("email", { length: 64 }).notNull().unique(),
+  password: varchar("password", { length: 64 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull(),
+});
+
+export const usersRelations = relations(users, ({ many }) => ({
+  usersToAgents: many(usersToAgents),
+  docs: many(docs),
+}));
+
+export const usersToAgents = pgTable(
+  "users_to_agents",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    agentId: text("agent_id").references(() => agents.id, {
+      onDelete: "set null",
+    }),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.userId, t.agentId] }),
+  }),
+);
+
+export const usersToAgentsRelations = relations(usersToAgents, ({ one }) => ({
+  agent: one(agents, {
+    fields: [usersToAgents.agentId],
+    references: [agents.id],
+  }),
+  user: one(users, {
+    fields: [usersToAgents.userId],
+    references: [users.id],
+  }),
+}));

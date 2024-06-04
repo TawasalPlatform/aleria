@@ -8,28 +8,24 @@ RUN mkdir -p /temp/dev
 
 COPY jobs/package.json /temp/dev/jobs/
 COPY web/package.json /temp/dev/web/
-COPY drizzle/package.json /temp/dev/drizzle/
+COPY db/package.json /temp/dev/db/
 COPY package.json package-lock.json /temp/dev/
 
-RUN cd /temp/dev && npm install
+RUN cd /temp/dev && npm install --verbose
 
 ENV NODE_ENV=production
 
 # copy production dependencies and source code into final image
 FROM base AS release
 RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
+RUN adduser --system --uid 1001 hono
 
 COPY --from=install /temp/dev/jobs/node_modules jobs/node_modules
 COPY --from=install /temp/dev/node_modules node_modules
 COPY . .
 
-RUN mkdir -p /app/jobs/public
-RUN chown -R nextjs:nodejs /app/jobs/public/
-
-
 # run the app
-USER nextjs
+USER hono
 EXPOSE 4444
 
 WORKDIR /app/jobs

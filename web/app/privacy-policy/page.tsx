@@ -36,5 +36,7 @@ Last update is 24 April 2024.
 `;
 
 export default function PrivacyPolicy() {
-  return <Markdown className="prose p-4">{text}</Markdown>;
+  return (
+    <Markdown className="prose p-4 dark:prose-invert mx-auto">{text}</Markdown>
+  );
 }

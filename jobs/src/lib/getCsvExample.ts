@@ -1,9 +1,7 @@
-import * as fs from "fs";
 import * as readline from "readline";
+import { Readable } from "stream";
 
-export async function getCsvExample(
-  fileStream: fs.ReadStream,
-): Promise<string[]> {
+export async function getCsvExample(fileStream: Readable): Promise<string[]> {
   const rl = readline.createInterface({
     input: fileStream,
     crlfDelay: Infinity,

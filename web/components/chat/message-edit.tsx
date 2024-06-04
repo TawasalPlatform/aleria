@@ -1,51 +1,41 @@
-import { updateMessages } from "@/app/actions";
+"use client";
+
+import { Model } from "@/components/chat/index";
 import { Textarea } from "@/components/ui/textarea";
+import { useSocket } from "@/lib/chat/socket";
 import logger from "@/lib/logger";
 import { Agent } from "@/types/common";
-import { ChatRequestOptions, Message } from "ai";
 import { Check, X } from "lucide-react";
 import { ChangeEvent, Dispatch, SetStateAction, useState } from "react";
 
 export const MessageEdit = ({
-  message,
+  id,
+  content,
   setIsEditing,
-  setMessages,
-  index,
-  reload,
   agent,
-  messages,
+  model,
 }: {
-  message: string;
+  id?: string;
+  content: string;
   setIsEditing: Dispatch<SetStateAction<boolean>>;
   agent: Agent;
-  messages: Message[];
-  index: number;
-  reload: (
-    chatRequestOptions?: ChatRequestOptions,
-  ) => Promise<string | null | undefined>;
-  setMessages: (messages: Message[]) => void;
+  model: Model;
 }) => {
-  const [editedMessage, setEditedMessage] = useState<string>(message);
+  const [editedContent, setEditedContent] = useState<string>(content);
+  const socket = useSocket();
 
   const handleSaveEdited = async () => {
-    if (editedMessage !== message && editedMessage.length > 0) {
-      const formattedHistory: Message[] = messages.map((msg, i) => {
-        if (i === index) {
-          return { id: msg.id, role: "user", content: editedMessage };
-        }
-        return msg;
-      });
-      if (formattedHistory && messages && index != messages.length - 1) {
-        formattedHistory.splice(index + 1);
-      }
-
-      setMessages(formattedHistory);
-
-      if (agent && message) {
+    if (editedContent !== content && editedContent.length > 0) {
+      if (agent && content) {
         try {
-          await updateMessages(agent.id, formattedHistory);
           setIsEditing(false);
-          await reload();
+          const payload = {
+            agentId: agent.id,
+            content: editedContent,
+            messageId: id,
+            model: model,
+          };
+          socket.send?.("message:edited", payload);
         } catch (error) {
           logger.error("error occured while setting new history: ", { error });
           throw error;
@@ -61,27 +51,31 @@ export const MessageEdit = ({
   };
 
   const onEdit = (e: ChangeEvent<HTMLTextAreaElement>) => {
-    setEditedMessage(e.target.value);
+    setEditedContent(e.target.value);
   };
 
   return (
     <>
       <div className="flex mr-4">
         <Textarea
-          className="flex w-[50%] flex-col rounded-lg px-3 text-sm ml-auto bg-primary dark:text-primary-foreground min-h-[100px]"
-          key={message}
-          rows={1}
+          className="flex w-[50%] flex-col text-md ml-auto bg-primary dark:text-primary-foreground rounded-3xl px-3 py-2"
+          key={content}
+          rows={2}
           onChange={(e) => onEdit(e)}
           onFocus={(e) => onFocus(e)}
           onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              setIsEditing(false);
+            }
             if (e.key === "Enter" && !e.shiftKey) {
-              // @ts-expect-error idk
-              handleSaveEdited(e);
+              e.preventDefault();
+              handleSaveEdited();
             }
           }}
           autoFocus
         >
-          {editedMessage}
+          {editedContent}
         </Textarea>
         <div className="flex flex-col gap-2">
           <X size={20} onClick={() => setIsEditing(false)} />

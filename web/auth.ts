@@ -1,6 +1,6 @@
 import { authConfig } from "@/auth.config";
 import logger from "@/lib/logger";
-import { queries } from "@aleria/drizzle";
+import { getUserByEmail } from "@aleria/db";
 import { compare } from "bcrypt-ts";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
@@ -8,7 +8,9 @@ import { z } from "zod";
 
 async function getUser(email: string) {
   try {
-    return await queries.findUser(email);
+    const user = await getUserByEmail(email);
+
+    return user;
   } catch (error) {
     logger.error("Failed to fetch user:", { error });
   }

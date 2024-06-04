@@ -3,13 +3,22 @@
 import { Agent } from "@/types/common";
 import { revalidatePath } from "next/cache";
 
-import { prompt as actionsPrompt } from "@/app/actions/index";
 import { whitelist } from "@/app/auth/whitelist";
 import { auth } from "@/auth";
 import logger from "@/lib/logger";
-import { agents, db, queries } from "@aleria/drizzle";
-import { Message, nanoid } from "ai";
+import { agents, db, findAgents, messages, usersToAgents } from "@aleria/db";
+import { asc, eq } from "drizzle-orm";
+import { customAlphabet } from "nanoid";
 import { redirect } from "next/navigation";
+
+const nanoid = customAlphabet(
+  "ABCDEGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuwxyz",
+  7,
+);
+
+export async function me() {
+  return (await auth())?.user;
+}
 
 export async function createAgent(id: string) {
   const user = (await auth())?.user;
@@ -20,7 +29,7 @@ export async function createAgent(id: string) {
       name: "New Agent",
       description: "",
       user: user.id,
-      actionsPrompt,
+      actionsPrompt: "",
     });
 
     revalidatePath("/");
@@ -35,9 +44,24 @@ export async function getAgent(id: string) {
 
   try {
     logger.info("getting agent", { id });
-    const agent = await queries.findAgent(id);
 
-    if (agent?.user === user.id || whitelist.includes(user.email)) {
+    const agent = await db.query.agents.findFirst({
+      where: eq(agents.id, id),
+      with: {
+        settings: true,
+      },
+    });
+
+    const access = (
+      await db
+        .select()
+        .from(usersToAgents)
+        .where(eq(usersToAgents.userId, user.id))
+    )
+      ?.map(({ agentId }) => agentId)
+      ?.includes(id);
+
+    if (agent?.user === user.id || access || whitelist.includes(user.email)) {
       return agent;
     }
 
@@ -53,12 +77,12 @@ export async function getAgentsList() {
 
   try {
     if (user?.id) {
-      const result = await queries.findAgents(user.id);
+      const agentList = await findAgents(user.id);
 
-      return result;
+      return agentList;
     }
   } catch (error) {
-    logger.log("cannot get agenst list", { error });
+    logger.log("cannot get agents list", { error });
     throw error;
   }
 }
@@ -113,32 +137,20 @@ export async function addCustomAction(action: string, agent: Agent) {
 
 export async function getHistory(agentId: string) {
   try {
-    return queries.getMessages(agentId);
+    return await db.query.messages.findMany({
+      where: eq(messages.agentId, agentId),
+      with: { user: { columns: { email: true } } },
+      orderBy: [asc(messages.timestamp)],
+    });
   } catch (error) {
     logger.log("error occurred while getting messages list: ", { error });
     throw error;
   }
 }
 
-export async function updateMessages(agentId: string, history: Message[]) {
-  try {
-    await queries.replaceHistory(agentId, history);
-  } catch (error) {
-    logger.log("error occurred while updating messages: ", { error });
-    throw error;
-  }
-
-  revalidatePath(`/agents/${agentId}`);
-}
-
 export async function createNewAgent() {
-  try {
-    const id = nanoid();
+  const id = nanoid(7);
+  await createAgent(id);
 
-    await createAgent(id);
-    redirect(`/agents/${id}`);
-  } catch (error) {
-    logger.error("cannot create agent", { error });
-    throw error;
-  }
+  redirect(`/agents/${id}`);
 }

@@ -8,8 +8,10 @@ import { usePathname } from "next/navigation";
 export function AgentLink({
   href,
   children,
+  className,
 }: {
   href: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -19,8 +21,9 @@ export function AgentLink({
     <Button
       variant="ghost"
       className={cn(
-        "justify-start rounded-sm py-1 px-2 mb-2 w-full",
-        isActive && "bg-secondary",
+        "justify-between rounded-sm py-1 px-2 mb-2 w-full dark:hover:bg-muted",
+        isActive && "bg-secondary dark:bg-muted/50 dark:hover:bg-muted/50",
+        className,
       )}
       asChild
     >

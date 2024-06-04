@@ -22,6 +22,8 @@ class Settings(BaseSettings):
 
     cuda_visible_devices: str = None
 
+    maxlen_context: int = 1024
+
     model_config = SettingsConfigDict(env_file=".env")
 
 

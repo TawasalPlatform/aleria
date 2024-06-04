@@ -1,41 +1,79 @@
+import { Button } from "@/components/ui/button";
 import { Check, Copy } from "lucide-react";
-import { useState } from "react";
-import { Button } from "../ui/button";
+import { PropsWithChildren, ReactElement, useEffect, useState } from "react";
 
-export const CodeBlock = ({ children }: { children?: React.ReactNode }) => {
+import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import theme from "react-syntax-highlighter/dist/esm/styles/prism/one-dark";
+
+import { cn } from "@/lib/utils";
+
+export const Pre = ({ children }: PropsWithChildren) => {
   const [copied, setCopied] = useState<boolean>(false);
 
-  return (
-    <div className="bg-card rounded-md">
-      <div className="px-3 pr-0 bg-card-foreground rounded-t-md">
-        <div className="text-xs text-gray-400 dark:text-gray-500 flex items-center justify-between">
-          <span>
-            {/* @ts-expect-error idk */}
-            {children?.[0]?.properties?.className?.[0]?.replace?.(
-              "language-",
-              "",
-            )}
-          </span>
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCopied(false);
+    }, 2500);
 
-          <Button
-            size="icon"
-            variant="ghost"
-            className="hover:bg-inherit hover:text-inherit"
-            onClick={() => {
-              navigator.clipboard.writeText(
-                // @ts-expect-error idk
-                children?.[0]?.children?.[0]?.value,
-              );
-              setCopied(true);
-            }}
-          >
-            {!copied ? <Copy size={14} /> : <Check size={14} />}
-          </Button>
-        </div>
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const className = cn(
+    "hover:bg-inherit hover:text-inherit -mr-3",
+    copied && "text-primary hover:text-primary",
+  );
+
+  return (
+    <div className="relative not-prose">
+      <div className="text-xs pl-2 pr-0 text-muted-foreground flex items-center justify-between absolute right-2 top-2">
+        <Button
+          size="sm"
+          variant="ghost"
+          className={className}
+          onClick={() => {
+            navigator.clipboard.writeText(
+              (children as ReactElement)?.props?.children,
+            );
+            setCopied(true);
+          }}
+        >
+          {!copied ? <Copy size={14} /> : <Check size={14} />}
+        </Button>
       </div>
-      <pre className="m-0 w-full overflow-scroll rounded-none bg-none">
-        {children}
-      </pre>
+
+      {children}
     </div>
+  );
+};
+
+export const CodeBlock = ({
+  children,
+  className,
+  ...rest
+}: {
+  children?: React.ReactNode;
+  className?: string;
+}) => {
+  const match = /language-(\w+)/.exec(className || "");
+
+  if (match) {
+    return (
+      <SyntaxHighlighter
+        {...rest}
+        PreTag="div"
+        language={match[1]}
+        showLineNumbers
+        style={theme}
+        className="not-prose !text-sm !rounded-2xl !-mt-2 !-mx-3 !-m-0"
+      >
+        {String(children).replace(/\n$/, "")}
+      </SyntaxHighlighter>
+    );
+  }
+
+  return (
+    <code {...rest} className={className}>
+      {children}
+    </code>
   );
 };

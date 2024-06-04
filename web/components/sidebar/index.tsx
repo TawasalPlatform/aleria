@@ -3,44 +3,39 @@ import { AgentLink } from "@/components/sidebar/agent-link";
 import { UserMenu } from "@/components/sidebar/user-menu";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Agent } from "@/types/common";
+import { Agent, User } from "@/types/common";
+import groupBy from "lodash/groupBy";
 import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
 import TextLogo from "@/app/text-logo";
+import { Connecting } from "@/components/sidebar/connecting";
 import logo from "@/public/aleria.svg";
+import { useMemo } from "react";
 
-export function Sidebar({ agents, email }: { agents: Agent[]; email: string }) {
-  const groupedAgents = agents?.reduce(
-    (acc, agent) => {
-      if (acc.length) {
-        const lastGroup = acc[acc.length - 1];
-        if (isAgent(lastGroup)) {
-          if (
-            new Date(lastGroup.agent.createdAt ?? "").toDateString() ===
-            new Date(agent.createdAt ?? "").toDateString()
-          ) {
-            return [...acc, { agent }];
-          }
-        }
-      }
-      return [...acc, { title: createTitle(agent) }, { agent: agent }];
-    },
-    [] as ({ agent: Agent } | { title: string })[],
-  );
+function createTitle(agent: Agent): string {
+  return new Date(agent.createdAt ?? "").toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    weekday: "short",
+  });
+}
 
-  function isAgent(
-    group: { agent: Agent } | { title: string },
-  ): group is { agent: Agent } {
-    return "agent" in group;
-  }
+function groupByDateTitle(agents: Agent[]) {
+  return groupBy(agents, (agent) => {
+    return createTitle(agent);
+  });
+}
+
+export function Sidebar({ agents, user }: { agents: Agent[]; user: User }) {
+  const groupedAgents = useMemo(() => groupByDateTitle(agents), [agents]);
 
   return (
-    <div className="flex flex-col w-full h-full border-r border-border/50">
-      <div className="px-4 py-1 border-b border-border/50 flex items-center gap-2 mb-2">
+    <div className="flex flex-col w-full h-full border-r border-border/50 dark:border-border/30 -z-50">
+      <div className="px-4 py-1 border-b border-border/50 dark:border-border/30 flex items-center gap-2 mb-2">
         <Link
-          href="/"
+          href="/agents"
           className="md:ml-2 md:text-2xl py-2 text-lg font-bold items-center flex gap-3"
         >
           <Image src={logo} width={18.5} height={17.5} alt="Aleria" />
@@ -60,37 +55,31 @@ export function Sidebar({ agents, email }: { agents: Agent[]; email: string }) {
         </button>
       </form>
       <ScrollArea className="flex flex-col px-2">
-        {groupedAgents?.map((group) =>
-          isAgent(group) ? (
-            <AgentLink href={`/agents/${group.agent.id}`} key={group.agent.id}>
-              {group.agent.name}
-            </AgentLink>
-          ) : (
-            <h4
-              key={group.title}
-              className="pt-6 pb-2 px-2 text-xs text-gray-400"
-            >
-              {group.title}
-            </h4>
-          ),
-        )}
+        {Object.entries(groupedAgents).map(([date, agents]) => {
+          return (
+            <>
+              <h4 key={date} className="pt-6 pb-2 px-2 text-xs text-gray-400">
+                {date}
+              </h4>
+              {agents.map((agent: Agent, i) => (
+                <AgentLink href={`/agents/${agent.id}`} key={agent.id + i}>
+                  {agent.name}
+                  {user.id !== agent.user && (
+                    <Badge className="ml-1 font-normal" variant="outline">
+                      shared
+                    </Badge>
+                  )}
+                </AgentLink>
+              ))}
+            </>
+          );
+        })}
       </ScrollArea>
       <div className="text-center p-2 mt-auto">
-        <Badge className="text-xs mb-3">aleria v{packageVersion()}</Badge>
-        <UserMenu email={email} />
+        <Connecting />
+
+        <UserMenu email={user.email} />
       </div>
     </div>
   );
-}
-
-function packageVersion() {
-  return `${process.env.NEXT_PUBLIC_VERSION}`;
-}
-
-function createTitle(agent: Agent): string {
-  return new Date(agent.createdAt ?? "").toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    weekday: "short",
-  });
 }

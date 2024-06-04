@@ -27,9 +27,11 @@ export const Alert = ({ btn, title, desc, onAccept }: Alert) => {
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{desc}</AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={onAccept}>Continue</AlertDialogAction>
+        <AlertDialogFooter className="flex flex-row justify-between gap-2">
+          <AlertDialogCancel className="w-1/2">Cancel</AlertDialogCancel>
+          <AlertDialogAction className="w-1/2" onClick={onAccept}>
+            Continue
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

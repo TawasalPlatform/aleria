@@ -1,0 +1,94 @@
+"use server";
+
+import { updateAgent } from "@/app/actions";
+import { Agent } from "@/types/common";
+import {
+  agents,
+  agentsSettings,
+  db,
+  docsToAgents,
+  usersToAgents,
+} from "@aleria/db";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import logger from "@/lib/logger";
+import { sendEvent } from "@aleria/jobs/src/lib/event";
+import { eq } from "drizzle-orm";
+
+export async function remove(agentId: string) {
+  if (agentId) {
+    try {
+      await db.transaction(async (tx) => {
+        await tx
+          .delete(usersToAgents)
+          .where(eq(usersToAgents.agentId, agentId));
+        await tx.delete(docsToAgents).where(eq(docsToAgents.agentId, agentId));
+        await tx.delete(agents).where(eq(agents.id, agentId));
+      });
+
+      revalidatePath("/agents/" + agentId);
+      revalidatePath("/");
+    } catch (err) {
+      logger.error("error deleting agent: ", { agentId, err });
+      throw err;
+    }
+  }
+}
+
+export async function deleteAgent(agentId: string) {
+  if (agentId) {
+    try {
+      const params = {
+        event: "agent:deleted",
+        agentId,
+        payload: {
+          agentId,
+        },
+      };
+
+      await sendEvent(params, "agent");
+    } catch (err) {
+      logger.error("error deleting agent", { agentId, err });
+    }
+  }
+  redirect("/agents");
+}
+
+export async function changeName(agentName: string, agent: Agent | undefined) {
+  const { id, name } = agent || {};
+
+  if (name !== agentName && id && agent) {
+    try {
+      await updateAgent(id, {
+        ...agent,
+        name: agentName,
+      });
+
+      revalidatePath(`/agents/${id}`);
+    } catch (err) {
+      logger.error("error renaming agent: ", { id, err });
+      throw err;
+    }
+  }
+}
+
+type Settings = {
+  voiceEnabled: boolean;
+};
+
+export async function updateSettings(id: string, settings: Settings) {
+  try {
+    const res = await db
+      .update(agentsSettings)
+      .set(settings)
+      .where(eq(agentsSettings.agentId, id));
+
+    console.log({ res });
+    revalidatePath("/agents/" + id);
+
+    return res;
+  } catch (e) {
+    logger.error("failed update settings", { e });
+  }
+}
