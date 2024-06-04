@@ -94,7 +94,7 @@ export const useChat = ({
     if (payload.agentId === agentId) {
       onFinish(payload);
       setLoading(false);
-      // revalidateAgent(agentId);
+      revalidateAgent(agentId);
     }
   });
 
