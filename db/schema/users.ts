@@ -1,5 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import {
+  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -9,6 +10,8 @@ import {
 } from "drizzle-orm/pg-core";
 import { agents } from "./agents";
 import { docs } from "./docs";
+
+export const roles = pgEnum("roles", ["whitelisted"]);
 
 export const users = pgTable("users", {
   id: uuid("id")
@@ -23,6 +26,7 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
     .defaultNow()
     .notNull(),
+  roles: roles("roles"),
 });
 
 export const usersRelations = relations(users, ({ many }) => ({
@@ -36,9 +40,11 @@ export const usersToAgents = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id),
-    agentId: text("agent_id").references(() => agents.id, {
-      onDelete: "set null",
-    }),
+    agentId: text("agent_id")
+      .notNull()
+      .references(() => agents.id, {
+        onDelete: "set null",
+      }),
   },
   (t) => ({
     pk: primaryKey({ columns: [t.userId, t.agentId] }),
@@ -55,10 +61,3 @@ export const usersToAgentsRelations = relations(usersToAgents, ({ one }) => ({
     references: [users.id],
   }),
 }));
-
-export const waitlist = pgTable("waitlist", {
-  email: varchar("email", { length: 64 }).notNull().unique(),
-  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-    .defaultNow()
-    .notNull(),
-});

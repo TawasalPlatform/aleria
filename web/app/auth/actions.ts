@@ -1,11 +1,10 @@
 "use server";
 
-import { domaintWhitelist } from "@/app/auth/whitelist";
+import { domainWhitelist } from "@/app/auth/whitelist";
 import { signIn as _signIn, signOut as _signOut } from "@/auth";
 import logger from "@/lib/logger";
-import { db, getUserByEmail, users, waitlist } from "@aleria/db";
+import { db, getUserByEmail, users } from "@aleria/db";
 import { genSaltSync, hashSync } from "bcrypt-ts";
-import { eq } from "drizzle-orm";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 
@@ -49,12 +48,16 @@ export async function signUp(
     return { status: "error", message: "User already exists" };
   }
 
-  if (!domaintWhitelist.includes(domain)) {
+  if (!domainWhitelist.includes(domain)) {
+    await db.insert(users).values({ ...data, password: hash });
+    await sendReport(data.email);
     redirect("/auth/waitlist");
   }
 
   try {
-    await db.insert(users).values({ ...data, password: hash });
+    await db
+      .insert(users)
+      .values({ ...data, password: hash, roles: "whitelisted" });
   } catch (error) {
     logger.log("cannot signup", { error });
     return { status: "error", message: "Something went wrong." };
@@ -66,38 +69,26 @@ export async function signOut() {
   await _signOut();
 }
 
-export async function subscribeWaitlist(
-  previousState: { status: string; message: string },
-  formData: FormData,
-) {
-  const email = formData.get("email") as string;
-
+export async function sendReport(email: string) {
+  const formData = new FormData();
+  formData.append("parse_mode", "Markdown");
+  // formData.append("chat_id", "-63758");
+  formData.append("text", `Access requested for email: ${email}`);
   try {
-    const user = await getUserByEmail(email);
-    const waitlisted = await db.query.waitlist.findFirst({
-      where: eq(waitlist.email, email),
-    });
+    const response = await fetch(
+      `https://api.twl.ae/bot2147482520:4RWMQFyZgxz0p1zP1LWIvD67wvAopPJ40HWajhPXB5DOmf5k/sendMessage`,
+      {
+        headers: { accept: "application/json" },
+        method: "POST",
+        body: formData,
+      },
+    );
 
-    if (user) {
-      return { status: "error", message: "User already has access" };
+    if (!response.ok) {
+      console.log(await response.json());
     }
-
-    if (waitlisted) {
-      return {
-        status: "error",
-        message: "User already subscribed for the waitlist",
-      };
-    }
-
-    await db.insert(waitlist).values({
-      email: email,
-    });
-    return {
-      status: "success",
-      message: "You have successfully subscribed for Aleria waitlist",
-    };
+    console.log(response);
   } catch (err) {
-    logger.log("cannot subscribe for waitlist");
-    return { status: "error", message: "Something went wrong." };
+    logger.log(`error sending report to tawasal bot: ${err}`);
   }
 }
