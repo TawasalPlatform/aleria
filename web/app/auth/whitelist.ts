@@ -11,6 +11,7 @@ export const whitelist = [
 ];
 
 export const domainWhitelist = [
+  "tawasal.ae",
   "ihcuae.com",
   // "resetmena.com",
   // "diqa.ae",
