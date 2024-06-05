@@ -78,7 +78,7 @@ export async function signUp(
 }
 
 export async function signOut() {
-  await _signOut();
+  await _signOut({ redirectTo: "/auth/sign-in" });
 }
 
 export async function sendReport(email: string) {
