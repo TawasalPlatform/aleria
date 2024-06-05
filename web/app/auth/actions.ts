@@ -18,7 +18,7 @@ export async function signIn(
     if (error instanceof AuthError) {
       switch (error.code) {
         case "Invalid credentials":
-          return "Invalid credentials.";
+          return { status: "error", message: "Invalid credentials." };
         default:
           return { status: "error", message: "Something went wrong." };
       }
