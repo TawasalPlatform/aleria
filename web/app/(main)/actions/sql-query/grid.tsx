@@ -4,11 +4,8 @@ import { useMemo, useState } from "react";
 import "@/app/ag-theme.css";
 import "@/app/globals.css";
 
-import "ag-grid-charts-enterprise";
 import { GridReadyEvent, StatusPanelDef } from "ag-grid-community";
 import "ag-grid-community/styles/ag-grid.css";
-import "ag-grid-community/styles/ag-theme-quartz.css";
-import "ag-grid-enterprise";
 import { LicenseManager } from "ag-grid-enterprise";
 
 import { QueryStatusPanel } from "@/app/(main)/actions/sql-query/status-bar";

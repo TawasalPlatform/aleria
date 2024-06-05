@@ -10,7 +10,6 @@ import { BucketItemWithMetadata } from "minio";
 import "@/app/ag-theme.css";
 import "@/app/globals.css";
 import "ag-grid-community/styles/ag-grid.css";
-import "ag-grid-enterprise";
 
 import { LicenseManager } from "ag-grid-enterprise";
 import { AgGridReact } from "ag-grid-react";

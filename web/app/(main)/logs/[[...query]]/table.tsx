@@ -1,6 +1,5 @@
 "use client";
 
-import "ag-grid-enterprise";
 import { AgGridReact } from "ag-grid-react";
 
 import "@/app/ag-theme.css";
