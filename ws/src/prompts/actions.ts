@@ -12,7 +12,7 @@ const {
   sql_query,
   generate_video,
   wolfram,
-  load_url,
+  // load_url,
 } = actions;
 
 export function getFewShots() {
@@ -52,7 +52,7 @@ export function getActionsSystemPrompt(docs: StrippedDoc[], agentId: string) {
     search.prompt,
     generate_video.prompt,
     wolfram.prompt,
-    load_url.prompt,
+    // load_url.prompt,
     chartPrompt,
     retrievePrompt,
     sqlPrompt,
