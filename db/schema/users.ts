@@ -1,6 +1,5 @@
 import { relations, sql } from "drizzle-orm";
 import {
-  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -10,8 +9,6 @@ import {
 } from "drizzle-orm/pg-core";
 import { agents } from "./agents";
 import { docs } from "./docs";
-
-export const roles = pgEnum("roles", ["whitelisted"]);
 
 export const users = pgTable("users", {
   id: uuid("id")
@@ -26,12 +23,12 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
     .defaultNow()
     .notNull(),
-  roles: roles("roles"),
 });
 
 export const usersRelations = relations(users, ({ many }) => ({
   usersToAgents: many(usersToAgents),
   docs: many(docs),
+  roles: many(usersToRoles),
 }));
 
 export const usersToAgents = pgTable(
@@ -40,10 +37,9 @@ export const usersToAgents = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id),
-    agentId: text("agent_id")
-      .references(() => agents.id, {
-        onDelete: "set null",
-      }),
+    agentId: text("agent_id").references(() => agents.id, {
+      onDelete: "set null",
+    }),
   },
   (t) => ({
     pk: primaryKey({ columns: [t.userId, t.agentId] }),
@@ -58,5 +54,42 @@ export const usersToAgentsRelations = relations(usersToAgents, ({ one }) => ({
   user: one(users, {
     fields: [usersToAgents.userId],
     references: [users.id],
+  }),
+}));
+
+export const userRoles = pgTable("user_roles", {
+  id: uuid("id")
+    .default(sql`gen_random_uuid()`)
+    .primaryKey()
+    .notNull(),
+  role: varchar("role", { length: 64 }),
+});
+
+export const rolesRelations = relations(userRoles, ({ many }) => ({
+  users: many(usersToRoles),
+}));
+
+export const usersToRoles = pgTable("users_to_roles", {
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id),
+  roleId: uuid("role_id")
+    .notNull()
+    .notNull()
+    .references(() => userRoles.id),
+},
+  (t) => ({
+    pk: primaryKey({ columns: [t.userId, t.roleId] }),
+  }),
+);
+
+export const usersToRolesRelations = relations(usersToRoles, ({ one }) => ({
+  user: one(users, {
+    fields: [usersToRoles.userId],
+    references: [users.id],
+  }),
+  role: one(userRoles, {
+    fields: [usersToRoles.roleId],
+    references: [userRoles.id],
   }),
 }));
