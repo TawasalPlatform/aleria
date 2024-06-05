@@ -13,6 +13,7 @@ COPY actions/package.json /temp/dev/actions/
 COPY package.json package-lock.json* /temp/dev/
 
 RUN cd /temp/dev && npm install --verbose
+RUN npx playwright install chromium
 
 ENV NODE_ENV=production
 
