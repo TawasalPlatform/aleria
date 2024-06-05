@@ -16,9 +16,9 @@ export async function signIn(
     await _signIn("credentials", formData);
   } catch (error) {
     if (error instanceof AuthError) {
-      switch (error.type) {
-        case "CredentialsSignin":
-          return { status: "error", message: "Invalid credentials." };
+      switch (error.code) {
+        case "Invalid credentials":
+          return "Invalid credentials.";
         default:
           return { status: "error", message: "Something went wrong." };
       }

@@ -2,9 +2,13 @@ import { authConfig } from "@/auth.config";
 import logger from "@/lib/logger";
 import { getUserByEmail } from "@aleria/db";
 import { compare } from "bcrypt-ts";
-import NextAuth from "next-auth";
+import NextAuth, { AuthError } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
+
+class InvalidLoginError extends AuthError {
+  code = "Invalid credentials";
+}
 
 async function getUser(email: string) {
   try {
@@ -33,14 +37,14 @@ export const {
           const user = await getUser(email);
 
           logger.debug("user", { user });
-          if (!user) return null;
+          if (!user) throw new InvalidLoginError("Invalid credentials");
 
           const passwordsMatch = await compare(password, user.password);
 
           logger.debug("passwordsMatch", { user, passwordsMatch });
           if (passwordsMatch) return user;
 
-          return null;
+          throw new InvalidLoginError("Invalid credentials");
         }
 
         logger.debug("parsedCredentials", { parsedCredentials });
