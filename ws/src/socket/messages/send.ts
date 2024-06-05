@@ -146,7 +146,7 @@ export async function sendMessage({ io, request }: Props) {
       await add(actionMessage);
       emit("message:new");
 
-      console.debug("ACTIONPARAMS", params);
+      logger.debug(`requested action ${name} with params`, params);
 
       const result = await (actions as any)[name]?.action(params);
       logger.debug("executed action", { name, params, result });
