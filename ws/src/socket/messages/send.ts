@@ -118,8 +118,6 @@ export async function sendMessage({ io, request }: Props) {
       logger.error("onFinish error: ", { e });
     }
 
-    console.debug("BEFOREextractActionCalls", content);
-
     const calls = extractActionCalls(content, userId);
 
     if (!calls?.length) {

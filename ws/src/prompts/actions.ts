@@ -4,7 +4,7 @@ import type { StrippedDoc } from "@aleria/db";
 import { getChangelog } from "@aleria/ws/src/prompts/system";
 
 const {
-  chart,
+  // chart,
   send_email,
   generate_image,
   retrieve,
@@ -43,7 +43,7 @@ export function getActionsSystemPrompt(docs: StrippedDoc[], agentId: string) {
   const changelog = getChangelog();
   const retrievePrompt = retrieve.getRetrieveAction(agentId);
   const sqlPrompt = sql_query.getCsvAction(docs);
-  const chartPrompt = chart.getChartPrompt();
+  // const chartPrompt = chart.getChartPrompt();
 
   const set = [
     changelog,
@@ -53,7 +53,7 @@ export function getActionsSystemPrompt(docs: StrippedDoc[], agentId: string) {
     generate_video.prompt,
     wolfram.prompt,
     // load_url.prompt,
-    chartPrompt,
+    // chartPrompt,
     retrievePrompt,
     sqlPrompt,
     rules,
