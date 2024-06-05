@@ -54,7 +54,7 @@ export const {
 
           logger.debug("passwordsMatch", { user, passwordsMatch });
           if (passwordsMatch)
-            return { ...user, roles: roles.map((role) => role.role) };
+            return { ...user, roles: roles?.map((role) => role.role) };
 
           throw new InvalidLoginError("Invalid credentials");
         }

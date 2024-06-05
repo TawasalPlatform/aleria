@@ -16,6 +16,7 @@ export async function signIn(
     await _signIn("credentials", formData);
   } catch (error) {
     if (error instanceof AuthError) {
+      //@ts-expect-error error type
       switch (error.code) {
         case "Invalid credentials":
           return { status: "error", message: "Invalid credentials." };
