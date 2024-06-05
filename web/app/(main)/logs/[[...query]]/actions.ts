@@ -20,8 +20,9 @@ export async function getLogs(rawQuery?: string[]) {
       if (dbFilters.length > 0) addLogsFilter(dbQuery, dbFilters);
     }
 
-    const { limit } = extractPaging(rawQuery);
+    const { limit, offset } = extractPaging(rawQuery);
     dbQuery.limit(limit);
+    dbQuery.offset(offset);
 
     console.log("logs query", dbQuery.toSQL());
     const columns = extractColumnsFromQuery(rawQuery);

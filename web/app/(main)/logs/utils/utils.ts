@@ -32,5 +32,7 @@ export const keepReservedKeys = (query: { [key: string]: string }) => {
 };
 
 export const isReservedLogKey = (key: string): boolean => {
-  return ["columns", "realtime", "page", "limit", "from", "till"].includes(key);
+  return ["columns", "realtime", "offset", "limit", "from", "till"].includes(
+    key,
+  );
 };

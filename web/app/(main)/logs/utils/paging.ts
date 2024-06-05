@@ -1,13 +1,13 @@
 import { parseLogQuery } from "@/app/(main)/logs/utils/utils";
 
 export function extractPaging(rawQuery: string[] | undefined): {
-  page: number;
+  offset: number;
   limit: number;
 } {
   const filters = parseLogQuery(rawQuery);
 
   return {
-    page: Number(filters.page ?? "1"),
+    offset: Number(filters.offset ?? "1"),
     limit: Number(filters.limit ?? defaultPageLimit),
   };
 }

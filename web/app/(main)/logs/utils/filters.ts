@@ -62,7 +62,7 @@ function isExtra(key: string) {
   return !["message", "domain"].includes(key);
 }
 function isIgnored(key: string) {
-  return ["realtime", "page", "limit", "columns"].includes(key);
+  return ["realtime", "offset", "limit", "columns"].includes(key);
 }
 function parseExtraKey(rawKey: string) {
   const path = rawKey.split(".");
