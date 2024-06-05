@@ -1,5 +1,5 @@
 {
-  "id": "4217c1fb-47bd-4bad-a901-aaddce53cc8b",
+  "id": "2e4c0011-e202-4ee5-8416-51aae87260e3",
   "prevId": "f1165944-9469-4c84-b507-30f0e666ac2a",
   "version": "5",
   "dialect": "pg",
@@ -376,6 +376,22 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
+    "user_roles": {
+      "name": "user_roles",
+      "schema": "",
+      "columns": {
+        "role": {
+          "name": "role",
+          "type": "varchar(64)",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
     "users": {
       "name": "users",
       "schema": "",
@@ -471,34 +487,51 @@
       },
       "uniqueConstraints": {}
     },
-    "waitlist": {
-      "name": "waitlist",
+    "users_to_roles": {
+      "name": "users_to_roles",
       "schema": "",
       "columns": {
-        "email": {
-          "name": "email",
-          "type": "varchar(64)",
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
+        "role": {
+          "name": "role",
+          "type": "varchar(64)",
           "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
+          "notNull": true
         }
       },
       "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "waitlist_email_unique": {
-          "name": "waitlist_email_unique",
-          "nullsNotDistinct": false,
-          "columns": ["email"]
+      "foreignKeys": {
+        "users_to_roles_user_id_users_id_fk": {
+          "name": "users_to_roles_user_id_users_id_fk",
+          "tableFrom": "users_to_roles",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "users_to_roles_role_user_roles_role_fk": {
+          "name": "users_to_roles_role_user_roles_role_fk",
+          "tableFrom": "users_to_roles",
+          "tableTo": "user_roles",
+          "columnsFrom": ["role"],
+          "columnsTo": ["role"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
-      }
+      },
+      "compositePrimaryKeys": {
+        "users_to_roles_user_id_role_pk": {
+          "name": "users_to_roles_user_id_role_pk",
+          "columns": ["user_id", "role"]
+        }
+      },
+      "uniqueConstraints": {}
     }
   },
   "enums": {

@@ -58,28 +58,25 @@ export const usersToAgentsRelations = relations(usersToAgents, ({ one }) => ({
 }));
 
 export const userRoles = pgTable("user_roles", {
-  id: uuid("id")
-    .default(sql`gen_random_uuid()`)
-    .primaryKey()
-    .notNull(),
-  role: varchar("role", { length: 64 }),
+  role: varchar("role", { length: 64 }).primaryKey().notNull(),
 });
 
 export const rolesRelations = relations(userRoles, ({ many }) => ({
   users: many(usersToRoles),
 }));
 
-export const usersToRoles = pgTable("users_to_roles", {
-  userId: uuid("user_id")
-    .notNull()
-    .references(() => users.id),
-  roleId: uuid("role_id")
-    .notNull()
-    .notNull()
-    .references(() => userRoles.id),
-},
+export const usersToRoles = pgTable(
+  "users_to_roles",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    role: varchar("role", { length: 64 })
+      .notNull()
+      .references(() => userRoles.role),
+  },
   (t) => ({
-    pk: primaryKey({ columns: [t.userId, t.roleId] }),
+    pk: primaryKey({ columns: [t.userId, t.role] }),
   }),
 );
 
@@ -89,7 +86,7 @@ export const usersToRolesRelations = relations(usersToRoles, ({ one }) => ({
     references: [users.id],
   }),
   role: one(userRoles, {
-    fields: [usersToRoles.roleId],
-    references: [userRoles.id],
+    fields: [usersToRoles.role],
+    references: [userRoles.role],
   }),
 }));

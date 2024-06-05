@@ -1,6 +1,6 @@
 import { authConfig } from "@/auth.config";
 import logger from "@/lib/logger";
-import { getUserByEmail } from "@aleria/db";
+import { getUserByEmail, getUserRole } from "@aleria/db";
 import { compare } from "bcrypt-ts";
 import NextAuth, { AuthError } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
@@ -15,6 +15,14 @@ async function getUser(email: string) {
     return await getUserByEmail(email);
   } catch (error) {
     logger.error("Failed to fetch user:", { error });
+  }
+}
+
+async function getRole(userId: string) {
+  try {
+    return await getUserRole(userId);
+  } catch (error) {
+    logger.error("Failed to fetch user role: ", { error });
   }
 }
 
@@ -34,15 +42,19 @@ export const {
 
         if (parsedCredentials.success) {
           const { email, password } = parsedCredentials.data;
+
           const user = await getUser(email);
+          if (!user) throw new InvalidLoginError("Invalid credentials");
 
           logger.debug("user", { user });
-          if (!user) throw new InvalidLoginError("Invalid credentials");
+
+          const roles = await getRole(user.id);
 
           const passwordsMatch = await compare(password, user.password);
 
           logger.debug("passwordsMatch", { user, passwordsMatch });
-          if (passwordsMatch) return user;
+          if (passwordsMatch)
+            return { ...user, roles: roles.map((role) => role.role) };
 
           throw new InvalidLoginError("Invalid credentials");
         }

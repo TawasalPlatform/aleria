@@ -3,7 +3,7 @@
 import { domainWhitelist } from "@/app/auth/whitelist";
 import { signIn as _signIn, signOut as _signOut } from "@/auth";
 import logger from "@/lib/logger";
-import { db, getUserByEmail, users } from "@aleria/db";
+import { db, getUserByEmail, userRoles, users, usersToRoles } from "@aleria/db";
 import { genSaltSync, hashSync } from "bcrypt-ts";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
@@ -50,14 +50,26 @@ export async function signUp(
 
   if (!domainWhitelist.includes(domain)) {
     await db.insert(users).values({ ...data, password: hash });
+
     await sendReport(data.email);
     redirect("/auth/waitlist");
   }
 
   try {
     await db
+      .insert(userRoles)
+      .values({ role: "whitelisted" })
+      .onConflictDoNothing({ target: userRoles.role });
+
+    const [{ id: userId }] = await db
       .insert(users)
-      .values({ ...data, password: hash, roles: "whitelisted" });
+      .values({ ...data, password: hash })
+      .returning({ id: users.id });
+
+    await db.insert(usersToRoles).values({
+      userId,
+      role: "whitelisted",
+    });
   } catch (error) {
     logger.log("cannot signup", { error });
     return { status: "error", message: "Something went wrong." };
