@@ -26,8 +26,6 @@ export async function generateCompletion(
 
   const json = await res.json();
 
-  console.log("JSONSUMMARIZE", json);
-
   return json.message;
 }
 
