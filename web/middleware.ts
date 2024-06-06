@@ -37,7 +37,6 @@ export default auth((req: NextAuthRequest) => {
 
     const encodedCallbackUrl = encodeURIComponent(callbackUrl);
 
-    console.log("Redirecting to sign-in page");
     return Response.redirect(
       new URL(
         `/auth/sign-in?callbackUrl=${encodedCallbackUrl}`,

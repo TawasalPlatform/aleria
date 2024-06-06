@@ -20,6 +20,8 @@ export async function signIn(
       switch (error.code) {
         case "Invalid credentials":
           return { status: "error", message: "Invalid credentials." };
+        case "No access":
+          return { status: "error", message: "You are in waitlist queue." };
         default:
           return { status: "error", message: "Something went wrong." };
       }
@@ -101,7 +103,6 @@ export async function sendReport(message: string) {
     if (!response.ok) {
       console.log(await response.text());
     }
-    console.log(response);
   } catch (err) {
     logger.log(`error sending report to tawasal bot: ${err}`);
   }

@@ -71,8 +71,7 @@ export default function DocumentList({
 
   const socket = useSocket();
 
-  socket.on("dataroom:uploaded", (event) => {
-    console.log(event);
+  socket.on("dataroom:uploaded", () => {
     router.refresh();
   });
 
