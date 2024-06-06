@@ -17,15 +17,18 @@ export async function generateCompletion(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      messages: messages,
+      messages,
       max_tokens: maxTokens,
-      temperature: temperature,
+      temperature,
+      stream: false,
     }),
   });
 
-  const json = JSON.parse(await res.json());
+  const json = await res.json();
 
-  return json.message.content;
+  console.log("JSONSUMMARIZE", json);
+
+  return json.message;
 }
 
 const systemPromptByExt = {
@@ -101,7 +104,7 @@ export const summarizeJob = client.defineJob({
           const result = await db
             .update(docs)
             .set({
-              summary: summary,
+              summary,
             })
             .where(eq(docs.id, id))
             .returning({ id: docs.id, summary: docs.summary });

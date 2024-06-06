@@ -4,20 +4,21 @@ import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
-import { useRunDetails } from "@trigger.dev/react";
-
-import { Ban, File, Folder, FolderOpen } from "lucide-react";
+import { File, Folder, FolderOpen, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import { setDocActive } from "@/app/(main)/agents/[id]/dataroom/actions";
+import {
+  deleteDoc,
+  setDocActive,
+} from "@/app/(main)/agents/[id]/dataroom/actions";
 import { ItemTypes } from "@/components/chat";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Tooltip,
-  TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
@@ -42,7 +43,7 @@ export default function DocumentList({
   agentId,
 }: {
   node: DocNode;
-  agentId?: string;
+  agentId: string;
 }) {
   const [{}, drag] = useDrag(() => ({
     type: ItemTypes.doc,
@@ -77,35 +78,9 @@ export default function DocumentList({
     router.refresh();
   });
 
-  const {
-    data: runData,
-    isLoading: runIsLoading,
-    isError: runIsError,
-  } = useRunDetails(node.doc.runId!);
-
   const isSuccess = !!node.doc.summary;
 
-  const isLoading =
-    runIsLoading ||
-    runData?.status === "PENDING" ||
-    runData?.status === "QUEUED" ||
-    runData?.status === "STARTED" ||
-    runData?.status === "WAITING_TO_CONTINUE" ||
-    runData?.status === "WAITING_TO_EXECUTE" ||
-    runData?.status === "EXECUTING" ||
-    !node.doc.summary;
-
-  const isError =
-    runIsError ||
-    runData?.status === "FAILURE" ||
-    runData?.status === "CANCELED" ||
-    runData?.status === "TIMED_OUT";
-
-  const className = cn(
-    isError && "text-red-500",
-    isLoading && "text-orange-500 animate-pulse",
-    isSuccess && "text-green-500",
-  );
+  const className = cn(isSuccess && "text-green-500");
 
   function getIcon() {
     if (
@@ -131,21 +106,6 @@ export default function DocumentList({
       );
     }
 
-    if (isError) {
-      return (
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Ban size={18} className="shrink-0" />
-            </TooltipTrigger>
-            <TooltipContent>
-              {isError && JSON.stringify(runData?.output, null, 2)}
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      );
-    }
-
     return (
       <div className="relative">
         <TooltipProvider>
@@ -163,7 +123,6 @@ export default function DocumentList({
                 <File size={18} className="shrink-0" />
               </div>
             </TooltipTrigger>
-            <TooltipContent>{runData?.output}</TooltipContent>
           </Tooltip>
         </TooltipProvider>
       </div>
@@ -185,21 +144,7 @@ export default function DocumentList({
             {getIcon()}
             {node.doc.name}
           </button>
-          {/* <Button
-            className={cn(
-              "inline-flex h-8",
-              node.doc.isActive && "inline-flex visible",
-            )}
-            onClick={async () => await updateAgentDocs(agentId, node.doc.id)}
-            size="icon"
-            variant={"ghost"}
-          >
-            {node.doc.isActive ? (
-              <Check size={12} />
-            ) : (
-              <MessageSquarePlus size={12} />
-            )}
-          </Button>
+
           <Button
             className={cn("inline-flex h-8")}
             onClick={async () => {
@@ -208,8 +153,8 @@ export default function DocumentList({
             size="icon"
             variant={"ghost"}
           >
-            <Trash size={12} />
-          </Button> */}
+            <X size={12} />
+          </Button>
         </div>
         <CollapsibleContent className="pl-8 text-xs">
           {node.doc.kind !== "folder" && (
