@@ -28,7 +28,7 @@ COPY . .
 
 # run the app
 USER hono
-EXPOSE 5555
+EXPOSE 4445
 
 WORKDIR /app/ws
 
