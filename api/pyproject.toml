@@ -43,7 +43,7 @@ psycopg2-binary = "^2.9.9"
 [tool.poetry.group.cuda]
 optional = true
 [tool.poetry.group.cuda.dependencies]
-vllm = "^0.3.3"
+vllm = "^0.4.3"
 torch = "^2.1.2"
 
 [build-system]

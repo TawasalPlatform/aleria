@@ -67,10 +67,9 @@ async def create_chat_completion(
 
         sampling_params = setup_sampling_params(request)
         result_generator = engine.generate(
-            prompt=prompt,
+            inputs=prompt,
             sampling_params=sampling_params,
             request_id=request_id,
-            prompt_token_ids=tokens,
         )
 
         result = ""
