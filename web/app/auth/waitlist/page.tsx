@@ -37,11 +37,10 @@ export default function Waitlist() {
             </Link>
 
             <h1 className="hidden md:block text-2xl text-center font-semibold tracking-tight">
-              Aleria early access waitlist
+              We added you to waitlist
             </h1>
             <p className="text-center">
-              For now you have been added to the waitlist. We will let you know
-              about your access via email.
+              We will send email when we ready to invite you
             </p>
           </div>
         </div>

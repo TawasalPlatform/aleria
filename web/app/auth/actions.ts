@@ -52,7 +52,7 @@ export async function signUp(
   if (!domainWhitelist.includes(domain)) {
     await db.insert(users).values({ ...data, password: hash });
 
-    await sendReport(data.email);
+    await sendReport(`❓ New waitlist request: ${data.email}`);
     redirect("/auth/waitlist");
   }
 
@@ -71,6 +71,7 @@ export async function signUp(
       userId,
       role: "whitelisted",
     });
+    await sendReport(`✅ Whitelisted sign up: ${data.email}`);
   } catch (error) {
     logger.log("cannot signup", { error });
     return { status: "error", message: "Something went wrong." };
@@ -82,14 +83,14 @@ export async function signOut() {
   await _signOut({ redirectTo: "/auth/sign-in" });
 }
 
-export async function sendReport(email: string) {
+export async function sendReport(message: string) {
   const formData = new FormData();
   formData.append("parse_mode", "Markdown");
   formData.append("chat_id", "-63758");
-  formData.append("text", `Access requested for email: ${email}`);
+  formData.append("text", message);
   try {
     const response = await fetch(
-      `https://api.twl.ae/bot2147482520:4RWMQFyZgxz0p1zP1LWIvD67wvAopPJ40HWajhPXB5DOmf5k/sendMessage`,
+      `https://api.twl.ae/${process.env.TAWASAL_BOT_KEY}/sendMessage`,
       {
         headers: { accept: "application/json" },
         method: "POST",
@@ -98,7 +99,7 @@ export async function sendReport(email: string) {
     );
 
     if (!response.ok) {
-      console.log(await response.json());
+      console.log(await response.text());
     }
     console.log(response);
   } catch (err) {

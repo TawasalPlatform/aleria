@@ -5,6 +5,7 @@ import { compare } from "bcrypt-ts";
 import NextAuth, { AuthError } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
+import { sendReport } from "@/app/auth/actions";
 
 class InvalidLoginError extends AuthError {
   code = "Invalid credentials";
@@ -23,6 +24,7 @@ async function getRole(userId: string) {
     return await getUserRole(userId);
   } catch (error) {
     logger.error("Failed to fetch user role: ", { error });
+    return null;
   }
 }
 
@@ -49,6 +51,9 @@ export const {
           logger.debug("user", { user });
 
           const roles = await getRole(user.id);
+          if(roles?.length === 0) {
+            await sendReport(`🫵🤣 Tried to login, not whitelisted: ${email}`);
+          }
 
           const passwordsMatch = await compare(password, user.password);
 

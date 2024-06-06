@@ -8,7 +8,11 @@ export function getUserByEmail(email: string) {
 }
 
 export function getUserRole(userId: string) {
-  return db.query.usersToRoles.findMany({
-    where: eq(usersToRoles.userId, userId),
-  });
+  try {
+    return db.query.usersToRoles.findMany({
+      where: eq(usersToRoles.userId, userId),
+    });
+  } catch (err) {
+    throw err;
+  }
 }
