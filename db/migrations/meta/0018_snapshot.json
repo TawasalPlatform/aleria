@@ -1,6 +1,6 @@
 {
-  "id": "b8a09c3e-e051-46ce-8e4e-267441b51787",
-  "prevId": "e1897d6f-c30d-479d-ad30-be7b52487b64",
+  "id": "2e4c0011-e202-4ee5-8416-51aae87260e3",
+  "prevId": "f1165944-9469-4c84-b507-30f0e666ac2a",
   "version": "5",
   "dialect": "pg",
   "tables": {
@@ -154,15 +154,15 @@
           "primaryKey": true,
           "notNull": true
         },
-        "kind": {
-          "name": "kind",
-          "type": "kind",
+        "name": {
+          "name": "name",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "description": {
-          "name": "description",
-          "type": "text",
+        "kind": {
+          "name": "kind",
+          "type": "kind",
           "primaryKey": false,
           "notNull": false
         },
@@ -172,9 +172,21 @@
           "primaryKey": false,
           "notNull": false
         },
+        "version_id": {
+          "name": "version_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "runId": {
           "name": "runId",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },
@@ -207,6 +219,13 @@
           "type": "vector(1024)",
           "primaryKey": false,
           "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         }
       },
       "indexes": {},
@@ -239,13 +258,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "is_active": {
-          "name": "is_active",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
         }
       },
       "indexes": {},
@@ -364,6 +376,22 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
+    "user_roles": {
+      "name": "user_roles",
+      "schema": "",
+      "columns": {
+        "role": {
+          "name": "role",
+          "type": "varchar(64)",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
     "users": {
       "name": "users",
       "schema": "",
@@ -455,6 +483,52 @@
         "users_to_agents_user_id_agent_id_pk": {
           "name": "users_to_agents_user_id_agent_id_pk",
           "columns": ["user_id", "agent_id"]
+        }
+      },
+      "uniqueConstraints": {}
+    },
+    "users_to_roles": {
+      "name": "users_to_roles",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "users_to_roles_user_id_users_id_fk": {
+          "name": "users_to_roles_user_id_users_id_fk",
+          "tableFrom": "users_to_roles",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "users_to_roles_role_user_roles_role_fk": {
+          "name": "users_to_roles_role_user_roles_role_fk",
+          "tableFrom": "users_to_roles",
+          "tableTo": "user_roles",
+          "columnsFrom": ["role"],
+          "columnsTo": ["role"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "users_to_roles_user_id_role_pk": {
+          "name": "users_to_roles_user_id_role_pk",
+          "columns": ["user_id", "role"]
         }
       },
       "uniqueConstraints": {}

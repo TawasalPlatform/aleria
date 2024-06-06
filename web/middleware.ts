@@ -7,27 +7,28 @@ const { auth } = NextAuth(authConfig);
 
 export default auth((req: NextAuthRequest) => {
   const { nextUrl } = req;
-  const isLoggedIn = !!req.auth;
-
   const isApiAuthRoute = nextUrl.pathname.startsWith("/api/auth");
   const isLogsRoute = nextUrl.pathname.startsWith("/logs");
+  const hasAccess = req.auth?.user?.roles?.includes("whitelisted");
 
-  const isAuthRoute = ["/auth/sign-in", "/auth/sign-up"].includes(
-    nextUrl.pathname,
-  );
+  const isAuthRoute = [
+    "/auth/sign-in",
+    "/auth/sign-up",
+    "/auth/waitlist",
+  ].includes(nextUrl.pathname);
 
   if (isApiAuthRoute) {
     return;
   }
 
   if (isAuthRoute) {
-    if (isLoggedIn) {
+    if (hasAccess) {
       return Response.redirect(new URL("/", nextUrl.toString()));
     }
     return;
   }
 
-  if (!isLoggedIn) {
+  if (!hasAccess) {
     let callbackUrl = nextUrl.pathname;
     if (nextUrl.search) {
       callbackUrl += nextUrl.search;

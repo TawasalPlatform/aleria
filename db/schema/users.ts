@@ -28,6 +28,7 @@ export const users = pgTable("users", {
 export const usersRelations = relations(users, ({ many }) => ({
   usersToAgents: many(usersToAgents),
   docs: many(docs),
+  roles: many(usersToRoles),
 }));
 
 export const usersToAgents = pgTable(
@@ -53,5 +54,39 @@ export const usersToAgentsRelations = relations(usersToAgents, ({ one }) => ({
   user: one(users, {
     fields: [usersToAgents.userId],
     references: [users.id],
+  }),
+}));
+
+export const userRoles = pgTable("user_roles", {
+  role: varchar("role", { length: 64 }).primaryKey().notNull(),
+});
+
+export const rolesRelations = relations(userRoles, ({ many }) => ({
+  users: many(usersToRoles),
+}));
+
+export const usersToRoles = pgTable(
+  "users_to_roles",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    role: varchar("role", { length: 64 })
+      .notNull()
+      .references(() => userRoles.role),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.userId, t.role] }),
+  }),
+);
+
+export const usersToRolesRelations = relations(usersToRoles, ({ one }) => ({
+  user: one(users, {
+    fields: [usersToRoles.userId],
+    references: [users.id],
+  }),
+  role: one(userRoles, {
+    fields: [usersToRoles.role],
+    references: [userRoles.role],
   }),
 }));

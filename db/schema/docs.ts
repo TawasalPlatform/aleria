@@ -1,12 +1,12 @@
 import { relations } from "drizzle-orm";
 import {
-  type AnyPgColumn,
   pgEnum,
   pgTable,
   primaryKey,
   text,
   timestamp,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { vector } from "pgvector/drizzle-orm";
 import { agents } from "./agents";
@@ -48,9 +48,10 @@ export const docsToAgents = pgTable(
     docId: text("doc_id")
       .notNull()
       .references(() => docs.id),
-    agentId: text("agent_id").references(() => agents.id, {
-      onDelete: "set null",
-    }),
+    agentId: text("agent_id")
+      .references(() => agents.id, {
+        onDelete: "set null",
+      }),
   },
   (t) => ({
     pk: primaryKey({ columns: [t.docId, t.agentId] }),
