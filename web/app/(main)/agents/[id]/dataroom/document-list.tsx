@@ -41,9 +41,11 @@ export interface DocNode {
 export default function DocumentList({
   node,
   agentId,
+  active,
 }: {
   node: DocNode;
   agentId: string;
+  active?: boolean;
 }) {
   const [{}, drag] = useDrag(() => ({
     type: ItemTypes.doc,
@@ -136,7 +138,7 @@ export default function DocumentList({
           <button
             onClick={() => setOpen(!open)}
             className={cn(
-              "flex items-center p-2 rounded-lg hover:bg-secondary/40 gap-2 w-fit text-left text-sm cursor-pointer",
+              "flex items-center p-2 rounded-lg group hover:bg-secondary/40 gap-2 w-full text-left text-sm cursor-pointer",
               className && node.doc.kind !== "folder",
             )}
             ref={drag as any}
@@ -144,17 +146,18 @@ export default function DocumentList({
             {getIcon()}
             {node.doc.name}
           </button>
-
-          <Button
-            className={cn("inline-flex h-8")}
-            onClick={async () => {
-              await deleteDoc(node.doc.id, agentId);
-            }}
-            size="icon"
-            variant={"ghost"}
-          >
-            <X size={12} />
-          </Button>
+          {active && (
+            <Button
+              className={cn("group-hover:inline-flex h-8 hidden")}
+              onClick={async () => {
+                await deleteDoc(node.doc.id, agentId);
+              }}
+              size="icon"
+              variant={"ghost"}
+            >
+              <X size={12} />
+            </Button>
+          )}
         </div>
         <CollapsibleContent className="pl-8 text-xs">
           {node.doc.kind !== "folder" && (

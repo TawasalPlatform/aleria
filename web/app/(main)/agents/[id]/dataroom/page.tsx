@@ -59,7 +59,12 @@ export default async function Dataroom({
               <ScrollArea>
                 <h2 className="font-semibold text-xl">Selected</h2>
                 {transformToHierarchy(activeDocs).map((node, index) => (
-                  <DocumentList key={index} node={node} agentId={agent.id} />
+                  <DocumentList
+                    active
+                    key={index}
+                    node={node}
+                    agentId={agent.id}
+                  />
                 ))}
 
                 <Separator className="my-4 bg-border/50" />
