@@ -31,7 +31,7 @@ export const Grid = ({
   result,
 }: {
   params: Params;
-  result: Result;
+  result?: Result;
 }) => {
   const [containerHeight, setContainerHeight] = useState<number>();
   const { query } = params;
@@ -57,6 +57,7 @@ export const Grid = ({
 
   const onGridReady = (params: GridReadyEvent) => {
     const renderedRowCount = params.api.getDisplayedRowCount();
+
     if (renderedRowCount < 14) {
       setContainerHeight(180 + 30 * renderedRowCount);
     } else {
@@ -66,7 +67,7 @@ export const Grid = ({
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      {result.data && result.data[0] ? (
+      {result?.data && result.data[0] ? (
         <>
           <p className="text-primary mb-1 flex align-middle items-center">
             <ChevronRight size={20} className="mr-.5" /> Retrieved from database
