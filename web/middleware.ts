@@ -10,8 +10,7 @@ export default auth((req: NextAuthRequest) => {
   const isApiAuthRoute = nextUrl.pathname.startsWith("/api/auth");
   const isLogsRoute = nextUrl.pathname.startsWith("/logs");
 
-  // const hasAccess = req.auth?.user?.roles?.includes("whitelisted");
-  const hasAccess = !!req.auth;
+  const hasAccess = req.auth?.user?.roles?.includes("whitelisted");
 
   const isAuthRoute = [
     "/auth/sign-in",
