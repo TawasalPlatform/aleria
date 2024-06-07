@@ -3,8 +3,6 @@
 import { useMemo, useState } from "react";
 
 import "@/app/ag-theme.css";
-import "@/app/globals.css";
-import "ag-grid-community/styles/ag-grid.css";
 
 import { GridReadyEvent, StatusPanelDef } from "ag-grid-community";
 import { LicenseManager } from "ag-grid-enterprise";
