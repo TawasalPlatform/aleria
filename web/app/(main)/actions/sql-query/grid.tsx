@@ -58,9 +58,9 @@ export const Grid = ({
     const renderedRowCount = params.api.getDisplayedRowCount();
 
     if (renderedRowCount < 14) {
-      setContainerHeight(180 + 30 * renderedRowCount);
+      setContainerHeight(280 + 30 * renderedRowCount);
     } else {
-      setContainerHeight(600);
+      setContainerHeight(800);
     }
   };
 
