@@ -232,7 +232,7 @@ export function Chat({ agent, initialMessages, user }: ChatProps) {
             ))
           )}
         </div>
-        <div className="w-full sticky left-0 right-0 bottom-0 bg-background backdrop-blur-md">
+        <div className="w-full z-50 sticky left-0 right-0 bottom-0 bg-background backdrop-blur-md">
           <form
             onSubmit={onSubmit}
             className="w-full flex pt-2 pb-6 md:pb-2 px-4 items-end relative"
