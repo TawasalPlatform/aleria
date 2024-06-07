@@ -1,11 +1,12 @@
-import "@/app/globals.css";
+"use client";
+
 import { useMemo, useState } from "react";
 
 import "@/app/ag-theme.css";
 import "@/app/globals.css";
+import "ag-grid-community/styles/ag-grid.css";
 
 import { GridReadyEvent, StatusPanelDef } from "ag-grid-community";
-import "ag-grid-community/styles/ag-grid.css";
 import { LicenseManager } from "ag-grid-enterprise";
 
 import { QueryStatusPanel } from "@/app/(main)/actions/sql-query/status-bar";
@@ -73,11 +74,9 @@ export const Grid = ({
             <ChevronRight size={20} className="mr-.5" /> Retrieved from database
             by SQL query
           </p>
-          <div
-            className={"ag-theme-custom"}
-            style={{ height: containerHeight, width: "100%" }}
-          >
+          <div style={{ height: containerHeight, width: "100%" }}>
             <AgGridReact
+              className="ag-theme-custom"
               rowData={result?.data}
               rowSelection="multiple"
               rowMultiSelectWithClick
