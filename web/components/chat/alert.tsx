@@ -22,7 +22,7 @@ export const Alert = ({ btn, title, desc, onAccept }: Alert) => {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>{btn}</AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent className="rounded-xl">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{desc}</AlertDialogDescription>

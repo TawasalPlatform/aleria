@@ -54,7 +54,6 @@ export async function listObjects({
 
       stream.on("data", function (obj) {
         objects.push(obj);
-        console.log(obj);
       });
       stream.on("end", function () {
         resolve(objects);

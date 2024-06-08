@@ -56,9 +56,9 @@ export const MessageEdit = ({
 
   return (
     <>
-      <div className="flex mr-4">
+      <div className="mr-4 flex items-center gap-1">
         <Textarea
-          className="flex w-[50%] flex-col text-md ml-auto bg-primary dark:text-primary-foreground rounded-3xl px-3 py-2"
+          className="text-md bg-primary dark:text-primary-foreground ml-auto flex w-[50%] flex-col rounded-3xl px-3 py-2 focus-visible:ring-transparent"
           key={content}
           rows={2}
           onChange={(e) => onEdit(e)}
@@ -78,8 +78,18 @@ export const MessageEdit = ({
           {editedContent}
         </Textarea>
         <div className="flex flex-col gap-2">
-          <X size={20} onClick={() => setIsEditing(false)} />
-          <Check size={20} onClick={handleSaveEdited} />
+          <button
+            className="text-muted-foreground hover:text-card-foreground mr-2 transition-colors"
+            onClick={() => setIsEditing(false)}
+          >
+            <X size={20} />
+          </button>
+          <button
+            className="text-muted-foreground hover:text-card-foreground mr-2 transition-colors"
+            onClick={handleSaveEdited}
+          >
+            <Check size={20} />
+          </button>
         </div>
       </div>
     </>

@@ -1,7 +1,7 @@
 import { clickhouse } from "@/src/clickhouse";
 import { generateCompletion } from "@/src/jobs/ingest/summarize";
 import { sendEvent } from "@/src/lib/event";
-import { extractTableSchema, getCsvExample } from "@/src/lib/getCsvExample";
+import { getCsvExample } from "@/src/lib/getCsvExample";
 import { bufferToStream } from "@/src/lib/utils";
 import { getObjectByName } from "@/src/minio";
 import { client } from "@/trigger";
@@ -25,27 +25,53 @@ export const insertCsvJob = client.defineJob({
   }),
   run: async (payload, io) => {
     const { filePath, fileName, id, userId } = payload;
-    const tableName = fileName + "_" + id;
+    const tableName =
+      fileName
+        .replace(/[^a-zA-Z\s]/g, "")
+        .replace(/\s/g, "_")
+        .toLowerCase() + id;
 
     const buffer = await getObjectByName({
       bucket: "docs",
       objectName: filePath,
     });
-
     const fileStream = bufferToStream(buffer);
-
     const csvExample = await getCsvExample(fileStream);
 
     const messages = [
       {
         role: "system",
-        content:
-          "YOU ARE GIVEN CSV EXAMPLE WITH HEADERS, YOU ONLY OUTPUT SQL CREATION SCRIPT FOR CLICKHOUSE BASED ON PROVIDED CSV EXAMPLE, ONLY USE String Date Float64, DO NOT USE Int32, ALWAYS CREATE ONE TABLE ONLY",
+        content: `
+        Given a CSV file with headers, generate a SQL script to create a table in ClickHouse. The table should only use the following data types: String, Date, and Float64. Do not use the Int32 data type. The script should always create exactly one table. Table column names should be lowercase and snakecase. The CSV example provided will serve as the basis for the table structure.
+
+        **Example CSV:**
+
+        \`\`\`
+        id,name,date joined,salary in current llc
+        1,mr. basar,1994-03-21,29392.30
+        \`\`\`
+
+        **EXACT EXPECTED SQL Output:**
+
+        \`\`\`sql
+        CREATE TABLE IF NOT EXISTS ${tableName} (
+            id Nullable(Number),
+            name Nullable(String),
+            date_joined Nullable(Date),
+            salary_in_current_llc Nullable(Float64)
+        ) ENGINE = Memory;
+        \`\`\`
+
+        – OUTPUT EXACT SQL QUERY.
+        – YOUR OUTPUT WILL BE AUTOMATICALLY INSERTED DIRECTLY TO CLICKHOUSE.
+        – DO NOT ADD ANY COMMENTS. ONLY DIRECT SQL SQUERY.
+        – TABLE NAME MUST BE ${tableName}.
+        `,
       },
       {
         role: "user",
         content:
-          "ONLY USE String Date Float64 CLICKHOUSE DATATYPES" +
+          `ONLY USE String Date Float64 Number CLICKHOUSE DATATYPES\nTABLE NAME MUST BE ${tableName}\nExample of content:\n` +
           JSON.stringify(csvExample),
       },
     ];
@@ -54,24 +80,27 @@ export const insertCsvJob = client.defineJob({
       return await generateCompletion(messages);
     });
 
-    const fields = await io.runTask(`extract table schema`, async () => {
-      return extractTableSchema(tableSchema);
-    });
+    const sqlCreateTable = tableSchema
+      .replace("```sql\n", "")
+      .replace("```", "");
 
     await io.runTask(`create table in clickhouse`, async () => {
-      const createTableSql = `CREATE TABLE IF NOT EXISTS ${tableName} (${fields}) ENGINE = Memory;`;
-      await clickhouse.query({ query: createTableSql });
-    });
+      await io.logger.debug("table creation query", { sqlCreateTable });
 
+      await clickhouse.query({ query: sqlCreateTable });
+    });
     await io.runTask(`insert data in clickhouse`, async () => {
-      await clickhouse.insert({
+      const streamForInsert = bufferToStream(buffer);
+
+      const res = await clickhouse.insert({
         table: tableName,
-        values: fileStream,
+        values: streamForInsert,
         format: "CSVWithNames",
         clickhouse_settings: {
           input_format_allow_errors_num: "99999999999999",
         },
       });
+      await io.logger.debug(`insert data result: ${JSON.stringify(res)}`);
     });
 
     await io.runTask(`update in database info of ${fileName}`, async () => {

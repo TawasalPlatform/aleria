@@ -41,6 +41,7 @@ export const useChat = ({
   onToken,
 }: ChatOptions) => {
   const [messages, setMessages] = useState(initialMessages);
+
   const socket = useSocket();
 
   useEffect(() => {

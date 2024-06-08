@@ -6,6 +6,7 @@ import { wsLogger } from "../logger";
 import { onAgentDeleted } from "./agent";
 import { onChatCleared } from "./messages/clear";
 import { onMessageEdited } from "./messages/edit";
+import { onMessageReload } from "./messages/reload";
 
 function onAny(event: string) {
   const logger = wsLogger();
@@ -38,6 +39,7 @@ function onConnection(socket: Socket, io: Server) {
   logger.log(`user connected`, { userId });
 
   socket.on("message:edited", onMessageEdited(userId, io));
+  socket.on("message:reload", onMessageReload(userId, io));
   socket.on("chat:cleared", onChatCleared(userId, io));
   socket.on("agent:deleted", onAgentDeleted(userId, io));
   socket.on("message:send", onMessageSend(userId, io));

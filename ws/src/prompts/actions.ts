@@ -18,9 +18,10 @@ const {
 export function getFewShots() {
   const shots = Object.values(actions)
     .map((action) => (action as any).shots)
-    .flat();
+    .flat()
+    .filter((action) => !!action);
 
-  return `Example of dialogue with using actions below:\n${JSON.stringify(shots, null, 2)}`;
+  return shots;
 }
 
 const getRules = () => {

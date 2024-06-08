@@ -12,11 +12,11 @@ export default async function Edit({ params }: { params: { id: string } }) {
 
   return (
     agent && (
-      <div className="h-dvh basis-[420px] grow border-l border-border/50 dark:border-border/30 absolute md:static z-50 md:z-0 bg-background top-0 bottom-0 right-0 left-0">
+      <div className="border-border/50 dark:border-border/30 bg-background absolute bottom-0 left-0 right-0 top-0 z-50 h-dvh max-w-[420px] grow basis-[420px] border-l md:static md:z-0">
         <main className="flex w-full">
-          <div className="flex flex-col md:flex-row w-full sm:flex-col sm:overflow-scroll">
-            <section className="flex-col md:flex w-full">
-              <header className="flex items-center justify-between border-b border-border/50 dark:border-border/30 py-1 pl-4 pr-1">
+          <div className="flex w-full flex-col sm:flex-col sm:overflow-scroll md:flex-row">
+            <section className="w-full flex-col md:flex">
+              <header className="border-border/50 dark:border-border/30 flex items-center justify-between border-b py-1 pl-4 pr-1">
                 <h3 className="text-lg font-semibold">Settings</h3>
 
                 <Button variant="ghost" size="sm" asChild>
@@ -26,7 +26,7 @@ export default async function Edit({ params }: { params: { id: string } }) {
                 </Button>
               </header>
 
-              <section className="py-2 px-4">
+              <section className="px-4 py-2">
                 <EditAgentForm
                   onSubmit={editAgent.bind(null, agent)}
                   agent={agent}

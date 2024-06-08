@@ -1,6 +1,7 @@
 import { parseDocx } from "@/src/lib/parsers/docx";
 import { parsePdfFile } from "@/src/lib/parsers/pdf";
 import { getTextFromPPTX } from "@/src/lib/parsers/pptx";
+import { parseTxt } from "@/src/lib/parsers/txt";
 import { parseExcel } from "@/src/lib/parsers/xlsx";
 
 export const getParserByExt = async (ext: string, file: Buffer) => {
@@ -17,5 +18,11 @@ export const getParserByExt = async (ext: string, file: Buffer) => {
       return parseDocx(blob);
     case ".pptx":
       return getTextFromPPTX(file);
+    case ".txt":
+      return parseTxt(file);
+    case ".html":
+      return parseTxt(file);
+    case ".json":
+      return parseTxt(file);
   }
 };

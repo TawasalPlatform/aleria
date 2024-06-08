@@ -70,12 +70,12 @@ export function Upload() {
     <div className="flex items-center">
       <Label
         htmlFor="dataset"
-        className="flex items-center p-2.5 bg-secondary hover:bg-secondary/90 rounded-sm cursor-pointer"
+        className="flex items-center p-3 bg-secondary hover:bg-secondary/90 rounded-sm cursor-pointer"
       >
         {isLoading ? (
-          <Loader2 size={20} className="animate-spin" />
+          <Loader2 size={16} className="animate-spin" />
         ) : (
-          <UploadIcon size={20} className="text-secondary-foreground" />
+          <UploadIcon size={16} className="text-secondary-foreground" />
         )}
       </Label>
       <Input

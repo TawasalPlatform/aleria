@@ -19,13 +19,7 @@ export default function Search({
   const { replace } = useRouter();
 
   const debouncedHandleSearch = debounce((term: string) => {
-    const params = new URLSearchParams(searchParams);
-    if (term) {
-      params.set("search", term);
-    } else {
-      params.delete("search");
-    }
-    replace(`${pathname}?${params.toString()}`);
+    replace(`${pathname}?search=${term}`);
   }, 300);
 
   return (

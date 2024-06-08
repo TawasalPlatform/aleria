@@ -3,9 +3,14 @@ import { insertDocTask } from "@/src/jobs/ingest/tasks/insert-doc";
 import { unzipJob } from "@/src/jobs/ingest/unzip";
 import { client } from "@/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
-import { nanoid } from "nanoid";
+import { customAlphabet } from "nanoid";
 
 import z from "zod";
+
+const nanoid = customAlphabet(
+  "ABCDEGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuwxyz",
+  7,
+);
 
 export const ingestJob = client.defineJob({
   id: "ingest-files",

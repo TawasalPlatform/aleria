@@ -69,4 +69,5 @@ export type ActionCalls = {
 export interface Source {
   title: string;
   link: string;
+  snippet: string;
 }

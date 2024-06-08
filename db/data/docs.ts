@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray, ne } from "drizzle-orm";
 import { cosineDistance } from "pgvector/drizzle-orm";
 import { db, docs, docsToAgents } from "..";
 
@@ -26,7 +26,7 @@ export async function getAgentDocs(agentId: string) {
 
 export async function getUserDocs(userId: string) {
   return await db.query.docs.findMany({
-    where: eq(docs.userId, userId),
+    where: and(eq(docs.userId, userId), ne(docs.kind, "chunk")),
     orderBy: desc(docs.createdAt),
     columns: {
       id: true,
@@ -60,16 +60,10 @@ export async function setDocActive(
   flag: boolean,
 ) {
   if (flag) {
-    await db.transaction(async (tx) => {
-      await tx.insert(docsToAgents).values({ docId, agentId });
-      const chunks = await tx.query.docs.findMany({
-        where: eq(docs.parentDocId, docId),
-      });
-
-      await tx
-        .insert(docsToAgents)
-        .values(chunks.map(({ id }) => ({ agentId, docId: id })));
-    });
+    await db
+      .insert(docsToAgents)
+      .values({ docId, agentId })
+      .onConflictDoNothing();
   } else {
     await db
       .delete(docsToAgents)
@@ -86,11 +80,14 @@ export async function deleteDoc(docId: string, agentId: string) {
     });
     if (nested.length > 0) {
       const nestedIds = nested.map((child) => child.id);
+
       await deleteNested(nestedIds);
-      await db
-        .delete(docsToAgents)
-        .where(inArray(docsToAgents.docId, nestedIds));
-      await db.delete(docs).where(inArray(docs.id, nestedIds));
+      await db.transaction(async (tx) => {
+        await tx
+          .delete(docsToAgents)
+          .where(inArray(docsToAgents.docId, nestedIds));
+        await tx.delete(docs).where(inArray(docs.id, nestedIds));
+      });
     }
   };
 

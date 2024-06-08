@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { AudioWaveform, Pencil } from "lucide-react";
+import { AudioWaveform, Pencil, RefreshCcw } from "lucide-react";
 import { Dispatch, ReactNode, SetStateAction } from "react";
 import Markdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
@@ -10,8 +10,10 @@ import { CodeBlock, Pre } from "@/components/chat/code-block";
 import { MessageEdit } from "@/components/chat/message-edit";
 
 import { Model } from "@/components/chat/index";
+import { useSocket } from "@/lib/chat/socket";
 import { extractChinese } from "@/lib/extractChinese";
 import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
+import logger from "@/lib/logger";
 import { Agent } from "@/types/common";
 import { Message as MessageType } from "@aleria/db";
 import { useSession } from "next-auth/react";
@@ -35,13 +37,13 @@ export const MessageBox = ({
 }) => {
   return (
     <>
-      <div className={cn("flex flex-col w-full")}>
+      <div className={cn("flex w-full flex-col")}>
         <div className={cn(messageCn, role === "user" && userCn, className)}>
           {children}
         </div>
       </div>
       {email && (
-        <p className="text-xs text-muted-foreground/50 rounded-full px-3 pt-1">
+        <p className="text-muted-foreground/50 rounded-full px-3 pt-1 text-xs">
           {email}
         </p>
       )}
@@ -87,6 +89,7 @@ export const Message = ({
   model,
 }: Props) => {
   const { data } = useSession();
+  const socket = useSocket();
   const contentWithoutActions = extractResponseWithoutActions(content).trim();
   const contentWithoutChinese = extractChinese(contentWithoutActions);
 
@@ -98,8 +101,24 @@ export const Message = ({
   const showEditBtn = role === "user" && userId === data?.user?.id;
   const isLatest = index === messages.length - 1 && role === "assistant";
 
+  const reload = async () => {
+    if (agent) {
+      try {
+        const payload = {
+          agentId: agent.id,
+          messageId: id,
+          model: model,
+        };
+        socket.send?.("message:reload", payload);
+      } catch (error) {
+        logger.error("error occured while reloading last message: ", { error });
+        throw error;
+      }
+    }
+  };
+
   return (
-    <div className="flex flex-col">
+    <div className="group flex flex-col">
       {showEditingMsg ? (
         <MessageEdit
           id={id}
@@ -111,7 +130,7 @@ export const Message = ({
       ) : (
         <div
           className={cn(
-            "flex align-top items-end",
+            "flex items-end align-top",
             role === "user" && userId === data?.user?.id
               ? "ml-auto items-center align-middle"
               : "mr-auto",
@@ -119,7 +138,7 @@ export const Message = ({
         >
           {showEditBtn && (
             <button
-              className="mr-2 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+              className="text-muted-foreground hover:text-card-foreground mr-2 hidden transition-colors group-hover:block"
               onClick={() => startEdit(content, index)}
             >
               <Pencil size={16} />
@@ -149,9 +168,11 @@ export const Message = ({
                       code: CodeBlock,
                       img: (props) => {
                         return (
+                          // eslint-disable-next-line @next/next/no-img-element
                           <img
+                            alt="generated-image"
                             {...props}
-                            className="rounded-2xl not-prose my-1"
+                            className="not-prose my-1 rounded-2xl"
                           />
                         );
                       },
@@ -162,8 +183,17 @@ export const Message = ({
                 )}
               </MessageBox>
             )}
+
             {isLatest && (
-              <div className="flex ml-3 mt-1 items-center align-middle text-xs text-muted-foreground/40">
+              <div className="text-muted-foreground/40 ml-3 mt-1 flex items-center align-middle text-xs">
+                {!isLoading && !isEditing && (
+                  <button
+                    className="hover:text-muted-foreground transition-colors"
+                    onClick={() => reload()}
+                  >
+                    <RefreshCcw size={16} className="mr-2" />
+                  </button>
+                )}
                 {!isVoiceActivated && !isLoading && (
                   <>
                     Activate <AudioWaveform size={10} className="mx-1" />

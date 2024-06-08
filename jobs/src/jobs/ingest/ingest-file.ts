@@ -77,6 +77,10 @@ export const ingestFileJob = client.defineJob({
       );
     }
 
+    if (ext === ".txt" || ext === ".html" || ext === ".json") {
+      await parseFileJob.invoke(`parsing ${fileName} by chunks`, parsePayload);
+    }
+
     if (ext === ".msg") {
       const msgFileBuffer = await getObjectByName({
         bucket: "docs",

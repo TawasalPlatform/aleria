@@ -3,7 +3,7 @@ import { getDefinition, getExample } from "./getExample";
 
 import type { Source } from "@aleria/web/types/common";
 
-export async function action(args: any) {
+export async function action(args: { query: string }) {
   const { query } = args;
 
   const response = await getJson({
@@ -13,6 +13,12 @@ export async function action(args: any) {
   });
 
   return {
+    data: response?.top_stories?.map(
+      (story: { title: string; link: string }) => ({
+        title: story.title,
+        link: story.link,
+      }),
+    ),
     organic: response.organic_results.map(
       ({ title, link, snippet }: Source) => ({
         title,

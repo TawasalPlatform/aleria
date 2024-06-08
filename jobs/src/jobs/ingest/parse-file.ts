@@ -13,7 +13,7 @@ import z from "zod";
 export const parseFileJob = client.defineJob({
   id: "parse-file",
   name: "parse files",
-  version: "0.1.5",
+  version: "0.1.6",
   trigger: invokeTrigger({
     schema: z.object({
       filePath: z.string(),
@@ -43,7 +43,7 @@ export const parseFileJob = client.defineJob({
       async () => {
         const mapped = Object.values(
           parsedData as unknown as Record<string, { pageContent: string }>, // bad ts
-        ).map(({ pageContent }, index) => {
+        ).map((pageContent, index) => {
           return {
             id: nanoid(8),
             name: `${index + 1} page of ${fileName}`,
@@ -101,7 +101,7 @@ export const parseFileJob = client.defineJob({
 
     await summarizeJob.invokeAndWaitForCompletion(`summarize ${fileName}`, {
       id,
-      ext: ".csv",
+      ext,
       content: content,
     });
 

@@ -174,7 +174,7 @@ export function Chat({ agent, initialMessages, user }: ChatProps) {
       {canDrop && <Dropzone>Drop files from Data Room</Dropzone>}
       <div
         ref={chatRef}
-        className="w-full pwa:h-screen h-dvh relative overflow-auto flex flex-col"
+        className="pwa:h-screen relative flex h-dvh w-full flex-col overflow-auto"
       >
         <div className={cn("sticky left-0 right-0 top-0 z-50")}>
           <Header
@@ -188,12 +188,12 @@ export function Chat({ agent, initialMessages, user }: ChatProps) {
             setVoiceActivated={setVoiceActivated}
           />
         </div>
-        <div className="p-4 gap-3 grow flex flex-col justify-end">
+        <div className="flex grow flex-col justify-end gap-3 p-4">
           {!messages.length ? (
             <>
               <Image
                 src={bg}
-                className="bg-no-repeat bg-center mx-auto grow select-none"
+                className="mx-auto grow select-none bg-center bg-no-repeat"
                 width={150}
                 height={150}
                 alt="bg"
@@ -232,10 +232,10 @@ export function Chat({ agent, initialMessages, user }: ChatProps) {
             ))
           )}
         </div>
-        <div className="w-full z-50 sticky left-0 right-0 bottom-0 bg-background backdrop-blur-md">
+        <div className="bg-background sticky bottom-0 left-0 right-0 z-50 w-full backdrop-blur-md">
           <form
             onSubmit={onSubmit}
-            className="w-full flex pt-2 pb-6 md:pb-2 px-4 items-end relative"
+            className="relative flex w-full items-end px-4 pb-6 pt-2 md:pb-2"
           >
             <Textarea
               ref={textareaRef}
@@ -243,7 +243,7 @@ export function Chat({ agent, initialMessages, user }: ChatProps) {
               value={input}
               onChange={handleInputChange}
               rows={1}
-              className="resize-none text-base border-border/50 focus-visible:ring-transparent min-h-[50px] items-center pr-10"
+              className="border-border/50 min-h-[50px] resize-none items-center pr-10 text-base focus-visible:ring-transparent"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   onSubmit(e as unknown as FormEvent<HTMLFormElement>);
@@ -253,7 +253,7 @@ export function Chat({ agent, initialMessages, user }: ChatProps) {
             <Button
               type="submit"
               size="icon"
-              className="ml-2 md:bottom-[13px] bottom-7 right-5 absolute"
+              className="absolute bottom-7 right-5 ml-2 md:bottom-[13px]"
               disabled={isLoading || isEditing}
             >
               <ChevronRight size={28} />

@@ -10,18 +10,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import {
-  deleteDoc,
-  setDocActive,
-} from "@/app/(main)/agents/[id]/dataroom/actions";
+import { setDocActive } from "@/app/(main)/agents/[id]/dataroom/actions";
 import { ItemTypes } from "@/components/chat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useSocket } from "@/lib/chat/socket";
 import { StrippedDoc, docs } from "@aleria/db";
 import { sortBy } from "lodash";
@@ -42,9 +34,11 @@ export default function DocumentList({
   node,
   agentId,
   active,
+  userId,
 }: {
   node: DocNode;
   agentId: string;
+  userId?: string;
   active?: boolean;
 }) {
   const [{}, drag] = useDrag(() => ({
@@ -60,6 +54,7 @@ export default function DocumentList({
       isDragging: monitor.isDragging(),
       handlerId: monitor.getHandlerId(),
     }),
+    canDrag: () => node.doc.kind === "file",
   }));
   const router = useRouter();
 
@@ -75,9 +70,9 @@ export default function DocumentList({
     router.refresh();
   });
 
-  socket.on("dataroom:summarized", () => {
-    router.refresh();
-  });
+  // socket.on("dataroom:summarized", () => {
+  //   router.refresh();
+  // });
 
   const isSuccess = !!node.doc.summary;
 
@@ -89,67 +84,50 @@ export default function DocumentList({
       node.children.length > 0 &&
       node.doc.kind === "folder"
     ) {
-      if (open) return <FolderOpen size={18} className="shrink-0" />;
+      if (open)
+        return (
+          <FolderOpen
+            size={18}
+            className="fill-muted-foreground/50 stroke-muted-foreground/70 shrink-0"
+          />
+        );
 
       return (
-        <div className="relative">
-          <Badge
-            variant="outline"
-            className={cn(
-              "absolute flex items-center justify-center px-1 bottom-2 left-2 bg-card border-none text-[8px] w-[16px] h-[16px]",
-              className && node.doc.kind !== "folder",
-            )}
-          >
-            {node.children.length}
-          </Badge>
-          <Folder size={18} />
-        </div>
+        <Folder
+          size={18}
+          className="fill-muted-foreground/50 stroke-muted-foreground/70 shrink-0"
+        />
       );
     }
 
-    return (
-      <div className="relative">
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div>
-                {node.children && node.children.length > 0 && (
-                  <Badge
-                    variant="outline"
-                    className="absolute flex items-center justify-center px-1 bottom-2 left-2 bg-card border-none text-green-500 text-[8px] w-[16px] h-[16px]"
-                  >
-                    {node.children.length}
-                  </Badge>
-                )}
-                <File size={18} className="shrink-0" />
-              </div>
-            </TooltipTrigger>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
-    );
+    return <File size={18} className="text-muted-foreground/50 shrink-0" />;
   }
 
   return (
     node.doc.name && (
-      <Collapsible open={open} onOpenChange={setOpen}>
-        <div className="flex gap-1 group items-center">
+      <Collapsible
+        open={open || node.doc.name === userId}
+        onOpenChange={setOpen}
+      >
+        <div className="group flex items-center gap-1">
           <button
             onClick={() => setOpen(!open)}
             className={cn(
-              "flex items-center p-2 rounded-lg group hover:bg-secondary/40 gap-2 w-full text-left text-sm cursor-pointer",
+              "hover:bg-secondary/40 group flex w-full cursor-pointer items-center gap-2 rounded-lg p-2 text-left text-sm",
               className && node.doc.kind !== "folder",
             )}
             ref={drag as any}
           >
             {getIcon()}
-            {node.doc.name}
+            <span title={node.doc.name} className="line-clamp-1 w-full">
+              {node.doc.name === userId ? "Root" : node.doc.name}
+            </span>
           </button>
           {active && (
             <Button
-              className={cn("group-hover:inline-flex h-8 hidden")}
+              className={cn("hidden h-8 group-hover:inline-flex")}
               onClick={async () => {
-                await deleteDoc(node.doc.id, agentId);
+                await setDocActive({ agentId, docId: node.doc.id }, false);
               }}
               size="icon"
               variant={"ghost"}
@@ -157,13 +135,26 @@ export default function DocumentList({
               <X size={12} />
             </Button>
           )}
+          {!!node?.children?.length && node.doc.kind === "file" && (
+            <Badge
+              variant="outline"
+              className="text-muted-foreground hidden shrink-0 text-xs font-normal group-hover:inline-flex"
+            >
+              {node?.children?.length} pages
+            </Badge>
+          )}
         </div>
         <CollapsibleContent className="pl-8 text-xs">
           {node.doc.kind !== "folder" && (
-            <Markdown remarkPlugins={[remarkGfm]}>{node.doc.summary}</Markdown>
+            <Markdown
+              className="whitespace-pre-wrap"
+              remarkPlugins={[remarkGfm]}
+            >
+              {node.doc.summary}
+            </Markdown>
           )}
         </CollapsibleContent>
-        <CollapsibleContent className="pl-4">
+        <CollapsibleContent className="pl-1.5">
           {node.children &&
             node.children.length > 0 &&
             sortBy(node.children, [

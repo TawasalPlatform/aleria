@@ -29,10 +29,7 @@ type WithDocs = BaseRequest & {
 
 // idk if like so much function calling for such simple tasks, it looks like uneccessary prop drilling lol
 function getActions({ messages, message, docs, agentId }: WithDocs) {
-  const shots = {
-    role: "system",
-    content: getFewShots(),
-  };
+  const shots = getFewShots();
 
   const system = {
     role: "system",
@@ -46,7 +43,9 @@ function getActions({ messages, message, docs, agentId }: WithDocs) {
         role !== "action_request" && role !== "action_request_fulfilled",
     );
 
-  return [shots, ...onlyConvo, message, system];
+  console.log({ shots });
+
+  return [...shots, ...onlyConvo, message, system];
 }
 
 function getMessages({ messages, message, docs }: WithDocs) {
