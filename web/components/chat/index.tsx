@@ -3,7 +3,6 @@
 import { Agent, User } from "@/types/common";
 
 import React, {
-  FormEvent,
   LegacyRef,
   ReactNode,
   useEffect,
@@ -129,7 +128,11 @@ export function Chat({ agent, initialMessages, user }: ChatProps) {
     }
   }, [input]);
 
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(
+    e:
+      | React.FormEvent<HTMLFormElement>
+      | React.KeyboardEvent<HTMLTextAreaElement>,
+  ) {
     e.preventDefault();
 
     if (chatRef.current) {
@@ -241,12 +244,12 @@ export function Chat({ agent, initialMessages, user }: ChatProps) {
               ref={textareaRef}
               placeholder="Message…"
               value={input}
-              onChange={handleInputChange}
+              onBlur={handleInputChange}
               rows={1}
               className="border-border/50 min-h-[50px] resize-none items-center pr-10 text-base focus-visible:ring-transparent"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
-                  onSubmit(e as unknown as FormEvent<HTMLFormElement>);
+                  onSubmit(e);
                 }
               }}
             />

@@ -126,7 +126,11 @@ export const useChat = ({
   );
 
   const handleSubmit = useCallback(
-    (e?: React.FormEvent<HTMLFormElement>) => {
+    (
+      e?:
+        | React.FormEvent<HTMLFormElement>
+        | React.KeyboardEvent<HTMLTextAreaElement>,
+    ) => {
       e?.preventDefault();
       const message = input.trim();
       if (!message) return;
