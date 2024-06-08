@@ -25,8 +25,6 @@ export const onMessageReload =
       }
 
       const content = messages[oldMessageIndex - offset].content;
-
-      console.log("IAMCONTENT", content, offset);
       const newMessages = messages.slice(0, oldMessageIndex - offset);
 
       await replaceHistory(agentId, newMessages);
