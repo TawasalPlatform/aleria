@@ -17,6 +17,6 @@ const schema = {
 };
 
 export const prompt = getDefinition(
-  "Science, math, or chemistry queries",
+  "For any and every math, science or chemistry questions",
   schema,
 );
