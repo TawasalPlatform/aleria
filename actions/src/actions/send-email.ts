@@ -57,4 +57,7 @@ export const shots = [
 ];
 
 // TODO: needed? or how we define actions now?
-export const prompt = getDefinition("Email requests in markdown", schema);
+export const prompt = getDefinition(
+  "Email requests in markdown. Dont use if email not provided",
+  schema,
+);

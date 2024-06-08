@@ -30,10 +30,10 @@ const getRules = () => {
   - If there is no need for function calls, just reply normally.
   - You can only use up to 5 function calls.
   - If you reply with function calls, only use template.
-  - Function calls should be in this format:
+  - Function calls should be strictly in this format with valid JSON inside:
 
-  <functioncall> {"name": "function_name1", "params": { "url": "url1", "param_1": "value_1", "param_2": "value_2", ...}} </functioncall>
-  <functioncall> {"name": "function_name2", "params": { "url": "url2", "param_1": "value_1", "param_2": "value_2", ...}} </functioncall>
+  <functioncall> {"name": "function_name1", "params": { "param_1": "value_1", "param_2": "value_2", ...}} </functioncall>
+  <functioncall> {"name": "function_name2", "params": { "param_1": "value_1", "param_2": "value_2", ...}} </functioncall>
   ..
 
   Your response is:`;

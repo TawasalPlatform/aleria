@@ -36,16 +36,7 @@ function getActions({ messages, message, docs, agentId }: WithDocs) {
     content: getActionsSystemPrompt(docs, agentId),
   };
 
-  const onlyConvo = messages
-    .slice(-8)
-    .filter(
-      ({ role }) =>
-        role !== "action_request" && role !== "action_request_fulfilled",
-    );
-
-  console.log({ shots });
-
-  return [...shots, ...onlyConvo, message, system];
+  return [...shots, ...messages, message, system];
 }
 
 function getMessages({ messages, message, docs }: WithDocs) {

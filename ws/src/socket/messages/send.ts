@@ -169,6 +169,22 @@ export async function sendMessage({ io, request }: Props) {
   }
 }
 
+function extractParams(params: string | object) {
+  const logger = wsLogger();
+
+  if (typeof params === "string") {
+    try {
+      return JSON.parse(params);
+    } catch (e) {
+      logger.error("tried to extract params", { e, params });
+
+      return params;
+    }
+  }
+
+  return params;
+}
+
 // FIXME: remove this shit
 const extractActionCalls = (
   completion: string,
@@ -186,7 +202,7 @@ const extractActionCalls = (
 
     if (!matches) return;
 
-    const res: any[] = [];
+    const res: { name: string; params: object }[] = [];
 
     for (const match of matches) {
       try {
@@ -197,9 +213,10 @@ const extractActionCalls = (
 
         logger.debug("parsing match", { matchValue });
 
-        const actionCall = JSON.parse(matchValue);
+        const { name, params: rawParams } = JSON.parse(matchValue);
+        const params = extractParams(rawParams);
 
-        res.push(actionCall);
+        res.push({ name, params });
       } catch (e) {
         logger.debug(`action call extraction error: ${e}`);
       }
@@ -214,8 +231,7 @@ const extractActionCalls = (
 };
 
 function extractRole(acc: string, isFinal?: boolean) {
-  const isRequest =
-    acc.startsWith("<multiple") || acc.includes("<functioncall");
+  const isRequest = acc.startsWith("<multiple") || acc.includes("<function");
 
   if (isRequest && isFinal) return "action_request_fulfilled";
   if (isRequest) return "action_request";
