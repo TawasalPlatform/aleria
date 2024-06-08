@@ -157,7 +157,7 @@ export const Message = ({
                 }
               >
                 {role === "user" ? (
-                  decodeURI(content)
+                  content
                 ) : (
                   <Markdown
                     key={index}
