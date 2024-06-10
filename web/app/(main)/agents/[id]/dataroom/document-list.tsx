@@ -109,7 +109,7 @@ export default function DocumentList({
         open={open || node.doc.name === userId}
         onOpenChange={setOpen}
       >
-        <div className="group flex items-center gap-1">
+        <div className="group flex items-center gap-1 px-2">
           <button
             onClick={() => setOpen(!open)}
             className={cn(

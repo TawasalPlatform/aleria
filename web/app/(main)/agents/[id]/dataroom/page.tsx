@@ -16,8 +16,6 @@ import { Separator } from "@/components/ui/separator";
 import { getAgentDocs, getUserDocs } from "@aleria/db";
 import { ArrowUpRight, X } from "lucide-react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-
 export default async function Dataroom({
   params,
   searchParams: { search },
@@ -35,7 +33,7 @@ export default async function Dataroom({
 
   return (
     <div className="border-border/50 dark:border-border/30 bg-background absolute bottom-0 left-0 right-0 top-0 z-50 h-screen max-w-[420px] grow basis-[420px] overflow-hidden border-l md:static md:z-0">
-      <header className="border-border/50 dark:border-border/30 flex items-center justify-between border-b px-2 py-1">
+      <header className="border-border/50 dark:border-border/30 flex items-center justify-between border-b py-1 pl-4 pr-1">
         <div className="flex items-center gap-2">
           <h3 className="text-lg font-semibold">Data Room</h3>
           <Button variant="ghost" size="sm" asChild>
@@ -51,14 +49,10 @@ export default async function Dataroom({
         </Button>
       </header>
       <section className="relative flex h-full grow flex-col">
-        <div className="mb-2 flex items-center gap-2 px-2 pt-2">
-          <Search />
-          <Upload />
-        </div>
         <div className="h-full overflow-y-auto pb-4">
-          <div className="mb-1 flex grow items-center justify-between px-2">
+          <div className="mb-1 mt-2 flex grow items-center justify-between px-4">
             <h4 className="text-lg font-semibold">Selected</h4>
-            <ClearButton agentId={params.id} />
+            {activeDocs.length > 0 && <ClearButton agentId={params.id} />}
           </div>
           {activeDocs.length > 0 ? (
             transformToHierarchyByParent(activeDocs).map((node, index) => (
@@ -70,17 +64,17 @@ export default async function Dataroom({
               />
             ))
           ) : (
-            <div className="px-2">
-              <Alert className="border-muted/50">
-                <AlertDescription className="text-muted-foreground/50 font-semibold">
-                  You can add docs by dropping them into chat
-                </AlertDescription>
-              </Alert>
-            </div>
+            <p className="text-muted-foreground/50 px-2 text-sm">
+              You can add docs by dropping them into chat
+            </p>
           )}
 
-          <Separator className="bg-border/50 my-4" />
-          <h4 className="mb-1 px-2 text-lg font-semibold">My Files</h4>
+          <Separator className="bg-border/50 my-2" />
+
+          <div className="mb-2 flex items-center gap-2 px-4 pt-2">
+            <Search />
+            <Upload />
+          </div>
           {transformToHierarchyByPath(docList).map((node, index) => (
             <DocumentList
               key={index}
