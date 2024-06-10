@@ -8,11 +8,17 @@ export const minio = new Minio.Client({
   secretKey: process.env.MINIO_SECRET_KEY!,
 });
 
-export async function getObjectUrl(bucket: string, name: string) {
+export async function getObjectUrl({
+  bucket,
+  objectName,
+}: {
+  bucket: string;
+  objectName: string;
+}) {
   return await new Promise<string>(async (resolve, reject) => {
     minio.presignedGetObject(
       bucket,
-      name,
+      objectName,
       24 * 60 * 60,
       function (err, presignedUrl) {
         if (err) return reject(err);

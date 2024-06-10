@@ -141,19 +141,36 @@ export function transformToHierarchyByPath(docs: StrippedDoc[]): DocNode[] {
     return currentNode!;
   };
 
+  // First loop: Process all documents except chunks
   docs.forEach((doc) => {
-    const node: DocNode = { doc: { ...doc }, children: [] };
-    map[doc.id] = node;
+    if (doc.kind !== "chunk") {
+      const node: DocNode = { doc: { ...doc }, children: [] };
+      map[doc.id] = node;
 
-    // Find or create parent folder node based on filePath
-    const parentFolderPath = doc.filePath.substring(
-      0,
-      doc.filePath.lastIndexOf("/"),
-    );
-    const parentNode = getOrCreateFolderNode(parentFolderPath);
+      // Find or create parent folder node based on filePath
+      const parentFolderPath = doc.filePath.substring(
+        0,
+        doc.filePath.lastIndexOf("/"),
+      );
+      const parentNode = getOrCreateFolderNode(parentFolderPath);
 
-    // Add document node to the parent folder node
-    parentNode.children?.push(node);
+      // Add document node to the parent folder node
+      parentNode.children?.push(node);
+    }
+  });
+
+  // Second loop: Handle documents of kind "chunk"
+  docs.forEach((doc) => {
+    if (doc.kind === "chunk" && doc.parentDocId) {
+      const node: DocNode = { doc: { ...doc }, children: [] };
+      map[doc.id] = node;
+
+      // Find parent node by parentDocId
+      const parentNode = map[doc.parentDocId];
+      if (parentNode) {
+        parentNode.children?.push(node);
+      }
+    }
   });
 
   return roots;

@@ -36,21 +36,21 @@ export function Connecting() {
         {isConnected ? (
           <>
             <Check size={16} strokeWidth={2} className="mr-1" />
-            <span className="md:block hidden">Connected</span>
+            <span>Connected</span>
           </>
         ) : (
           <>
             <Loader2
               size={16}
               strokeWidth={2}
-              className="md:mr-1 mr-0 animate-spin"
+              className="mr-0 animate-spin md:mr-1"
             />
-            <span className="md:block hidden">Connecting...</span>
+            <span>Connecting...</span>
           </>
         )}
       </Badge>
     );
   }
 
-  return <Badge className="text-xs mb-3">aleria v{packageVersion()}</Badge>;
+  return <Badge className="mb-3 text-xs">aleria v{packageVersion()}</Badge>;
 }
