@@ -88,20 +88,25 @@ export default function DocumentList({
         return (
           <FolderOpen
             size={18}
-            className="fill-muted-foreground/50 stroke-muted-foreground/70 shrink-0"
+            className="fill-muted/50 stroke-muted-foreground/70 shrink-0"
           />
         );
 
       return (
         <Folder
           size={18}
-          className="fill-muted-foreground/50 stroke-muted-foreground/70 shrink-0"
+          className="fill-muted/50 stroke-muted-foreground/70 shrink-0"
         />
       );
     }
 
     return <File size={18} className="text-muted-foreground/50 shrink-0" />;
   }
+
+  const nodeClassName = cn(
+    "line-clamp-1 w-full",
+    node.doc.name === userId && "font-medium",
+  );
 
   return (
     node.doc.name && (
@@ -119,8 +124,8 @@ export default function DocumentList({
             ref={drag as any}
           >
             {getIcon()}
-            <span title={node.doc.name} className="line-clamp-1 w-full">
-              {node.doc.name === userId ? "Root" : node.doc.name}
+            <span title={node.doc.name} className={nodeClassName}>
+              {node.doc.name === userId ? "My Files" : node.doc.name}
             </span>
           </button>
           {active && (
