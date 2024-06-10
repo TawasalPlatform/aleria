@@ -120,7 +120,7 @@ export function Header({
   };
 
   return (
-    <div className="flex justify-between flex-row px-4 py-0.5 border-b border-border/50 bg-background backdrop-blur-md">
+    <div className="border-border/50 bg-background flex flex-row justify-between border-b px-4 py-0.5 backdrop-blur-md">
       <div className="flex items-center justify-end gap-2">
         <Button
           asChild
@@ -133,17 +133,17 @@ export function Header({
           </Link>
         </Button>
         <Link href={`/agents/${id}`}>
-          <h1 className="text-lg md:text-2xl text-ellipsis overflow-hidden md:overflow-auto max-w-36 md:max-w-max whitespace-nowrap font-bold">
+          <h1 className="max-w-36 overflow-hidden text-ellipsis whitespace-nowrap text-lg font-bold md:max-w-max md:overflow-auto md:text-2xl">
             {name}
           </h1>
         </Link>
       </div>
-      <div className="flex items-center justify-end gap-1 flex-row">
+      <div className="flex flex-row items-center justify-end gap-1">
         {model === "aleria" && (
           <>
             <Button size="sm" variant="ghost" onClick={handleCopyClick}>
               <UserPlus2 size={16} className="md:mr-2" />
-              <span className="md:block hidden">Invite</span>
+              <span className="hidden md:block">Invite</span>
             </Button>
             {/* <Button size="sm" variant="ghost" asChild>
               <Link className="flex items-center" href={`/agents/${id}/stream`}>
@@ -160,7 +160,7 @@ export function Header({
               )}
             >
               <AudioWaveform size={16} className="md:mr-2" />
-              <span className="md:block hidden">Voice</span>
+              <span className="hidden md:block">Voice</span>
             </Button>
             <Button size="sm" variant="ghost" asChild>
               <Link
@@ -168,14 +168,14 @@ export function Header({
                 href={`/agents/${id}/dataroom`}
               >
                 <Folder size={16} className="md:mr-2" />
-                <span className="md:block hidden">Data</span>
+                <span className="hidden md:block">Data</span>
               </Link>
             </Button>
           </>
         )}
         {session && whitelist.includes(session.user?.email || "") && (
           <Select value={model} onValueChange={setModel}>
-            <SelectTrigger className="w-fit focus-visible:ring-transparent outline-none border-none gap-1 bg-transparent">
+            <SelectTrigger className="w-fit gap-1 border-none bg-transparent font-medium outline-none focus-visible:ring-transparent">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
