@@ -7,17 +7,17 @@ import {
 
 export const QueryStatusPanel = ({ query }: { query: string }) => {
   return (
-    <div className="flex flex-col h-full justify-center">
+    <div className="flex h-full flex-col justify-center">
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
             <p
-              className="text-muted-foreground/50 text-xs cursor-pointer"
+              className="text-muted-foreground/50 cursor-pointer text-xs"
               onClick={() => {
                 navigator.clipboard.writeText(query);
               }}
             >
-              {query.slice(0, 150)}
+              {query?.slice(0, 150)}
             </p>
           </TooltipTrigger>
           <TooltipContent>{query}</TooltipContent>

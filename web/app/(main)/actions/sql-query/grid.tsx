@@ -23,7 +23,8 @@ type Result = {
 
 export const Grid = ({ params, result }: { params: any; result?: Result }) => {
   const [containerHeight, setContainerHeight] = useState<number>();
-  const { query } = params;
+  const json = JSON.parse(params);
+  const { query } = json;
 
   const statusBar = useMemo<{
     statusPanels: StatusPanelDef[];
