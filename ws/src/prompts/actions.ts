@@ -5,7 +5,7 @@ import { getChangelog } from "@aleria/ws/src/prompts/system";
 
 const {
   // chart,
-  send_email,
+  // send_email,
   generate_image,
   retrieve,
   search,
@@ -48,7 +48,7 @@ export function getActionsSystemPrompt(docs: StrippedDoc[], agentId: string) {
 
   const set = [
     changelog,
-    send_email.prompt,
+    // send_email.prompt,
     generate_image.prompt,
     search.prompt,
     generate_video.prompt,
