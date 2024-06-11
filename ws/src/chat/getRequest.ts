@@ -54,7 +54,7 @@ export async function getRequest(req: BaseRequest) {
 
   const base = {
     stream: true,
-    max_tokens: 2048,
+    max_tokens: 8192,
   };
 
   if (withActions) {
