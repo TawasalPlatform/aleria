@@ -1,5 +1,9 @@
 import type { StrippedDoc } from "@aleria/db";
+import { format } from "date-fns";
 import path from "path";
+import { getDefinition } from "./getExample";
+
+const currentDate = format(new Date(), "MMMM yyyy");
 
 export async function action(args: any) {
   const { query } = args;
@@ -11,6 +15,7 @@ export async function action(args: any) {
       "Content-Type": "application/json",
     },
   });
+
   return await result.json();
 }
 
@@ -21,22 +26,25 @@ const getCsvs = (docs: StrippedDoc[] | null) => {
   });
 };
 
-// ${
-//   isCsvs &&
-//   `– Search in table structured database using sql: \`{function_name:"get_with_params",params:{url:'${process.env.NEXT_PUBLIC_URL}/api/sql', query: "sql query"}}\`
-//   ${csvs.map(({ summary }) => summary).join(" ")}`
-// }
-// Be thoughtful and create sql queries based only this schema, don't make up new columns besides provided. If user asks something relative dates, you must reason based on current date: ${currentDate}. If not asked about dates – don't use it.
+const schema = {
+  function_name: "sql_query",
+  params: {
+    query: "sql query",
+  },
+};
 
-export const getCsvAction = (docs: StrippedDoc[] | null) => {
+const rules = `Be thoughtful and create sql queries based only this schema, don't make up new columns besides provided. If user asks something relative dates, you must reason based on current date: ${currentDate}. If not asked about dates – don't use it.`;
+
+export const getPrompt = (docs: StrippedDoc[] | null) => {
   const csvs = getCsvs(docs);
-  const summaries = csvs?.map(({ summary }) => summary).join(" ");
 
   if (csvs && csvs.length > 0) {
-    return (
-      `Request to docs in database:
-     \`{ function_name:"sql_query", params:{ query: "sql query" }}\`` +
-      summaries
+    const summaries = csvs?.map(({ summary }) => summary).join(" ");
+    const definition = getDefinition(
+      "Search in table structured database using sql",
+      schema,
     );
+
+    return definition + "\n" + summaries + "\n" + rules;
   }
 };

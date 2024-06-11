@@ -1,3 +1,5 @@
+import { StrippedDoc } from "@aleria/db";
+import path from "path";
 import { getDefinition, getExample } from "./getExample";
 
 export async function action(args: any) {
@@ -34,6 +36,14 @@ export const shots = [
   },
 ];
 
+const getNotCsvs = (docs: StrippedDoc[] | null) => {
+  return docs?.filter(({ filePath }) => {
+    const ext = path.parse(filePath).ext.toLowerCase();
+
+    return ext !== ".csv";
+  });
+};
+
 const getSchema = (agentId: string) => ({
   function_name: "retrieve",
   params: {
@@ -44,6 +54,10 @@ const getSchema = (agentId: string) => ({
 
 const title = `Use this function if user asks anything about contents in files or documents or database, this is function of search in them ONLY USE PROVIDED AGENTID DO NOT CHANGE IT`;
 
-export const getRetrieveAction = (agentId: string) => {
-  return getDefinition(title, getSchema(agentId));
+export const getPrompt = (agentId: string, docs: StrippedDoc[]) => {
+  const withoutCsv = getNotCsvs(docs);
+
+  if (withoutCsv && withoutCsv?.length > 0) {
+    return getDefinition(title, getSchema(agentId));
+  }
 };

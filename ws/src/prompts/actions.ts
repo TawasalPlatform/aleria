@@ -4,14 +4,14 @@ import type { StrippedDoc } from "@aleria/db";
 import { getChangelog } from "@aleria/ws/src/prompts/system";
 
 const {
-  // chart,
-  // send_email,
   generate_image,
   retrieve,
   search,
   sql_query,
   generate_video,
   wolfram,
+  // chart,
+  // send_email,
   // load_url,
 } = actions;
 
@@ -42,25 +42,25 @@ const getRules = () => {
 export function getActionsSystemPrompt(docs: StrippedDoc[], agentId: string) {
   const rules = getRules();
   const changelog = getChangelog();
-  const retrievePrompt = retrieve.getRetrieveAction(agentId);
-  const sqlPrompt = sql_query.getCsvAction(docs);
+  const retrievePrompt = retrieve.getPrompt(agentId, docs);
+  const sqlPrompt = sql_query.getPrompt(docs);
   // const chartPrompt = chart.getChartPrompt();
 
   const set = [
     changelog,
-    // send_email.prompt,
     generate_image.prompt,
     search.prompt,
     generate_video.prompt,
     wolfram.prompt,
-    // load_url.prompt,
-    // chartPrompt,
     retrievePrompt,
     sqlPrompt,
+    // send_email.prompt,
+    // load_url.prompt,
+    // chartPrompt,
     rules,
   ];
 
   const separator = "\n\n";
 
-  return set.join(separator);
+  return set.filter((entry) => !!entry).join(separator);
 }

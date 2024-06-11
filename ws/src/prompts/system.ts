@@ -58,13 +58,13 @@ export function getChangelog() {
 }
 
 function getDocDescription(doc: StrippedDoc) {
-  return `- ${doc.name} with doc_id = ${doc.id} and brief summary: ${doc.summary}\n`;
+  return `- ${doc.name}, here is brief summary: ${doc.summary}`;
 }
 
 function getDocs(docs: StrippedDoc[]) {
   if (docs.length > 0) {
     const withoutChunks = docs.filter(({ kind }) => kind !== "chunk");
-    const list = withoutChunks.map(getDocDescription);
+    const list = withoutChunks.map(getDocDescription).join("\n");
 
     return `You have access to this documents:\n${list}`;
   }
