@@ -161,7 +161,10 @@ export const Message = ({
                 ) : (
                   <Markdown
                     key={index}
-                    remarkPlugins={[remarkGfm, remarkMath]}
+                    remarkPlugins={[
+                      remarkGfm,
+                      [remarkMath, { singleDollarTextMath: false }],
+                    ]}
                     rehypePlugins={[rehypeKatex]}
                     components={{
                       pre: Pre,
