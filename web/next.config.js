@@ -1,5 +1,3 @@
-const { withSentryConfig } = require("@sentry/nextjs");
-
 const nextConfig = {
   reactStrictMode: true, // Enable React strict mode for improved error handling
   swcMinify: true, // Enable SWC minification for improved performance
@@ -7,12 +5,12 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "www.google.com",
+        hostname: "serpapi.com",
         port: "",
       },
       {
         protocol: "https",
-        hostname: "api-mark.aleria.cloud",
+        hostname: "www.google.com",
         port: "",
       },
       {
@@ -46,21 +44,6 @@ const withPWA = require("next-pwa")({
   skipWaiting: true,
 });
 
-const combinedConfig = withSentryConfig(
-  withPWA(nextConfig),
-  {
-    silent: true,
-    org: "aleria",
-    project: "javascript-nextjs",
-  },
-  {
-    widenClientFileUpload: true,
-    transpileClientSDK: true,
-    tunnelRoute: "/monitoring",
-    hideSourceMaps: true,
-    disableLogger: true,
-    automaticVercelMonitors: true,
-  },
-);
+const combinedConfig = withPWA(nextConfig);
 
 module.exports = combinedConfig;

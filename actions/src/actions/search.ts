@@ -10,15 +10,27 @@ export async function action(args: { query: string }) {
     engine: "google",
     api_key: "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
     q: query,
+    location: "Abu Dhabi",
   });
 
+  if (response?.top_stories_serpapi_link) {
+    const res = await getJson({
+      engine: "google",
+      api_key:
+        "56f86065b4ef67d084b618aca83a19620aecf972550c100d96ff0b8445938fa0",
+      q: query,
+      location: "Abu Dhabi",
+      tbm: "nws",
+    });
+
+    console.log({ res });
+
+    return {
+      news_results: res.news_results,
+    };
+  }
+
   return {
-    data: response?.top_stories?.map(
-      (story: { title: string; link: string }) => ({
-        title: story.title,
-        link: story.link,
-      }),
-    ),
     organic: response.organic_results.map(
       ({ title, link, snippet }: Source) => ({
         title,
