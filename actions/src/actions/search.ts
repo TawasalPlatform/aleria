@@ -23,8 +23,6 @@ export async function action(args: { query: string }) {
       tbm: "nws",
     });
 
-    console.log({ res });
-
     return {
       news_results: res.news_results,
     };
