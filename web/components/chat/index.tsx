@@ -204,9 +204,7 @@ export function Chat({ agent, initialMessages, user }: ChatProps) {
             messages.map(({ id, role, content, userId, user }, index) => (
               <React.Fragment key={id}>
                 {role !== "user" && role !== "assistant" && (
-                  <div className="max-w-[650px]">
-                    <Actions content={content} name={role as any} id={id} />
-                  </div>
+                  <Actions content={content} name={role as any} id={id} />
                 )}
 
                 {(role === "user" || role === "assistant") && (

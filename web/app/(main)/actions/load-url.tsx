@@ -23,19 +23,19 @@ export const LoadUrl = ({
   const loadingTitle = `Loading content from ${domain}...`;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex max-w-[650px] flex-col gap-2">
       <LoaderOrTitle isLoading={isLoading} loadingTitle={loadingTitle} />
       {result && (
         <a
           href={params.url}
           target="_blank"
           key={params.url}
-          className="flex flex-col justify-between gap-2 hover:text-muted-foreground rounded-lg px-4 py-3 bg-muted/50 hover:bg-muted/40 cursor-pointer"
+          className="hover:text-muted-foreground bg-muted/50 hover:bg-muted/40 flex cursor-pointer flex-col justify-between gap-2 rounded-lg px-4 py-3"
           title={result.title}
         >
-          <p className="mb-1 dark:text-primary truncate">{result.title}</p>
+          <p className="dark:text-primary mb-1 truncate">{result.title}</p>
 
-          <div className="flex text-xs gap-1 text-muted-foreground">
+          <div className="text-muted-foreground flex gap-1 text-xs">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}

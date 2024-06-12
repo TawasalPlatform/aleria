@@ -14,7 +14,7 @@ export const SearchSource = memo(
 
     if (error) {
       return (
-        <p className="text-red-700 font-semibold flex items-center">
+        <p className="flex items-center font-semibold text-red-700">
           <ChevronRight size={20} className="mr-1" /> Search action returned
           error: {error}
         </p>
@@ -26,7 +26,7 @@ export const SearchSource = memo(
     const resultTitle = `Sources:`;
 
     return (
-      <div className="flex flex-col gap-2">
+      <div className="flex max-w-[650px] flex-col gap-2">
         <LoaderOrTitle
           isLoading={isLoading}
           loadingTitle={loadingTitle}
@@ -34,7 +34,7 @@ export const SearchSource = memo(
           resultIcon={Book as any}
         />
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
           {sources?.slice(0, 6).map((source) => {
             const domain = new URL(source.link).hostname;
 
@@ -43,14 +43,14 @@ export const SearchSource = memo(
                 href={source.link}
                 target="_blank"
                 key={source.link}
-                className="flex flex-col justify-between gap-2 hover:text-muted-foreground rounded-lg px-4 py-3 bg-muted/50 hover:bg-muted/40 cursor-pointer"
+                className="hover:text-muted-foreground bg-muted/50 hover:bg-muted/40 flex cursor-pointer flex-col justify-between gap-2 rounded-lg px-4 py-3"
                 title={source.title}
               >
-                <p className="mb-1 dark:text-primary truncate">
+                <p className="dark:text-primary mb-1 truncate">
                   {source.title}
                 </p>
 
-                <div className="flex text-xs gap-1 text-muted-foreground">
+                <div className="text-muted-foreground flex gap-1 text-xs">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}

@@ -27,7 +27,7 @@ export const RetrieveDocs = ({
 }) => {
   if (result?.error) {
     return (
-      <p className="text-red-700 font-semibold flex items-center">
+      <p className="flex items-center font-semibold text-red-700">
         <ChevronRight size={20} /> Retrieval action returned error:{" "}
         {result.error}
       </p>
@@ -39,7 +39,7 @@ export const RetrieveDocs = ({
   const resultTitle = `Retrieved by query ${params?.query}:`;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex max-w-[650px] flex-col gap-2">
       <LoaderOrTitle
         isLoading={isLoading}
         loadingTitle={loadingTitle}
@@ -48,7 +48,7 @@ export const RetrieveDocs = ({
       />
 
       {result?.data && (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
           {getUnique(result?.data).map(({ name, path }, index) => (
             <Button title={name} variant="outline" asChild key={index}>
               <Link
@@ -56,7 +56,7 @@ export const RetrieveDocs = ({
                 href={`/dataroom?path=${removeFilenameAndUserId(path)}`}
               >
                 <FileIcon size={16} className="shrink-0" />
-                <p className="text-sm ml-1 truncate">{name as string}</p>
+                <p className="ml-1 truncate text-sm">{name as string}</p>
               </Link>
             </Button>
           ))}
