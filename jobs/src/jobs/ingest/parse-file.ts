@@ -43,7 +43,7 @@ export const parseFileJob = client.defineJob({
       async () => {
         const mapped = Object.values(
           parsedData as unknown as Record<string, { pageContent: string }>, // bad ts
-        ).map((pageContent, index) => {
+        ).map(({ pageContent }, index) => {
           return {
             id: nanoid(8),
             name: `${index + 1} page of ${fileName}`,
