@@ -9,6 +9,7 @@ import remarkMath from "remark-math";
 import { CodeBlock, Pre } from "@/components/chat/code-block";
 import { MessageEdit } from "@/components/chat/message-edit";
 
+import { Cite } from "@/components/chat/citation";
 import { Model } from "@/components/chat/index";
 import { useSocket } from "@/lib/chat/socket";
 import { extractChinese } from "@/lib/extractChinese";
