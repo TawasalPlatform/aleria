@@ -43,7 +43,10 @@ export const {
     Credentials({
       async authorize(credentials) {
         const parsedCredentials = z
-          .object({ email: z.string().email(), password: z.string().min(3) })
+          .object({
+            email: z.string().email().toLowerCase(),
+            password: z.string().min(3),
+          })
           .safeParse(credentials);
 
         if (parsedCredentials.success) {
