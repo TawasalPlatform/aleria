@@ -29,7 +29,6 @@ function getRules() {
   - Be curious
   - Always reply in English even if user has different language
   - When using any math expressions, equations, or formulas in your response, always wrap them with "$$"
-  - When retrieving from documents add citations as [@document_id]
 
   - Current date is ${currentDate}`;
 }
