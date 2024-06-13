@@ -38,7 +38,7 @@ export async function signUp(
   formData: FormData,
 ) {
   const data = {
-    email: formData.get("email") as string,
+    email: (formData.get("email") as string).toLowerCase(),
     password: formData.get("password") as string,
   };
   const domain = data.email.split("@")[1];
