@@ -49,6 +49,17 @@ interface ChatProps {
 
 export type Model = "aleria" | "deepseek";
 
+function getContentWithoutFunctionCall(content: string) {
+  const pattern = /<functioncall>[\s\S]*?<\/functioncall>/gs;
+  const actionsMatches = content.match(pattern);
+
+  if (actionsMatches?.[0]) {
+    return content.replace(actionsMatches?.[0], "");
+  }
+
+  return content;
+}
+
 export function Chat({ agent, initialMessages, user }: ChatProps) {
   const [audioContext] = useAudioContext();
 
@@ -201,33 +212,38 @@ export function Chat({ agent, initialMessages, user }: ChatProps) {
               <Hints setInput={setInput} />
             </>
           ) : (
-            messages.map(({ id, role, content, userId, user }, index) => (
-              <React.Fragment key={id}>
-                {role !== "user" && role !== "assistant" && (
-                  <Actions content={content} name={role as any} id={id} />
-                )}
+            messages.map(({ id, role, content, userId, user }, index) => {
+              const cleanedContent = getContentWithoutFunctionCall(content);
 
-                {(role === "user" || role === "assistant") && (
-                  <Message
-                    id={id}
-                    role={role}
-                    content={content}
-                    isEditing={isEditing}
-                    index={index}
-                    editedMsgIndex={editedMsgIndex}
-                    userId={userId}
-                    messages={messages}
-                    agent={agent}
-                    setIsEditing={setIsEditing}
-                    startEdit={startEdit}
-                    isLoading={isLoading}
-                    isVoiceActivated={isVoiceActivated}
-                    user={user}
-                    model={model}
-                  />
-                )}
-              </React.Fragment>
-            ))
+              return (
+                <React.Fragment key={id}>
+                  {role !== "user" && role !== "assistant" && (
+                    <Actions content={content} name={role as any} id={id} />
+                  )}
+
+                  {(role === "user" || role === "assistant") &&
+                    cleanedContent.length > 0 && (
+                      <Message
+                        id={id}
+                        role={role}
+                        content={cleanedContent}
+                        isEditing={isEditing}
+                        index={index}
+                        editedMsgIndex={editedMsgIndex}
+                        userId={userId}
+                        messages={messages}
+                        agent={agent}
+                        setIsEditing={setIsEditing}
+                        startEdit={startEdit}
+                        isLoading={isLoading}
+                        isVoiceActivated={isVoiceActivated}
+                        user={user}
+                        model={model}
+                      />
+                    )}
+                </React.Fragment>
+              );
+            })
           )}
         </div>
         <div className="bg-background sticky bottom-0 left-0 right-0 z-50 w-full backdrop-blur-md">

@@ -84,13 +84,11 @@ export async function sendMessage({ io, request }: Props) {
       },
 
       onToken: (token, acc) => {
-        const responseRole = extractRole(acc);
-
         emit("message:stream-chunk", {
           id: responseMessageId,
           agentId,
           token,
-          role: responseRole,
+          role: "assistant",
         });
       },
     },
@@ -100,13 +98,11 @@ export async function sendMessage({ io, request }: Props) {
 
   if (content) {
     try {
-      const responseRole = extractRole(content, true);
-
       const responseMessage = {
         id: responseMessageId,
         content,
         agentId,
-        role: responseRole,
+        role: "assistant",
       };
 
       const res = await update(responseMessageId, responseMessage);
@@ -229,11 +225,3 @@ const extractActionCalls = (
     logger.debug(`action call extraction error: ${e}`);
   }
 };
-
-function extractRole(acc: string, isFinal?: boolean) {
-  const isRequest = acc.startsWith("<multiple") || acc.includes("<function");
-
-  if (isRequest && isFinal) return "action_request_fulfilled";
-  if (isRequest) return "action_request";
-  return "assistant";
-}

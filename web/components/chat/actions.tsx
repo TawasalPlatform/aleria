@@ -5,20 +5,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Loader2 } from "lucide-react";
 import { ComponentType } from "react/ts5.0";
 
-export type AvailableActions = keyof typeof availableActions;
-
-export const availableActions = {
-  action_request_fulfilled: () => <></>,
-  action_request: () => (
-    <p className="flex gap-1 text-muted-foreground items-center animate-pulse align-middle text-lg">
-      <Loader2 size={20} className="animate-spin" />
-      Thinking…
-    </p>
-  ),
-};
+export type AvailableActions = keyof typeof actions;
 
 export const Actions = (props: {
   content: string;
@@ -26,15 +15,8 @@ export const Actions = (props: {
   id?: string;
 }) => {
   const { content, name, id } = props;
-  if (!name) {
-    return null;
-  }
 
-  if (name === "action_request" || name === "action_request_fulfilled") {
-    const Render = availableActions[name];
-
-    return <Render />;
-  }
+  if (!name) return null;
 
   try {
     const json = JSON.parse(content);
@@ -51,11 +33,11 @@ export const Actions = (props: {
       <>
         <Accordion type="single" collapsible className="mb-2">
           <AccordionItem value="item-1">
-            <AccordionTrigger className="text-primary font-semibold py-2">
+            <AccordionTrigger className="text-primary py-2 font-semibold">
               Used custom action
             </AccordionTrigger>
             <AccordionContent>
-              <pre className="break-words max-w-[550px] overflow-auto">
+              <pre className="max-w-[550px] overflow-auto break-words">
                 {JSON.stringify(props, null, 2)}
               </pre>
             </AccordionContent>
