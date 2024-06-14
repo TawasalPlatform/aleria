@@ -10,7 +10,7 @@ const {
   sql_query,
   generate_video,
   wolfram,
-  chart,
+  // chart,
   // send_email,
   // load_url,
 } = actions;
