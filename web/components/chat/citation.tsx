@@ -1,7 +1,11 @@
 // import { PopoverContent } from "@/components/ui/popover";
 // import { Popover, PopoverTrigger } from "@radix-ui/react-popover";
 //
-// export const Cite = ({ source }) => {
+// export const Cite = ({
+//   source,
+// }: {
+//   source: { name: string; snippet: string; link: string };
+// }) => {
 //   return (
 //     <span className="inline-block w-4">
 //       <Popover>

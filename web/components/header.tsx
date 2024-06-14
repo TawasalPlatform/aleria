@@ -24,6 +24,7 @@ import {
   FileClock,
   Folder,
   MoreVertical,
+  Podcast,
   SidebarIcon,
   Trash2,
   UserPlus2,
@@ -119,6 +120,9 @@ export function Header({
     toast.success("Invite link copied!");
   };
 
+  const isWhitelisted =
+    session && whitelist.includes(session.user?.email || "");
+
   return (
     <div className="border-border/50 bg-background flex flex-row justify-between border-b px-4 py-0.5 backdrop-blur-md">
       <div className="flex items-center justify-end gap-2">
@@ -145,12 +149,17 @@ export function Header({
               <UserPlus2 size={16} className="md:mr-2" />
               <span className="hidden md:block">Invite</span>
             </Button>
-            {/* <Button size="sm" variant="ghost" asChild>
-              <Link className="flex items-center" href={`/agents/${id}/stream`}>
-                <Podcast size={16} className="md:mr-2" />
-                <span className="md:block hidden">Streaming</span>
-              </Link>
-            </Button> */}
+            {isWhitelisted && (
+              <Button size="sm" variant="ghost" asChild>
+                <Link
+                  className="flex items-center"
+                  href={`/agents/${id}/stream`}
+                >
+                  <Podcast size={16} className="md:mr-2" />
+                  <span className="hidden md:block">Streaming</span>
+                </Link>
+              </Button>
+            )}
             <Button
               size="sm"
               variant="ghost"
@@ -173,7 +182,7 @@ export function Header({
             </Button>
           </>
         )}
-        {session && whitelist.includes(session.user?.email || "") && (
+        {isWhitelisted && (
           <Select value={model} onValueChange={setModel}>
             <SelectTrigger className="w-fit gap-1 border-none bg-transparent font-medium outline-none focus-visible:ring-transparent">
               <SelectValue />
