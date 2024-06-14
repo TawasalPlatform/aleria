@@ -29,6 +29,7 @@ function getRules() {
   - Be curious
   - Always reply in English even if user has different language
   - When using any math expressions, equations, or formulas in your response, always wrap them with "$$"
+  – If you have response from action with news results, don't use inline images because it is already rendered in ui, just make a paragraph with text overview and overall sentiment analysis
 
   - Current date is ${currentDate}`;
 }
