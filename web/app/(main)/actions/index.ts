@@ -1,4 +1,4 @@
-// export { RenderChart as generate_chart } from "./chart";
+// export { RenderChart as chart } from "./chart";
 export { Email as send_email } from "./email";
 export { ImageChunk as generate_image } from "./image";
 export { LoadUrl as load_url } from "./load-url";

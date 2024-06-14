@@ -1,4 +1,4 @@
-// export * as chart from "./chart";
+export * as chart from "./chart";
 export * as generate_image from "./generate-image";
 export * as generate_video from "./generate-video";
 // export * as load_url from "./load-url";

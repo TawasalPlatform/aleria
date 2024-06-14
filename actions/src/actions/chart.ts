@@ -2,7 +2,7 @@ import { getExample } from "./getExample";
 
 const title = "Chart generation; Return info in the following format";
 
-export const getChartPrompt = () => {
+export const action = () => {
   return `– ${title}:
   {
     "data": [
