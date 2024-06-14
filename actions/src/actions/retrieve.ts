@@ -20,7 +20,7 @@ export async function action(args: any) {
 const example = {
   name: "retrieve",
   params: {
-    query: "latest LLM updates",
+    query: "recent LLM updates",
     agentId: "BAvJmOK",
   },
 };

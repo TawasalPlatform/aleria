@@ -39,12 +39,12 @@ export async function action(args: { query: string }) {
   };
 }
 
-const example = { name: "search", params: { query: "latest LLM updates" } };
+const example = { name: "search", params: { query: "updates on arxiv" } };
 
 export const shots = [
   {
     role: "user",
-    content: "search online about latest LLM updates",
+    content: "search online about recent arxiv papers",
   },
   {
     role: "assistant",
