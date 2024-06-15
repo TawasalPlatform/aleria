@@ -43,13 +43,8 @@ export type Model = "aleria" | "deepseek";
 
 function getContentWithoutFunctionCall(content: string) {
   const pattern = /<functioncall>[\s\S]*?<\/functioncall>/gs;
-  const actionsMatches = content.match(pattern);
 
-  if (actionsMatches?.[0]) {
-    return content.replace(actionsMatches?.[0], "");
-  }
-
-  return content;
+  return content.replace(pattern, "");
 }
 
 export function Chat({ agent, initialMessages, user }: ChatProps) {
