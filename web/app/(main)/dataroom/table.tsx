@@ -91,12 +91,12 @@ export function FileTable({ files }: { files: BucketItemWithMetadata[] }) {
             return (
               <div
                 title={value}
-                className="h-full text-card-foreground line-clamp-1 gap-2 flex items-center cursor-pointer"
+                className="text-card-foreground line-clamp-1 flex h-full cursor-pointer items-center gap-2"
               >
                 {data.prefix && (
                   <FolderIcon
                     size={16}
-                    className="text-muted-foreground/50 shrink-0 fill-muted-foreground"
+                    className="text-muted-foreground/50 fill-muted-foreground shrink-0"
                   />
                 )}
                 {data.name && (

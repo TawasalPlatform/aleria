@@ -2,9 +2,11 @@ import { ingestFileJob } from "@/src/jobs/ingest/ingest-file";
 import { insertDocTask } from "@/src/jobs/ingest/tasks/insert-doc";
 import { unzipJob } from "@/src/jobs/ingest/unzip";
 import { client } from "@/trigger";
+import { db, docs } from "@aleria/db";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { customAlphabet } from "nanoid";
 
+import { eq } from "drizzle-orm";
 import z from "zod";
 
 const nanoid = customAlphabet(
@@ -12,10 +14,10 @@ const nanoid = customAlphabet(
   7,
 );
 
-export const ingestJob = client.defineJob({
+export const ingestFilesJob = client.defineJob({
   id: "ingest-files",
   name: "ingest files or unzip",
-  version: "0.0.2",
+  version: "0.0.3",
   trigger: invokeTrigger({
     schema: z.object({
       userId: z.string(),
@@ -44,7 +46,7 @@ export const ingestJob = client.defineJob({
         );
 
         if (unzipJobRes.ok) {
-          ingestJob.invoke(`ingest files from ${name}`, {
+          ingestFilesJob.invoke(`ingest files from ${name}`, {
             files: unzipJobRes.output.files,
             userId,
           });
@@ -62,12 +64,14 @@ export const ingestJob = client.defineJob({
           userId,
         });
 
-        await ingestFileJob.invoke(`ingest file ${name}`, {
+        const run = await ingestFileJob.invoke(`ingest file ${name}`, {
           fileName: name,
           filePath: path,
           userId,
           id,
         });
+
+        await db.update(docs).set({ runId: run.id }).where(eq(docs.id, id));
       }
     }
   },

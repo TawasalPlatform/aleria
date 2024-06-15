@@ -1,6 +1,6 @@
 "use client";
 
-import { clearActiveDocs } from "@/app/(main)/agents/[id]/dataroom/actions";
+import { clearActiveDocs } from "@/app/(main)/dataroom/actions";
 import { Alert } from "@/components/chat/alert";
 
 export function ClearButton({ agentId }: { agentId: string }) {

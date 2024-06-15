@@ -3,12 +3,13 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import logger from "@/lib/logger";
+import { cn } from "@/lib/utils";
 import { Loader2, UploadIcon } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, LegacyRef, useRef, useState } from "react";
 
-export function Upload() {
+export function Upload({ withTitle }: { withTitle?: boolean }) {
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const router = useRouter();
@@ -66,12 +67,15 @@ export function Upload() {
     }
   };
 
+  const className = cn("flex items-center", withTitle && "w-full");
+
   return (
-    <div className="flex items-center">
+    <div className={className}>
       <Label
         htmlFor="dataset"
-        className="flex items-center p-3 bg-secondary hover:bg-secondary/90 rounded-sm cursor-pointer"
+        className="hover:border-border/90 flex w-full cursor-pointer items-center rounded-sm border p-3"
       >
+        {withTitle && <span className="mr-1">Upload new files</span>}
         {isLoading ? (
           <Loader2 size={16} className="animate-spin" />
         ) : (

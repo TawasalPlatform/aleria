@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 
-import { ingestJob } from "@/src/jobs/ingest";
+import { ingestFilesJob } from "@/src/jobs/ingest";
 import { uploadObjectBuffer } from "@/src/minio";
 
 import "@/src/jobs";
@@ -29,7 +29,7 @@ ingest.post("/", async (c) => {
       uploadedFiles.push({ path, etag, versionId, name: file.name });
     }
 
-    const jobRun = await ingestJob.invoke({
+    const jobRun = await ingestFilesJob.invoke({
       userId,
       files: uploadedFiles,
     });

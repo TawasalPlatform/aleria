@@ -9,6 +9,8 @@ import remarkGfm from "remark-gfm";
 
 import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 
+type Summary = { role: string; content: string };
+
 export const Reflection = ({
   agentId,
   chunks,
@@ -16,7 +18,7 @@ export const Reflection = ({
   agentId: string;
   chunks: WhisperChunk[];
 }) => {
-  const [summaries, setSummaries] = useState<any>();
+  const [summaries, setSummaries] = useState<Summary[]>();
 
   useEffect(() => {
     (async () => {
@@ -33,16 +35,13 @@ export const Reflection = ({
       </header>
       <ScrollArea className="flex flex-col">
         <div className="flex grow flex-col justify-end space-y-2 px-4 pt-2">
-          {summaries?.map(({ role, content }: any, index: number) => {
+          {summaries?.map(({ role, content }: Summary, index: number) => {
             return (
-              <>
-                {/*<Tools tools={tools} />*/}
-                <MessageBox role={role} key={index}>
-                  <Markdown key={index} remarkPlugins={[remarkGfm]}>
-                    {extractResponseWithoutActions(content)}
-                  </Markdown>
-                </MessageBox>
-              </>
+              <MessageBox role={role} key={index}>
+                <Markdown key={index} remarkPlugins={[remarkGfm]}>
+                  {extractResponseWithoutActions(content)}
+                </Markdown>
+              </MessageBox>
             );
           })}
         </div>

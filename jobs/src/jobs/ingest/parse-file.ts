@@ -12,7 +12,7 @@ import z from "zod";
 
 export const parseFileJob = client.defineJob({
   id: "parse-file",
-  name: "parse files",
+  name: "parse file",
   version: "0.1.6",
   trigger: invokeTrigger({
     schema: z.object({

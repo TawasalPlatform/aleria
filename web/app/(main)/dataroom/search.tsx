@@ -23,7 +23,7 @@ export default function Search({
   }, 300);
 
   return (
-    <div className="flex items-center border bg-background rounded-2xl border-input px-3  w-full focus-visible:ring-transparent focus-visible:ring-0 focus-visible:ring-offset-0">
+    <div className="bg-background border-input flex w-full items-center rounded-sm border px-3 focus-visible:ring-0 focus-visible:ring-transparent focus-visible:ring-offset-0">
       <SearchIcon size={16} className="text-muted-foreground" />
       <Input
         onChange={(e) => {
@@ -31,7 +31,7 @@ export default function Search({
         }}
         defaultValue={searchParams.get("search")?.toString()}
         placeholder={placeholder}
-        className="border-none text-base rounded-xl focus-visible:ring-0 focus-visible:ring-offset-0"
+        className="rounded-xl border-none text-base focus-visible:ring-0 focus-visible:ring-offset-0"
         {...inputProps}
       />
     </div>

@@ -1,0 +1,57 @@
+"use client";
+
+import { useRunDetails } from "@trigger.dev/react";
+import { Cloud, CloudOff, File, Folder, FolderOpen } from "lucide-react";
+
+import { StrippedDoc } from "@aleria/db";
+
+const errors = [
+  "FAILURE",
+  "CANCELED",
+  "ABORTED",
+  "UNRESOLVED_AUTH",
+  "INVALID_PAYLOAD",
+];
+
+function TriggerIcon({ runId }: { runId: string }) {
+  const { isError, data } = useRunDetails(runId);
+
+  if (isError) {
+    return <CloudOff size={18} className="text-red-500" />;
+  }
+
+  if (data?.status) {
+    if (errors.includes(data?.status)) {
+      return <CloudOff size={18} className="text-red-500" />;
+    }
+
+    return <Cloud size={18} className="animate-pulse text-blue-500" />;
+  }
+
+  return <File size={18} className="invisible shrink-0" />;
+}
+
+type Props = {
+  runId: string | null;
+  kind: StrippedDoc["kind"];
+  summary: string | null;
+  isOpen?: boolean;
+};
+
+export function Icon({ runId, kind, summary, isOpen }: Props) {
+  if (kind === "folder") {
+    if (isOpen) return <FolderOpen size={18} className="shrink-0" />;
+
+    return <Folder size={18} className="shrink-0" />;
+  }
+
+  if (summary) {
+    return <File size={18} className="shrink-0" />;
+  }
+
+  if (!summary && runId) {
+    return <TriggerIcon runId={runId} />;
+  }
+
+  return <Cloud size={18} className="animate-pulse text-blue-500" />;
+}

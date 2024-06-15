@@ -92,3 +92,7 @@ export async function updateSettings(id: string, settings: Settings) {
     logger.error("failed update settings", { e });
   }
 }
+
+export async function revalidateAgentDataroom(id: string) {
+  revalidatePath(`/agents/${id}/dataroom`);
+}

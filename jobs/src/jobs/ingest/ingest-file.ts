@@ -1,21 +1,16 @@
-import { client } from "@/trigger";
-import { invokeTrigger } from "@trigger.dev/sdk";
-import z from "zod";
-
-import MsgReader from "@kenjiuno/msgreader";
-
-import { removeKeys } from "@/src/lib/utils";
-
-import { summarizeJob } from "@/src/jobs/ingest/summarize";
-
 import { insertCsvJob } from "@/src/jobs/ingest/csv";
 import { createEmbedding } from "@/src/jobs/ingest/embeddings";
 import { parseFileJob } from "@/src/jobs/ingest/parse-file";
-import { parseable } from "@/src/lib/extensions";
-
+import { summarizeJob } from "@/src/jobs/ingest/summarize";
 import { sendEvent } from "@/src/lib/event";
+import { parseable } from "@/src/lib/extensions";
+import { removeKeys } from "@/src/lib/utils";
 import { getObjectByName } from "@/src/minio";
+import { client } from "@/trigger";
+import MsgReader from "@kenjiuno/msgreader";
+import { invokeTrigger } from "@trigger.dev/sdk";
 import path from "path";
+import z from "zod";
 
 export const ingestFileJob = client.defineJob({
   id: "ingest-file",
@@ -50,35 +45,58 @@ export const ingestFileJob = client.defineJob({
     };
 
     if (ext === ".xlsx" || ext === ".xls") {
-      await parseFileJob.invoke(
+      const run = await parseFileJob.invokeAndWaitForCompletion(
         `parsing xlsx ${fileName} by sheets`,
         parsePayload,
       );
+
+      if (!run.ok) {
+        throw Error("run errored", run.error);
+      }
     }
 
     if (ext === ".pptx") {
-      await parseFileJob.invoke(
+      const run = await parseFileJob.invokeAndWaitForCompletion(
         `parsing pptx ${fileName} by slides`,
         parsePayload,
       );
+
+      if (!run.ok) {
+        throw Error("run errored", run.error);
+      }
     }
 
     if (ext === ".pdf") {
-      await parseFileJob.invoke(
+      const run = await parseFileJob.invokeAndWaitForCompletion(
         `parsing pdf ${fileName} by pages`,
         parsePayload,
       );
+
+      if (!run.ok) {
+        throw Error("run errored", run.error);
+      }
     }
 
     if (ext === ".docx") {
-      await parseFileJob.invoke(
+      const run = await parseFileJob.invokeAndWaitForCompletion(
         `parsing docx ${fileName} by pages`,
         parsePayload,
       );
+
+      if (!run.ok) {
+        throw Error("run errored", run.error);
+      }
     }
 
     if (ext === ".txt" || ext === ".html" || ext === ".json") {
-      await parseFileJob.invoke(`parsing ${fileName} by chunks`, parsePayload);
+      const run = await parseFileJob.invokeAndWaitForCompletion(
+        `parsing ${fileName} by chunks`,
+        parsePayload,
+      );
+
+      if (!run.ok) {
+        throw Error("run errored", run.error);
+      }
     }
 
     if (ext === ".msg") {
@@ -123,17 +141,20 @@ export const ingestFileJob = client.defineJob({
     }
 
     if (ext === ".csv") {
-      await insertCsvJob.invoke(`inserting csv ${fileName} in clickhouse`, {
-        filePath,
-        fileName,
-        parentId,
-        id,
-        userId,
-      });
-    }
+      const run = await insertCsvJob.invokeAndWaitForCompletion(
+        `inserting csv ${fileName} in clickhouse`,
+        {
+          filePath,
+          fileName,
+          parentId,
+          id,
+          userId,
+        },
+      );
 
-    // await summarizeFolders.invokeAndWaitForCompletion("summarizing folders", {
-    //   agentId,
-    // });
+      if (!run.ok) {
+        throw Error("run errored", run.error);
+      }
+    }
   },
 });

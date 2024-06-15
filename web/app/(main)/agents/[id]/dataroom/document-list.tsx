@@ -1,23 +1,25 @@
 "use client";
 
+import { setDocActive } from "@/app/(main)/dataroom/actions";
+import { Icon } from "@/app/(main)/dataroom/doc-icon";
+
+import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
-import { cn } from "@/lib/utils";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+
+import { StrippedDoc, docs } from "@aleria/db";
+
+import { sortBy } from "lodash";
+import { Plus, X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-
-import { File, Folder, FolderOpen, X } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
-
+import { useDrag } from "react-dnd";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-
-import { setDocActive } from "@/app/(main)/agents/[id]/dataroom/actions";
-import { ItemTypes } from "@/components/chat";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { useSocket } from "@/lib/chat/socket";
-import { StrippedDoc, docs } from "@aleria/db";
-import { sortBy } from "lodash";
-import { useDrag } from "react-dnd";
 
 interface DropResult {
   name: string;
@@ -30,148 +32,121 @@ export interface DocNode {
   children?: DocNode[];
 }
 
-export default function DocumentList({
-  node,
-  agentId,
-  active,
-  userId,
-}: {
-  node: DocNode;
+const buttonClassName =
+  "group-hover:bg-secondary/40 group relative flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-2 text-left text-sm";
+
+type Props = {
   agentId: string;
-  userId?: string;
   active?: boolean;
-}) {
+  node: DocNode;
+  userId?: string;
+};
+
+function File({ node, agentId, active }: Props) {
+  const { doc } = node;
+
   const [{}, drag] = useDrag(() => ({
-    type: ItemTypes.doc,
+    type: "doc",
     item: node,
     end: async (item, monitor) => {
       const dropResult = monitor.getDropResult<DropResult>();
+
       if (item && dropResult && agentId) {
-        await setDocActive({ agentId, docId: node.doc.id }, true);
+        await setDocActive({ agentId, docId: doc.id }, true);
       }
     },
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),
       handlerId: monitor.getHandlerId(),
     }),
-    canDrag: () => node.doc.kind === "file",
+    canDrag: () => doc.kind === "file" && !!doc.summary,
   }));
-  const router = useRouter();
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <p className="group flex items-center align-middle">
+          <button className={buttonClassName} ref={drag as any}>
+            <Icon kind={doc.kind} runId={doc.runId} summary={doc.summary} />
+
+            {doc.name}
+          </button>
+          <Button
+            className="hover-none:inline-flex group-hover:bg-secondary/40 text-muted-foreground -mr-2 ml-1 hidden h-9 rounded-sm group-hover:inline-flex"
+            onClick={async () => {
+              await setDocActive({ agentId, docId: doc.id }, !active);
+            }}
+            size="icon"
+            variant="ghost"
+          >
+            {active ? <X size={16} /> : <Plus size={16} />}
+          </Button>
+        </p>
+      </PopoverTrigger>
+      {!!doc.summary && (
+        <PopoverContent className="max-h-96 w-96 overflow-scroll">
+          <Markdown
+            className="whitespace-pre-wrap text-sm"
+            remarkPlugins={[remarkGfm]}
+          >
+            {doc.summary}
+          </Markdown>
+        </PopoverContent>
+      )}
+    </Popover>
+  );
+}
+
+function Folder({ node, agentId, userId }: Props) {
+  const { doc } = node;
 
   const params = useSearchParams();
   const pathParam = params.get("path");
   const path = decodeURI(pathParam || "").split("/");
-  const inPath = path.includes(node.doc.id);
+  const inPath = path.includes(doc.id);
   const [open, setOpen] = useState(inPath);
 
-  const socket = useSocket();
-
-  socket.on("dataroom:uploaded", () => {
-    router.refresh();
-  });
-
-  // socket.on("dataroom:summarized", () => {
-  //   router.refresh();
-  // });
-
-  const isSuccess = !!node.doc.summary;
-
-  const className = cn(isSuccess && "text-green-500");
-
-  function getIcon() {
-    if (
-      node.children &&
-      node.children.length > 0 &&
-      node.doc.kind === "folder"
-    ) {
-      if (open)
-        return (
-          <FolderOpen
-            size={18}
-            className="fill-muted/50 stroke-muted-foreground/70 shrink-0"
-          />
-        );
-
-      return (
-        <Folder
-          size={18}
-          className="fill-muted/50 stroke-muted-foreground/70 shrink-0"
+  return (
+    <Collapsible open={open || doc.name === userId} onOpenChange={setOpen}>
+      <button
+        onClick={() => setOpen && setOpen(!open)}
+        className={buttonClassName}
+      >
+        <Icon
+          kind={doc.kind}
+          runId={doc.runId}
+          summary={doc.summary}
+          isOpen={open}
         />
-      );
-    }
 
-    return <File size={18} className="text-muted-foreground/50 shrink-0" />;
+        {doc.name === userId ? "My Files" : doc.name}
+      </button>
+
+      <CollapsibleContent className="pl-1.5">
+        {node.children &&
+          node.children.length > 0 &&
+          sortBy(node.children, [
+            function (children) {
+              const name = children?.doc?.name || "0";
+
+              return Number(name.split(" ")[0]);
+            },
+          ]).map((childNode, index) => (
+            <DocumentList key={index} node={childNode} agentId={agentId} />
+          ))}
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
+
+export default function DocumentList({ node, agentId, active, userId }: Props) {
+  const { doc } = node;
+
+  if (doc.kind === "file") {
+    return <File node={node} agentId={agentId} active={active} />;
   }
 
-  const nodeClassName = cn(
-    "line-clamp-1 w-full",
-    node.doc.name === userId && "font-medium",
-  );
-
-  return (
-    node.doc.name && (
-      <Collapsible
-        open={open || node.doc.name === userId}
-        onOpenChange={setOpen}
-      >
-        <div className="group flex items-center gap-1 px-2">
-          <button
-            onClick={() => setOpen(!open)}
-            className={cn(
-              "hover:bg-secondary/40 group flex w-full cursor-pointer items-center gap-2 rounded-lg p-2 text-left text-sm",
-              className && node.doc.kind !== "folder",
-            )}
-            ref={drag as any}
-          >
-            {getIcon()}
-            <span title={node.doc.name} className={nodeClassName}>
-              {node.doc.name === userId ? "My Files" : node.doc.name}
-            </span>
-          </button>
-          {active && (
-            <Button
-              className={cn("hidden h-8 group-hover:inline-flex")}
-              onClick={async () => {
-                await setDocActive({ agentId, docId: node.doc.id }, false);
-              }}
-              size="icon"
-              variant={"ghost"}
-            >
-              <X size={12} />
-            </Button>
-          )}
-          {!!node?.children?.length && node.doc.kind === "file" && (
-            <Badge
-              variant="outline"
-              className="text-muted-foreground hidden shrink-0 text-xs font-normal group-hover:inline-flex"
-            >
-              {node?.children?.length} pages
-            </Badge>
-          )}
-        </div>
-        <CollapsibleContent className="pl-8 text-xs">
-          {node.doc.kind !== "folder" && (
-            <Markdown
-              className="whitespace-pre-wrap"
-              remarkPlugins={[remarkGfm]}
-            >
-              {node.doc.summary}
-            </Markdown>
-          )}
-        </CollapsibleContent>
-        <CollapsibleContent className="pl-1.5">
-          {node.children &&
-            node.children.length > 0 &&
-            sortBy(node.children, [
-              function (children) {
-                const name = children?.doc?.name || "0";
-                return Number(name.split(" ")[0]);
-              },
-            ]).map((childNode, index) => (
-              <DocumentList key={index} node={childNode} agentId={agentId} />
-            ))}
-        </CollapsibleContent>
-      </Collapsible>
-    )
-  );
+  if (doc.kind === "folder") {
+    return <Folder node={node} agentId={agentId} userId={userId} />;
+  }
 }

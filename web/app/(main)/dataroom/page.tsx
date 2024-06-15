@@ -35,8 +35,8 @@ export default async function Dataroom({
   //     : [];
 
   return (
-    <div className="w-full h-screen absolute md:static bg-background md:flex md:flex-col z-40 md:z-0 top-0 bottom-0 right-0 left-0">
-      <header className="flex justify-between items-center flex-row px-4 py-1.5 border-b border-border/50 dark:border-border/30 backdrop-blur-md w-full">
+    <div className="bg-background absolute bottom-0 left-0 right-0 top-0 z-40 h-screen w-full md:static md:z-0 md:flex md:flex-col">
+      <header className="border-border/50 dark:border-border/30 flex w-full flex-row items-center justify-between border-b px-4 py-1.5 backdrop-blur-md">
         <div className="flex items-center justify-end gap-2">
           <Button
             asChild
@@ -48,21 +48,21 @@ export default async function Dataroom({
               <SidebarIcon size={20} />
             </Link>
           </Button>
-          <h1 className="text-lg md:text-2xl text-ellipsis overflow-hidden md:overflow-auto max-w-36 md:max-w-max whitespace-nowrap font-bold">
+          <h1 className="max-w-36 overflow-hidden text-ellipsis whitespace-nowrap text-lg font-bold md:max-w-max md:overflow-auto md:text-2xl">
             Dataroom
           </h1>
         </div>
       </header>
-      <section className="px-4 py-2 flex gap-3 flex-col">
+      <section className="flex flex-col gap-3 px-4 py-2">
         <div className="flex items-center justify-between gap-2">
-          <Search disabled />
+          <Search />
           <Upload />
         </div>
         <div className="px-2">
           <PathBreadcrumb />
         </div>
       </section>
-      <main className="grow w-full h-full px-4 py-2 pb-4 overflow-y-auto">
+      <main className="h-full w-full grow overflow-y-auto px-4 py-2 pb-4">
         <FileTable files={objectList} />
       </main>
     </div>

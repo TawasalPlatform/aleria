@@ -4,7 +4,6 @@ import { Agent, User } from "@/types/common";
 
 import React, {
   FormEvent,
-  LegacyRef,
   ReactNode,
   useEffect,
   useRef,
@@ -21,23 +20,16 @@ import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 
 import { Header } from "@/components/header";
 import Image from "next/image";
-import { useDrop } from "react-dnd";
 
 import { Actions } from "@/components/chat/actions";
 import { Hints } from "@/components/chat/hints";
 import { Message } from "@/components/chat/message";
 import { useAgentEvents } from "@/components/chat/use-agent";
 import { Button } from "@/components/ui/button";
-import { Dropzone } from "@/components/ui/dropzone";
 import { Textarea } from "@/components/ui/textarea";
 import { useSocket } from "@/lib/chat/socket";
 import { useChat } from "@/lib/chat/useChat";
 import { ChevronRight } from "lucide-react";
-
-export const ItemTypes = {
-  doc: "doc",
-  widget: "widget",
-};
 
 interface ChatProps {
   id?: string;
@@ -118,7 +110,6 @@ export function Chat({ agent, initialMessages, user }: ChatProps) {
   });
 
   const [isEditing, setIsEditing] = useState<boolean>(false);
-  const [draggable] = useState(false);
   const [, setEditedMessage] = useState<string>("");
   const [editedMsgIndex, setEditedIndex] = useState<number>(0);
 
@@ -159,15 +150,6 @@ export function Chat({ agent, initialMessages, user }: ChatProps) {
     setEditedMessage(message);
   };
 
-  const [{ canDrop }, drop] = useDrop(() => ({
-    accept: ItemTypes.doc,
-    drop: () => ({ name: "Dustbin" }),
-    collect: (monitor) => ({
-      isOver: monitor.isOver(),
-      canDrop: monitor.canDrop(),
-    }),
-  }));
-
   useEffect(() => {
     if (chatRef.current) {
       chatRef.current.scrollTo({
@@ -178,11 +160,7 @@ export function Chat({ agent, initialMessages, user }: ChatProps) {
   }, []);
 
   return (
-    <div
-      className="relative"
-      ref={drop as unknown as LegacyRef<HTMLDivElement>}
-    >
-      {canDrop && <Dropzone>Drop files from Data Room</Dropzone>}
+    <div className="relative">
       <div
         ref={chatRef}
         className="pwa:h-screen relative flex h-dvh w-full flex-col overflow-auto"

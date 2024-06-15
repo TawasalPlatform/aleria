@@ -12,11 +12,11 @@ export default async function Edit({ params }: { params: { id: string } }) {
 
   return (
     agent && (
-      <div className="border-border/50 dark:border-border/30 bg-background absolute bottom-0 left-0 right-0 top-0 z-50 h-dvh max-w-[420px] grow basis-[420px] border-l md:static md:z-0">
+      <div className="border-border/50 bg-background absolute bottom-0 left-0 right-0 top-0 z-50 h-dvh max-w-[420px] grow basis-[420px] border-l md:static md:z-0">
         <main className="flex w-full">
           <div className="flex w-full flex-col sm:flex-col sm:overflow-scroll md:flex-row">
             <section className="w-full flex-col md:flex">
-              <header className="border-border/50 dark:border-border/30 flex items-center justify-between border-b py-1 pl-4 pr-1">
+              <header className="border-border/50 flex items-center justify-between border-b py-1 pl-4 pr-1">
                 <h3 className="text-lg font-semibold">Settings</h3>
 
                 <Button variant="ghost" size="sm" asChild>

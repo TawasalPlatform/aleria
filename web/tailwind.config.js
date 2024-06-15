@@ -1,9 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ["class"],
-  future: {
-    hoverOnlyWhenSupported: true,
-  },
   content: [
     "./pages/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
@@ -89,5 +86,6 @@ module.exports = {
     require("tailwindcss-animate"),
     require("@tailwindcss/typography"),
     require("tailwindcss-safe-area"),
+    require("tailwindcss-touch")(),
   ],
 };

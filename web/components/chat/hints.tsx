@@ -21,7 +21,7 @@ export const Hints = ({ setInput }: { setInput: (input: string) => void }) => {
           onMouseDown={() => setInput(`${hint.title} ${hint.description}`)}
         >
           <h3>{hint.title}</h3>
-          <p className="text-foreground text-sm font-light opacity-50">
+          <p className="text-foreground truncate text-sm font-light opacity-50">
             {hint.description}
           </p>
         </button>

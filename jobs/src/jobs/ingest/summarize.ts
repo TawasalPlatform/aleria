@@ -3,8 +3,8 @@ import { invokeTrigger } from "@trigger.dev/sdk";
 import { nanoid } from "nanoid";
 import z from "zod";
 
-import { db, docs, docsToAgents, messages } from "@aleria/db";
-import { and, eq } from "drizzle-orm";
+import { db, docs, messages } from "@aleria/db";
+import { eq } from "drizzle-orm";
 
 export async function generateCompletion(
   messages: any[],
@@ -122,61 +122,6 @@ export const summarizeJob = client.defineJob({
         },
       },
     );
-  },
-});
-
-export const summarizeFolders = client.defineJob({
-  id: "summarize-folders",
-  name: "Summarize folders content",
-  version: "0.0.3",
-  trigger: invokeTrigger({
-    schema: z.object({
-      agentId: z.string(),
-    }),
-  }),
-  run: async (payload, io) => {
-    const { agentId } = payload;
-    const folders = await db
-      .select({
-        docs,
-      })
-      .from(docsToAgents)
-      .innerJoin(docs, eq(docsToAgents.docId, docs.id))
-      .where(and(eq(docsToAgents.agentId, agentId), eq(docs.kind, "folder")));
-
-    const foldersWithDepth = folders.map(({ docs: folder }) => ({
-      ...folder,
-      depth: folder.filePath.split("/").length, // Используйте '\\' для Windows
-    }));
-
-    const groupedByDepth = foldersWithDepth.reduce((acc: any, folder) => {
-      acc[folder.depth] = acc[folder.depth] || [];
-      acc[folder.depth].push(folder);
-      return acc;
-    }, {});
-
-    const depths = Object.keys(groupedByDepth)
-      .map(Number)
-      .sort((a, b) => b - a);
-
-    for (const depth of depths) {
-      for (const folder of groupedByDepth[depth]) {
-        const childs = await db.query.docs.findMany({
-          where: eq(docs.parentDocId, folder.id),
-        });
-        const childSummaries = childs.map((child) => child.summary);
-        await io.logger.debug(
-          `starting folder ${folder.id}, ${folder.description} summarization: `,
-          childSummaries,
-        );
-
-        await summarizeJob.invokeAndWaitForCompletion("summarize" + folder.id, {
-          id: folder.id,
-          ext: "folder",
-          content: childSummaries.join("\n"),
-        });
-      }
-    }
   },
 });
 

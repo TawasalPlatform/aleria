@@ -41,6 +41,7 @@ import { useSocket } from "@/lib/chat/socket";
 import { Message } from "@aleria/db";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
+import { HeaderLink } from "./header-link";
 
 interface Header {
   agent: Agent;
@@ -124,7 +125,7 @@ export function Header({
     session && whitelist.includes(session.user?.email || "");
 
   return (
-    <div className="border-border/50 bg-background flex flex-row justify-between border-b px-4 py-0.5 backdrop-blur-md">
+    <div className="border-border/50 bg-background flex flex-row justify-between border-b px-4 py-1 backdrop-blur-md">
       <div className="flex items-center justify-end gap-2">
         <Button
           asChild
@@ -143,23 +144,23 @@ export function Header({
         </Link>
       </div>
       <div className="flex flex-row items-center justify-end gap-1">
+        {isWhitelisted && (
+          <Select value={model} onValueChange={setModel}>
+            <SelectTrigger className="h-8 w-fit gap-1 border-none bg-transparent py-0 font-medium outline-none focus-visible:ring-transparent">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="aleria">Aleria</SelectItem>
+              <SelectItem value="deepseek">Aleria 🅰️</SelectItem>
+            </SelectContent>
+          </Select>
+        )}
         {model === "aleria" && (
           <>
             <Button size="sm" variant="ghost" onClick={handleCopyClick}>
               <UserPlus2 size={16} className="md:mr-2" />
               <span className="hidden md:block">Invite</span>
             </Button>
-            {isWhitelisted && (
-              <Button size="sm" variant="ghost" asChild>
-                <Link
-                  className="flex items-center"
-                  href={`/agents/${id}/stream`}
-                >
-                  <Podcast size={16} className="md:mr-2" />
-                  <span className="hidden md:block">Streaming</span>
-                </Link>
-              </Button>
-            )}
             <Button
               size="sm"
               variant="ghost"
@@ -171,29 +172,18 @@ export function Header({
               <AudioWaveform size={16} className="md:mr-2" />
               <span className="hidden md:block">Voice</span>
             </Button>
-            <Button size="sm" variant="ghost" asChild>
-              <Link
-                className="flex items-center"
-                href={`/agents/${id}/dataroom`}
-              >
-                <Folder size={16} className="md:mr-2" />
-                <span className="hidden md:block">Data</span>
-              </Link>
-            </Button>
+            {isWhitelisted && (
+              <HeaderLink href={`/agents/${id}/stream`}>
+                <Podcast size={16} className="md:mr-2" />
+                <span className="hidden md:block">Streaming</span>
+              </HeaderLink>
+            )}
+            <HeaderLink href={`/agents/${id}/dataroom`}>
+              <Folder size={16} className="md:mr-2" />
+              <span className="hidden md:block">Data</span>
+            </HeaderLink>
           </>
         )}
-        {isWhitelisted && (
-          <Select value={model} onValueChange={setModel}>
-            <SelectTrigger className="w-fit gap-1 border-none bg-transparent font-medium outline-none focus-visible:ring-transparent">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="aleria">Aleria</SelectItem>
-              <SelectItem value="deepseek">Aleria 🅰️</SelectItem>
-            </SelectContent>
-          </Select>
-        )}
-
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="sm" className="-mr-2">
