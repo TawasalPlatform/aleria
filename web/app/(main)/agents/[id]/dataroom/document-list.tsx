@@ -71,18 +71,20 @@ function File({ node, agentId, active }: Props) {
 
             {doc.name}
           </button>
-          <Button
-            className="hover-none:inline-flex group-hover:bg-secondary/40 text-muted-foreground -mr-2 ml-1 hidden h-9 rounded-sm group-hover:inline-flex"
-            onClick={async (e) => {
-              e.preventDefault();
+          {!!doc.summary && (
+            <Button
+              className="hover-none:inline-flex group-hover:bg-secondary/40 text-muted-foreground -mr-2 ml-1 hidden h-9 rounded-sm group-hover:inline-flex"
+              onClick={async (e) => {
+                e.preventDefault();
 
-              await setDocActive({ agentId, docId: doc.id }, !active);
-            }}
-            size="icon"
-            variant="ghost"
-          >
-            {active ? <X size={16} /> : <Plus size={16} />}
-          </Button>
+                await setDocActive({ agentId, docId: doc.id }, !active);
+              }}
+              size="icon"
+              variant="ghost"
+            >
+              {active ? <X size={16} /> : <Plus size={16} />}
+            </Button>
+          )}
         </p>
       </PopoverTrigger>
       {!!doc.summary && (
