@@ -73,7 +73,9 @@ function File({ node, agentId, active }: Props) {
           </button>
           <Button
             className="hover-none:inline-flex group-hover:bg-secondary/40 text-muted-foreground -mr-2 ml-1 hidden h-9 rounded-sm group-hover:inline-flex"
-            onClick={async () => {
+            onClick={async (e) => {
+              e.preventDefault();
+
               await setDocActive({ agentId, docId: doc.id }, !active);
             }}
             size="icon"

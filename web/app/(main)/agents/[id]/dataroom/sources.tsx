@@ -26,6 +26,10 @@ type Props = {
 export function Sources({ activeDocs, docList, agentId, userId }: Props) {
   const socket = useSocket();
 
+  socket.on("dataroom:uploaded", () => {
+    revalidateAgentDataroom(agentId);
+  });
+
   socket.on("dataroom:summarized", () => {
     revalidateAgentDataroom(agentId);
   });
@@ -45,7 +49,7 @@ export function Sources({ activeDocs, docList, agentId, userId }: Props) {
         {docList.length > 0 && (
           <>
             <div
-              className="bg-background sticky top-0 z-[9999] px-4 py-4"
+              className="bg-background hover-none:hidden sticky top-0 z-[9999] px-4 py-4"
               ref={drop as unknown as LegacyRef<HTMLDivElement>}
             >
               <Dropzone canDrop={canDrop}>
@@ -74,7 +78,7 @@ export function Sources({ activeDocs, docList, agentId, userId }: Props) {
               </div>
             )}
 
-            <Separator className="bg-border/50 mb-2" />
+            <Separator className="hover-none:hidden bg-border/50 mb-2" />
           </>
         )}
 
