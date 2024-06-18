@@ -80,19 +80,19 @@ services:
     depends_on:
       - aleria-db
 
-  aleria-actions:
-    restart: always
-    build:
-      context: .
-      dockerfile: ./actions/Dockerfile
-    env_file:
-      - ./actions/.env
-    ports:
-      - 4446:4446
-    networks:
-      - aleria
-    depends_on:
-      - aleria-db
+  # aleria-actions:
+  #   restart: always
+  #   build:
+  #     context: .
+  #     dockerfile: ./actions/Dockerfile
+  #   env_file:
+  #     - ./actions/.env
+  #   ports:
+  #     - 4446:4446
+  #   networks:
+  #     - aleria
+  #   depends_on:
+  #     - aleria-db
 
   triggerdotdev-db:
     image: pgvector/pgvector:pg16
