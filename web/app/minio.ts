@@ -64,3 +64,17 @@ export async function listObjects({
     },
   );
 }
+
+export async function uploadObjectBuffer({
+  bucket,
+  filePath,
+  buffer,
+}: {
+  bucket: string;
+  filePath: string;
+  buffer: Buffer;
+}) {
+  return minio.putObject(bucket, filePath, buffer, buffer.length, {
+    "Content-Type": "application/octet-stream",
+  });
+}

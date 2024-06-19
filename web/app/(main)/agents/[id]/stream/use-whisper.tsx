@@ -32,9 +32,7 @@ export function useWhisper(
   );
 
   useEffect(() => {
-    const socket = new WebSocket(
-      `wss://${process.env.NEXT_PUBLIC_WS_HOST}/voice-rec/ws`,
-    );
+    const socket = new WebSocket(`wss://api-david.aleria.cloud/voice-rec/ws`);
 
     setSocket(socket);
 

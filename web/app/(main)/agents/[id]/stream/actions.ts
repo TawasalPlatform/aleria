@@ -31,10 +31,7 @@ export const summarizeAudio = async (agentId: string, transcript: string) => {
   }
 };
 
-export async function saveChunks(
-  payload: (typeof chunks.$inferInsert)[],
-  agentId: string,
-) {
+export async function saveChunks(payload: Chunk[], agentId: string) {
   await db.delete(chunks).where(eq(chunks.agentId, agentId));
 
   await db.insert(chunks).values(payload);

@@ -8,6 +8,7 @@ import chunks from "@/src/routes/chunks";
 import ingest from "@/src/routes/ingest";
 
 import "@/src/jobs";
+import audio from "@/src/routes/audio";
 import "dotenv/config";
 
 const app = new Hono();
@@ -37,6 +38,7 @@ app.onError((err, c) => {
 
 app.route("/ingest", ingest);
 app.route("/chunks", chunks);
+app.route("/audio", audio);
 
 serve({
   port: 4444,

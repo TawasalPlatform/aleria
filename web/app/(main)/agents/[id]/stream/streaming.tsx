@@ -7,6 +7,12 @@ import { chunks } from "@aleria/db";
 // import { intervalToDuration } from "date-fns";
 import { Podcast } from "lucide-react";
 
+import { useState } from "react";
+import { useAudioRecorder } from "react-audio-voice-recorder";
+
+import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
+import { AudioRecorder } from "react-audio-voice-recorder";
+
 // function secondsToTimestamp(seconds: number): string {
 //   const milliseconds = Math.round(seconds * 1000);
 //   const duration = intervalToDuration({ start: 0, end: milliseconds });
@@ -34,6 +40,40 @@ export const Streaming = ({
     chunks,
   } = useWhisper(agentId, initChunks);
 
+  const [blob, setBlob] = useState<Blob>();
+  const recorder = useAudioRecorder();
+
+  const handleAudioSave = async (blob: Blob) => {
+    setBlob(blob);
+    const formData = new FormData();
+
+    formData.append("audio", blob);
+    formData.append("agentId", agentId);
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_JOBS_API_URL}/audio`,
+        {
+          method: "POST",
+          body: formData,
+          headers: {
+            Accept: "application/json",
+          },
+        },
+      );
+
+      const res = await response.json();
+
+      console.log({ res });
+
+      return res;
+    } catch (err) {
+      console.error(`uploading file: ${err}`);
+
+      throw err;
+    }
+  };
+
   return (
     <>
       <div className="bg-none">
@@ -47,7 +87,42 @@ export const Streaming = ({
           {micAvailable ? "Stop streaming" : "Start streaming"}
         </Button>
       </div>
-      <div className="max-h-full max-w-full space-y-2 overflow-scroll p-2 px-4 text-sm">
+      <div className="max-h-full w-full space-y-2 overflow-scroll p-2 px-4 text-sm">
+        <div className="w-full">
+          <AudioRecorder
+            onRecordingComplete={handleAudioSave}
+            recorderControls={recorder}
+            downloadFileExtension="webm"
+            audioTrackConstraints={{
+              noiseSuppression: true,
+              echoCancellation: true,
+            }}
+            classes={{
+              AudioRecorderClass: "bg-muted",
+              AudioRecorderTimerClass: "bg-none",
+            }}
+          />
+
+          {recorder.mediaRecorder && (
+            <LiveAudioVisualizer
+              mediaRecorder={recorder.mediaRecorder}
+              width={200}
+              height={75}
+              barColor={"#00ff00"}
+            />
+          )}
+
+          {blob && (
+            <AudioVisualizer
+              blob={blob}
+              width={42}
+              height={75}
+              barWidth={2}
+              gap={0}
+              barColor={"#00ff00"}
+            />
+          )}
+        </div>
         {chunks.map(({ text, timestamp }) => (
           <p key={String(timestamp + text)}>{text}</p>
         ))}
