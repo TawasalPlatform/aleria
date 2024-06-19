@@ -27,9 +27,11 @@ import { AudioRecorder } from "react-audio-voice-recorder";
 export const Streaming = ({
   agentId,
   initChunks,
+  userId,
 }: {
   agentId: string;
   initChunks: (typeof chunks.$inferSelect)[];
+  userId: string;
 }) => {
   const {
     startRecording,
@@ -49,6 +51,7 @@ export const Streaming = ({
 
     formData.append("audio", blob);
     formData.append("agentId", agentId);
+    formData.append("userId", userId);
 
     try {
       const response = await fetch(
