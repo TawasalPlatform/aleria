@@ -6,8 +6,7 @@ import { chunks } from "@aleria/db";
 import { useAudioRecorder } from "react-audio-voice-recorder";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { CheckIcon, MicIcon, PauseIcon, PlayIcon } from "lucide-react";
+import { Circle, PauseIcon, Send } from "lucide-react";
 import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
 
 // function secondsToTimestamp(seconds: number): string {
@@ -104,41 +103,53 @@ export const Streaming = ({
       </div>
       <div className="max-h-full w-full space-y-2 overflow-scroll p-2 px-4 text-sm">
         <div className="w-full">
-          <div className="bg-muted/50 flex w-full items-center justify-between rounded-2xl p-1">
-            <Button
-              onClick={startRecording}
-              disabled={isRecording}
-              variant="ghost"
-              size="icon"
-            >
-              <MicIcon
-                size={20}
-                className={cn(isRecording && "text-primary")}
-              />
-            </Button>
+          <div className="flex w-full items-center justify-between">
+            {isRecording && (
+              <Button
+                onClick={togglePauseResume}
+                variant="ghost"
+                size="icon"
+                className="text-muted-foreground -ml-2"
+              >
+                {isPaused ? (
+                  <Circle className="text-red-500" size={20} />
+                ) : (
+                  <PauseIcon size={20} />
+                )}
+              </Button>
+            )}
+            {!isRecording && (
+              <Button
+                onClick={startRecording}
+                disabled={isRecording}
+                variant="ghost"
+                size="icon"
+                className="-ml-2"
+              >
+                <Circle size={20} className="text-red-500" />
+              </Button>
+            )}
 
             {recordingTime > 0 && (
-              <span>{formatSecondsToMinutes(recordingTime)}</span>
+              <h2 className="animate-pulse text-center text-4xl font-bold ordinal slashed-zero tabular-nums">
+                {formatSecondsToMinutes(recordingTime)}
+              </h2>
             )}
 
             {isRecording && (
-              <div className="self-end">
-                <Button
-                  onClick={() => {
-                    stopRecording();
-                    if (recordingBlob) {
-                      handleAudioSave(recordingBlob);
-                    }
-                  }}
-                  variant="ghost"
-                  size="icon"
-                >
-                  <CheckIcon size={20} />
-                </Button>
-                <Button onClick={togglePauseResume} variant="ghost" size="icon">
-                  {isPaused ? <PlayIcon size={20} /> : <PauseIcon size={20} />}
-                </Button>
-              </div>
+              <Button
+                onClick={() => {
+                  stopRecording();
+                  if (recordingBlob) {
+                    handleAudioSave(recordingBlob);
+                  }
+                }}
+                variant="ghost"
+                size="icon"
+                className="text-muted-foreground -mr-2"
+              >
+                <Send size={20} />
+              </Button>
             )}
           </div>
 
@@ -150,7 +161,7 @@ export const Streaming = ({
                 height={180}
                 maxDecibels={10}
                 barColor={"#00ff00"}
-                barWidth={3}
+                barWidth={1}
               />
             )}
 
