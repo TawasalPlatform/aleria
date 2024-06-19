@@ -8,6 +8,7 @@ import { Chunk } from "@/app/(main)/agents/[id]/stream/actions";
 import { Button } from "@/components/ui/button";
 import { Check, Circle, PauseIcon, Send } from "lucide-react";
 import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
+import { toast } from "sonner";
 
 // function secondsToTimestamp(seconds: number): string {
 //   const milliseconds = Math.round(seconds * 1000);
@@ -145,6 +146,8 @@ export const Streaming = ({
               <Button
                 onClick={async () => {
                   stopRecording();
+
+                  toast.info("saving...");
                 }}
                 variant="ghost"
                 size="icon"
@@ -157,6 +160,8 @@ export const Streaming = ({
               <Button
                 onClick={async () => {
                   await handleAudioSave(recordingBlob);
+
+                  toast.success("sending to transcript...");
                 }}
                 variant="ghost"
                 size="icon"
