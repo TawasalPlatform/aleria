@@ -10,7 +10,7 @@ import { Podcast } from "lucide-react";
 import { useState } from "react";
 import { useAudioRecorder } from "react-audio-voice-recorder";
 
-import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
+import { LiveAudioVisualizer } from "react-audio-visualize";
 import { AudioRecorder } from "react-audio-voice-recorder";
 
 // function secondsToTimestamp(seconds: number): string {
@@ -75,7 +75,7 @@ export const Streaming = ({
   };
 
   return (
-    <>
+    <div className="w-full">
       <div className="bg-none">
         <Button
           variant="ghost"
@@ -98,36 +98,43 @@ export const Streaming = ({
               echoCancellation: true,
             }}
             classes={{
-              AudioRecorderClass: "bg-muted",
-              AudioRecorderTimerClass: "bg-none",
+              AudioRecorderClass: "!bg-muted !w-full !shadow-none",
+              AudioRecorderTimerClass: "bg-none !text-card-foreground",
+              AudioRecorderDiscardClass: "",
+              AudioRecorderPauseResumeClass: "",
+              AudioRecorderStatusClass: "",
+              AudioRecorderStartSaveClass: "",
             }}
           />
 
-          {recorder.mediaRecorder && (
-            <LiveAudioVisualizer
-              mediaRecorder={recorder.mediaRecorder}
-              width={200}
-              height={75}
-              barColor={"#00ff00"}
-            />
-          )}
+          <div className="mt-4">
+            {recorder.mediaRecorder && (
+              <LiveAudioVisualizer
+                mediaRecorder={recorder.mediaRecorder}
+                width={400}
+                height={75}
+                barColor={"#00ff00"}
+                barWidth={3}
+              />
+            )}
 
-          {blob && (
-            <AudioVisualizer
-              blob={blob}
-              width={42}
-              height={75}
-              barWidth={2}
-              gap={0}
-              barColor={"#00ff00"}
-            />
-          )}
+            {/* {blob && (
+              <AudioVisualizer
+                blob={blob}
+                width={400}
+                height={75}
+                barWidth={2}
+                gap={0}
+                barColor={"#00ff00"}
+              />
+            )} */}
+          </div>
         </div>
         {chunks.map(({ text, timestamp }) => (
           <p key={String(timestamp + text)}>{text}</p>
         ))}
       </div>
       <p className="animate-pulse">{text}</p>
-    </>
+    </div>
   );
 };
