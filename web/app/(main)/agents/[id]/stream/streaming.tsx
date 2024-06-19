@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useSocket } from "@/lib/chat/socket";
 import { Check, Circle, PauseIcon, Podcast, Send } from "lucide-react";
+import { useRef } from "react";
 import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
 import { toast } from "sonner";
 
@@ -71,6 +72,10 @@ export const Streaming = ({
     formData.append("audio", blob);
     formData.append("agentId", agentId);
     formData.append("userId", userId);
+    if (contextRef?.current?.value) {
+      formData.append("context", contextRef?.current?.value);
+    }
+    console.log(contextRef?.current?.value);
 
     try {
       const response = await fetch(
@@ -97,6 +102,8 @@ export const Streaming = ({
       throw err;
     }
   };
+
+  const contextRef = useRef<HTMLTextAreaElement>(null);
 
   const socket = useSocket();
   useAgentEvents(agentId, socket);
@@ -169,7 +176,12 @@ export const Streaming = ({
               </Button>
             )}
           </div>
-          <Textarea placeholder="Add context for the conversation" />
+          {recordingBlob && (
+            <Textarea
+              placeholder="Add context for the conversation"
+              ref={contextRef}
+            />
+          )}
 
           <div className="mt-4">
             {recorder.mediaRecorder && (

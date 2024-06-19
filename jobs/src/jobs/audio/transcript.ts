@@ -35,12 +35,15 @@ export interface WordSegment {
   speaker: string;
 }
 
-const sendForTranscription = async (buffer: Buffer) => {
+const sendForTranscription = async (buffer: Buffer, context?: string) => {
   const formData = new FormData();
   formData.append(
     "file",
     new Blob([buffer], { type: "application/octet-stream" }),
   );
+  if (context) {
+    formData.append("context", context);
+  }
 
   try {
     return await fetch(`https://api-david.aleria.cloud/api/v1/audio/whisperx`, {
@@ -62,6 +65,7 @@ export const transcriptAudioJob = client.defineJob({
       fileName: z.string(),
       agentId: z.string(),
       userId: z.string(),
+      context: z.string(),
     }),
   }),
   run: async (payload, io) => {
