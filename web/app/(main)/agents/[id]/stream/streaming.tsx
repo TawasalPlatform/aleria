@@ -6,7 +6,7 @@ import { useAudioRecorder } from "react-audio-voice-recorder";
 
 import { Chunk } from "@/app/(main)/agents/[id]/stream/actions";
 import { Button } from "@/components/ui/button";
-import { Circle, PauseIcon, Send } from "lucide-react";
+import { Check, Circle, PauseIcon, Send } from "lucide-react";
 import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
 
 // function secondsToTimestamp(seconds: number): string {
@@ -122,6 +122,7 @@ export const Streaming = ({
                 )}
               </Button>
             )}
+
             {!isRecording && (
               <Button
                 onClick={startRecording}
@@ -142,11 +143,20 @@ export const Streaming = ({
 
             {isRecording && (
               <Button
-                onClick={() => {
+                onClick={async () => {
                   stopRecording();
-                  if (recordingBlob) {
-                    handleAudioSave(recordingBlob);
-                  }
+                }}
+                variant="ghost"
+                size="icon"
+                className="text-muted-foreground -mr-2"
+              >
+                <Check size={20} />
+              </Button>
+            )}
+            {recordingBlob && (
+              <Button
+                onClick={async () => {
+                  await handleAudioSave(recordingBlob);
                 }}
                 variant="ghost"
                 size="icon"

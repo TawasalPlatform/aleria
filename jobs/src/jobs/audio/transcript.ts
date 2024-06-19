@@ -29,7 +29,6 @@ export const transcriptAudioJob = client.defineJob({
       filePath: z.string(),
       fileName: z.string(),
       agentId: z.string(),
-      userId: z.string(),
     }),
   }),
   run: async (payload, io) => {
