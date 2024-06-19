@@ -5,7 +5,9 @@
 import { useAudioRecorder } from "react-audio-voice-recorder";
 
 import { Chunk } from "@/app/(main)/agents/[id]/stream/actions";
+import { useAgentEvents } from "@/components/chat/use-agent";
 import { Button } from "@/components/ui/button";
+import { useSocket } from "@/lib/chat/socket";
 import { Check, Circle, PauseIcon, Send } from "lucide-react";
 import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
 import { toast } from "sonner";
@@ -94,6 +96,9 @@ export const Streaming = ({
       throw err;
     }
   };
+
+  const socket = useSocket();
+  useAgentEvents(agentId, socket);
 
   return (
     <div className="w-full">

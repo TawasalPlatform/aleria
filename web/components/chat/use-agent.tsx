@@ -1,4 +1,4 @@
-import { revalidateAgent } from "@/lib/chat/actions";
+import { revalidateAgent, revalidateStream } from "@/lib/chat/actions";
 import logger from "@/lib/logger";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -44,5 +44,17 @@ export function useAgentEvents(agentId: string, socket: Socket) {
 
       revalidateAgent(agentId);
     }
+  });
+
+  socket.on("audio:transcripted", async (payload) => {
+    logger.log("audio transcripted event with payload: ", payload);
+
+    revalidateStream(agentId);
+  });
+
+  socket.on("audio:summarized", async (payload) => {
+    logger.log("audio summarized event with payload: ", payload);
+
+    revalidateAgent(agentId);
   });
 }

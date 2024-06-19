@@ -1,9 +1,9 @@
 import { client } from "@/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
-import z from "zod";
 import { nanoid } from "nanoid";
+import z from "zod";
 
-
+import { sendEvent } from "@/src/lib/event";
 import { db, docs, messages } from "@aleria/db";
 import { eq } from "drizzle-orm";
 
@@ -184,5 +184,14 @@ export const summarizeContent = client.defineJob({
         userId,
       });
     });
+
+    await sendEvent(
+      {
+        event: "audio:summarized",
+        agentId: agentId,
+        payload: {},
+      },
+      "agent",
+    );
   },
 });
