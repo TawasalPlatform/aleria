@@ -1,6 +1,8 @@
 import { client } from "@/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import z from "zod";
+import { nanoid } from "nanoid";
+
 
 import { db, docs, messages } from "@aleria/db";
 import { eq } from "drizzle-orm";

@@ -8,10 +8,10 @@ const chunks = new Hono();
 chunks.post("/:agent", async (c) => {
   const agentId = c.req.param("agent");
   const transcript = await c.req.json();
-  const jobRun = await summarizeContent.invoke({
-    transcript: transcript,
-  });
-  return c.json({ result: "ok", data: jobRun });
+  // const jobRun = await summarizeContent.invoke({
+  //   transcript: transcript,
+  // });
+  // return c.json({ result: "ok", data: jobRun });
 });
 
 export default chunks;

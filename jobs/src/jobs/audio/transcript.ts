@@ -35,7 +35,7 @@ export const transcriptAudioJob = client.defineJob({
   run: async (payload, io) => {
     await io.logger.debug("payload", payload);
 
-    const { filePath, fileName, agentId } = payload;
+    const { filePath, fileName, agentId, userId } = payload;
 
     const buffer = await getObjectByName({
       bucket: "docs",
@@ -75,6 +75,8 @@ export const transcriptAudioJob = client.defineJob({
         `summarize transcript of ${fileName}`,
         {
           transcript: content,
+          userId,
+          agentId
         },
       );
     });
