@@ -22,11 +22,13 @@ audio.post("/", async (c) => {
     filePath: filePath,
   });
 
-  await transcriptAudioJob.invoke({
+  const jobRun = await transcriptAudioJob.invoke({
     filePath,
     fileName,
     agentId,
   });
+
+  return c.json({ result: "ok", data: jobRun });
 });
 
 export default audio;
