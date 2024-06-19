@@ -8,7 +8,7 @@ import { Chunk } from "@/app/(main)/agents/[id]/stream/actions";
 import { useAgentEvents } from "@/components/chat/use-agent";
 import { Button } from "@/components/ui/button";
 import { useSocket } from "@/lib/chat/socket";
-import { Check, Circle, PauseIcon, Send } from "lucide-react";
+import { Check, Circle, PauseIcon, Podcast, Send } from "lucide-react";
 import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
 import { toast } from "sonner";
 
@@ -64,7 +64,7 @@ export const Streaming = ({
   } = recorder;
 
   const handleAudioSave = async (blob: Blob) => {
-    console.log("saving");
+    toast.success("sending to transcript...");
     const formData = new FormData();
 
     formData.append("audio", blob);
@@ -102,17 +102,6 @@ export const Streaming = ({
 
   return (
     <div className="w-full">
-      <div className="bg-none">
-        {/* <Button
-          variant="ghost"
-          disabled={!serverAvailable}
-          className={cn(micAvailable && "text-primary animate-pulse")}
-          onClick={micAvailable ? stopRecording : startRecording}
-        >
-          <Podcast size={16} className="mr-2" />
-          {micAvailable ? "Stop streaming" : "Start streaming"}
-        </Button> */}
-      </div>
       <div className="max-h-full w-full space-y-2 overflow-scroll p-2 px-4 text-sm">
         <div className="w-full">
           <div className="flex w-full items-center justify-between">
@@ -136,10 +125,13 @@ export const Streaming = ({
                 onClick={startRecording}
                 disabled={isRecording}
                 variant="ghost"
-                size="icon"
-                className="-ml-2"
+                className="text-primary -ml-4 gap-1"
               >
-                <Circle size={20} className="text-red-500" />
+                {!recordingBlob && (
+                  <>
+                    <Podcast size={20} /> Start listening
+                  </>
+                )}
               </Button>
             )}
 
@@ -167,8 +159,6 @@ export const Streaming = ({
               <Button
                 onClick={async () => {
                   await handleAudioSave(recordingBlob);
-
-                  toast.success("sending to transcript...");
                 }}
                 variant="ghost"
                 size="icon"
