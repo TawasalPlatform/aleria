@@ -29,9 +29,11 @@ function formatSecondsToMinutes(seconds: number): string {
 export const Streaming = ({
   agentId,
   initChunks,
+  userId,
 }: {
   agentId: string;
   initChunks: Chunk[];
+  userId: string;
 }) => {
   // const {
   //   startRecording,
@@ -59,10 +61,12 @@ export const Streaming = ({
   } = recorder;
 
   const handleAudioSave = async (blob: Blob) => {
+    console.log("saving");
     const formData = new FormData();
 
     formData.append("audio", blob);
     formData.append("agentId", agentId);
+    formData.append("userId", userId);
 
     try {
       const response = await fetch(
@@ -160,7 +164,7 @@ export const Streaming = ({
                 width={400}
                 height={180}
                 maxDecibels={10}
-                barColor={"#00ff00"}
+                barColor="#00ff00"
                 barWidth={1}
               />
             )}
@@ -169,10 +173,10 @@ export const Streaming = ({
               <AudioVisualizer
                 blob={recordingBlob}
                 width={400}
-                height={75}
-                barWidth={2}
-                gap={0}
-                barColor={"#00ff00"}
+                height={180}
+                barWidth={1}
+                gap={10}
+                barColor="#00ff00"
               />
             )}
           </div>

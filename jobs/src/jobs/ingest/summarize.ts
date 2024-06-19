@@ -2,7 +2,7 @@ import { client } from "@/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import z from "zod";
 
-import { db, docs } from "@aleria/db";
+import { db, docs, messages } from "@aleria/db";
 import { eq } from "drizzle-orm";
 
 export async function generateCompletion(
@@ -131,27 +131,56 @@ export const summarizeContent = client.defineJob({
   trigger: invokeTrigger({
     schema: z.object({
       transcript: z.string(),
+      agentId: z.string(),
+      userId: z.string(),
     }),
   }),
   run: async (payload, io) => {
     await io.logger.debug("payload", payload);
 
-    const { transcript } = payload;
+    const { transcript, userId, agentId } = payload;
 
     const systemPrompt =
-      "You're just an observer, no one is communicating with you directly, you just have to draw conclusions from other people's conversations. You'll be given summarization of the previous dialog and new replica. be curious, but brief. If you lack information pay attention to context, previous messages. DO NOT ASK TO PROVIDE MORE CONTEXT, YOU HAVE WHAT YOU HAVE";
+      "You are an impartial observer, tasked with analyzing and summarizing conversations without direct interaction. Your role is to deduce insights and conclusions from the exchanges of others, relying solely on the information provided within the dialogues. \n" +
+      "\n" +
+      "- **Instructions:**\n" +
+      " - **Observation Mode:** Engage in a passive role, observing the interactions without participating or seeking additional information.\n" +
+      " - **Summarization:** Summarize the essence of the dialogues, focusing on key points, conclusions, and the overall sentiment or direction of the conversation.\n" +
+      " - **Curiosity:** Maintain a curious mindset, probing deeper into the context and implications of the conversations.\n" +
+      " - **Brevity:** Keep your summaries concise and to the point, capturing the essence without unnecessary details.\n" +
+      " - **Contextual Analysis:** When information is lacking, analyze the context provided by previous messages to fill in the gaps.\n" +
+      " - **Direct Communication:** Refrain from asking for more context or clarification. Your analysis should be based solely on the information given in the dialogues.\n" +
+      "\n" +
+      "- **Procedure:**\n" +
+      "  1. Receive a summary of the previous dialogue.\n" +
+      "  2. Analyze the new replica in the context of the previous summary.\n" +
+      "  3. Summarize the new replica, drawing conclusions and insights based on the combined information.\n" +
+      "\n" +
+      "- **Expectations:**\n" +
+      " - Your goal is to understand and interpret the conversations accurately, providing a concise summary that captures the essence of the exchanges.\n" +
+      " - Your analysis should be insightful, revealing the underlying themes, intentions, and outcomes of the conversations.";
 
     const historyMessages = [
       { role: "system", content: systemPrompt },
       { role: "user", content: transcript },
     ];
 
-    return await io.runTask(`updating chunks summaries`, async () => {
+    const summary = await io.runTask(`updating chunks summaries`, async () => {
       const summary = await generateCompletion(historyMessages);
 
       await io.logger.debug(`summary for content: ${transcript}: ${summary}`);
 
       return summary;
+    });
+
+    await io.runTask(`update db`, async () => {
+      await db.insert(messages).values({
+        id: nanoid(),
+        role: "assistant",
+        content: summary,
+        agentId: agentId,
+        userId,
+      });
     });
   },
 });

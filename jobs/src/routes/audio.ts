@@ -13,6 +13,7 @@ audio.post("/", async (c) => {
 
   const audio = formData.get("audio") as Blob;
   const agentId = formData.get("agentId") as string;
+  const userId = formData.get("userId") as string;
   const filePath = `recordings/${agentId}/${nanoid(6)}.webm`;
   const fileName = `audio ${nanoid(6)}`;
 
@@ -26,6 +27,7 @@ audio.post("/", async (c) => {
     filePath,
     fileName,
     agentId,
+    userId,
   });
 
   return c.json({ result: "ok", data: jobRun });

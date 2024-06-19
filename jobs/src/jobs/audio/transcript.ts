@@ -7,17 +7,14 @@ import { nanoid } from "nanoid";
 import z from "zod";
 
 const sendForTranscription = async (buffer: Buffer) => {
+  const formData = new FormData();
+  formData.append("file", buffer);
+
   try {
-    return await fetch(
-      `https://api-david.aleria.cloud/listen_api_v1_audio_listen_post`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: buffer,
-      },
-    );
+    return await fetch(`https://api-david.aleria.cloud/api/v1/audio/whisperx`, {
+      method: "POST",
+      body: formData,
+    });
   } catch (err) {
     console.log("error sending file for transcript: ", err);
   }
@@ -26,12 +23,13 @@ const sendForTranscription = async (buffer: Buffer) => {
 export const transcriptAudioJob = client.defineJob({
   id: "transcript-file",
   name: "transcript audio file",
-  version: "0.0.1",
+  version: "0.0.2",
   trigger: invokeTrigger({
     schema: z.object({
       filePath: z.string(),
       fileName: z.string(),
       agentId: z.string(),
+      userId: z.string(),
     }),
   }),
   run: async (payload, io) => {
@@ -72,10 +70,11 @@ export const transcriptAudioJob = client.defineJob({
     });
 
     await io.runTask(`sending ${fileName} transcript for summary`, async () => {
+      const content = transcript?.text;
       await summarizeContent.invokeAndWaitForCompletion(
         `summarize transcript of ${fileName}`,
         {
-          transcript,
+          transcript: content,
         },
       );
     });
