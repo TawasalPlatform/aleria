@@ -8,6 +8,7 @@ export const whitelist = [
   "a.taylor012@outlook.com",
   "A.Taylor012@outlook.com",
   "syed.basar@ihcuae.com",
+  "ai@aleria.cloud"
 ];
 
 export const domainWhitelist = [
