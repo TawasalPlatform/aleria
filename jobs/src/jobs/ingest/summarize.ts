@@ -4,7 +4,6 @@ import z from "zod";
 
 import { db, docs } from "@aleria/db";
 import { eq } from "drizzle-orm";
-import { nanoid } from "nanoid";
 
 export async function generateCompletion(
   messages: any[],
@@ -132,43 +131,25 @@ export const summarizeContent = client.defineJob({
   trigger: invokeTrigger({
     schema: z.object({
       transcript: z.string(),
-      agentId: z.string(),
     }),
   }),
   run: async (payload, io) => {
     await io.logger.debug("payload", payload);
 
-    const { transcript, agentId } = payload;
-
-    const chunks = transcript?.chunks;
-    const content = transcript?.text;
+    const { transcript } = payload;
 
     const systemPrompt =
       "You're just an observer, no one is communicating with you directly, you just have to draw conclusions from other people's conversations. You'll be given summarization of the previous dialog and new replica. be curious, but brief. If you lack information pay attention to context, previous messages. DO NOT ASK TO PROVIDE MORE CONTEXT, YOU HAVE WHAT YOU HAVE";
 
     const historyMessages = [
       { role: "system", content: systemPrompt },
-      { role: "user", content: content },
+      { role: "user", content: transcript },
     ];
 
     return await io.runTask(`updating chunks summaries`, async () => {
       const summary = await generateCompletion(historyMessages);
 
-      await io.logger.debug(`summary for content: ${content}: ${summary}`);
-
-      await io.runTask(`update db`, async () => {
-        chunks.map(async (chunk: any) => {
-          const chunkId = nanoid();
-
-          await db.insert(chunks).values({
-            id: chunkId,
-            content: chunk?.text,
-            agentId: agentId,
-            start: chunk?.timestamp[0],
-            end: chunk?.timestamp[1],
-          });
-        });
-      });
+      await io.logger.debug(`summary for content: ${transcript}: ${summary}`);
 
       return summary;
     });

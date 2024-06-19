@@ -1,7 +1,9 @@
 import { summarizeContent } from "@/src/jobs";
 import { getObjectByName } from "@/src/minio";
 import { client } from "@/trigger";
+import { chunks, db } from "@aleria/db";
 import { invokeTrigger } from "@trigger.dev/sdk";
+import { nanoid } from "nanoid";
 import z from "zod";
 
 const sendForTranscription = async (buffer: Buffer) => {
@@ -54,12 +56,26 @@ export const transcriptAudioJob = client.defineJob({
       },
     );
 
+    await io.runTask(`update db`, async () => {
+      const audioChunks = transcript?.chunks;
+      audioChunks.map(async (chunk: any) => {
+        const chunkId = nanoid();
+
+        await db.insert(chunks).values({
+          id: chunkId as any,
+          content: chunk?.text,
+          agentId: agentId,
+          start: chunk?.timestamp[0],
+          end: chunk?.timestamp[1],
+        });
+      });
+    });
+
     await io.runTask(`sending ${fileName} transcript for summary`, async () => {
       await summarizeContent.invokeAndWaitForCompletion(
         `summarize transcript of ${fileName}`,
         {
           transcript,
-          agentId,
         },
       );
     });
