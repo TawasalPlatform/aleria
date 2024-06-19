@@ -1,4 +1,5 @@
 import { summarizeContent } from "@/src/jobs";
+import { sendEvent } from "@/src/lib/event";
 import { getObjectByName } from "@/src/minio";
 import { client } from "@/trigger";
 import { chunks, db } from "@aleria/db";
@@ -70,6 +71,17 @@ export const transcriptAudioJob = client.defineJob({
           end: chunk?.timestamp[1],
         });
       });
+
+      await sendEvent(
+        {
+          event: "audio:transcripted",
+          agentId: agentId,
+          payload: {
+            fleName: fileName,
+          },
+        },
+        "agent",
+      );
     });
 
     await io.runTask(`sending ${fileName} transcript for summary`, async () => {

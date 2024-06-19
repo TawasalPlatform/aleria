@@ -9,3 +9,7 @@ export async function revalidateAgent(agentId: string) {
 export async function revalidateDataroom(agentId: string) {
   revalidatePath(`/agents/${agentId}/dataroom`);
 }
+
+export async function revalidateStream(agentId: string) {
+  revalidatePath(`/agents/${agentId}/stream`);
+}
