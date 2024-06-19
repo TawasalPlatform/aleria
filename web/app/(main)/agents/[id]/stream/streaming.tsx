@@ -7,6 +7,7 @@ import { useAudioRecorder } from "react-audio-voice-recorder";
 import { Chunk } from "@/app/(main)/agents/[id]/stream/actions";
 import { useAgentEvents } from "@/components/chat/use-agent";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { useSocket } from "@/lib/chat/socket";
 import { Check, Circle, PauseIcon, Podcast, Send } from "lucide-react";
 import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
@@ -101,10 +102,10 @@ export const Streaming = ({
   useAgentEvents(agentId, socket);
 
   return (
-    <div className="w-full">
-      <div className="max-h-full w-full space-y-2 overflow-scroll p-2 px-4 text-sm">
-        <div className="w-full">
-          <div className="flex w-full items-center justify-between">
+    <>
+      <div className="h-full w-full space-y-2 overflow-y-auto p-2 px-4 text-sm">
+        <div className="bg-background sticky top-0 w-full">
+          <div className="mb-2 flex w-full items-center justify-between">
             {isRecording && (
               <Button
                 onClick={togglePauseResume}
@@ -168,6 +169,7 @@ export const Streaming = ({
               </Button>
             )}
           </div>
+          <Textarea placeholder="Add context for the conversation" />
 
           <div className="mt-4">
             {recorder.mediaRecorder && (
@@ -193,11 +195,12 @@ export const Streaming = ({
             )}
           </div>
         </div>
-        {initChunks.map(({ content }, i) => (
-          <p key={content + i}>{content}</p>
-        ))}
+        <div className="max-h-full pt-12">
+          {initChunks.map(({ content }, i) => (
+            <p key={content + i}>{content}</p>
+          ))}
+        </div>
       </div>
-      {/* <p className="animate-pulse">{text}</p> */}
-    </div>
+    </>
   );
 };
