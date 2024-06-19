@@ -1,17 +1,14 @@
 "use client";
 
-import { useWhisper } from "@/app/(main)/agents/[id]/stream/use-whisper";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { chunks } from "@aleria/db";
 // import { intervalToDuration } from "date-fns";
-import { Podcast } from "lucide-react";
 
-import { useState } from "react";
 import { useAudioRecorder } from "react-audio-voice-recorder";
 
-import { LiveAudioVisualizer } from "react-audio-visualize";
-import { AudioRecorder } from "react-audio-voice-recorder";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { CheckIcon, MicIcon, PauseIcon, PlayIcon } from "lucide-react";
+import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
 
 // function secondsToTimestamp(seconds: number): string {
 //   const milliseconds = Math.round(seconds * 1000);
@@ -24,6 +21,12 @@ import { AudioRecorder } from "react-audio-voice-recorder";
 //   return formatted;
 // }
 
+function formatSecondsToMinutes(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
+}
+
 export const Streaming = ({
   agentId,
   initChunks,
@@ -31,20 +34,32 @@ export const Streaming = ({
   agentId: string;
   initChunks: (typeof chunks.$inferSelect)[];
 }) => {
+  // const {
+  //   startRecording,
+  //   stopRecording,
+  //   micAvailable,
+  //   serverAvailable,
+  //   text,
+  //   chunks,
+  // } = useWhisper(agentId, initChunks);
+
+  const recorder = useAudioRecorder({
+    noiseSuppression: true,
+    echoCancellation: true,
+  });
+
   const {
+    isPaused,
+    isRecording,
+    recordingTime,
     startRecording,
     stopRecording,
-    micAvailable,
-    serverAvailable,
-    text,
-    chunks,
-  } = useWhisper(agentId, initChunks);
-
-  const [blob, setBlob] = useState<Blob>();
-  const recorder = useAudioRecorder();
+    togglePauseResume,
+    mediaRecorder,
+    recordingBlob,
+  } = recorder;
 
   const handleAudioSave = async (blob: Blob) => {
-    setBlob(blob);
     const formData = new FormData();
 
     formData.append("audio", blob);
@@ -77,7 +92,7 @@ export const Streaming = ({
   return (
     <div className="w-full">
       <div className="bg-none">
-        <Button
+        {/* <Button
           variant="ghost"
           disabled={!serverAvailable}
           className={cn(micAvailable && "text-primary animate-pulse")}
@@ -85,56 +100,77 @@ export const Streaming = ({
         >
           <Podcast size={16} className="mr-2" />
           {micAvailable ? "Stop streaming" : "Start streaming"}
-        </Button>
+        </Button> */}
       </div>
       <div className="max-h-full w-full space-y-2 overflow-scroll p-2 px-4 text-sm">
         <div className="w-full">
-          <AudioRecorder
-            onRecordingComplete={handleAudioSave}
-            recorderControls={recorder}
-            downloadFileExtension="webm"
-            audioTrackConstraints={{
-              noiseSuppression: true,
-              echoCancellation: true,
-            }}
-            classes={{
-              AudioRecorderClass: "!bg-muted !w-full !shadow-none",
-              AudioRecorderTimerClass: "bg-none !text-card-foreground",
-              AudioRecorderDiscardClass: "",
-              AudioRecorderPauseResumeClass: "",
-              AudioRecorderStatusClass: "",
-              AudioRecorderStartSaveClass: "",
-            }}
-          />
+          <div className="bg-muted/50 flex w-full items-center justify-between rounded-2xl p-1">
+            <Button
+              onClick={startRecording}
+              disabled={isRecording}
+              variant="ghost"
+              size="icon"
+            >
+              <MicIcon
+                size={20}
+                className={cn(isRecording && "text-primary")}
+              />
+            </Button>
+
+            {recordingTime > 0 && (
+              <span>{formatSecondsToMinutes(recordingTime)}</span>
+            )}
+
+            {isRecording && (
+              <div className="self-end">
+                <Button
+                  onClick={() => {
+                    stopRecording();
+                    if (recordingBlob) {
+                      handleAudioSave(recordingBlob);
+                    }
+                  }}
+                  variant="ghost"
+                  size="icon"
+                >
+                  <CheckIcon size={20} />
+                </Button>
+                <Button onClick={togglePauseResume} variant="ghost" size="icon">
+                  {isPaused ? <PlayIcon size={20} /> : <PauseIcon size={20} />}
+                </Button>
+              </div>
+            )}
+          </div>
 
           <div className="mt-4">
             {recorder.mediaRecorder && (
               <LiveAudioVisualizer
                 mediaRecorder={recorder.mediaRecorder}
                 width={400}
-                height={75}
+                height={180}
+                maxDecibels={10}
                 barColor={"#00ff00"}
                 barWidth={3}
               />
             )}
 
-            {/* {blob && (
+            {recordingBlob && (
               <AudioVisualizer
-                blob={blob}
+                blob={recordingBlob}
                 width={400}
                 height={75}
                 barWidth={2}
                 gap={0}
                 barColor={"#00ff00"}
               />
-            )} */}
+            )}
           </div>
         </div>
-        {chunks.map(({ text, timestamp }) => (
+        {/* {chunks.map(({ text, timestamp }) => (
           <p key={String(timestamp + text)}>{text}</p>
-        ))}
+        ))} */}
       </div>
-      <p className="animate-pulse">{text}</p>
+      {/* <p className="animate-pulse">{text}</p> */}
     </div>
   );
 };
