@@ -83,7 +83,9 @@ export const Streaming = ({
 
       const res = await response.json();
 
-      console.log({ res });
+      if (res?.result === "ok") {
+        toast.success("successfully sent to transcript, processing");
+      }
 
       return res;
     } catch (err) {
