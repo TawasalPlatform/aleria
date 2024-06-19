@@ -3,8 +3,36 @@ import { getObjectByName } from "@/src/minio";
 import { client } from "@/trigger";
 import { chunks, db } from "@aleria/db";
 import { invokeTrigger } from "@trigger.dev/sdk";
-import { nanoid } from "nanoid";
 import z from "zod";
+
+export interface Transcript {
+  segments: Segment[];
+  word_segments: WordSegment[];
+}
+
+export interface Segment {
+  end: number;
+  text: string;
+  start: number;
+  words: Word[];
+  speaker: string;
+}
+
+export interface Word {
+  end: number;
+  word: string;
+  score: number;
+  start: number;
+  speaker: string;
+}
+
+export interface WordSegment {
+  end: number;
+  word: string;
+  score: number;
+  start: number;
+  speaker: string;
+}
 
 const sendForTranscription = async (buffer: Buffer) => {
   const formData = new FormData();
@@ -45,7 +73,7 @@ export const transcriptAudioJob = client.defineJob({
       objectName: filePath,
     });
 
-    const transcript = await io.runTask(
+    const transcript = (await io.runTask(
       `sending for transcript file ${fileName}`,
       async () => {
         const response = await sendForTranscription(buffer);
@@ -55,25 +83,25 @@ export const transcriptAudioJob = client.defineJob({
 
         return transcript;
       },
-    );
+    )) as Transcript;
 
-    await io.runTask(`update db`, async () => {
-      const audioChunks = transcript?.chunks;
-      audioChunks.map(async (chunk: any) => {
-        const chunkId = nanoid();
-
+    await io.runTask(`insert chunks in db`, async () => {
+      const audioChunks = transcript?.segments;
+      audioChunks.map(async (chunk) => {
         await db.insert(chunks).values({
-          id: chunkId as any,
-          content: chunk?.text,
+          content: `${chunk.speaker}: ${chunk.text}`,
           agentId: agentId,
-          start: chunk?.timestamp[0],
-          end: chunk?.timestamp[1],
+          start: chunk?.start,
+          end: chunk?.end,
         });
       });
     });
 
     await io.runTask(`sending ${fileName} transcript for summary`, async () => {
-      const content = transcript?.text;
+      const content = transcript?.segments
+        .map(({ text, speaker }) => `${speaker}: ${text}`)
+        .join(" ");
+
       await summarizeContent.invokeAndWaitForCompletion(
         `summarize transcript of ${fileName}`,
         {

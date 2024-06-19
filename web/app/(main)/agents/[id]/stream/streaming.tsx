@@ -198,9 +198,9 @@ export const Streaming = ({
             )}
           </div>
         </div>
-        {/* {chunks.map(({ text, timestamp }) => (
-          <p key={String(timestamp + text)}>{text}</p>
-        ))} */}
+        {initChunks.map(({ content }, i) => (
+          <p key={content + i}>{content}</p>
+        ))}
       </div>
       {/* <p className="animate-pulse">{text}</p> */}
     </div>
