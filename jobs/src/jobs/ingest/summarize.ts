@@ -1,9 +1,8 @@
 import { client } from "@/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
-import { nanoid } from "nanoid";
 import z from "zod";
 
-import { db, docs, messages } from "@aleria/db";
+import { db, docs } from "@aleria/db";
 import { eq } from "drizzle-orm";
 
 export async function generateCompletion(
@@ -131,52 +130,35 @@ export const summarizeContent = client.defineJob({
   version: "0.0.2",
   trigger: invokeTrigger({
     schema: z.object({
-      agentId: z.string(),
       content: z.string(),
     }),
   }),
   run: async (payload, io) => {
     await io.logger.debug("payload", payload);
 
-    const { agentId, content } = payload;
-    const chunk_id = nanoid();
-
-    const history = await io.runTask(`getting context messages`, async () => {
-      const previous = await db.query.messages.findMany({
-        where: eq(messages.agentId, agentId),
-      });
-      return previous.slice(-1).map((msg) => {
-        return {
-          role: "user",
-          content: msg.content,
-        };
-      });
-    });
+    const { content } = payload;
 
     const systemPrompt =
       "You're just an observer, no one is communicating with you directly, you just have to draw conclusions from other people's conversations. You'll be given summarization of the previous dialog and new replica. be curious, but brief. If you lack information pay attention to context, previous messages. DO NOT ASK TO PROVIDE MORE CONTEXT, YOU HAVE WHAT YOU HAVE";
 
     const historyMessages = [
       { role: "system", content: systemPrompt },
-      ...history,
       { role: "user", content: content },
     ];
-
-    await io.logger.debug("messages", historyMessages);
 
     return await io.runTask(`updating chunks summaries`, async () => {
       const summary = await generateCompletion(historyMessages);
 
-      await io.logger.debug(`summary for chunk: ${chunk_id}: ${summary}`);
+      await io.logger.debug(`summary for content: ${content}: ${summary}`);
 
-      await io.runTask(`update db`, async () => {
-        await db.insert(messages).values({
-          id: chunk_id,
-          role: "assistant",
-          content: summary,
-          agentId: agentId,
-        });
-      });
+      // await io.runTask(`update db`, async () => {
+      //   await db.insert(messages).values({
+      //     id: chunk_id,
+      //     role: "assistant",
+      //     content: summary,
+      //     agentId: agentId,
+      //   });
+      // });
 
       return summary;
     });

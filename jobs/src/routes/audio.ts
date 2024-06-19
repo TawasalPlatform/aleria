@@ -1,6 +1,7 @@
 import "@/src/jobs";
 import "dotenv/config";
 
+import { transcriptAudioJob } from "@/src/jobs/audio/transcript";
 import { uploadObjectBuffer } from "@/src/minio";
 import { Hono } from "hono";
 import { nanoid } from "nanoid";
@@ -12,11 +13,18 @@ audio.post("/", async (c) => {
 
   const audio = formData.get("audio") as Blob;
   const agentId = formData.get("agentId") as string;
+  const filePath = `recordings/${agentId}/${nanoid(6)}.webm`;
+  const fileName = `audio ${nanoid(6)}`;
 
-  uploadObjectBuffer({
+  await uploadObjectBuffer({
     bucket: "docs",
     buffer: Buffer.from(await audio.arrayBuffer()),
-    filePath: `recordings/${agentId}/${nanoid(6)}.webm`,
+    filePath: filePath,
+  });
+
+  await transcriptAudioJob.invoke({
+    filePath,
+    fileName,
   });
 });
 
