@@ -25,6 +25,7 @@ audio.post("/", async (c) => {
   await transcriptAudioJob.invoke({
     filePath,
     fileName,
+    agentId,
   });
 });
 

@@ -10,7 +10,7 @@ chunks.post("/:agent", async (c) => {
   const transcript = await c.req.json();
   const jobRun = await summarizeContent.invoke({
     agentId: agentId,
-    content: transcript,
+    transcript: transcript,
   });
   return c.json({ result: "ok", data: jobRun });
 });

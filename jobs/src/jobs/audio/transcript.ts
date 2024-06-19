@@ -29,12 +29,13 @@ export const transcriptAudioJob = client.defineJob({
     schema: z.object({
       filePath: z.string(),
       fileName: z.string(),
+      agentId: z.string(),
     }),
   }),
   run: async (payload, io) => {
     await io.logger.debug("payload", payload);
 
-    const { filePath, fileName } = payload;
+    const { filePath, fileName, agentId } = payload;
 
     const buffer = await getObjectByName({
       bucket: "docs",
@@ -45,7 +46,7 @@ export const transcriptAudioJob = client.defineJob({
       `sending for transcript file ${fileName}`,
       async () => {
         const response = await sendForTranscription(buffer);
-        const transcript = await response.json();
+        const transcript = await response?.json();
 
         await io.logger.debug("file transcripted: ", transcript);
 
@@ -57,7 +58,8 @@ export const transcriptAudioJob = client.defineJob({
       await summarizeContent.invokeAndWaitForCompletion(
         `summarize transcript of ${fileName}`,
         {
-          content: transcript,
+          transcript,
+          agentId,
         },
       );
     });
