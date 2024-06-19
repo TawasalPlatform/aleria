@@ -1,10 +1,10 @@
 "use client";
 
-import { chunks } from "@aleria/db";
 // import { intervalToDuration } from "date-fns";
 
 import { useAudioRecorder } from "react-audio-voice-recorder";
 
+import { Chunk } from "@/app/(main)/agents/[id]/stream/actions";
 import { Button } from "@/components/ui/button";
 import { Circle, PauseIcon, Send } from "lucide-react";
 import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
@@ -31,7 +31,7 @@ export const Streaming = ({
   initChunks,
 }: {
   agentId: string;
-  initChunks: (typeof chunks.$inferSelect)[];
+  initChunks: Chunk[];
 }) => {
   // const {
   //   startRecording,
