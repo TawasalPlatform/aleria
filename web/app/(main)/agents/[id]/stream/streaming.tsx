@@ -142,10 +142,10 @@ export const Streaming = ({
 
             {isRecording && (
               <Button
-                onClick={() => {
+                onClick={async () => {
                   stopRecording();
                   if (recordingBlob) {
-                    handleAudioSave(recordingBlob);
+                    await handleAudioSave(recordingBlob);
                   }
                 }}
                 variant="ghost"

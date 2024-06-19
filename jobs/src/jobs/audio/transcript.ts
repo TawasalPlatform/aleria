@@ -8,7 +8,10 @@ import z from "zod";
 
 const sendForTranscription = async (buffer: Buffer) => {
   const formData = new FormData();
-  formData.append("file", buffer);
+  formData.append(
+    "file",
+    new Blob([buffer], { type: "application/octet-stream" }),
+  );
 
   try {
     return await fetch(`https://api-david.aleria.cloud/api/v1/audio/whisperx`, {
@@ -76,7 +79,7 @@ export const transcriptAudioJob = client.defineJob({
         {
           transcript: content,
           userId,
-          agentId
+          agentId,
         },
       );
     });
