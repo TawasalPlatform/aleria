@@ -9,4 +9,5 @@ export const parseable = [
   ".json",
   ".html",
   ".docx",
+  ".doc",
 ];
