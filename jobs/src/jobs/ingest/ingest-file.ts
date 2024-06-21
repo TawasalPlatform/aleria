@@ -12,10 +12,22 @@ import { invokeTrigger } from "@trigger.dev/sdk";
 import path from "path";
 import z from "zod";
 
+const parseJobExts = [
+  ".xlsx",
+  ".xls",
+  ".pptx",
+  ".pdf",
+  ".docx",
+  ".doc",
+  ".txt",
+  ".html",
+  ".json",
+];
+
 export const ingestFileJob = client.defineJob({
   id: "ingest-file",
   name: "ingest file",
-  version: "0.2.4",
+  version: "0.3.0",
   trigger: invokeTrigger({
     schema: z.object({
       id: z.string(),
@@ -44,53 +56,9 @@ export const ingestFileJob = client.defineJob({
       ext,
     };
 
-    if (ext === ".xlsx" || ext === ".xls") {
+    if (parseJobExts.includes(ext)) {
       const run = await parseFileJob.invokeAndWaitForCompletion(
-        `parsing xlsx ${fileName} by sheets`,
-        parsePayload,
-      );
-
-      if (!run.ok) {
-        throw Error("run errored", run.error);
-      }
-    }
-
-    if (ext === ".pptx") {
-      const run = await parseFileJob.invokeAndWaitForCompletion(
-        `parsing pptx ${fileName} by slides`,
-        parsePayload,
-      );
-
-      if (!run.ok) {
-        throw Error("run errored", run.error);
-      }
-    }
-
-    if (ext === ".pdf") {
-      const run = await parseFileJob.invokeAndWaitForCompletion(
-        `parsing pdf ${fileName} by pages`,
-        parsePayload,
-      );
-
-      if (!run.ok) {
-        throw Error("run errored", run.error);
-      }
-    }
-
-    if (ext === ".docx") {
-      const run = await parseFileJob.invokeAndWaitForCompletion(
-        `parsing docx ${fileName} by pages`,
-        parsePayload,
-      );
-
-      if (!run.ok) {
-        throw Error("run errored", run.error);
-      }
-    }
-
-    if (ext === ".txt" || ext === ".html" || ext === ".json") {
-      const run = await parseFileJob.invokeAndWaitForCompletion(
-        `parsing ${fileName} by chunks`,
+        `parsing ${fileName}`,
         parsePayload,
       );
 

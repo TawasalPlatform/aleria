@@ -11,8 +11,6 @@ export const generateEmbedding = async (content: string) => {
       },
     );
 
-    console.debug(res, res.body);
-
     const json = await res.json();
 
     return json;

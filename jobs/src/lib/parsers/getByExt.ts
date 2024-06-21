@@ -14,6 +14,8 @@ export const getParserByExt = async (ext: string, file: Buffer) => {
       return parseExcel(file);
     case ".xlsx":
       return parseExcel(file);
+    case ".doc":
+      return parseDocx(blob);
     case ".docx":
       return parseDocx(blob);
     case ".pptx":

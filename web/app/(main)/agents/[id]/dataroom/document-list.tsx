@@ -33,7 +33,7 @@ export interface DocNode {
 }
 
 const buttonClassName =
-  "group-hover:bg-secondary/40 group relative flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-2 text-left text-sm";
+  "line-clamp-1 group-hover:bg-secondary/40 group relative flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-2 text-left text-sm";
 
 type Props = {
   agentId: string;

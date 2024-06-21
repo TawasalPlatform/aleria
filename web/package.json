@@ -1,6 +1,6 @@
 {
   "name": "@aleria/web",
-  "version": "6.2",
+  "version": "6.3",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -52,6 +52,7 @@
     "@wojtekmaj/react-hooks": "^1.18.1",
     "@xmldom/xmldom": "^0.8.10",
     "@xyflow/react": "^12.0.0-next.12",
+    "@zip.js/zip.js": "^2.7.45",
     "add": "^2.0.6",
     "ag-charts-community": "9.2.0",
     "ag-charts-react": "9.2.1",

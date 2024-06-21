@@ -1,12 +1,14 @@
 // Lord, forgive me
 import { PDFLoader } from "langchain/document_loaders/fs/pdf";
 
-export const parsePdfFile = (file: Blob) => {
+export const parsePdfFile = async (file: Blob) => {
   const loader = new PDFLoader(file, {
     splitPages: true,
   });
 
-  return loader.load();
+  const loaded = await loader.load();
+
+  return loaded.map(({ pageContent }) => pageContent);
 };
 
 export interface ParsedPdf {

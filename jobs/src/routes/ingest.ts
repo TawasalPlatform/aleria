@@ -18,6 +18,8 @@ ingest.post("/", async (c) => {
 
   try {
     for (const file of files) {
+      const splittedName = file.name.split("/");
+      const name = splittedName.slice(-1)[0];
       const path = `${userId}/${file.name}`;
 
       const { etag, versionId } = await uploadObjectBuffer({
@@ -26,7 +28,7 @@ ingest.post("/", async (c) => {
         filePath: path,
       });
 
-      uploadedFiles.push({ path, etag, versionId, name: file.name });
+      uploadedFiles.push({ path, etag, versionId, name });
     }
 
     const jobRun = await ingestFilesJob.invoke({

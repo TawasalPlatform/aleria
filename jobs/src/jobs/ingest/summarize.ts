@@ -31,23 +31,28 @@ export async function generateCompletion(
 }
 
 const systemPromptByExt = {
-  ".msg":
-    "you are summarizer of emails. be extensive and detailed. if emails attached inside and it is chain, please make summary of each email and overall analyze of chain. Expected format: Date: \nSummary: summary of recepients, subject, body, and main points\n Previous messages: (same format)\n OUTPUT STRICTLY IN ENGLISH.",
-  ".xls":
-    "you are a summarizer of raw xls tables data. be extensive and detailed. OUTPUT STRICTLY IN ENGLISH.",
   ".xlsx":
     "you are a summarizer of raw xls tables data provided in json format. be extensive and detailed. OUTPUT STRICTLY IN ENGLISH.",
+  ".xls":
+    "you are a summarizer of raw xls tables data. be extensive and detailed. OUTPUT STRICTLY IN ENGLISH.",
+  ".ppt":
+    "you are a summarizer of raw power point presentations data. be extensive and detailed. summarize all slides OUTPUT STRICTLY IN ENGLISH.",
   ".pptx":
     "you are a summarizer of raw power point presentations data. be extensive and detailed. summarize all slides OUTPUT STRICTLY IN ENGLISH.",
+  ".ppsx":
+    "you are a summarizer of raw power point presentations data. be extensive and detailed. summarize all slides OUTPUT STRICTLY IN ENGLISH.",
+  ".docx":
+    "you are a summarizer of raw docx data. be extensive and detailed. summarize all pages OUTPUT STRICTLY IN ENGLISH",
+  ".doc":
+    "you are a summarizer of raw docx files data. be extensive and detailed. summarize all pages OUTPUT STRICTLY IN ENGLISH.",
   ".pdf":
     "you are a summarizer of raw pdf files data. be extensive and detailed. summarize all pages OUTPUT STRICTLY IN ENGLISH.",
-  folder:
-    "you are a summarizer of info from folder. be extensive and detailed. summarize all pages OUTPUT STRICTLy IN ENGLISH",
-  docx: "you are a summarizer of raw docx data. be extensive and detailed. summarize all pages OUTPUT STRICTLY IN ENGLISH",
+  ".msg":
+    "you are summarizer of emails. be extensive and detailed. if emails attached inside and it is chain, please make summary of each email and overall analyze of chain. Expected format: Date: \nSummary: summary of recepients, subject, body, and main points\n Previous messages: (same format)\n OUTPUT STRICTLY IN ENGLISH.",
   chunk:
     "SUMMARIZE THIS CONTENT VERY BRIEFLY, ONLY FEW WORDS. OUTPUT STRICTLY IN ENGLISH.",
   default:
-    "please analyze provided chunk of text. be extensive and detailed. summarize everything. OUTPUT STRICTLY IN ENGLISH.",
+    "please analyze provided text. be extensive and detailed. summarize everything. OUTPUT STRICTLY IN ENGLISH.",
 };
 
 const parseable = [
@@ -68,7 +73,7 @@ const parseable = [
 export const summarizeJob = client.defineJob({
   id: "llm-summarize",
   name: "Summarize by LLM",
-  version: "0.0.13",
+  version: "0.0.14",
   trigger: invokeTrigger({
     schema: z.object({
       id: z.string(),

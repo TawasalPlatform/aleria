@@ -17,15 +17,15 @@ function TriggerIcon({ runId }: { runId: string }) {
   const { isError, data } = useRunDetails(runId);
 
   if (isError) {
-    return <CloudOff size={18} className="text-red-500" />;
+    return <CloudOff size={18} className="shrink-0 text-red-500" />;
   }
 
   if (data?.status) {
     if (errors.includes(data?.status)) {
-      return <CloudOff size={18} className="text-red-500" />;
+      return <CloudOff size={18} className="shrink-0 text-red-500" />;
     }
 
-    return <Cloud size={18} className="animate-pulse text-blue-500" />;
+    return <Cloud size={18} className="shrink-0 animate-pulse text-blue-500" />;
   }
 
   return <File size={18} className="invisible shrink-0" />;
@@ -53,5 +53,5 @@ export function Icon({ runId, kind, summary, isOpen }: Props) {
     return <TriggerIcon runId={runId} />;
   }
 
-  return <Cloud size={18} className="animate-pulse text-blue-500" />;
+  return <Cloud size={18} className="shrink-0 animate-pulse text-blue-500" />;
 }
