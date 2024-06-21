@@ -2,7 +2,6 @@ import { client } from "@/trigger";
 import { serve } from "@hono/node-server";
 import { createMiddleware } from "@trigger.dev/hono";
 import { Hono } from "hono";
-import { cors } from "hono/cors";
 
 import audio from "@/src/routes/audio";
 import chunks from "@/src/routes/chunks";
@@ -15,13 +14,14 @@ const app = new Hono();
 
 app.use("/api/trigger", createMiddleware(client));
 
-app.use(
-  "*",
-  cors({
-    origin: ["http://localhost:3000", "https://aleria.cloud"],
-    credentials: true,
-  }),
-);
+// somehow fix to use only local pls bc nginx on prod have same rule
+// app.use(
+//   "*",
+//   cors({
+//     origin: ["http://localhost:3000", "https://aleria.cloud"],
+//     credentials: true,
+//   }),
+// );
 
 app.get("/", (c) => {
   return c.text("Hello Hono Jobs!");
