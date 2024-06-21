@@ -3,15 +3,22 @@ import { parsePdfFile } from "@/src/lib/parsers/pdf";
 import { getTextFromPPTX } from "@/src/lib/parsers/pptx";
 import { parseTxt } from "@/src/lib/parsers/txt";
 import { parseExcel } from "@/src/lib/parsers/xlsx";
+import workerpool from "workerpool";
+
+const pool = workerpool.pool({
+  workerType: "thread",
+  minWorkers: "max",
+});
 
 export const getParserByExt = async (ext: string, file: Buffer) => {
   const blob = new Blob([file]);
+  console.log(pool.stats());
 
   switch (ext) {
     case ".pdf":
-      return parsePdfFile(blob);
+      return await pool.exec(parsePdfFile, [blob]);
     case ".xls":
-      return parseExcel(file);
+      return await pool.exec(parseExcel, [file]);
     case ".xlsx":
       return parseExcel(file);
     case ".doc":

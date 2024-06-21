@@ -1,11 +1,35 @@
 import { client } from "@/trigger";
+import { db, docs } from "@aleria/db";
 import { invokeTrigger } from "@trigger.dev/sdk";
+import { eq } from "drizzle-orm";
+import workerpool from "workerpool";
 import z from "zod";
 
-import { eq } from "drizzle-orm";
+const pool = workerpool.pool({
+  workerType: "thread",
+  minWorkers: "max",
+});
 
-import { generateEmbedding } from "@/src/lib/embedding";
-import { db, docs } from "@aleria/db";
+async function generateEmbeddingWorker(content: string) {
+  try {
+    const res = await fetch(
+      `${process.env.TOOLS_API_URL!}/api/v1/generate-embedding`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ content }),
+      },
+    );
+
+    const json = await res.json();
+
+    return json;
+  } catch (e) {
+    console.error(e);
+  }
+}
 
 export const createEmbedding = client.defineJob({
   id: "create-embedding",
@@ -24,7 +48,13 @@ export const createEmbedding = client.defineJob({
 
     const embedding = await io.runTask(
       `generate embedding`,
-      async () => await generateEmbedding(content),
+      async () => {
+        const embedding = await pool.exec(generateEmbeddingWorker, [content]);
+
+        console.log(pool.stats());
+
+        return embedding;
+      },
       {
         retry: {
           limit: 3,

@@ -1,13 +1,18 @@
+import { sendEvent } from "@/src/lib/event";
 import { client } from "@/trigger";
+import { db, docs, messages } from "@aleria/db";
 import { invokeTrigger } from "@trigger.dev/sdk";
+import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
+import workerpool from "workerpool";
 import z from "zod";
 
-import { sendEvent } from "@/src/lib/event";
-import { db, docs, messages } from "@aleria/db";
-import { eq } from "drizzle-orm";
+const pool = workerpool.pool({
+  workerType: "thread",
+  minWorkers: "max",
+});
 
-export async function generateCompletion(
+export async function generateCompletionWorker(
   messages: any[],
   temperature: number = 0.1,
   maxTokens: number = 4000,
@@ -102,7 +107,8 @@ export const summarizeJob = client.defineJob({
     return await io.runTask(
       `summary`,
       async () => {
-        const summary = await generateCompletion(messages);
+        const summary = await pool.exec(generateCompletionWorker, [messages]);
+        console.log(pool.stats());
 
         await io.runTask(`update db`, async () => {
           const result = await db
@@ -173,7 +179,7 @@ export const summarizeContent = client.defineJob({
     ];
 
     const summary = await io.runTask(`updating chunks summaries`, async () => {
-      const summary = await generateCompletion(historyMessages);
+      const summary = await generateCompletionWorker(historyMessages);
 
       await io.logger.debug(`summary for content: ${transcript}: ${summary}`);
 

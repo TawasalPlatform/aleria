@@ -1,4 +1,3 @@
-import { ingestFileJob } from "@/src/jobs/ingest/ingest-file";
 import { insertDocTask } from "@/src/jobs/ingest/tasks/insert-doc";
 import { unzipJob } from "@/src/jobs/ingest/unzip";
 import { client } from "@/trigger";
@@ -8,6 +7,7 @@ import { customAlphabet } from "nanoid";
 
 import { eq } from "drizzle-orm";
 import z from "zod";
+import { ingestFileJob } from "./ingest-file";
 
 const nanoid = customAlphabet(
   "ABCDEGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuwxyz",
