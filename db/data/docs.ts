@@ -26,7 +26,11 @@ export async function getAgentDocs(agentId: string) {
 
 export async function getUserDocs(userId: string) {
   return await db.query.docs.findMany({
-    where: and(eq(docs.userId, userId), ne(docs.kind, "folder")),
+    where: and(
+      eq(docs.userId, userId),
+      ne(docs.kind, "folder"),
+      ne(docs.kind, "chunk"),
+    ),
     orderBy: desc(docs.createdAt),
     columns: {
       id: true,
