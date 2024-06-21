@@ -7,11 +7,8 @@ import { db, docs } from "@aleria/db";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { chunk } from "lodash";
 import { nanoid } from "nanoid";
-import workerpool from "workerpool";
 import z from "zod";
 import { summarizeJob } from "./summarize";
-
-const pool = workerpool.pool();
 
 export const parseFileJob = client.defineJob({
   id: "parse-file",

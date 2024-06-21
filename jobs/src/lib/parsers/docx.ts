@@ -1,6 +1,6 @@
 export const parseDocx = async (file: Blob) => {
   const { DocxLoader } = await import("langchain/document_loaders/fs/docx");
-  const { chunk } = await import("lodash");
+  const { chunk } = (await import("lodash")).default;
 
   const loader = new DocxLoader(file);
   const content = await loader.load();
