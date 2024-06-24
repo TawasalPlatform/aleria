@@ -28,6 +28,32 @@ export async function getObjectUrl({
   });
 }
 
+export async function uploadObjectFile({
+  bucket,
+  filePath,
+  file,
+}: {
+  bucket: string;
+  filePath: string;
+  file: File;
+}) {
+  const { Client } = await import("minio");
+
+  const minio = new Client({
+    endPoint: process.env.MINIO_ENDPOINT_URL ?? "localhost",
+    port: parseInt(process.env.MINIO_ENDPOINT_PORT!) || 9000,
+    useSSL: process.env.NODE_ENV === "development" ? false : false,
+    accessKey: process.env.MINIO_ACCESS_KEY!,
+    secretKey: process.env.MINIO_SECRET_KEY!,
+  });
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+
+  return minio.putObject(bucket, filePath, buffer, buffer.length, {
+    "Content-Type": "application/octet-stream",
+  });
+}
+
 export async function uploadObjectBuffer({
   bucket,
   filePath,
@@ -37,6 +63,16 @@ export async function uploadObjectBuffer({
   filePath: string;
   buffer: Buffer;
 }) {
+  const { Client } = await import("minio");
+
+  const minio = new Client({
+    endPoint: process.env.MINIO_ENDPOINT_URL ?? "localhost",
+    port: parseInt(process.env.MINIO_ENDPOINT_PORT!) || 9000,
+    useSSL: process.env.NODE_ENV === "development" ? false : false,
+    accessKey: process.env.MINIO_ACCESS_KEY!,
+    secretKey: process.env.MINIO_SECRET_KEY!,
+  });
+
   return minio.putObject(bucket, filePath, buffer, buffer.length, {
     "Content-Type": "application/octet-stream",
   });

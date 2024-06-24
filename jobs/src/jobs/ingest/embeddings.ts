@@ -56,26 +56,41 @@ export const createEmbedding = client.defineJob({
         return embedding;
       },
       {
+        icon: "grid-4x4",
+        style: {
+          style: "minimal",
+        },
+        name: "generate embedding",
         retry: {
           limit: 3,
           factor: 1.8,
-          minTimeoutInMs: 500,
-          maxTimeoutInMs: 30_000,
+          minTimeoutInMs: 1 * 60 * 1000,
+          maxTimeoutInMs: 5 * 60 * 1000,
           randomize: false,
         },
       },
     );
 
-    await io.runTask(`save to db`, async () => {
-      const result = await db
-        .update(docs)
-        .set({
-          embedding: embedding.data,
-        })
-        .where(eq(docs.id, id))
-        .returning({ id: docs.id, embedding: docs.embedding });
+    await io.runTask(
+      `save to db`,
+      async () => {
+        const result = await db
+          .update(docs)
+          .set({
+            embedding: embedding.data,
+          })
+          .where(eq(docs.id, id))
+          .returning({ id: docs.id, embedding: docs.embedding });
 
-      return { result };
-    });
+        return { result };
+      },
+      {
+        icon: "database",
+        style: {
+          style: "minimal",
+        },
+        name: "save to database",
+      },
+    );
   },
 });

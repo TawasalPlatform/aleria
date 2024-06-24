@@ -128,8 +128,8 @@ export const summarizeJob = client.defineJob({
         retry: {
           limit: 3,
           factor: 1.8,
-          minTimeoutInMs: 500,
-          maxTimeoutInMs: 30_000,
+          minTimeoutInMs: 1 * 60 * 1000,
+          maxTimeoutInMs: 5 * 60 * 1000,
           randomize: false,
         },
       },

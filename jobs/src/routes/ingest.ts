@@ -1,12 +1,16 @@
 import { Hono } from "hono";
 
-import { ingestFilesJob } from "@/src/jobs/ingest";
-import { uploadObjectBuffer } from "@/src/minio";
+import { uploadObjectFile } from "@/src/minio";
+import workerpool from "workerpool";
 
 import "@/src/jobs";
+import { ingestFilesJob } from "@/src/jobs/ingest";
 import "dotenv/config";
 
 const ingest = new Hono();
+const pool = workerpool.pool({
+  minWorkers: "max",
+});
 
 ingest.post("/", async (c) => {
   const formData = await c.req.formData();
@@ -14,39 +18,49 @@ ingest.post("/", async (c) => {
   const userId = formData.get("userId") as string;
   const files = formData.getAll("files") as File[];
 
-  const uploadedFiles = [];
-
   try {
-    for (const file of files) {
-      const splittedName = file.name.split("/");
-      const name = splittedName.slice(-1)[0];
-      const path = `${userId}/${file.name}`;
+    await Promise.all(
+      files.map(async (file) => {
+        const splittedName = file.name.split("/");
+        const name = splittedName.slice(-1)[0];
+        const path = `${userId}/${file.name}`;
 
-      const { etag, versionId } = await uploadObjectBuffer({
-        bucket: "docs",
-        buffer: Buffer.from(await file.arrayBuffer()),
-        filePath: path,
-      });
+        console.log(pool.stats());
 
-      uploadedFiles.push({ path, etag, versionId, name });
-    }
+        const { etag, versionId } = await pool.exec(uploadObjectFile, [
+          {
+            bucket: "docs",
+            file,
+            filePath: path,
+          },
+        ]);
 
-    const jobRun = await ingestFilesJob.invoke({
-      userId,
-      files: uploadedFiles,
+        console.log(pool.stats());
+
+        const entry = { path, etag, versionId, name };
+
+        await ingestFilesJob.invoke({
+          userId,
+          files: [entry],
+        });
+
+        console.info("sent files to ingest", {
+          userId,
+          file,
+          entry,
+        });
+      }),
+    );
+
+    return c.json({
+      files: Array.from(files).map(({ name }) => name),
+      ok: true,
     });
-
-    console.info("Sent files to ingest", {
-      userId,
-      files: files.map(({ name }) => name).join("; "),
-    });
-
-    return c.json({ result: "ok", data: jobRun });
   } catch (error) {
     console.error("Error: sending files to ingest", { userId, error });
 
     return c.json({
-      Message: JSON.stringify(error),
+      message: JSON.stringify(error),
       status: 500,
     });
   }

@@ -1,5 +1,4 @@
 import { insertDocTask } from "@/src/jobs/ingest/tasks/insert-doc";
-import { unzipJob } from "@/src/jobs/ingest/unzip";
 import { client } from "@/trigger";
 import { db, docs } from "@aleria/db";
 import { invokeTrigger } from "@trigger.dev/sdk";
@@ -16,8 +15,8 @@ const nanoid = customAlphabet(
 
 export const ingestFilesJob = client.defineJob({
   id: "ingest-files",
-  name: "ingest files or unzip",
-  version: "0.0.3",
+  name: "ingest files",
+  version: "0.0.4",
   trigger: invokeTrigger({
     schema: z.object({
       userId: z.string(),
@@ -39,40 +38,24 @@ export const ingestFilesJob = client.defineJob({
     for (const file of files) {
       const { etag, name, path, versionId } = file;
 
-      if (file.path.endsWith(".zip")) {
-        const unzipJobRes = await unzipJob.invokeAndWaitForCompletion(
-          `unzip ${name}`,
-          { path },
-        );
+      const { id } = await insertDocTask(`insert ${name} to db`, io, {
+        id: nanoid(),
+        filePath: path,
+        kind: "file",
+        versionId,
+        etag,
+        name,
+        userId,
+      });
 
-        if (unzipJobRes.ok) {
-          ingestFilesJob.invoke(`ingest files from ${name}`, {
-            files: unzipJobRes.output.files,
-            userId,
-          });
-        } else {
-          io.logger.error(`error unziping ${path}`, { file });
-        }
-      } else {
-        const { id } = await insertDocTask(`insert ${name} to db`, io, {
-          id: nanoid(),
-          filePath: path,
-          kind: "file",
-          versionId,
-          etag,
-          name,
-          userId,
-        });
+      const run = await ingestFileJob.invoke(`ingest file ${name}`, {
+        fileName: name,
+        filePath: path,
+        userId,
+        id,
+      });
 
-        const run = await ingestFileJob.invoke(`ingest file ${name}`, {
-          fileName: name,
-          filePath: path,
-          userId,
-          id,
-        });
-
-        await db.update(docs).set({ runId: run.id }).where(eq(docs.id, id));
-      }
+      await db.update(docs).set({ runId: run.id }).where(eq(docs.id, id));
     }
   },
 });
