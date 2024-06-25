@@ -1,3 +1,4 @@
+import { parseDoc } from "@/src/lib/parsers/doc";
 import { parseDocx } from "@/src/lib/parsers/docx";
 import { parsePdfFile } from "@/src/lib/parsers/pdf";
 import { getTextFromPPTX } from "@/src/lib/parsers/pptx";
@@ -22,7 +23,7 @@ export const getParserByExt = async (ext: string, file: Buffer) => {
     case ".xlsx":
       return await pool.exec(parseExcel, [file]);
     case ".doc":
-      return await pool.exec(parseDocx, [blob]);
+      return await pool.exec(parseDoc, [file]);
     case ".docx":
       return await pool.exec(parseDocx, [blob]);
     case ".pptx":

@@ -72,6 +72,7 @@ const parseable = [
   ".html",
   "folder",
   ".docx",
+  ".doc",
   "chunk",
 ];
 
