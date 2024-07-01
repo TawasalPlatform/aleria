@@ -1,13 +1,8 @@
 import { insertCsvJob } from "@/src/jobs/ingest/csv";
-import { createEmbedding } from "@/src/jobs/ingest/embeddings";
 import { parseFileJob } from "@/src/jobs/ingest/parse-file";
-import { summarizeJob } from "@/src/jobs/ingest/summarize";
-import { sendEvent } from "@/src/lib/event";
+import { insertSqlJob } from "@/src/jobs/ingest/sql";
 import { parseable } from "@/src/lib/extensions";
-import { removeKeys } from "@/src/lib/utils";
-import { getObjectByName } from "@/src/minio";
 import { client } from "@/trigger";
-import MsgReader from "@kenjiuno/msgreader";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import path from "path";
 import z from "zod";
@@ -22,6 +17,7 @@ const parseJobExts = [
   ".txt",
   ".html",
   ".json",
+  ".msg",
 ];
 
 export const ingestFileJob = client.defineJob({
@@ -53,12 +49,22 @@ export const ingestFileJob = client.defineJob({
       fileName,
       parentId,
       id,
-      ext,
     };
 
     if (parseJobExts.includes(ext)) {
       const run = await parseFileJob.invokeAndWaitForCompletion(
         `parsing ${fileName}`,
+        { ...parsePayload, ext },
+      );
+
+      if (!run.ok) {
+        throw Error("run errored", run.error);
+      }
+    }
+
+    if (ext === ".sql") {
+      const run = await insertSqlJob.invokeAndWaitForCompletion(
+        `inserting sql ${fileName} in clickhouse`,
         parsePayload,
       );
 
@@ -67,57 +73,10 @@ export const ingestFileJob = client.defineJob({
       }
     }
 
-    if (ext === ".msg") {
-      const msgFileBuffer = await getObjectByName({
-        bucket: "docs",
-        objectName: filePath,
-      });
-      const msgBuffer = new MsgReader(msgFileBuffer as unknown as ArrayBuffer);
-
-      const msg = removeKeys(msgBuffer.getFileData(), [
-        "headers",
-        "compressedRtf",
-      ]);
-
-      const content = JSON.stringify(msg);
-
-      await summarizeJob.invokeAndWaitForCompletion(`summarize ${fileName}`, {
-        id,
-        ext,
-        content,
-      });
-
-      await createEmbedding.invokeAndWaitForCompletion(
-        `create embedding for ${fileName}`,
-        {
-          id,
-          content,
-        },
-      );
-
-      await sendEvent(
-        {
-          event: "dataroom:summarized",
-          user_id: userId,
-          payload: {
-            user_id: userId,
-            doc_id: id,
-          },
-        },
-        "user",
-      );
-    }
-
     if (ext === ".csv") {
       const run = await insertCsvJob.invokeAndWaitForCompletion(
         `inserting csv ${fileName} in clickhouse`,
-        {
-          filePath,
-          fileName,
-          parentId,
-          id,
-          userId,
-        },
+        parsePayload,
       );
 
       if (!run.ok) {

@@ -1,9 +1,10 @@
-import { parseDoc } from "@/src/lib/parsers/doc";
-import { parseDocx } from "@/src/lib/parsers/docx";
-import { parsePdfFile } from "@/src/lib/parsers/pdf";
-import { getTextFromPPTX } from "@/src/lib/parsers/pptx";
-import { parseTxt } from "@/src/lib/parsers/txt";
-import { parseExcel } from "@/src/lib/parsers/xlsx";
+import { parseDoc } from "@/src/jobs/ingest/parsers/doc";
+import { parseDocx } from "@/src/jobs/ingest/parsers/docx";
+import { parseMsg } from "@/src/jobs/ingest/parsers/msg";
+import { parsePdfFile } from "@/src/jobs/ingest/parsers/pdf";
+import { getTextFromPPTX } from "@/src/jobs/ingest/parsers/pptx";
+import { parseTxt } from "@/src/jobs/ingest/parsers/txt";
+import { parseExcel } from "@/src/jobs/ingest/parsers/xlsx";
 import workerpool from "workerpool";
 
 const pool = workerpool.pool({
@@ -26,6 +27,8 @@ export const getParserByExt = async (ext: string, file: Buffer) => {
       return await pool.exec(parseDoc, [file]);
     case ".docx":
       return await pool.exec(parseDocx, [blob]);
+    case ".msg":
+      return await pool.exec(parseMsg, [file]);
     case ".pptx":
       return getTextFromPPTX(file);
     case ".txt":

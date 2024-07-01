@@ -1,6 +1,6 @@
 import { createEmbedding } from "@/src/jobs/ingest/embeddings";
+import { getParserByExt } from "@/src/jobs/ingest/parsers/getByExt";
 import { sendEvent } from "@/src/lib/event";
-import { getParserByExt } from "@/src/lib/parsers/getByExt";
 import { getObjectByName } from "@/src/minio";
 import { client } from "@/trigger";
 import { db, docs } from "@aleria/db";

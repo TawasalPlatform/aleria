@@ -10,4 +10,5 @@ export const parseable = [
   ".html",
   ".docx",
   ".doc",
+  ".sql",
 ];
