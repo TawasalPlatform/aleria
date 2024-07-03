@@ -46,7 +46,7 @@ const sendForTranscription = async (buffer: Buffer, context?: string) => {
   }
 
   try {
-    return await fetch(`${process.env.TOOLS_API_URL!}/api/v1/audio/whisperx`, {
+    return await fetch(`${process.env.TOOLS_API_URL!}/api/v1/audio/listen`, {
       method: "POST",
       body: formData,
     });
