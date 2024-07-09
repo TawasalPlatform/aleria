@@ -1,6 +1,6 @@
 import { authConfig } from "@/auth.config";
 import logger from "@/lib/logger";
-import { attemptAuth, createAccessToken } from "@aleria/db";
+import { attemptAuth } from "@aleria/db";
 import NextAuth, { AuthError } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
@@ -21,17 +21,8 @@ export const {
     },
     async session({ session, token }) {
       const user = token.user as any;
+
       if (user) {
-        if (!user.accessToken) {
-          try {
-            logger.log("session missing token, creating");
-            user.accessToken = (
-              await createAccessToken(user.id, ip() || "", userAgent() || "")
-            ).token;
-          } catch (e) {
-            logger.error("session createAccessToken error", { e });
-          }
-        }
         session.user = user;
       }
 
