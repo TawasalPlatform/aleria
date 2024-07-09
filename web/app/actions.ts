@@ -56,6 +56,7 @@ export async function createAgent(id: string) {
 
 export async function getAgent(id: string) {
   const user = await getMe();
+
   try {
     logger.info("getting agent", { id });
 

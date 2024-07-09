@@ -12,5 +12,6 @@ summarize.post("/:userId", async (c) => {
     userId,
     messageIds,
   });
+
   return c.json({ result: "ok", data: jobRun });
 });
