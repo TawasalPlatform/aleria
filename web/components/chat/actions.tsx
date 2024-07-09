@@ -40,12 +40,13 @@ export function Actions(props: ActionProps) {
   const { isSelecting, ids, selectAction } = useContext(SelectContext);
   const isSelected = ids.includes(id);
 
-  if (!name) return null;
+  if (!name || name === "system") return null;
 
   try {
     const json = JSON.parse(content);
     const { requestId } = json;
     const actions = baseActions as Record<string, ComponentType<any>>;
+
     if (actions[name]) {
       const Render = actions[name] as ComponentType<any>;
 
