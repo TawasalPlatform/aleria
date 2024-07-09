@@ -77,8 +77,6 @@ services:
       dockerfile: ./actions/Dockerfile
     env_file:
       - ./actions/.env
-    ports:
-      - 4446:4446
     networks:
       - aleria
     depends_on:
