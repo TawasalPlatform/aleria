@@ -1,12 +1,12 @@
 "use client";
 
 import {
+  Chunk,
   saveChunks,
   summarizeAudio,
 } from "@/app/(main)/agents/[id]/stream/actions";
 import { chunks } from "@aleria/db";
 import { useEffect, useState } from "react";
-import { Chunk } from "@/app/(main)/agents/[id]/stream/actions";
 
 export interface WhisperChunk {
   timestamp: Array<number | null>;
@@ -59,12 +59,12 @@ export function useWhisper(
         await saveChunks(
           [
             ...initChunks,
-            ...data.chunks.map(({ text, timestamp }) => ({
+            ...(data.chunks.map(({ text, timestamp }) => ({
               agentId,
               content: text,
               start: (timestamp[0] || 0).toString(),
               end: (timestamp[1] || 0).toString(),
-            })) as Chunk[],
+            })) as Chunk[]),
           ],
           agentId,
         );

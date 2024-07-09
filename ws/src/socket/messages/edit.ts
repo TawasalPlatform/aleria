@@ -1,28 +1,40 @@
-import { get as getMessages, replaceHistory } from "@aleria/db";
+import {
+  getFeed,
+  get as getMessages,
+  replaceHistory,
+  type Message,
+  type Model,
+} from "@aleria/db";
 import { sendMessage } from "@aleria/ws/src/socket/messages/send";
+import { flatten } from "lodash";
 import { Server } from "socket.io";
 import { wsLogger } from "../../logger";
 
 export const onMessageEdited =
   (userId: string, io: Server) =>
   async (payload: {
-    agentId: string;
+    agentId: string | null;
     messageId: string;
     content: string;
-    model: "aleria" | "deepseek";
+    model: Model;
   }) => {
     const logger = wsLogger({ id: userId });
     logger.log("on message edit", { payload });
 
     try {
       const { agentId, content, messageId, model } = payload;
-      const messages = await getMessages(agentId);
-      const oldMessageIndex = messages.findIndex((m) => m.id === messageId);
-      const newMessages = messages.slice(0, oldMessageIndex);
+      const messages = agentId
+        ? await getMessages(agentId)
+        : await getFeed(userId);
 
-      await replaceHistory(agentId, newMessages);
+      const flattened = flatten(messages?.map(({ messages }) => messages));
 
-      sendMessage({
+      const oldMessageIndex = flattened?.findIndex((m) => m.id === messageId);
+      const newMessages = flattened?.slice(0, oldMessageIndex);
+
+      await replaceHistory(agentId, newMessages as Message[], userId);
+
+      await sendMessage({
         io,
         request: {
           agentId,

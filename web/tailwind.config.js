@@ -23,6 +23,7 @@ module.exports = {
         chart: "hsl(var(--chart))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        notification: "hsl(var(--notification))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",

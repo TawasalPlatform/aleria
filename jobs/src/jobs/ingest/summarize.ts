@@ -199,7 +199,7 @@ export const summarizeContent = client.defineJob({
 
     await sendEvent(
       {
-        event: "audio:summarized",
+        event: "audio_summarized",
         agentId: agentId,
         payload: {},
       },

@@ -1,6 +1,7 @@
 "use client";
 
-import { Input, InputProps } from "@/components/ui/input";
+import { Input, inputClassName, InputProps } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { debounce } from "lodash";
 import { SearchIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -23,7 +24,7 @@ export default function Search({
   }, 300);
 
   return (
-    <div className="bg-background border-input flex w-full items-center rounded-sm border px-3 focus-visible:ring-0 focus-visible:ring-transparent focus-visible:ring-offset-0">
+    <div className={cn(inputClassName, "items-center")}>
       <SearchIcon size={16} className="text-muted-foreground" />
       <Input
         onChange={(e) => {
@@ -31,7 +32,7 @@ export default function Search({
         }}
         defaultValue={searchParams.get("search")?.toString()}
         placeholder={placeholder}
-        className="rounded-xl border-none text-base focus-visible:ring-0 focus-visible:ring-offset-0"
+        className="rounded-xl border-none bg-transparent text-base focus-visible:ring-0 focus-visible:ring-offset-0"
         {...inputProps}
       />
     </div>

@@ -2,7 +2,6 @@
 
 import { AgGridReact } from "ag-grid-react";
 
-import "@/app/ag-theme.css";
 import "ag-grid-enterprise";
 import { ColDef, LicenseManager, ValueGetterParams } from "ag-grid-enterprise";
 

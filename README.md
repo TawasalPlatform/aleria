@@ -17,7 +17,7 @@ cp jobs/env.example jobs/.env
 
 ```bash
 # start clickhouse, triggerdev, minio, postgres with exposed 5432
-docker-compose -f docker-compose-dev.yml up -d
+docker compose -f docker-compose-dev.yml up -d
 ```
 
 ## Launch Web Application
@@ -38,3 +38,5 @@ Navigate to the `jobs` directory, run the jobs service, and then point the trigg
 cd jobs
 npm run dev
 ```
+
+ok, v7 go

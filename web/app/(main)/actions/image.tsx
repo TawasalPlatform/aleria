@@ -4,7 +4,10 @@ type Params = {
   prompt: string;
 };
 
-type Result = any;
+type Result = {
+  imageURL: string;
+  error: string;
+};
 
 export const ImageChunk = ({
   params,

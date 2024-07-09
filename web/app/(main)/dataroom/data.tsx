@@ -1,14 +1,14 @@
 import "server-only";
 
+import { getMe } from "@/app/actions";
 import { listObjects } from "@/app/minio";
-import { auth } from "@/auth";
 import { generateEmbedding } from "@/lib/embedding";
 import { db, docs } from "@aleria/db";
 import { eq } from "drizzle-orm";
 import { cosineDistance } from "pgvector/drizzle-orm";
 
 export async function searchDocs(query: string) {
-  const user = (await auth())?.user;
+  const user = await getMe();
 
   const embedding = await generateEmbedding(query);
 
@@ -23,8 +23,7 @@ export async function searchDocs(query: string) {
 }
 
 export async function getUserDocList() {
-  const user = (await auth())?.user;
-
+  const user = await getMe();
   return await listObjects({
     bucket: "docs",
     prefix: user.id,

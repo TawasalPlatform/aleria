@@ -4,8 +4,8 @@
     "@typescript-eslint/eslint-plugin": "^7.1.0",
     "@typescript-eslint/parser": "^7.1.0",
     "autoprefixer": "^10.4.14",
-    "drizzle-kit": "^0.20.14",
-    "drizzle-orm": "^0.30.2",
+    "drizzle-kit": "^0.22.7",
+    "drizzle-orm": "^0.31.2",
     "eslint": "^8.57.0",
     "eslint-config-next": "13.4.12",
     "eslint-config-prettier": "^9.1.0",
@@ -29,5 +29,7 @@
   "simple-git-hooks": {
     "pre-commit": "npx pretty-quick --staged"
   },
-  "dependencies": {}
+  "dependencies": {
+    "partial-json": "^0.1.7"
+  }
 }

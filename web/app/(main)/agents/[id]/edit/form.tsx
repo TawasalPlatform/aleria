@@ -1,4 +1,4 @@
-import { SubmitButton } from "@/app/(main)/agents/[id]/edit/submit-button";
+import { SubmitButton } from "@/components/submit-button";
 import { Input, Label } from "@/components/ui/input";
 import { Agent } from "@/types/common";
 
@@ -13,7 +13,7 @@ export default function EditAgentForm(props: CreateAgentFormProps) {
 
   return (
     <form action={onSubmit}>
-      <div className="flex flex-col gap-2 mb-4">
+      <div className="mb-4 flex flex-col gap-2">
         <Label>Name</Label>
         <Input
           defaultValue={name || ""}

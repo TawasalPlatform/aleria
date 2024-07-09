@@ -25,25 +25,31 @@ export function LoaderOrTitle({
 
   const Icon = resultIcon ? resultIcon : Check;
 
-  return (
-    <p className={className}>
-      {error && (
-        <>
-          <ChevronRight size={20} className="shrink-0" />
-          {error}
-        </>
-      )}
-      {!error && isLoading && (
-        <>
-          <Loader2 size={20} className="shrink-0 animate-spin" />
-          {loadingTitle}
-        </>
-      )}
-      {!isLoading && resultTitle && (
-        <>
-          <Icon size={20} className="shrink-0" /> {resultTitle}
-        </>
-      )}
-    </p>
-  );
+  if (error) {
+    return (
+      <p className={className}>
+        <ChevronRight size={20} className="shrink-0" />
+        {error}
+      </p>
+    );
+  }
+
+  if (!error && isLoading) {
+    return (
+      <p className={className}>
+        <Loader2 size={20} className="shrink-0 animate-spin" />
+        {loadingTitle}
+      </p>
+    );
+  }
+
+  if (!isLoading && resultTitle) {
+    return (
+      <p className={className}>
+        <Icon size={20} className="shrink-0" /> {resultTitle}
+      </p>
+    );
+  }
+
+  return null;
 }

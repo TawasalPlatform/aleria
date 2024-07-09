@@ -6,14 +6,15 @@ type Props = PropsWithChildren & {
 };
 
 export function Dropzone({ children, canDrop }: Props) {
-  const className = cn(
-    "border-border/50 flex rounded-xl border border-dashed py-6",
-    canDrop && "border-primary animate-pulse border-solid",
-  );
-
   return (
-    <div className={className}>
-      <h1 className="m-auto text-center text-xl font-semibold">{children}</h1>
+    <div
+      className={cn(
+        "border-border/50 flex max-h-28 min-h-20 overflow-y-auto rounded-xl",
+        canDrop &&
+          "border-primary ring-offset-10 ring-primary animate-pulse border-solid ring-1",
+      )}
+    >
+      {children}
     </div>
   );
 }

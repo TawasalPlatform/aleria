@@ -1,9 +1,14 @@
-import { getAgentDocs, type Message, type StrippedDoc } from "@aleria/db";
 import {
   getActionsSystemPrompt,
   getFewShots,
-} from "@aleria/ws/src/prompts/actions";
-import { get as getSystemPrompt } from "@aleria/ws/src/prompts/system";
+} from "@aleria/actions/prompts/actions";
+import { get as getSystemPrompt } from "@aleria/actions/prompts/system";
+import {
+  getAgentDocs,
+  getUserDocs,
+  type Message,
+  type StrippedDoc,
+} from "@aleria/db";
 
 export type Action = {
   action: (params: any) => any | Promise<any>;
@@ -17,23 +22,26 @@ export type Actions = {
 type ChatMessage = { role: string; content: string };
 
 type BaseRequest = {
-  agentId: string;
   message: ChatMessage;
   messages: Message[];
   withActions?: boolean;
+  userId?: string;
+  agentId?: string | null;
 };
 
 type WithDocs = BaseRequest & {
   docs: StrippedDoc[];
 };
 
-// idk if like so much function calling for such simple tasks, it looks like uneccessary prop drilling lol
-function getActions({ messages, message, docs, agentId }: WithDocs) {
+function getActions({ messages, message, docs }: WithDocs) {
   const shots = getFewShots();
+
+  console.log("shots: ", shots);
+  console.log("prompt: ", getActionsSystemPrompt(docs));
 
   const system = {
     role: "system",
-    content: getActionsSystemPrompt(docs, agentId),
+    content: getActionsSystemPrompt(docs),
   };
 
   return [...shots, ...messages, message, system];
@@ -49,8 +57,10 @@ function getMessages({ messages, message, docs }: WithDocs) {
 }
 
 export async function getRequest(req: BaseRequest) {
-  const { agentId, message, withActions } = req;
-  const docs = await getAgentDocs(agentId);
+  const { agentId, message, withActions, userId } = req;
+
+  const docs =
+    agentId === null ? await getUserDocs(userId) : await getAgentDocs(agentId);
 
   const base = {
     stream: true,
@@ -59,7 +69,6 @@ export async function getRequest(req: BaseRequest) {
 
   if (withActions) {
     const messages = getActions({
-      agentId,
       messages: req.messages,
       message,
       docs,

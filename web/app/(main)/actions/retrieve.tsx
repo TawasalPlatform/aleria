@@ -6,12 +6,14 @@ import { ChevronRight, FileIcon } from "lucide-react";
 import Link from "next/link";
 
 function getUnique(fileNames: { name: string; path: string }[]) {
-  return _.uniq(fileNames.map(({ name, path }) => ({ name, path })));
+  return (
+    fileNames && _.uniq(fileNames?.map(({ name, path }) => ({ name, path })))
+  );
 }
 
 type Result = {
   error?: string;
-  data: any[];
+  data: { name: string; path: string }[];
 };
 
 type Params = {
@@ -34,7 +36,7 @@ export const RetrieveDocs = ({
     );
   }
 
-  const isLoading = !result?.data?.length;
+  const isLoading = !result?.data;
   const loadingTitle = `Retrieving files by query ${params?.query}`;
   const resultTitle = `Retrieved by query ${params?.query}:`;
 
@@ -44,12 +46,14 @@ export const RetrieveDocs = ({
         isLoading={isLoading}
         loadingTitle={loadingTitle}
         resultTitle={resultTitle}
-        resultIcon={ChevronRight as any}
+        resultIcon={
+          ChevronRight as React.ComponentType<{ size: number }> | null
+        }
       />
 
       {result?.data && (
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-          {getUnique(result?.data).map(({ name, path }, index) => (
+          {getUnique(result?.data)?.map(({ name, path }, index) => (
             <Button title={name} variant="outline" asChild key={index}>
               <Link
                 key={index}

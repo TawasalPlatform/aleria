@@ -8,7 +8,6 @@ import { Chunk } from "@/app/(main)/agents/[id]/stream/actions";
 import { useAgentEvents } from "@/components/chat/use-agent";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { useSocket } from "@/lib/chat/socket";
 import { Check, Circle, PauseIcon, Podcast, Send } from "lucide-react";
 import { useRef } from "react";
 import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
@@ -61,7 +60,6 @@ export const Streaming = ({
     startRecording,
     stopRecording,
     togglePauseResume,
-    mediaRecorder,
     recordingBlob,
   } = recorder;
 
@@ -105,8 +103,7 @@ export const Streaming = ({
 
   const contextRef = useRef<HTMLTextAreaElement>(null);
 
-  const socket = useSocket();
-  useAgentEvents(agentId, socket);
+  useAgentEvents();
 
   return (
     <>

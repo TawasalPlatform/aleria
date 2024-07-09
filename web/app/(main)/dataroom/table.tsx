@@ -1,5 +1,9 @@
 "use client";
 
+import { AgGridReact } from "ag-grid-react";
+
+import "ag-grid-enterprise";
+
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 
@@ -7,12 +11,7 @@ import { format, formatDistance } from "date-fns";
 import { FileIcon, FolderIcon } from "lucide-react";
 import { BucketItemWithMetadata } from "minio";
 
-import "@/app/ag-theme.css";
-import "@/app/globals.css";
-import "ag-grid-community/styles/ag-grid.css";
-
 import { LicenseManager } from "ag-grid-enterprise";
-import { AgGridReact } from "ag-grid-react";
 
 import { formatFileSize } from "@/lib/utils";
 
@@ -22,11 +21,22 @@ LicenseManager.setLicenseKey(
 
 export function FileTable({ files }: { files: BucketItemWithMetadata[] }) {
   const searchParams = useSearchParams();
+  const params = new URLSearchParams(searchParams);
+
   const pathname = usePathname();
   const { replace } = useRouter();
 
+  const getFiles = () => {
+    const search = params.get("search")?.toLowerCase();
+
+    if (search) {
+      return files.filter(({ name }) => name?.toLowerCase()?.includes(search));
+    } else {
+      return files;
+    }
+  };
+
   const handleClickFolder = (path: string) => {
-    const params = new URLSearchParams(searchParams);
     if (path) {
       const pathArr = path.split("/");
       pathArr.shift();
@@ -53,11 +63,11 @@ export function FileTable({ files }: { files: BucketItemWithMetadata[] }) {
   return (
     <AgGridReact
       className="ag-theme-custom"
-      rowData={files}
+      rowData={getFiles()}
       rowSelection="multiple"
       rowMultiSelectWithClick
       enableRangeSelection
-      getContextMenuItems={getContextMenuItems as any}
+      getContextMenuItems={getContextMenuItems}
       enableRangeHandle
       reactiveCustomComponents
       autoSizeStrategy={{

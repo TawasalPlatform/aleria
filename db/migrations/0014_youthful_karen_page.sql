@@ -1,1 +1,0 @@
-ALTER TABLE "chunks" ADD COLUMN "timestamp" timestamp with time zone DEFAULT now();

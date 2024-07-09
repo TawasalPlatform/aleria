@@ -6,6 +6,7 @@ import logger from "@/lib/logger";
 import { db, getUserByEmail, userRoles, users, usersToRoles } from "@aleria/db";
 import { genSaltSync, hashSync } from "bcrypt-ts";
 import { AuthError } from "next-auth";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 export async function signIn(
@@ -15,19 +16,17 @@ export async function signIn(
   try {
     await _signIn("credentials", formData);
   } catch (error) {
+    logger.log("cannot signin", { type: typeof error, error });
     if (error instanceof AuthError) {
-      //@ts-expect-error error type
-      switch (error.code) {
+      switch (error.cause?.code) {
         case "Invalid credentials":
-          return { status: "error", message: "Invalid credentials." };
+          return { status: "error", message: "invalid credentials" };
         case "No access":
-          return { status: "error", message: "You are in waitlist queue." };
+          return { status: "error", message: "you are in waitlist queue" };
         default:
-          return { status: "error", message: "Something went wrong." };
+          return { status: "error", message: "unknown error, investigating" };
       }
     }
-
-    logger.log("cannot signin", { error });
 
     throw error;
   }
@@ -48,13 +47,13 @@ export async function signUp(
   const hash = hashSync(data.password, salt);
 
   if (user) {
-    return { status: "error", message: "User already exists" };
+    return { status: "error", message: "email already registered" };
   }
 
   if (!domainWhitelist.includes(domain)) {
     await db.insert(users).values({ ...data, password: hash });
 
-    await sendReport(`❓ New waitlist request: ${data.email}`);
+    await sendReport(`❓ new waitlist request: ${data.email}`);
     redirect("/auth/waitlist");
   }
 
@@ -73,10 +72,11 @@ export async function signUp(
       userId,
       role: "whitelisted",
     });
-    await sendReport(`✅ Whitelisted sign up: ${data.email}`);
+    await sendReport(`✅ whitelisted sign up: ${data.email}`);
   } catch (error) {
     logger.log("cannot signup", { error });
-    return { status: "error", message: "Something went wrong." };
+
+    return { status: "error", message: "unknown error, investigating" };
   }
   await _signIn("credentials", formData);
 }
@@ -86,10 +86,12 @@ export async function signOut() {
 }
 
 export async function sendReport(message: string) {
+  const headersList = headers();
+
   const formData = new FormData();
   formData.append("parse_mode", "Markdown");
   formData.append("chat_id", "-63758");
-  formData.append("text", message);
+  formData.append("text", message + " from " + headersList.get("host"));
   try {
     const response = await fetch(
       `https://api.twl.ae/${process.env.TAWASAL_BOT_KEY}/sendMessage`,

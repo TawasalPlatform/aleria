@@ -25,7 +25,7 @@ export default async function Stream({ params }: { params: { id: string } }) {
         <Streaming
           agentId={params.id}
           initChunks={initChunks}
-          userId={user?.id}
+          userId={user?.id || ""}
         />
       </main>
     </div>

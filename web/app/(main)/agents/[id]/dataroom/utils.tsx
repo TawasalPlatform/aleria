@@ -48,9 +48,9 @@ export function transformToHierarchyByPath(docs: StrippedDoc[]): DocNode[] {
             userId: null,
             parentDocId: currentNode ? currentNode.doc.id : null,
             summary: null,
-            rawData: null,
             filePath: currentPath,
             createdAt: "",
+            updatedAt: "",
           },
           children: [],
         };
@@ -70,7 +70,10 @@ export function transformToHierarchyByPath(docs: StrippedDoc[]): DocNode[] {
   // First loop: Process all documents except chunks
   docs.forEach((doc) => {
     if (doc.kind !== "chunk") {
-      const node: DocNode = { doc: { ...doc }, children: [] };
+      const node: DocNode = {
+        doc: { ...doc },
+        children: [],
+      };
       map[doc.id] = node;
 
       // Find or create parent folder node based on filePath
@@ -78,10 +81,15 @@ export function transformToHierarchyByPath(docs: StrippedDoc[]): DocNode[] {
         0,
         doc.filePath.lastIndexOf("/"),
       );
-      const parentNode = getOrCreateFolderNode(parentFolderPath);
+
+      if (parentFolderPath) {
+        const parentNode = getOrCreateFolderNode(parentFolderPath);
+        parentNode.children?.push(node);
+      } else {
+        roots.push(node);
+      }
 
       // Add document node to the parent folder node
-      parentNode.children?.push(node);
     }
   });
 

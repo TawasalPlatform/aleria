@@ -2,8 +2,6 @@
 
 import { useMemo, useState } from "react";
 
-import "@/app/ag-theme.css";
-
 import { GridReadyEvent, StatusPanelDef } from "ag-grid-community";
 import { LicenseManager } from "ag-grid-enterprise";
 
@@ -18,13 +16,22 @@ LicenseManager.setLicenseKey(
 );
 
 type Result = {
-  data: any[];
+  data: unknown[];
 };
 
-export const Grid = ({ params, result }: { params: any; result?: Result }) => {
+type Params = {
+  query: string;
+};
+
+export const Grid = ({
+  params,
+  result,
+}: {
+  params: Params;
+  result?: Result;
+}) => {
   const [containerHeight, setContainerHeight] = useState<number>();
-  const json = params;
-  const { query } = json;
+  const { query } = params;
 
   const statusBar = useMemo<{
     statusPanels: StatusPanelDef[];

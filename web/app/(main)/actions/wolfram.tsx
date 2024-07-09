@@ -2,10 +2,10 @@ import { LoaderOrTitle } from "@/app/(main)/actions/loader-or-title";
 import { FunctionSquare } from "lucide-react";
 
 type Params = {
-  input: string;
+  query: string;
 };
 
-type Result = any;
+type Result = object;
 
 export const WolframAlpha = ({
   params,
@@ -15,8 +15,8 @@ export const WolframAlpha = ({
   result: Result;
 }) => {
   const isLoading = !result;
-  const loadingTitle = `Asking WolframAlpha for "${params?.input}"`;
-  const resultTitle = `Used WolframAlpha for "${params?.input}"`;
+  const loadingTitle = `Asking WolframAlpha for "${params?.query}"`;
+  const resultTitle = `Used WolframAlpha for "${params?.query}"`;
 
   return (
     <div className="flex max-w-[650px] flex-col gap-2">
@@ -24,7 +24,9 @@ export const WolframAlpha = ({
         isLoading={isLoading}
         loadingTitle={loadingTitle}
         resultTitle={resultTitle}
-        resultIcon={FunctionSquare as any}
+        resultIcon={
+          FunctionSquare as React.ComponentType<{ size: number }> | null
+        }
       />
     </div>
   );

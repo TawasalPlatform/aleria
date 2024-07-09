@@ -1,23 +1,21 @@
 import { PropsWithChildren } from "react";
 
-import { getAgentsList } from "@/app/actions";
-import { auth } from "@/auth";
-import { Sidebar } from "@/components/sidebar";
+import {
+  getAgentsWithoutWorkspaces,
+  getMe,
+  getWorkspacesList,
+} from "@/app/actions";
+import { Header } from "@/components/header";
 
 export default async function AgentsLayout({ children }: PropsWithChildren) {
-  const user = (await auth())?.user;
-
-  const agents = await getAgentsList();
+  const user = await getMe();
+  const workspaces = await getWorkspacesList();
+  const agents = await getAgentsWithoutWorkspaces();
 
   return (
-    <>
-      {agents && (
-        <div className="h-dvh absolute md:static w-full md:max-w-64 bg-background top-0 bottom-0 right-0 left-0">
-          <Sidebar agents={agents} user={user} />
-        </div>
-      )}
-
+    <div className="bg-background flex min-h-screen flex-col justify-between px-0">
+      <Header agents={agents} user={user} workspaces={workspaces} />
       {children}
-    </>
+    </div>
   );
 }

@@ -46,7 +46,7 @@ export default auth((req: NextAuthRequest) => {
   }
 
   if (isLogsRoute) {
-    if (whitelist.includes(req.auth?.user.email)) {
+    if (req.auth?.user && whitelist.includes(req.auth?.user.email)) {
       return;
     }
     return Response.redirect(new URL(`/`, nextUrl.toString()));

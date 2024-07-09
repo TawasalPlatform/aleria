@@ -11,13 +11,14 @@ export const authConfig = {
     // added later in auth.ts since it requires bcrypt which is only compatible with Node.js
     // while this file is also used in non-Node.js environments
   ],
+  // DO NOT REMOVE THIS IN ANY CIRCUMSTANCES
   callbacks: {
     async jwt({ token, user }) {
       user && (token.user = user);
       return token;
     },
     async session({ session, token }) {
-      session.user = token.user;
+      session.user = token.user as any;
       return session;
     },
   },

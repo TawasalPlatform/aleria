@@ -1,7 +1,7 @@
 "use client";
 
 import TextLogo from "@/app/text-logo";
-import SubmitButton from "@/components/submit-button";
+import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,13 +41,13 @@ export function AuthForm({
 
   return (
     <>
-      <div className="container relative h-screen w-full items-center grid grid-cols-2 max-w-none px-0 sm:flex sm:flex-col sm:gap-10  sm:justify-around">
-        <div className="relative h-full flex-col bg-muted p-10 text-white flex dark:border-r sm:hidden">
+      <div className="container relative grid h-screen w-full max-w-none grid-cols-2 items-center px-0 sm:flex sm:flex-col sm:justify-around sm:gap-10">
+        <div className="bg-muted relative flex h-full flex-col p-10 text-white sm:hidden dark:border-r">
           <div className="absolute inset-0 bg-zinc-900" />
           <div className="relative z-20 flex items-center text-lg font-medium">
             <Link
               href="/"
-              className="md:ml-2 md:text-2xl py-2 text-lg font-bold items-center flex gap-3"
+              className="flex items-center gap-3 py-2 text-lg font-bold md:ml-2 md:text-2xl"
             >
               <Image src={logo} width={22} height={24} alt="Aleria" />
               <TextLogo className="fill-white" height={18} />
@@ -55,23 +55,23 @@ export function AuthForm({
           </div>
           <div className="relative z-20 mt-auto">
             <blockquote className="space-y-2">
-              <p className="text-lg flex align-middle items-center">
+              <p className="flex items-center align-middle text-lg">
                 curious ai, huh?
               </p>
             </blockquote>
           </div>
         </div>
         <div className="w-full lg:p-8">
-          <div className="mx-auto flex w-full flex-col justify-center space-y-6 max-w-[350px]">
+          <div className="mx-auto flex w-full max-w-[350px] flex-col justify-center space-y-6">
             <Link
               href="/"
-              className="md:hidden py-2 text-lg font-bold text-center items-center place-self-center flex gap-3"
+              className="flex items-center gap-3 place-self-center py-2 text-center text-lg font-bold md:hidden"
             >
               <Image src={logo} width={22} height={24} alt="Aleria" />
               <TextLogo className="dark:fill-white" height={18} />
             </Link>
 
-            <h1 className="hidden md:block text-2xl text-center font-semibold tracking-tight">
+            <h1 className="hidden text-center text-2xl font-semibold tracking-tight md:block">
               {title}
             </h1>
             <form action={auth}>

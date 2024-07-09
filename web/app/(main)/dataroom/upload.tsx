@@ -1,6 +1,6 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
+import { Input, inputClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import logger from "@/lib/logger";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,6 @@ export function Upload({ withTitle }: { withTitle?: boolean }) {
   const inputRef = useRef<HTMLInputElement>();
 
   const { data } = useSession();
-  const userId = data?.user.id;
 
   function updateQueue(
     name: string,
@@ -33,6 +32,11 @@ export function Upload({ withTitle }: { withTitle?: boolean }) {
   ) => {
     if (!event.target.files) {
       logger.error("No files selected");
+      return;
+    }
+
+    if (!data?.user) {
+      logger.error("Not authenticated");
       return;
     }
 
@@ -55,6 +59,7 @@ export function Upload({ withTitle }: { withTitle?: boolean }) {
     );
 
     const chunks = chunk(list, 50);
+    const userId = data?.user.id;
 
     chunks.forEach(async (chunkk) => {
       chunkk.forEach((entry) => updateQueue(entry.name, "uploading"));
@@ -65,49 +70,9 @@ export function Upload({ withTitle }: { withTitle?: boolean }) {
 
       router.refresh();
     });
-
-    //   try {
-    //   const { name } = file;
-
-    //   if (name.endsWith(".zip")) {
-    //     const unzipped = await unzip(file);
-
-    //     return unzipped.forEach(async (zipEntry) => {
-    //       const zipFile = await entryToFile(zipEntry);
-
-    //       try {
-    //         updateQueue(zipFile.name, "uploading");
-
-    //         const res = await upload(zipFile, userId);
-
-    //         if (res.ok) {
-    //           return updateQueue(zipFile.name, "uploaded");
-    //         }
-    //       } catch (e) {
-    //         return updateQueue(zipFile.name, "errored");
-    //       }
-    //     });
-    //   }
-
-    //   updateQueue(file.name, "uploading");
-
-    //   const res = await upload(file, userId);
-
-    //   if (res.ok) {
-    //     return updateQueue(file.name, "uploaded");
-    //   }
-
-    //   return updateQueue(file.name, "errored");
-    // } catch (error) {
-    //   console.log("error uploading files:", error);
-
-    //   return updateQueue(file.name, "errored");
-    // } finally {
-    //   router.refresh();
-    // }
   };
 
-  function getCounter(state?: any) {
+  function getCounter(state?: string) {
     if (state) {
       return Object.values(queue).filter((v) => v === state).length;
     }
@@ -121,15 +86,16 @@ export function Upload({ withTitle }: { withTitle?: boolean }) {
   const errored = getCounter("errored");
   const total = getCounter();
 
-  console.log(Object.entries(queue).filter(([k, v]) => v === "errored"));
-
   return (
     <div className={className}>
       <Label
         htmlFor="dataset"
-        className="hover:border-border/90 flex w-full cursor-pointer items-center rounded-sm border p-3 font-medium"
+        className={cn(
+          inputClassName,
+          "text-muted-foreground items-center text-sm font-normal",
+        )}
       >
-        {withTitle && <span className="mr-1">Upload new files</span>}
+        {withTitle && <span className="mr-auto">upload new files</span>}
         {uploading > 0 ? (
           <>
             ({uploaded}&nbsp;ok,{errored}&nbsp;err)&nbsp;of&nbsp;{total}

@@ -39,7 +39,7 @@ body {
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
     --ring: 120 100% 50%;
-    --chart: 217 32.6% 17.5%;
+    --notification: 153 69 42%;
     --radius: 1rem;
   }
 
@@ -63,7 +63,7 @@ body {
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
     --ring: 142.4 71.8% 29.2%;
-    --chart: 217 32.6% 17.5%;
+    --notification: 153 69 42%;
   }
 }
 
@@ -74,6 +74,29 @@ body {
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  /* For Webkit-based browsers (Chrome, Safari and Opera) */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* For IE, Edge and Firefox */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    /* IE and Edge */
+    scrollbar-width: none;
+    /* Firefox */
+  }
+
+  .placeholder-cursor-left::placeholder {
+    text-align: center;
+  }
+
+  .placeholder-cursor-left:placeholder-shown {
+    text-align: left;
   }
 }
 

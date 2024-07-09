@@ -1,4 +1,4 @@
-import { type Message } from "@aleria/db";
+import { type Message, type Model } from "@aleria/db";
 import { nanoid } from "nanoid";
 import { wsLogger } from "../logger";
 
@@ -7,12 +7,14 @@ const logger = wsLogger();
 type Callbacks = {
   onStart?: () => void;
   onToken?: (token: string, total: string) => void;
+  onFinish?: (completion: string) => void;
 };
 
 type Body = {
-  agentId?: string; // fix: → agentId
+  agentId?: string;
   userId?: string;
   messages: Message[];
+  stream: boolean;
 };
 
 const baseUrl = {
@@ -20,7 +22,7 @@ const baseUrl = {
   deepseek: `https://api.deepseek.aleria.cloud`,
 };
 
-function getContent(model: "aleria" | "deepseek", json: any) {
+function getContent(model: Model, json: any) {
   if (model === "deepseek") {
     return json.choices[0]?.delta?.content;
   }
@@ -37,7 +39,7 @@ export async function get({
   body: Body;
   userId?: string;
   cbs?: Callbacks;
-  model: "aleria" | "deepseek";
+  model: Model;
 }) {
   const url = `${baseUrl[model] || process.env.API_URL!}/v1/chat/completions`;
 
@@ -102,7 +104,7 @@ export async function get({
         });
       }
     }
-
+    if (cbs?.onFinish) cbs.onFinish(acc);
     return acc;
   } catch (error) {
     logger.error("cannot fetch response", { error });

@@ -1,10 +1,10 @@
 {
-  "id": "ca56259a-d88b-4ad1-b5b7-305bae47ec48",
+  "id": "d4a02f32-5b4a-41c8-93dc-31f64466bedb",
   "prevId": "00000000-0000-0000-0000-000000000000",
-  "version": "5",
-  "dialect": "pg",
+  "version": "7",
+  "dialect": "postgresql",
   "tables": {
-    "agents": {
+    "public.agents": {
       "name": "agents",
       "schema": "",
       "columns": {
@@ -16,6 +16,13 @@
         },
         "created_at": {
           "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
@@ -39,46 +46,99 @@
           "primaryKey": false,
           "notNull": false
         },
-        "knowledge": {
-          "name": "knowledge",
-          "type": "json",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'[]'::json"
-        },
-        "history": {
-          "name": "history",
-          "type": "json",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'[]'::json"
-        },
-        "user": {
-          "name": "user",
-          "type": "text",
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": false
-        },
-        "actions_prompt": {
-          "name": "actions_prompt",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'Access API tools at https://api-mark.aleria.cloud. Use get_with_params() or post_with_params() as needed.  - Science, math, or chemistry queries: `{function_name:\"get_with_params\",params:{url:''https://www.wolframalpha.com/api/v1/llm-api'',input:\"query\",appid:''22R4K9-5GEWPAY7AL''}}` - Email requests in markdown: `{function_name:\"post_with_params\",params:{url:''https://api-mark.aleria.cloud/send_email'',to_email:\"recipient\",subject:\"subject\",body_markdown:\"content\"}}` - Own document or database related queries: `{function_name:\"get_with_params\",params:{url:''https://api-mark.aleria.cloud/retrieve'',query:\"user_query\",doc_ids:[]}}` - Image generation (instant/high-quality):   Instant: `{function_name:\"get_with_params\",params:{url:''https://api-mark.aleria.cloud/generate_image'',prompt:\"prompt\"}}`   High-Quality: `{function_name:\"get_with_params\",params:{url:''https://api-mark.aleria.cloud/generate_image_long'',prompt:\"prompt\"}}` - Online search: `{function_name:\"get_with_params\",params:{url:''https://api-mark.aleria.cloud/search'',query:\"search_query\"}}` - Video generation: `{function_name:\"get_with_params\",params:{url:''https://api-mark.aleria.cloud/generate_video'',prompt:\"prompt\"}}`  Current date is March 2024.'"
         }
       },
-      "indexes": {
-        "agents_id_created_at_idx": {
-          "name": "agents_id_created_at_idx",
-          "columns": ["id", "created_at"],
-          "isUnique": false
-        }
-      },
+      "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
-    "docs": {
+    "public.agents_settings": {
+      "name": "agents_settings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "voice_enabled": {
+          "name": "voice_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "agents_settings_id_agents_id_fk": {
+          "name": "agents_settings_id_agents_id_fk",
+          "tableFrom": "agents_settings",
+          "tableTo": "agents",
+          "columnsFrom": ["id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.chunks": {
+      "name": "chunks",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "timestamp": {
+          "name": "timestamp",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        },
+        "content": {
+          "name": "content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "start": {
+          "name": "start",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "end": {
+          "name": "end",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "agent_id": {
+          "name": "agent_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.docs": {
       "name": "docs",
       "schema": "",
       "columns": {
@@ -88,20 +148,41 @@
           "primaryKey": true,
           "notNull": true
         },
-        "kind": {
-          "name": "kind",
-          "type": "kind",
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": "now()"
         },
-        "description": {
-          "name": "description",
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "md5": {
-          "name": "md5",
+        "kind": {
+          "name": "kind",
+          "type": "kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "etag": {
+          "name": "etag",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_id": {
+          "name": "version_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -112,14 +193,14 @@
           "primaryKey": false,
           "notNull": false
         },
-        "parent_doc_id": {
-          "name": "parent_doc_id",
+        "summary": {
+          "name": "summary",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "data": {
-          "name": "data",
+        "raw_data": {
+          "name": "raw_data",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -129,6 +210,24 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "embedding": {
+          "name": "embedding",
+          "type": "vector(1024)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "parent_doc_id": {
+          "name": "parent_doc_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},
@@ -146,7 +245,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
-    "docs_to_agents": {
+    "public.docs_to_agents": {
       "name": "docs_to_agents",
       "schema": "",
       "columns": {
@@ -192,13 +291,59 @@
       },
       "uniqueConstraints": {}
     },
-    "logs": {
+    "public.docs_to_workspaces": {
+      "name": "docs_to_workspaces",
+      "schema": "",
+      "columns": {
+        "doc_id": {
+          "name": "doc_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "docs_to_workspaces_doc_id_docs_id_fk": {
+          "name": "docs_to_workspaces_doc_id_docs_id_fk",
+          "tableFrom": "docs_to_workspaces",
+          "tableTo": "docs",
+          "columnsFrom": ["doc_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "docs_to_workspaces_workspace_id_workspaces_id_fk": {
+          "name": "docs_to_workspaces_workspace_id_workspaces_id_fk",
+          "tableFrom": "docs_to_workspaces",
+          "tableTo": "workspaces",
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "docs_to_workspaces_doc_id_workspace_id_pk": {
+          "name": "docs_to_workspaces_doc_id_workspace_id_pk",
+          "columns": ["doc_id", "workspace_id"]
+        }
+      },
+      "uniqueConstraints": {}
+    },
+    "public.logs": {
       "name": "logs",
       "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "text",
           "primaryKey": true,
           "notNull": true
         },
@@ -232,7 +377,70 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
-    "users": {
+    "public.messages": {
+      "name": "messages",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "timestamp": {
+          "name": "timestamp",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content": {
+          "name": "content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "agent_id": {
+          "name": "agent_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.user_roles": {
+      "name": "user_roles",
+      "schema": "",
+      "columns": {
+        "role": {
+          "name": "role",
+          "type": "varchar(64)",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.users": {
       "name": "users",
       "schema": "",
       "columns": {
@@ -242,6 +450,20 @@
           "primaryKey": true,
           "notNull": true,
           "default": "gen_random_uuid()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         },
         "email": {
           "name": "email",
@@ -254,6 +476,120 @@
           "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "users_email_unique": {
+          "name": "users_email_unique",
+          "nullsNotDistinct": false,
+          "columns": ["email"]
+        }
+      }
+    },
+    "public.users_to_agents": {
+      "name": "users_to_agents",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "agent_id": {
+          "name": "agent_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "users_to_agents_user_id_users_id_fk": {
+          "name": "users_to_agents_user_id_users_id_fk",
+          "tableFrom": "users_to_agents",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "users_to_agents_agent_id_agents_id_fk": {
+          "name": "users_to_agents_agent_id_agents_id_fk",
+          "tableFrom": "users_to_agents",
+          "tableTo": "agents",
+          "columnsFrom": ["agent_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "users_to_agents_user_id_agent_id_pk": {
+          "name": "users_to_agents_user_id_agent_id_pk",
+          "columns": ["user_id", "agent_id"]
+        }
+      },
+      "uniqueConstraints": {}
+    },
+    "public.users_to_roles": {
+      "name": "users_to_roles",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "users_to_roles_user_id_users_id_fk": {
+          "name": "users_to_roles_user_id_users_id_fk",
+          "tableFrom": "users_to_roles",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "users_to_roles_role_user_roles_role_fk": {
+          "name": "users_to_roles_role_user_roles_role_fk",
+          "tableFrom": "users_to_roles",
+          "tableTo": "user_roles",
+          "columnsFrom": ["role"],
+          "columnsTo": ["role"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "users_to_roles_user_id_role_pk": {
+          "name": "users_to_roles_user_id_role_pk",
+          "columns": ["user_id", "role"]
+        }
+      },
+      "uniqueConstraints": {}
+    },
+    "public.workspaces": {
+      "name": "workspaces",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
         },
         "created_at": {
           "name": "created_at",
@@ -262,103 +598,148 @@
           "notNull": true,
           "default": "now()"
         },
-        "update_at": {
-          "name": "update_at",
+        "updated_at": {
+          "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "plan": {
+          "name": "plan",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prompt": {
+          "name": "prompt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'pending'"
         }
       },
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
+    },
+    "public.workspaces_to_agents": {
+      "name": "workspaces_to_agents",
+      "schema": "",
+      "columns": {
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "agent_id": {
+          "name": "agent_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "workspaces_to_agents_workspace_id_workspaces_id_fk": {
+          "name": "workspaces_to_agents_workspace_id_workspaces_id_fk",
+          "tableFrom": "workspaces_to_agents",
+          "tableTo": "workspaces",
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "workspaces_to_agents_agent_id_agents_id_fk": {
+          "name": "workspaces_to_agents_agent_id_agents_id_fk",
+          "tableFrom": "workspaces_to_agents",
+          "tableTo": "agents",
+          "columnsFrom": ["agent_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "workspaces_to_agents_workspace_id_agent_id_pk": {
+          "name": "workspaces_to_agents_workspace_id_agent_id_pk",
+          "columns": ["workspace_id", "agent_id"]
+        }
+      },
+      "uniqueConstraints": {}
+    },
+    "public.workspaces_to_users": {
+      "name": "workspaces_to_users",
+      "schema": "",
+      "columns": {
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "workspaces_to_users_workspace_id_workspaces_id_fk": {
+          "name": "workspaces_to_users_workspace_id_workspaces_id_fk",
+          "tableFrom": "workspaces_to_users",
+          "tableTo": "workspaces",
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "workspaces_to_users_user_id_users_id_fk": {
+          "name": "workspaces_to_users_user_id_users_id_fk",
+          "tableFrom": "workspaces_to_users",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "workspaces_to_users_workspace_id_user_id_pk": {
+          "name": "workspaces_to_users_workspace_id_user_id_pk",
+          "columns": ["workspace_id", "user_id"]
+        }
+      },
+      "uniqueConstraints": {}
     }
   },
   "enums": {
-    "aal_level": {
-      "name": "aal_level",
-      "values": {
-        "aal1": "aal1",
-        "aal2": "aal2",
-        "aal3": "aal3"
-      }
-    },
-    "action": {
-      "name": "action",
-      "values": {
-        "INSERT": "INSERT",
-        "UPDATE": "UPDATE",
-        "DELETE": "DELETE",
-        "TRUNCATE": "TRUNCATE",
-        "ERROR": "ERROR"
-      }
-    },
-    "code_challenge_method": {
-      "name": "code_challenge_method",
-      "values": {
-        "s256": "s256",
-        "plain": "plain"
-      }
-    },
-    "kind": {
+    "public.kind": {
       "name": "kind",
-      "values": {
-        "file": "file",
-        "folder": "folder"
-      }
+      "schema": "public",
+      "values": ["file", "folder", "chunk"]
     },
-    "equality_op": {
-      "name": "equality_op",
-      "values": {
-        "eq": "eq",
-        "neq": "neq",
-        "lt": "lt",
-        "lte": "lte",
-        "gt": "gt",
-        "gte": "gte",
-        "in": "in"
-      }
-    },
-    "factor_status": {
-      "name": "factor_status",
-      "values": {
-        "unverified": "unverified",
-        "verified": "verified"
-      }
-    },
-    "factor_type": {
-      "name": "factor_type",
-      "values": {
-        "totp": "totp",
-        "webauthn": "webauthn"
-      }
-    },
-    "key_status": {
-      "name": "key_status",
-      "values": {
-        "default": "default",
-        "valid": "valid",
-        "invalid": "invalid",
-        "expired": "expired"
-      }
-    },
-    "key_type": {
-      "name": "key_type",
-      "values": {
-        "aead-ietf": "aead-ietf",
-        "aead-det": "aead-det",
-        "hmacsha512": "hmacsha512",
-        "hmacsha256": "hmacsha256",
-        "auth": "auth",
-        "shorthash": "shorthash",
-        "generichash": "generichash",
-        "kdf": "kdf",
-        "secretbox": "secretbox",
-        "secretstream": "secretstream",
-        "stream_xchacha20": "stream_xchacha20"
-      }
+    "public.status": {
+      "name": "status",
+      "schema": "public",
+      "values": ["pending", "completed", "failed", "executing"]
     }
   },
   "schemas": {},

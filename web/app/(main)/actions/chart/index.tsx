@@ -1,17 +1,13 @@
 "use client";
 
+import { LoaderOrTitle } from "@/app/(main)/actions/loader-or-title";
 import { Button } from "@/components/ui/button";
-import {
-  AgCartesianChartOptions,
-  AgChartOptions,
-  AgCharts,
-  AgChartTheme, AgHierarchyChartOptions,
-  AgPolarChartOptions, AgTopologyChartOptions
-} from "ag-charts-community";
+import { AgChartOptionsSeries } from "@/types/common";
+import { AgChartOptions, AgCharts, AgChartTheme } from "ag-charts-community";
 import { AgChartsReact } from "ag-charts-react";
 import html2canvas from "html2canvas";
 import { nanoid } from "nanoid";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const chartTheme: AgChartTheme = {
   baseTheme: "ag-default",
@@ -36,39 +32,44 @@ const chartTheme: AgChartTheme = {
   },
 };
 
-type AgChartOptionsSeries =
-  | AgCartesianChartOptions["series"]
-  | AgPolarChartOptions["series"]
-  | AgHierarchyChartOptions["series"]
-  | AgTopologyChartOptions["series"]
-  | undefined;
-
-type Params = {
-  data: any;
+type Result = {
+  data: unknown;
   series: AgChartOptionsSeries;
-}
+};
 
-export const RenderChart = ({ params }: { params: Params }) => {
+const loadingTitle = `Generating chart, wait for it...`;
+
+export const Chart = ({ result }: { result: Result }) => {
   const [copied, setCopied] = useState<boolean>(false);
   const id = nanoid();
-  const { data, series } = params;
-  const chartOptions = {
-    data: data,
-    theme: chartTheme,
-    series: series?.map((series) => {
-      return {
-        ...series,
-        connectMissingData: true,
-      };
-    }),
-    background: {
-      fill: "transparent",
-    },
-  };
+  const isLoading = !result;
+
+  const { data, series } = result || {};
+
+  const chartOptions = useMemo(() => {
+    return {
+      data: data,
+      theme: chartTheme,
+      series: series?.map((series) => {
+        return {
+          ...series,
+          connectMissingData: true,
+        };
+      }),
+      background: {
+        fill: "transparent",
+      },
+    };
+  }, [data, series]);
 
   const [chartSetting, setChartSetting] = useState<AgChartOptions>(
     chartOptions as AgChartOptions,
   );
+
+  useEffect(() => {
+    setChartSetting(chartOptions as AgChartOptions);
+  }, [result, chartOptions]);
+
   const chartRef = useRef<AgChartsReact | null>(null);
 
   const toggleStackedChart = useCallback(() => {
@@ -118,9 +119,13 @@ export const RenderChart = ({ params }: { params: Params }) => {
     }
   };
 
+  if (isLoading) {
+    return <LoaderOrTitle isLoading={isLoading} loadingTitle={loadingTitle} />;
+  }
+
   return (
-    <div className="w-full md:w-3/5 flex flex-col p-3">
-      <div className="flex gap-3 self-center text-muted-foreground">
+    <div className="flex w-full flex-col p-3 md:w-3/5">
+      <div className="text-muted-foreground flex gap-3 self-center">
         <Button onClick={toggleStackedChart} size="sm" variant="outline">
           Stack data
         </Button>

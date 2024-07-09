@@ -21,6 +21,8 @@ export const sendEvent = async (
 
     return await response.json();
   } catch (err) {
-    console.log(`error sending event: ${err}`);
+    console.log(
+      `error sending ${process.env.WS_API_URL}/send-event-${scope} event: ${err}`,
+    );
   }
 };

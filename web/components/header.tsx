@@ -1,245 +1,248 @@
-import { Button } from "@/components/ui/button";
-import { Agent } from "@/types/common";
+"use client";
 
+import { createNewAgent } from "@/app/actions";
+import { signOut } from "@/app/auth/actions";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
+  Menubar,
+  MenubarContent,
+  MenubarItem,
+  MenubarLabel,
+  MenubarMenu,
+  MenubarSeparator,
+  MenubarSub,
+  MenubarSubContent,
+  MenubarSubTrigger,
+  MenubarTrigger,
+} from "@/components/ui/menubar";
+import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
-
-import { updateSettings } from "@/app/(main)/agents/actions";
+import { Agent, User, Workspace } from "@/types/common";
+import groupBy from "lodash/groupBy";
 import {
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
-import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
-import {
-  AudioWaveform,
-  FileClock,
-  Folder,
-  MoreVertical,
-  Podcast,
-  SidebarIcon,
-  Trash2,
-  UserPlus2,
-  Wrench,
-  X,
+  Ban,
+  ChevronRight,
+  Loader2,
+  LogOut,
+  Moon,
+  Plus,
+  Settings,
+  Sun,
+  TabletSmartphone,
 } from "lucide-react";
+import { useTheme } from "next-themes";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useMemo } from "react";
+import { Connecting } from "./connecting";
+import { Badge } from "./ui/badge";
 
-import { whitelist } from "@/app/auth/whitelist";
-import { Model } from "@/components/chat";
-import { Alert } from "@/components/chat/alert";
-
-import { useSocket } from "@/lib/chat/socket";
-import { Message } from "@aleria/db";
-import { useSession } from "next-auth/react";
-import { toast } from "sonner";
-import { HeaderLink } from "./header-link";
-
-interface Header {
-  agent: Agent;
-  messages: Message[];
-  setMessages: (messages: Message[]) => void;
-  isLoading: boolean;
-  isVoiceActivated: boolean;
-  setVoiceActivated: (is: boolean) => void;
-  model?: Model;
-  setModel?: (model: Model) => void;
+function createTitle(agent: Agent): string {
+  return new Date(agent.createdAt ?? "").toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    weekday: "short",
+  });
 }
 
-export function Header({
-  agent,
-  messages,
-  isLoading,
-  isVoiceActivated,
-  setVoiceActivated,
-  model,
-  setModel,
-}: Header) {
-  const { name, id } = agent;
+function groupByDateTitle(agents: Agent[]) {
+  return groupBy(agents, (agent) => {
+    return createTitle(agent);
+  });
+}
 
-  const { data: session } = useSession();
-  const socket = useSocket();
+const pendingBadge = (
+  <span className="relative ml-1 flex h-1.5 w-1.5 items-center justify-center">
+    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75"></span>
+    <span className="relative inline-flex h-1 w-1 rounded-full bg-blue-500"></span>
+  </span>
+);
 
-  async function onClear() {
-    try {
-      const payload = {
-        event: "chat:cleared",
-        agentId: id,
-        payload: {
-          agentId: id,
-        },
-      };
-      socket.send?.("chat:cleared", payload);
-    } catch (err) {
-      console.log("error occured while clearing history: ", err);
-      throw err;
-    }
-  }
+const IconByStatus = {
+  pending: pendingBadge,
+  completed: <ChevronRight size={14} />,
+  failed: <Ban size={14} className="text-red-500" />,
+  executing: <Loader2 size={14} className="text-primary animate-spin" />,
+};
 
-  async function onDelete() {
-    try {
-      const payload = {
-        event: "agent:deleted",
-        agentId: id,
-        payload: {
-          agentId: id,
-        },
-      };
-      socket.send?.("agent:deleted", payload);
-    } catch (err) {
-      console.log("error occured while clearing history: ", err);
-      throw err;
-    }
-  }
-
-  async function updateVoiceSetting() {
-    setVoiceActivated(!isVoiceActivated);
-
-    updateSettings(id, { voiceEnabled: !isVoiceActivated });
-  }
-
-  const copyToClipboard = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch (error) {
-      console.error("Failed to copy text: ", error);
-    }
-  };
-
-  const handleCopyClick = () => {
-    const port = window.location.port ? `:${window.location.port}` : "";
-    const joinLink = `${window.location.protocol}//${window.location.hostname}${port}/agents/${agent.id}/join`;
-    copyToClipboard(joinLink);
-    toast.success("Invite link copied!");
-  };
-
-  const isWhitelisted =
-    session && whitelist.includes(session.user?.email || "");
+const UserMenu = ({ email }: { email: string }) => {
+  const { setTheme } = useTheme();
+  const [logout, isLoading] = useServerAction<void, void>(signOut);
 
   return (
-    <div className="border-border/50 bg-background flex flex-row justify-between border-b px-4 py-1 backdrop-blur-md">
-      <div className="flex items-center justify-end gap-2">
-        <Button
-          asChild
-          size="icon"
-          variant="ghost"
-          className="-ml-2 flex md:hidden"
-        >
-          <Link href={"/agents"}>
-            <SidebarIcon size={20} />
-          </Link>
-        </Button>
-        <Link href={`/agents/${id}`}>
-          <h1 className="max-w-36 overflow-hidden text-ellipsis whitespace-nowrap text-lg font-bold md:max-w-max md:overflow-auto md:text-2xl">
-            {name}
-          </h1>
-        </Link>
-      </div>
-      <div className="flex flex-row items-center justify-end gap-1">
-        {isWhitelisted && (
-          <Select value={model} onValueChange={setModel}>
-            <SelectTrigger className="h-8 w-fit gap-1 border-none bg-transparent py-0 font-medium outline-none focus-visible:ring-transparent">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="aleria">Aleria</SelectItem>
-              <SelectItem value="deepseek">Aleria 🅰️</SelectItem>
-            </SelectContent>
-          </Select>
+    <MenubarMenu>
+      <MenubarTrigger disabled={isLoading}>
+        {isLoading ? (
+          <p className={cn(isLoading && "animate-pulse")}>Logging out...</p>
+        ) : (
+          email
         )}
-        {model === "aleria" && (
-          <>
-            <Button size="sm" variant="ghost" onClick={handleCopyClick}>
-              <UserPlus2 size={16} className="md:mr-2" />
-              <span className="hidden md:block">Invite</span>
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => updateVoiceSetting()}
+      </MenubarTrigger>
+      <MenubarContent className="bg-background">
+        <MenubarSub>
+          <MenubarSubTrigger>
+            <Sun size={16} className="mr-1 block dark:hidden" />
+            <Moon size={16} className="mr-1 hidden dark:block" />
+            Toggle theme
+          </MenubarSubTrigger>
+          <MenubarSubContent className="bg-background">
+            <MenubarItem onClick={() => setTheme("light")}>
+              <Sun size={16} className="mr-1" /> Light
+            </MenubarItem>
+            <MenubarItem onClick={() => setTheme("dark")}>
+              <Moon size={16} className="mr-1" /> Dark
+            </MenubarItem>
+            <MenubarItem onClick={() => setTheme("system")}>
+              <Settings size={16} className="mr-1" /> System
+            </MenubarItem>
+          </MenubarSubContent>
+        </MenubarSub>
+        <MenubarSeparator />
+        <MenubarItem asChild>
+          <Link href="/me/devices">
+            <TabletSmartphone size={16} className="mr-1" />
+            Devices
+          </Link>
+        </MenubarItem>
+        <MenubarSeparator />
+        <MenubarItem onClick={async () => await logout()}>
+          <LogOut size={16} className="mr-1" /> Logout
+        </MenubarItem>
+      </MenubarContent>
+    </MenubarMenu>
+  );
+};
+
+export function Header({
+  agents,
+  user,
+  workspaces,
+}: {
+  workspaces: Workspace[];
+  agents: Agent[];
+  user: User;
+}) {
+  const pathname = usePathname();
+  const groupedAgents = useMemo(() => groupByDateTitle(agents), [agents]);
+
+  return (
+    <header className="bg-background/80 fixed left-0 right-0 top-0 z-50 backdrop-blur-sm">
+      <div className="flex w-full items-center justify-between px-1 md:container md:px-5">
+        <Menubar className="rounded-none border-none bg-transparent">
+          <MenubarMenu>
+            <MenubarLabel
+              className={cn(pathname.startsWith("/feed") && "text-primary")}
+              asChild
+            >
+              <Link href="/feed">aleria</Link>
+            </MenubarLabel>
+          </MenubarMenu>
+          <MenubarMenu>
+            <MenubarTrigger
               className={cn(
-                isVoiceActivated && "text-primary hover:text-primary",
+                pathname.startsWith("/workspaces") && "text-primary",
               )}
             >
-              <AudioWaveform size={16} className="md:mr-2" />
-              <span className="hidden md:block">Voice</span>
-            </Button>
-            {isWhitelisted && (
-              <HeaderLink href={`/agents/${id}/stream`}>
-                <Podcast size={16} className="md:mr-2" />
-                <span className="hidden md:block">Streaming</span>
-              </HeaderLink>
-            )}
-            <HeaderLink href={`/agents/${id}/dataroom`}>
-              <Folder size={16} className="md:mr-2" />
-              <span className="hidden md:block">Data</span>
-            </HeaderLink>
-          </>
-        )}
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="-mr-2">
-              <MoreVertical size={16} />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {model === "aleria" && (
-              <DropdownMenuItem asChild>
-                <Link href={`/agents/${id}/edit`} className="flex items-center">
-                  <Wrench size={16} className="mr-2" />
-                  Customize
+              Workspaces
+            </MenubarTrigger>
+            <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-96 overflow-scroll">
+              <MenubarItem asChild>
+                <Link href="/workspaces/create">
+                  <span className="mr-3 text-center">
+                    <Plus size={16} />
+                  </span>
+                  Add New Workspace
                 </Link>
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuItem asChild>
-              <Link href={`/logs/agentId:${id}`} className="flex items-center">
-                <FileClock size={16} className="mr-2" />
-                Inspect logs
-              </Link>
-            </DropdownMenuItem>
-            {messages && messages.length > 0 && (
-              <DropdownMenuItem
-                onSelect={(e) => e.preventDefault()}
-                disabled={isLoading}
-              >
-                <Alert
-                  btn={
-                    <div className="flex items-center">
-                      <X size={16} className="mr-2" />
-                      Clear history
-                    </div>
-                  }
-                  title="Do you really want to clear chat?"
-                  onAccept={onClear}
-                />
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuItem
-              onSelect={(e) => e.preventDefault()}
-              disabled={isLoading}
+              </MenubarItem>
+
+              {workspaces.length > 0 && <MenubarSeparator />}
+
+              {workspaces.map((workspace) => {
+                const icon = workspace.status
+                  ? IconByStatus[workspace.status]
+                  : null;
+
+                return (
+                  <MenubarItem key={workspace.id} asChild>
+                    <Link
+                      href={`/workspaces/${workspace.id}`}
+                      className={cn(
+                        pathname.startsWith(`/workspaces/${workspace.id}`) &&
+                          "text-primary",
+                      )}
+                    >
+                      <span className="mr-3 text-center">{icon}</span>
+                      {workspace.name}
+                    </Link>
+                  </MenubarItem>
+                );
+              })}
+            </MenubarContent>
+          </MenubarMenu>
+          <MenubarMenu>
+            <MenubarTrigger
+              className={cn(pathname.startsWith("/agents") && "text-primary")}
             >
-              <Alert
-                btn={
-                  <button className="flex items-center">
-                    <Trash2 size={16} className="mr-2" />
-                    Delete agent
-                  </button>
-                }
-                title="Do you really want to delete this agent?"
-                onAccept={async () => await onDelete()}
-              />
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              Agents
+            </MenubarTrigger>
+            <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-96 overflow-scroll">
+              <MenubarItem onClick={async () => await createNewAgent()}>
+                <span className="mr-3 text-center">
+                  <Plus size={16} />
+                </span>
+                Add New Agent
+              </MenubarItem>
+              {agents.length > 0 && <MenubarSeparator />}
+              {Object.entries(groupedAgents).map(([date, agents]) => {
+                return (
+                  <div key={date} className="mb-2">
+                    <MenubarItem disabled className="text-xs text-gray-400">
+                      {date}
+                    </MenubarItem>
+                    {agents.map((agent: Agent) => (
+                      <MenubarItem key={agent.id} asChild inset>
+                        <Link
+                          href={`/agents/${agent.id}`}
+                          className={cn(
+                            pathname.startsWith(`/agents/${agent.id}`) &&
+                              "text-primary",
+                          )}
+                        >
+                          {agent.name}
+
+                          {user.id !== agent.userId && (
+                            <Badge
+                              className="ml-1 font-normal"
+                              variant="outline"
+                            >
+                              shared
+                            </Badge>
+                          )}
+                        </Link>
+                      </MenubarItem>
+                    ))}
+                  </div>
+                );
+              })}
+            </MenubarContent>
+          </MenubarMenu>
+          <MenubarMenu>
+            <MenubarLabel
+              className={cn(pathname.includes("dataroom") && "text-primary")}
+              asChild
+            >
+              <Link href="/dataroom">Data Room</Link>
+            </MenubarLabel>
+          </MenubarMenu>
+        </Menubar>
+        <Menubar className="rounded-none border-none bg-transparent">
+          <MenubarMenu>
+            <MenubarTrigger>
+              <Connecting />
+            </MenubarTrigger>
+          </MenubarMenu>
+          <UserMenu email={user.email} />
+        </Menubar>
       </div>
-    </div>
+    </header>
   );
 }

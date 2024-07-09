@@ -7,18 +7,17 @@ import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { redirect } from "next/navigation";
 
 export async function editAgent(agent: Agent, formData: FormData) {
-  const name = formData.get("name");
+  const name = formData.get("name") as string;
 
   try {
     await updateAgent(agent.id, {
       ...agent,
-      name: name as string,
-      actionsPrompt: "" as string,
+      name,
     });
 
     await sendEvent(
       {
-        event: "agent:actions-edited",
+        event: "agent_actions-edited",
         agentId: agent.id,
         payload: {
           agentId: agent.id,

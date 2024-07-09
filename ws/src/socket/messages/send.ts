@@ -1,43 +1,73 @@
-import * as actions from "@aleria/actions";
-import { add, get as getMessages, update } from "@aleria/db";
+import { availableActions } from "@aleria/actions/prompts/actions";
+import {
+  add,
+  getFeed,
+  get as getMessages,
+  update,
+  type Message,
+  type Model,
+} from "@aleria/db";
 import { get as getChat } from "@aleria/ws/src/chat/get";
+import { getRequest } from "@aleria/ws/src/chat/getRequest";
+import { wsLogger } from "@aleria/ws/src/logger";
+import { flatten } from "lodash";
 import { nanoid } from "nanoid";
 import { Server } from "socket.io";
-import { getRequest } from "../../chat/getRequest";
-import { wsLogger } from "../../logger";
 
 type Props = {
   io: Server;
   request: {
     id?: string;
-    agentId: string;
+    agentId: string | null;
     message: string;
     role: string;
     userId?: string;
     withActions?: boolean;
-    model: "aleria" | "deepseek";
+    model?: Model;
+    additionalSysPrompt?: string;
   };
 };
 
+export const onMessageSend =
+  (userId: string, io: Server) => async (payload: any) => {
+    const logger = wsLogger({ id: userId });
+    console.log({ payload });
+
+    try {
+      const withUserId = { ...payload, userId };
+
+      await sendMessage({ io, request: withUserId });
+    } catch (e) {
+      logger.error(`message:send error:`, { e });
+    }
+  };
+
 export async function sendMessage({ io, request }: Props) {
   const {
-    agentId,
+    agentId = null,
     message,
     userId,
     role = "user",
     withActions,
-    model,
+    model = "aleria",
   } = request;
 
   const logger = wsLogger({ id: userId! });
-
   const incomingMessageId = request.id || nanoid();
 
   const emit = (eventName: string, payload?: any) => {
-    io.to(`agent-${agentId}`).emit(eventName, payload);
+    if (agentId === null) {
+      io.to(`user-${userId}`).emit(eventName, payload);
+    } else {
+      io.in(`user-${userId}`).socketsJoin(`agent-${agentId}`);
+      io.to(`agent-${agentId}`).emit(eventName, payload);
+    }
   };
 
-  const messages = await getMessages(agentId);
+  const messages =
+    agentId === null ? await getFeed(userId) : await getMessages(agentId);
+
+  const history = flatten(messages?.map(({ messages }) => messages));
 
   if (!request.id) {
     await add({
@@ -52,19 +82,20 @@ export async function sendMessage({ io, request }: Props) {
       content: message,
       id: request.id,
       agentId,
+      userId,
       role,
     });
   }
 
-  emit("message:new");
+  emit("message_new");
 
   const body = await getRequest({
-    agentId,
-    messages,
+    messages: history as Message[],
     message: { role, content: message },
     withActions,
+    userId,
+    agentId,
   });
-
   const responseMessageId = nanoid();
 
   const content = await getChat({
@@ -78,13 +109,14 @@ export async function sendMessage({ io, request }: Props) {
           agentId,
           role: "assistant",
           content: "",
+          userId,
         });
 
-        emit("message:stream-started", { agentId, id: responseMessageId });
+        emit("message_stream-started", { agentId, id: responseMessageId });
       },
 
       onToken: (token, acc) => {
-        emit("message:stream-chunk", {
+        emit("message_stream-chunk", {
           id: responseMessageId,
           agentId,
           token,
@@ -109,7 +141,7 @@ export async function sendMessage({ io, request }: Props) {
 
       logger.debug("response message", { res });
 
-      emit("message:stream-finish", responseMessage);
+      emit("message_stream-finish", responseMessage);
     } catch (e) {
       logger.error("onFinish error: ", { e });
     }
@@ -126,7 +158,7 @@ export async function sendMessage({ io, request }: Props) {
     for (const { name, params } of calls) {
       const actionMessageId = nanoid();
 
-      emit("message:stream-started", { id: actionMessageId });
+      emit("message_stream-started", { id: actionMessageId });
 
       const actionMessage = {
         id: actionMessageId,
@@ -135,30 +167,33 @@ export async function sendMessage({ io, request }: Props) {
         }),
         agentId,
         role: name,
+        userId,
       };
 
       await add(actionMessage);
-      emit("message:new");
+      emit("message_new");
 
       logger.debug(`requested action ${name} with params`, params);
 
-      const result = await (actions as any)[name]?.action(params);
-      logger.debug("executed action", { name, params, result });
-
-      sendMessage({
-        io,
-        request: {
-          model,
-          id: actionMessageId,
-          agentId,
-          role: name,
-          message: JSON.stringify({
+      if (availableActions.includes(name)) {
+        await fetch(`${process.env.ACTIONS_URL}/${name}`, {
+          method: "POST",
+          body: JSON.stringify({
             params,
-            result,
+            agentId,
+            userId,
+            actionMessageId,
+            model,
+            name,
+            requestId: responseMessageId,
           }),
-          withActions: false,
-        },
-      });
+          headers: {
+            Accept: "application/json",
+          },
+        });
+      }
+
+      logger.debug("executed action", { name, params });
     }
 
     logger.debug("executed actions", { calls });

@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Check, Copy } from "lucide-react";
 import { PropsWithChildren, ReactElement, useEffect, useState } from "react";
@@ -24,8 +26,8 @@ export const Pre = ({ children }: PropsWithChildren) => {
   );
 
   return (
-    <div className="relative not-prose">
-      <div className="text-xs pl-2 pr-0 text-muted-foreground flex items-center justify-between absolute right-2 top-2">
+    <div className="not-prose relative">
+      <div className="text-muted-foreground absolute right-2 top-2 flex items-center justify-between pl-2 pr-0 text-xs">
         <Button
           size="sm"
           variant="ghost"
@@ -64,7 +66,7 @@ export const CodeBlock = ({
         language={match[1]}
         showLineNumbers
         style={theme}
-        className="not-prose !text-sm !rounded-2xl !-mt-2 !-mx-3 !-m-0"
+        className="not-prose !-m-0 !-mx-3 !-mt-2 !rounded-2xl !text-sm"
       >
         {String(children).replace(/\n$/, "")}
       </SyntaxHighlighter>

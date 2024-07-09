@@ -40,7 +40,7 @@ export async function deleteAgent(agentId: string) {
   if (agentId) {
     try {
       const params = {
-        event: "agent:deleted",
+        event: "agent_deleted",
         agentId,
         payload: {
           agentId,
@@ -77,19 +77,47 @@ type Settings = {
   voiceEnabled: boolean;
 };
 
-export async function updateSettings(id: string, settings: Settings) {
+export async function updateSettings(
+  id: string | undefined,
+  settings: Settings,
+) {
   try {
-    const res = await db
-      .update(agentsSettings)
-      .set(settings)
-      .where(eq(agentsSettings.agentId, id));
+    if (id) {
+      const res = await db
+        .update(agentsSettings)
+        .set(settings)
+        .where(eq(agentsSettings.agentId, id));
 
-    console.log({ res });
-    revalidatePath("/agents/" + id);
+      console.log({ res });
+      revalidatePath("/agents/" + id);
 
-    return res;
+      return res;
+    }
   } catch (e) {
     logger.error("failed update settings", { e });
+  }
+}
+
+export async function updateMemory(
+  userId: string | null | undefined,
+  messageIds: string[],
+) {
+  try {
+    if (userId) {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_JOBS_API_URL}/summarize/${userId}`,
+        {
+          method: "POST",
+          body: JSON.stringify({ messageIds }),
+          headers: {
+            Accept: "application/json",
+          },
+        },
+      );
+      logger.log("sent history for summarize: ", { response });
+    }
+  } catch (err) {
+    logger.error("error updating memory: ", { err });
   }
 }
 

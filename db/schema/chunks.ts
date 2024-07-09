@@ -1,12 +1,18 @@
-import { pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { nanoid } from "nanoid";
 
 export const chunks = pgTable("chunks", {
-  id: serial("id").primaryKey(),
+  id: text("id")
+    .primaryKey()
+    .notNull()
+    .$defaultFn(() => nanoid()),
   timestamp: timestamp("timestamp", {
     withTimezone: true,
   }).defaultNow(),
-  agentId: text("agent_id").notNull(),
+
   content: text("content").notNull(),
   start: text("start"),
   end: text("end"),
+
+  agentId: text("agent_id").notNull(),
 });

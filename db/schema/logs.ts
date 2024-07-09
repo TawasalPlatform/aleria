@@ -1,7 +1,11 @@
-import { json, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { json, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { nanoid } from "nanoid";
 
 export const logs = pgTable("logs", {
-  id: serial("id").primaryKey(),
+  id: text("id")
+    .primaryKey()
+    .notNull()
+    .$defaultFn(() => nanoid()),
   timestamp: timestamp("timestamp", {
     withTimezone: true,
     mode: "string",

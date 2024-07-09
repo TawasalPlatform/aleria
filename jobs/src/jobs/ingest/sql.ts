@@ -81,7 +81,7 @@ export const insertSqlJob = client.defineJob({
     await io.runTask(`sending event ${fileName} processed`, async () => {
       await sendEvent(
         {
-          event: "dataroom:summarized",
+          event: "dataroom_summarized",
           user_id: userId,
           payload: {
             user_id: userId,

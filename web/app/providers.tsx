@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import CustomDndProvider from "@/components/dnd-provider";
 import { ThemeProvider } from "@/components/theme-provider";
-import { SocketProvider } from "@/lib/chat/socket";
+import { SocketProvider } from "@/lib/socket/client";
 import { TriggerProvider } from "@trigger.dev/react";
 import { SessionProvider } from "next-auth/react";
 import { PropsWithChildren } from "react";

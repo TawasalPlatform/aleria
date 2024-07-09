@@ -9,7 +9,7 @@ export default async function LogsPage({
   const { logs } = (await getLogs(params.query)) || [];
 
   return (
-    <section className="w-full p-4">
+    <section className="h-screen w-full p-4 pt-14">
       <LogsTable rows={logs} />
     </section>
   );

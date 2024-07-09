@@ -3,10 +3,10 @@ import Image from "next/image";
 
 export default async function Agents() {
   return (
-    <div className="pwa:h-screen w-full h-dvh sm:h-full sm:overflow-scroll hidden md:flex">
+    <div className="pwa:h-screen hidden h-dvh w-full sm:h-full sm:overflow-scroll md:flex">
       <Image
         src={bg}
-        className="bg-no-repeat bg-center mx-auto select-none"
+        className="mx-auto select-none bg-center bg-no-repeat"
         width={150}
         height={150}
         alt="bg"

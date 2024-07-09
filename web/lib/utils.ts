@@ -76,3 +76,23 @@ export function removeFilenameAndUserId(path: string) {
 
   return newPath + "/";
 }
+
+export function isValidJsonString(jsonString: string) {
+  if (!(jsonString && typeof jsonString === "string")) {
+    return false; // Ensure the input is a string
+  }
+  try {
+    JSON.parse(jsonString);
+    return true; // Parsing succeeded, so it's valid JSON
+  } catch (error) {
+    return false; // Parsing failed, so it's not valid JSON
+  }
+}
+
+export const copyToClipboard = async (text: string) => {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (error) {
+    console.error("Failed to copy text: ", error);
+  }
+};

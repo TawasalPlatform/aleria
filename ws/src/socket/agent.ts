@@ -19,7 +19,7 @@ export const onAgentDeleted =
         await tx.delete(agents).where(eq(agents.id, payload.agentId));
       });
 
-      io.to(`agent-${payload.agentId}`).emit("agent:deleted", payload);
+      io.to(`agent-${payload.agentId}`).emit("agent_deleted", payload);
     } catch (e) {
       logger.error("on agent delete error", { e });
     }

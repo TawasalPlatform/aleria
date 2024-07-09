@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "migrate": "node ./migrate.mjs",
-    "create-migration": "npx drizzle-kit check:pg && npx drizzle-kit generate:pg",
+    "create-migration": "npx drizzle-kit check && npx drizzle-kit generate",
     "drop-migration": "npx drizzle-kit drop",
-    "db-push": "npx drizzle-kit push:pg"
+    "db-push": "npx drizzle-kit push"
   },
   "exports": {
     ".": {
@@ -30,9 +30,12 @@
   "dependencies": {
     "@auth/drizzle-adapter": "^0.8.0",
     "dotenv": "^16.4.5",
+    "drizzle-kit": "^0.22.7",
+    "drizzle-orm": "^0.31.2",
     "nanoid": "^5.0.7",
     "pgvector": "^0.1.8",
-    "postgres": "^3.4.3"
+    "postgres": "^3.4.3",
+    "pg": "8.10.0"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^7.1.0",

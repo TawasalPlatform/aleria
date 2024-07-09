@@ -92,10 +92,11 @@ export const transcriptAudioJob = client.defineJob({
 
     await io.runTask(`insert chunks in db`, async () => {
       const audioChunks = transcript?.segments;
-      audioChunks.map(async (chunk) => {
+      audioChunks?.map(async (chunk) => {
         await db.insert(chunks).values({
+          //@ts-expect-error idk
           content: `${chunk.speaker}: ${chunk.text}`,
-          agentId: agentId,
+          agentId,
           start: chunk?.start,
           end: chunk?.end,
         });
@@ -103,7 +104,7 @@ export const transcriptAudioJob = client.defineJob({
 
       await sendEvent(
         {
-          event: "audio:transcripted",
+          event: "audio_transcripted",
           agentId: agentId,
           payload: {
             fleName: fileName,

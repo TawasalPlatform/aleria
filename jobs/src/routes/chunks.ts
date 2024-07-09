@@ -1,5 +1,4 @@
 import "@/src/jobs";
-import { summarizeContent } from "@/src/jobs";
 import "dotenv/config";
 import { Hono } from "hono";
 

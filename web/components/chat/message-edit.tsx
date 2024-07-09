@@ -1,10 +1,10 @@
 "use client";
 
-import { Model } from "@/components/chat/index";
 import { Textarea } from "@/components/ui/textarea";
-import { useSocket } from "@/lib/chat/socket";
 import logger from "@/lib/logger";
+import { useSocket } from "@/lib/socket/client";
 import { Agent } from "@/types/common";
+import { Model } from "@aleria/db";
 import { Check, X } from "lucide-react";
 import { ChangeEvent, Dispatch, SetStateAction, useState } from "react";
 
@@ -18,28 +18,26 @@ export const MessageEdit = ({
   id?: string;
   content: string;
   setIsEditing: Dispatch<SetStateAction<boolean>>;
-  agent: Agent;
+  agent?: Agent;
   model: Model;
 }) => {
   const [editedContent, setEditedContent] = useState<string>(content);
-  const socket = useSocket();
+  const { socket } = useSocket();
 
   const handleSaveEdited = async () => {
     if (editedContent !== content && editedContent.length > 0) {
-      if (agent && content) {
-        try {
-          setIsEditing(false);
-          const payload = {
-            agentId: agent.id,
-            content: editedContent,
-            messageId: id,
-            model: model,
-          };
-          socket.send?.("message:edited", payload);
-        } catch (error) {
-          logger.error("error occured while setting new history: ", { error });
-          throw error;
-        }
+      try {
+        setIsEditing(false);
+        const payload = {
+          agentId: agent?.id,
+          content: editedContent,
+          messageId: id,
+          model: model,
+        };
+        socket?.emit("message_edited", payload);
+      } catch (error) {
+        logger.error("error occured while setting new history: ", { error });
+        throw error;
       }
     }
     setIsEditing(false);

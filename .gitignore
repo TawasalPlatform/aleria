@@ -12,6 +12,7 @@ api/report.csv
 .env.db
 .env.trigger
 .env.minio
+.env.actions
 
 node_modules
 

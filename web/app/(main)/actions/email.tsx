@@ -11,9 +11,9 @@ type Result = {
 };
 
 type Params = {
-  to_email: string;
+  to: string;
   subject: string;
-  body_markdown: string;
+  body: string;
 };
 
 export const Email = ({
@@ -29,9 +29,9 @@ export const Email = ({
       <div className="flex items-start p-4">
         <div className="flex items-start gap-4 text-sm">
           <Avatar>
-            <AvatarImage alt={params?.to_email} />
+            <AvatarImage alt={params?.to} />
             <AvatarFallback>
-              {params?.to_email
+              {params?.to
                 ?.split(" ")
                 .map((chunk: string) => chunk[0])
                 .join("")}
@@ -42,7 +42,7 @@ export const Email = ({
               {params?.subject}
             </p>
             <p className="line-clamp-1 text-xs">
-              <span className="font-medium">To:</span> {params?.to_email}
+              <span className="font-medium">To:</span> {params?.to}
             </p>
           </div>
         </div>
@@ -56,7 +56,7 @@ export const Email = ({
       <Separator />
       <div className="flex-1 whitespace-pre-wrap p-4 text-sm">
         <Markdown className="prose prose-slate prose-sm dark:prose-invert">
-          {params?.body_markdown}
+          {params?.body}
         </Markdown>
       </div>
 

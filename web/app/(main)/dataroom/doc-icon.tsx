@@ -1,7 +1,7 @@
 "use client";
 
 import { useRunDetails } from "@trigger.dev/react";
-import { Cloud, CloudOff, File, Folder, FolderOpen } from "lucide-react";
+import { Cloud, CloudOff, File, Folder, FolderOpen, Link } from "lucide-react";
 
 import { StrippedDoc } from "@aleria/db";
 
@@ -43,6 +43,10 @@ export function Icon({ runId, kind, summary, isOpen }: Props) {
     if (isOpen) return <FolderOpen size={18} className="shrink-0" />;
 
     return <Folder size={18} className="shrink-0" />;
+  }
+
+  if (kind === "url") {
+    return <Link size={18} className="shrink-0" />;
   }
 
   if (summary) {

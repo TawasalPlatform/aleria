@@ -1,8 +1,36 @@
 import { and, count, desc, eq, inArray, ne } from "drizzle-orm";
 import { cosineDistance } from "pgvector/drizzle-orm";
-import { db, docs, docsToAgents } from "..";
+import { db, docs, docsToAgents, docsToWorkspaces, type StrippedDoc } from "..";
 
-export async function getAgentDocs(agentId: string) {
+export async function getAgentDocs(
+  agentId: string | undefined,
+): Promise<StrippedDoc[]> {
+  if (agentId) {
+    return await db
+      .select({
+        id: docs.id,
+        name: docs.name,
+        kind: docs.kind,
+        etag: docs.etag,
+        versionId: docs.versionId,
+        runId: docs.runId,
+        userId: docs.userId,
+        parentDocId: docs.parentDocId,
+        summary: docs.summary,
+        filePath: docs.filePath,
+        createdAt: docs.createdAt,
+        updatedAt: docs.updatedAt,
+      })
+      .from(docsToAgents)
+      .innerJoin(docs, eq(docsToAgents.docId, docs.id))
+      .where(eq(docsToAgents.agentId, agentId))
+      .orderBy(docs.name, desc(docs.createdAt));
+  } else {
+    return [];
+  }
+}
+
+export async function getWsDocs(workspaceId: string): Promise<StrippedDoc[]> {
   return await db
     .select({
       id: docs.id,
@@ -14,39 +42,45 @@ export async function getAgentDocs(agentId: string) {
       userId: docs.userId,
       parentDocId: docs.parentDocId,
       summary: docs.summary,
-      rawData: docs.rawData,
       filePath: docs.filePath,
       createdAt: docs.createdAt,
+      updatedAt: docs.updatedAt,
     })
-    .from(docsToAgents)
-    .innerJoin(docs, eq(docsToAgents.docId, docs.id))
-    .where(eq(docsToAgents.agentId, agentId))
+    .from(docsToWorkspaces)
+    .innerJoin(docs, eq(docsToWorkspaces.docId, docs.id))
+    .where(eq(docsToWorkspaces.workspaceId, workspaceId))
     .orderBy(docs.name, desc(docs.createdAt));
 }
 
-export async function getUserDocs(userId: string) {
-  return await db.query.docs.findMany({
-    where: and(
-      eq(docs.userId, userId),
-      ne(docs.kind, "folder"),
-      ne(docs.kind, "chunk"),
-    ),
-    orderBy: desc(docs.createdAt),
-    columns: {
-      id: true,
-      name: true,
-      kind: true,
-      etag: true,
-      versionId: true,
-      runId: true,
-      userId: true,
-      parentDocId: true,
-      summary: true,
-      rawData: true,
-      filePath: true,
-      createdAt: true,
-    },
-  });
+export async function getUserDocs(
+  userId: string | undefined,
+): Promise<StrippedDoc[]> {
+  if (userId) {
+    return await db.query.docs.findMany({
+      where: and(
+        eq(docs.userId, userId),
+        ne(docs.kind, "folder"),
+        ne(docs.kind, "chunk"),
+      ),
+      orderBy: desc(docs.createdAt),
+      columns: {
+        id: true,
+        name: true,
+        kind: true,
+        etag: true,
+        versionId: true,
+        runId: true,
+        userId: true,
+        parentDocId: true,
+        summary: true,
+        filePath: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  } else {
+    return [];
+  }
 }
 
 export async function getActiveAgentDocsCount(agentId: string) {
@@ -73,6 +107,27 @@ export async function setDocActive(
       .delete(docsToAgents)
       .where(
         and(eq(docsToAgents.docId, docId), eq(docsToAgents.agentId, agentId)),
+      );
+  }
+}
+
+export async function setWsDocActive(
+  { workspaceId, docId }: { workspaceId: string; docId: string },
+  flag: boolean,
+) {
+  if (flag) {
+    await db
+      .insert(docsToWorkspaces)
+      .values({ docId, workspaceId })
+      .onConflictDoNothing();
+  } else {
+    await db
+      .delete(docsToWorkspaces)
+      .where(
+        and(
+          eq(docsToWorkspaces.docId, docId),
+          eq(docsToWorkspaces.workspaceId, workspaceId),
+        ),
       );
   }
 }
@@ -119,22 +174,26 @@ export function findDoc(nodeId: string) {
   });
 }
 
-export function getDocsByVector(
+export async function getDocsByVector(
   embedding: any,
   allDocIDs: string[] | undefined,
 ) {
-  return db
-    .select({
-      name: docs.name,
-      rawData: docs.rawData,
-      path: docs.filePath,
-    })
-    .from(docs)
-    .orderBy(
-      embedding ? cosineDistance(docs.embedding, embedding.data) : docs.id,
-    )
-    .where(inArray(docs.id, allDocIDs!))
-    .limit(5);
+  try {
+    return await db
+      .select({
+        name: docs.name,
+        rawData: docs.rawData,
+        path: docs.filePath,
+      })
+      .from(docs)
+      .orderBy(
+        embedding ? cosineDistance(docs.embedding, embedding.data) : docs.id,
+      )
+      .where(inArray(docs.id, allDocIDs!))
+      .limit(5);
+  } catch (err) {
+    console.log("error embedding search:", err);
+  }
 }
 
 export async function addAgentDocs(agentId: string, docId: string) {

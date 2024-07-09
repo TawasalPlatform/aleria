@@ -1,4 +1,7 @@
 services:
+  ###
+  ### ALERIA
+  ###
   aleria-db:
     image: pgvector/pgvector:pg16
     restart: always
@@ -50,6 +53,40 @@ services:
               count: all
               capabilities: [gpu]
 
+  aleria-ws:
+    restart: always
+    build:
+      context: .
+      dockerfile: ./ws/Dockerfile
+    env_file:
+      - ./ws/.env
+    ports:
+      - 4445:4445
+    networks:
+      - aleria
+    depends_on:
+      - aleria-db
+
+  ###
+  ### ACTIONS
+  ###
+  aleria-actions:
+    restart: always
+    build:
+      context: .
+      dockerfile: ./actions/Dockerfile
+    env_file:
+      - ./actions/.env
+    ports:
+      - 4446:4446
+    networks:
+      - aleria
+    depends_on:
+      - aleria-db
+
+  ###
+  ### JOBS
+  ###
   aleria-jobs:
     restart: always
     build:
@@ -65,34 +102,6 @@ services:
       - aleria
     volumes:
       - ./data:/app/public
-
-  aleria-ws:
-    restart: always
-    build:
-      context: .
-      dockerfile: ./ws/Dockerfile
-    env_file:
-      - ./ws/.env
-    ports:
-      - 4445:4445
-    networks:
-      - aleria
-    depends_on:
-      - aleria-db
-
-  # aleria-actions:
-  #   restart: always
-  #   build:
-  #     context: .
-  #     dockerfile: ./actions/Dockerfile
-  #   env_file:
-  #     - ./actions/.env
-  #   ports:
-  #     - 4446:4446
-  #   networks:
-  #     - aleria
-  #   depends_on:
-  #     - aleria-db
 
   triggerdotdev-db:
     image: pgvector/pgvector:pg16
@@ -118,6 +127,9 @@ services:
     networks:
       - aleria
 
+  ###
+  ### CLICKHOUSE AND MINIO
+  ###
   clickhouse:
     image: clickhouse/clickhouse-server
     restart: always

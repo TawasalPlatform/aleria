@@ -1,9 +1,10 @@
-import { users } from "@aleria/db";
+import { User } from "@/types/common";
 import "next-auth";
-import { DefaultUser } from "next-auth";
+import { DefaultSession } from "next-auth";
 
 declare module "next-auth" {
   interface Session {
-    user: DefaultUser & typeof users.$inferSelect;
+    user: DefaultSession["user"] &
+      User & { roles: string[] } & { accessToken: string };
   }
 }

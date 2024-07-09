@@ -1,60 +1,49 @@
-import { revalidateAgent, revalidateStream } from "@/lib/chat/actions";
+import { revalidateAgent, revalidateStream } from "@/lib/chat/revalidate";
 import logger from "@/lib/logger";
+import { useSocketOn } from "@/lib/socket/client";
+import { Agent } from "@/types/common";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-type Socket = {
-  on: (event: string, cb: (payload: { agentId: string }) => void) => void;
-};
-
-export function useAgentEvents(agentId: string, socket: Socket) {
+export function useAgentEvents() {
   const { replace } = useRouter();
 
-  socket.on("chat:cleared", async (payload) => {
+  useSocketOn("chat_cleared", async (payload: { agentId: string }) => {
     logger.log("clear history event with payload: ", payload);
-
     const { agentId } = payload;
 
-    if (agentId === agentId) {
-      revalidateAgent(agentId);
+    await revalidateAgent(agentId);
 
-      toast.info("Chat history has been cleared");
-    }
+    toast.info("Messages have been deleted");
   });
 
-  socket.on("agent:deleted", async (payload) => {
+  useSocketOn("agent_deleted", async (payload: Agent) => {
     logger.log("delete agent event with payload: ", payload);
+    toast.info("Agent has been deleted");
 
-    const { agentId } = payload;
-
-    if (agentId === agentId) {
-      toast.info("Agent has been deleted");
-
-      replace("/");
-    }
+    replace("/");
   });
 
-  socket.on("agent:actions-edited", async (payload) => {
+  useSocketOn("agent_actions-edited", async (payload: { agentId: string }) => {
     logger.log("edit agent's actions list event with payload: ", payload);
-
     const { agentId } = payload;
 
-    if (agentId === agentId) {
-      toast.info("Agent info has been updated");
+    toast.info("Agent info has been updated");
 
-      revalidateAgent(agentId);
-    }
+    await revalidateAgent(agentId);
   });
 
-  socket.on("audio:transcripted", async (payload) => {
+  useSocketOn("audio_transcripted", async (payload: { agentId: string }) => {
     logger.log("audio transcripted event with payload: ", payload);
+    const { agentId } = payload;
 
-    revalidateStream(agentId);
+    await revalidateStream(agentId);
   });
 
-  socket.on("audio:summarized", async (payload) => {
+  useSocketOn("audio_summarized", async (payload: { agentId: string }) => {
     logger.log("audio summarized event with payload: ", payload);
+    const { agentId } = payload;
 
-    revalidateAgent(agentId);
+    await revalidateAgent(agentId);
   });
 }

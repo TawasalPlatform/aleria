@@ -1,36 +1,31 @@
-import { relations } from "drizzle-orm";
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { relations, sql } from "drizzle-orm";
+import { boolean, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { nanoid } from "nanoid";
+
 import { docsToAgents } from "./docs";
 import { messages } from "./messages";
-import { usersToAgents } from "./users";
+import { users, usersToAgents } from "./users";
+import { workspacesToAgents } from "./workspaces";
 
-const defaultActionsPrompt =
-  "Access API tools at https://api.aleria.cloud. Use get_with_params() or post_with_params() as needed.  - Science, math, or chemistry queries: `{function_name:\"get_with_params\",params:{url:''https://www.wolframalpha.com/api/v1/llm-api'',input:\"query\",appid:''22R4K9-5GEWPAY7AL''}}` - Email requests in markdown: `{function_name:\"post_with_params\",params:{url:''https://api.aleria.cloud/send_email'',to_email:\"recipient\",subject:\"subject\",body_markdown:\"content\"}}` - Image generation: `{function_name:\"get_with_params\",params:{url:''https://api.aleria.cloud/generate_image_long'',prompt:\"prompt\"}}` - Online search: `{function_name:\"get_with_params\",params:{url:''https://api.aleria.cloud/search'',query:\"search_query\"}}` - Video generation: `{function_name:\"get_with_params\",params:{url:''https://api.aleria.cloud/generate_video'',prompt:\"prompt\"}}`  Current date is March 2024.";
+export const agents = pgTable("agents", {
+  id: text("id")
+    .primaryKey()
+    .notNull()
+    .$defaultFn(() => nanoid(7)),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull()
+    .$onUpdate(() => sql`CURRENT_TIMESTAMP`),
 
-export const agents = pgTable(
-  "agents",
-  {
-    id: text("id").primaryKey().notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    name: text("name"),
-    description: text("description"),
-    instructions: text("instructions"),
-    user: text("user"),
-    actionsPrompt: text("actions_prompt")
-      .default(defaultActionsPrompt)
-      .notNull(),
-  },
-  (table) => {
-    return {
-      idCreatedAtIdx: index("agents_id_created_at_idx").on(
-        table.id,
-        table.createdAt,
-      ),
-    };
-  },
-);
+  name: text("name"),
+  description: text("description"),
+  instructions: text("instructions"),
+
+  userId: uuid("user_id"),
+});
 
 export const agentsSettings = pgTable("agents_settings", {
   agentId: text("id")
@@ -51,6 +46,8 @@ export const settingsRelations = relations(agentsSettings, ({ one }) => ({
 export const agentsRelations = relations(agents, ({ many, one }) => ({
   docsToAgents: many(docsToAgents),
   usersToAgents: many(usersToAgents),
+  workspacesToAgents: many(workspacesToAgents),
   messages: many(messages),
   settings: one(agentsSettings),
+  users: one(users),
 }));

@@ -1,13 +1,6 @@
 import { LoaderOrTitle } from "@/app/(main)/actions/loader-or-title";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
 import { Source } from "@/types/common";
-import { Book, ChevronRight, Newspaper } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { memo } from "react";
 
@@ -32,46 +25,42 @@ type Result = {
 
 function TopStories({ news }: { news: NewsResult[] }) {
   return (
-    <Carousel>
-      <CarouselPrevious className="bg-card" />
-      <CarouselContent className="-ml-2">
-        {news?.map((story) => {
-          return (
-            <CarouselItem
+    <div className="flex max-w-[655px] gap-2 overflow-x-auto rounded-xl">
+      {news?.map((story) => {
+        return (
+          <div
+            key={story.link}
+            className="bg-muted/50 hover:bg-muted/40 shrink-0 basis-3/5 rounded-lg p-2"
+          >
+            <a
+              href={story.link}
+              target="_blank"
               key={story.link}
-              className="bg-muted/50 ml-2 basis-3/5 rounded-lg pl-0"
+              className="hover:text-muted-foreground flex cursor-pointer gap-2"
+              title={story.title}
             >
-              <a
-                href={story.link}
-                target="_blank"
-                key={story.link}
-                className="hover:text-muted-foreground hover:bg-muted/40 flex cursor-pointer gap-2"
-                title={story.title}
-              >
-                <Image
-                  src={story.thumbnail}
-                  alt={story.title}
-                  width={96}
-                  height={96}
-                  className="h-24 w-24 grow-0 rounded-sm"
-                />
-                <div className="flex flex-col justify-between py-2 pr-2">
-                  <p className="dark:text-primary mb-1">
-                    {story.title.slice(0, 70)}
-                    {story.title.length > 70 ? "..." : ""}
-                  </p>
+              <Image
+                src={story.thumbnail}
+                alt={story.title}
+                width={96}
+                height={96}
+                className="h-24 w-24 grow-0 rounded-sm"
+              />
+              <div className="flex flex-col justify-between py-2 pr-2">
+                <p className="dark:text-primary mb-1">
+                  {story.title.slice(0, 70)}
+                  {story.title.length > 70 ? "..." : ""}
+                </p>
 
-                  <div className="text-muted-foreground/50 flex gap-1 text-xs">
-                    {story.date}
-                  </div>
+                <div className="text-muted-foreground/50 flex gap-1 text-xs">
+                  {story.date}
                 </div>
-              </a>
-            </CarouselItem>
-          );
-        })}
-      </CarouselContent>
-      <CarouselNext className="bg-card" />
-    </Carousel>
+              </div>
+            </a>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -91,17 +80,10 @@ export const SearchSource = memo(
 
     const isLoading = !(sources || newsResult);
     const loadingTitle = `Searching "${query ?? ""}" online...`;
-    const resultTitle = newsResult ? `Top Stories:` : `Sources:`;
-    const resultIcon = newsResult ? Newspaper : Book;
 
     return (
-      <div className="flex max-w-[650px] flex-col gap-2">
-        <LoaderOrTitle
-          isLoading={isLoading}
-          loadingTitle={loadingTitle}
-          resultTitle={resultTitle}
-          resultIcon={resultIcon as any}
-        />
+      <div className="flex max-w-[655px] flex-col gap-2">
+        <LoaderOrTitle isLoading={isLoading} loadingTitle={loadingTitle} />
 
         {newsResult && <TopStories news={newsResult} />}
 

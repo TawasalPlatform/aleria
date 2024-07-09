@@ -1,6 +1,15 @@
+"use client";
+
 import { cn } from "@/lib/utils";
-import { AudioWaveform, Pencil, RefreshCcw } from "lucide-react";
-import { Dispatch, ReactNode, SetStateAction } from "react";
+import {
+  CheckCircle2,
+  Circle,
+  Copy,
+  Pencil,
+  RefreshCcw,
+  Trash,
+} from "lucide-react";
+import { Dispatch, PropsWithChildren, SetStateAction, useContext } from "react";
 import Markdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
@@ -9,36 +18,45 @@ import remarkMath from "remark-math";
 import { CodeBlock, Pre } from "@/components/chat/code-block";
 import { MessageEdit } from "@/components/chat/message-edit";
 
-import { Model } from "@/components/chat/index";
-import { useSocket } from "@/lib/chat/socket";
-import { extractChinese } from "@/lib/extractChinese";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
+import { SelectContext } from "@/lib/chat/select";
 import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 import logger from "@/lib/logger";
+import { useSocket } from "@/lib/socket/client";
 import { Agent } from "@/types/common";
-import { Message as MessageType } from "@aleria/db";
+import { Model } from "@aleria/db";
+import { format } from "date-fns";
 import { useSession } from "next-auth/react";
-
-const messageCn =
-  "prose prose-slate dark:prose-invert rounded-3xl px-3 py-2 bg-muted/50";
-
-const userCn =
-  "bg-primary text-green-900 dark:text-primary-foreground whitespace-pre-wrap";
+import { PluggableList } from "react-markdown/lib";
 
 export const MessageBox = ({
   children,
   role,
   className,
   email,
-}: {
+}: PropsWithChildren<{
   role: string;
-  children: ReactNode;
   className?: string | undefined;
   email?: string | undefined;
-}) => {
+}>) => {
+  const isUser = role === "user";
+
   return (
     <>
-      <div className={cn("flex w-full flex-col")}>
-        <div className={cn(messageCn, role === "user" && userCn, className)}>
+      <div className="flex w-full flex-col">
+        <div
+          className={cn(
+            "prose prose-slate dark:prose-invert bg-muted/50 rounded-3xl px-3 py-2",
+            isUser && "bg-primary text-primary-foreground whitespace-pre-wrap",
+            className,
+          )}
+        >
           {children}
         </div>
       </div>
@@ -59,66 +77,109 @@ type Props = {
   isLoading: boolean;
   index: number;
   editedMsgIndex: number;
-  messages: MessageType[];
-  agent: Agent;
+  agent?: Agent;
   userId?: string | null;
   user?: { email: string } | null;
   setIsEditing: Dispatch<SetStateAction<boolean>>;
   startEdit: (message: string, index: number) => void;
-  isVoiceActivated: boolean;
   className?: string;
   model: Model;
+  timestamp?: string;
 };
 
-export const Message = ({
-  id,
+const remarkPlugins = [
+  remarkGfm,
+  [remarkMath, { singleDollarTextMath: false }],
+] as PluggableList;
+
+const rehypePlugins = [
+  [rehypeKatex, { throwOnError: false, strict: "ignore" }],
+] as PluggableList;
+
+const mdComponents = {
+  pre: Pre,
+  code: CodeBlock,
+  img: (props: any) => {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        alt="generated-image"
+        {...props}
+        className="not-prose my-1 rounded-2xl"
+      />
+    );
+  },
+};
+
+export function Message({
+  id = "",
   content,
   role,
-  isLoading,
   isEditing,
   index,
   editedMsgIndex,
-  messages,
   agent,
   setIsEditing,
   startEdit,
-  isVoiceActivated,
   className,
   userId,
   user,
   model,
-}: Props) => {
+  timestamp,
+}: Props) {
   const { data } = useSession();
-  const socket = useSocket();
+  const { socket } = useSocket();
   const contentWithoutActions = extractResponseWithoutActions(content).trim();
-  const contentWithoutChinese = extractChinese(contentWithoutActions);
+
+  const { isSelecting, ids, selectMsg, onSelect } = useContext(SelectContext);
+  const isSelected = ids.includes(id);
+
+  const isUser = role === "user";
+  const isAi = role === "assistant";
 
   const showEditingMsg =
     isEditing &&
     index === editedMsgIndex &&
-    role === "user" &&
+    isUser &&
     userId === data?.user?.id;
-  const showEditBtn = role === "user" && userId === data?.user?.id;
-  const isLatest = index === messages.length - 1 && role === "assistant";
 
-  const reload = async () => {
-    if (agent) {
-      try {
-        const payload = {
-          agentId: agent.id,
-          messageId: id,
-          model: model,
-        };
-        socket.send?.("message:reload", payload);
-      } catch (error) {
-        logger.error("error occured while reloading last message: ", { error });
-        throw error;
-      }
+  const showEditBtn = isUser && userId === data?.user?.id && !isSelecting;
+
+  const remove = async () => {
+    try {
+      const payload = {
+        id,
+        model,
+        userId,
+      };
+
+      socket?.emit("message_removed", payload);
+    } catch (error) {
+      logger.error("error occured while deleting message: ", { error });
+      throw error;
     }
   };
 
+  const reload = async () => {
+    try {
+      const payload = {
+        agentId: agent?.id,
+        messageId: id,
+        model,
+        userId,
+      };
+
+      socket?.emit("message_reload", payload);
+    } catch (error) {
+      logger.error("error occured while reloading message: ", { error });
+      throw error;
+    }
+  };
+
+  const email = isUser && userId !== data?.user?.id ? user?.email : undefined;
+
   return (
-    <div className="group flex flex-col">
+    <div className="group flex flex-col" onClick={() => selectMsg(id)}>
       {showEditingMsg ? (
         <MessageEdit
           id={id}
@@ -131,85 +192,114 @@ export const Message = ({
         <div
           className={cn(
             "flex items-end align-top",
-            role === "user" && userId === data?.user?.id
+            isUser && userId === data?.user?.id
               ? "ml-auto items-center align-middle"
               : "mr-auto",
           )}
         >
-          {showEditBtn && (
-            <button
-              className="text-muted-foreground hover:text-card-foreground mr-2 hidden transition-colors group-hover:block"
-              onClick={() => startEdit(content, index)}
-            >
-              <Pencil size={16} />
-            </button>
-          )}
-
-          <div className="w-full">
-            {contentWithoutChinese.length > 0 && (
-              <MessageBox
-                role={role}
-                className={className}
-                email={
-                  role === "user" && userId !== data?.user?.id
-                    ? user?.email
-                    : undefined
-                }
+          <div className="relative flex items-center gap-2">
+            <div className="relative flex w-full">
+              <div
+                className={cn(
+                  "absolute top-3",
+                  !isSelecting && "invisible",
+                  isUser && !isAi && "-right-7",
+                  isAi && !isUser && "-left-7",
+                )}
               >
-                {role === "user" ? (
-                  content
+                {isSelected ? (
+                  <CheckCircle2
+                    size={22}
+                    className="text-background fill-primary border-primary"
+                  />
                 ) : (
-                  <Markdown
-                    key={index}
-                    remarkPlugins={[
-                      remarkGfm,
-                      [remarkMath, { singleDollarTextMath: false }],
-                    ]}
-                    rehypePlugins={[
-                      [rehypeKatex, { throwOnError: false, strict: "ignore" }],
-                    ]}
-                    components={{
-                      pre: Pre,
-                      code: CodeBlock,
-                      img: (props) => {
-                        return (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            alt="generated-image"
-                            {...props}
-                            className="not-prose my-1 rounded-2xl"
-                          />
-                        );
-                      },
-                    }}
-                  >
-                    {contentWithoutChinese}
-                  </Markdown>
-                )}
-              </MessageBox>
-            )}
-
-            {isLatest && (
-              <div className="text-muted-foreground/40 ml-3 mt-1 flex items-center align-middle text-xs">
-                {!isLoading && !isEditing && (
-                  <button
-                    className="hover:text-muted-foreground transition-colors"
-                    onClick={() => reload()}
-                  >
-                    <RefreshCcw size={16} className="mr-2" />
-                  </button>
-                )}
-                {!isVoiceActivated && !isLoading && (
-                  <>
-                    Activate <AudioWaveform size={10} className="mx-1" />
-                    Voice and Aleria will speak to you
-                  </>
+                  <Circle size={18} className="text-primary border-primary" />
                 )}
               </div>
-            )}
+
+              <p
+                className={cn(
+                  "text-muted-foreground/50 invisible absolute top-3 text-xs",
+                  !isSelecting && "group-hover:visible",
+                  isUser && !isAi && "-right-10",
+                  isAi && !isUser && "-left-10",
+                )}
+              >
+                {timestamp && format(new Date(timestamp), "HH:mm")}
+              </p>
+
+              {contentWithoutActions.length > 0 && (
+                <ContextMenu>
+                  <ContextMenuTrigger>
+                    <MessageBox
+                      role={role}
+                      className={cn(
+                        className,
+                        isSelected && !isUser && "bg-muted",
+                      )}
+                      email={email}
+                    >
+                      {isUser && content}
+
+                      {isAi && (
+                        <Markdown
+                          key={index}
+                          remarkPlugins={remarkPlugins}
+                          rehypePlugins={rehypePlugins}
+                          components={mdComponents}
+                        >
+                          {contentWithoutActions}
+                        </Markdown>
+                      )}
+                    </MessageBox>
+                  </ContextMenuTrigger>
+                  <ContextMenuContent className="bg-background w-40">
+                    {/* <ContextMenuItem>
+                                <Reply size={14} className="mr-2" />
+                                Reply
+                              </ContextMenuItem> */}
+                    {showEditBtn && (
+                      <ContextMenuItem
+                        onClick={() => startEdit(content, index)}
+                      >
+                        <Pencil size={14} className="mr-2" />
+                        Edit
+                      </ContextMenuItem>
+                    )}
+                    <ContextMenuItem
+                      onClick={() => navigator.clipboard.writeText(content)}
+                    >
+                      <Copy size={14} className="mr-2" />
+                      Copy Text
+                    </ContextMenuItem>
+                    <ContextMenuItem
+                      onClick={() => remove()}
+                      className="text-red-500 hover:text-red-500 focus:text-red-500"
+                    >
+                      <Trash size={14} className="mr-2" />
+                      Delete
+                    </ContextMenuItem>
+                    <ContextMenuSeparator />
+                    {role !== "user" && (
+                      <>
+                        <ContextMenuItem onClick={() => reload()}>
+                          <RefreshCcw size={14} className="mr-2" />
+                          Regenerate
+                        </ContextMenuItem>
+                        <ContextMenuSeparator />
+                      </>
+                    )}
+                    <ContextMenuItem onClick={() => onSelect(id)}>
+                      <CheckCircle2 size={14} className="mr-2" />
+                      Select
+                    </ContextMenuItem>
+                  </ContextMenuContent>
+                </ContextMenu>
+              )}
+            </div>
           </div>
         </div>
       )}
     </div>
   );
-};
+}

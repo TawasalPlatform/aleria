@@ -1,0 +1,24 @@
+import { db, messages } from "@aleria/db";
+import { eq, inArray, sql } from "drizzle-orm";
+
+export const onExpand = (userId: string) => async (payload: any) => {
+  const { messageIds, id } = payload;
+
+  try {
+    await db
+      .update(messages)
+      .set({
+        content: sql.raw(
+          `(jsonb_set(content::jsonb, '{isExpanded}', 'true'::jsonb))`,
+        ),
+      })
+      .where(eq(messages.id, id));
+
+    await db
+      .update(messages)
+      .set({ role: sql.raw(`SUBSTRING(role, 1, CHAR_LENGTH(role) - 11)`) })
+      .where(inArray(messages.id, messageIds));
+  } catch (err) {
+    console.log(err);
+  }
+};
