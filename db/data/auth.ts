@@ -32,7 +32,7 @@ export const attemptAuth = async (
   const accessToken = await createAccessToken(userId, ipAddress, userAgent);
 
   return {
-    user,
+    user: { ...user, password: null },
     roles: roles?.map((role) => role.role),
     accessToken,
   };
