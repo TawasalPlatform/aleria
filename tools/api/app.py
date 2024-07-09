@@ -1,17 +1,11 @@
-import base64
-import datetime
-import json
 import logging
-import tempfile
-import time
-import traceback
 from fastapi.staticfiles import StaticFiles
 import numpy as np
 
 # from api.logger.ContextLogger import create_logger
 from api.utils.config import get_config
-from fastapi import FastAPI, File, UploadFile, WebSocket
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 # from fastapi.middleware.cors import CORSMiddleware
@@ -19,13 +13,8 @@ from pydantic import BaseModel
 from sentence_transformers import SentenceTransformer
 import uvicorn
 from io import BytesIO
-from melo.api import TTS
-from nanoid import generate as nanoid
+# from melo.api import TTS
 import soundfile as sf
-import whisper
-from pydub import AudioSegment
-from scipy.signal import resample
-from threading import Lock
 from api.voice import router as voice_router
 
 
@@ -57,7 +46,7 @@ class SynthesizePayload(BaseModel):
 
 embedding_model = SentenceTransformer("intfloat/multilingual-e5-large")
 
-tts_model = TTS(language="EN", device="auto")
+# tts_model = TTS(language="EN", device="auto")
 
 
 @app.post("/api/v1/generate-embedding")
@@ -86,8 +75,6 @@ async def synthesize_stream(prompt):
             yield audio_data
 
     return StreamingResponse(audio_stream(), media_type="audio/wav")
-
-
 
 
 # serve public

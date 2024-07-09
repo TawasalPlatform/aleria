@@ -42,7 +42,7 @@ install:
   poetry install
 
   echo "Installing japanize deps??"
-  poetry run python -m unidic download
+  # poetry run python -m unidic download
 
 install-dev:
   #!/usr/bin/env bash

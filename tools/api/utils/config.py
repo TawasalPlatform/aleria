@@ -8,10 +8,11 @@ class Settings(BaseSettings):
     host: str
     port: int
 
-    db_connection: str
+    #db_connection: str
 
     cors_enabled: bool = False
 
+    auth_token: str
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

@@ -6,7 +6,7 @@ authors = ["timothy", "mark", "david"]
 readme = "README.md"
 
 [tool.poetry.scripts]
-prod = "api.app:run"
+aleria-tools = "api.app:run"
 
 [tool.poetry.dependencies]
 python = "^3.10"
@@ -15,17 +15,15 @@ uvicorn = "^0.27.1"
 pydantic-settings = "^2.2.1"
 nemo = "^5.5.2"
 soundfile = "^0.12.1"
-melotts = { git = "https://github.com/kioltk/MeloTTS", rev = "6ea698c" }
+# melotts = { git = "https://github.com/kioltk/MeloTTS", rev = "6ea698c" }
 sentence-transformers = "^2.7.0"
-mecab-python3 = "^1.0.9"
-unidic = "^1.1.0"
+# mecab-python3 = "^1.0.9"
+# unidic = "^1.1.0"
 nanoid = "^2.0.0"
-openai-whisper = "^20231117"
 pydub = "^0.25.1"
-einops = "^0.8.0"
-websockets = "^12.0"
-scipy = "^1.13.0"
 whisperx = { git = "https://github.com/m-bain/whisperX", rev = "f2da2f8" }
+python-multipart = "^0.0.9"
+torch = "^2.3.1"
 
 [build-system]
 requires = ["poetry-core"]

@@ -1,15 +1,14 @@
 import base64
+from api.utils.config import get_config
 from io import BytesIO
 import json
 import time
 import traceback
-from fastapi import APIRouter, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, UploadFile, WebSocket
 from nanoid import generate as nanoid
 import numpy as np
 
-import whisper
 from pydub import AudioSegment
-from scipy.signal import resample
 
 
 from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor, pipeline
@@ -173,7 +172,7 @@ async def listen_whisperx(file: UploadFile):
 
     # 3. Assign speaker labels
     diarize_model = whisperx.DiarizationPipeline(
-        use_auth_token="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", device=device
+        use_auth_token=get_config().auth_token, device=device
     )
 
     # add min/max number of speakers if known
