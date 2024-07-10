@@ -1,11 +1,10 @@
 import {
+  getAgentMessages,
   getFeed,
-  get as getMessages,
   replaceHistory,
   type Model,
 } from "@aleria/db";
 import { sendMessage } from "@aleria/ws/src/socket/messages/send";
-import { flatten } from "lodash";
 import { Server } from "socket.io";
 import { wsLogger } from "../../logger";
 
@@ -22,22 +21,15 @@ export const onMessageReload =
     try {
       const { agentId, messageId, model } = payload;
       const messages = agentId
-        ? await getMessages(agentId)
+        ? await getAgentMessages(agentId)
         : await getFeed(userId);
 
-      const flattened = flatten(messages.map(({ messages }) => messages));
-
       if (messages) {
-        const oldMessageIndex = flattened?.findIndex((m) => m.id === messageId);
-        logger.debug("old message index: ", { oldMessageIndex });
-        let offset = 1;
+        const lastUserMessageIndex = messages.findIndex(
+          (m) => m.role === "user",
+        );
 
-        if (flattened[oldMessageIndex - offset].role !== "user") {
-          offset = 3;
-        }
-
-        const content = flattened[oldMessageIndex - offset].content;
-        const newMessages = flattened?.slice(0, oldMessageIndex - offset);
+        const newMessages = messages.slice(0, lastUserMessageIndex);
 
         await replaceHistory(agentId, newMessages, userId);
 
@@ -45,9 +37,9 @@ export const onMessageReload =
           io,
           request: {
             agentId,
-            message: content,
+            message: messages[lastUserMessageIndex].content || "",
             userId,
-            role: "user",
+            role: messages[lastUserMessageIndex].role,
             withActions: model === "aleria",
             model,
           },

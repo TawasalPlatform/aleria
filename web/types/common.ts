@@ -50,8 +50,3 @@ export type GroupedMessages = {
   date: string;
   messages: Message[];
 }[];
-
-export type GroupedHistories = {
-  userId: string;
-  messages: Message[];
-}[];

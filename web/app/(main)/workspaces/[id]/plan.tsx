@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { revalidateWorkspace } from "@/lib/chat/revalidate";
-import { MessageChunk } from "@/lib/chat/useChat";
+import { MessageChunk } from "@/lib/chat/use-chat";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { Workspace } from "@/types/common";
 

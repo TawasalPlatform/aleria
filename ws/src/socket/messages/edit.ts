@@ -1,12 +1,11 @@
 import {
+  getAgentMessages,
   getFeed,
-  get as getMessages,
   replaceHistory,
   type Message,
   type Model,
 } from "@aleria/db";
 import { sendMessage } from "@aleria/ws/src/socket/messages/send";
-import { flatten } from "lodash";
 import { Server } from "socket.io";
 import { wsLogger } from "../../logger";
 
@@ -24,13 +23,13 @@ export const onMessageEdited =
     try {
       const { agentId, content, messageId, model } = payload;
       const messages = agentId
-        ? await getMessages(agentId)
+        ? await getAgentMessages(agentId)
         : await getFeed(userId);
 
-      const flattened = flatten(messages?.map(({ messages }) => messages));
-
-      const oldMessageIndex = flattened?.findIndex((m) => m.id === messageId);
-      const newMessages = flattened?.slice(0, oldMessageIndex);
+      const oldMessageIndex = messages?.findIndex(
+        (message) => message.id === messageId,
+      );
+      const newMessages = messages?.slice(0, oldMessageIndex);
 
       await replaceHistory(agentId, newMessages as Message[], userId);
 

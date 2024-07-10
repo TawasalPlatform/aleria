@@ -1,7 +1,5 @@
-import { ChatMessage } from "@aleria/db";
-
 export async function generateCompletion(
-  messages: ChatMessage[],
+  messages: { role: string; content: string }[],
   temperature: number = 0.1,
   maxTokens: number = 4000,
 ) {

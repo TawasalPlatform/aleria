@@ -1,14 +1,10 @@
-import {
-  type GroupedHistories,
-  type GroupedMessages,
-} from "@aleria/web/types/common";
-import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, notLike } from "drizzle-orm";
 import { nanoid } from "nanoid";
-import { db, messages, type Message, type MessageType } from "..";
+import { ExtendedMessage, db, messages } from "..";
 
 export const replaceHistory = async (
   agentId: string | null,
-  history: Message[],
+  history: ExtendedMessage[],
   userId: string,
 ) => {
   if (agentId) {
@@ -32,41 +28,18 @@ export const replaceHistory = async (
   }
 };
 
-export function get(agentId: string | null): GroupedMessages {
-  if (agentId) {
-    const subquery = sql`(
-    SELECT
-      CASE
-        WHEN cast(${messages.timestamp} as date) = current_date THEN 'Today'
-      ELSE to_char(${messages.timestamp}, 'FMDay, FMDD FMMonth')
-        END AS date,
-      id, agent_id AS "agentId", role, content, timestamp, user_id AS "userId",
-      cast(${messages.timestamp} as date) AS raw_date
-    FROM messages
-    WHERE
-      agent_id = ${agentId}
-    ORDER BY timestamp ASC
-  ) AS t`;
-
-    const query = sql`
-    SELECT
-      date,
-      json_agg(t.*) AS messages
-    FROM ${subquery}
-    GROUP BY date, raw_date
-    ORDER BY raw_date ASC`;
-
-    return db.execute(query) as unknown as GroupedMessages;
-  } else {
-    return [];
-  }
+export async function getAgentMessages(agentId: string) {
+  return await db.query.messages.findMany({
+    where: eq(messages.agentId, agentId),
+    orderBy: asc(messages.timestamp),
+  });
 }
 
-export function add(message: MessageType) {
+export function addMessage(message: ExtendedMessage) {
   return db.insert(messages).values(message).returning({ id: messages.id });
 }
 
-export function update(id: MessageType["id"], message: MessageType) {
+export function updateMessage(id: string, message: ExtendedMessage) {
   return db
     .update(messages)
     .set(message)
@@ -74,72 +47,35 @@ export function update(id: MessageType["id"], message: MessageType) {
     .returning({ id: messages.id });
 }
 
-export function getFeed(userId: string | undefined): GroupedMessages {
-  if (userId) {
-    const subquery = sql`(
-    SELECT
-      CASE
-        WHEN cast(${messages.timestamp} as date) = current_date THEN 'Today'
-      ELSE to_char(${messages.timestamp}, 'FMDay, FMDD FMMonth')
-        END AS date,
-        id, agent_id AS "agentId", role, content, timestamp, user_id AS "userId",
-        cast(${messages.timestamp} as date) AS raw_date
-    FROM messages
-    WHERE
-      user_id = ${userId}
-      AND agent_id IS NULL
-      AND role NOT LIKE '%_summarized%'
-    ORDER BY timestamp ASC
-  ) AS t`;
-
-    const query = sql`
-    SELECT
-      date,
-      json_agg(t.*) AS messages
-    FROM ${subquery}
-    GROUP BY date, raw_date
-    ORDER BY raw_date ASC
-    `;
-
-    return db.execute(query) as unknown as GroupedMessages;
-  } else {
-    return [];
-  }
+export async function getFeed(userId: string) {
+  return await db.query.messages.findMany({
+    where: and(
+      eq(messages.userId, userId),
+      isNull(messages.agentId),
+      notLike(messages.role, "$_summarized$"),
+    ),
+    orderBy: asc(messages.timestamp),
+  });
 }
 
-export function getFeedByIds(userId: string | undefined, ids: string[]) {
-  if (userId) {
-    return db.query.messages.findMany({
-      where: and(
-        eq(messages.userId, userId),
-        isNull(messages.agentId),
-        inArray(messages.id, ids),
-      ),
-      orderBy: [asc(messages.timestamp)],
-    });
-  }
+export function getFeedByIds(userId: string, ids: string[]) {
+  return db.query.messages.findMany({
+    where: and(
+      eq(messages.userId, userId),
+      isNull(messages.agentId),
+      inArray(messages.id, ids),
+    ),
+    orderBy: [asc(messages.timestamp)],
+  });
 }
 
-export function getAllMessages(): GroupedHistories {
-  const subquery = sql`(
-        SELECT
-      id, agent_id AS "agentId", role, content, timestamp, user_id AS "userId"
-      FROM messages
-      WHERE
-      agent_id IS NULL
-      AND role NOT LIKE '%_summarized%'
-      AND role NOT LIKE '%summary%'
-      ORDER BY timestamp ASC
-    ) AS t`;
-
-  const query = sql`
-      SELECT
-      "userId",
-        json_agg(t.*) AS messages
-      FROM ${subquery}
-      GROUP BY "userId"
-      ORDER BY "userId" ASC
-      `;
-
-  return db.execute(query) as unknown as GroupedHistories;
+export async function getAllMessages() {
+  return await db.query.messages.findMany({
+    where: and(
+      isNull(messages.agentId),
+      notLike(messages.role, "%_summarized%"),
+      notLike(messages.role, "%summary%"),
+    ),
+    orderBy: asc(messages.timestamp),
+  });
 }

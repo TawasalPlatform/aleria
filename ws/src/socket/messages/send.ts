@@ -1,16 +1,16 @@
 import { availableActions } from "@aleria/actions/prompts/actions";
 import {
-  add,
+  addMessage,
+  getAgentMessages,
   getFeed,
-  get as getMessages,
-  update,
-  type Message,
+  updateMessage,
+  type ExtendedMessage,
   type Model,
 } from "@aleria/db";
 import { get as getChat } from "@aleria/ws/src/chat/get";
 import { getRequest } from "@aleria/ws/src/chat/getRequest";
 import { wsLogger } from "@aleria/ws/src/logger";
-import { flatten } from "lodash";
+import { formatISO } from "date-fns";
 import { nanoid } from "nanoid";
 import { Server } from "socket.io";
 
@@ -21,7 +21,7 @@ type Props = {
     agentId: string | null;
     message: string;
     role: string;
-    userId?: string;
+    userId: string;
     withActions?: boolean;
     model?: Model;
     additionalSysPrompt?: string;
@@ -65,32 +65,32 @@ export async function sendMessage({ io, request }: Props) {
   };
 
   const messages =
-    agentId === null ? await getFeed(userId) : await getMessages(agentId);
-
-  const history = flatten(messages?.map(({ messages }) => messages));
+    agentId === null ? await getFeed(userId) : await getAgentMessages(agentId);
 
   if (!request.id) {
-    await add({
+    await addMessage({
       id: incomingMessageId,
       agentId,
       userId,
       role,
       content: message,
+      timestamp: formatISO(Date.now()),
     });
   } else {
-    await update(request.id, {
+    await updateMessage(request.id, {
       content: message,
       id: request.id,
       agentId,
       userId,
       role,
+      timestamp: formatISO(Date.now()),
     });
   }
 
   emit("message_new");
 
   const body = await getRequest({
-    messages: history as Message[],
+    messages,
     message: { role, content: message },
     withActions,
     userId,
@@ -104,15 +104,16 @@ export async function sendMessage({ io, request }: Props) {
     model,
     cbs: {
       onStart: async () => {
-        await add({
+        emit("message_stream-started", { agentId, id: responseMessageId });
+
+        await addMessage({
           id: responseMessageId,
           agentId,
           role: "assistant",
           content: "",
           userId,
+          timestamp: formatISO(Date.now()),
         });
-
-        emit("message_stream-started", { agentId, id: responseMessageId });
       },
 
       onToken: (token, acc) => {
@@ -130,14 +131,16 @@ export async function sendMessage({ io, request }: Props) {
 
   if (content) {
     try {
-      const responseMessage = {
+      const responseMessage: ExtendedMessage = {
         id: responseMessageId,
         content,
         agentId,
         role: "assistant",
+        timestamp: formatISO(Date.now()),
+        userId,
       };
 
-      const res = await update(responseMessageId, responseMessage);
+      const res = await updateMessage(responseMessageId, responseMessage);
 
       logger.debug("response message", { res });
 
@@ -160,7 +163,7 @@ export async function sendMessage({ io, request }: Props) {
 
       emit("message_stream-started", { id: actionMessageId });
 
-      const actionMessage = {
+      const actionMessage: ExtendedMessage = {
         id: actionMessageId,
         content: JSON.stringify({
           params,
@@ -168,9 +171,10 @@ export async function sendMessage({ io, request }: Props) {
         agentId,
         role: name,
         userId,
+        timestamp: formatISO(Date.now()),
       };
 
-      await add(actionMessage);
+      await addMessage(actionMessage);
       emit("message_new");
 
       logger.debug(`requested action ${name} with params`, params);
