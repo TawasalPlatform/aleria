@@ -11,7 +11,7 @@ const {
   generate_video,
   wolfram,
   // execute_code,
-  generate_chart,
+  // generate_chart,
   // send_email,
   load_url,
 } = actions;
@@ -63,7 +63,7 @@ export function getActionsSystemPrompt(docs: StrippedDoc[]) {
     search.prompt,
     generate_video.prompt,
     wolfram.prompt,
-    generate_chart.prompt,
+    // generate_chart.prompt,
     retrievePrompt,
     sqlPrompt,
     // execute_code.prompt,

@@ -1,4 +1,4 @@
-export * as generate_chart from "./chart/prompts";
+// export * as generate_chart from "./chart/prompts";
 export * as generate_image from "./generate-image/prompts";
 export * as generate_video from "./generate-video/prompts";
 export * as load_url from "./load-url/action";

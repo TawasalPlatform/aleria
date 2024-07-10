@@ -10,6 +10,7 @@ export const whitelist = [
   "syed.basar@ihcuae.com",
   "ai@aleria.cloud",
   "hhh@aleria.cloud",
+  "ep@aleria.cloud",
 ];
 
 export const domainWhitelist = [
