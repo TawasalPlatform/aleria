@@ -1,26 +1,12 @@
 import { findAgentsWithWorkspaces, findWorkspaces, getToken } from "@aleria/db";
-
+import { type SocketClient, type SocketServer } from "../index";
 import { wsLogger } from "../logger";
-
 import { onAgentDeleted } from "./agent";
-import { onAction } from "./messages/action";
-
-import {
-  internalEmitter,
-  type SocketClient,
-  type SocketServer,
-} from "../index";
-
-import { onSummarized } from "./dataroom/summarized";
-import { onUploaded } from "./dataroom/uploaded";
 import { onChatCleared } from "./messages/clear";
 import { onMessageEdited } from "./messages/edit";
-import { onExpand } from "./messages/expand";
 import { onMessageReload } from "./messages/reload";
 import { onMessageRemoved } from "./messages/remove";
 import { onMessageSend } from "./messages/send";
-import { onShrink } from "./messages/shrink";
-import { onJoined } from "./user/joined";
 import { onExecute } from "./workspaces/execute";
 import { onPlan, onPlanSave } from "./workspaces/plan";
 import { onResult } from "./workspaces/result";
@@ -38,21 +24,10 @@ function onDisconnect(userId: string) {
 }
 
 function onConnection(socket: SocketClient, io: SocketServer) {
-  internalEmitter.removeAllListeners();
-
   const userId = socket.data.userId;
   const logger = wsLogger({ id: userId });
 
   logger.log(`user connected`, { userId });
-
-  //internal listeners
-  // idk maaan do we really need this?
-  internalEmitter.on("dataroom_uploaded", onUploaded(userId));
-  internalEmitter.on("dataroom_summarized", onSummarized(userId));
-  internalEmitter.on("user_joined", onJoined(userId));
-  internalEmitter.on("expand_history", onExpand(userId));
-  internalEmitter.on("shrink_history", onShrink(userId));
-  internalEmitter.on("action_fulfilled", onAction(io));
 
   //external listeners
   socket.on("agent_deleted", onAgentDeleted(userId, io));

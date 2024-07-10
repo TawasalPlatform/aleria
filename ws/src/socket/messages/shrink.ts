@@ -1,8 +1,15 @@
 import { db, messages } from "@aleria/db";
 import { eq, inArray, sql } from "drizzle-orm";
+import { wsLogger } from "../../logger";
 
-export const onShrink = (userId: string) => async (payload: any) => {
-  const { messageIds, id } = payload;
+type Payload = {
+  userId: string;
+  messageIds: string[];
+  id: string;
+};
+
+export const onShrink = async ({ messageIds, id, userId }: Payload) => {
+  const logger = wsLogger({ id: userId });
 
   try {
     await db
@@ -18,7 +25,7 @@ export const onShrink = (userId: string) => async (payload: any) => {
       .update(messages)
       .set({ role: sql.raw(`CONCAT(role, '_summarized')`) })
       .where(inArray(messages.id, messageIds));
-  } catch (err) {
-    console.log(err);
+  } catch (e) {
+    logger.error("on shrink error", { e });
   }
 };

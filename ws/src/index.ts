@@ -10,9 +10,9 @@ import type {
   SocketData,
 } from "@aleria/db";
 import { wsLogger } from "@aleria/ws/src/logger";
-import EventEmitter from "events";
 import { Server as HttpServer } from "http";
 import { Socket, Server as WebSocketServer } from "socket.io";
+import { internalEmitter } from "./events";
 import { startSocket } from "./socket";
 
 export type SocketServer = WebSocketServer<
@@ -45,7 +45,6 @@ app.get("/", (c) => {
 //   logger.error(err);
 //   return c.text("Error!");
 // });
-export const internalEmitter = new EventEmitter();
 
 const port = process.env.PORT || 4445;
 const server = serve({
@@ -71,11 +70,11 @@ export const io = new WebSocketServer<
 startSocket(io);
 
 app.post("/send-event-user", async (c) => {
-  const { user_id, event, payload } = await c.req.json();
+  const { event, payload } = await c.req.json();
 
-  logger.debug("send-event-user", { event, payload, user_id });
+  logger.debug("send-event-user", { event, payload });
 
-  io.to(`user-${user_id}`).emit(event, payload);
+  io.to(`user-${payload?.userId}`).emit(event, payload);
   internalEmitter.emit(event, payload);
 
   return c.json({ status: "emitted" });

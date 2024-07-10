@@ -94,9 +94,8 @@ export const summarizeHistory = client.defineJob({
     await sendEvent(
       {
         event: "memory_updated",
-        user_id: userId,
         payload: {
-          user_id: userId,
+          userId,
         },
       },
       "user",

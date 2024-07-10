@@ -17,10 +17,9 @@ export async function insertDocTask(
     await sendEvent(
       {
         event: "dataroom_uploaded",
-        user_id: userId,
         payload: {
           fileName: doc.name,
-          user_id: userId,
+          userId,
           files: [id],
         },
       },

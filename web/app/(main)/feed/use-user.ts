@@ -6,7 +6,7 @@ import { toast } from "sonner";
 export function useUserEvents() {
   useSocketOn(
     "dataroom_summarized",
-    async (payload: { fileName: string; user_id: string; doc_id: string }) => {
+    async (payload: { fileName: string; userId: string; doc_id: string }) => {
       logger.log("summarized file event with payload: ", { payload });
 
       revalidateFeed();
@@ -15,18 +15,21 @@ export function useUserEvents() {
 
   useSocketOn(
     "dataroom_uploaded",
-    async (payload: { fileName: string; user_id: string; files: string[] }) => {
+    async (payload: { fileName: string; userId: string; files: string[] }) => {
       logger.log("uploaded file event with payload: ", { payload });
 
       revalidateFeed();
     },
   );
 
-  useSocketOn("user_joined", async (payload: { email: string }) => {
-    logger.log("user joined: ", { payload });
+  useSocketOn(
+    "user_joined",
+    async (payload: { email: string; userId: string; agentId?: string }) => {
+      logger.log("user joined: ", { payload });
 
-    revalidateFeed();
-  });
+      revalidateFeed();
+    },
+  );
 
   useSocketOn(
     "workspace_plan",

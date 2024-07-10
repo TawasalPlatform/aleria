@@ -2,10 +2,14 @@ import { addMessage } from "@aleria/db";
 import { nanoid } from "nanoid";
 import { wsLogger } from "../../logger";
 
-export const onSummarized = (userId: string) => async (payload: any) => {
+type Payload = {
+  userId: string;
+  fileName: string;
+};
+
+export const onSummarized = async ({ userId, fileName }: Payload) => {
   const logger = wsLogger({ id: userId });
   logger.debug("caught summarized event");
-  const { fileName } = payload;
 
   try {
     await addMessage({
@@ -13,9 +17,9 @@ export const onSummarized = (userId: string) => async (payload: any) => {
       agentId: null,
       role: "dataroom_summarized",
       content: JSON.stringify({ fileName }),
-      userId: userId,
+      userId,
     });
   } catch (e) {
-    logger.error(`message_send error:`, { e });
+    logger.error(`on summarized error:`, { e });
   }
 };

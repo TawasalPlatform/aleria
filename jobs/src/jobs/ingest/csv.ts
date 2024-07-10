@@ -140,10 +140,9 @@ export const insertCsvJob = client.defineJob({
       await sendEvent(
         {
           event: "dataroom_summarized",
-          user_id: userId,
           payload: {
-            fileName: fileName,
-            user_id: userId,
+            fileName,
+            userId,
             doc_id: id,
           },
         },
