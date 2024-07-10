@@ -48,7 +48,6 @@ export async function generateChart(payload: Payload) {
     await sendEvent(
       {
         event: "action_fulfilled",
-        user_id: userId,
         payload: {
           agentId,
           result: {
@@ -60,6 +59,7 @@ export async function generateChart(payload: Payload) {
           actionMessageId,
           params,
           requestId,
+          userId,
         },
       },
       "user",
@@ -73,7 +73,6 @@ export async function generateChart(payload: Payload) {
     await sendEvent(
       {
         event: "action_fulfilled",
-        user_id: userId,
         payload: {
           agentId,
           result: {
@@ -86,6 +85,7 @@ export async function generateChart(payload: Payload) {
           actionMessageId,
           params,
           requestId,
+          userId,
         },
       },
       "user",

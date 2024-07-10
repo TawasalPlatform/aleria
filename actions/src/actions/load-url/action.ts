@@ -45,7 +45,6 @@ export async function loadUrl(payload: Payload) {
     await sendEvent(
       {
         event: "action_fulfilled",
-        user_id: userId,
         payload: {
           agentId,
           result: { title, content: markdown },
@@ -54,6 +53,7 @@ export async function loadUrl(payload: Payload) {
           actionMessageId,
           params,
           requestId,
+          userId,
         },
       },
       "user",

@@ -107,7 +107,6 @@ export async function retrieveFiles(payload: Payload) {
   await sendEvent(
     {
       event: "action_fulfilled",
-      user_id: userId,
       payload: {
         agentId,
         result: { data: result?.data, error: result?.error },
@@ -116,6 +115,7 @@ export async function retrieveFiles(payload: Payload) {
         actionMessageId,
         params,
         requestId,
+        userId,
       },
     },
     "user",

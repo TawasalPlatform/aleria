@@ -16,6 +16,7 @@ export default async function Join({ params }: { params: { id: string } }) {
       event: "user_joined",
       user_id: agent?.userId,
       payload: {
+        userId: user?.id,
         email: user?.email,
         agentName: agent?.name,
       },

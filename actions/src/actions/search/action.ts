@@ -66,7 +66,6 @@ export async function searchOnline(payload: Payload) {
   await sendEvent(
     {
       event: "action_fulfilled",
-      user_id: userId,
       payload: {
         agentId,
         result,
@@ -75,6 +74,7 @@ export async function searchOnline(payload: Payload) {
         actionMessageId,
         params,
         requestId,
+        userId,
       },
     },
     "user",

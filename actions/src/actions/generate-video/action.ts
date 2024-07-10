@@ -118,7 +118,6 @@ export async function generateVideo(payload: Payload) {
   await sendEvent(
     {
       event: "action_fulfilled",
-      user_id: userId,
       payload: {
         agentId,
         result: { videoURL, error },
@@ -127,6 +126,7 @@ export async function generateVideo(payload: Payload) {
         actionMessageId,
         params,
         requestId,
+        userId,
       },
     },
     "user",

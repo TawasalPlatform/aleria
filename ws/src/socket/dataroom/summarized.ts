@@ -2,7 +2,12 @@ import { add } from "@aleria/db";
 import { nanoid } from "nanoid";
 import { wsLogger } from "../../logger";
 
-export const onSummarized = async ({ userId, fileName }: any) => {
+type Payload = {
+  userId: string;
+  fileName: string;
+};
+
+export const onSummarized = async ({ userId, fileName }: Payload) => {
   const logger = wsLogger({ id: userId });
   logger.debug("caught summarized event");
 

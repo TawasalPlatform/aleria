@@ -2,7 +2,12 @@ import { add } from "@aleria/db";
 import { nanoid } from "nanoid";
 import { wsLogger } from "../../logger";
 
-export const onUploaded = async ({ fileName, userId }: any) => {
+type Payload = {
+  fileName: string;
+  userId: string;
+};
+
+export const onUploaded = async ({ fileName, userId }: Payload) => {
   const logger = wsLogger({ id: userId });
   logger.debug("caught upload event");
 

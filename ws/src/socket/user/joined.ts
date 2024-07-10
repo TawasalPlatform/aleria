@@ -2,7 +2,13 @@ import { add } from "@aleria/db";
 import { nanoid } from "nanoid";
 import { wsLogger } from "../../logger";
 
-export const onJoined = async ({ userId, email, agentName }: any) => {
+type Payload = {
+  userId: string;
+  email: string;
+  agentName: string;
+};
+
+export const onJoined = async ({ userId, email, agentName }: Payload) => {
   const logger = wsLogger({ id: userId });
 
   try {

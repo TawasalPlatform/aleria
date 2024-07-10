@@ -20,7 +20,7 @@ export async function insertDocTask(
         user_id: userId,
         payload: {
           fileName: doc.name,
-          user_id: userId,
+          userId,
           files: [id],
         },
       },

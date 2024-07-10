@@ -14,6 +14,7 @@ export const expandHistory = async (
       payload: {
         messageIds: messageIds,
         id: id,
+        userId,
       },
     },
     "user",
@@ -32,6 +33,7 @@ export const shrinkHistory = async (
       payload: {
         messageIds: messageIds,
         id: id,
+        userId,
       },
     },
     "user",
