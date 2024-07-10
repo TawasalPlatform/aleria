@@ -23,8 +23,15 @@ export const findAgents = async (userId: string, limit?: number) => {
     await db
       .select({ agents })
       .from(usersToAgents)
-      .where(eq(usersToAgents.userId, userId))
       .innerJoin(agents, eq(agents.id, usersToAgents.agentId))
+      .leftJoin(workspacesToAgents, eq(agents.id, workspacesToAgents.agentId))
+      .where(
+        and(
+          isNull(workspacesToAgents.workspaceId),
+          eq(agents.userId, userId),
+          eq(usersToAgents.userId, userId),
+        ),
+      )
   ).map(({ agents }) => agents);
 
   return [...agentList, ...joinedAgentsList];
