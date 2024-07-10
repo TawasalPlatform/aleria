@@ -83,7 +83,7 @@ export function Chat({
   const { socket } = useSocket();
 
   useAgentEvents();
-  feed && useUserEvents();
+  useUserEvents(feed);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     if (isEditing) {
