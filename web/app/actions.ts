@@ -1,6 +1,6 @@
 "use server";
 
-import { Agent, GroupedMessages } from "@/types/common";
+import { Agent } from "@/types/common";
 import { revalidatePath } from "next/cache";
 
 import { whitelist } from "@/app/auth/whitelist";
@@ -11,10 +11,9 @@ import {
   db,
   findAgents,
   findWorkspaces,
-  messages,
   usersToAgents,
 } from "@aleria/db";
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { sortBy } from "lodash";
 import { customAlphabet } from "nanoid";
 import { redirect } from "next/navigation";
@@ -161,37 +160,6 @@ export async function updateAgent(id: string, agent: Agent) {
     revalidatePath("/");
   } catch (error) {
     logger.log("cannot update agent", { error });
-    throw error;
-  }
-}
-
-export async function getHistory(agentId: string): Promise<GroupedMessages> {
-  try {
-    const subquery = sql`(
-      SELECT
-        CASE
-          WHEN cast(${messages.timestamp} as date) = current_date THEN 'Today'
-          ELSE to_char(${messages.timestamp}, 'FMDay, FMDD FMMonth')
-        END AS date,
-        id, agent_id AS "agentId", role, content, timestamp, user_id AS "userId",
-        cast(${messages.timestamp} as date) AS raw_date
-      FROM messages
-      WHERE
-        agent_id = ${agentId}
-      ORDER BY timestamp ASC
-    ) AS t`;
-
-    const query = sql`
-      SELECT
-        date,
-        json_agg(t.*) AS messages
-      FROM ${subquery}
-      GROUP BY date, raw_date
-      ORDER BY raw_date ASC`;
-
-    return db.execute(query);
-  } catch (error) {
-    logger.log("error occurred while getting messages list: ", { error });
     throw error;
   }
 }

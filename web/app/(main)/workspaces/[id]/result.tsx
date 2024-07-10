@@ -3,7 +3,7 @@
 import { Message } from "@/app/(main)/workspaces/[id]/message-box";
 import { SectionHeader } from "@/app/(main)/workspaces/[id]/workspace";
 import { revalidateWorkspace } from "@/lib/chat/revalidate";
-import { MessageChunk } from "@/lib/chat/useChat";
+import { MessageChunk } from "@/lib/chat/use-chat";
 import { useSocketOn } from "@/lib/socket/client";
 import { Workspace } from "@/types/common";
 import { useState } from "react";

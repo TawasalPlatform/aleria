@@ -10,20 +10,22 @@ import { Message } from "@/components/chat/message";
 import { useAgentEvents } from "@/components/chat/use-agent";
 import { useScroll } from "@/components/chat/use-scroll";
 import { Button } from "@/components/ui/button";
+import { groupMessages } from "@/lib/chat/group-messages";
 import { SelectContext } from "@/lib/chat/select";
-import { useChat } from "@/lib/chat/useChat";
+import { useChat } from "@/lib/chat/use-chat";
 import { checkChinese } from "@/lib/extractChinese";
 import logger from "@/lib/logger";
 import { useSocket } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
-import { Agent, GroupedMessages, User } from "@/types/common";
-import { MessageType, Model } from "@aleria/db";
+import { Agent, User } from "@/types/common";
+import { ExtendedMessage, Model } from "@aleria/db";
 import { ChevronDown, ChevronRight, Minimize2, Trash2 } from "lucide-react";
 import React, {
   FormEvent,
   PropsWithChildren,
   ReactNode,
   useContext,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -35,7 +37,7 @@ type ChatProps = PropsWithChildren<{
   header?: ReactNode;
   feed?: boolean;
   noHints?: boolean;
-  initialMessages: GroupedMessages;
+  initialMessages: ExtendedMessage[];
 }>;
 
 const chatRoles = ["user", "assistant"];
@@ -59,14 +61,14 @@ export function Chat({
   const { isBottom, scrollToEnd } = useScroll({ scrollToBottomOnMount: true });
 
   const { messages, handleSubmit, isLoading } = useChat({
-    agentId: agent?.id,
+    agentId: agent?.id || null,
     userId: user.id,
     isActionsEnabled: true,
     model,
     feed,
     initialMessages,
     onFinish(message) {
-      if (checkChinese(message.content)) {
+      if (message.content && checkChinese(message.content)) {
         logger.log("detected chinese: " + message.content);
       }
     },
@@ -121,6 +123,8 @@ export function Chat({
     }
   }
 
+  const groupedMessages = useMemo(() => groupMessages(messages), [messages]);
+
   return (
     <div className="relative flex grow flex-col pt-5">
       <div className="flex grow flex-col justify-end gap-3 px-4 pb-4 pt-12 md:container">
@@ -128,59 +132,51 @@ export function Chat({
           <>{!noHints && <Hints textareaRef={textareaRef} />}</>
         ) : (
           <>
-            {messages?.map(({ date, messages }: any, i: number) => {
+            {Object.entries(groupedMessages).map(([date, messages], i) => {
               return (
                 <React.Fragment key={date + i}>
                   <p className="text-muted-foreground/50 bg-muted/30 mb-1 flex max-w-[650px] items-center self-center rounded-lg px-4 py-1 text-sm">
                     {date}
                   </p>
                   {messages?.map(
-                    (
-                      {
-                        id,
-                        role,
-                        content,
-                        userId,
-                        user,
-                        timestamp,
-                      }: MessageType,
-                      index: number,
-                    ) => {
-                      const cleanedContent =
-                        getContentWithoutFunctionCall(content);
+                    ({ id, role, content, userId, user, timestamp }, index) => {
+                      if (content) {
+                        const cleanedContent =
+                          getContentWithoutFunctionCall(content);
 
-                      return (
-                        <React.Fragment key={id}>
-                          {!chatRoles.includes(role) && (
-                            <Actions
-                              content={content}
-                              name={role}
-                              id={id}
-                              userId={userId}
-                            />
-                          )}
-
-                          {chatRoles.includes(role) &&
-                            cleanedContent.length > 0 && (
-                              <Message
+                        return (
+                          <React.Fragment key={id}>
+                            {!chatRoles.includes(role) && (
+                              <Actions
+                                content={content}
+                                name={role}
                                 id={id}
-                                role={role}
-                                content={cleanedContent}
-                                isEditing={isEditing}
-                                index={index}
-                                editedMsgIndex={editedMsgIndex}
                                 userId={userId}
-                                agent={agent}
-                                setIsEditing={setIsEditing}
-                                startEdit={startEdit}
-                                isLoading={isLoading}
-                                user={user}
-                                model={model}
-                                timestamp={timestamp}
                               />
                             )}
-                        </React.Fragment>
-                      );
+
+                            {chatRoles.includes(role) &&
+                              cleanedContent.length > 0 && (
+                                <Message
+                                  id={id}
+                                  role={role}
+                                  content={cleanedContent}
+                                  isEditing={isEditing}
+                                  index={index}
+                                  editedMsgIndex={editedMsgIndex}
+                                  userId={userId}
+                                  agent={agent}
+                                  setIsEditing={setIsEditing}
+                                  startEdit={startEdit}
+                                  isLoading={isLoading}
+                                  user={user}
+                                  model={model}
+                                  timestamp={timestamp}
+                                />
+                              )}
+                          </React.Fragment>
+                        );
+                      }
                     },
                   )}
                 </React.Fragment>

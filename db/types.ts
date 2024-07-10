@@ -1,32 +1,19 @@
-import { docs, users } from "./schema";
+import { docs, messages, users } from "./schema";
 
 export type User = typeof users.$inferSelect;
+
+export type Message = typeof messages.$inferSelect;
+
 export type Doc = typeof docs.$inferSelect;
 export type StrippedDoc = Omit<Doc, "embedding" | "rawData">;
 
 export type Model = "aleria" | "deepseek";
-export interface ChatMessage {
-  id?: string;
-  role: string;
-  content: string;
-  user?: { email: string };
-  userId?: string;
-  timestamp?: string;
-}
 
-export type MessageType = {
-  id: string;
-  agentId: string | null;
-  userId?: string | null;
-  role: string;
-  content: string;
-  timestamp?: string;
+export type ExtendedMessage = Message & {
   user?: {
     email: string;
   } | null;
 };
-
-export type Message = MessageType | ChatMessage;
 
 export type Step = {
   name: string;
@@ -102,55 +89,55 @@ export interface ServerToClientEvents {
 }
 export interface ClientToServerEvents {
   message_send: (payload: {
-    agentId: string | undefined;
+    agentId: string | null;
     model: Model;
     message: string;
     role: string;
     withActions: boolean;
-    feed: boolean | undefined;
+    feed?: boolean;
   }) => void;
 
   message_edited: (payload: {
-    agentId: string | undefined;
+    agentId?: string;
     content: string;
-    messageId: string | undefined;
+    messageId?: string;
     model: Model;
   }) => void;
 
   message_removed: (payload: {
     id: string;
     model: Model;
-    userId: string | null | undefined;
+    userId?: string | null;
   }) => void;
 
   message_reload: (payload: {
-    agentId: string | undefined;
+    agentId?: string;
     messageId: string;
     model: Model;
-    userId: string | null | undefined;
+    userId?: string | null;
   }) => void;
 
   chat_cleared: (
     payload:
       | {
           event: string;
-          agentId: string | undefined;
+          agentId?: string;
           ids: string[];
         }
       | {
           event: string;
-          agentId: string | undefined;
+          agentId?: string;
           payload: {
-            agentId: string | undefined;
+            agentId?: string;
           };
         },
   ) => void;
 
   agent_deleted: (payload: {
     event: string;
-    agentId: string | undefined;
+    agentId?: string;
     payload: {
-      agentId: string | undefined;
+      agentId?: string;
     };
   }) => void;
 
