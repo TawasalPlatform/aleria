@@ -14,6 +14,16 @@ export type MessageChunk = {
   role: string;
 };
 
+export type DbOrClientMessage =
+  | ExtendedMessage
+  | {
+      id?: string;
+      content?: string | null;
+      role: string;
+      userId?: string | null;
+      agentId?: string | null;
+    };
+
 type ChatOptions = {
   agentId: string | null;
   userId: string;
@@ -39,18 +49,8 @@ export const useChat = ({
   onFinish,
   onToken,
 }: ChatOptions) => {
-  const [messages, setMessages] = useState<
-    Array<
-      | ExtendedMessage
-      | {
-          id?: string;
-          content?: string | null;
-          role: string;
-          userId?: string | null;
-          agentId?: string | null;
-        }
-    >
-  >(initialMessages);
+  const [messages, setMessages] =
+    useState<DbOrClientMessage[]>(initialMessages);
 
   const { socket, isConnected } = useSocket();
 

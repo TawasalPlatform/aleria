@@ -123,7 +123,10 @@ export function Chat({
     }
   }
 
-  const groupedMessages = useMemo(() => groupMessages(messages), [messages]);
+  const groupedMessages = useMemo(
+    () => groupMessages(messages),
+    [messages],
+  ) as Record<string, ExtendedMessage[]>;
 
   return (
     <div className="relative flex grow flex-col pt-5">
@@ -138,7 +141,7 @@ export function Chat({
                   <p className="text-muted-foreground/50 bg-muted/30 mb-1 flex max-w-[650px] items-center self-center rounded-lg px-4 py-1 text-sm">
                     {date}
                   </p>
-                  {messages?.map(
+                  {messages.map(
                     ({ id, role, content, userId, user, timestamp }, index) => {
                       if (content) {
                         const cleanedContent =
