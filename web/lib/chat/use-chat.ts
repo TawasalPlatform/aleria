@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 
 export type MessageChunk = {
   id: string;
+  acc: string;
   agentId?: string;
   workspaceId?: string;
   token: string;
@@ -50,7 +51,6 @@ export const useChat = ({
     if (agentId) {
       revalidateAgent(agentId);
     }
-
     revalidateFeed();
   });
 
@@ -60,8 +60,6 @@ export const useChat = ({
       console.debug("stream-started", { chunk: payload });
 
       if ((feed && payload.agentId === null) || agentId === payload.agentId) {
-        console.log({ onStartId: payload.id });
-
         setMessages((oldMessages) => [
           ...oldMessages,
           {
@@ -90,14 +88,12 @@ export const useChat = ({
           (message) => message.id === chunk.id,
         );
 
-        console.log({ onChunkId: chunk.id });
-
         if (messageToUpdateIndex > -1) {
           const messageToUpdate = messages[messageToUpdateIndex];
 
           messages[messageToUpdateIndex] = {
             ...messageToUpdate,
-            content: messageToUpdate.content + chunk.token,
+            content: chunk.acc,
             role: chunk.role,
           };
 
