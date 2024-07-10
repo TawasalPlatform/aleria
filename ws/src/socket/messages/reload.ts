@@ -25,11 +25,16 @@ export const onMessageReload =
         : await getFeed(userId);
 
       if (messages) {
-        const lastUserMessageIndex = messages.findIndex(
-          (m) => m.role === "user",
-        );
+        const oldMessageIndex = messages?.findIndex((m) => m.id === messageId);
 
-        const newMessages = messages.slice(0, lastUserMessageIndex);
+        let offset = 1;
+
+        if (messages[oldMessageIndex - offset].role !== "user") {
+          offset = 3;
+        }
+
+        const content = messages[oldMessageIndex - offset].content;
+        const newMessages = messages?.slice(0, oldMessageIndex - offset);
 
         await replaceHistory(agentId, newMessages, userId);
 
@@ -37,9 +42,9 @@ export const onMessageReload =
           io,
           request: {
             agentId,
-            message: messages[lastUserMessageIndex].content || "",
+            message: content,
             userId,
-            role: messages[lastUserMessageIndex].role,
+            role: "user",
             withActions: model === "aleria",
             model,
           },
