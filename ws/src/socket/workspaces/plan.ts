@@ -7,6 +7,7 @@ import {
   usersToAgents,
   workspaces,
   workspacesToAgents,
+  type Message,
   type Plan,
 } from "@aleria/db";
 
@@ -46,7 +47,7 @@ export const onPlan =
     const responseMessageId = nanoid();
 
     await getChat({
-      body: { messages, stream: true },
+      body: { messages: messages as Message[], stream: true },
       userId,
       model: "aleria",
       cbs: {

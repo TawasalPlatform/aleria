@@ -1,4 +1,4 @@
-import { db, messages, workspaces } from "@aleria/db";
+import { db, messages, workspaces, type Message } from "@aleria/db";
 import { count, desc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { Server } from "socket.io";
@@ -112,7 +112,7 @@ export const onExecute =
         const responseMessageId = nanoid();
 
         await getChat({
-          body: { messages, stream: true },
+          body: { messages: messages as Message[], stream: true },
           userId,
           model: "aleria",
           cbs: {
