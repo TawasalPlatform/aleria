@@ -73,7 +73,7 @@ export const SearchSource = memo(
       return (
         <p className="flex items-center font-semibold text-red-700">
           <ChevronRight size={20} className="mr-1" /> Search action returned
-          error: {error}
+          error
         </p>
       );
     }

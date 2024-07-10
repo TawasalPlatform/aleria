@@ -5,7 +5,9 @@ type Params = {
   query: string;
 };
 
-type Result = object;
+type Result = {
+  error?: string;
+};
 
 export const WolframAlpha = ({
   params,
@@ -24,6 +26,7 @@ export const WolframAlpha = ({
         isLoading={isLoading}
         loadingTitle={loadingTitle}
         resultTitle={resultTitle}
+        error={result?.error}
         resultIcon={
           FunctionSquare as React.ComponentType<{ size: number }> | null
         }

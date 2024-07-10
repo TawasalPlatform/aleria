@@ -17,6 +17,7 @@ LicenseManager.setLicenseKey(
 
 type Result = {
   data: unknown[];
+  error?: string;
 };
 
 type Params = {
@@ -61,6 +62,15 @@ export const Grid = ({
       setContainerHeight(800);
     }
   };
+
+  if (result?.error) {
+    return (
+      <p className="flex items-center font-semibold text-red-700">
+        <ChevronRight size={20} className="mr-1" /> Sql query action returned
+        error
+      </p>
+    );
+  }
 
   return (
     <div className="flex w-full flex-col gap-3">

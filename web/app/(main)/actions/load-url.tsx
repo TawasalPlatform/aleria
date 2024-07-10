@@ -8,6 +8,7 @@ type Params = {
 type Result = {
   title: string;
   content: string;
+  error?: string;
 };
 
 export const LoadUrl = ({
@@ -26,7 +27,11 @@ export const LoadUrl = ({
 
     return (
       <div className="flex max-w-[650px] flex-col gap-2">
-        <LoaderOrTitle isLoading={isLoading} loadingTitle={loadingTitle} />
+        <LoaderOrTitle
+          isLoading={isLoading}
+          loadingTitle={loadingTitle}
+          error={result?.error}
+        />
         {result && (
           <a
             href={params.url}

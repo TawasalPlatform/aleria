@@ -35,6 +35,7 @@ const chartTheme: AgChartTheme = {
 type Result = {
   data: unknown;
   series: AgChartOptionsSeries;
+  error?: string;
 };
 
 const loadingTitle = `Generating chart, wait for it...`;
@@ -44,7 +45,7 @@ export const Chart = ({ result }: { result: Result }) => {
   const id = nanoid();
   const isLoading = !result;
 
-  const { data, series } = result || {};
+  const { data, series, error } = result || {};
 
   const chartOptions = useMemo(() => {
     return {
@@ -119,8 +120,14 @@ export const Chart = ({ result }: { result: Result }) => {
     }
   };
 
-  if (isLoading) {
-    return <LoaderOrTitle isLoading={isLoading} loadingTitle={loadingTitle} />;
+  if (isLoading || error) {
+    return (
+      <LoaderOrTitle
+        isLoading={isLoading}
+        loadingTitle={loadingTitle}
+        error={error}
+      />
+    );
   }
 
   return (

@@ -35,8 +35,10 @@ export async function loadUrl(payload: Payload) {
     const markdown = turndownService.turndown(material);
 
     return { title, content: markdown };
-  } catch (e) {
-    return { error: true, message: String(e) };
+  } catch (err) {
+    console.debug("Error loading url: ", { err });
+
+    return { error: "Error loading url" };
   }
 }
 
