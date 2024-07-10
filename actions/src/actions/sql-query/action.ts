@@ -1,22 +1,15 @@
 import { client as clickhouse } from "@/src/clickhouse";
 import { actionsLogger } from "@/src/logger";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
 
 type Payload = {
   userId: string;
-  actionMessageId: string;
-  model: string;
-  name: string;
   params: {
     query: string;
   };
-  requestId: string;
-  agentId?: string | null;
 };
 
 export async function sqlQuery(payload: Payload) {
-  const { agentId, userId, actionMessageId, model, name, params, requestId } =
-    payload;
+  const { userId, params } = payload;
   const logger = actionsLogger({ id: userId });
 
   const query = async () => {
@@ -39,22 +32,5 @@ export async function sqlQuery(payload: Payload) {
     }
   };
 
-  const { result, error } = await query();
-
-  await sendEvent(
-    {
-      event: "action_fulfilled",
-      payload: {
-        agentId,
-        result: { result, error },
-        model,
-        name,
-        actionMessageId,
-        params,
-        requestId,
-        userId,
-      },
-    },
-    "user",
-  );
+  return await query();
 }

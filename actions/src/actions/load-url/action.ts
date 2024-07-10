@@ -1,4 +1,3 @@
-import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { chromium } from "playwright-chromium";
 import TurndownService from "turndown";
 import { getDefinition } from "../../utils/getExample";
@@ -10,17 +9,11 @@ const pattern = /^[\s\S]*<body[^\>]*>([\s\S]*)<\/body>[\s\S]*$/gim;
 
 type Payload = {
   userId: string;
-  actionMessageId: string;
-  model: string;
-  name: string;
   params: { url: string };
-  requestId: string;
-  agentId?: string | null;
 };
 
 export async function loadUrl(payload: Payload) {
-  const { params, agentId, userId, actionMessageId, model, name, requestId } =
-    payload;
+  const { params } = payload;
 
   const browser = await chromium.launch({
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
@@ -40,24 +33,6 @@ export async function loadUrl(payload: Payload) {
 
   try {
     const markdown = turndownService.turndown(material);
-
-    //FIXME just respond with action result in route and consume it in ws/src/socket/messages/send.ts:178
-    await sendEvent(
-      {
-        event: "action_fulfilled",
-        payload: {
-          agentId,
-          result: { title, content: markdown },
-          model,
-          name,
-          actionMessageId,
-          params,
-          requestId,
-          userId,
-        },
-      },
-      "user",
-    );
 
     return { title, content: markdown };
   } catch (e) {

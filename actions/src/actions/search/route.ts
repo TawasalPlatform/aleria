@@ -6,11 +6,8 @@ export const search = new Hono();
 search.post("/", async (c) => {
   const actionParams = await c.req.json();
 
-  try {
-    await searchOnline(actionParams);
-  } catch (err) {
-    console.error("error searching online", { err });
-  }
+  const result = await searchOnline(actionParams);
+  console.error("error searching online", { result });
 
-  return c.json({ result: "ok", data: "ok" });
+  return c.json({ result: "ok", data: result });
 });

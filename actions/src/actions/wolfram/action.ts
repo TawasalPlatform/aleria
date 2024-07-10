@@ -1,21 +1,14 @@
 import { actionsLogger } from "@/src/logger";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
 
 type Payload = {
   userId: string;
-  actionMessageId: string;
-  model: string;
-  name: string;
   params: {
     query: string;
   };
-  requestId: string;
-  agentId?: string | null;
 };
 
 export async function wolframAlpha(payload: Payload) {
-  const { agentId, userId, actionMessageId, model, name, params, requestId } =
-    payload;
+  const { userId, params } = payload;
   const logger = actionsLogger({ id: userId });
 
   const wolfram = async () => {
@@ -37,24 +30,5 @@ export async function wolframAlpha(payload: Payload) {
     }
   };
 
-  const { result, error } = await wolfram();
-
-  await sendEvent(
-    {
-      event: "action_fulfilled",
-      payload: {
-        agentId,
-        result: { result, error },
-        model,
-        name,
-        actionMessageId,
-        params,
-        requestId,
-        userId,
-      },
-    },
-    "user",
-  );
-
-  return { result, error };
+  return await wolfram();
 }

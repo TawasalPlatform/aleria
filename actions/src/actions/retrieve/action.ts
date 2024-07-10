@@ -1,24 +1,18 @@
 import { actionsLogger } from "@/src/logger";
 import { db, docs, docsToAgents, getDocsByVector } from "@aleria/db";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { generateEmbedding } from "@aleria/web/lib/embedding";
 import { eq } from "drizzle-orm";
 
 type Payload = {
   userId: string;
-  actionMessageId: string;
-  model: string;
-  name: string;
   params: {
     query: string;
   };
-  requestId: string;
-  agentId?: string | null;
+  agentId: string | null;
 };
 
 export async function retrieveFiles(payload: Payload) {
-  const { agentId, userId, actionMessageId, model, name, params, requestId } =
-    payload;
+  const { agentId, userId, params } = payload;
   const logger = actionsLogger({ id: userId });
 
   const embedding = params.query
@@ -100,24 +94,5 @@ export async function retrieveFiles(payload: Payload) {
     }
   };
 
-  const result = await retrieve();
-
-  logger.debug("retrieve → result", { result });
-
-  await sendEvent(
-    {
-      event: "action_fulfilled",
-      payload: {
-        agentId,
-        result: { data: result?.data, error: result?.error },
-        model,
-        name,
-        actionMessageId,
-        params,
-        requestId,
-        userId,
-      },
-    },
-    "user",
-  );
+  return await retrieve();
 }

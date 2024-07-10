@@ -1,5 +1,4 @@
 import { actionsLogger } from "@/src/logger";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
 
 const useapiToken = process.env.USEAPI_TOKEN;
 const headers = { Authorization: `Bearer ${useapiToken}` };
@@ -10,19 +9,13 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type Payload = {
   userId: string;
-  actionMessageId: string;
-  model: string;
-  name: string;
   params: {
     prompt: string;
   };
-  requestId: string;
-  agentId?: string | null;
 };
 
 export async function generateVideo(payload: Payload) {
-  const { agentId, userId, actionMessageId, model, name, params, requestId } =
-    payload;
+  const { userId, params } = payload;
   const logger = actionsLogger({ id: userId });
 
   async function generateVideoFromPrompt(
@@ -115,21 +108,5 @@ export async function generateVideo(payload: Payload) {
 
   logger.debug("video generation result: ", { videoURL, error });
 
-  await sendEvent(
-    {
-      event: "action_fulfilled",
-      payload: {
-        agentId,
-        result: { videoURL, error },
-        model,
-        name,
-        actionMessageId,
-        params,
-        requestId,
-        userId,
-      },
-    },
-    "user",
-  );
   return { videoURL, error };
 }

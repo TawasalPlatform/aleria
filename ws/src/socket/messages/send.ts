@@ -175,21 +175,41 @@ export async function sendMessage({ io, request }: Props) {
       logger.debug(`requested action ${name} with params`, params);
 
       if (availableActions.includes(name)) {
-        await fetch(`${process.env.ACTIONS_URL}/${name}`, {
+        const result = await fetch(`${process.env.ACTIONS_URL}/${name}`, {
           method: "POST",
           body: JSON.stringify({
             params,
-            agentId,
             userId,
-            actionMessageId,
-            model,
-            name,
-            requestId: responseMessageId,
+            agentId,
           }),
           headers: {
             Accept: "application/json",
           },
         });
+
+        const json = await result.json();
+        logger.debug("action call result: ", { json });
+
+        try {
+          await sendMessage({
+            io,
+            request: {
+              model,
+              id: actionMessageId,
+              agentId,
+              userId,
+              role: name,
+              message: JSON.stringify({
+                params,
+                result: json.data,
+                requestId: responseMessageId,
+              }),
+              withActions: false,
+            },
+          });
+        } catch (e) {
+          logger.error("error occured sending action result", { e });
+        }
       }
 
       logger.debug("executed action", { name, params });

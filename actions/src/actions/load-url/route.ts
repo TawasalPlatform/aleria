@@ -7,11 +7,8 @@ url.post("/", async (c) => {
   const actionParams = await c.req.json();
   console.log({ actionParams });
 
-  try {
-    await loadUrl(actionParams);
-  } catch (err) {
-    console.error("error loading url: ", { err });
-  }
+  const result = await loadUrl(actionParams);
+  console.error("error loading url: ", { result });
 
-  return c.json({ result: "ok", data: "ok" });
+  return c.json({ result: "ok", data: result });
 });

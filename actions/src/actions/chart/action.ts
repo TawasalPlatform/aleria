@@ -1,25 +1,18 @@
 import { action, chartFewshot } from "@/src/actions/chart/prompts";
 import { actionsLogger } from "@/src/logger";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
-import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { Message } from "@aleria/db";
+import { generateCompletion } from "@aleria/web/lib/generate-completion";
 
 type Payload = {
   userId: string;
-  actionMessageId: string;
-  model: string;
-  name: string;
   params: {
     data: string;
     request: string;
   };
-  requestId: string;
-  agentId?: string | null;
 };
 
 export async function generateChart(payload: Payload) {
-  const { agentId, userId, actionMessageId, model, name, params, requestId } =
-    payload;
+  const { userId, params } = payload;
   const logger = actionsLogger({ id: userId });
 
   logger.debug("payload", payload);
@@ -44,51 +37,13 @@ export async function generateChart(payload: Payload) {
 
     logger.debug(`generated chart: ${chart}`);
 
-    //FIXME just respond with action result in route and consume it in ws/src/socket/messages/send.ts:178
-    await sendEvent(
-      {
-        event: "action_fulfilled",
-        payload: {
-          agentId,
-          result: {
-            data,
-            series,
-          },
-          model,
-          name,
-          actionMessageId,
-          params,
-          requestId,
-          userId,
-        },
-      },
-      "user",
-    );
-
-    return chart;
+    return {
+      data,
+      series,
+    };
   } catch (err) {
     logger.error("error generating chart: ", { err });
-    //FIXME just respond with action result in route and consume it in ws/src/socket/messages/send.ts:178
 
-    await sendEvent(
-      {
-        event: "action_fulfilled",
-        payload: {
-          agentId,
-          result: {
-            data: [],
-            series: [],
-            error: "Error generating chart",
-          },
-          model,
-          name,
-          actionMessageId,
-          params,
-          requestId,
-          userId,
-        },
-      },
-      "user",
-    );
+    return { error: "Error generating chart" };
   }
 }

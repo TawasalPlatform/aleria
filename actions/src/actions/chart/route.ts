@@ -6,11 +6,8 @@ export const chart = new Hono();
 chart.post("/", async (c) => {
   const actionParams = await c.req.json();
 
-  try {
-    await generateChart(actionParams);
-  } catch (err) {
-    console.error("error generating chart: ", { err });
-  }
+  const result = await generateChart(actionParams);
+  console.error("error generating chart: ", { result });
 
-  return c.json({ result: "ok", data: "ok" });
+  return c.json({ result: "ok", data: result });
 });
