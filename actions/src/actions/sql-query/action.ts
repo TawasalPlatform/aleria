@@ -53,6 +53,7 @@ export async function sqlQuery(payload: Payload) {
         actionMessageId,
         params,
         requestId,
+        user_id: userId,
       },
     },
     "user",

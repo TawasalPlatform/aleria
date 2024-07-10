@@ -116,6 +116,7 @@ export async function retrieveFiles(payload: Payload) {
         actionMessageId,
         params,
         requestId,
+        user_id: userId,
       },
     },
     "user",

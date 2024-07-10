@@ -127,6 +127,7 @@ export async function generateVideo(payload: Payload) {
         actionMessageId,
         params,
         requestId,
+        user_id: userId,
       },
     },
     "user",

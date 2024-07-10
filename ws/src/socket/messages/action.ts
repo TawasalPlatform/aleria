@@ -13,29 +13,39 @@ export const onAction =
     model: Model;
     name: string;
     requestId: string;
+    user_id: string;
   }) => {
     const logger = wsLogger({ id: userId });
     logger.debug("action fulfilled with result: ", payload);
 
-    const { agentId, result, params, actionMessageId, model, name, requestId } =
-      payload;
-    await sendMessage({
-      io,
-      request: {
-        model,
-        id: actionMessageId,
-        agentId,
-        userId,
-        role: name,
-        message: JSON.stringify({
-          params,
-          result,
-          requestId,
-        }),
-        withActions: false,
-      },
-    });
+    const {
+      agentId,
+      result,
+      params,
+      actionMessageId,
+      model,
+      name,
+      requestId,
+      user_id,
+    } = payload;
+
     try {
+      await sendMessage({
+        io,
+        request: {
+          model,
+          id: actionMessageId,
+          agentId,
+          userId: user_id,
+          role: name,
+          message: JSON.stringify({
+            params,
+            result,
+            requestId,
+          }),
+          withActions: false,
+        },
+      });
     } catch (e) {
       logger.error("error occured sending action result", payload);
     }

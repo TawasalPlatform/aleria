@@ -51,6 +51,7 @@ export async function wolframAlpha(payload: Payload) {
         actionMessageId,
         params,
         requestId,
+        user_id: userId,
       },
     },
     "user",

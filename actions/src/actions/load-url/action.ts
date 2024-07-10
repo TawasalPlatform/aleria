@@ -54,6 +54,7 @@ export async function loadUrl(payload: Payload) {
           actionMessageId,
           params,
           requestId,
+          user_id: userId,
         },
       },
       "user",
