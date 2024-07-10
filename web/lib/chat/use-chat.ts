@@ -4,10 +4,11 @@ import { Message } from "@/types/common";
 import { ExtendedMessage, Model } from "@aleria/db";
 import { formatISO } from "date-fns";
 import { nanoid } from "nanoid";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export type MessageChunk = {
   id: string;
+  acc: string;
   agentId?: string;
   workspaceId?: string;
   token: string;
@@ -42,13 +43,11 @@ export const useChat = ({
   const [messages, setMessages] = useState(initialMessages);
   const { socket, isConnected } = useSocket();
 
-  const stream = useRef("");
-
   useEffect(() => {
     setMessages(initialMessages);
   }, [initialMessages]);
 
-  useSocketOn("message_new", async () => {
+  useSocketOn("message_new", () => {
     if (agentId) {
       revalidateAgent(agentId);
     }
@@ -80,7 +79,6 @@ export const useChat = ({
 
   useSocketOn("message_stream-chunk", (chunk: MessageChunk) => {
     if ((agentId && chunk.agentId === agentId) || feed) {
-      stream.current = stream.current + chunk.token;
       onToken?.(chunk.token);
 
       setMessages((oldMessages) => {
@@ -95,7 +93,7 @@ export const useChat = ({
 
           messages[messageToUpdateIndex] = {
             ...messageToUpdate,
-            content: stream.current,
+            content: chunk.acc,
             role: chunk.role,
           };
 

@@ -122,6 +122,7 @@ export async function sendMessage({ io, request }: Props) {
           id: responseMessageId,
           agentId,
           token,
+          acc,
           role: "assistant",
         });
       },
