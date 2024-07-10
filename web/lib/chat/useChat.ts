@@ -45,13 +45,13 @@ export const useChat = ({
     setMessages(initialMessages);
   }, [initialMessages]);
 
-  useSocketOn("message_new", () => {
-    if (agentId) {
-      revalidateAgent(agentId);
-    }
+  // useSocketOn("message_new", () => {
+  //   if (agentId) {
+  //     revalidateAgent(agentId);
+  //   }
 
-    revalidateFeed();
-  });
+  //   revalidateFeed();
+  // });
 
   useSocketOn("message_stream-started", (chunk: MessageChunk) => {
     console.debug("stream-started", { chunk });
@@ -67,7 +67,7 @@ export const useChat = ({
     if ((agentId && chunk.agentId === agentId) || feed) {
       onToken?.(chunk.token);
 
-      setMessages((oldMessages: any) => {
+      setMessages((oldMessages: GroupedMessages) => {
         const messages = [...oldMessages];
 
         const todayGroupIndex = messages.findIndex(
@@ -107,14 +107,16 @@ export const useChat = ({
   useSocketOn("message_stream-finish", (payload: MessageType) => {
     if (onFinish) onFinish(payload);
     setLoading(false);
-    revalidateAgent(agentId || "");
+    if (agentId) {
+      revalidateAgent(agentId);
+    }
     revalidateFeed();
   });
 
   const [isLoading, setLoading] = useState<boolean>(false);
 
   const send = useCallback(
-    async (message: string, role: string = "user") => {
+    (message: string, role: string = "user") => {
       setLoading(true);
 
       const payload = {

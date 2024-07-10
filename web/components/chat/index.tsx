@@ -122,7 +122,7 @@ export function Chat({
   }
 
   return (
-    <div className="relative flex grow flex-col">
+    <div className="relative flex grow flex-col pt-5">
       <div className="flex grow flex-col justify-end gap-3 px-4 pb-4 pt-12 md:container">
         {!messages.length ? (
           <>{!noHints && <Hints textareaRef={textareaRef} />}</>
@@ -218,7 +218,7 @@ export function Chat({
             </Button>
             <AutoTextarea
               placeholder="Message…"
-              className="bg-background/90 scrollbar-hide rounded-[20px] backdrop-blur-sm"
+              className="scrollbar-hide rounded-[20px] backdrop-blur-xl"
               rows={1}
               autoFocus
               name="message"

@@ -125,7 +125,7 @@ export function Header({
   const groupedAgents = useMemo(() => groupByDateTitle(agents), [agents]);
 
   return (
-    <header className="bg-background/80 fixed left-0 right-0 top-0 z-50 backdrop-blur-sm">
+    <header className="bg-background/80 fixed left-0 right-0 top-0 z-50 backdrop-blur-lg">
       <div className="flex w-full items-center justify-between px-1 md:container md:px-5">
         <Menubar className="rounded-none border-none bg-transparent">
           <MenubarMenu>

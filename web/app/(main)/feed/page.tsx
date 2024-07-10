@@ -5,7 +5,7 @@ import { getFeed } from "@aleria/db";
 
 export default async function Feed() {
   const user = await getMe();
-  const messages = await getFeed(user?.id);
+  const messages = await getFeed(user.id);
 
   return (
     <>

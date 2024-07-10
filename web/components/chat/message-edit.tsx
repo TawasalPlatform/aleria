@@ -1,6 +1,6 @@
 "use client";
 
-import { Textarea } from "@/components/ui/textarea";
+import { AutoTextarea } from "@/components/chat/auto-textarea";
 import logger from "@/lib/logger";
 import { useSocket } from "@/lib/socket/client";
 import { Agent } from "@/types/common";
@@ -55,8 +55,8 @@ export const MessageEdit = ({
   return (
     <>
       <div className="mr-4 flex items-center gap-1">
-        <Textarea
-          className="text-md bg-primary dark:text-primary-foreground ml-auto flex w-[50%] flex-col rounded-3xl px-3 py-2 focus-visible:ring-transparent"
+        <AutoTextarea
+          className="text-md bg-primary dark:text-primary-foreground ml-auto flex basis-2/3 flex-col rounded-3xl px-3 py-2 focus-visible:ring-transparent"
           key={content}
           rows={2}
           onChange={(e) => onEdit(e)}
@@ -74,7 +74,7 @@ export const MessageEdit = ({
           autoFocus
         >
           {editedContent}
-        </Textarea>
+        </AutoTextarea>
         <div className="flex flex-col gap-2">
           <button
             className="text-muted-foreground hover:text-card-foreground mr-2 transition-colors"
