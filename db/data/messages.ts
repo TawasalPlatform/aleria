@@ -48,7 +48,7 @@ export function updateMessage(id: string, message: ExtendedMessage) {
 }
 
 export async function getFeed(userId: string) {
-  return await db.query.messages.findMany({
+  const history = await db.query.messages.findMany({
     where: and(
       eq(messages.userId, userId),
       isNull(messages.agentId),
@@ -56,6 +56,8 @@ export async function getFeed(userId: string) {
     ),
     orderBy: asc(messages.timestamp),
   });
+
+  return history.filter(({ role }) => !role.endsWith("_summarized"));
 }
 
 export function getFeedByIds(userId: string, ids: string[]) {

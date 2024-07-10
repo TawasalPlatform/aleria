@@ -1,8 +1,8 @@
 import { action, chartFewshot } from "@/src/actions/chart/prompts";
 import { actionsLogger } from "@/src/logger";
-import { ChatMessage } from "@aleria/db";
 import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
+import { Message } from "@aleria/db";
 
 type Payload = {
   userId: string;
@@ -37,7 +37,7 @@ export async function generateChart(payload: Payload) {
   ];
   try {
     const chart =
-      (await generateCompletion(history as ChatMessage[], 0.1, 1000)) || "";
+      (await generateCompletion(history as Message[], 0.1, 1000)) || "";
 
     const json = await JSON.parse(chart);
     const { data, series } = json;

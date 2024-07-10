@@ -36,9 +36,6 @@ type WithDocs = BaseRequest & {
 function getActions({ messages, message, docs }: WithDocs) {
   const shots = getFewShots();
 
-  console.log("shots: ", shots);
-  console.log("prompt: ", getActionsSystemPrompt(docs));
-
   const system = {
     role: "system",
     content: getActionsSystemPrompt(docs),

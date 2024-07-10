@@ -1,5 +1,5 @@
 export async function generateCompletion(
-  messages: { role: string; content: string }[],
+  messages: { role: string; content: string | null }[],
   temperature: number = 0.1,
   maxTokens: number = 4000,
 ) {
