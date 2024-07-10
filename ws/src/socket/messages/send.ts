@@ -4,13 +4,11 @@ import {
   getAgentMessages,
   getFeed,
   updateMessage,
-  type ExtendedMessage,
   type Model,
 } from "@aleria/db";
 import { get as getChat } from "@aleria/ws/src/chat/get";
 import { getRequest } from "@aleria/ws/src/chat/getRequest";
 import { wsLogger } from "@aleria/ws/src/logger";
-import { formatISO } from "date-fns";
 import { nanoid } from "nanoid";
 import { Server } from "socket.io";
 
@@ -75,7 +73,7 @@ export async function sendMessage({ io, request }: Props) {
       userId,
       role,
       content: message,
-      timestamp: formatISO(Date.now()),
+      timestamp: "",
     });
   } else {
     await updateMessage(request.id, {
@@ -84,7 +82,7 @@ export async function sendMessage({ io, request }: Props) {
       agentId,
       userId,
       role,
-      timestamp: formatISO(Date.now()),
+      timestamp: "",
     });
   }
 
@@ -113,7 +111,6 @@ export async function sendMessage({ io, request }: Props) {
           role: "assistant",
           content: "",
           userId,
-          timestamp: formatISO(Date.now()),
         });
       },
 
@@ -133,12 +130,11 @@ export async function sendMessage({ io, request }: Props) {
 
   if (content) {
     try {
-      const responseMessage: ExtendedMessage = {
+      const responseMessage = {
         id: responseMessageId,
         content,
         agentId,
         role: "assistant",
-        timestamp: formatISO(Date.now()),
         userId,
       };
 
@@ -165,7 +161,7 @@ export async function sendMessage({ io, request }: Props) {
 
       emit("message_stream-started", { id: actionMessageId });
 
-      const actionMessage: ExtendedMessage = {
+      const actionMessage = {
         id: actionMessageId,
         content: JSON.stringify({
           params,
@@ -173,7 +169,6 @@ export async function sendMessage({ io, request }: Props) {
         agentId,
         role: name,
         userId,
-        timestamp: formatISO(Date.now()),
       };
 
       await addMessage(actionMessage);

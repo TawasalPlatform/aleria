@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray, isNull, notLike } from "drizzle-orm";
 import { nanoid } from "nanoid";
-import { type ExtendedMessage, db, messages } from "..";
+import { db, messages, type ExtendedMessage } from "..";
 
 export const replaceHistory = async (
   agentId: string | null,
@@ -35,11 +35,14 @@ export async function getAgentMessages(agentId: string) {
   });
 }
 
-export function addMessage(message: ExtendedMessage) {
+export function addMessage(message: typeof messages.$inferInsert) {
   return db.insert(messages).values(message).returning({ id: messages.id });
 }
 
-export function updateMessage(id: string, message: ExtendedMessage) {
+export function updateMessage(
+  id: string,
+  message: typeof messages.$inferInsert,
+) {
   return db
     .update(messages)
     .set(message)

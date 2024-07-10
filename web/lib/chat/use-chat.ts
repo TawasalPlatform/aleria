@@ -2,7 +2,6 @@ import { revalidateAgent, revalidateFeed } from "@/lib/chat/revalidate";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { Message } from "@/types/common";
 import { ExtendedMessage, Model } from "@aleria/db";
-import { formatISO } from "date-fns";
 import { nanoid } from "nanoid";
 import { useCallback, useEffect, useState } from "react";
 
@@ -68,7 +67,7 @@ export const useChat = ({
             role: "assistant",
             userId,
             agentId,
-            timestamp: formatISO(Date.now()),
+            timestamp: "",
           },
         ]);
       }
@@ -143,7 +142,7 @@ export const useChat = ({
           content: message,
           role: "user",
           userId,
-          timestamp: formatISO(Date.now()),
+          timestamp: "",
           agentId,
         },
       ];
