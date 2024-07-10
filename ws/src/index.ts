@@ -70,11 +70,11 @@ export const io = new WebSocketServer<
 startSocket(io);
 
 app.post("/send-event-user", async (c) => {
-  const { user_id, event, payload } = await c.req.json();
+  const { event, payload } = await c.req.json();
 
-  logger.debug("send-event-user", { event, payload, user_id });
+  logger.debug("send-event-user", { event, payload });
 
-  io.to(`user-${user_id}`).emit(event, payload);
+  io.to(`user-${payload?.userId}`).emit(event, payload);
   internalEmitter.emit(event, payload);
 
   return c.json({ status: "emitted" });

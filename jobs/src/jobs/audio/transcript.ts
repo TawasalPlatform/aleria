@@ -107,7 +107,8 @@ export const transcriptAudioJob = client.defineJob({
           event: "audio_transcripted",
           agentId: agentId,
           payload: {
-            fleName: fileName,
+            fileName,
+            userId,
           },
         },
         "agent",

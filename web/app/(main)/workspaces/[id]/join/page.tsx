@@ -18,10 +18,10 @@ export default async function Join({ params }: { params: { id: string } }) {
   // await sendEvent(
   //   {
   //     event: "user_joined",
-  //     user_id: agent?.userId,
   //     payload: {
   //       email: user?.email,
   //       agentName: agent?.name,
+  //       userId: agent?.userId,
   //     },
   //   },
   //   "user",

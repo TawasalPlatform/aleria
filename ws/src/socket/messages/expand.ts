@@ -4,7 +4,7 @@ import { wsLogger } from "../../logger";
 
 type Payload = {
   userId: string;
-  messagesIds: string[];
+  messageIds: string[];
   id: string;
 };
 
