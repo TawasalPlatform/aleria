@@ -55,6 +55,7 @@ export async function sendMessage({ io, request }: Props) {
   const logger = wsLogger({ id: userId! });
   const incomingMessageId = request.id || nanoid();
 
+  //FIXME: eventName: string = BAD
   const emit = (eventName: string, payload?: any) => {
     if (agentId === null) {
       io.to(`user-${userId}`).emit(eventName, payload);
