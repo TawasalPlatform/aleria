@@ -38,11 +38,11 @@ export const onMessageReload =
 
         await replaceHistory(agentId, newMessages, userId);
 
-        await sendMessage({
+        sendMessage({
           io,
           request: {
             agentId,
-            message: content || "",
+            message: content,
             userId,
             role: "user",
             withActions: model === "aleria",
