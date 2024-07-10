@@ -73,7 +73,6 @@ export async function sendMessage({ io, request }: Props) {
       userId,
       role,
       content: message,
-      timestamp: "",
     });
   } else {
     await updateMessage(request.id, {
@@ -82,7 +81,6 @@ export async function sendMessage({ io, request }: Props) {
       agentId,
       userId,
       role,
-      timestamp: "",
     });
   }
 

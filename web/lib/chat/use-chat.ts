@@ -39,7 +39,19 @@ export const useChat = ({
   onFinish,
   onToken,
 }: ChatOptions) => {
-  const [messages, setMessages] = useState(initialMessages);
+  const [messages, setMessages] = useState<
+    Array<
+      | ExtendedMessage
+      | {
+          id?: string;
+          content?: string | null;
+          role: string;
+          userId?: string | null;
+          agentId?: string | null;
+        }
+    >
+  >(initialMessages);
+
   const { socket, isConnected } = useSocket();
 
   useEffect(() => {
@@ -67,7 +79,6 @@ export const useChat = ({
             role: "assistant",
             userId,
             agentId,
-            timestamp: "",
           },
         ]);
       }
@@ -135,14 +146,13 @@ export const useChat = ({
 
   const handleSubmit = useCallback(
     (message: string) => {
-      const newMessages: ExtendedMessage[] = [
+      const newMessages = [
         ...messages,
         {
           id: nanoid(),
           content: message,
           role: "user",
           userId,
-          timestamp: "",
           agentId,
         },
       ];
