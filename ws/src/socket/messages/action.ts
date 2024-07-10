@@ -29,7 +29,6 @@ export const onAction =
 
     const logger = wsLogger({ id: userId });
     logger.debug("action fulfilled with result: ", payload);
-    console.debug("action fulfilled with result: ", payload)
 
     try {
       await sendMessage({
