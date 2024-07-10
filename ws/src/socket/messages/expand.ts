@@ -1,8 +1,9 @@
 import { db, messages } from "@aleria/db";
 import { eq, inArray, sql } from "drizzle-orm";
+import { wsLogger } from "../../logger";
 
-export const onExpand = (userId: string) => async (payload: any) => {
-  const { messageIds, id } = payload;
+export const onExpand = async ({ userId, messageIds, id }: any) => {
+  const logger = wsLogger({ id: userId });
 
   try {
     await db
@@ -18,7 +19,7 @@ export const onExpand = (userId: string) => async (payload: any) => {
       .update(messages)
       .set({ role: sql.raw(`SUBSTRING(role, 1, CHAR_LENGTH(role) - 11)`) })
       .where(inArray(messages.id, messageIds));
-  } catch (err) {
-    console.log(err);
+  } catch (e) {
+    logger.error("on expand error", { e });
   }
 };

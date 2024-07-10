@@ -1,24 +1,33 @@
 import { type Model } from "@aleria/db";
-import { Server } from "socket.io";
+import { io } from "../..";
 import { wsLogger } from "../../logger";
 import { sendMessage } from "./send";
 
-export const onAction =
-  (userId: string, io: Server) =>
-  async (payload: {
-    agentId: string | null;
-    result: string;
-    params: any;
-    actionMessageId: string;
-    model: Model;
-    name: string;
-    requestId: string;
-  }) => {
-    const logger = wsLogger({ id: userId });
-    logger.debug("action fulfilled with result: ", payload);
+export const onAction = async (payload: {
+  agentId: string | null;
+  result: string;
+  params: any;
+  actionMessageId: string;
+  model: Model;
+  name: string;
+  requestId: string;
+  userId: string;
+}) => {
+  const {
+    agentId,
+    result,
+    params,
+    actionMessageId,
+    model,
+    name,
+    requestId,
+    userId,
+  } = payload;
 
-    const { agentId, result, params, actionMessageId, model, name, requestId } =
-      payload;
+  const logger = wsLogger({ id: userId });
+  logger.debug("action fulfilled with result: ", payload);
+
+  try {
     await sendMessage({
       io,
       request: {
@@ -35,8 +44,7 @@ export const onAction =
         withActions: false,
       },
     });
-    try {
-    } catch (e) {
-      logger.error("error occured sending action result", payload);
-    }
-  };
+  } catch (e) {
+    logger.error("error occured sending action result", payload);
+  }
+};

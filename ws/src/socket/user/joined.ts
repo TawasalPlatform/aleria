@@ -2,10 +2,8 @@ import { add } from "@aleria/db";
 import { nanoid } from "nanoid";
 import { wsLogger } from "../../logger";
 
-export const onJoined = (userId: string) => async (payload: any) => {
+export const onJoined = async ({ userId, email, agentName }: any) => {
   const logger = wsLogger({ id: userId });
-
-  const { email, agentName } = payload;
 
   try {
     await add({
@@ -16,6 +14,6 @@ export const onJoined = (userId: string) => async (payload: any) => {
       userId,
     });
   } catch (e) {
-    logger.error(`message_send error:`, { e });
+    logger.error(`on joined error:`, { e });
   }
 };
