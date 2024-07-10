@@ -1,4 +1,4 @@
-import { add } from "@aleria/db";
+import { addMessage } from "@aleria/db";
 import { nanoid } from "nanoid";
 import { wsLogger } from "../../logger";
 
@@ -12,7 +12,7 @@ export const onJoined = async ({ userId, email, agentName }: Payload) => {
   const logger = wsLogger({ id: userId });
 
   try {
-    await add({
+    await addMessage({
       id: nanoid(),
       agentId: null,
       role: "user_joined",

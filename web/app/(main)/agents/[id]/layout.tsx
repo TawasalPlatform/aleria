@@ -1,8 +1,9 @@
 import { PropsWithChildren } from "react";
 
-import { getAgent, getHistory, getMe } from "@/app/actions";
+import { getAgent, getMe } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
+import { getAgentMessages } from "@aleria/db";
 
 export default async function ChatLayout({
   children,
@@ -10,7 +11,7 @@ export default async function ChatLayout({
 }: PropsWithChildren<{ params: { id: string } }>) {
   const user = await getMe();
   const agent = await getAgent(params.id);
-  const initialMessages = await getHistory(params.id);
+  const initialMessages = await getAgentMessages(params.id);
 
   return (
     <>

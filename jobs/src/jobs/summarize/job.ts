@@ -1,10 +1,9 @@
 import { client } from "@/trigger";
 import { aleria } from "@aleria/actions/prompts/system";
 import {
-  ChatMessage,
   db,
   getAllMessages,
-  getFeedByIds,
+  getFeedByIds, Message,
   messages,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/jobs/src/lib/event";
@@ -62,7 +61,7 @@ export const summarizeHistory = client.defineJob({
     const history = [...previousMessages, { role: "system", content: system }];
 
     const summary = await io.runTask(`summarizing feed history`, async () => {
-      const summary = await generateCompletion(history as ChatMessage[]);
+      const summary = await generateCompletion(history as Message[]);
 
       await io.logger.debug(`summary for dialog: ${summary}`);
 
@@ -119,12 +118,16 @@ export const updateMemoryJob = client.defineJob({
 
     const { userId, messageIds } = payload;
 
-    const messages = (await getFeedByIds(userId, messageIds)) || [];
+    try {
+      const messages = await getFeedByIds(userId, messageIds) || [];
 
-    await summarizeHistory.invoke(
-      `manually summarizing selected messages for user ${userId}`,
-      { userId, messages },
-    );
+      await summarizeHistory.invoke(
+        `manually summarizing selected messages for user ${userId}`,
+        { userId, messages },
+      );
+    } catch (err) {
+      await io.logger.debug("error getting feed history: ", { err })
+    }
   },
 });
 

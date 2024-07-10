@@ -1,6 +1,7 @@
 import { SectionHeader } from "@/app/(main)/workspaces/[id]/workspace";
-import { getAgent, getHistory, getMe } from "@/app/actions";
+import { getAgent, getMe } from "@/app/actions";
 import { Chat } from "@/components/chat";
+import { getAgentMessages } from "@aleria/db";
 
 export default async function WorkspaceAgent({
   params: { agentId, id: workspaceId },
@@ -8,7 +9,7 @@ export default async function WorkspaceAgent({
   params: { agentId: string; id: string };
 }) {
   const agent = await getAgent(agentId);
-  const messages = await getHistory(agentId);
+  const messages = await getAgentMessages(agentId);
 
   const user = await getMe();
 

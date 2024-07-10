@@ -1,16 +1,14 @@
 import { availableActions } from "@aleria/actions/prompts/actions";
 import {
-  add,
+  addMessage,
+  getAgentMessages,
   getFeed,
-  get as getMessages,
-  update,
-  type Message,
+  updateMessage,
   type Model,
 } from "@aleria/db";
 import { get as getChat } from "@aleria/ws/src/chat/get";
 import { getRequest } from "@aleria/ws/src/chat/getRequest";
 import { wsLogger } from "@aleria/ws/src/logger";
-import { flatten } from "lodash";
 import { nanoid } from "nanoid";
 import { Server } from "socket.io";
 
@@ -21,7 +19,7 @@ type Props = {
     agentId: string | null;
     message: string;
     role: string;
-    userId?: string;
+    userId: string;
     withActions?: boolean;
     model?: Model;
     additionalSysPrompt?: string;
@@ -55,6 +53,7 @@ export async function sendMessage({ io, request }: Props) {
   const logger = wsLogger({ id: userId! });
   const incomingMessageId = request.id || nanoid();
 
+  //FIXME: eventName: string = BAD
   const emit = (eventName: string, payload?: any) => {
     if (agentId === null) {
       io.to(`user-${userId}`).emit(eventName, payload);
@@ -65,12 +64,10 @@ export async function sendMessage({ io, request }: Props) {
   };
 
   const messages =
-    agentId === null ? await getFeed(userId) : await getMessages(agentId);
-
-  const history = flatten(messages?.map(({ messages }) => messages));
+    agentId === null ? await getFeed(userId) : await getAgentMessages(agentId);
 
   if (!request.id) {
-    await add({
+    await addMessage({
       id: incomingMessageId,
       agentId,
       userId,
@@ -78,7 +75,7 @@ export async function sendMessage({ io, request }: Props) {
       content: message,
     });
   } else {
-    await update(request.id, {
+    await updateMessage(request.id, {
       content: message,
       id: request.id,
       agentId,
@@ -90,7 +87,7 @@ export async function sendMessage({ io, request }: Props) {
   emit("message_new");
 
   const body = await getRequest({
-    messages: history as Message[],
+    messages,
     message: { role, content: message },
     withActions,
     userId,
@@ -104,15 +101,15 @@ export async function sendMessage({ io, request }: Props) {
     model,
     cbs: {
       onStart: async () => {
-        await add({
+        emit("message_stream-started", { agentId, id: responseMessageId });
+
+        await addMessage({
           id: responseMessageId,
           agentId,
           role: "assistant",
           content: "",
           userId,
         });
-
-        emit("message_stream-started", { agentId, id: responseMessageId });
       },
 
       onToken: (token, acc) => {
@@ -120,6 +117,7 @@ export async function sendMessage({ io, request }: Props) {
           id: responseMessageId,
           agentId,
           token,
+          acc,
           role: "assistant",
         });
       },
@@ -135,9 +133,10 @@ export async function sendMessage({ io, request }: Props) {
         content,
         agentId,
         role: "assistant",
+        userId,
       };
 
-      const res = await update(responseMessageId, responseMessage);
+      const res = await updateMessage(responseMessageId, responseMessage);
 
       logger.debug("response message", { res });
 
@@ -170,7 +169,7 @@ export async function sendMessage({ io, request }: Props) {
         userId,
       };
 
-      await add(actionMessage);
+      await addMessage(actionMessage);
       emit("message_new");
 
       logger.debug(`requested action ${name} with params`, params);
