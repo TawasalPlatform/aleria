@@ -52,7 +52,7 @@ function onConnection(socket: SocketClient, io: SocketServer) {
   internalEmitter.on("user_joined", onJoined(userId));
   internalEmitter.on("expand_history", onExpand(userId));
   internalEmitter.on("shrink_history", onShrink(userId));
-  internalEmitter.on("action_fulfilled", onAction(userId, io));
+  internalEmitter.on("action_fulfilled", onAction(io));
 
   //external listeners
   socket.on("agent_deleted", onAgentDeleted(userId, io));

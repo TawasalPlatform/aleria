@@ -121,7 +121,6 @@ export async function generateImage(payload: Payload) {
   await sendEvent(
     {
       event: "action_fulfilled",
-      user_id: userId,
       payload: {
         agentId,
         result: {
@@ -133,7 +132,7 @@ export async function generateImage(payload: Payload) {
         actionMessageId,
         params,
         requestId,
-        user_id: userId,
+        userId,
       },
     },
     "user",

@@ -4,7 +4,7 @@ import { wsLogger } from "../../logger";
 import { sendMessage } from "./send";
 
 export const onAction =
-  (userId: string, io: Server) =>
+  (io: Server) =>
   async (payload: {
     agentId: string | null;
     result: string;
@@ -13,10 +13,8 @@ export const onAction =
     model: Model;
     name: string;
     requestId: string;
-    user_id: string;
+    userId: string;
   }) => {
-    const logger = wsLogger({ id: userId });
-    logger.debug("action fulfilled with result: ", payload);
 
     const {
       agentId,
@@ -26,8 +24,12 @@ export const onAction =
       model,
       name,
       requestId,
-      user_id,
+      userId,
     } = payload;
+
+    const logger = wsLogger({ id: userId });
+    logger.debug("action fulfilled with result: ", payload);
+    console.debug("action fulfilled with result: ", payload)
 
     try {
       await sendMessage({
@@ -36,7 +38,7 @@ export const onAction =
           model,
           id: actionMessageId,
           agentId,
-          userId: user_id,
+          userId,
           role: name,
           message: JSON.stringify({
             params,

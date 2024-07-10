@@ -44,7 +44,6 @@ export async function sqlQuery(payload: Payload) {
   await sendEvent(
     {
       event: "action_fulfilled",
-      user_id: userId,
       payload: {
         agentId,
         result: { result, error },
@@ -53,7 +52,7 @@ export async function sqlQuery(payload: Payload) {
         actionMessageId,
         params,
         requestId,
-        user_id: userId,
+        userId,
       },
     },
     "user",
