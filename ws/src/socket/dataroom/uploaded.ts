@@ -1,4 +1,4 @@
-import { add } from "@aleria/db";
+import { addMessage } from "@aleria/db";
 import { nanoid } from "nanoid";
 import { wsLogger } from "../../logger";
 
@@ -8,7 +8,7 @@ export const onUploaded = (userId: string) => async (payload: any) => {
   const { fileName } = payload;
 
   try {
-    await add({
+    await addMessage({
       id: nanoid(),
       agentId: null,
       role: "dataroom_uploaded",

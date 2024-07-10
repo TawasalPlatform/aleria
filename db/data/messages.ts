@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray, isNull, notLike } from "drizzle-orm";
 import { nanoid } from "nanoid";
-import { ExtendedMessage, db, messages } from "..";
+import { type ExtendedMessage, db, messages } from "..";
 
 export const replaceHistory = async (
   agentId: string | null,

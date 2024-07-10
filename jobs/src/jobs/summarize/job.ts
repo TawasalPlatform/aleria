@@ -119,12 +119,16 @@ export const updateMemoryJob = client.defineJob({
 
     const { userId, messageIds } = payload;
 
-    const messages = (await getFeedByIds(userId, messageIds)) || [];
+    try {
+      const messages = await getFeedByIds(userId, messageIds) || [];
 
-    await summarizeHistory.invoke(
-      `manually summarizing selected messages for user ${userId}`,
-      { userId, messages },
-    );
+      await summarizeHistory.invoke(
+        `manually summarizing selected messages for user ${userId}`,
+        { userId, messages },
+      );
+    } catch (err) {
+      await io.logger.debug("error getting feed history: ", { err })
+    }
   },
 });
 
