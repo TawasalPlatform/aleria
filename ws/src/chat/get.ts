@@ -1,4 +1,4 @@
-import { type Message, type Model } from "@aleria/db";
+import { type Model } from "@aleria/db";
 import { nanoid } from "nanoid";
 import { wsLogger } from "../logger";
 
@@ -13,7 +13,7 @@ type Callbacks = {
 type Body = {
   agentId?: string;
   userId?: string;
-  messages: Message[];
+  messages: { role: string; content: string }[];
   stream: boolean;
 };
 

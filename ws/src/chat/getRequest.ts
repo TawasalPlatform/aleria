@@ -3,12 +3,7 @@ import {
   getFewShots,
 } from "@aleria/actions/prompts/actions";
 import { get as getSystemPrompt } from "@aleria/actions/prompts/system";
-import {
-  getAgentDocs,
-  getUserDocs,
-  type Message,
-  type StrippedDoc,
-} from "@aleria/db";
+import { getAgentDocs, getUserDocs, type StrippedDoc } from "@aleria/db";
 
 export type Action = {
   action: (params: any) => any | Promise<any>;
@@ -23,7 +18,7 @@ type ChatMessage = { role: string; content: string };
 
 type BaseRequest = {
   message: ChatMessage;
-  messages: Message[];
+  messages: ChatMessage[];
   withActions?: boolean;
   userId?: string;
   agentId?: string | null;

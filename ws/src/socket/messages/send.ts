@@ -87,7 +87,10 @@ export async function sendMessage({ io, request }: Props) {
   emit("message_new");
 
   const body = await getRequest({
-    messages,
+    messages: messages.map(({ content, role }) => ({
+      role,
+      content: content || "",
+    })),
     message: { role, content: message },
     withActions,
     userId,
