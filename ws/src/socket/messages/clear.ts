@@ -5,15 +5,16 @@ import { wsLogger } from "../../logger";
 
 export const onChatCleared =
   (userId: string, io: Server) =>
-  async (payload: { agentId: string; ids: string[] }) => {
+  async (payload: { agentId: string | null; ids: string[] }) => {
     const logger = wsLogger({ id: userId });
     logger.log("on chat clear", payload);
 
     try {
       await db.delete(messages).where(inArray(messages.id, payload.ids));
-
-      io.to(`agent-${payload.agentId}`).emit("chat_cleared", payload);
-      io.to(`user-${userId}`).emit("chat_cleared", payload);
+      if (payload.agentId === null) {
+        io.to(`user-${userId}`).emit("chat_cleared", payload);
+      }
+      io.to(`agent-${payload?.agentId}`).emit("chat_cleared", payload);
     } catch (err) {
       logger.error(`on chat clear error: ${err}`);
     }

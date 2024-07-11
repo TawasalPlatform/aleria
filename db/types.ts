@@ -121,7 +121,7 @@ export interface ClientToServerEvents {
     payload:
       | {
           event: string;
-          agentId?: string;
+          agentId?: string | null;
           ids: string[];
         }
       | {

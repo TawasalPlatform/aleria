@@ -112,7 +112,7 @@ export function Chat({
     try {
       const payload = {
         event: "chat_cleared",
-        agentId: agent?.id,
+        agentId: agent?.id || null,
         ids,
       };
       socket?.emit("chat_cleared", payload);

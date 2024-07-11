@@ -8,13 +8,13 @@ import { toast } from "sonner";
 export function useAgentEvents() {
   const { replace } = useRouter();
 
-  useSocketOn("chat_cleared", async (payload: { agentId: string }) => {
-    logger.log("clear history event with payload: ", payload);
-    const { agentId } = payload;
+  useSocketOn("chat_cleared", async (payload: { agentId: string | null }) => {
+    if (payload?.agentId) {
+      logger.log("clear history event with payload in agent: ", payload);
 
-    await revalidateAgent(agentId);
-
-    toast.info("Messages have been deleted");
+      await revalidateAgent(payload.agentId);
+      toast.info("Messages have been deleted");
+    }
   });
 
   useSocketOn("agent_deleted", async (payload: Agent) => {

@@ -80,11 +80,13 @@ export function useUserEvents(feed: boolean | undefined) {
       },
     );
 
-    useSocketOn("chat_cleared", async (payload: { agentId: string }) => {
-      logger.log("clear history event with payload: ", { payload });
+    useSocketOn("chat_cleared", async (payload: { agentId: string | null }) => {
+      if (payload?.agentId === null) {
+        logger.log("clear history event with payload: ", { payload });
 
-      toast.info("Messages have been deleted");
-      revalidateFeed();
+        toast.info("Messages have been deleted");
+        revalidateFeed();
+      }
     });
 
     useSocketOn(
