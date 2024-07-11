@@ -6,6 +6,7 @@ import logger from "@/lib/logger";
 import { db, getUserByEmail, userRoles, users, usersToRoles } from "@aleria/db";
 import { genSaltSync, hashSync } from "bcrypt-ts";
 import { AuthError } from "next-auth";
+import { isRedirectError } from "next/dist/client/components/redirect";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -16,6 +17,10 @@ export async function signIn(
   try {
     await _signIn("credentials", formData);
   } catch (error) {
+    if (isRedirectError(error)) {
+      throw error;
+    }
+
     logger.log("cannot signin", { type: typeof error, error });
     if (error instanceof AuthError) {
       switch (error.cause?.code) {
