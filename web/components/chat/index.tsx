@@ -205,7 +205,7 @@ export function Chat({
           >
             <Button
               className={cn(
-                "hover:text-primary text-muted-foreground/50 absolute -left-9 hidden rounded-full border-0 bg-transparent hover:bg-transparent",
+                "hover:text-primary text-muted-foreground/50 absolute bottom-14 left-1/2 z-10 hidden -translate-x-1/2 transform rounded-full border-0 bg-transparent hover:bg-transparent",
                 !isBottom && "flex",
               )}
               variant="outline"
