@@ -46,4 +46,18 @@ export function useAgentEvents() {
 
     await revalidateAgent(agentId);
   });
+
+  useSocketOn(
+    "message_removed",
+    async (payload: {
+      id: string;
+      model: string;
+      userId: string;
+      agentId: string;
+    }) => {
+      logger.log("message removed: ", { payload });
+
+      revalidateAgent(payload.agentId);
+    },
+  );
 }

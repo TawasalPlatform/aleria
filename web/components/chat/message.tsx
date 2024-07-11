@@ -151,6 +151,7 @@ export function Message({
         id,
         model,
         userId,
+        agentId: id,
       };
 
       socket?.emit("message_removed", payload);
