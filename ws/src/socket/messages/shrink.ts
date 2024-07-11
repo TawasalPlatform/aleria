@@ -10,6 +10,7 @@ type Payload = {
 
 export const onShrink = async ({ messageIds, id, userId }: Payload) => {
   const logger = wsLogger({ id: userId });
+  logger.debug("onShrink event with payload: ", { userId, messageIds, id });
 
   try {
     await db

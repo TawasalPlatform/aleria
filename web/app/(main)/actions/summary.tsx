@@ -19,7 +19,7 @@ export function Summary({
     try {
       await shrinkHistory(userId, messageIds, id);
     } catch (e) {
-      logger.error("shrink history", { e });
+      logger.error("shrink history error", { e });
     }
   };
 
@@ -27,7 +27,7 @@ export function Summary({
     try {
       await expandHistory(userId, messageIds, id);
     } catch (e) {
-      logger.error("expand history", { e });
+      logger.error("expand history error", { e });
     }
   };
 
