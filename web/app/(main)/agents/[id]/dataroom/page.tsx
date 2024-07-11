@@ -42,7 +42,12 @@ export default async function Dataroom({
           </Link>
         </Button>
       </header>
-      <Sources activeDocs={activeDocs} docList={docList} agentId={params.id} />
+      <Sources
+        activeDocs={activeDocs}
+        docList={docList}
+        agentId={params.id}
+        userId={user.id}
+      />
     </div>
   );
 }

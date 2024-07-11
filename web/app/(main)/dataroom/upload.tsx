@@ -6,19 +6,22 @@ import logger from "@/lib/logger";
 import { cn } from "@/lib/utils";
 import { chunk, flatten } from "lodash";
 import { UploadIcon } from "lucide-react";
-import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, LegacyRef, useRef, useState } from "react";
 import { allowedFiles, entryToFile, unzip, upload } from "./utils";
 
-export function Upload({ withTitle }: { withTitle?: boolean }) {
+export function Upload({
+  withTitle,
+  userId,
+}: {
+  withTitle?: boolean;
+  userId: string;
+}) {
   // @ts-expect-error idk how to fix
   const [queue, setQueue] = useState<{ [name]: "uploading" | "uploaded" }>({});
 
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>();
-
-  const { data } = useSession();
 
   function updateQueue(
     name: string,
@@ -32,11 +35,6 @@ export function Upload({ withTitle }: { withTitle?: boolean }) {
   ) => {
     if (!event.target.files) {
       logger.error("No files selected");
-      return;
-    }
-
-    if (!data?.user) {
-      logger.error("Not authenticated");
       return;
     }
 
@@ -59,14 +57,14 @@ export function Upload({ withTitle }: { withTitle?: boolean }) {
     );
 
     const chunks = chunk(list, 50);
-    const userId = data?.user.id;
 
-    chunks.forEach(async (chunkk) => {
-      chunkk.forEach((entry) => updateQueue(entry.name, "uploading"));
+    chunks.forEach(async (chunk) => {
+      chunk.forEach((entry) => updateQueue(entry.name, "uploading"));
 
-      await upload(chunkk, userId);
+      //userId this is totally unsafe
+      await upload(chunk, userId);
 
-      chunkk.forEach((entry) => updateQueue(entry.name, "uploaded"));
+      chunk.forEach((entry) => updateQueue(entry.name, "uploaded"));
 
       router.refresh();
     });

@@ -30,9 +30,8 @@ import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 import logger from "@/lib/logger";
 import { useSocket } from "@/lib/socket/client";
 import { Agent } from "@/types/common";
-import { Model } from "@aleria/db";
+import { Model, User } from "@aleria/db";
 import { format } from "date-fns";
-import { useSession } from "next-auth/react";
 import { PluggableList } from "react-markdown/lib";
 
 export const MessageBox = ({
@@ -85,6 +84,7 @@ type Props = {
   className?: string;
   model: Model;
   timestamp?: string;
+  me: User;
 };
 
 const remarkPlugins = [
@@ -126,8 +126,8 @@ export function Message({
   user,
   model,
   timestamp,
+  me,
 }: Props) {
-  const { data } = useSession();
   const { socket } = useSocket();
   const contentWithoutActions = extractResponseWithoutActions(content).trim();
 
@@ -138,12 +138,9 @@ export function Message({
   const isAi = role === "assistant";
 
   const showEditingMsg =
-    isEditing &&
-    index === editedMsgIndex &&
-    isUser &&
-    userId === data?.user?.id;
+    isEditing && index === editedMsgIndex && isUser && userId === me?.id;
 
-  const showEditBtn = isUser && userId === data?.user?.id && !isSelecting;
+  const showEditBtn = isUser && userId === me?.id && !isSelecting;
 
   const remove = async () => {
     try {
@@ -177,7 +174,7 @@ export function Message({
     }
   };
 
-  const email = isUser && userId !== data?.user?.id ? user?.email : undefined;
+  const email = isUser && userId !== me?.id ? user?.email : undefined;
 
   return (
     <div className="group flex flex-col" onClick={() => selectMsg(id)}>
@@ -193,7 +190,7 @@ export function Message({
         <div
           className={cn(
             "flex items-end align-top",
-            isUser && userId === data?.user?.id
+            isUser && userId === me?.id
               ? "ml-auto items-center align-middle"
               : "mr-auto",
           )}

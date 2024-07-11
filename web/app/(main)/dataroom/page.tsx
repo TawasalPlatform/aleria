@@ -33,7 +33,7 @@ export default async function Dataroom({
       <header className="container flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <Search />
-          <Upload />
+          <Upload userId={user.id} />
         </div>
       </header>
       <div className="container py-3">

@@ -1,50 +1,32 @@
 import TextLogo from "@/app/text-logo";
+import { Button } from "@/components/ui/button";
+
 import logo from "@/public/aleria.svg";
 import Image from "next/image";
 import Link from "next/link";
 
 export default function Waitlist() {
   return (
-    <>
-      <div className="container relative h-screen w-full items-center grid grid-cols-2 max-w-none px-0 sm:flex sm:flex-col sm:gap-10  sm:justify-around">
-        <div className="relative h-full flex-col bg-muted p-10 text-white flex dark:border-r sm:hidden">
-          <div className="absolute inset-0 bg-zinc-900" />
-          <div className="relative z-20 flex items-center text-lg font-medium">
-            <Link
-              href="/"
-              className="md:ml-2 md:text-2xl py-2 text-lg font-bold items-center flex gap-3"
-            >
-              <Image src={logo} width={22} height={24} alt="Aleria" />
-              <TextLogo className="fill-white" height={18} />
-            </Link>
-          </div>
-          <div className="relative z-20 mt-auto">
-            <blockquote className="space-y-2">
-              <p className="text-lg flex align-middle items-center">
-                curious ai, huh?
-              </p>
-            </blockquote>
-          </div>
-        </div>
-        <div className="w-full lg:p-8">
-          <div className="mx-auto flex w-full flex-col justify-center space-y-6 max-w-[350px]">
-            <Link
-              href="/"
-              className="md:hidden py-2 text-lg font-bold text-center items-center place-self-center flex gap-3"
-            >
-              <Image src={logo} width={22} height={24} alt="Aleria" />
-              <TextLogo className="dark:fill-white" height={18} />
-            </Link>
+    <div className="w-full lg:p-8">
+      <div className="mx-auto flex w-full max-w-[350px] flex-col justify-center space-y-6">
+        <Link
+          href="/"
+          className="flex items-center gap-3 place-self-center py-2 text-center text-lg font-bold md:hidden"
+        >
+          <Image src={logo} width={22} height={24} alt="Aleria" />
+          <TextLogo className="dark:fill-white" height={18} />
+        </Link>
 
-            <h1 className="hidden md:block text-2xl text-center font-semibold tracking-tight">
-              We added you to waitlist
-            </h1>
-            <p className="text-center">
-              We will send email when we ready to invite you
-            </p>
-          </div>
-        </div>
+        <h1 className="hidden text-center text-2xl font-semibold tracking-tight md:block">
+          We added you to waitlist
+        </h1>
+        <p className="text-center">
+          We will send email when we ready to invite you
+        </p>
+        <Button variant="link" asChild>
+          <Link href={`/auth/sign-in`}>Go back</Link>
+        </Button>
       </div>
-    </>
+    </div>
   );
 }

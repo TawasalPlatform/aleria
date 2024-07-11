@@ -142,7 +142,17 @@ export function Chat({
                     {date}
                   </p>
                   {messages.map(
-                    ({ id, role, content, userId, user, timestamp }, index) => {
+                    (
+                      {
+                        id,
+                        role,
+                        content,
+                        userId,
+                        user: messageOwner,
+                        timestamp,
+                      },
+                      index,
+                    ) => {
                       if (content) {
                         const cleanedContent =
                           getContentWithoutFunctionCall(content);
@@ -172,9 +182,10 @@ export function Chat({
                                   setIsEditing={setIsEditing}
                                   startEdit={startEdit}
                                   isLoading={isLoading}
-                                  user={user}
+                                  user={messageOwner}
                                   model={model}
                                   timestamp={timestamp}
+                                  me={user}
                                 />
                               )}
                           </React.Fragment>

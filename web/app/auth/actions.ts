@@ -23,6 +23,8 @@ export async function signIn(
           return { status: "error", message: "invalid credentials" };
         case "No access":
           return { status: "error", message: "you are in waitlist queue" };
+        case "User not found":
+          return { status: "error", message: "user not found" };
         default:
           return { status: "error", message: "unknown error, investigating" };
       }
@@ -36,24 +38,23 @@ export async function signUp(
   previousState: { status: string; message: string },
   formData: FormData,
 ) {
-  const data = {
-    email: (formData.get("email") as string).toLowerCase(),
-    password: formData.get("password") as string,
-  };
-  const domain = data.email.split("@")[1];
-  const user = await getUserByEmail(data.email);
+  const email = (formData.get("email") as string).toLowerCase();
+  const password = formData.get("password") as string;
+
+  const domain = email.split("@")[1];
+  const user = await getUserByEmail(email);
 
   const salt = genSaltSync(10);
-  const hash = hashSync(data.password, salt);
+  const hash = hashSync(password, salt);
 
   if (user) {
     return { status: "error", message: "email already registered" };
   }
 
   if (!domainWhitelist.includes(domain)) {
-    await db.insert(users).values({ ...data, password: hash });
+    await db.insert(users).values({ email, password: hash });
 
-    await sendReport(`❓ new waitlist request: ${data.email}`);
+    await sendReport(`❓ new waitlist request: ${email}`);
     redirect("/auth/waitlist");
   }
 
@@ -65,14 +66,15 @@ export async function signUp(
 
     const [{ id: userId }] = await db
       .insert(users)
-      .values({ ...data, password: hash })
+      .values({ email, password: hash })
       .returning({ id: users.id });
 
     await db.insert(usersToRoles).values({
       userId,
       role: "whitelisted",
     });
-    await sendReport(`✅ whitelisted sign up: ${data.email}`);
+
+    await sendReport(`✅ whitelisted sign up: ${email}`);
   } catch (error) {
     logger.log("cannot signup", { error });
 

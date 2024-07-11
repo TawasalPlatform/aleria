@@ -7,12 +7,8 @@ export function getUserByEmail(email: string) {
   });
 }
 
-export function getUserRole(userId: string) {
-  try {
-    return db.query.usersToRoles.findMany({
-      where: eq(usersToRoles.userId, userId),
-    });
-  } catch (err) {
-    throw err;
-  }
+export function getUserRoles(userId: string) {
+  return db.query.usersToRoles.findMany({
+    where: eq(usersToRoles.userId, userId),
+  });
 }

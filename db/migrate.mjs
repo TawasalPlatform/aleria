@@ -8,7 +8,7 @@ const connectionString = process.env.DATABASE_URL;
 
 console.log(`Migrating database at ${connectionString}`);
 
-const client = postgres(connectionString, { prepare: false });
+const client = postgres(connectionString, { prepare: false, max: 1 });
 await client`CREATE EXTENSION IF NOT EXISTS vector`;
 const db = drizzle(client);
 

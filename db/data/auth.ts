@@ -2,7 +2,7 @@ import { compare } from "bcrypt-ts";
 import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { accessTokens, db, users } from "..";
-import { getUserByEmail, getUserRole } from "../data/users";
+import { getUserByEmail, getUserRoles } from "../data/users";
 
 export const attemptAuth = async (
   email: string,
@@ -15,7 +15,7 @@ export const attemptAuth = async (
     return { error: "Invalid credentials" };
   }
 
-  const roles = await getUserRole(user.id);
+  const roles = await getUserRoles(user.id);
   if (roles?.length === 0) {
     return {
       error: "No access",

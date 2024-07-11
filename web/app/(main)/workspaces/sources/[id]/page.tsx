@@ -40,6 +40,7 @@ export default async function WorkspaceSources({
             workspaceId={params.id}
             docList={docList}
             activeDocs={wsDocs}
+            userId={user.id}
           />
         </div>
       </section>

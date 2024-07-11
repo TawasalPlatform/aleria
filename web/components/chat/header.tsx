@@ -1,14 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Agent } from "@/types/common";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
 import { cn } from "@/lib/utils";
 
 import { updateSettings } from "@/app/(main)/agents/actions";
@@ -31,12 +23,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-import { whitelist } from "@/app/auth/whitelist";
 import { Alert } from "@/components/chat/alert";
 
 import { useSocket } from "@/lib/socket/client";
 import { Message, Model } from "@aleria/db";
-import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 
 interface Header {
@@ -61,7 +51,6 @@ export function Header({
 }: Header) {
   const { name, id } = agent || {};
 
-  const { data: session } = useSession();
   const { socket } = useSocket();
 
   async function onClear() {
@@ -117,9 +106,6 @@ export function Header({
     toast.success("Invite link copied!");
   };
 
-  const isWhitelisted =
-    session && whitelist.includes(session.user?.email || "");
-
   return (
     <div className="border-border/50 bg-background flex flex-row justify-between border-b px-4 py-1 backdrop-blur-md">
       <div className="flex items-center justify-end gap-2">
@@ -140,17 +126,6 @@ export function Header({
         </Link>
       </div>
       <div className="flex flex-row items-center justify-end gap-1">
-        {isWhitelisted && (
-          <Select value={model} onValueChange={setModel}>
-            <SelectTrigger className="h-8 w-fit gap-1 border-none bg-transparent py-0 font-medium outline-none focus-visible:ring-transparent">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="aleria">Aleria</SelectItem>
-              <SelectItem value="deepseek">Aleria 🅰️</SelectItem>
-            </SelectContent>
-          </Select>
-        )}
         {model === "aleria" && (
           <>
             <Button size="sm" variant="ghost" onClick={handleCopyClick}>

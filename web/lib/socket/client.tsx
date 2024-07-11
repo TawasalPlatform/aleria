@@ -2,7 +2,7 @@
 
 import logger from "@/lib/logger";
 import { ClientToServerEvents, ServerToClientEvents } from "@aleria/db";
-import { useSession } from "next-auth/react";
+import { Session } from "next-auth";
 import React, {
   PropsWithChildren,
   useContext,
@@ -19,23 +19,24 @@ const SocketContext = React.createContext<{
   transport: string;
 }>({ isConnected: false, transport: "N/A" });
 
-export const SocketProvider = ({ children }: PropsWithChildren) => {
+export const SocketProvider = ({
+  children,
+  session,
+}: PropsWithChildren<{ session: Session | null }>) => {
   const [isConnected, setIsConnected] = useState(false);
   const [transport, setTransport] = useState("N/A");
   const [socket, setSocket] = useState<SocketClient>();
 
-  const { data } = useSession();
-
   useEffect(() => {
-    if (!data?.user?.accessToken) {
-      logger.log("cannot start socket", { data });
+    if (!session?.user?.accessToken) {
+      logger.log("cannot start socket", { data: session });
       return;
     }
 
     const socket: SocketClient = io(process.env.NEXT_PUBLIC_WS_URL!, {
       withCredentials: true,
       extraHeaders: {
-        Authorization: `Bearer ${data.user.accessToken}`,
+        Authorization: `Bearer ${session.user.accessToken}`,
       },
     });
 
@@ -71,7 +72,7 @@ export const SocketProvider = ({ children }: PropsWithChildren) => {
       socket.off("connect", onConnect);
       socket.off("disconnect", onDisconnect);
     };
-  }, [data?.user?.id]);
+  }, [session?.user?.id]);
 
   return (
     <SocketContext.Provider value={{ isConnected, socket, transport }}>

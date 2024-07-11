@@ -1,5 +1,7 @@
 import { NextAuthConfig } from "next-auth";
 
+// IMPORTANT this file is used in middleware, so put here everything that is edge compatible, everything else should go to auth.ts
+
 export const authConfig = {
   trustHost: true,
   secret: process.env.AUTH_SECRET,
@@ -11,14 +13,17 @@ export const authConfig = {
     // added later in auth.ts since it requires bcrypt which is only compatible with Node.js
     // while this file is also used in non-Node.js environments
   ],
-  // DO NOT REMOVE THIS IN ANY CIRCUMSTANCES
+  session: {
+    strategy: "jwt",
+  },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
       user && (token.user = user);
       return token;
     },
-    async session({ session, token }) {
+    async session({ session, token, trigger }) {
       session.user = token.user as any;
+      session.user.password = "";
       return session;
     },
   },

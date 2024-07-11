@@ -24,9 +24,16 @@ type Props = {
   docList: StrippedDoc[];
   agentId?: string;
   workspaceId?: string;
+  userId: string;
 };
 
-export function Sources({ activeDocs, docList, agentId, workspaceId }: Props) {
+export function Sources({
+  activeDocs,
+  docList,
+  agentId,
+  workspaceId,
+  userId,
+}: Props) {
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
 
@@ -100,7 +107,7 @@ export function Sources({ activeDocs, docList, agentId, workspaceId }: Props) {
 
           <div className="mb-1 flex items-center gap-2 px-3 pt-1">
             {docList.length > 0 && <Search />}
-            <Upload withTitle={docList.length === 0} />
+            <Upload withTitle={docList.length === 0} userId={userId} />
           </div>
 
           <form

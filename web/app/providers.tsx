@@ -23,7 +23,7 @@ export default async function Providers({ children }: PropsWithChildren) {
       >
         <CustomDndProvider>
           <SessionProvider session={session}>
-            <SocketProvider>{children}</SocketProvider>
+            <SocketProvider session={session}>{children}</SocketProvider>
           </SessionProvider>
           <Toaster />
         </CustomDndProvider>
