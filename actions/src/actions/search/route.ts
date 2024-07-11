@@ -7,7 +7,7 @@ search.post("/", async (c) => {
   const actionParams = await c.req.json();
 
   const result = await searchOnline(actionParams);
-  console.error("error searching online", { result });
+  console.log("searching online result", { result });
 
   return c.json({ result: "ok", data: result });
 });

@@ -7,7 +7,7 @@ retrieve.post("/", async (c) => {
   const actionParams = await c.req.json();
 
   const result = await retrieveFiles(actionParams);
-  console.error("error retrieving files: ", { result });
+  console.log("retrieving files result: ", { result });
 
   return c.json({ result: "ok", data: result });
 });

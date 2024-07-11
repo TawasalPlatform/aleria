@@ -7,7 +7,7 @@ wolfram.post("/", async (c) => {
   const actionParams = await c.req.json();
 
   const result = await wolframAlpha(actionParams);
-  console.error("error performing wolfram request", result);
+  console.log("performing wolfram request result: ", result);
 
   return c.json({ result: "ok", data: result });
 });

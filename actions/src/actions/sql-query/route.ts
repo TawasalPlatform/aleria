@@ -7,7 +7,7 @@ sql.post("/", async (c) => {
   const actionParams = await c.req.json();
 
   const result = await sqlQuery(actionParams);
-  console.error("error performing sql query", { result });
+  console.log("performing sql query result: ", { result });
 
   return c.json({ result: "ok", data: result });
 });

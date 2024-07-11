@@ -8,7 +8,7 @@ video.post("/", async (c) => {
   console.debug("generate-video requested with params: ", { actionParams });
 
   const result = await generateVideo(actionParams);
-  console.error("error generating video", { result });
+  console.log("generating video result", { result });
 
   return c.json({ result: "ok", data: result });
 });

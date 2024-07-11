@@ -42,7 +42,7 @@ export async function generateChart(payload: Payload) {
       series,
     };
   } catch (err) {
-    logger.error("error generating chart: ", { err });
+    logger.log("error generating chart: ", { err });
 
     return { error: "Error generating chart" };
   }
