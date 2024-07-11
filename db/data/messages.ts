@@ -32,7 +32,6 @@ export async function getAgentMessages(agentId: string) {
   return await db.query.messages.findMany({
     where: eq(messages.agentId, agentId),
     orderBy: asc(messages.timestamp),
-    with: { user: true },
   });
 }
 
