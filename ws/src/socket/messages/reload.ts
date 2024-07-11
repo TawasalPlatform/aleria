@@ -25,7 +25,7 @@ export const onMessageReload =
         : await getFeed(userId);
 
       if (messages) {
-        const lastUserMessageIndex = messages.findIndex(
+        const lastUserMessageIndex = messages.findLastIndex(
           (m) => m.role === "user",
         );
 
