@@ -18,23 +18,6 @@ import { MoreVertical, Trash2, UserPlus2 } from "lucide-react";
 import { PropsWithChildren } from "react";
 import { toast } from "sonner";
 
-export function SectionHeader({
-  title,
-  desc,
-}: {
-  title: string;
-  desc?: string;
-}) {
-  return (
-    <div className="bg-background sticky top-0 z-50">
-      <header className="pb-2">
-        <h2 className="mb-1 text-xl font-medium">{title}</h2>
-        <p className="text-muted-foreground/50 text-sm">{desc}</p>
-      </header>
-    </div>
-  );
-}
-
 export function Workspace({
   workspace,
   sources,
@@ -85,7 +68,14 @@ export function Workspace({
       </header>
       <div className="flex overflow-y-auto px-4 md:container md:h-full">
         <section className="flex w-full flex-col overflow-y-auto md:h-full md:basis-2/5">
-          <SectionHeader title="Plan" desc="How to deal with job" />
+          <div className="bg-background sticky top-0 z-50">
+            <header className="pb-2">
+              <h2 className="mb-1 text-xl font-medium">Plan</h2>
+              <p className="text-muted-foreground/50 text-sm">
+                How to deal with job
+              </p>
+            </header>
+          </div>
           <Plan workspace={workspace} sources={sources} />
         </section>
 

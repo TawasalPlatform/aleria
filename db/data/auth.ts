@@ -12,7 +12,7 @@ export const attemptAuth = async (
 ) => {
   const user = await getUserByEmail(email);
   if (!user) {
-    return { error: "Invalid credentials" };
+    return { error: "User not found" };
   }
 
   const roles = await getUserRoles(user.id);

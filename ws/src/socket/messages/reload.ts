@@ -25,13 +25,18 @@ export const onMessageReload =
         : await getFeed(userId);
 
       if (messages) {
-        const lastUserMessageIndex = messages.findLastIndex(
+        const targetMessage = messages.findIndex((m) => m.id === messageId);
+        const sliceToTarget = messages.slice(0, targetMessage);
+
+        const lastUserMessageIndex = sliceToTarget.findLastIndex(
           (m) => m.role === "user",
         );
 
-        const newMessages = messages.slice(0, lastUserMessageIndex);
-
-        await replaceHistory(agentId, newMessages, userId);
+        await replaceHistory(
+          agentId,
+          messages.slice(0, lastUserMessageIndex),
+          userId,
+        );
 
         sendMessage({
           io,

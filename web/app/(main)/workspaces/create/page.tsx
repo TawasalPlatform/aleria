@@ -13,7 +13,7 @@ export default async function CreateWorkspace() {
         <AutoTextarea
           required
           name="prompt"
-          className="text-primary w-full border-none px-11 text-center text-4xl font-semibold focus-visible:ring-transparent"
+          className="text-primary min-h-24 w-full border-none px-11 text-center text-4xl font-semibold focus-visible:ring-transparent md:min-h-[50px]"
           autoFocus
           rows={1}
           rowLimit={20}
