@@ -76,12 +76,17 @@ export function getFeedByIds(userId: string, ids: string[]) {
 }
 
 export async function getAllMessages() {
-  return await db.query.messages.findMany({
-    where: and(
-      isNull(messages.agentId),
-      notLike(messages.role, "%_summarized%"),
-      notLike(messages.role, "%summary%"),
-    ),
-    orderBy: asc(messages.timestamp),
+  return await db.query.users.findMany({
+    with: {
+      messages: {
+        where: and(
+          isNull(messages.agentId),
+          notLike(messages.role, "%_summarized%"),
+          notLike(messages.role, "%summary%"),
+        ),
+        orderBy: asc(messages.timestamp),
+      },
+    },
+    columns: { id: true },
   });
 }
