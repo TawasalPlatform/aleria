@@ -2,6 +2,8 @@
 
 import { createNewAgent } from "@/app/actions";
 import { signOut } from "@/app/auth/actions";
+import { Connecting } from "@/components/connecting";
+import { Badge } from "@/components/ui/badge";
 import {
   Menubar,
   MenubarContent,
@@ -16,6 +18,7 @@ import {
 } from "@/components/ui/menubar";
 import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
+import aleria from "@/public/aleria.svg";
 import { Agent, User, Workspace } from "@/types/common";
 import groupBy from "lodash/groupBy";
 import {
@@ -30,11 +33,10 @@ import {
   TabletSmartphone,
 } from "lucide-react";
 import { useTheme } from "next-themes";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
-import { Connecting } from "./connecting";
-import { Badge } from "./ui/badge";
 
 function createTitle(agent: Agent): string {
   return new Date(agent.createdAt ?? "").toLocaleDateString("en-US", {
@@ -126,14 +128,21 @@ export function Header({
 
   return (
     <header className="bg-background/80 fixed left-0 right-0 top-0 z-50 backdrop-blur-lg">
-      <div className="flex w-full items-center justify-between px-1 md:container md:px-5">
+      <div className="flex items-center justify-between px-1 md:container md:px-5">
         <Menubar className="rounded-none border-none bg-transparent">
           <MenubarMenu>
             <MenubarLabel
               className={cn(pathname.startsWith("/feed") && "text-primary")}
               asChild
             >
-              <Link href="/feed">aleria</Link>
+              <>
+                <Link className="hidden md:block" href="/feed">
+                  aleria
+                </Link>
+                <Link className="md:hidden" href="/feed">
+                  <Image src={aleria} height={20} alt="logo" />
+                </Link>
+              </>
             </MenubarLabel>
           </MenubarMenu>
           <MenubarMenu>

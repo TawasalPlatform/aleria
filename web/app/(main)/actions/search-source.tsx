@@ -25,7 +25,7 @@ type Result = {
 
 function TopStories({ news }: { news: NewsResult[] }) {
   return (
-    <div className="flex max-w-[655px] gap-2 overflow-x-auto rounded-xl">
+    <div className="flex max-w-full gap-2 overflow-x-auto rounded-xl md:max-w-[655px]">
       {news?.map((story) => {
         return (
           <div
@@ -82,7 +82,7 @@ export const SearchSource = memo(
     const loadingTitle = `Searching "${query ?? ""}" online...`;
 
     return (
-      <div className="flex max-w-[655px] flex-col gap-2">
+      <div className="flex max-w-prose flex-col gap-2 md:max-w-[655px]">
         <LoaderOrTitle isLoading={isLoading} loadingTitle={loadingTitle} />
 
         {newsResult && <TopStories news={newsResult} />}
