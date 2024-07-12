@@ -11,6 +11,7 @@ type Payload = {
 export const onExpand = async ({ userId, messageIds, id }: Payload) => {
   const logger = wsLogger({ id: userId });
   logger.debug("onExpand event with payload: ", { userId, messageIds, id });
+
   try {
     await db
       .update(messages)
