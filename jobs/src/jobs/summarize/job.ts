@@ -3,7 +3,8 @@ import { aleria } from "@aleria/actions/prompts/system";
 import {
   db,
   getAllMessages,
-  getFeedByIds, Message,
+  getFeedByIds,
+  Message,
   messages,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/jobs/src/lib/event";
@@ -119,14 +120,14 @@ export const updateMemoryJob = client.defineJob({
     const { userId, messageIds } = payload;
 
     try {
-      const messages = await getFeedByIds(userId, messageIds) || [];
+      const messages = (await getFeedByIds(userId, messageIds)) || [];
 
       await summarizeHistory.invoke(
         `manually summarizing selected messages for user ${userId}`,
         { userId, messages },
       );
     } catch (err) {
-      await io.logger.debug("error getting feed history: ", { err })
+      await io.logger.debug("error getting feed history: ", { err });
     }
   },
 });

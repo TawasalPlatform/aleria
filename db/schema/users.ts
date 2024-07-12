@@ -1,3 +1,4 @@
+import { messages } from "@/schema/messages";
 import { relations, sql } from "drizzle-orm";
 import {
   pgTable,
@@ -33,6 +34,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   workspacesToAgents: many(workspacesToAgents),
   docs: many(docs),
   roles: many(usersToRoles),
+  messages: many(messages),
 }));
 
 export const usersToAgents = pgTable(
