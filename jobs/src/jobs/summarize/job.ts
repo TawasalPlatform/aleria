@@ -10,7 +10,7 @@ import {
 import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
-import { eq, inArray, sql } from "drizzle-orm";
+import { inArray, sql } from "drizzle-orm";
 import { chunk } from "lodash";
 import { nanoid } from "nanoid";
 import z from "zod";
@@ -31,7 +31,7 @@ Please summarize the following conversation history in a way that captures the k
 export const summarizeHistory = client.defineJob({
   id: "summarize-history",
   name: "summarize history",
-  version: "0.0.1",
+  version: "0.0.2",
   trigger: invokeTrigger({
     schema: z.object({
       messages: z
@@ -53,22 +53,12 @@ export const summarizeHistory = client.defineJob({
     const { messages: previousMessages, userId } = payload;
     const id = nanoid();
 
-    await db.insert(messages).values({
-      id,
-      role: "summary",
-      agentId: null,
-      userId,
-    });
-
     const history = [...previousMessages, { role: "system", content: system }];
 
-    const summary = await io.runTask(`summarizing feed history`, async () => {
-      const summary = await generateCompletion(history as Message[]);
-
-      await io.logger.debug(`summary for dialog: ${summary}`);
-
-      return summary;
-    });
+    const summary = await io.runTask(
+      `summarizing feed history`,
+      async () => await generateCompletion(history as Message[]),
+    );
 
     const messageIds = previousMessages.map(({ id }) => id);
 
@@ -78,19 +68,16 @@ export const summarizeHistory = client.defineJob({
         .set({ role: sql.raw(`CONCAT(role, '_summarized')`) })
         .where(inArray(messages.id, messageIds));
 
-      await db
-        .update(messages)
-        .set({
-          role: "summary",
-          content: JSON.stringify({
-            content: summary,
-            messageIds: messageIds,
-            isExpanded: false,
-          }),
-          agentId: null,
-          userId,
-        })
-        .where(eq(messages.id, id));
+      await db.insert(messages).values({
+        id,
+        role: "summary",
+        content: JSON.stringify({
+          content: summary,
+          messageIds: messageIds,
+          isExpanded: false,
+        }),
+        userId,
+      });
     });
 
     await sendEvent(
