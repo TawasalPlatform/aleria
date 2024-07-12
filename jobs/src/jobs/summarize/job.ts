@@ -11,6 +11,7 @@ import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
 import { eq, inArray, sql } from "drizzle-orm";
+import { chunk } from "lodash";
 import { nanoid } from "nanoid";
 import z from "zod";
 
@@ -140,15 +141,19 @@ export const scheduledMemoryUpdate = client.defineJob({
     cron: "00 00 * * 1-7",
   }),
   run: async (payload, io) => {
-    const groupedHistories = await getAllMessages();
+    const allMessages = await getAllMessages();
+
+    const usersHistories = allMessages.map(({ messages, id }) => {
+      return { payload: { messages, userId: id } };
+    });
+    const batches = chunk(usersHistories, 25);
 
     await io.runTask(`scheduled summarize of histories`, async () => {
       await Promise.all(
-        groupedHistories.map(async (history, index) => {
-          await io.logger.debug(`summarizing histories ${index}`);
-          await summarizeHistory.invoke(
-            `summarizing #${index} user history`,
-            history as any,
+        batches.map(async (batch, index) => {
+          await summarizeHistory.batchInvokeAndWaitForCompletion(
+            `summarizing #${index} batch os users histories`,
+            batch,
           );
         }),
       );
