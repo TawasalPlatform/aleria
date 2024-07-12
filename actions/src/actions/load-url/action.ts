@@ -25,7 +25,9 @@ export async function loadUrl(payload: Payload) {
   await page.goto(params.url);
 
   const title = await page.title();
-  const content = await page.content();
+  const bodyText = await page.evaluate(() => document.body.innerText);
+  const content = bodyText;
+
   await browser.close();
 
   const matches = pattern.exec(content);
