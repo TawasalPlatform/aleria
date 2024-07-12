@@ -1,4 +1,3 @@
-import { messages } from "@/schema/messages";
 import { relations, sql } from "drizzle-orm";
 import {
   pgTable,
@@ -10,6 +9,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { agents } from "./agents";
 import { docs } from "./docs";
+import { messages } from "./messages";
 import { workspacesToAgents } from "./workspaces";
 
 export const users = pgTable("users", {
