@@ -38,7 +38,6 @@ type ActionProps = {
 export function Actions(props: ActionProps) {
   const { content, name, id = "", userId } = props;
   const { isSelecting, ids, selectAction } = useContext(SelectContext);
-  const isSelected = ids.includes(id);
 
   if (!name || name === "system") return null;
 
@@ -49,26 +48,33 @@ export function Actions(props: ActionProps) {
 
     if (actions[name]) {
       const Render = actions[name] as ComponentType<any>;
+      const isSelected = ids.includes(id);
 
       return (
         <div
-          className={cn("flex items-center")}
+          className={cn("relative flex")}
           onClick={() => {
             selectAction(id, requestId);
           }}
         >
-          <Render {...json} id={id} userId={userId} />
-
-          <div className={cn("align-end", !isSelecting && "hidden")}>
+          <div
+            className={cn(
+              "absolute top-3",
+              !isSelecting && "invisible",
+              "-left-7",
+            )}
+          >
             {isSelected ? (
               <CheckCircle2
-                size={20}
-                className="text-background fill-primary"
+                size={22}
+                className="text-background fill-primary border-primary"
               />
             ) : (
-              <Circle size={20} className="text-primary hover:fill-primary" />
+              <Circle size={18} className="text-primary border-primary" />
             )}
           </div>
+
+          <Render {...json} id={id} userId={userId} isSelected={isSelected} />
         </div>
       );
     }

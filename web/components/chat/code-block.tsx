@@ -66,7 +66,7 @@ export const CodeBlock = ({
         language={match[1]}
         showLineNumbers
         style={theme}
-        className="not-prose !-m-0 !-mx-3 !-mt-2 !rounded-2xl !text-sm"
+        className="not-prose !bg-muted/30 span !-m-0 !-mx-3 !-mt-2 !rounded-2xl !text-sm"
       >
         {String(children).replace(/\n$/, "")}
       </SyntaxHighlighter>
@@ -74,7 +74,7 @@ export const CodeBlock = ({
   }
 
   return (
-    <code {...rest} className={className}>
+    <code {...rest} className={cn(className, "!bg-muted/50")}>
       {children}
     </code>
   );

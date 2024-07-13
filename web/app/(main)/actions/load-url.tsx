@@ -1,5 +1,6 @@
 import { LoaderOrTitle } from "@/app/(main)/actions/loader-or-title";
 import logger from "@/lib/logger";
+import { cn } from "@/lib/utils";
 
 type Params = {
   url: string;
@@ -7,6 +8,7 @@ type Params = {
 
 type Result = {
   title: string;
+  description?: string;
   content: string;
   error?: string;
 };
@@ -14,9 +16,11 @@ type Result = {
 export const LoadUrl = ({
   params,
   result,
+  isSelected,
 }: {
   params: Params;
   result: Result;
+  isSelected: boolean;
 }) => {
   try {
     const { hostname } = new URL(params.url);
@@ -26,7 +30,7 @@ export const LoadUrl = ({
     const loadingTitle = `Loading content from ${domain}...`;
 
     return (
-      <div className="flex max-w-[650px] flex-col gap-2">
+      <div className="flex max-w-[650px] flex-col gap-1">
         <LoaderOrTitle
           isLoading={isLoading}
           loadingTitle={loadingTitle}
@@ -37,12 +41,20 @@ export const LoadUrl = ({
             href={params.url}
             target="_blank"
             key={params.url}
-            className="hover:text-muted-foreground bg-muted/50 hover:bg-muted/40 flex cursor-pointer flex-col justify-between gap-2 rounded-lg px-4 py-3"
+            className={cn(
+              "hover:text-muted-foreground bg-muted/50 hover:bg-muted/40 flex cursor-pointer flex-col justify-between gap-2 rounded-lg px-4 py-3",
+              isSelected && "bg-muted",
+            )}
             title={result.title}
           >
-            <p className="dark:text-primary mb-1 truncate">{result.title}</p>
+            {result.title && (
+              <h4 className="dark:text-primary truncate">{result.title}</h4>
+            )}
+            {result.description && (
+              <p className="text-sm">{result.description}</p>
+            )}
 
-            <div className="text-muted-foreground flex gap-1 text-xs">
+            <div className="text-muted-foreground mt-3 flex gap-1 text-xs">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}

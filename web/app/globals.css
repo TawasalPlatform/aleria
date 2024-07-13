@@ -114,3 +114,7 @@ select,
 a {
   -webkit-tap-highlight-color: transparent;
 }
+
+code {
+  background: none !important;
+}
