@@ -7,7 +7,7 @@ import {
 } from "@/app/actions";
 import { Header } from "@/components/header";
 
-export default async function AgentsLayout({ children }: PropsWithChildren) {
+export default async function MainLayout({ children }: PropsWithChildren) {
   const user = await getMe();
   const workspaces = await getWorkspacesList();
   const agents = await getAgentsWithoutWorkspaces();
