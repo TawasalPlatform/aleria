@@ -1,4 +1,4 @@
-import { chromium } from "playwright-chromium";
+import { chromium, devices } from "playwright-chromium";
 import TurndownService from "turndown";
 import { getDefinition } from "../../utils/getExample";
 
@@ -24,8 +24,20 @@ export async function loadUrl(payload: Payload) {
       executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
     });
 
-    const context = await browser.newContext();
+    const context = await browser.newContext({
+      ...devices["Desktop Chrome"],
+      locale: "us-US",
+      timezoneId: "Asia/Dubai",
+      geolocation: { longitude: 54.425095, latitude: 24.4292238 },
+      permissions: ["geolocation"],
+      colorScheme: "dark",
+    });
+
     const page = await context.newPage();
+    page.setExtraHTTPHeaders({
+      "sec-ch-ua":
+        '"Google Chrome";v="127", "Chromium";v="127", "Not.A/Brand";v="24"',
+    });
 
     await page.goto(params.url);
 
