@@ -21,6 +21,7 @@ Please summarize the following conversation history in a way that captures the k
 - Be brief, 140 symbols maximum!!!
 - Be more open-minded describing conversation
 - It is chunk conversation with you
+- Never refer user as user, always use “you”, because user is literally your counterparty and it is rude to name his as user
 - You must self reflect this part of conversation
 – If you see "assistant", it is you
 – If you see "user", it is your companion
