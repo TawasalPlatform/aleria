@@ -4,13 +4,17 @@ import { getDefinition } from "../../utils/getExample";
 
 const turndownService = new TurndownService();
 turndownService.remove("script");
-
-const pattern = /^[\s\S]*<body[^\>]*>([\s\S]*)<\/body>[\s\S]*$/gim;
+turndownService.remove("img");
+turndownService.remove("style");
 
 type Payload = {
   userId: string;
   params: { url: string };
 };
+
+function cleanup(input: string): string {
+  return input.replaceAll(/\n\s+/g, "\n").replaceAll(/\n+/g, "\n");
+}
 
 export async function loadUrl(payload: Payload) {
   const { params } = payload;
@@ -32,15 +36,13 @@ export async function loadUrl(payload: Payload) {
           ({ name }) => name === "description",
         )[0]?.content,
     );
-    const bodyText = await page.evaluate(() => document.body.innerText);
-    const content = bodyText;
+    const content = (
+      await page.evaluate(() => document.body.innerHTML)
+    ).replaceAll("\n\n", "\n");
 
     await browser.close();
 
-    const matches = pattern.exec(content);
-    const material = matches?.[1] || content;
-
-    const markdown = turndownService.turndown(material);
+    const markdown = cleanup(turndownService.turndown(content));
 
     return { title, description, content: markdown };
   } catch (err) {
