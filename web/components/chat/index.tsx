@@ -134,8 +134,6 @@ export function Chat({
     [messages],
   ) as Record<string, ExtendedMessage[]>;
 
-  console.log(groupedMessages);
-
   return (
     <div className="relative flex grow flex-col pt-5">
       <div className="flex grow flex-col justify-end gap-3 px-4 pb-4 pt-12 md:container">
