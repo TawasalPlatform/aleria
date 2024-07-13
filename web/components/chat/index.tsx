@@ -19,7 +19,13 @@ import { useSocket } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
 import { Agent, User } from "@/types/common";
 import { ExtendedMessage, Model } from "@aleria/db";
-import { ChevronDown, ChevronRight, Minimize2, Trash2 } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Minimize2,
+  Trash2,
+} from "lucide-react";
 import React, {
   FormEvent,
   PropsWithChildren,
@@ -78,7 +84,7 @@ export function Chat({
   const [, setEditedMessage] = useState<string>("");
   const [editedMsgIndex, setEditedIndex] = useState<number>(0);
 
-  const { isSelecting, ids, cancel } = useContext(SelectContext);
+  const { isSelecting, ids, cancel, selectMsgAll } = useContext(SelectContext);
 
   const { socket } = useSocket();
 
@@ -127,6 +133,8 @@ export function Chat({
     () => groupMessages(messages),
     [messages],
   ) as Record<string, ExtendedMessage[]>;
+
+  console.log(groupedMessages);
 
   return (
     <div className="relative flex grow flex-col pt-5">
@@ -282,6 +290,14 @@ export function Chat({
                 {ids.length > 0 && <>{ids.length} messages selected</>}
               </p>
               <div className="flex justify-end text-right">
+                <Button
+                  variant="ghost"
+                  className="group gap-1"
+                  onClick={() => selectMsgAll(messages.map(({ id }) => id))}
+                >
+                  <CheckCircle2 size={20} />
+                  select all
+                </Button>
                 <Button variant="ghost" onClick={cancel}>
                   cancel
                 </Button>

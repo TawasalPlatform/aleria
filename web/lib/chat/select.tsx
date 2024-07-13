@@ -8,6 +8,7 @@ export const SelectContext = createContext<{
   ids: string[];
   setIds: (value: ((prevState: string[]) => string[]) | string[]) => void;
   selectMsg: (id: string | undefined) => void;
+  selectMsgAll: (ids: string[]) => void;
   cancel: () => void;
   onSelect: (id: string | undefined) => void;
   selectAction: (id: string | undefined, requestId: string) => void;
@@ -17,6 +18,7 @@ export const SelectContext = createContext<{
   ids: [],
   setIds: () => {},
   selectMsg: () => {},
+  selectMsgAll: () => {},
   cancel: () => {},
   onSelect: () => {},
   selectAction: () => {},
@@ -31,6 +33,12 @@ export const SelectProvider = ({ children }: PropsWithChildren) => {
       !ids.includes(id)
         ? setIds([...ids, id])
         : setIds(ids.filter((msg) => msg !== id));
+    }
+  };
+
+  const selectMsgAll = (ids: string[]) => {
+    if (isSelecting) {
+      setIds(ids);
     }
   };
 
@@ -62,6 +70,7 @@ export const SelectProvider = ({ children }: PropsWithChildren) => {
         ids,
         setIds,
         selectMsg,
+        selectMsgAll,
         cancel,
         onSelect,
         selectAction,

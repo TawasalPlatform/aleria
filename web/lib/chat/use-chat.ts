@@ -17,7 +17,7 @@ export type MessageChunk = {
 export type DbOrClientMessage =
   | ExtendedMessage
   | {
-      id?: string;
+      id: string;
       content?: string | null;
       role: string;
       userId?: string | null;
