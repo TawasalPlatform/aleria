@@ -253,20 +253,20 @@ export function Chat({
         ) : (
           <div className="bg-background border-border/50 border-t py-3">
             <div className="container grid grid-cols-3 items-center">
-              <div className="flex items-center gap-2">
+              <div className="-ml-4 flex items-center gap-2">
                 <Alert
                   btn={
                     <Button
                       variant="ghost"
-                      className="group gap-1 text-red-500 hover:text-red-700"
+                      className="group flex items-center gap-1 align-middle text-red-500 hover:text-red-700"
                       disabled={ids.length < 1}
                     >
                       <Trash2
-                        size={20}
+                        size={18}
                         className="text-red-500 group-hover:text-red-700"
                       />
                       <span className="hidden md:inline">
-                        delete {ids.length}
+                        Delete {ids.length}
                       </span>
                     </Button>
                   }
@@ -276,34 +276,38 @@ export function Chat({
                 {feed && (
                   <Button
                     variant="ghost"
-                    className="group gap-1"
+                    className="group flex items-center gap-1 align-middle"
                     onClick={async () => {
                       await updateMemory(user.id, ids);
                       cancel();
                     }}
                   >
-                    <Minimize2 size={20} />
+                    <Minimize2 size={18} />
                     <span className="hidden md:inline">
-                      summarize {ids.length}
+                      Summarize {ids.length}
                     </span>
                   </Button>
                 )}
               </div>
-              <p className="text-center text-sm">
+              <p className="text-muted-foreground text-center text-sm">
                 {ids.length > 0 && <>{ids.length} messages selected</>}
               </p>
-              <div className="flex justify-end text-right">
+              <div className="-mr-4 flex justify-end text-right">
                 <Button
                   variant="ghost"
-                  className="group gap-1"
+                  className="group flex items-center gap-1 align-middle"
                   onClick={() => selectMsgAll(messages.map(({ id }) => id))}
                 >
-                  <CheckCircle2 size={20} />
-                  <span className="hidden md:inline">select all</span>
+                  <CheckCircle2 size={18} />
+                  <span className="hidden md:inline">Select all</span>
                 </Button>
-                <Button variant="ghost" onClick={cancel}>
-                  <X size={20} />
-                  <span className="hidden md:inline">cancel</span>
+                <Button
+                  variant="ghost"
+                  className="group flex items-center gap-1 align-middle"
+                  onClick={cancel}
+                >
+                  <X size={18} />
+                  <span className="hidden md:inline">Cancel</span>
                 </Button>
               </div>
             </div>
