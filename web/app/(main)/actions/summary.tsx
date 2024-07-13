@@ -35,9 +35,9 @@ export function Summary({
   const loadingTitle = `Summarizing ${messageIds.length} messages...`;
 
   return (
-    <div className="mx-auto py-4 text-center md:w-8/12">
+    <div className="mx-auto mb-4 text-center md:w-8/12">
       {isLoading && <LoaderOrTitle loadingTitle={loadingTitle} />}
-      <h4 className="prose dark:prose-invert min-w-full font-serif text-lg">
+      <h4 className="prose dark:prose-invert font-cinzel min-w-full font-serif text-xl">
         {content}
       </h4>
       {isExpanded ? (
@@ -45,14 +45,14 @@ export function Summary({
           className="text-muted-foreground/40 hover:text-primary ml-3 text-xs"
           onClick={handleShrink}
         >
-          shrink history of {messageIds.length} messages
+          shrink {messageIds.length} messages
         </button>
       ) : (
         <button
           className="text-muted-foreground/40 hover:text-primary ml-3 text-xs"
           onClick={handleExpand}
         >
-          expand history of {messageIds.length} messages
+          expand {messageIds.length} messages
         </button>
       )}
     </div>

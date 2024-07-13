@@ -18,13 +18,14 @@ import z from "zod";
 const system = `${aleria}
 
 Please summarize the following conversation history in a way that captures the key points and context. The summary should provide enough information for you and user to understand the main topics discussed and any important details, so that it can be easily referenced later.
-- Be brief, 140 symbols maximum!!!
+- Be brief, 3 sentences max, otherwise user interface will be broken
+– Only English
 – It must fit in one post
 - Be more open-minded describing conversation
 - It is chunk conversation with you
 - You must self reflect this part of conversation
 – If you see "assistant", it is you
-– If you see "user", it is your companion
+– If you see "user", it is your companion. Refer as "you", never "user". It is your counterparty, have manners.
 – If you see other roles, it is actions called or events happened
 – Reflectia as we, don't distinct as user, ai, assistant and etc, only we, us, etc
 – This reflectia will be used in feed with your companion to keep dialogue`;
@@ -32,7 +33,7 @@ Please summarize the following conversation history in a way that captures the k
 export const summarizeHistory = client.defineJob({
   id: "summarize-history",
   name: "summarize history",
-  version: "0.0.2",
+  version: "0.0.4",
   trigger: invokeTrigger({
     schema: z.object({
       messages: z
