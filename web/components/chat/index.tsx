@@ -25,6 +25,7 @@ import {
   ChevronRight,
   Minimize2,
   Trash2,
+  X,
 } from "lucide-react";
 import React, {
   FormEvent,
@@ -264,7 +265,9 @@ export function Chat({
                         size={20}
                         className="text-red-500 group-hover:text-red-700"
                       />
-                      delete {ids.length}
+                      <span className="hidden md:inline">
+                        delete {ids.length}
+                      </span>
                     </Button>
                   }
                   title="Do you really want to clear chat?"
@@ -280,7 +283,9 @@ export function Chat({
                     }}
                   >
                     <Minimize2 size={20} />
-                    summarize {ids.length}
+                    <span className="hidden md:inline">
+                      summarize {ids.length}
+                    </span>
                   </Button>
                 )}
               </div>
@@ -294,10 +299,11 @@ export function Chat({
                   onClick={() => selectMsgAll(messages.map(({ id }) => id))}
                 >
                   <CheckCircle2 size={20} />
-                  select all
+                  <span className="hidden md:inline">select all</span>
                 </Button>
                 <Button variant="ghost" onClick={cancel}>
-                  cancel
+                  <X size={20} />
+                  <span className="hidden md:inline">cancel</span>
                 </Button>
               </div>
             </div>
