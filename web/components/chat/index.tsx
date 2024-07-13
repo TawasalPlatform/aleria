@@ -145,7 +145,7 @@ export function Chat({
             {Object.entries(groupedMessages).map(([date, messages], i) => {
               return (
                 <React.Fragment key={date + i}>
-                  <p className="text-muted-foreground/50 bg-muted/30 mb-1 flex max-w-[650px] items-center self-center rounded-lg px-4 py-1 text-sm">
+                  <p className="text-muted-foreground/50 bg-muted/30 mt-4 flex max-w-[650px] items-center self-center rounded-lg px-4 py-1 text-sm">
                     {date}
                   </p>
                   {messages.map(

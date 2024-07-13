@@ -35,7 +35,7 @@ export function Summary({
   const loadingTitle = `Summarizing ${messageIds.length} messages...`;
 
   return (
-    <div className="mx-auto py-4 text-center md:w-8/12">
+    <div className="mx-auto mb-4 text-center md:w-8/12">
       {isLoading && <LoaderOrTitle loadingTitle={loadingTitle} />}
       <h4 className="prose dark:prose-invert min-w-full font-serif text-lg">
         {content}
