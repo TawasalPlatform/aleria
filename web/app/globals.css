@@ -2,22 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body {
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    "Open Sans",
-    "Helvetica Neue",
-    sans-serif;
-}
-
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -117,4 +101,8 @@ a {
 
 code {
   background: none !important;
+}
+
+.font-cinzel {
+  font-family: var(--font-cinzel);
 }

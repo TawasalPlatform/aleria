@@ -18,7 +18,8 @@ import z from "zod";
 const system = `${aleria}
 
 Please summarize the following conversation history in a way that captures the key points and context. The summary should provide enough information for you and user to understand the main topics discussed and any important details, so that it can be easily referenced later.
-- Be brief, 140 symbols maximum!!!
+- Be brief, 3 sentences max, otherwise user interface will be broken
+– Only English
 – It must fit in one post
 - Be more open-minded describing conversation
 - It is chunk conversation with you
@@ -32,7 +33,7 @@ Please summarize the following conversation history in a way that captures the k
 export const summarizeHistory = client.defineJob({
   id: "summarize-history",
   name: "summarize history",
-  version: "0.0.3",
+  version: "0.0.4",
   trigger: invokeTrigger({
     schema: z.object({
       messages: z
