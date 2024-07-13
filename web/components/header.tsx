@@ -31,6 +31,7 @@ import {
   Settings,
   Sun,
   TabletSmartphone,
+  User2,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import Image from "next/image";
@@ -73,11 +74,18 @@ const UserMenu = ({ email }: { email: string }) => {
   return (
     <MenubarMenu>
       <MenubarTrigger disabled={isLoading}>
-        {isLoading ? (
-          <p className={cn(isLoading && "animate-pulse")}>Logging out...</p>
-        ) : (
-          email
-        )}
+        <div className="flex items-center gap-1">
+          <User2 className="md:hidden" size={18} />
+          <span className="hidden md:inline-block">
+            {isLoading ? (
+              <span className={cn(isLoading && "animate-pulse")}>
+                Logging out...
+              </span>
+            ) : (
+              email
+            )}
+          </span>
+        </div>
       </MenubarTrigger>
       <MenubarContent className="bg-background">
         <MenubarSub>
@@ -128,19 +136,22 @@ export function Header({
 
   return (
     <header className="bg-background/80 fixed left-0 right-0 top-0 z-50 backdrop-blur-lg">
-      <div className="flex items-center justify-between px-1 md:container md:px-5">
+      <div className="flex w-screen items-center justify-between px-0 md:container md:px-5">
         <Menubar className="rounded-none border-none bg-transparent">
           <MenubarMenu>
-            <MenubarLabel
-              className={cn(pathname.startsWith("/feed") && "text-primary")}
-              asChild
-            >
+            <MenubarLabel>
               <>
-                <Link className="hidden md:block" href="/feed">
+                <Link
+                  className={cn(
+                    "hidden md:inline-block",
+                    pathname.startsWith("/feed") && "text-primary",
+                  )}
+                  href="/feed"
+                >
                   aleria
                 </Link>
-                <Link className="md:hidden" href="/feed">
-                  <Image src={aleria} height={20} alt="logo" />
+                <Link className="flex shrink-0 md:hidden" href="/feed">
+                  <Image src={aleria} height={20} width={20} alt="logo" />
                 </Link>
               </>
             </MenubarLabel>
@@ -244,11 +255,7 @@ export function Header({
           </MenubarMenu>
         </Menubar>
         <Menubar className="rounded-none border-none bg-transparent">
-          <MenubarMenu>
-            <MenubarTrigger>
-              <Connecting />
-            </MenubarTrigger>
-          </MenubarMenu>
+          <Connecting />
           <UserMenu email={user.email} />
         </Menubar>
       </div>

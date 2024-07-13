@@ -217,7 +217,7 @@ export function Message({
 
               <p
                 className={cn(
-                  "text-muted-foreground/50 invisible absolute top-3 text-xs",
+                  "text-muted-foreground/50 invisible absolute top-3 hidden text-xs md:block",
                   !isSelecting && "group-hover:visible",
                   isUser && !isAi && "-right-10",
                   isAi && !isUser && "-left-10",
