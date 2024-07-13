@@ -135,15 +135,12 @@ export const scheduledMemoryUpdate = client.defineJob({
   run: async (payload, io) => {
     const allMessages = await getAllMessages();
 
-    await io.logger.debug("all messages: ", { allMessages });
-
     const usersHistories = allMessages
       .filter(({ messages }) => messages.length > 5)
       .map(({ messages, id }) => ({
         payload: { messages, userId: id },
       }));
 
-    await io.logger.debug("users histories: ", { usersHistories });
     const batches = chunk(usersHistories, 25);
 
     await io.runTask(`scheduled summarize of histories`, async () => {
