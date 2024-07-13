@@ -61,6 +61,10 @@ export const summarizeHistory = client.defineJob({
       async () => await generateCompletion(history as Message[]),
     );
 
+    if(summary === "") {
+      return {err: "Couldn't summarize history"}
+    }
+
     const messageIds = previousMessages.map(({ id }) => id);
 
     await io.runTask(`update db`, async () => {
@@ -131,9 +135,15 @@ export const scheduledMemoryUpdate = client.defineJob({
   run: async (payload, io) => {
     const allMessages = await getAllMessages();
 
-    const usersHistories = allMessages.map(({ messages, id }) => {
-      return { payload: { messages, userId: id } };
-    });
+    await io.logger.debug("all messages: ", { allMessages });
+
+    const usersHistories = allMessages
+      .filter(({ messages }) => messages.length > 5)
+      .map(({ messages, id }) => ({
+        payload: { messages, userId: id },
+      }));
+
+    await io.logger.debug("users histories: ", { usersHistories });
     const batches = chunk(usersHistories, 25);
 
     await io.runTask(`scheduled summarize of histories`, async () => {
