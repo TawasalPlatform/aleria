@@ -61,20 +61,22 @@ export const useChat = ({
   useSocketOn(
     "message_new",
     (message: Message) => {
-      const messageToUpdateIndex = messages.findIndex(
-        (msg) => msg.id === message.id,
-      );
+      if ((feed && message.agentId === null) || agentId === message.agentId) {
+        const messageToUpdateIndex = messages.findIndex(
+          (msg) => msg.id === message.id,
+        );
 
-      if (messageToUpdateIndex > -1) {
-        setMessages((oldMessages) => {
-          const messages = [...oldMessages];
+        if (messageToUpdateIndex > -1) {
+          setMessages((oldMessages) => {
+            const messages = [...oldMessages];
 
-          messages[messageToUpdateIndex] = message;
+            messages[messageToUpdateIndex] = message;
 
-          return messages;
-        });
-      } else {
-        setMessages((oldMessages) => [...oldMessages, message]);
+            return messages;
+          });
+        } else {
+          setMessages((oldMessages) => [...oldMessages, message]);
+        }
       }
     },
     [messages],
