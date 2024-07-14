@@ -1,3 +1,4 @@
+import { revalidateAgent, revalidateFeed } from "@/lib/chat/revalidate";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { Message } from "@/types/common";
 import { ExtendedMessage, MessageInsert, Model } from "@aleria/db";
@@ -132,6 +133,10 @@ export const useChat = ({
   useSocketOn("message_stream-finish", (payload: ExtendedMessage) => {
     if (onFinish) onFinish(payload);
     setLoading(false);
+    if (agentId) {
+      revalidateAgent(agentId);
+    }
+    revalidateFeed();
   });
 
   const [isLoading, setLoading] = useState<boolean>(false);
