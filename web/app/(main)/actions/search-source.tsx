@@ -25,39 +25,34 @@ type Result = {
 
 function TopStories({ news }: { news: NewsResult[] }) {
   return (
-    <div className="flex max-w-full gap-2 overflow-x-auto rounded-xl md:max-w-[655px]">
+    <div className="scrollbar-hide -mr-4 flex gap-2 overflow-x-scroll pr-4 md:mr-0 md:max-w-[650px] md:pr-0">
       {news?.map((story) => {
         return (
-          <div
+          <a
+            href={story.link}
             key={story.link}
-            className="bg-muted/50 hover:bg-muted/40 shrink-0 basis-3/5 rounded-lg p-2"
+            target="_blank"
+            className="bg-muted/50 hover:bg-muted/40 hover:text-muted-foreground flex shrink-0 basis-11/12 cursor-pointer items-center gap-2 rounded-lg p-2 align-middle md:basis-8/12"
+            title={story.title}
           >
-            <a
-              href={story.link}
-              target="_blank"
-              key={story.link}
-              className="hover:text-muted-foreground flex cursor-pointer gap-2"
-              title={story.title}
-            >
-              <Image
-                src={story.thumbnail}
-                alt={story.title}
-                width={96}
-                height={96}
-                className="h-24 w-24 grow-0 rounded-sm"
-              />
-              <div className="flex flex-col justify-between py-2 pr-2">
-                <p className="dark:text-primary mb-1">
-                  {story.title.slice(0, 70)}
-                  {story.title.length > 70 ? "..." : ""}
-                </p>
+            <Image
+              src={story.thumbnail}
+              alt={story.title}
+              width={96}
+              height={96}
+              className="h-24 w-24 grow-0 rounded-sm"
+            />
+            <div className="flex flex-col justify-between py-2 pr-2">
+              <p className="dark:text-primary mb-1">
+                {story.title.slice(0, 70)}
+                {story.title.length > 70 ? "..." : ""}
+              </p>
 
-                <div className="text-muted-foreground/50 flex gap-1 text-xs">
-                  {story.date}
-                </div>
+              <div className="text-muted-foreground/50 flex gap-1 text-xs">
+                {story.date}
               </div>
-            </a>
-          </div>
+            </div>
+          </a>
         );
       })}
     </div>
@@ -82,13 +77,13 @@ export const SearchSource = memo(
     const loadingTitle = `Searching "${query ?? ""}" online...`;
 
     return (
-      <div className="flex max-w-prose flex-col gap-2 md:max-w-[655px]">
+      <>
         <LoaderOrTitle isLoading={isLoading} loadingTitle={loadingTitle} />
 
         {newsResult && <TopStories news={newsResult} />}
 
         {sources && (
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2 md:max-w-[650px] md:grid-cols-3">
             {sources?.slice(0, 6).map((source) => {
               const domain = new URL(source.link).hostname;
 
@@ -122,7 +117,7 @@ export const SearchSource = memo(
             })}
           </div>
         )}
-      </div>
+      </>
     );
   },
 );

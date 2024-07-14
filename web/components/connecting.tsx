@@ -17,12 +17,8 @@ export function Connecting() {
   if (!isConnected)
     return (
       <Badge className={className}>
-        <Loader2
-          size={16}
-          strokeWidth={2}
-          className="mr-0 animate-spin md:mr-1"
-        />
-        <span>Connecting...</span>
+        <Loader2 size={16} strokeWidth={2} className="animate-spin" />
+        <span className="ml-1 hidden md:visible">Connecting...</span>
       </Badge>
     );
 }
