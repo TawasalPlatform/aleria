@@ -59,9 +59,9 @@ export function Actions(props: ActionProps) {
         >
           <div
             className={cn(
-              "absolute top-3",
-              !isSelecting && "invisible",
-              "-left-7",
+              "top-3 hidden md:absolute",
+              isSelecting && "block md:visible",
+              "mr-1 mt-3 md:-left-7 md:m-0",
             )}
           >
             {isSelected ? (

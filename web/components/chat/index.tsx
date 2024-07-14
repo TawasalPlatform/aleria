@@ -50,7 +50,7 @@ type ChatProps = PropsWithChildren<{
 const chatRoles = ["user", "assistant"];
 
 function getContentWithoutFunctionCall(content: string) {
-  const pattern = /<functioncall>[\s\S]*/;
+  const pattern = /<func[\s\S]*/;
 
   return content.replace(pattern, "");
 }

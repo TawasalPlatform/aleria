@@ -199,10 +199,10 @@ export function Message({
             <div className="relative flex w-full">
               <div
                 className={cn(
-                  "absolute top-3",
-                  !isSelecting && "invisible",
-                  isUser && !isAi && "-right-7",
-                  isAi && !isUser && "-left-7",
+                  "top-3 hidden md:absolute",
+                  isSelecting && "block md:visible",
+                  isUser && !isAi && "mr-1 mt-3 md:-right-7 md:m-0",
+                  isAi && !isUser && "mr-1 mt-3 md:-left-7 md:m-0",
                 )}
               >
                 {isSelected ? (
