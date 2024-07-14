@@ -18,7 +18,7 @@ export function Connecting() {
     return (
       <Badge className={className}>
         <Loader2 size={16} strokeWidth={2} className="animate-spin" />
-        <span className="ml-1 hidden md:visible">Connecting...</span>
+        <span className="ml-1 hidden md:block">Connecting...</span>
       </Badge>
     );
 }
