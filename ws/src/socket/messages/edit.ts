@@ -37,7 +37,7 @@ export const onMessageEdited =
         io,
         request: {
           agentId,
-          message: content,
+          content: content,
           userId,
           role: "user",
           withActions: model === "aleria",

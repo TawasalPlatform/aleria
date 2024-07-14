@@ -3,6 +3,7 @@ import { docs, messages, users } from "./schema";
 export type User = typeof users.$inferSelect;
 
 export type Message = typeof messages.$inferSelect;
+export type MessageInsert = typeof messages.$inferInsert;
 
 export type Doc = typeof docs.$inferSelect;
 export type StrippedDoc = Omit<Doc, "embedding" | "rawData">;
@@ -18,6 +19,7 @@ export type ExtendedMessage = Message & {
 export type Step = {
   name: string;
   details: string;
+  isStarted: boolean;
   agentId?: string;
   result?: string;
 };
@@ -88,14 +90,7 @@ export interface ServerToClientEvents {
   workspace_result: (payload: { workspaceId: string }) => Promise<void>;
 }
 export interface ClientToServerEvents {
-  message_send: (payload: {
-    agentId: string | null;
-    model: Model;
-    message: string;
-    role: string;
-    withActions: boolean;
-    feed?: boolean;
-  }) => void;
+  message_send: (payload: MessageInsert) => void;
 
   message_edited: (payload: {
     agentId?: string;
@@ -141,7 +136,10 @@ export interface ClientToServerEvents {
     };
   }) => void;
 
-  workspace_execute: (payload: { workspaceId: string }) => void;
+  workspace_execute: (payload: {
+    workspaceId: string;
+    agentId?: string;
+  }) => void;
 
   workspace_plan: (payload: {
     workspaceId: string;

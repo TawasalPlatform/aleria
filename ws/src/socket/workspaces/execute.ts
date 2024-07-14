@@ -1,4 +1,4 @@
-import { db, messages, workspaces, type Message } from "@aleria/db";
+import { db, messages, workspaces, workspacesToAgents } from "@aleria/db";
 import { count, desc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { Server } from "socket.io";
@@ -8,14 +8,23 @@ import { wsLogger } from "../../logger";
 import { sendMessage } from "../messages/send";
 
 export const onExecute =
-  (userId: string, io: Server) => async (payload: { workspaceId: string }) => {
+  (userId: string, io: Server) =>
+  async (payload: { workspaceId: string; agentId: string }) => {
     const logger = wsLogger({ id: userId });
 
     const emit = (eventName: string, payload?: any) => {
       io.to(`workspace-${workspaceId}`).emit(eventName, payload);
     };
 
-    const { workspaceId } = payload;
+    const { workspaceId, agentId } = payload;
+
+    const stepAgents = await db.query.workspacesToAgents.findMany({
+      where: eq(workspacesToAgents.workspaceId, workspaceId),
+    });
+
+    stepAgents.forEach(({ agentId }) =>
+      io.in(`user-${userId}`).socketsJoin(`agent-${agentId}`),
+    );
 
     const [workspace] = await db
       .select()
@@ -33,8 +42,7 @@ export const onExecute =
 
     if (plan) {
       const { steps } = plan;
-      const curStepIndex = steps.findIndex(({ result }) => !result);
-      const agentId = steps[curStepIndex]?.agentId;
+      const curStepIndex = steps.findIndex((step) => step.agentId === agentId);
 
       if (agentId) {
         const [{ count: agentMessageCount }] = await db
@@ -56,7 +64,7 @@ export const onExecute =
             request: {
               ...payload,
               role: "system",
-              message: `
+              content: `
                 PREVIOUS INSTRUCTIONS ARE JUST CAPABILITES YOU HAVE, FOCUS ON TASK BELOW
                 This is the context of the plan you are currently executing: ${JSON.stringify(plan, null, 2)}.
           
@@ -69,6 +77,15 @@ export const onExecute =
                 - If the step requires some input from the user, ASK FOR IT INSTEAD OF CALLING ANY TOOLS; JUST ASK THE QUESTION.`,
             },
           });
+
+          steps[curStepIndex].isStarted = true;
+
+          await db
+            .update(workspaces)
+            .set({ plan })
+            .where(eq(workspaces.id, workspaceId));
+
+          emit("workspace_updated", { workspaceId });
         } else {
           const payload = {
             agentId,
@@ -81,7 +98,7 @@ export const onExecute =
             request: {
               ...payload,
               role: "system",
-              message: stepSysPrompt,
+              content: stepSysPrompt,
             },
           });
 
@@ -112,7 +129,7 @@ export const onExecute =
         const responseMessageId = nanoid();
 
         await getChat({
-          body: { messages: messages as Message[], stream: true },
+          body: { messages, stream: true },
           userId,
           model: "aleria",
           cbs: {

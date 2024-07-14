@@ -84,15 +84,19 @@ export const SocketProvider = ({
 export const useSocketOn = (
   event: keyof ServerToClientEvents,
   callback: any, // idk how to type this shit
+  deps?: any[],
 ) => {
   const { socket } = useContext(SocketContext);
 
-  useEffect(() => {
-    socket?.on(event, callback);
-    return () => {
-      socket?.off(event);
-    };
-  }, [socket]);
+  useEffect(
+    () => {
+      socket?.on(event, callback);
+      return () => {
+        socket?.off(event);
+      };
+    },
+    deps ? [socket, ...deps] : [socket],
+  );
 };
 
 export const useSocket = () => {

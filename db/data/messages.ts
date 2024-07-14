@@ -36,19 +36,15 @@ export async function getAgentMessages(agentId: string) {
   });
 }
 
-export function addMessage(message: typeof messages.$inferInsert) {
-  return db.insert(messages).values(message).returning({ id: messages.id });
-}
-
-export function updateMessage(
-  id: string,
-  message: typeof messages.$inferInsert,
-) {
+export function upsertMessage(message: typeof messages.$inferInsert) {
   return db
-    .update(messages)
-    .set(message)
-    .where(eq(messages.id, id))
-    .returning({ id: messages.id });
+    .insert(messages)
+    .values(message)
+    .onConflictDoUpdate({
+      target: messages.id,
+      set: message,
+    })
+    .returning();
 }
 
 export async function getFeed(userId: string) {

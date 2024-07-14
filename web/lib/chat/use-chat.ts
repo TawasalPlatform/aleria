@@ -1,9 +1,8 @@
-import { revalidateAgent, revalidateFeed } from "@/lib/chat/revalidate";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { Message } from "@/types/common";
-import { ExtendedMessage, Model } from "@aleria/db";
+import { ExtendedMessage, MessageInsert, Model } from "@aleria/db";
 import { nanoid } from "nanoid";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 export type MessageChunk = {
   id: string;
@@ -54,16 +53,27 @@ export const useChat = ({
 
   const { socket, isConnected } = useSocket();
 
-  useEffect(() => {
-    setMessages(initialMessages);
-  }, [initialMessages]);
+  useSocketOn(
+    "message_new",
+    (message: Message) => {
+      const messageToUpdateIndex = messages.findIndex(
+        (msg) => msg.id === message.id,
+      );
 
-  useSocketOn("message_new", () => {
-    if (agentId) {
-      revalidateAgent(agentId);
-    }
-    revalidateFeed();
-  });
+      if (messageToUpdateIndex > -1) {
+        setMessages((oldMessages) => {
+          const messages = [...oldMessages];
+
+          messages[messageToUpdateIndex] = message;
+
+          return messages;
+        });
+      } else {
+        setMessages((oldMessages) => [...oldMessages, message]);
+      }
+    },
+    [messages],
+  );
 
   useSocketOn(
     "message_stream-started",
@@ -118,23 +128,16 @@ export const useChat = ({
   useSocketOn("message_stream-finish", (payload: ExtendedMessage) => {
     if (onFinish) onFinish(payload);
     setLoading(false);
-    if (agentId) {
-      revalidateAgent(agentId);
-    }
-    revalidateFeed();
   });
 
   const [isLoading, setLoading] = useState<boolean>(false);
 
   const send = useCallback(
-    (message: string, role: string = "user") => {
+    (message: MessageInsert) => {
       setLoading(true);
 
       const payload = {
-        agentId,
-        model,
-        message,
-        role,
+        ...message,
         withActions: model === "aleria",
         feed,
       };
@@ -145,17 +148,16 @@ export const useChat = ({
   );
 
   const handleSubmit = useCallback(
-    (message: string) => {
-      const newMessages = [
-        ...messages,
-        {
-          id: nanoid(),
-          content: message,
-          role: "user",
-          userId,
-          agentId,
-        },
-      ];
+    (input: string) => {
+      const message = {
+        id: nanoid(),
+        content: input,
+        role: "user",
+        userId,
+        agentId,
+      };
+
+      const newMessages = [...messages, message];
 
       setMessages(newMessages);
       send(message);

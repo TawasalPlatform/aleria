@@ -21,7 +21,6 @@ import { transformToHierarchyByParent } from "@/app/(main)/agents/[id]/dataroom/
 import { StrippedDoc, type Plan, type Step } from "@aleria/db";
 import { cloneDeep } from "lodash";
 import { Check, ChevronRight, Loader2, Plus, RefreshCcw } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
 
 import { StepCollapsible } from "@/app/(main)/workspaces/[id]/step";
 import Link from "next/link";
@@ -34,8 +33,6 @@ export function Plan({
   sources: StrippedDoc[];
 }) {
   const { socket } = useSocket();
-  const { push } = useRouter();
-  const { agentId } = useParams();
 
   const [stream, setStream] = useState<string>("");
   const [plan, setPlan] = useState<Plan | null>(workspace.plan);
@@ -65,10 +62,9 @@ export function Plan({
 
   const isLoading = status === "loading";
 
-  const currentStep =
-    workspace.plan?.steps[
-      workspace.plan.steps.findIndex(({ result }) => !result)
-    ];
+  const allStepsHaveResults = workspace.plan?.steps.every(
+    (step) => !!step.result,
+  );
 
   return (
     <div className="flex h-full flex-col pt-3">
@@ -95,6 +91,7 @@ export function Plan({
                   newPlan.steps.push({
                     name: "New Step",
                     details: "Enter step details",
+                    isStarted: false,
                   });
                 }
                 return newPlan;
@@ -146,25 +143,9 @@ export function Plan({
         )}
       </div>
       <div className="flex w-full items-center justify-center py-2 text-center">
-        {workspace.plan && !workspace.plan.result && (
-          <Button
-            onClick={() => {
-              if (currentStep?.agentId !== agentId) {
-                push(
-                  currentStep
-                    ? `/workspaces/${workspace.id}/agents/${currentStep?.agentId}`
-                    : `/workspaces/${workspace.id}`,
-                );
-              }
-
-              socket?.emit("workspace_execute", {
-                workspaceId: workspace.id,
-              });
-            }}
-            size="lg"
-            className="rounded-full"
-          >
-            {currentStep?.name || "Get a result"}
+        {workspace.plan && allStepsHaveResults && (
+          <Button onClick={() => {}} size="lg" className="rounded-full">
+            Get a result
             <ChevronRight size={18} />
           </Button>
         )}

@@ -15,3 +15,7 @@ export const findWorkspaces = async (userId: string, limit?: number) => {
 
   return (await query).map(({ workspaces }) => workspaces);
 };
+
+export const getWorkspace = async (id: string) => {
+  return db.query.workspaces.findFirst({ where: eq(workspaces.id, id) });
+};

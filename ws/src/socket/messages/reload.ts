@@ -42,7 +42,7 @@ export const onMessageReload =
           io,
           request: {
             agentId,
-            message: messages[lastUserMessageIndex].content || "",
+            content: messages[lastUserMessageIndex].content || "",
             userId,
             role: messages[lastUserMessageIndex].role,
             withActions: model === "aleria",

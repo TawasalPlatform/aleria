@@ -7,6 +7,13 @@ export function getUserByEmail(email: string) {
   });
 }
 
+export function getUserById(id: string) {
+  return db.query.users.findFirst({
+    where: eq(users.id, id),
+    columns: { createdAt: true, email: true, id: true, updatedAt: true },
+  });
+}
+
 export function getUserRoles(userId: string) {
   return db.query.usersToRoles.findMany({
     where: eq(usersToRoles.userId, userId),

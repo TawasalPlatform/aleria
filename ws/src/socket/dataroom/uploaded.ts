@@ -1,4 +1,4 @@
-import { addMessage } from "@aleria/db";
+import { upsertMessage } from "@aleria/db";
 import { nanoid } from "nanoid";
 import { wsLogger } from "../../logger";
 
@@ -12,7 +12,7 @@ export const onUploaded = async ({ fileName, userId }: Payload) => {
   logger.debug("caught upload event");
 
   try {
-    await addMessage({
+    await upsertMessage({
       id: nanoid(),
       agentId: null,
       role: "dataroom_uploaded",

@@ -1,7 +1,7 @@
+import { Execute } from "@/app/(main)/workspaces/[id]/agents/[agentId]/execute";
 import { getAgent, getMe } from "@/app/actions";
-import { Chat } from "@/components/chat";
 import { Button } from "@/components/ui/button";
-import { getAgentMessages } from "@aleria/db";
+import { getAgentMessages, getWorkspace } from "@aleria/db";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
@@ -12,6 +12,8 @@ export default async function WorkspaceAgent({
 }) {
   const agent = await getAgent(agentId);
   const messages = await getAgentMessages(agentId);
+
+  const workspace = await getWorkspace(workspaceId);
 
   const user = await getMe();
 
@@ -32,8 +34,14 @@ export default async function WorkspaceAgent({
           </Button>
         </header>
       </div>
-      {agent && (
-        <Chat user={user} agent={agent} initialMessages={messages} noHints />
+
+      {agent && workspace && (
+        <Execute
+          workspace={workspace}
+          user={user}
+          agent={agent}
+          messages={messages}
+        />
       )}
     </>
   );

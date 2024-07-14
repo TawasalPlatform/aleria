@@ -7,7 +7,6 @@ import {
   usersToAgents,
   workspaces,
   workspacesToAgents,
-  type Message,
   type Plan,
 } from "@aleria/db";
 
@@ -47,7 +46,7 @@ export const onPlan =
     const responseMessageId = nanoid();
 
     await getChat({
-      body: { messages: messages as Message[], stream: true },
+      body: { messages, stream: true },
       userId,
       model: "aleria",
       cbs: {
@@ -95,6 +94,7 @@ export const onPlanSave =
         plan.steps = plan.steps.map((step, i) => ({
           ...step,
           agentId: stepAgents[i].id,
+          isFinished: false,
         }));
 
         await tx
