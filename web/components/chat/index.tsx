@@ -219,11 +219,11 @@ export function Chat({
                 onSubmit(e);
               }
             }}
-            className="relative left-1/2 flex max-w-prose -translate-x-1/2 transform items-center px-2 pb-6 pt-2 md:pb-2"
+            className="relative left-1/2 flex max-w-prose -translate-x-1/2 transform items-center p-2"
           >
             <Button
               className={cn(
-                "hover:text-primary text-muted-foreground/50 absolute bottom-20 left-1/2 z-10 hidden -translate-x-1/2 transform rounded-full border-0 bg-transparent hover:bg-transparent md:bottom-14",
+                "hover:text-primary text-muted-foreground/50 absolute bottom-14 left-1/2 z-10 hidden -translate-x-1/2 transform rounded-full border-0 bg-transparent hover:bg-transparent",
                 !isBottom && "flex",
               )}
               variant="outline"
@@ -244,7 +244,7 @@ export function Chat({
             <Button
               type="submit"
               size="icon"
-              className="absolute bottom-7 right-3 ml-2 rounded-[17px] pl-0.5 md:bottom-[13px]"
+              className="absolute right-3 ml-2 rounded-[17px] pl-0.5"
               disabled={isEditing}
             >
               <ChevronRight size={26} className="text-muted" />

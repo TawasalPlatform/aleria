@@ -2,7 +2,7 @@ import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { Message } from "@/types/common";
 import { ExtendedMessage, MessageInsert, Model } from "@aleria/db";
 import { nanoid } from "nanoid";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export type MessageChunk = {
   id: string;
@@ -52,6 +52,10 @@ export const useChat = ({
     useState<DbOrClientMessage[]>(initialMessages);
 
   const { socket, isConnected } = useSocket();
+
+  useEffect(() => {
+    setMessages(initialMessages);
+  }, [initialMessages]);
 
   useSocketOn(
     "message_new",
