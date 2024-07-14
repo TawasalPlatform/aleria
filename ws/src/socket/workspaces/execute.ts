@@ -115,6 +115,8 @@ export const onExecute =
               .update(workspaces)
               .set({ plan })
               .where(eq(workspaces.id, workspaceId));
+
+            emit("workspace_updated", { workspaceId });
           }
         }
       }
