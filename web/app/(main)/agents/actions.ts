@@ -124,3 +124,7 @@ export async function updateMemory(
 export async function revalidateAgentDataroom(id: string) {
   revalidatePath(`/agents/${id}/dataroom`);
 }
+
+export async function revalidateWsSources(id: string) {
+  revalidatePath(`/workspaces/sources/${id}`);
+}

@@ -5,7 +5,10 @@ import {
   transformToHierarchyByParent,
   transformToHierarchyByPath,
 } from "@/app/(main)/agents/[id]/dataroom/utils";
-import { revalidateAgentDataroom } from "@/app/(main)/agents/actions";
+import {
+  revalidateAgentDataroom,
+  revalidateWsSources,
+} from "@/app/(main)/agents/actions";
 import { ingestUrls } from "@/app/(main)/dataroom/actions";
 import Search from "@/app/(main)/dataroom/search";
 import { Upload } from "@/app/(main)/dataroom/upload";
@@ -41,11 +44,17 @@ export function Sources({
     if (agentId) {
       revalidateAgentDataroom(agentId);
     }
+    if (workspaceId) {
+      revalidateWsSources(workspaceId);
+    }
   });
 
   useSocketOn("dataroom_summarized", () => {
     if (agentId) {
       revalidateAgentDataroom(agentId);
+    }
+    if (workspaceId) {
+      revalidateWsSources(workspaceId);
     }
   });
 
