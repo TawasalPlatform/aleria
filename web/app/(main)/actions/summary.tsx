@@ -3,13 +3,13 @@ import logger from "@/lib/logger";
 import { LoaderOrTitle } from "./loader-or-title";
 
 export function Summary({
-  result,
+  content,
   userId,
   messageIds,
   isExpanded,
   id,
 }: {
-  result: string;
+  content: string;
   userId: string;
   messageIds: string[];
   isExpanded: boolean;
@@ -31,17 +31,14 @@ export function Summary({
     }
   };
 
-  const isLoading = !result;
+  const isLoading = !content;
   const loadingTitle = `Summarizing ${messageIds.length} messages...`;
-
-  if (isLoading) {
-    return <LoaderOrTitle loadingTitle={loadingTitle} isLoading={isLoading} />;
-  }
 
   return (
     <div className="mx-auto mb-4 text-center md:w-8/12">
+      {isLoading && <LoaderOrTitle loadingTitle={loadingTitle} />}
       <h4 className="prose dark:prose-invert font-cinzel min-w-full font-serif text-xl">
-        {result}
+        {content}
       </h4>
       {isExpanded ? (
         <button
