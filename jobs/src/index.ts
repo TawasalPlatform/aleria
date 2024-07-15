@@ -16,14 +16,15 @@ const app = new Hono();
 //@ts-expect-error idk
 app.use("/api/trigger", createMiddleware(client));
 
-// somehow fix to use only local pls bc nginx on prod have same rule
-app.use(
-  "*",
-  cors({
-    origin: ["http://localhost:3000", "https://aleria.cloud"],
-    credentials: true,
-  }),
-);
+if (process.env.NODE_ENV === "develop") {
+  app.use(
+    "*",
+    cors({
+      origin: ["http://localhost:3000"],
+      credentials: true,
+    }),
+  );
+}
 
 app.get("/", (c) => {
   return c.text("Hello Hono Jobs!");

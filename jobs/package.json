@@ -2,9 +2,9 @@
   "name": "@aleria/jobs",
   "scripts": {
     "dev": "run-p dev:node dev:trigger",
-    "dev:node": "tsx watch ./src/index.ts",
+    "dev:node": "cross-env NODE_ENV=develop tsx watch ./src/index.ts",
     "dev:trigger": "npx @trigger.dev/cli@latest dev -p 4444",
-    "start": "tsx ./src/index.ts"
+    "start": "cross-env NODE_ENV=production tsx ./src/index.ts"
   },
   "dependencies": {
     "@aleria/db": "*",
@@ -25,6 +25,7 @@
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.0.0",
     "cmdk": "^0.2.0",
+    "cross-env": "^7.0.3",
     "dagre": "^0.8.5",
     "date-fns": "^3.0.6",
     "dotenv": "^16.4.5",
