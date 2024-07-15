@@ -7,7 +7,7 @@ services:
     restart: always
     command: -c 'max_connections=100000' -c 'shared_buffers=200GB'
     env_file:
-      - .env.db
+      - .env
     volumes:
       - db_data:/var/lib/postgresql/data
     networks:
@@ -132,7 +132,7 @@ services:
     image: clickhouse/clickhouse-server
     restart: always
     env_file:
-      - .env.db
+      - .env
     networks:
       - aleria
 
@@ -150,6 +150,33 @@ services:
       - aleria
     command: server --console-address ":9001" /data
 
+  metabase:
+    image: metabase/metabase:latest
+    volumes:
+      - /dev/urandom:/dev/random:ro
+    ports:
+      - 7777:3000
+    env_file:
+      - .env
+    networks:
+      - metabase
+    healthcheck:
+      test: curl --fail -I http://localhost:3000/api/health || exit 1
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  metabase-db:
+    image: postgres:latest
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: "${MB_DB_USER}"
+      POSTGRES_DB: "${MB_DB_DBNAME}"
+      POSTGRES_PASSWORD: "${MB_DB_PASS}"
+    networks:
+      - metabase
+
 volumes:
   db_data:
   minio_data:
@@ -157,4 +184,6 @@ volumes:
 
 networks:
   aleria:
+    driver: bridge
+  metabase:
     driver: bridge
