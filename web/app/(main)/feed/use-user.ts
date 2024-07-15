@@ -60,15 +60,10 @@ export function useUserEvents(feed: boolean | undefined) {
 
     useSocketOn(
       "memory_updated",
-      async (payload: { user_id: string; status: string }) => {
+      async (payload: { user_id: string; success: boolean }) => {
         logger.log("updated memory event with payload: ", { payload });
-
-        if (payload.status === "success") {
+        if (payload.success) {
           toast.success("Memory updated");
-        }
-
-        if (payload.status === "error") {
-          toast.error("Error updating memory");
         }
         revalidateFeed();
       },
