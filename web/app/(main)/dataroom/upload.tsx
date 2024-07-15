@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import logger from "@/lib/logger";
 import { cn } from "@/lib/utils";
 import { chunk, flatten } from "lodash";
-import { UploadIcon } from "lucide-react";
+import { Loader2, UploadIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, LegacyRef, useRef, useState } from "react";
 import { allowedFiles, entryToFile, unzip, upload } from "./utils";
@@ -96,7 +96,10 @@ export function Upload({
         {withTitle && <span className="mr-auto">upload new files</span>}
         {uploading > 0 ? (
           <>
-            ({uploaded}&nbsp;ok,{errored}&nbsp;err)&nbsp;of&nbsp;{total}
+            <Loader2 className="text-primary" size={20} /> ({uploaded}&nbsp;ok,
+            {errored}
+            &nbsp;err)&nbsp;of&nbsp;
+            {total}
           </>
         ) : (
           <UploadIcon size={16} className="text-secondary-foreground" />
