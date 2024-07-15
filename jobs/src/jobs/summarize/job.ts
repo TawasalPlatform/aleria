@@ -82,7 +82,7 @@ export const summarizeHistory = client.defineJob({
       );
 
       if (summary === "") {
-        return new Error("Couldn't summarize history");
+        throw new Error("Couldn't summarize history");
       }
 
       await io.runTask(`update db`, async () => {
@@ -111,7 +111,7 @@ export const summarizeHistory = client.defineJob({
           event: "memory_updated",
           payload: {
             userId,
-            success: true,
+            status: "success",
           },
         },
         "user",
@@ -119,6 +119,17 @@ export const summarizeHistory = client.defineJob({
     } catch (err) {
       await io.logger.error("Error summarizing history: ", { err });
       await db.delete(messages).where(eq(messages.id, id));
+
+      await sendEvent(
+        {
+          event: "memory_updated",
+          payload: {
+            userId,
+            status: "error",
+          },
+        },
+        "user",
+      );
     }
   },
 });
