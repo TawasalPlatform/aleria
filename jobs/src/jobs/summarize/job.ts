@@ -10,7 +10,7 @@ import {
 import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
-import { inArray, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { chunk } from "lodash";
 import { nanoid } from "nanoid";
 import z from "zod";
@@ -54,36 +54,15 @@ export const summarizeHistory = client.defineJob({
 
     const { messages: previousMessages, userId } = payload;
     const id = nanoid();
-
     const history = [...previousMessages, { role: "system", content: system }];
-
-    const summary = await io.runTask(
-      `summarizing feed history`,
-      async () => await generateCompletion(history as Message[]),
-    );
-
-    if(summary === "") {
-      return {err: "Couldn't summarize history"}
-    }
-
     const messageIds = previousMessages.map(({ id }) => id);
 
-    await io.runTask(`update db`, async () => {
-      await db
-        .update(messages)
-        .set({ role: sql.raw(`CONCAT(role, '_summarized')`) })
-        .where(inArray(messages.id, messageIds));
-
-      await db.insert(messages).values({
-        id,
-        role: "summary",
-        content: JSON.stringify({
-          content: summary,
-          messageIds: messageIds,
-          isExpanded: false,
-        }),
-        userId,
-      });
+    await db.insert(messages).values({
+      id,
+      role: "summary",
+      agentId: null,
+      userId,
+      content: JSON.stringify({ result: null, messageIds: messageIds }),
     });
 
     await sendEvent(
@@ -95,6 +74,52 @@ export const summarizeHistory = client.defineJob({
       },
       "user",
     );
+
+    try {
+      const summary = await io.runTask(
+        `summarizing feed history`,
+        async () => await generateCompletion(history as Message[]),
+      );
+
+      if (summary === "") {
+        return new Error("Couldn't summarize history");
+      }
+
+      await io.runTask(`update db`, async () => {
+        await db
+          .update(messages)
+          .set({ role: sql.raw(`CONCAT(role, '_summarized')`) })
+          .where(inArray(messages.id, messageIds));
+
+        await db
+          .update(messages)
+          .set({
+            role: "summary",
+            content: JSON.stringify({
+              result: summary,
+              messageIds: messageIds,
+              isExpanded: false,
+            }),
+            agentId: null,
+            userId,
+          })
+          .where(eq(messages.id, id));
+      });
+
+      await sendEvent(
+        {
+          event: "memory_updated",
+          payload: {
+            userId,
+            success: true,
+          },
+        },
+        "user",
+      );
+    } catch (err) {
+      await io.logger.error("Error summarizing history: ", { err });
+      await db.delete(messages).where(eq(messages.id, id));
+    }
   },
 });
 

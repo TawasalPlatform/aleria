@@ -104,7 +104,7 @@ export async function updateMemory(
 ) {
   try {
     if (userId) {
-      const response = await fetch(
+      await fetch(
         `${process.env.NEXT_PUBLIC_JOBS_API_URL}/summarize/${userId}`,
         {
           method: "POST",
@@ -114,7 +114,6 @@ export async function updateMemory(
           },
         },
       );
-      logger.log("sent history for summarize: ", { response });
     }
   } catch (err) {
     logger.error("error updating memory: ", { err });

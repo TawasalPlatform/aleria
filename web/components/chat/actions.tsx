@@ -43,6 +43,7 @@ export function Actions(props: ActionProps) {
 
   try {
     const json = JSON.parse(content);
+
     const { requestId } = json;
     const actions = baseActions as Record<string, ComponentType<any>>;
 
