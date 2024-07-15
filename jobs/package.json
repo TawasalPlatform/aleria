@@ -4,7 +4,7 @@
     "dev": "run-p dev:node dev:trigger",
     "dev:node": "cross-env NODE_ENV=develop tsx watch ./src/index.ts",
     "dev:trigger": "npx @trigger.dev/cli@latest dev -p 4444",
-    "start": "cross-env NODE_ENV=production tsx ./src/index.ts"
+    "start": "tsx ./src/index.ts"
   },
   "dependencies": {
     "@aleria/db": "*",
