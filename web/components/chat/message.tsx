@@ -225,74 +225,96 @@ export function Message({
               >
                 {timestamp && format(new Date(timestamp), "HH:mm")}
               </p>
+              {isSelecting ? (
+                <MessageBox
+                  role={role}
+                  className={cn(className, isSelected && !isUser && "bg-muted")}
+                  email={email}
+                >
+                  {isUser && content}
 
-              {contentWithoutActions.length > 0 && (
-                <ContextMenu>
-                  <ContextMenuTrigger>
-                    <MessageBox
-                      role={role}
-                      className={cn(
-                        className,
-                        isSelected && !isUser && "bg-muted",
-                      )}
-                      email={email}
+                  {isAi && (
+                    <Markdown
+                      key={index}
+                      remarkPlugins={remarkPlugins}
+                      rehypePlugins={rehypePlugins}
+                      components={mdComponents}
                     >
-                      {isUser && content}
-
-                      {isAi && (
-                        <Markdown
-                          key={index}
-                          remarkPlugins={remarkPlugins}
-                          rehypePlugins={rehypePlugins}
-                          components={mdComponents}
+                      {contentWithoutActions}
+                    </Markdown>
+                  )}
+                </MessageBox>
+              ) : (
+                <>
+                  {contentWithoutActions.length > 0 && (
+                    <ContextMenu>
+                      <ContextMenuTrigger>
+                        <MessageBox
+                          role={role}
+                          className={cn(
+                            className,
+                            isSelected && !isUser && "bg-muted",
+                          )}
+                          email={email}
                         >
-                          {contentWithoutActions}
-                        </Markdown>
-                      )}
-                    </MessageBox>
-                  </ContextMenuTrigger>
-                  <ContextMenuContent className="bg-background w-40">
-                    {/* <ContextMenuItem>
+                          {isUser && content}
+
+                          {isAi && (
+                            <Markdown
+                              key={index}
+                              remarkPlugins={remarkPlugins}
+                              rehypePlugins={rehypePlugins}
+                              components={mdComponents}
+                            >
+                              {contentWithoutActions}
+                            </Markdown>
+                          )}
+                        </MessageBox>
+                      </ContextMenuTrigger>
+                      <ContextMenuContent className="bg-background w-40">
+                        {/* <ContextMenuItem>
                                 <Reply size={14} className="mr-2" />
                                 Reply
                               </ContextMenuItem> */}
-                    {showEditBtn && (
-                      <ContextMenuItem
-                        onClick={() => startEdit(content, index)}
-                      >
-                        <Pencil size={14} className="mr-2" />
-                        Edit
-                      </ContextMenuItem>
-                    )}
-                    <ContextMenuItem
-                      onClick={() => navigator.clipboard.writeText(content)}
-                    >
-                      <Copy size={14} className="mr-2" />
-                      Copy Text
-                    </ContextMenuItem>
-                    <ContextMenuItem
-                      onClick={() => remove()}
-                      className="text-red-500 hover:text-red-500 focus:text-red-500"
-                    >
-                      <Trash size={14} className="mr-2" />
-                      Delete
-                    </ContextMenuItem>
-                    <ContextMenuSeparator />
-                    {role !== "user" && (
-                      <>
-                        <ContextMenuItem onClick={() => reload()}>
-                          <RefreshCcw size={14} className="mr-2" />
-                          Regenerate
+                        {showEditBtn && (
+                          <ContextMenuItem
+                            onClick={() => startEdit(content, index)}
+                          >
+                            <Pencil size={14} className="mr-2" />
+                            Edit
+                          </ContextMenuItem>
+                        )}
+                        <ContextMenuItem
+                          onClick={() => navigator.clipboard.writeText(content)}
+                        >
+                          <Copy size={14} className="mr-2" />
+                          Copy Text
+                        </ContextMenuItem>
+                        <ContextMenuItem
+                          onClick={() => remove()}
+                          className="text-red-500 hover:text-red-500 focus:text-red-500"
+                        >
+                          <Trash size={14} className="mr-2" />
+                          Delete
                         </ContextMenuItem>
                         <ContextMenuSeparator />
-                      </>
-                    )}
-                    <ContextMenuItem onClick={() => onSelect(id)}>
-                      <CheckCircle2 size={14} className="mr-2" />
-                      Select
-                    </ContextMenuItem>
-                  </ContextMenuContent>
-                </ContextMenu>
+                        {role !== "user" && (
+                          <>
+                            <ContextMenuItem onClick={() => reload()}>
+                              <RefreshCcw size={14} className="mr-2" />
+                              Regenerate
+                            </ContextMenuItem>
+                            <ContextMenuSeparator />
+                          </>
+                        )}
+                        <ContextMenuItem onClick={() => onSelect(id)}>
+                          <CheckCircle2 size={14} className="mr-2" />
+                          Select
+                        </ContextMenuItem>
+                      </ContextMenuContent>
+                    </ContextMenu>
+                  )}
+                </>
               )}
             </div>
           </div>
