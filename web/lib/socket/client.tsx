@@ -29,7 +29,7 @@ export const SocketProvider = ({
 
   useEffect(() => {
     if (!session?.user?.accessToken) {
-      logger.log("cannot start socket", { data: session });
+      logger.log("cannot start socket", { session });
       return;
     }
 
@@ -40,7 +40,7 @@ export const SocketProvider = ({
       },
     });
 
-    logger.log("socket started");
+    logger.log("socket started", { id: session?.user.id });
 
     if (socket.connected) {
       onConnect();
@@ -50,7 +50,7 @@ export const SocketProvider = ({
       setIsConnected(true);
       setTransport(socket.io.engine.transport.name);
 
-      logger.log("socket connected");
+      logger.log("socket connected", { id: session?.user.id });
 
       socket.io.engine.on("upgrade", (transport) => {
         setTransport(transport.name);
@@ -62,7 +62,7 @@ export const SocketProvider = ({
     function onDisconnect() {
       setIsConnected(false);
       setTransport("N/A");
-      logger.log("socket disconnected");
+      logger.log("socket disconnected", { id: session?.user.id });
     }
 
     socket.on("connect", onConnect);
