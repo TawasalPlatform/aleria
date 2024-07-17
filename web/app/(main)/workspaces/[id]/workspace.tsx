@@ -71,9 +71,6 @@ export function Workspace({
           <div className="bg-background sticky top-0 z-50">
             <header className="pb-2">
               <h2 className="mb-1 text-xl font-medium">Plan</h2>
-              <p className="text-muted-foreground/50 text-sm">
-                How to deal with job
-              </p>
             </header>
           </div>
           <Plan workspace={workspace} sources={sources} />

@@ -19,11 +19,11 @@ import {
 import { DocumentList } from "@/app/(main)/agents/[id]/dataroom/document-list";
 import { transformToHierarchyByParent } from "@/app/(main)/agents/[id]/dataroom/utils";
 import { StrippedDoc, type Plan, type Step } from "@aleria/db";
-import { cloneDeep } from "lodash";
 import { Check, ChevronRight, Loader2, Plus, RefreshCcw } from "lucide-react";
 
 import { StepCollapsible } from "@/app/(main)/workspaces/[id]/step";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export function Plan({
   workspace,
@@ -33,38 +33,99 @@ export function Plan({
   sources: StrippedDoc[];
 }) {
   const { socket } = useSocket();
+  const router = useRouter();
 
   const [stream, setStream] = useState<string>("");
   const [plan, setPlan] = useState<Plan | null>(workspace.plan);
-
-  useSocketOn("workspace_updated", () => revalidateWorkspace(workspace.id));
 
   const [status, setStatus] = useState<
     "uninitialized" | "loading" | "finished"
   >("uninitialized");
 
-  useSocketOn("workspace_plan_stream-chunk", (chunk: MessageChunk) => {
+  const onStreamChunk = (chunk: MessageChunk) => {
     if (workspace.id && chunk.workspaceId === workspace.id) {
       setStream((plan) => plan + chunk.token);
     }
-  });
+  };
 
-  useSocketOn(
-    "workspace_plan_stream-finish",
-    async (payload: { workspaceId: string; acc: string }) => {
-      if (workspace.id && payload.workspaceId === workspace.id) {
-        setStatus("finished");
-        setPlan(JSON.parse(payload.acc));
-        await revalidateWorkspace(workspace.id);
-      }
-    },
-  );
+  const onSteamFinished = async (payload: {
+    workspaceId: string;
+    acc: string;
+  }) => {
+    if (workspace.id && payload.workspaceId === workspace.id) {
+      setStatus("finished");
+      setPlan(JSON.parse(payload.acc));
+      await revalidateWorkspace(workspace.id);
+    }
+  };
+
+  const onPlanSaved = async (payload: {
+    workspaceId: string;
+    agentIds: string[];
+  }) => {
+    const { workspaceId, agentIds } = payload;
+
+    if (workspaceId && agentIds.length > 0) {
+      await revalidateWorkspace(workspace.id);
+
+      router.push(`/workspaces/${workspaceId}/agents/${agentIds[0]}`);
+    }
+  };
+
+  useSocketOn("workspace_plan_stream-chunk", onStreamChunk);
+  useSocketOn("workspace_plan_stream-finish", onSteamFinished);
+  useSocketOn("workspace_plan_saved", onPlanSaved);
+  useSocketOn("workspace_updated", () => revalidateWorkspace(workspace.id));
 
   const isLoading = status === "loading";
 
   const allStepsHaveResults = workspace.plan?.steps.every(
     (step) => !!step.result,
   );
+
+  function addStep() {
+    setPlan((plan) => {
+      return {
+        ...plan,
+        steps: [
+          ...plan!.steps,
+          {
+            name: "New Step",
+            details: "Enter step details",
+            isStarted: false,
+          },
+        ],
+      };
+    });
+  }
+
+  function create() {
+    socket?.emit("workspace_plan", {
+      prompt: workspace.prompt,
+      workspaceId: workspace.id,
+    });
+
+    setStatus("loading");
+  }
+
+  function reload() {
+    setStream("");
+    setPlan(null);
+
+    socket?.emit("workspace_plan", {
+      prompt: workspace.prompt,
+      workspaceId: workspace.id,
+    });
+
+    setStatus("loading");
+  }
+
+  function save() {
+    socket?.emit("workspace_plan_save", {
+      plan,
+      workspaceId: workspace.id,
+    });
+  }
 
   return (
     <div className="flex h-full flex-col pt-3">
@@ -84,20 +145,8 @@ export function Plan({
 
         {!workspace.plan && plan && (
           <button
-            onClick={() =>
-              setPlan((plan) => {
-                const newPlan = cloneDeep(plan);
-                if (newPlan) {
-                  newPlan.steps.push({
-                    name: "New Step",
-                    details: "Enter step details",
-                    isStarted: false,
-                  });
-                }
-                return newPlan;
-              })
-            }
-            className="hover:bg-secondary flex items-center justify-between rounded-xl p-1.5"
+            onClick={addStep}
+            className="hover:bg-muted/50 flex items-center justify-between rounded-xl p-1.5 pl-6"
           >
             <span>Add step</span>
             <Plus size={18} />
@@ -119,15 +168,79 @@ export function Plan({
             href={`/workspaces/${workspace.id}`}
             className="hover:bg-secondary flex items-center justify-between rounded-xl p-1.5"
           >
-            <span>Result</span>
+            <span>result</span>
             <ChevronRight size={18} />
           </Link>
         )}
 
+        <div className="flex w-full items-center justify-center py-2 text-center">
+          {workspace.plan && allStepsHaveResults && (
+            <Button onClick={() => {}} size="lg" className="rounded-full">
+              get a result
+              <ChevronRight size={18} />
+            </Button>
+          )}
+
+          {!workspace.plan && status !== "finished" && (
+            <Button
+              onClick={create}
+              size="lg"
+              className="w-full rounded-full"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <Loader2 size={18} className="animate-spin" />
+              ) : (
+                <>
+                  create the plan <ChevronRight size={18} />
+                </>
+              )}
+            </Button>
+          )}
+
+          {!workspace.plan && status === "finished" && (
+            <div className="fixed bottom-4 z-[9999] flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
+              <Button
+                onClick={reload}
+                size="icon"
+                variant="secondary"
+                className="rounded-full"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <Loader2 size={20} className="animate-spin" />
+                ) : (
+                  <RefreshCcw size={20} />
+                )}
+              </Button>
+
+              <Button
+                onClick={save}
+                size="icon"
+                className="rounded-full"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <Loader2 size={20} className="animate-spin" />
+                ) : (
+                  <Check size={20} />
+                )}
+              </Button>
+            </div>
+          )}
+        </div>
+
         {sources?.length > 0 && (
           <Accordion type="single" collapsible>
-            <AccordionItem className="border-none pl-2 pr-3" value="item-1">
-              <AccordionTrigger>Sources</AccordionTrigger>
+            <AccordionItem className="border-none" value="item-1">
+              <AccordionTrigger className="flex items-center text-left align-middle hover:no-underline">
+                <header>
+                  <h2 className="mb-1 text-xl font-medium">Sources</h2>
+                  <p className="text-muted-foreground/50 text-sm">
+                    Only these sources will be used in workspace
+                  </p>
+                </header>
+              </AccordionTrigger>
               <AccordionContent>
                 {transformToHierarchyByParent(sources).map((node, index) => (
                   <DocumentList
@@ -140,79 +253,6 @@ export function Plan({
               </AccordionContent>
             </AccordionItem>
           </Accordion>
-        )}
-      </div>
-      <div className="flex w-full items-center justify-center py-2 text-center">
-        {workspace.plan && allStepsHaveResults && (
-          <Button onClick={() => {}} size="lg" className="rounded-full">
-            Get a result
-            <ChevronRight size={18} />
-          </Button>
-        )}
-
-        {!workspace.plan && status !== "finished" && (
-          <Button
-            onClick={() => {
-              socket?.emit("workspace_plan", {
-                prompt: workspace.prompt,
-                workspaceId: workspace.id,
-              });
-              setStatus("loading");
-            }}
-            size="lg"
-            className="rounded-full"
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <Loader2 size={18} className="animate-spin" />
-            ) : (
-              <>
-                create the plan <ChevronRight size={18} />
-              </>
-            )}
-          </Button>
-        )}
-        {!workspace.plan && status === "finished" && (
-          <div className="flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
-            <Button
-              onClick={() => {
-                setStream("");
-                setPlan(null);
-                socket?.emit("workspace_plan", {
-                  prompt: workspace.prompt,
-                  workspaceId: workspace.id,
-                });
-                setStatus("loading");
-              }}
-              size="icon"
-              variant="secondary"
-              className="rounded-full"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <Loader2 size={20} className="animate-spin" />
-              ) : (
-                <RefreshCcw size={20} />
-              )}
-            </Button>
-            <Button
-              onClick={() => {
-                socket?.emit("workspace_plan_save", {
-                  plan,
-                  workspaceId: workspace.id,
-                });
-              }}
-              size="icon"
-              className="rounded-full"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <Loader2 size={20} className="animate-spin" />
-              ) : (
-                <Check size={20} />
-              )}
-            </Button>
-          </div>
         )}
       </div>
     </div>

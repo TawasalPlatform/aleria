@@ -14,10 +14,10 @@ import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { cn } from "@/lib/utils";
 import { type Plan, type Step } from "@aleria/db";
 import { cloneDeep } from "lodash";
-import { ChevronDown, ChevronRight, ChevronUp, Minus } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, ChevronUp, X } from "lucide-react";
+import Link from "next/link";
 
 import { Alert } from "@/components/chat/alert";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useDrag, useDrop } from "react-dnd";
 
@@ -114,70 +114,80 @@ export function StepCollapsible({
       <CollapsibleTrigger ref={ref} asChild>
         <div
           className={cn(
-            "group flex w-full items-center gap-1 rounded-xl py-1.5 pl-1.5 text-left text-base",
-            result && "text-primary",
+            "group flex w-full items-center gap-1 rounded-xl py-1.5 pl-1.5 pr-1.5 text-left text-base",
             agentId && pathname.includes(agentId) && "text-primary",
             collectedDragProps.isDragging && "bg-card",
+            agentId && "hover:bg-muted/50",
           )}
         >
-          {index + 1}.
-          <input
-            disabled={!!workspace.plan}
-            onChange={(e) =>
-              setPlan &&
-              setPlan((plan) => {
-                const newPlan = cloneDeep(plan);
-                if (newPlan) {
-                  newPlan.steps[index].name = e.target.value;
-                }
-                return newPlan;
-              })
-            }
-            className={
-              "w-full border-none bg-transparent focus:outline-none focus:ring focus-visible:ring-transparent"
-            }
-            value={name}
-          />
-          <div className="flex items-center gap-1.5">
-            {!workspace.plan && (
-              <Alert
-                btn={
-                  <button className="hover:bg-destructive text-destructive hover:text-destructive-foreground invisible shrink-0 rounded-xl p-1.5 group-hover:visible">
-                    <Minus size={18} />
-                  </button>
-                }
-                title={`Delete ${name}?`}
-                onAccept={async () =>
+          {agentId ? (
+            <Link
+              href={`/workspaces/${workspace.id}/agents/${agentId}`}
+              className="flex w-full items-center justify-between align-middle"
+            >
+              <span className="flex items-center align-middle">
+                {result ? (
+                  <Check size={18} className="text-primary mr-1" />
+                ) : (
+                  <>{index + 1}. </>
+                )}{" "}
+                {name}
+              </span>
+              <ChevronRight size={18} />
+            </Link>
+          ) : (
+            <>
+              {index + 1}.
+              <input
+                disabled={!!workspace.plan}
+                onChange={(e) =>
                   setPlan &&
                   setPlan((plan) => {
                     const newPlan = cloneDeep(plan);
                     if (newPlan) {
-                      newPlan.steps.splice(index, 1);
+                      newPlan.steps[index].name = e.target.value;
                     }
                     return newPlan;
                   })
                 }
+                className={
+                  "w-full border-none bg-transparent focus:outline-none focus:ring focus-visible:ring-transparent"
+                }
+                value={name}
               />
-            )}
+              <div className="flex items-center gap-1.5">
+                {!workspace.plan && (
+                  <Alert
+                    btn={
+                      <button className="hover:text-destructive-foreground invisible shrink-0 rounded-full p-1.5 text-red-500 hover:bg-red-500 group-hover:visible">
+                        <X size={18} />
+                      </button>
+                    }
+                    title={`Delete ${name}?`}
+                    onAccept={async () =>
+                      setPlan &&
+                      setPlan((plan) => {
+                        const newPlan = cloneDeep(plan);
+                        if (newPlan) {
+                          newPlan.steps.splice(index, 1);
+                        }
+                        return newPlan;
+                      })
+                    }
+                  />
+                )}
 
-            {!workspace.plan && (
-              <button
-                className="hover:bg-secondary shrink-0 rounded-xl p-1.5"
-                onClick={() => setOpen(!open)}
-              >
-                {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-              </button>
-            )}
-
-            {agentId && (
-              <Link
-                href={`/workspaces/${workspace.id}/agents/${agentId}`}
-                className="hover:bg-secondary shrink-0 rounded-xl p-1.5"
-              >
-                <ChevronRight size={18} />
-              </Link>
-            )}
-          </div>
+                {!workspace.plan && (
+                  <button
+                    className="shrink-0 rounded-xl p-1.5"
+                    onClick={() => setOpen(!open)}
+                  >
+                    {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                  </button>
+                )}
+              </div>
+            </>
+          )}
         </div>
       </CollapsibleTrigger>
       <CollapsibleContent className="mt-2 space-y-2 text-xs">
@@ -194,7 +204,7 @@ export function StepCollapsible({
           }
           rows={4}
           value={details}
-          className="bg-muted/50 focus-visible:ring-transparent"
+          className="focus-visible:ring-transparent"
         />
       </CollapsibleContent>
     </Collapsible>

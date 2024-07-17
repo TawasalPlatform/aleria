@@ -33,7 +33,7 @@ export interface DocNode {
 }
 
 const buttonClassName =
-  "line-clamp-1 group-hover:bg-secondary/40 hover:bg-secondary/40 group relative flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-2 text-left text-sm";
+  "line-clamp-1 group-hover:bg-secondary/40 hover:bg-secondary/40 group relative flex w-full cursor-pointer items-center gap-2 rounded-sm pl-2 py-2 text-left text-sm";
 
 type Props = {
   active?: boolean;
@@ -78,28 +78,27 @@ function File({ node, active, agentId, workspaceId }: Props) {
             {doc.name}
           </button>
         </PopoverTrigger>
-        {!!doc.summary ||
-          (doc.kind === "url" && (
-            <Button
-              className="hover-none:inline-flex group-hover:bg-secondary/40 text-muted-foreground invisible ml-1 mr-2 h-9 rounded-sm transition-opacity group-hover:visible"
-              onClick={async () => {
-                if (agentId) {
-                  await setDocActive({ agentId, docId: doc.id }, !active);
-                }
+        {(!!doc.summary || doc.kind === "url") && (
+          <Button
+            className="hover-none:inline-flex group-hover:bg-secondary/40 text-muted-foreground invisible ml-1 h-9 rounded-sm transition-opacity group-hover:visible"
+            onClick={async () => {
+              if (agentId) {
+                await setDocActive({ agentId, docId: doc.id }, !active);
+              }
 
-                if (workspaceId) {
-                  await setWsDocActive({ workspaceId, docId: doc.id }, !active);
-                }
-              }}
-              size="icon"
-              variant="ghost"
-            >
-              {active ? <X size={16} /> : <Plus size={16} />}
-            </Button>
-          ))}
+              if (workspaceId) {
+                await setWsDocActive({ workspaceId, docId: doc.id }, !active);
+              }
+            }}
+            size="icon"
+            variant="ghost"
+          >
+            {active ? <X size={16} /> : <Plus size={16} />}
+          </Button>
+        )}
       </p>
       {!!doc.summary && (
-        <PopoverContent className="max-h-96 w-96 overflow-scroll">
+        <PopoverContent className="max-h-96 w-[48rem] overflow-scroll">
           <Markdown
             className="whitespace-pre-wrap text-sm"
             remarkPlugins={[remarkGfm]}

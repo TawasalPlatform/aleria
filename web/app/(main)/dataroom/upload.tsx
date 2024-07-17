@@ -96,13 +96,14 @@ export function Upload({
         {withTitle && <span className="mr-auto">upload new files</span>}
         {uploading > 0 ? (
           <>
-            <Loader2 className="text-primary" size={20} /> ({uploaded}&nbsp;ok,
+            <Loader2 className="text-primary mr-1 animate-spin" size={20} /> (
+            {uploaded}&nbsp;ok,
             {errored}
             &nbsp;err)&nbsp;of&nbsp;
             {total}
           </>
         ) : (
-          <UploadIcon size={16} className="text-secondary-foreground" />
+          <UploadIcon size={16} />
         )}
       </Label>
       <Input

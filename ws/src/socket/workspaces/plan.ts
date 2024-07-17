@@ -82,24 +82,31 @@ export const onPlanSave =
 
     await db.transaction(async (tx) => {
       if (plan) {
-        const stepAgents = await tx
+        const createdAgents = await tx
           .insert(agents)
           .values(plan.steps.map(({ name }) => ({ name, user: userId })))
-          .returning();
+          .returning({ id: agents.id });
 
-        stepAgents.forEach(({ id }) =>
+        const ids = createdAgents.map(({ id }) => id);
+
+        createdAgents.forEach(({ id }) =>
           io.in(`user-${userId}`).socketsJoin(`agent-${id}`),
         );
 
-        plan.steps = plan.steps.map((step, i) => ({
-          ...step,
-          agentId: stepAgents[i].id,
-          isFinished: false,
-        }));
+        const workspace = {
+          plan: {
+            ...plan,
+            steps: plan.steps.map((step, i) => ({
+              ...step,
+              agentId: createdAgents[i].id,
+              isFinished: false,
+            })),
+          },
+        };
 
         await tx
           .update(workspaces)
-          .set({ plan })
+          .set(workspace)
           .where(eq(workspaces.id, workspaceId));
 
         const docs = await getWsDocs(workspaceId);
@@ -108,21 +115,26 @@ export const onPlanSave =
           await tx
             .insert(docsToAgents)
             .values(
-              stepAgents.flatMap((agent) =>
-                docs.map((doc) => ({ agentId: agent.id, docId: doc.id })),
+              createdAgents.flatMap(({ id }) =>
+                docs.map((doc) => ({ agentId: id, docId: doc.id })),
               ),
             );
         }
 
         await tx
           .insert(workspacesToAgents)
-          .values(stepAgents.map(({ id }) => ({ workspaceId, agentId: id })));
+          .values(
+            createdAgents.map(({ id }) => ({ workspaceId, agentId: id })),
+          );
 
         await tx
           .insert(usersToAgents)
-          .values(stepAgents.map(({ id }) => ({ userId, agentId: id })));
+          .values(createdAgents.map(({ id }) => ({ userId, agentId: id })));
 
-        emit("workspace_updated", { workspaceId });
+        emit("workspace_plan_saved", {
+          workspaceId,
+          agentIds: ids,
+        });
       }
     });
   };

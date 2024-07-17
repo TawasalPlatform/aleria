@@ -15,11 +15,12 @@ export default async function WorkspaceLayout({
 
   logger.log("load workspace", { id: params.id });
 
-  return (
-    workspace && (
+  if (workspace)
+    return (
       <Workspace workspace={workspace} sources={wsDocs}>
         {children}
       </Workspace>
-    )
-  );
+    );
+
+  return null;
 }
