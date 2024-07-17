@@ -76,7 +76,7 @@ export function Execute({
         initialMessages={messages}
         noHints
         noContainer
-        noTextarea={!step?.isStarted}
+        noTextarea={!step?.isStarted || !!step?.result}
       />
     </div>
   );
