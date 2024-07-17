@@ -3,7 +3,6 @@ import { NextAuthRequest } from "next-auth/lib";
 
 import { whitelist } from "@/app/auth/whitelist";
 
-import { blacklist } from "@/app/auth/blacklist";
 import { authConfig } from "@/auth.config";
 
 const { auth } = NextAuth(authConfig);
@@ -13,9 +12,7 @@ export default auth((req: NextAuthRequest) => {
   const isApiAuthRoute = nextUrl.pathname.startsWith("/api/auth");
   const isLogsRoute = nextUrl.pathname.startsWith("/logs");
 
-  const hasAccess =
-    req.auth?.user?.roles?.includes("whitelisted") &&
-    !blacklist.includes(req.auth?.user.email);
+  const hasAccess = req.auth?.user?.roles?.includes("whitelisted");
 
   const isAuthRoute = [
     "/auth/sign-in",
