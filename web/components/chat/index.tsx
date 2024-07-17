@@ -37,15 +37,13 @@ import React, {
   useState,
 } from "react";
 
-type Props = PropsWithChildren<{
+type ChatProps = PropsWithChildren<{
   id?: string;
   agent?: Agent;
   user: User;
   header?: ReactNode;
   feed?: boolean;
   noHints?: boolean;
-  noContainer?: boolean;
-  noTextarea?: boolean;
   initialMessages: ExtendedMessage[];
 }>;
 
@@ -63,15 +61,13 @@ export function Chat({
   user,
   feed,
   noHints,
-  noContainer,
-  noTextarea,
-}: Props) {
+}: ChatProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const [model] = useState<Model>("aleria");
   const { isBottom, scrollToEnd } = useScroll({ scrollToBottomOnMount: true });
 
-  const { messages, handleSubmit, isLoading } = useChat({
+  const { messages, handleSubmit, isLoading, setMessages } = useChat({
     agentId: agent?.id || null,
     userId: user.id,
     isActionsEnabled: true,
@@ -140,14 +136,8 @@ export function Chat({
   ) as Record<string, ExtendedMessage[]>;
 
   return (
-    <div className={cn("relative flex grow flex-col", !noTextarea && "pt-5")}>
-      <div
-        className={cn(
-          "flex grow flex-col justify-end gap-3 px-4",
-          !noContainer && "md:container",
-          !noTextarea && "pb-4 pt-12",
-        )}
-      >
+    <div className="relative flex grow flex-col pt-5">
+      <div className="flex grow flex-col justify-end gap-3 px-4 pb-4 pt-12 md:container">
         {!messages.length ? (
           <>{!noHints && <Hints textareaRef={textareaRef} />}</>
         ) : (
@@ -203,6 +193,7 @@ export function Chat({
                                   model={model}
                                   timestamp={timestamp}
                                   me={user}
+                                  setMessages={setMessages}
                                 />
                               )}
                           </React.Fragment>
@@ -222,57 +213,47 @@ export function Chat({
         )}
       >
         {!isSelecting ? (
-          !noTextarea && (
-            <form
-              onSubmit={onSubmit}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  onSubmit(e);
-                }
-              }}
+          <form
+            onSubmit={onSubmit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                onSubmit(e);
+              }
+            }}
+            className="relative left-1/2 flex max-w-prose -translate-x-1/2 transform items-center p-2"
+          >
+            <Button
               className={cn(
-                "relative left-1/2 flex -translate-x-1/2 transform items-center p-2",
-                noContainer ? "w-full px-4" : "max-w-prose",
+                "hover:text-primary text-muted-foreground/50 absolute bottom-14 left-1/2 z-10 hidden -translate-x-1/2 transform rounded-full border-0 bg-transparent hover:bg-transparent",
+                !isBottom && "flex",
               )}
+              variant="outline"
+              size="icon"
+              type="button"
+              onClick={scrollToEnd}
             >
-              <Button
-                className={cn(
-                  "hover:text-primary text-muted-foreground/50 absolute bottom-14 left-1/2 z-10 hidden -translate-x-1/2 transform rounded-full border-0 bg-transparent hover:bg-transparent",
-                  !isBottom && "flex",
-                )}
-                variant="outline"
-                size="icon"
-                type="button"
-                onClick={scrollToEnd}
-              >
-                <ChevronDown size={20} />
-              </Button>
-              <AutoTextarea
-                placeholder="Message…"
-                className="scrollbar-hide w-full rounded-[20px] backdrop-blur-xl"
-                rows={1}
-                autoFocus
-                name="message"
-                ref={textareaRef}
-              />
-              <Button
-                type="submit"
-                size="icon"
-                className="absolute right-3 ml-2 rounded-[17px] pl-0.5"
-                disabled={isEditing}
-              >
-                <ChevronRight size={26} className="text-muted" />
-              </Button>
-            </form>
-          )
+              <ChevronDown size={20} />
+            </Button>
+            <AutoTextarea
+              placeholder="Message…"
+              className="scrollbar-hide rounded-[20px] backdrop-blur-xl"
+              rows={1}
+              autoFocus
+              name="message"
+              ref={textareaRef}
+            />
+            <Button
+              type="submit"
+              size="icon"
+              className="absolute right-3 ml-2 rounded-[17px] pl-0.5"
+              disabled={isEditing}
+            >
+              <ChevronRight size={26} className="text-muted" />
+            </Button>
+          </form>
         ) : (
           <div className="bg-background border-border/50 border-t py-3">
-            <div
-              className={cn(
-                "grid grid-cols-3 items-center",
-                !noContainer && "md:container",
-              )}
-            >
+            <div className="container grid grid-cols-3 items-center">
               <div className="-ml-4 flex items-center gap-2">
                 <Alert
                   btn={

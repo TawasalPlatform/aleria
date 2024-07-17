@@ -26,6 +26,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { SelectContext } from "@/lib/chat/select";
+import { DbOrClientMessage } from "@/lib/chat/use-chat";
 import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 import logger from "@/lib/logger";
 import { useSocket } from "@/lib/socket/client";
@@ -85,6 +86,7 @@ type Props = {
   model: Model;
   timestamp?: string;
   me: User;
+  setMessages: React.Dispatch<React.SetStateAction<DbOrClientMessage[]>>;
 };
 
 const remarkPlugins = [
@@ -127,6 +129,7 @@ export function Message({
   model,
   timestamp,
   me,
+  setMessages,
 }: Props) {
   const { socket } = useSocket();
   const contentWithoutActions = extractResponseWithoutActions(content).trim();
@@ -167,6 +170,17 @@ export function Message({
         userId,
       };
 
+      setMessages((oldMessages) => {
+        const targetMessage = oldMessages.findIndex((m) => m.id === id);
+        const sliceToTarget = oldMessages.slice(0, targetMessage);
+
+        const lastUserMessageIndex = sliceToTarget.findLastIndex(
+          (m) => m.role === "user",
+        );
+
+        return oldMessages.slice(0, lastUserMessageIndex);
+      });
+
       socket?.emit("message_reload", payload);
     } catch (error) {
       logger.error("error occured while reloading message: ", { error });
@@ -185,6 +199,7 @@ export function Message({
           setIsEditing={setIsEditing}
           agent={agent}
           model={model}
+          setMessages={setMessages}
         />
       ) : (
         <div

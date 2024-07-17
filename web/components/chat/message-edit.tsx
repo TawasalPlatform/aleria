@@ -1,6 +1,7 @@
 "use client";
 
 import { AutoTextarea } from "@/components/chat/auto-textarea";
+import { DbOrClientMessage } from "@/lib/chat/use-chat";
 import logger from "@/lib/logger";
 import { useSocket } from "@/lib/socket/client";
 import { Agent } from "@/types/common";
@@ -14,12 +15,14 @@ export const MessageEdit = ({
   setIsEditing,
   agent,
   model,
+  setMessages,
 }: {
   id?: string;
   content: string;
   setIsEditing: Dispatch<SetStateAction<boolean>>;
   agent?: Agent;
   model: Model;
+  setMessages: React.Dispatch<React.SetStateAction<DbOrClientMessage[]>>;
 }) => {
   const [editedContent, setEditedContent] = useState<string>(content);
   const { socket } = useSocket();
@@ -34,6 +37,14 @@ export const MessageEdit = ({
           messageId: id,
           model: model,
         };
+
+        setMessages((oldMessages) =>
+          oldMessages.slice(
+            0,
+            oldMessages.findIndex((message) => message.id === id),
+          ),
+        );
+
         socket?.emit("message_edited", payload);
       } catch (error) {
         logger.error("error occured while setting new history: ", { error });
