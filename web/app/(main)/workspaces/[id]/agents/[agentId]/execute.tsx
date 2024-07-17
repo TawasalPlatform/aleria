@@ -6,7 +6,6 @@ import { useSocket } from "@/lib/socket/client";
 import { Agent, Workspace } from "@/types/common";
 import { ExtendedMessage, User } from "@aleria/db";
 import { Check, ChevronRight } from "lucide-react";
-import { useState } from "react";
 
 export function Execute({
   messages,
@@ -24,8 +23,6 @@ export function Execute({
   );
 
   const { socket } = useSocket();
-  const [isNeedToCheck, setNeedToCheck] = useState<boolean>(true);
-  const [isContinuing, setIsContinuing] = useState<boolean>(false);
 
   function start() {
     socket?.emit("workspace_execute", {

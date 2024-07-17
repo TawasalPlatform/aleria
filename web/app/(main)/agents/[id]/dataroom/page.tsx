@@ -1,11 +1,11 @@
 import Link from "next/link";
 
 import { searchDocs } from "@/app/(main)/dataroom/data";
+import { Sources } from "@/app/(main)/workspaces/sources/[id]/sources";
 import { getMe } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { getAgentDocs, getUserDocs } from "@aleria/db";
 import { ArrowUpRight, X } from "lucide-react";
-import { Sources } from "./sources";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

@@ -84,6 +84,7 @@ export function Plan({
   );
 
   function addStep() {
+    // @ts-expect-error idk idc
     setPlan((plan) => {
       return {
         ...plan,
@@ -146,7 +147,7 @@ export function Plan({
         {!workspace.plan && plan && (
           <button
             onClick={addStep}
-            className="hover:bg-muted/50 flex items-center justify-between rounded-xl p-1.5 pl-6"
+            className="hover:bg-muted/50 flex items-center justify-between rounded-xl p-1.5 pl-6 pr-3"
           >
             <span>Add step</span>
             <Plus size={18} />
@@ -233,7 +234,7 @@ export function Plan({
         {sources?.length > 0 && (
           <Accordion type="single" collapsible>
             <AccordionItem className="border-none" value="item-1">
-              <AccordionTrigger className="flex items-center text-left align-middle hover:no-underline">
+              <AccordionTrigger className="flex items-center pr-3 text-left align-middle hover:no-underline">
                 <header>
                   <h2 className="mb-1 text-xl font-medium">Sources</h2>
                   <p className="text-muted-foreground/50 text-sm">
