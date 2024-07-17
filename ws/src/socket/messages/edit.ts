@@ -42,6 +42,7 @@ export const onMessageEdited =
           role: "user",
           withActions: model === "aleria",
           model,
+          id: messageId,
         },
       });
     } catch (e) {

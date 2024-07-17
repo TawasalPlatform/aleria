@@ -47,6 +47,7 @@ export const onMessageReload =
             role: messages[lastUserMessageIndex].role,
             withActions: model === "aleria",
             model,
+            id: messages[lastUserMessageIndex].id,
           },
         });
       }
