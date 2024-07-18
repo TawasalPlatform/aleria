@@ -138,7 +138,12 @@ export function Sources({
               (doc) => filter(activeDocs, ["id", doc.doc.id]).length === 0,
             )
             .map((node, index) => (
-              <DocumentList key={index} node={node} workspaceId={workspaceId} />
+              <DocumentList
+                key={index}
+                node={node}
+                workspaceId={workspaceId}
+                agentId={agentId}
+              />
             ))}
         </div>
       </div>
@@ -166,6 +171,7 @@ export function Sources({
                           key={index}
                           node={node}
                           workspaceId={workspaceId}
+                          agentId={agentId}
                         />
                       ),
                     )}
