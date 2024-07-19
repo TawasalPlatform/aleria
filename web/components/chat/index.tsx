@@ -15,10 +15,11 @@ import { SelectContext } from "@/lib/chat/select";
 import { useChat } from "@/lib/chat/use-chat";
 import { checkChinese } from "@/lib/extractChinese";
 import logger from "@/lib/logger";
+import { useModel } from "@/lib/model-context";
 import { useSocket } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
 import { Agent, User } from "@/types/common";
-import { ExtendedMessage, Model } from "@aleria/db";
+import { ExtendedMessage } from "@aleria/db";
 import {
   CheckCircle2,
   ChevronDown,
@@ -68,7 +69,7 @@ export function Chat({
 }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const [model] = useState<Model>("aleria");
+  const { model } = useModel();
   const { isBottom, scrollToEnd } = useScroll({ scrollToBottomOnMount: true });
 
   const { messages, handleSubmit, isLoading, setMessages } = useChat({

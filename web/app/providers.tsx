@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import CustomDndProvider from "@/components/dnd-provider";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ModelProvider } from "@/lib/model-context";
 import { SocketProvider } from "@/lib/socket/client";
 import { TriggerProvider } from "@trigger.dev/react";
 import { SessionProvider } from "next-auth/react";
@@ -23,7 +24,9 @@ export default async function Providers({ children }: PropsWithChildren) {
       >
         <CustomDndProvider>
           <SessionProvider session={session}>
-            <SocketProvider session={session}>{children}</SocketProvider>
+            <SocketProvider session={session}>
+              <ModelProvider>{children}</ModelProvider>
+            </SocketProvider>
           </SessionProvider>
           <Toaster />
         </CustomDndProvider>
