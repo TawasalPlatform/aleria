@@ -80,6 +80,9 @@ const UserMenu = ({ user }: { user: User }) => {
     <MenubarMenu>
       <MenubarTrigger disabled={isLoading}>
         <div className="flex items-center gap-1">
+          {model === "deepseek" && (
+            <BadgeAlert size={16} className="mr-1 text-orange-400" />
+          )}
           <User2 className="md:hidden" size={18} />
           <span className="hidden md:inline-block">
             {isLoading ? (
