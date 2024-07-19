@@ -29,7 +29,7 @@ type ChatOptions = {
   userId: string;
   isVoiceActivated?: boolean;
   isActionsEnabled?: boolean;
-  model?: Model;
+  model: Model;
   feed?: boolean;
 
   initialMessages: ExtendedMessage[];
@@ -166,6 +166,7 @@ export const useChat = ({
         role: "user",
         userId,
         agentId,
+        model,
       };
 
       const newMessages = [...messages, message];

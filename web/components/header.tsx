@@ -16,6 +16,7 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from "@/components/ui/menubar";
+import { useModel } from "@/lib/model-context";
 import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
 import aleria from "@/public/aleria.svg";
@@ -26,7 +27,6 @@ import {
   BadgeCheck,
   Ban,
   ChevronRight,
-  Component,
   Loader2,
   LogOut,
   Moon,
@@ -72,6 +72,7 @@ const IconByStatus = {
 
 const UserMenu = ({ email }: { email: string }) => {
   const { setTheme } = useTheme();
+  const { model, setModel } = useModel();
   const [logout, isLoading] = useServerAction<void, void>(signOut);
 
   return (
@@ -112,15 +113,20 @@ const UserMenu = ({ email }: { email: string }) => {
         <MenubarSeparator />
         <MenubarSub>
           <MenubarSubTrigger>
-            <Component size={16} className="mr-1" />
+            {model === "aleria" && (
+              <BadgeCheck size={16} className="text-primary mr-1" />
+            )}
+            {model === "deepseek" && (
+              <BadgeAlert size={16} className="mr-1 text-orange-400" />
+            )}
             Select model
           </MenubarSubTrigger>
           <MenubarSubContent className="bg-background">
-            <MenubarItem onClick={() => 1}>
+            <MenubarItem onClick={() => setModel("aleria")}>
               <BadgeCheck size={16} className="text-primary mr-1" />
               aleria (best & stable)
             </MenubarItem>
-            <MenubarItem onClick={() => 2}>
+            <MenubarItem onClick={() => setModel("deepseek")}>
               <BadgeAlert size={16} className="mr-1 text-orange-400" /> aleria A
               (experimental)
             </MenubarItem>
