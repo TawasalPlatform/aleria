@@ -22,8 +22,11 @@ import aleria from "@/public/aleria.svg";
 import { Agent, User, Workspace } from "@/types/common";
 import groupBy from "lodash/groupBy";
 import {
+  BadgeAlert,
+  BadgeCheck,
   Ban,
   ChevronRight,
+  Component,
   Loader2,
   LogOut,
   Moon,
@@ -87,7 +90,7 @@ const UserMenu = ({ email }: { email: string }) => {
           </span>
         </div>
       </MenubarTrigger>
-      <MenubarContent className="bg-background">
+      <MenubarContent className="bg-background" align="end">
         <MenubarSub>
           <MenubarSubTrigger>
             <Sun size={16} className="mr-1 block dark:hidden" />
@@ -103,6 +106,23 @@ const UserMenu = ({ email }: { email: string }) => {
             </MenubarItem>
             <MenubarItem onClick={() => setTheme("system")}>
               <Settings size={16} className="mr-1" /> System
+            </MenubarItem>
+          </MenubarSubContent>
+        </MenubarSub>
+        <MenubarSeparator />
+        <MenubarSub>
+          <MenubarSubTrigger>
+            <Component size={16} className="mr-1" />
+            Select model
+          </MenubarSubTrigger>
+          <MenubarSubContent className="bg-background">
+            <MenubarItem onClick={() => 1}>
+              <BadgeCheck size={16} className="text-primary mr-1" />
+              aleria (best & stable)
+            </MenubarItem>
+            <MenubarItem onClick={() => 2}>
+              <BadgeAlert size={16} className="mr-1 text-orange-400" /> aleria A
+              (experimental)
             </MenubarItem>
           </MenubarSubContent>
         </MenubarSub>
