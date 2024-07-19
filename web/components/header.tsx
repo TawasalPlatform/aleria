@@ -2,6 +2,7 @@
 
 import { createNewAgent } from "@/app/actions";
 import { signOut } from "@/app/auth/actions";
+import { whitelist } from "@/app/auth/whitelist";
 import { Connecting } from "@/components/connecting";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -70,7 +71,7 @@ const IconByStatus = {
   executing: <Loader2 size={14} className="text-primary animate-spin" />,
 };
 
-const UserMenu = ({ email }: { email: string }) => {
+const UserMenu = ({ user }: { user: User }) => {
   const { setTheme } = useTheme();
   const { model, setModel } = useModel();
   const [logout, isLoading] = useServerAction<void, void>(signOut);
@@ -86,7 +87,7 @@ const UserMenu = ({ email }: { email: string }) => {
                 Logging out...
               </span>
             ) : (
-              email
+              user.email
             )}
           </span>
         </div>
@@ -111,27 +112,29 @@ const UserMenu = ({ email }: { email: string }) => {
           </MenubarSubContent>
         </MenubarSub>
         <MenubarSeparator />
-        <MenubarSub>
-          <MenubarSubTrigger>
-            {model === "aleria" && (
-              <BadgeCheck size={16} className="text-primary mr-1" />
-            )}
-            {model === "deepseek" && (
-              <BadgeAlert size={16} className="mr-1 text-orange-400" />
-            )}
-            Select model
-          </MenubarSubTrigger>
-          <MenubarSubContent className="bg-background">
-            <MenubarItem onClick={() => setModel("aleria")}>
-              <BadgeCheck size={16} className="text-primary mr-1" />
-              aleria (best & stable)
-            </MenubarItem>
-            <MenubarItem onClick={() => setModel("deepseek")}>
-              <BadgeAlert size={16} className="mr-1 text-orange-400" /> aleria A
-              (experimental)
-            </MenubarItem>
-          </MenubarSubContent>
-        </MenubarSub>
+        {whitelist.includes(user.email) && (
+          <MenubarSub>
+            <MenubarSubTrigger>
+              {model === "aleria" && (
+                <BadgeCheck size={16} className="text-primary mr-1" />
+              )}
+              {model === "deepseek" && (
+                <BadgeAlert size={16} className="mr-1 text-orange-400" />
+              )}
+              Select model
+            </MenubarSubTrigger>
+            <MenubarSubContent className="bg-background">
+              <MenubarItem onClick={() => setModel("aleria")}>
+                <BadgeCheck size={16} className="text-primary mr-1" />
+                aleria (best & stable)
+              </MenubarItem>
+              <MenubarItem onClick={() => setModel("deepseek")}>
+                <BadgeAlert size={16} className="mr-1 text-orange-400" /> aleria
+                A (experimental)
+              </MenubarItem>
+            </MenubarSubContent>
+          </MenubarSub>
+        )}
         <MenubarSeparator />
         <MenubarItem asChild>
           <Link href="/me/devices">
@@ -282,7 +285,7 @@ export function Header({
         </Menubar>
         <Menubar className="rounded-none border-none bg-transparent">
           <Connecting />
-          <UserMenu email={user.email} />
+          <UserMenu user={user} />
         </Menubar>
       </div>
     </header>
