@@ -112,29 +112,33 @@ const UserMenu = ({ user }: { user: User }) => {
           </MenubarSubContent>
         </MenubarSub>
         <MenubarSeparator />
-        {whitelist.includes(user.email) && (
-          <MenubarSub>
-            <MenubarSubTrigger>
-              {model === "aleria" && (
-                <BadgeCheck size={16} className="text-primary mr-1" />
-              )}
-              {model === "deepseek" && (
-                <BadgeAlert size={16} className="mr-1 text-orange-400" />
-              )}
-              Select model
-            </MenubarSubTrigger>
-            <MenubarSubContent className="bg-background">
-              <MenubarItem onClick={() => setModel("aleria")}>
-                <BadgeCheck size={16} className="text-primary mr-1" />
-                aleria (best & stable)
-              </MenubarItem>
-              <MenubarItem onClick={() => setModel("deepseek")}>
-                <BadgeAlert size={16} className="mr-1 text-orange-400" /> aleria
-                A (experimental)
-              </MenubarItem>
-            </MenubarSubContent>
-          </MenubarSub>
-        )}
+        <MenubarSub>
+          <MenubarSubTrigger>
+            {model === "aleria" && (
+              <BadgeCheck size={16} className="text-primary mr-1" />
+            )}
+            {model === "deepseek" && (
+              <BadgeAlert size={16} className="mr-1 text-orange-400" />
+            )}
+            {model === "aleria" ? "aleria" : "aleria A"}
+          </MenubarSubTrigger>
+          <MenubarSubContent className="bg-background">
+            <MenubarItem
+              onClick={() => setModel("aleria")}
+              className={cn(model === "aleria" && "text-primary")}
+            >
+              <BadgeCheck size={16} className="text-primary mr-1" />
+              aleria (best & stable)
+            </MenubarItem>
+            <MenubarItem
+              onClick={() => setModel("deepseek")}
+              className={cn(model === "deepseek" && "text-orange-400")}
+            >
+              <BadgeAlert size={16} className="mr-1 text-orange-400" /> aleria A
+              (experimental)
+            </MenubarItem>
+          </MenubarSubContent>
+        </MenubarSub>
         <MenubarSeparator />
         <MenubarItem asChild>
           <Link href="/me/devices">
