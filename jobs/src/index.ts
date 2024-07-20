@@ -27,7 +27,7 @@ if (process.env.NODE_ENV === "develop") {
 }
 
 app.get("/", (c) => {
-  return c.text("Hello Hono Jobs!");
+  return c.text("jobs ok");
 });
 
 app.notFound((c) => {

@@ -25,7 +25,7 @@ app.use(
 );
 
 app.get("/", (c) => {
-  return c.text("Hello Hono Actions!");
+  return c.text("actions ok");
 });
 
 app.notFound((c) => {

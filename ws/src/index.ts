@@ -33,7 +33,7 @@ const app = new Hono();
 const logger = wsLogger();
 
 app.get("/", (c) => {
-  return c.text("Hello Hono WebSocket!");
+  return c.text("ws ok");
 });
 
 // Next up handling head errors
