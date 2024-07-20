@@ -4,7 +4,7 @@ export async function generateCompletion(
   maxTokens: number = 4000,
 ) {
   try {
-    const res = await fetch("https://api.r.aleria.cloud/v1/chat/completions", {
+    const res = await fetch(`${process.env.API_URL}/v1/chat/completions`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
