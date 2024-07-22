@@ -14,7 +14,7 @@ export default async function ChatLayout({
   const initialMessages = await getAgentMessages(params.id);
 
   return (
-    <>
+    <div className="flex grow flex-col md:flex-row">
       {agent && (
         <SelectProvider>
           <Chat
@@ -26,6 +26,6 @@ export default async function ChatLayout({
         </SelectProvider>
       )}
       {children}
-    </>
+    </div>
   );
 }
