@@ -42,7 +42,7 @@ export function Execute({
     <div>
       <div className="bg-background sticky top-0 z-50">
         <header className="flex items-center justify-between pb-2 align-middle">
-          <h2 className="mb-1 px-7 text-xl font-medium">{agent?.name}</h2>
+          <h2 className="mb-1 text-xl font-medium">{agent?.name}</h2>
 
           {!step?.result &&
             (step?.isStarted ? (

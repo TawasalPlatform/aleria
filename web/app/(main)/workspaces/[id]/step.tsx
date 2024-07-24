@@ -110,7 +110,7 @@ export function StepCollapsible({
   drag(drop(ref));
 
   return (
-    <Collapsible open={open} className="rounded-xl">
+    <Collapsible open={open}>
       <CollapsibleTrigger ref={ref} asChild>
         <div
           className={cn(
