@@ -167,15 +167,15 @@ export function Plan({
         {workspace.plan?.result && (
           <Link
             href={`/workspaces/${workspace.id}`}
-            className="hover:bg-secondary flex items-center justify-between rounded-xl p-1.5"
+            className="flex items-center justify-between rounded-xl p-1.5"
           >
-            <span>result</span>
+            <span>Final Result</span>
             <ChevronRight size={18} />
           </Link>
         )}
 
         <div className="flex w-full items-center justify-center py-2 text-center">
-          {workspace.plan && allStepsHaveResults && (
+          {workspace.plan && allStepsHaveResults && !workspace.plan?.result && (
             <Button onClick={() => {}} size="lg" className="rounded-full">
               get a result
               <ChevronRight size={18} />
