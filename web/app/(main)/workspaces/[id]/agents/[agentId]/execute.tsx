@@ -2,6 +2,7 @@
 
 import { Chat } from "@/components/chat";
 import { Button } from "@/components/ui/button";
+import { SelectProvider } from "@/lib/chat/select";
 import { useSocket } from "@/lib/socket/client";
 import { Agent, Workspace } from "@/types/common";
 import { ExtendedMessage, User } from "@aleria/db";
@@ -70,14 +71,16 @@ export function Execute({
         </header>
       </div>
 
-      <Chat
-        user={user}
-        agent={agent}
-        initialMessages={messages}
-        noHints
-        noContainer
-        noTextarea={!step?.isStarted || !!step?.result}
-      />
+      <SelectProvider>
+        <Chat
+          user={user}
+          agent={agent}
+          initialMessages={messages}
+          noHints
+          noContainer
+          noTextarea={!step?.isStarted || !!step?.result}
+        />
+      </SelectProvider>
     </div>
   );
 }
