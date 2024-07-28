@@ -83,7 +83,7 @@ export function Workspace({
 
         <section
           className={cn(
-            "flex basis-4/5 flex-col overflow-y-auto md:h-full md:basis-3/5",
+            "flex flex-col overflow-y-auto md:h-full md:basis-3/5",
             workspace.plan && "basis-3/5",
           )}
         >
