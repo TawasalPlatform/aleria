@@ -74,3 +74,7 @@ export function updateName(agentId: string, name: string) {
       name: agents.name,
     });
 }
+
+export function getAgent(agentId: string) {
+  return db.query.agents.findFirst({ where: eq(agents.id, agentId) });
+}

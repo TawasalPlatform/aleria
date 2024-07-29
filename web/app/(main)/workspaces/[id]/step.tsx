@@ -12,7 +12,7 @@ import {
 
 import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { cn } from "@/lib/utils";
-import { type Plan, type Step } from "@aleria/db";
+import { User, type Plan, type Step } from "@aleria/db";
 import { cloneDeep } from "lodash";
 import { Check, ChevronDown, ChevronRight, ChevronUp, X } from "lucide-react";
 import Link from "next/link";
@@ -29,9 +29,11 @@ export function StepCollapsible({
   result,
   setPlan,
   workspace,
+  user,
 }: Step & {
   index: number;
   workspace: Workspace;
+  user?: User;
   setPlan?: Dispatch<SetStateAction<Plan | null>>;
 }) {
   const [open, setOpen] = useState(false);
@@ -122,7 +124,7 @@ export function StepCollapsible({
         >
           {agentId ? (
             <Link
-              href={`/workspaces/${workspace.id}/agents/${agentId}`}
+              href={`${user ? "" : "/s"}/workspaces/${workspace.id}/agents/${agentId}`}
               className="flex w-full items-center justify-between align-middle"
             >
               <span className="flex items-center align-middle">

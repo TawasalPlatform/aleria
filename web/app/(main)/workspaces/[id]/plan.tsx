@@ -18,7 +18,7 @@ import {
 
 import { DocumentList } from "@/app/(main)/agents/[id]/dataroom/document-list";
 import { transformToHierarchyByParent } from "@/app/(main)/agents/[id]/dataroom/utils";
-import { StrippedDoc, type Plan, type Step } from "@aleria/db";
+import { StrippedDoc, User, type Plan, type Step } from "@aleria/db";
 import { Check, ChevronRight, Loader2, Plus, RefreshCcw } from "lucide-react";
 
 import { StepCollapsible } from "@/app/(main)/workspaces/[id]/step";
@@ -28,8 +28,10 @@ import { useRouter } from "next/navigation";
 export function Plan({
   workspace,
   sources,
+  user,
 }: {
   workspace: Workspace;
+  user?: User;
   sources: StrippedDoc[];
 }) {
   const { socket } = useSocket();
@@ -160,6 +162,7 @@ export function Plan({
             key={i}
             index={i}
             setPlan={setPlan}
+            user={user}
             workspace={workspace}
           />
         ))}

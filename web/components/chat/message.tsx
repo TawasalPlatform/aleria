@@ -85,7 +85,7 @@ type Props = {
   className?: string;
   model: Model;
   timestamp?: string;
-  me: User;
+  me?: User;
   setMessages: React.Dispatch<React.SetStateAction<DbOrClientMessage[]>>;
 };
 

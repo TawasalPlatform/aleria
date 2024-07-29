@@ -26,7 +26,7 @@ export type DbOrClientMessage =
 
 type ChatOptions = {
   agentId: string | null;
-  userId: string;
+  userId?: string;
   isVoiceActivated?: boolean;
   isActionsEnabled?: boolean;
   model: Model;
