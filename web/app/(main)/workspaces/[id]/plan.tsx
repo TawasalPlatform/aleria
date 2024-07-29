@@ -169,7 +169,7 @@ export function Plan({
 
         {workspace.plan?.result && (
           <Link
-            href={`/workspaces/${workspace.id}`}
+            href={`${user ? "" : "/s"}/workspaces/${workspace.id}`}
             className="flex items-center justify-between rounded-xl p-1.5"
           >
             <span>Final Result</span>
