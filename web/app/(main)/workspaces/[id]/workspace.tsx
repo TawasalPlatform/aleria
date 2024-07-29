@@ -13,7 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { copyToClipboard } from "@/lib/utils";
+import { cn, copyToClipboard } from "@/lib/utils";
 import { Link, MoreVertical, Trash2, UserCog2, UserPlus2 } from "lucide-react";
 import { PropsWithChildren } from "react";
 import { toast } from "sonner";
@@ -84,7 +84,12 @@ export function Workspace({
         </div>
       </header>
       <div className="flex flex-col overflow-y-auto px-4 md:container md:h-full md:flex-row">
-        <section className="flex w-full basis-1/5 flex-col overflow-y-auto md:h-full md:basis-2/5">
+        <section
+          className={cn(
+            "flex w-full flex-col overflow-y-auto md:h-full md:basis-2/5",
+            workspace.plan && "basis-2/5",
+          )}
+        >
           <div className="bg-background sticky top-0 z-50">
             <header className="mb-2">
               <h2 className="text-xl font-medium">Plan</h2>
@@ -93,7 +98,12 @@ export function Workspace({
           <Plan workspace={workspace} sources={sources} user={user} />
         </section>
 
-        <section className="flex basis-4/5 flex-col overflow-y-auto md:h-full md:basis-3/5">
+        <section
+          className={cn(
+            "flex flex-col overflow-y-auto md:h-full md:basis-3/5",
+            workspace.plan && "basis-3/5",
+          )}
+        >
           {children}
         </section>
       </div>
