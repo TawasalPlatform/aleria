@@ -48,9 +48,9 @@ export const workspacesToAgents = pgTable(
     workspaceId: text("workspace_id")
       .notNull()
       .references(() => workspaces.id),
-    agentId: text("agent_id").references(() => agents.id, {
-      onDelete: "set null",
-    }),
+    agentId: text("agent_id")
+      .notNull()
+      .references(() => agents.id),
   },
   (t) => ({
     pk: primaryKey({ columns: [t.workspaceId, t.agentId] }),
@@ -77,9 +77,9 @@ export const workspacesToUsers = pgTable(
     workspaceId: text("workspace_id")
       .notNull()
       .references(() => workspaces.id),
-    userId: uuid("user_id").references(() => users.id, {
-      onDelete: "set null",
-    }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
   },
   (t) => ({
     pk: primaryKey({ columns: [t.workspaceId, t.userId] }),

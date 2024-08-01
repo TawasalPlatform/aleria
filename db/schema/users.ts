@@ -43,9 +43,9 @@ export const usersToAgents = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id),
-    agentId: text("agent_id").references(() => agents.id, {
-      onDelete: "set null",
-    }),
+    agentId: text("agent_id")
+      .notNull()
+      .references(() => agents.id),
   },
   (t) => ({
     pk: primaryKey({ columns: [t.userId, t.agentId] }),

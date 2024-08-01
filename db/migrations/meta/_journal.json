@@ -22,6 +22,13 @@
       "when": 1720550041973,
       "tag": "0002_normal_legion",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1722505313099,
+      "tag": "0003_rare_micromax",
+      "breakpoints": true
     }
   ]
 }
