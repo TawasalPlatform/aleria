@@ -34,6 +34,8 @@ export const Grid = ({
   const [containerHeight, setContainerHeight] = useState<number>();
   const { query } = params;
 
+  console.log(result);
+
   const statusBar = useMemo<{
     statusPanels: StatusPanelDef[];
   }>(() => {

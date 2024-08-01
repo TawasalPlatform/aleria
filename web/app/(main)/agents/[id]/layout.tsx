@@ -25,7 +25,7 @@ export default async function ChatLayout({
           />
         </SelectProvider>
       )}
-      {children}
+      <div className="sticky top-0 h-screen">{children}</div>
     </div>
   );
 }
