@@ -204,7 +204,7 @@ export function Header({
             >
               Workspaces
             </MenubarTrigger>
-            <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-96 overflow-scroll">
+            <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-96">
               <MenubarItem asChild>
                 <Link href="/workspaces/create">
                   <span className="mr-3 text-center">
@@ -244,7 +244,7 @@ export function Header({
             >
               Agents
             </MenubarTrigger>
-            <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-96 overflow-scroll">
+            <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-96">
               <MenubarItem onClick={async () => await createNewAgent()}>
                 <span className="mr-3 text-center">
                   <Plus size={16} />
