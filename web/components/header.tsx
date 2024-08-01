@@ -259,26 +259,38 @@ export function Header({
                       {date}
                     </MenubarItem>
                     {agents.map((agent: Agent) => (
-                      <MenubarItem key={agent.id} asChild inset>
-                        <Link
-                          href={`/agents/${agent.id}`}
-                          className={cn(
-                            pathname.startsWith(`/agents/${agent.id}`) &&
-                              "text-primary",
-                          )}
-                        >
-                          {agent.name}
+                      <MenubarSub key={agent.id}>
+                        <MenubarSubTrigger inset>
+                          <Link
+                            href={`/agents/${agent.id}`}
+                            className={cn(
+                              pathname.startsWith(`/agents/${agent.id}`) &&
+                                "text-primary",
+                            )}
+                          >
+                            {agent.name}
 
-                          {user.id !== agent.userId && (
-                            <Badge
-                              className="ml-1 font-normal"
-                              variant="outline"
-                            >
-                              shared
-                            </Badge>
-                          )}
-                        </Link>
-                      </MenubarItem>
+                            {user.id !== agent.userId && (
+                              <Badge
+                                className="ml-1 font-normal"
+                                variant="outline"
+                              >
+                                shared
+                              </Badge>
+                            )}
+                          </Link>
+                        </MenubarSubTrigger>
+                        <MenubarSubContent className="bg-background">
+                          <MenubarItem>
+                            <Link href={`/agents/${agent.id}/dataroom`}>
+                              Data Room
+                            </Link>
+                          </MenubarItem>
+                          <MenubarItem>
+                            <Link href={`/agents/${agent.id}/edit`}>Edit</Link>
+                          </MenubarItem>
+                        </MenubarSubContent>
+                      </MenubarSub>
                     ))}
                   </div>
                 );
@@ -287,7 +299,7 @@ export function Header({
           </MenubarMenu>
           <MenubarMenu>
             <MenubarLabel
-              className={cn(pathname.includes("dataroom") && "text-primary")}
+              className={cn(pathname.startsWith("dataroom") && "text-primary")}
               asChild
             >
               <Link href="/dataroom">Data Room</Link>
