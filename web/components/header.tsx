@@ -281,7 +281,7 @@ export function Header({
                           </Link>
                         </MenubarSubTrigger>
                         <MenubarSubContent className="bg-background">
-                          <MenubarItem>
+                          <MenubarItem asChild>
                             <Link href={`/agents/${agent.id}/edit`}>Edit</Link>
                           </MenubarItem>
                         </MenubarSubContent>
