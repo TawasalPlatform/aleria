@@ -31,13 +31,8 @@ import {
   UserPlus2,
 } from "lucide-react";
 
+import { PlanAccordion } from "@/app/(main)/workspaces/[id]/plan-accordion";
 import { handleCopyClick } from "@/app/(main)/workspaces/copy-link";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import Link from "next/link";
 
 export function Workspace({
@@ -133,18 +128,7 @@ export function Workspace({
           <Plan workspace={workspace} sources={sources} />
         </section>
 
-        <Accordion
-          type="single"
-          className="bg-background sticky top-0 z-10 md:hidden"
-          collapsible
-        >
-          <AccordionItem value="item-1">
-            <AccordionTrigger>Plan</AccordionTrigger>
-            <AccordionContent>
-              <Plan workspace={workspace} sources={sources} />
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
+        <PlanAccordion workspace={workspace} sources={sources} />
 
         {workspace.steps.length > 0 && (
           <section className="flex flex-col overflow-y-auto md:h-full md:basis-3/5">
