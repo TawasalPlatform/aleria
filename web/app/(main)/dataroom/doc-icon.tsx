@@ -17,18 +17,18 @@ function TriggerIcon({ runId }: { runId: string }) {
   const { isError, data } = useRunDetails(runId);
 
   if (isError) {
-    return <CloudOff size={18} className="shrink-0 text-red-500" />;
+    return <CloudOff size={16} className="shrink-0 text-red-500" />;
   }
 
   if (data?.status) {
     if (errors.includes(data?.status)) {
-      return <CloudOff size={18} className="shrink-0 text-red-500" />;
+      return <CloudOff size={16} className="shrink-0 text-red-500" />;
     }
 
-    return <Cloud size={18} className="shrink-0 animate-pulse text-blue-500" />;
+    return <Cloud size={16} className="shrink-0 animate-pulse text-blue-500" />;
   }
 
-  return <File size={18} className="invisible shrink-0" />;
+  return <File size={16} className="invisible shrink-0" />;
 }
 
 type Props = {
@@ -40,22 +40,22 @@ type Props = {
 
 export function Icon({ runId, kind, summary, isOpen }: Props) {
   if (kind === "folder") {
-    if (isOpen) return <FolderOpen size={18} className="shrink-0" />;
+    if (isOpen) return <FolderOpen size={16} className="shrink-0" />;
 
-    return <Folder size={18} className="shrink-0" />;
+    return <Folder size={16} className="shrink-0" />;
   }
 
   if (kind === "url") {
-    return <Link size={18} className="shrink-0" />;
+    return <Link size={16} className="shrink-0" />;
   }
 
   if (summary) {
-    return <File size={18} className="shrink-0" />;
+    return <File size={16} className="shrink-0" />;
   }
 
   if (!summary && runId) {
     return <TriggerIcon runId={runId} />;
   }
 
-  return <Cloud size={18} className="shrink-0 animate-pulse text-blue-500" />;
+  return <Cloud size={16} className="shrink-0 animate-pulse text-blue-500" />;
 }

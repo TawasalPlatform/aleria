@@ -1,5 +1,6 @@
 "use client";
 
+import { revalidate } from "@/lib/chat/revalidate";
 import logger from "@/lib/logger";
 import { ClientToServerEvents, ServerToClientEvents } from "@aleria/db";
 import { Session } from "next-auth";
@@ -29,7 +30,7 @@ export const SocketProvider = ({
 
   useEffect(() => {
     if (!session?.user?.accessToken) {
-      logger.log("cannot start socket", { session });
+      logger.log("cannot start socket", { data: session });
       return;
     }
 
@@ -57,6 +58,8 @@ export const SocketProvider = ({
       });
 
       setSocket(socket);
+
+      revalidate("/", "layout");
     }
 
     function onDisconnect() {

@@ -2,8 +2,6 @@
 
 import { Dispatch, SetStateAction, useCallback, useRef, useState } from "react";
 
-import { Workspace } from "@/types/common";
-
 import {
   Collapsible,
   CollapsibleContent,
@@ -12,53 +10,52 @@ import {
 
 import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { cn } from "@/lib/utils";
-import { User, type Plan, type Step } from "@aleria/db";
-import { cloneDeep } from "lodash";
-import { Check, ChevronDown, ChevronRight, ChevronUp, X } from "lucide-react";
-import Link from "next/link";
+import {
+  DbOrGeneratedStep,
+  WorkspaceWithSteps,
+  type GeneratedStep,
+} from "@aleria/db";
+import { Check, ChevronDown, ChevronUp, CornerUpLeft, X } from "lucide-react";
 
+import { toggleStep } from "@/app/(main)/workspaces/actions";
 import { Alert } from "@/components/chat/alert";
-import { usePathname } from "next/navigation";
 import { useDrag, useDrop } from "react-dnd";
 
 export function StepCollapsible({
   details,
   name,
-  agentId,
   index,
-  result,
-  setPlan,
+  setSteps,
   workspace,
-  user,
-}: Step & {
+  completed,
+  stepId,
+}: GeneratedStep & {
+  completed?: boolean;
+  stepId?: string;
   index: number;
-  workspace: Workspace;
-  user?: User;
-  setPlan?: Dispatch<SetStateAction<Plan | null>>;
+  workspace: WorkspaceWithSteps;
+  setSteps: Dispatch<SetStateAction<DbOrGeneratedStep[]>>;
 }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
 
   const ref = useRef<HTMLButtonElement>(null);
 
-  const moveRow = useCallback((dragIndex: number, hoverIndex: number) => {
-    setPlan &&
-      setPlan((plan) => {
-        if (!plan || !plan.steps) return plan;
+  const moveRow = useCallback(
+    (dragIndex: number, hoverIndex: number) => {
+      setSteps((oldSteps) => {
+        if (!oldSteps) return oldSteps;
 
-        const newPlan = cloneDeep(plan);
-        const newSteps = newPlan.steps;
+        const newSteps = [...oldSteps];
 
         const draggedItem = newSteps.splice(dragIndex, 1)[0];
 
         newSteps.splice(hoverIndex, 0, draggedItem);
-
-        return {
-          ...plan,
-          steps: newSteps,
-        };
+        console.log({ newSteps });
+        return newSteps;
       });
-  }, []);
+    },
+    [setSteps],
+  );
 
   const [, drop] = useDrop<{ index: number }>({
     accept: "dnd-step",
@@ -106,7 +103,7 @@ export function StepCollapsible({
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),
     }),
-    canDrag: () => !workspace.plan,
+    canDrag: () => workspace.steps.length < 1,
   });
 
   drag(drop(ref));
@@ -116,95 +113,85 @@ export function StepCollapsible({
       <CollapsibleTrigger ref={ref} asChild>
         <div
           className={cn(
-            "group flex w-full items-center gap-1 rounded-xl py-1.5 pl-1.5 pr-1.5 text-left text-base",
-            agentId && pathname.includes(agentId) && "text-primary",
+            "group w-full rounded-xl text-left text-base",
             collectedDragProps.isDragging && "bg-card",
-            agentId && "hover:bg-muted/50",
           )}
         >
-          {agentId ? (
-            <Link
-              href={`${user ? "" : "/s"}/workspaces/${workspace.id}/agents/${agentId}`}
-              className="flex w-full items-center justify-between align-middle"
-            >
-              <span className="flex items-center align-middle">
-                {result ? (
-                  <Check size={18} className="text-primary mr-1" />
-                ) : (
-                  <>{index + 1}. </>
-                )}{" "}
-                {name}
-              </span>
-              <ChevronRight size={18} />
-            </Link>
-          ) : (
-            <>
-              {index + 1}.
-              <input
-                disabled={!!workspace.plan}
-                onChange={(e) =>
-                  setPlan &&
-                  setPlan((plan) => {
-                    const newPlan = cloneDeep(plan);
-                    if (newPlan) {
-                      newPlan.steps[index].name = e.target.value;
-                    }
-                    return newPlan;
-                  })
-                }
-                className={
-                  "w-full border-none bg-transparent focus:outline-none focus:ring focus-visible:ring-transparent"
-                }
-                value={name}
-              />
-              <div className="flex items-center gap-1.5">
-                {!workspace.plan && (
-                  <Alert
-                    btn={
-                      <button className="hover:text-destructive-foreground invisible shrink-0 rounded-full p-1.5 text-red-500 hover:bg-red-500 group-hover:visible">
-                        <X size={18} />
-                      </button>
-                    }
-                    title={`Delete ${name}?`}
-                    onAccept={async () =>
-                      setPlan &&
-                      setPlan((plan) => {
-                        const newPlan = cloneDeep(plan);
-                        if (newPlan) {
-                          newPlan.steps.splice(index, 1);
-                        }
-                        return newPlan;
-                      })
-                    }
-                  />
-                )}
-
-                {!workspace.plan && (
-                  <button
-                    className="shrink-0 rounded-xl p-1.5"
-                    onClick={() => setOpen(!open)}
-                  >
-                    {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                  </button>
-                )}
-              </div>
-            </>
-          )}
+          <div className="flex items-center gap-1">
+            {completed ? (
+              <Check className="text-primary mr-0.5" size={20} />
+            ) : (
+              index + 1 + "."
+            )}
+            <input
+              disabled={workspace.steps.length > 0}
+              onChange={(e) =>
+                setSteps &&
+                setSteps((oldSteps) => {
+                  const newPlan = oldSteps.map((step, i) =>
+                    i === index ? { ...step, name: e.target.value } : step,
+                  );
+                  return newPlan;
+                })
+              }
+              className={
+                "w-full border-none bg-transparent py-1.5 focus:outline-none focus:ring focus-visible:ring-transparent"
+              }
+              value={name}
+            />
+            <div className="flex items-center gap-1.5">
+              {workspace.steps.length < 1 && (
+                <Alert
+                  btn={
+                    <button className="hover:text-destructive-foreground invisible shrink-0 rounded-full p-1.5 text-red-500 hover:bg-red-500 group-hover:visible">
+                      <X size={18} />
+                    </button>
+                  }
+                  title={`Delete ${name}?`}
+                  onAccept={async () =>
+                    setSteps &&
+                    setSteps((oldSteps) => {
+                      const newSteps = [...oldSteps];
+                      newSteps.splice(index, 1);
+                      return newSteps;
+                    })
+                  }
+                />
+              )}
+              {workspace.steps.length < 1 && (
+                <button
+                  className="hover:bg-muted shrink-0 rounded-full p-1.5"
+                  onClick={() => setOpen(!open)}
+                >
+                  {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                </button>
+              )}
+              {workspace.steps.length > 0 && stepId && !workspace.result && (
+                <button
+                  className="hover:bg-muted invisible shrink-0 rounded-full p-1.5 group-hover:visible"
+                  onClick={async () => await toggleStep(stepId)}
+                >
+                  {completed ? <CornerUpLeft size={16} /> : <Check size={16} />}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </CollapsibleTrigger>
       <CollapsibleContent className="mt-2 space-y-2 text-xs">
         <AutoTextarea
           onChange={(e) =>
-            setPlan &&
-            setPlan((plan) => {
-              const newPlan = cloneDeep(plan);
-              if (newPlan) {
-                newPlan.steps[index].details = e.target.value;
-              }
+            setSteps &&
+            setSteps((oldSteps) => {
+              const newPlan = oldSteps.map((step, i) =>
+                i === index ? { ...step, details: e.target.value } : step,
+              );
               return newPlan;
             })
           }
           rows={4}
+          disabled={workspace.steps.length > 0}
+          rowLimit={20}
           value={details}
           className="focus-visible:ring-transparent"
         />

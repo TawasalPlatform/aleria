@@ -13,9 +13,13 @@ import { allowedFiles, entryToFile, unzip, upload } from "./utils";
 export function Upload({
   withTitle,
   userId,
+  defaultPath,
+  chatId,
 }: {
   withTitle?: boolean;
   userId: string;
+  chatId?: string | undefined;
+  defaultPath?: string | undefined | null;
 }) {
   // @ts-expect-error idk how to fix
   const [queue, setQueue] = useState<{ [name]: "uploading" | "uploaded" }>({});
@@ -62,7 +66,7 @@ export function Upload({
       chunk.forEach((entry) => updateQueue(entry.name, "uploading"));
 
       //userId this is totally unsafe
-      await upload(chunk, userId);
+      await upload(chunk, userId, defaultPath, chatId);
 
       chunk.forEach((entry) => updateQueue(entry.name, "uploaded"));
 
@@ -90,10 +94,9 @@ export function Upload({
         htmlFor="dataset"
         className={cn(
           inputClassName,
-          "text-muted-foreground items-center text-sm font-normal",
+          "text-muted-foreground items-center gap-1 text-sm font-normal",
         )}
       >
-        {withTitle && <span className="mr-auto">upload new files</span>}
         {uploading > 0 ? (
           <>
             <Loader2 className="text-primary mr-1 animate-spin" size={20} /> (
@@ -105,6 +108,7 @@ export function Upload({
         ) : (
           <UploadIcon size={16} />
         )}
+        {withTitle && <span className="mr-auto">upload files</span>}
       </Label>
       <Input
         id="dataset"

@@ -4,8 +4,8 @@ import { Hono } from "hono";
 
 const chunks = new Hono();
 
-chunks.post("/:agent", async (c) => {
-  const agentId = c.req.param("agent");
+chunks.post("/:chat", async (c) => {
+  const chatId = c.req.param("chat");
   const transcript = await c.req.json();
   // const jobRun = await summarizeContent.invoke({
   //   transcript: transcript,

@@ -25,6 +25,9 @@ export const createLogger = (domain: string, user?: User) => {
     debug: (message: string, extra: object = {}) => {
       log(domain, "debug", message, extra, user);
     },
+    warn: (message: string, extra: object = {}) => {
+      log(domain, "warn", message, extra, user);
+    },
     info: (message: string, extra: object = {}) => {
       log(domain, "info", message, extra, user);
     },

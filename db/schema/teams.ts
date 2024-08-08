@@ -1,0 +1,30 @@
+import { relations, sql } from "drizzle-orm";
+import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { nanoid } from "nanoid";
+
+import { users, usersToTeams } from "./users";
+
+export const teams = pgTable("teams", {
+  id: text("id")
+    .primaryKey()
+    .notNull()
+    .$defaultFn(() => nanoid(7)),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull()
+    .$onUpdate(() => sql`CURRENT_TIMESTAMP`),
+
+  name: text("name"),
+  ownerId: uuid("ownerId")
+    .notNull()
+    .references(() => users.id, {
+      onDelete: "cascade",
+    }),
+});
+
+export const teamsRelations = relations(teams, ({ many }) => ({
+  users: many(usersToTeams),
+}));

@@ -1,53 +1,91 @@
-import { Hono } from "hono";
+import { get_calendar_events } from "@aleria/actions/src/calendar/get_calendar_events";
+import { new_calendar_event } from "@aleria/actions/src/calendar/new_calendar_event";
+import { update_calendar_event } from "@aleria/actions/src/calendar/update_calendar_event";
+import { list_files } from "@aleria/actions/src/dataroom/list_files";
+import { copy_file } from "@aleria/actions/src/dataroom/copy_file";
+import { create_folder } from "@aleria/actions/src/dataroom/create_folder";
+import { delete_file } from "@aleria/actions/src/dataroom/delete_file";
+import { move_file } from "@aleria/actions/src/dataroom/move_file";
+import { open_file } from "@aleria/actions/src/dataroom/open_file";
+import { prepare_download } from "@aleria/actions/src/dataroom/prepare_download";
+import { rename_file } from "@aleria/actions/src/dataroom/rename_file";
+import { draft_email } from "@aleria/actions/src/draft_email";
+import { generate_chart } from "@aleria/actions/src/generate_chart";
+import { generate_image } from "@aleria/actions/src/generate_image";
+import { generate_video } from "@aleria/actions/src/generate_video";
+import { load_url } from "@aleria/actions/src/load_url";
+import { retrieve } from "@aleria/actions/src/retrieve";
+import { search } from "@aleria/actions/src/search";
+import { sql_query } from "@aleria/actions/src/sql_query";
+import { start_recording } from "@aleria/actions/src/start_recording";
+import { wolfram } from "@aleria/actions/src/wolfram";
+import { mark_step_as_completed } from "@aleria/actions/src/workspaces/mark_step_as_completed";
 
-import "dotenv/config";
+const actions = {
+  wolfram,
+  start_recording,
+  search,
+  retrieve,
+  load_url,
+  sql_query,
+  get_calendar_events,
+  new_calendar_event,
+  update_calendar_event,
+  list_files,
+  generate_image,
+  generate_video,
+  draft_email,
+  generate_chart,
+  mark_step_as_completed,
+  copy_file,
+  create_folder,
+  delete_file,
+  move_file,
+  open_file,
+  prepare_download,
+  rename_file,
+} as const;
 
-import { chart } from "@/src/actions/chart/route";
-import { email } from "@/src/actions/email/route";
-import { image } from "@/src/actions/generate-image/route";
-import { video } from "@/src/actions/generate-video/route";
-import { url } from "@/src/actions/load-url/route";
-import { retrieve } from "@/src/actions/retrieve/route";
-import { search } from "@/src/actions/search/route";
-import { sql } from "@/src/actions/sql-query/route";
-import { wolfram } from "@/src/actions/wolfram/route";
-import { serve } from "@hono/node-server";
-import { cors } from "hono/cors";
+export type Action = keyof typeof actions;
 
-const app = new Hono();
+export const getActionsRules = () => {
+  return `Only generate function calls relevant to latest user question.
 
-app.use(
-  "*",
-  cors({
-    origin: "http://localhost:3000",
-    credentials: true,
-  }),
-);
+  - If there is no need for function calls, just reply normally.
+  - You can only use up to 5 function calls.
+  - If you reply with function calls, only use template.
+  - Function calls should be strictly in this format with valid JSON inside:
 
-app.get("/", (c) => {
-  return c.text("actions ok");
-});
+  <functioncall> {"name": "function_name1", "params": { "param_1": "value_1", "param_2": "value_2", ...}} </functioncall>
+  <functioncall> {"name": "function_name2", "params": { "param_1": "value_1", "param_2": "value_2", ...}} </functioncall>
+  ..
 
-app.notFound((c) => {
-  return c.text("Not found!");
-});
+  Your response is:`;
+};
 
-app.onError((err, c) => {
-  console.error(err);
-  return c.text("Error!");
-});
+export async function getActionsSystemPrompt() {
+  const rules = getActionsRules();
 
-app.route("/search", search);
-app.route("/generate_image", image);
-app.route("/generate_video", video);
-app.route("/retrieve", retrieve);
-app.route("/load_url", url);
-app.route("/send_email", email);
-app.route("/wolfram", wolfram);
-app.route("/sql_query", sql);
-app.route("/generate_chart", chart);
+  const set = [
+    generate_image.definition,
+    search.definition,
+    generate_video.definition,
+    wolfram.definition,
+    draft_email.definition,
+    generate_chart.definition,
+    retrieve.definition,
+    sql_query.definition,
+    load_url.definition,
+    list_files.definition,
+    get_calendar_events.definition,
+    new_calendar_event.definition,
+    update_calendar_event.definition,
+    rules,
+  ];
 
-serve({
-  port: 4446,
-  fetch: app.fetch,
-});
+  const separator = "\n\n";
+
+  return set.filter((entry) => !!entry).join(separator);
+}
+
+export default actions;

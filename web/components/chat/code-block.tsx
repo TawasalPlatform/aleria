@@ -7,7 +7,9 @@ import { PropsWithChildren, ReactElement, useEffect, useState } from "react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import theme from "react-syntax-highlighter/dist/esm/styles/prism/one-dark";
 
+import { PopoverContent } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { Popover, PopoverTrigger } from "@radix-ui/react-popover";
 
 export const Pre = ({ children }: PropsWithChildren) => {
   const [copied, setCopied] = useState<boolean>(false);
@@ -66,7 +68,7 @@ export const CodeBlock = ({
         language={match[1]}
         showLineNumbers
         style={theme}
-        className="not-prose !bg-muted/30 span !-m-0 !-mx-3 !-mt-2 !rounded-2xl !text-sm"
+        className="not-prose !bg-muted/30 span !-m-0 !-mx-3 !-mt-2 !rounded-2xl !text-sm ![text-shadow:none]"
       >
         {String(children).replace(/\n$/, "")}
       </SyntaxHighlighter>
@@ -77,5 +79,63 @@ export const CodeBlock = ({
     <code {...rest} className={cn(className, "!bg-muted/50")}>
       {children}
     </code>
+  );
+};
+
+export const Citation = ({
+  children,
+  className,
+}: {
+  children?: React.ReactNode;
+  className?: string;
+}) => {
+  return (
+    <span className="inline-block w-4">
+      <Popover>
+        <PopoverTrigger>{children}</PopoverTrigger>
+        <PopoverContent
+          align={"start"}
+          className="flex max-w-screen-md flex-col gap-2 bg-white text-xs shadow-transparent ring-4 ring-zinc-50"
+        >
+          <div className="overflow-hidden text-ellipsis whitespace-nowrap font-medium">
+            {children}
+          </div>
+          <div className="flex gap-4">
+            {/*{source.primaryImageOfPage?.thumbnailUrl && (*/}
+            {/*  <div className="flex-none">*/}
+            {/*    <img*/}
+            {/*      className="h-16 w-16 rounded"*/}
+            {/*      width={source.primaryImageOfPage?.width}*/}
+            {/*      height={source.primaryImageOfPage?.height}*/}
+            {/*      src={source.primaryImageOfPage?.thumbnailUrl}*/}
+            {/*    />*/}
+            {/*  </div>*/}
+            {/*)}*/}
+            <div className="flex-1">
+              <div className="line-clamp-4 break-words text-zinc-500">
+                {children}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="flex-1 overflow-hidden">
+              <div className="text-primary overflow-hidden text-ellipsis whitespace-nowrap">
+                {/*<a title={children} href={children} target="_blank">*/}
+                {/*  {children}*/}
+                {/*</a>*/}
+              </div>
+            </div>
+            <div className="relative flex flex-none items-center">
+              {/*<img*/}
+              {/*  className="h-3 w-3"*/}
+              {/*  alt={children}*/}
+              {/*  src={`https://www.google.com/s2/favicons?domain=${children}&sz=${16}`}*/}
+              {/*/>*/}
+            </div>
+          </div>
+        </PopoverContent>
+      </Popover>
+    </span>
   );
 };

@@ -17,9 +17,9 @@ export function groupMessages(messages: DbOrClientMessage[]) {
       }
 
       return messageDate.toLocaleDateString("en-US", {
-        month: "long",
+        month: "short",
         day: "numeric",
-        weekday: "short",
+        weekday: "long",
       });
     } else {
       return "Today";

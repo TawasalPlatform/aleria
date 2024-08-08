@@ -1,4 +1,7 @@
+import * as fs from "fs";
+import JSZip from "jszip";
 import * as Minio from "minio";
+import path from "path";
 
 export const minio = new Minio.Client({
   endPoint: process.env.MINIO_ENDPOINT_URL ?? "localhost",
@@ -94,4 +97,64 @@ export async function getObjectByName({
     stream.on("error", (err) => reject(err));
     stream.on("end", () => resolve(Buffer.concat(chunks)));
   });
+}
+
+export async function deleteObjectByName(bucket: string, objectName: string) {
+  try {
+    await minio.removeObject(bucket, objectName);
+  } catch (err) {
+    console.log("Unable to remove object", err);
+  }
+}
+
+export async function downloadMinioFolder(
+  bucket: string,
+  fileNames: (string | undefined)[],
+  userId: string,
+): Promise<string | undefined> {
+  if (fileNames) {
+    const zip = new JSZip();
+    await Promise.all(
+      fileNames?.map(async (name) => {
+        if (name) {
+          const fileData = await getObjectByName({
+            bucket,
+            objectName: `${userId}/${name}`,
+          });
+          zip.file(name, fileData);
+        }
+      }),
+    );
+
+    const zipData = await zip.generateAsync({ type: "nodebuffer" });
+
+    const filePath = path.join("/tmp", `archive.zip`);
+
+    fs.writeFileSync(filePath, zipData);
+    return `${process.env.ACTIONS_URL}${filePath}`;
+  } else return;
+}
+
+export async function copyObjectByName(
+  bucket: string,
+  objectName: string | undefined,
+  fileName: string | null | undefined,
+  userId: string,
+) {
+  try {
+    const conds = new Minio.CopyConditions();
+    if (fileName && objectName) {
+      const res = await minio.copyObject(
+        bucket,
+        `${userId}/${fileName}`,
+        `${bucket}/${objectName}`,
+        conds,
+      );
+      console.log("copy result: ", { res });
+    }
+
+    console.log(`Object ${objectName} copied`);
+  } catch (err) {
+    console.log("Unable copy object", err);
+  }
 }

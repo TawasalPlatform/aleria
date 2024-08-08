@@ -1,14 +1,18 @@
-import { revalidateAgent, revalidateFeed } from "@/lib/chat/revalidate";
+import {
+  revalidateChat,
+  revalidateFeed,
+  revalidateTeamFeed,
+} from "@/lib/chat/revalidate";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { Message } from "@/types/common";
-import { ExtendedMessage, MessageInsert, Model } from "@aleria/db";
+import { ChatKind, ExtendedMessage, MessageInsert, Model } from "@aleria/db";
 import { nanoid } from "nanoid";
 import { useCallback, useEffect, useState } from "react";
 
 export type MessageChunk = {
   id: string;
   acc: string;
-  agentId?: string;
+  chatId?: string;
   workspaceId?: string;
   token: string;
   role: string;
@@ -21,16 +25,18 @@ export type DbOrClientMessage =
       content?: string | null;
       role: string;
       userId?: string | null;
-      agentId?: string | null;
+      chatId?: string | null;
     };
 
 type ChatOptions = {
-  agentId: string | null;
+  chatId: string | null;
   userId?: string;
   isVoiceActivated?: boolean;
   isActionsEnabled?: boolean;
   model: Model;
   feed?: boolean;
+  teamId?: string;
+  chatKind?: ChatKind | null;
 
   initialMessages: ExtendedMessage[];
 
@@ -40,14 +46,16 @@ type ChatOptions = {
 };
 
 export const useChat = ({
-  agentId,
+  chatId,
   userId,
   model = "aleria",
   feed,
+  teamId,
   initialMessages,
   onStart,
   onFinish,
   onToken,
+  chatKind,
 }: ChatOptions) => {
   const [messages, setMessages] =
     useState<DbOrClientMessage[]>(initialMessages);
@@ -61,7 +69,11 @@ export const useChat = ({
   useSocketOn(
     "message_new",
     (message: Message) => {
-      if ((feed && message.agentId === null) || agentId === message.agentId) {
+      if (
+        (feed && message.chatId === null) ||
+        chatId === message.chatId ||
+        teamId === message.teamId
+      ) {
         const messageToUpdateIndex = messages.findIndex(
           (msg) => msg.id === message.id,
         );
@@ -84,10 +96,12 @@ export const useChat = ({
 
   useSocketOn(
     "message_stream-started",
-    (payload: { agentId?: string; id: string }) => {
-      console.debug("stream-started", { chunk: payload });
-
-      if ((feed && payload.agentId === null) || agentId === payload.agentId) {
+    (payload: { chatId?: string; id: string }) => {
+      if (
+        (feed && payload.chatId === null) ||
+        chatId === payload.chatId ||
+        teamId
+      ) {
         setMessages((oldMessages) => [
           ...oldMessages,
           {
@@ -95,7 +109,7 @@ export const useChat = ({
             content: "",
             role: "assistant",
             userId,
-            agentId,
+            chatId,
           },
         ]);
       }
@@ -105,7 +119,7 @@ export const useChat = ({
   );
 
   useSocketOn("message_stream-chunk", (chunk: MessageChunk) => {
-    if ((agentId && chunk.agentId === agentId) || feed) {
+    if ((chatId && chunk.chatId === chatId) || feed || teamId) {
       onToken?.(chunk.token);
 
       setMessages((oldMessages) => {
@@ -135,8 +149,11 @@ export const useChat = ({
   useSocketOn("message_stream-finish", (payload: ExtendedMessage) => {
     if (onFinish) onFinish(payload);
     setLoading(false);
-    if (agentId) {
-      revalidateAgent(agentId);
+    if (teamId) {
+      revalidateTeamFeed(teamId);
+    }
+    if (chatId) {
+      revalidateChat(chatId);
     }
     revalidateFeed();
   });
@@ -149,13 +166,15 @@ export const useChat = ({
 
       const payload = {
         ...message,
-        withActions: model === "aleria",
+        withActions: model !== "deepseek",
         feed,
+        teamId,
+        chatKind,
       };
 
       socket?.emit("message_send", payload);
     },
-    [agentId, model, socket, feed],
+    [chatId, model, socket, feed, teamId],
   );
 
   const handleSubmit = useCallback(
@@ -165,7 +184,7 @@ export const useChat = ({
         content: input,
         role: "user",
         userId,
-        agentId,
+        chatId,
         model,
       };
 
@@ -177,10 +196,16 @@ export const useChat = ({
     [messages, send, userId],
   );
 
+  const stop = useCallback(() => {
+    socket?.emit("stop_stream", { chatId });
+    setLoading(false);
+  }, [chatId, socket]);
+
   return {
     isConnected,
     messages,
     handleSubmit,
+    stop,
     isLoading,
     setMessages,
   };

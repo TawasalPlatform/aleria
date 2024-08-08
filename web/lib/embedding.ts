@@ -15,6 +15,6 @@ export const generateEmbedding = async (content: string) => {
 
     return await res.json();
   } catch (e) {
-    console.error(e);
+    console.error("error generating embedding: ", e);
   }
 };

@@ -14,5 +14,5 @@ export const chunks = pgTable("chunks", {
   start: text("start"),
   end: text("end"),
 
-  agentId: text("agent_id").notNull(),
+  chatId: text("chat_id").notNull(),
 });

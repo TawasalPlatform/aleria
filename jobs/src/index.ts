@@ -31,12 +31,13 @@ app.get("/", (c) => {
 });
 
 app.notFound((c) => {
-  return c.text("Not found!");
+  return c.text("not found", 404);
 });
 
 app.onError((err, c) => {
-  console.error(err);
-  return c.text("Error!");
+  console.error("global error", err);
+
+  return c.text("internal error", 500);
 });
 
 app.route("/ingest", ingest);
@@ -44,7 +45,12 @@ app.route("/chunks", chunks);
 app.route("/audio", audio);
 app.route("/summarize", summarize);
 
-serve({
-  port: 4444,
-  fetch: app.fetch,
-});
+serve(
+  {
+    port: 4444,
+    fetch: app.fetch,
+  },
+  (info) => {
+    console.info("started", { info });
+  },
+);

@@ -3,16 +3,18 @@ import "dotenv/config";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 
-import type {
-  ClientToServerEvents,
-  InterServerEvents,
-  ServerToClientEvents,
-  SocketData,
+import {
+  type ClientToServerEvents,
+  type InterServerEvents,
+  type ServerToClientEvents,
+  type SocketData,
 } from "@aleria/db";
+
 import { wsLogger } from "@aleria/ws/src/logger";
 import { Server as HttpServer } from "http";
 import { Socket, Server as WebSocketServer } from "socket.io";
-import { internalEmitter } from "./events";
+import api from "./api";
+import { emitter as internalEmitter } from "./internal-events";
 import { startSocket } from "./socket";
 
 export type SocketServer = WebSocketServer<
@@ -23,8 +25,8 @@ export type SocketServer = WebSocketServer<
 >;
 
 export type SocketClient = Socket<
-  ServerToClientEvents,
   ClientToServerEvents,
+  ServerToClientEvents,
   InterServerEvents,
   SocketData
 >;
@@ -36,23 +38,28 @@ app.get("/", (c) => {
   return c.text("ws ok");
 });
 
-// Next up handling head errors
-// app.notFound((c) => {
-//   return c.text("Not found!");
-// });
+app.route("/api", api);
 
-// app.onError((err, c) => {
-//   logger.error(err);
-//   return c.text("Error!");
-// });
-
-const port = process.env.PORT || 4445;
-const server = serve({
-  port: Number(port),
-  fetch: app.fetch,
+app.notFound((c) => {
+  return c.text("not found", 404);
 });
 
-logger.log("started", { port });
+app.onError((err, c) => {
+  logger.error("global error", err);
+
+  return c.text("internal error", 500);
+});
+
+const port = process.env.WS_PORT || 4445;
+const server = serve(
+  {
+    port: Number(port),
+    fetch: app.fetch,
+  },
+  (info) => {
+    logger.info("started", { info });
+  },
+);
 
 export const io = new WebSocketServer<
   ClientToServerEvents,
@@ -80,12 +87,13 @@ app.post("/send-event-user", async (c) => {
   return c.json({ status: "emitted" });
 });
 
-app.post("/send-event-agent", async (c) => {
-  const { agentId, event, payload } = await c.req.json();
+app.post("/send-event-chat", async (c) => {
+  const { chatId, event, payload } = await c.req.json();
 
-  logger.debug("send-event-agent", { event, payload, agentId });
+  logger.debug("send-event-chat", { event, payload, chatId });
 
-  io.to(`agent-${agentId}`).emit(event, payload);
+  io.to(`chat-${payload?.chatId}`).emit(event, payload);
+  internalEmitter.emit(event, payload);
 
   return c.json({ status: "emitted" });
 });

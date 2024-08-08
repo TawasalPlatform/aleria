@@ -4,8 +4,7 @@ import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { DbOrClientMessage } from "@/lib/chat/use-chat";
 import logger from "@/lib/logger";
 import { useSocket } from "@/lib/socket/client";
-import { Agent } from "@/types/common";
-import { Model } from "@aleria/db";
+import { Chat, Model } from "@aleria/db";
 import { Check, X } from "lucide-react";
 import { ChangeEvent, Dispatch, SetStateAction, useState } from "react";
 
@@ -13,16 +12,18 @@ export const MessageEdit = ({
   id,
   content,
   setIsEditing,
-  agent,
+  chat,
   model,
   setMessages,
+  teamId,
 }: {
   id?: string;
   content: string;
   setIsEditing: Dispatch<SetStateAction<boolean>>;
-  agent?: Agent;
+  chat?: Chat;
   model: Model;
   setMessages: React.Dispatch<React.SetStateAction<DbOrClientMessage[]>>;
+  teamId?: string | undefined;
 }) => {
   const [editedContent, setEditedContent] = useState<string>(content);
   const { socket } = useSocket();
@@ -32,9 +33,10 @@ export const MessageEdit = ({
       try {
         setIsEditing(false);
         const payload = {
-          agentId: agent?.id,
+          chatId: chat?.id,
           content: editedContent,
           messageId: id,
+          teamId,
           model: model,
         };
 

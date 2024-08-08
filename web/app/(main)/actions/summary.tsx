@@ -1,5 +1,7 @@
 import { expandHistory, shrinkHistory } from "@/app/(main)/feed/actions";
+import { MessageBox } from "@/app/(main)/workspaces/[id]/message-box";
 import logger from "@/lib/logger";
+import { cn } from "@/lib/utils";
 import { LoaderOrTitle } from "./loader-or-title";
 
 export function Summary({
@@ -8,12 +10,14 @@ export function Summary({
   messageIds,
   isExpanded,
   id,
+  noContainer,
 }: {
   content: string;
   userId: string;
   messageIds: string[];
   isExpanded: boolean;
   id: string | undefined;
+  noContainer?: boolean;
 }) {
   const handleShrink = async () => {
     try {
@@ -32,13 +36,18 @@ export function Summary({
   };
 
   const isLoading = !content;
-  const loadingTitle = `Summarizing ${messageIds.length} messages...`;
+  const loadingTitle = `Summarizing ${messageIds?.length} messages...`;
+
+  if (isLoading) {
+    return <LoaderOrTitle loadingTitle={loadingTitle} isLoading={isLoading} />;
+  }
 
   return (
-    <div className="mx-auto mb-4 text-center md:w-8/12">
-      {isLoading && <LoaderOrTitle loadingTitle={loadingTitle} />}
-      <h4 className="prose dark:prose-invert font-cinzel min-w-full font-serif text-xl">
-        {content}
+    <div
+      className={cn("mx-auto mb-4 text-center", !noContainer && "md:w-8/12")}
+    >
+      <h4 className="font-cinzel text-muted-foreground dark:text-muted-foreground/50 min-w-full font-serif text-xl">
+        <MessageBox content={content} />
       </h4>
       {isExpanded ? (
         <button

@@ -1,9 +1,12 @@
 import { revalidateFeed } from "@/lib/chat/revalidate";
 import logger from "@/lib/logger";
 import { useSocketOn } from "@/lib/socket/client";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 export function useUserEvents(feed: boolean | undefined) {
+  const router = useRouter();
+
   if (feed) {
     useSocketOn(
       "dataroom_summarized",
@@ -29,7 +32,7 @@ export function useUserEvents(feed: boolean | undefined) {
 
     useSocketOn(
       "user_joined",
-      async (payload: { email: string; userId: string; agentId?: string }) => {
+      async (payload: { email: string; userId: string; chatId?: string }) => {
         logger.log("user joined: ", { payload });
 
         revalidateFeed();
@@ -39,7 +42,7 @@ export function useUserEvents(feed: boolean | undefined) {
     useSocketOn(
       "workspace_plan",
       async (payload: {
-        agentId: string;
+        chatId: string;
         workspaceId: string;
         userId: string;
       }) => {
@@ -58,11 +61,21 @@ export function useUserEvents(feed: boolean | undefined) {
       },
     );
 
-    useSocketOn("memory_updated", async (payload: { user_id: string }) => {
-      logger.log("updated memory event with payload: ", { payload });
-      toast.success("Memory updated");
-      revalidateFeed();
-    });
+    useSocketOn(
+      "memory_updated",
+      async (payload: { user_id: string; status: string }) => {
+        logger.log("updated memory event with payload: ", { payload });
+
+        if (payload.status === "success") {
+          toast.success("Memory updated");
+        }
+
+        if (payload.status === "error") {
+          toast.error("Error updating memory");
+        }
+        revalidateFeed();
+      },
+    );
 
     useSocketOn(
       "expand_history",
@@ -80,8 +93,8 @@ export function useUserEvents(feed: boolean | undefined) {
       },
     );
 
-    useSocketOn("chat_cleared", async (payload: { agentId: string | null }) => {
-      if (payload?.agentId === null) {
+    useSocketOn("chat_cleared", async (payload: { chatId: string | null }) => {
+      if (payload?.chatId === null) {
         logger.log("clear history event with payload: ", { payload });
 
         toast.info("Messages have been deleted");
@@ -97,5 +110,34 @@ export function useUserEvents(feed: boolean | undefined) {
         revalidateFeed();
       },
     );
+
+    useSocketOn(
+      "dataroom_open",
+      async (payload: {
+        actionParams: string;
+        userId: string;
+        chatId: string;
+      }) => {
+        logger.log("dataroom app opened: ", { payload });
+
+        router.push("/dataroom");
+      },
+    );
+
+    useSocketOn(
+      "email_sent",
+      async (payload: { to_email: string; chatId: string | null }) => {
+        if (!payload?.chatId) {
+          toast.success(
+            `Email has been successfully sent to ${payload?.to_email}`,
+          );
+          revalidateFeed();
+        }
+      },
+    );
+
+    useSocketOn("new_reflection", async () => {
+      await revalidateFeed();
+    });
   }
 }

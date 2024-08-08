@@ -1,19 +1,20 @@
 "use server";
 
-import { Agent } from "@/types/common";
+import { Chat } from "@/types/common";
 import { revalidatePath } from "next/cache";
 
 import { whitelist } from "@/app/auth/whitelist";
 import { auth } from "@/auth";
 import logger from "@/lib/logger";
 import {
-  agents,
+  ChatKind,
+  chats,
   db,
-  findAgents,
-  findWorkspaces,
-  usersToAgents,
+  findChats,
+  getWorkspaces,
+  usersToChats,
 } from "@aleria/db";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { sortBy } from "lodash";
 import { customAlphabet } from "nanoid";
 import { redirect } from "next/navigation";
@@ -33,91 +34,87 @@ export async function getMe() {
   }
 }
 
-export async function createAgent(id: string) {
+export async function createChat(id: string, kind?: ChatKind) {
   const user = await getMe();
   if (user) {
     try {
-      await db.insert(agents).values({
+      await db.insert(chats).values({
         id,
-        instructions: "",
-        name: "New Agent",
-        description: "",
+        kind,
+        name: "new note",
         userId: user.id,
       });
 
       revalidatePath("/");
     } catch (error) {
-      logger.error("error while creating agent: ", { error });
+      logger.error("error while creating chat: ", { error });
       throw error;
     }
   }
 }
 
-export async function getAgent(id: string) {
+export async function getChat(id: string): Promise<Chat | null> {
   const user = await getMe();
 
   try {
-    logger.info("getting agent", { id });
+    logger.info("getting chat", { id });
 
-    const agent = await db.query.agents.findFirst({
-      where: eq(agents.id, id),
-      with: {
-        settings: true,
-      },
+    const chat = await db.query.chats.findFirst({
+      where: eq(chats.id, id),
     });
 
     const access = (
       await db
         .select()
-        .from(usersToAgents)
-        .where(eq(usersToAgents.userId, user.id))
+        .from(usersToChats)
+        .where(eq(usersToChats.userId, user.id))
     )
-      ?.map(({ agentId }) => agentId)
+      ?.map(({ chatId }) => chatId)
       ?.includes(id);
 
-    if (agent?.userId === user.id || access || whitelist.includes(user.email)) {
-      return agent;
+    if (chat?.userId === user.id || access || whitelist.includes(user.email)) {
+      return chat as Chat;
     }
 
     return null;
   } catch (error) {
-    logger.error("cannot get agent", { error });
+    logger.error("cannot get chat", { error });
     throw error;
   }
 }
 
-export async function getAgentsList(limit?: number) {
+export async function getChatsList(limit?: number) {
   const user = await getMe();
 
   try {
-    const agentList = await db.query.agents.findMany({
-      where: eq(agents.userId, user.id),
-      orderBy: [desc(agents.createdAt)],
+    const chatList = await db.query.chats.findMany({
+      where: and(eq(chats.userId, user.id), eq(chats.kind, "notes")),
+      orderBy: [desc(chats.createdAt)],
       limit: limit,
     });
 
-    const joinedAgentsList = (
+    const joinedChatsList = (
       await db
-        .select({ agents })
-        .from(usersToAgents)
-        .where(eq(usersToAgents.userId, user.id))
-        .innerJoin(agents, eq(agents.id, usersToAgents.agentId))
-    ).map(({ agents }) => agents);
+        .select({ chats })
+        .from(usersToChats)
+        .where(and(eq(usersToChats.userId, user.id), eq(chats.kind, "notes")))
+        .innerJoin(chats, eq(chats.id, usersToChats.chatId))
+    ).map(({ chats }) => chats);
 
-    return sortBy([...agentList, ...joinedAgentsList], "created_at");
+    return sortBy([...chatList, ...joinedChatsList], "created_at");
   } catch (error) {
-    logger.log("cannot get agents list", { error });
+    logger.log("cannot get chats list", { error });
     throw error;
   }
 }
 
-export async function getAgentsWithoutWorkspaces(limit?: number) {
+export async function getChatsWithoutWorkspaces(limit?: number) {
   const user = await getMe();
 
   try {
-    return await findAgents(user.id, limit);
+    return await findChats(user.id, limit);
   } catch (error) {
-    logger.log("cannot get agents list", { error });
+    logger.log("cannot get chats list", { error });
     throw error;
   }
 }
@@ -126,47 +123,45 @@ export async function getWorkspacesList(limit?: number) {
   const user = await getMe();
 
   try {
-    const workspaceList = await findWorkspaces(user.id, limit);
+    const workspaceList = await getWorkspaces(user.id, limit);
 
     return workspaceList;
   } catch (error) {
-    logger.log("cannot get agents list", { error });
+    logger.log("cannot get chats list", { error });
     throw error;
   }
 }
 
-export async function updateAgent(id: string, agent: Agent) {
-  const { name, description, instructions } = agent;
+export async function updateChat(id: string, chat: typeof chats.$inferInsert) {
+  const { name, kind } = chat;
 
   try {
     await db
-      .insert(agents)
+      .insert(chats)
       .values({
         id,
         name,
-        description,
-        instructions,
+        kind,
       })
       .onConflictDoUpdate({
-        target: agents.id,
+        target: chats.id,
         set: {
           name,
-          description,
-          instructions,
+          kind,
         },
       });
 
-    revalidatePath("/agents/" + id);
+    revalidatePath("/chats/" + id);
     revalidatePath("/");
   } catch (error) {
-    logger.log("cannot update agent", { error });
+    logger.log("cannot update chat", { error });
     throw error;
   }
 }
 
-export async function createNewAgent() {
+export async function createNewChat() {
   const id = nanoid(7);
-  await createAgent(id);
+  await createChat(id, "notes");
 
-  redirect(`/agents/${id}`);
+  redirect(`/chats/${id}`);
 }

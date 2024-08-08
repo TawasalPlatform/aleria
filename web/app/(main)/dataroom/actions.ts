@@ -1,72 +1,256 @@
 "use server";
 
+import { revalidateDataroomApp } from "@/app/(main)/chats/actions";
 import { getMe } from "@/app/actions";
+import { revalidateDataroom } from "@/lib/chat/revalidate";
 import * as queries from "@aleria/db";
-import { db, docs } from "@aleria/db";
+import { chats, db, deleteDoc, docs, moveDoc, renameDoc } from "@aleria/db";
+import { sendEvent } from "@aleria/jobs/src/lib/event";
+import { deleteObjectByName, getObjectByName } from "@aleria/jobs/src/minio";
+import { and, count, desc, eq, like, ne } from "drizzle-orm";
+import { nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
 
 export async function ingestUrls(formData: FormData) {
   const urls = formData.getAll("urls") as string[];
   const workspaceId = formData.get("workspaceId") as string;
-  const agentId = formData.get("agentId") as string;
+  const chatId = formData.get("chatId") as string;
   const user = await getMe();
 
-  console.log({ agentId, workspaceId });
+  console.log({ chatId, workspaceId });
 
   for (const url of urls) {
     const { hostname, pathname } = new URL(url);
 
-    await db
-      .insert(docs)
-      .values({
-        filePath: url,
-        kind: "url",
-        name: `${hostname}${pathname}`,
-        userId: user.id,
-      })
-      .returning({ id: docs.id, name: docs.name, userId: docs.userId });
+    if (chatId) {
+      const parentDir = await db.query.docs.findFirst({
+        where: eq(docs.id, chatId),
+      });
+      const path = `${user.id}/${parentDir?.name}/${url}`;
+
+      await db
+        .insert(docs)
+        .values({
+          filePath: path,
+          kind: "url",
+          name: `${hostname}${pathname}`,
+          userId: user.id,
+        })
+        .returning({ id: docs.id, name: docs.name, userId: docs.userId });
+    } else {
+      await db
+        .insert(docs)
+        .values({
+          filePath: `${user.id}/}url`,
+          kind: "url",
+          name: `${hostname}${pathname}`,
+          userId: user.id,
+        })
+        .returning({ id: docs.id, name: docs.name, userId: docs.userId });
+    }
   }
 
   formData.set("url", "");
 
   revalidatePath(`/workspaces/sources/${workspaceId}`);
-  revalidatePath(`/agentId/sources/${agentId}`);
+  revalidatePath(`/chatId/sources/${chatId}`);
 }
 
 // todo: move everything to ws
 
 export async function setDocActive(
-  { agentId, docId }: { agentId: string; docId: string },
+  { chatId, docId }: { chatId: string; docId: string },
   flag: boolean,
 ) {
-  queries.setDocActive({ agentId, docId }, flag);
+  queries.setDocActive({ chatId, docId }, flag);
 
-  revalidatePath(`/agents/${agentId}/dataroom`);
+  revalidatePath(`/chats/${chatId}/dataroom`);
 }
 
-export async function setWsDocActive(
-  { workspaceId, docId }: { workspaceId: string; docId: string },
-  flag: boolean,
+export async function clearActiveDocs(chatId: string) {
+  queries.clearActiveDocs(chatId);
+
+  revalidatePath(`/chats/${chatId}/dataroom`);
+}
+
+export async function updateChatDocs(chatId: string, docId: string) {
+  await queries.addChatDocs(chatId, docId);
+
+  revalidatePath(`/chats/${chatId}/dataroom`);
+}
+
+export async function getFileContent(userId: string, fileName: string) {
+  return await getObjectByName({
+    bucket: "docs",
+    objectName: `${userId}/${fileName}`,
+  });
+}
+
+export async function createNewFolder(
+  userId: string,
+  chatId: string | undefined,
+  path?: string | null,
 ) {
-  queries.setWsDocActive({ workspaceId, docId }, flag);
+  try {
+    const id = nanoid(7);
 
-  revalidatePath(`/workspaces/${workspaceId}`);
+    const foldersCount = await db
+      .select({ count: count() })
+      .from(docs)
+      .where(
+        and(
+          eq(docs.userId, userId),
+          eq(docs.kind, "folder"),
+          like(docs.name, "new folder%"),
+        ),
+      );
+
+    const folderName =
+      foldersCount[0].count === 0
+        ? "new folder"
+        : `new folder ${foldersCount[0].count}`;
+
+    const folderPath = path
+      ? `${userId}/${path}/${folderName}`
+      : `${userId}/${folderName}`;
+
+    await db.insert(docs).values({
+      id,
+      name: folderName,
+      kind: "folder",
+      filePath: folderPath,
+      userId,
+    });
+
+    await db.insert(chats).values({
+      id: id,
+      name: "Dataroom",
+      kind: "dataroom",
+      userId,
+    });
+
+    if (chatId) {
+      await revalidateDataroomApp(chatId);
+    }
+    await revalidateDataroom();
+  } catch (err) {
+    console.error("error creating new folder: ", { err });
+  }
 }
 
-export async function deleteDoc(docId: string, agentId: string) {
-  queries.deleteDoc(docId, agentId);
+export async function editFolderName(
+  name: string,
+  docId: string,
+  userId: string | undefined,
+) {
+  try {
+    if (userId) {
+      const parentDoc = await db.query.docs.findFirst({
+        where: eq(docs.id, docId),
+      });
 
-  revalidatePath(`/agents/${agentId}/dataroom`);
+      const allDocs = await db.query.docs.findMany({
+        where: and(eq(docs.userId, userId), ne(docs.kind, "chunk")),
+        orderBy: desc(docs.createdAt),
+        columns: {
+          id: true,
+          name: true,
+          kind: true,
+          etag: true,
+          versionId: true,
+          runId: true,
+          userId: true,
+          parentDocId: true,
+          summary: true,
+          filePath: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+
+      const childs = allDocs.filter((doc) =>
+        doc?.filePath.startsWith(`${parentDoc?.filePath}/`),
+      );
+
+      if (parentDoc?.name) {
+        const newPath = parentDoc?.filePath.replace(parentDoc?.name, name);
+        await renameDoc(docId, name, newPath);
+
+        await Promise.all(
+          childs.map(async ({ id }) => {
+            await moveDoc(id, newPath);
+          }),
+        );
+
+        await revalidateDataroom();
+      }
+    }
+  } catch (err) {
+    console.log("error saving new folder name: ", { err });
+  }
 }
 
-export async function clearActiveDocs(agentId: string) {
-  queries.clearActiveDocs(agentId);
-
-  revalidatePath(`/agents/${agentId}/dataroom`);
+export async function disableDownloadLink(
+  userId: string,
+  url: string | undefined,
+  messageId: string,
+) {
+  try {
+    if (url) {
+      await sendEvent(
+        {
+          event: "file_download",
+          payload: {
+            userId,
+            url,
+            messageId,
+          },
+        },
+        "user",
+      );
+    }
+  } catch (err) {
+    console.log("error disabling download link: ", { err });
+  }
 }
 
-export async function updateAgentDocs(agentId: string, docId: string) {
-  await queries.addAgentDocs(agentId, docId);
+export async function moveDocument(
+  docId: string,
+  filePath: string,
+  chatId: string | undefined,
+  userId: string | undefined,
+) {
+  try {
+    await moveDoc(docId, `${userId}/${filePath}`);
+    if (chatId) {
+      await revalidateDataroomApp(chatId);
+    }
+    revalidateDataroom();
+  } catch (err) {
+    console.log("error moving document", { err });
+  }
+}
 
-  revalidatePath(`/agents/${agentId}/dataroom`);
+export async function deleteDocument(
+  docId: string,
+  chatId: string | undefined,
+) {
+  try {
+    const doc = await db.query.docs.findFirst({
+      where: eq(docs.id, docId),
+    });
+
+    await deleteDoc(docId);
+
+    if (doc?.filePath) {
+      await deleteObjectByName("docs", doc.filePath);
+    }
+
+    if (chatId) {
+      await revalidateDataroomApp(chatId);
+    }
+    revalidateDataroom();
+  } catch (err) {
+    console.log("error deleting document", { err });
+  }
 }

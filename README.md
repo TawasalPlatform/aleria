@@ -7,16 +7,17 @@ Before starting with the project, you need to set up the environment variables.
 ```bash
 # Copy example environment files to create your own
 cp env.example .env
-cp env.trigger.example .env.trigger
 cp web/env.example web/.env
-cp drizzle/env.example drizzle/.env
+cp ws/env.example ws/.env
+cp db/env.example db/.env
 cp jobs/env.example jobs/.env
+cp actions/env.example actions/.env
 ```
 
-## Bootstrap storage services and triggerdev
+## Bootstrap storage services, zitadel and triggerdev
 
 ```bash
-# start clickhouse, triggerdev, minio, postgres with exposed 5432
+# start clickhouse, triggerdev, minio, zitadel, postgres with exposed 5432
 docker compose -f docker-compose-dev.yml up -d
 ```
 
@@ -29,14 +30,23 @@ cd web
 npm run dev
 ```
 
-## Launch Jobs and Point Trigger to Jobs
+## Launch Jobs, Actions, Ws services
 
-Navigate to the `jobs` directory, run the jobs service, and then point the trigger to it.
+Navigate to the service directory, run the service
 
 ```bash
-# Start jobs service and point trigger to jobs service
 cd jobs
 npm run dev
 ```
 
-ok, v7 go
+```bash
+cd actions
+npm run dev
+```
+
+```bash
+cd ws
+npm run dev
+```
+
+ok, v8 go

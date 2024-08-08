@@ -78,7 +78,6 @@ module.exports = {
         fadeIn: "fadeIn 1s ease-in-out forwards",
       },
       screens: {
-        sm: { max: "767px" },
         pwa: { raw: "(display-mode: standalone)" },
       },
     },

@@ -30,12 +30,12 @@
   "dependencies": {
     "@auth/drizzle-adapter": "^0.8.0",
     "dotenv": "^16.4.5",
-    "drizzle-kit": "^0.22.7",
-    "drizzle-orm": "^0.32.0",
+    "drizzle-kit": "^0.23.2",
+    "drizzle-orm": "^0.32.2",
     "nanoid": "^5.0.7",
+    "pg": "8.10.0",
     "pgvector": "^0.1.8",
-    "postgres": "^3.4.3",
-    "pg": "8.10.0"
+    "postgres": "^3.4.3"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^7.1.0",

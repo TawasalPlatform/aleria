@@ -1,17 +1,15 @@
 import { Sources } from "@/app/(main)/workspaces/sources/[id]/sources";
 import { getMe } from "@/app/actions";
 import { Button } from "@/components/ui/button";
-import { db, getUserDocs, getWsDocs, workspaces } from "@aleria/db";
+import { db, getChatDocs, getUserDocs, workspaces } from "@aleria/db";
 import { eq } from "drizzle-orm";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 export default async function WorkspaceSources({
   params,
-  searchParams: { search },
 }: {
   params: { id: string };
-  searchParams: { search?: string };
 }) {
   const workspace = await db.query.workspaces.findFirst({
     where: eq(workspaces.id, params.id),
@@ -19,18 +17,18 @@ export default async function WorkspaceSources({
 
   const user = await getMe();
   const docList = await getUserDocs(user.id);
-  const wsDocs = await getWsDocs(params.id);
+  const wsDocs = await getChatDocs(params.id);
 
   return (
     <main className="flex h-screen flex-col pt-10">
       <header className="border-border/50 mb-4 w-full border-b py-4">
-        <h1 className="text-2xl font-semibold md:container">
+        <h1 className="px-3 text-2xl font-semibold md:container">
           {workspace?.name}
         </h1>
       </header>
-      <section className="flex h-full grow justify-center overflow-y-auto md:container">
+      <section className="flex h-full grow justify-center overflow-y-auto px-3 md:container">
         <Sources
-          workspaceId={params.id}
+          chatId={params.id}
           docList={docList}
           activeDocs={wsDocs}
           userId={user.id}

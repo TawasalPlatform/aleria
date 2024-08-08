@@ -30,8 +30,7 @@ import { DbOrClientMessage } from "@/lib/chat/use-chat";
 import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 import logger from "@/lib/logger";
 import { useSocket } from "@/lib/socket/client";
-import { Agent } from "@/types/common";
-import { Model, User } from "@aleria/db";
+import { Chat, Model, User } from "@aleria/db";
 import { format } from "date-fns";
 import { PluggableList } from "react-markdown/lib";
 
@@ -77,7 +76,8 @@ type Props = {
   isLoading: boolean;
   index: number;
   editedMsgIndex: number;
-  agent?: Agent;
+  teamId?: string;
+  chat?: Chat;
   userId?: string | null;
   user?: { email: string } | null;
   setIsEditing: Dispatch<SetStateAction<boolean>>;
@@ -91,6 +91,7 @@ type Props = {
 
 const remarkPlugins = [
   remarkGfm,
+  // remarkCitePlugin,
   [remarkMath, { singleDollarTextMath: false }],
 ] as PluggableList;
 
@@ -101,6 +102,7 @@ const rehypePlugins = [
 const mdComponents = {
   pre: Pre,
   code: CodeBlock,
+  // cite: Citation,
   img: (props: any) => {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -120,9 +122,10 @@ export function Message({
   isEditing,
   index,
   editedMsgIndex,
-  agent,
+  chat,
   setIsEditing,
   startEdit,
+  teamId,
   className,
   userId,
   user,
@@ -151,7 +154,7 @@ export function Message({
         id,
         model,
         userId,
-        agentId: id,
+        chatId: id,
       };
 
       socket?.emit("message_removed", payload);
@@ -164,9 +167,10 @@ export function Message({
   const reload = async () => {
     try {
       const payload = {
-        agentId: agent?.id,
+        chatId: chat?.id,
         messageId: id,
         model,
+        teamId,
         userId,
       };
 
@@ -197,8 +201,9 @@ export function Message({
           id={id}
           content={content}
           setIsEditing={setIsEditing}
-          agent={agent}
+          chat={chat}
           model={model}
+          teamId={teamId}
           setMessages={setMessages}
         />
       ) : (

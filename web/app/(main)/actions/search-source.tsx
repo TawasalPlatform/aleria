@@ -14,7 +14,7 @@ type NewsResult = {
 };
 
 type Params = {
-  query: string;
+  query?: string;
 };
 
 type Result = {
@@ -23,33 +23,35 @@ type Result = {
   news_results?: NewsResult[];
 };
 
-function TopStories({ news }: { news: NewsResult[] }) {
+export function TopStories({ news }: { news: NewsResult[] }) {
   return (
-    <div className="scrollbar-hide -mr-4 flex gap-2 overflow-x-scroll pr-4 md:mr-0 md:max-w-[650px] md:pr-0">
+    <div className="scrollbar-hide -mr-4 flex gap-2 overflow-x-scroll rounded-xl pr-4 md:mr-0 md:max-w-[655px] md:pr-0">
       {news?.map((story) => {
         return (
           <a
-            href={story.link}
-            key={story.link}
+            href={story?.link}
+            key={story?.link}
             target="_blank"
             className="bg-muted/50 hover:bg-muted/40 hover:text-muted-foreground flex shrink-0 basis-11/12 cursor-pointer items-center gap-2 rounded-lg p-2 align-middle md:basis-8/12"
-            title={story.title}
+            title={story?.title}
           >
-            <Image
-              src={story.thumbnail}
-              alt={story.title}
-              width={96}
-              height={96}
-              className="h-24 w-24 grow-0 rounded-sm"
-            />
+            {story?.thumbnail && story?.title && (
+              <Image
+                src={story.thumbnail}
+                alt={story.title}
+                width={96}
+                height={96}
+                className="h-24 w-24 grow-0 rounded-sm"
+              />
+            )}
             <div className="flex flex-col justify-between py-2 pr-2">
               <p className="dark:text-primary mb-1">
-                {story.title.slice(0, 70)}
-                {story.title.length > 70 ? "..." : ""}
+                {story?.title.slice(0, 70)}
+                {story?.title.length > 70 ? "..." : ""}
               </p>
 
               <div className="text-muted-foreground/50 flex gap-1 text-xs">
-                {story.date}
+                {story?.date}
               </div>
             </div>
           </a>
@@ -60,7 +62,7 @@ function TopStories({ news }: { news: NewsResult[] }) {
 }
 
 export const SearchSource = memo(
-  ({ params, result }: { result: Result; params: Params }) => {
+  ({ params = {}, result }: { result: Result; params: Params }) => {
     const { query } = params;
     const { error, organic: sources, news_results: newsResult } = result || {};
 
@@ -83,7 +85,7 @@ export const SearchSource = memo(
         {newsResult && <TopStories news={newsResult} />}
 
         {sources && (
-          <div className="grid grid-cols-2 gap-2 md:max-w-[650px] md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2 md:max-w-[655px] md:grid-cols-3">
             {sources?.slice(0, 6).map((source) => {
               const domain = new URL(source.link).hostname;
 

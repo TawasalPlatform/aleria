@@ -145,14 +145,14 @@ export const summarizeContent = client.defineJob({
   trigger: invokeTrigger({
     schema: z.object({
       transcript: z.string(),
-      agentId: z.string(),
+      chatId: z.string(),
       userId: z.string(),
     }),
   }),
   run: async (payload, io) => {
     await io.logger.debug("payload", payload);
 
-    const { transcript, userId, agentId } = payload;
+    const { transcript, userId, chatId } = payload;
 
     const systemPrompt =
       "You are an impartial observer, tasked with analyzing and summarizing conversations without direct interaction. Your role is to deduce insights and conclusions from the exchanges of others, relying solely on the information provided within the dialogues. \n" +
@@ -192,7 +192,7 @@ export const summarizeContent = client.defineJob({
         id: nanoid(),
         role: "assistant",
         content: summary,
-        agentId: agentId,
+        chatId: chatId,
         userId,
       });
     });
@@ -200,10 +200,10 @@ export const summarizeContent = client.defineJob({
     await sendEvent(
       {
         event: "audio_summarized",
-        agentId: agentId,
+        chatId: chatId,
         payload: {},
       },
-      "agent",
+      "chat",
     );
   },
 });

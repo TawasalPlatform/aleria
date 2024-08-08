@@ -1,9 +1,8 @@
 import NextAuth from "next-auth";
-import { NextAuthRequest } from "next-auth/lib";
 
 import { whitelist } from "@/app/auth/whitelist";
-
 import { authConfig } from "@/auth.config";
+import { NextAuthRequest } from "next-auth/lib";
 
 const { auth } = NextAuth(authConfig);
 

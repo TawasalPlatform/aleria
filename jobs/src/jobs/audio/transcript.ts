@@ -63,7 +63,7 @@ export const transcriptAudioJob = client.defineJob({
     schema: z.object({
       filePath: z.string(),
       fileName: z.string(),
-      agentId: z.string(),
+      chatId: z.string(),
       userId: z.string(),
       context: z.string(),
     }),
@@ -71,7 +71,7 @@ export const transcriptAudioJob = client.defineJob({
   run: async (payload, io) => {
     await io.logger.debug("payload", payload);
 
-    const { filePath, fileName, agentId, userId } = payload;
+    const { filePath, fileName, chatId, userId } = payload;
 
     const buffer = await getObjectByName({
       bucket: "docs",
@@ -96,7 +96,7 @@ export const transcriptAudioJob = client.defineJob({
         await db.insert(chunks).values({
           //@ts-expect-error idk
           content: `${chunk.speaker}: ${chunk.text}`,
-          agentId,
+          chatId,
           start: chunk?.start,
           end: chunk?.end,
         });
@@ -105,13 +105,13 @@ export const transcriptAudioJob = client.defineJob({
       await sendEvent(
         {
           event: "audio_transcripted",
-          agentId: agentId,
+          chatId: chatId,
           payload: {
             fileName,
             userId,
           },
         },
-        "agent",
+        "chat",
       );
     });
 
@@ -125,7 +125,7 @@ export const transcriptAudioJob = client.defineJob({
         {
           transcript: content,
           userId,
-          agentId,
+          chatId,
         },
       );
     });

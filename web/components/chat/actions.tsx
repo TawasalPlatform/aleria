@@ -7,13 +7,14 @@ import {
 } from "@/components/ui/accordion";
 import { SelectContext } from "@/lib/chat/select";
 import { cn } from "@/lib/utils";
+import { ChatKind } from "@aleria/db";
 import { CheckCircle2, Circle } from "lucide-react";
 import { useContext } from "react";
 import { ComponentType } from "react/ts5.0";
 
 export function CustomAction({ title, props }: { title: string; props: any }) {
   return (
-    <Accordion type="single" collapsible className="mb-2 max-w-[650px]">
+    <Accordion type="single" collapsible className="mb-2 max-w-[655px]">
       <AccordionItem value="item-1">
         <AccordionTrigger className="text-primary py-2 font-semibold">
           {title}
@@ -33,19 +34,34 @@ type ActionProps = {
   name: string;
   id?: string;
   userId?: string | null;
+  chatId?: string | null;
+  noContainer?: boolean;
+  feed?: boolean | undefined;
+  chatKind?: ChatKind | null;
 };
 
 export function Actions(props: ActionProps) {
-  const { content, name, id = "", userId } = props;
+  const {
+    content,
+    name,
+    id = "",
+    userId,
+    chatId,
+    noContainer,
+    feed,
+    chatKind,
+  } = props;
   const { isSelecting, ids, selectAction } = useContext(SelectContext);
 
   if (!name || name === "system") return null;
+  if (name.includes("_summarized")) return null;
+  if (name.includes("_archived")) return null;
 
   try {
     const json = JSON.parse(content);
+
     const { requestId } = json;
     const actions = baseActions as Record<string, ComponentType<any>>;
-
     if (actions[name]) {
       const Render = actions[name] as ComponentType<any>;
       const isSelected = ids.includes(id);
@@ -74,7 +90,16 @@ export function Actions(props: ActionProps) {
             )}
           </div>
 
-          <Render {...json} id={id} userId={userId} isSelected={isSelected} />
+          <Render
+            {...json}
+            id={id}
+            userId={userId}
+            isSelected={isSelected}
+            chatId={chatId}
+            noContainer={noContainer}
+            feed={feed}
+            chatKind={chatKind}
+          />
         </div>
       );
     }
@@ -83,6 +108,6 @@ export function Actions(props: ActionProps) {
   } catch (e) {
     console.log(e);
 
-    return <CustomAction title="custom action" props={props} />;
+    return <CustomAction title="error in parsing json" props={props} />;
   }
 }

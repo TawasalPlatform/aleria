@@ -12,7 +12,10 @@ LicenseManager.setLicenseKey(
 );
 
 export const metadata = {
-  title: "aleria",
+  title: {
+    default: "aleria",
+    template: "%s @ aleria",
+  },
 };
 
 const cinzel = Cinzel({

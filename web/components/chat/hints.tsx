@@ -2,7 +2,10 @@ import bg from "@/public/aleria.svg";
 import Image from "next/image";
 
 const hintsContent = [
-  { title: "what is aleria v7", description: "and her capabilities" },
+  {
+    title: "what is aleria v8",
+    description: "and what makes you executive level ai",
+  },
   // {
   //   title: "search online",
   //   description: "for news from uae",

@@ -1,5 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import {
+  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -7,10 +8,17 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
-import { agents } from "./agents";
+import { calendars } from "./calendars";
+import { chats } from "./chats";
 import { docs } from "./docs";
 import { messages } from "./messages";
-import { workspacesToAgents } from "./workspaces";
+import { teams } from "./teams";
+
+export const usersRoles = pgEnum("user_role", [
+  "whitelisted",
+  "owner",
+  "member",
+]);
 
 export const users = pgTable("users", {
   id: uuid("id")
@@ -30,35 +38,36 @@ export const users = pgTable("users", {
 });
 
 export const usersRelations = relations(users, ({ many }) => ({
-  usersToAgents: many(usersToAgents),
-  workspacesToAgents: many(workspacesToAgents),
+  usersToChats: many(usersToChats),
   docs: many(docs),
   roles: many(usersToRoles),
+  teams: many(teams),
   messages: many(messages),
+  calendars: many(usersToCalendars),
 }));
 
-export const usersToAgents = pgTable(
-  "users_to_agents",
+export const usersToChats = pgTable(
+  "users_to_chats",
   {
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id),
-    agentId: text("agent_id")
+    chatId: text("chat_id")
       .notNull()
-      .references(() => agents.id),
+      .references(() => chats.id),
   },
   (t) => ({
-    pk: primaryKey({ columns: [t.userId, t.agentId] }),
+    pk: primaryKey({ columns: [t.userId, t.chatId] }),
   }),
 );
 
-export const usersToAgentsRelations = relations(usersToAgents, ({ one }) => ({
-  agent: one(agents, {
-    fields: [usersToAgents.agentId],
-    references: [agents.id],
+export const usersToChatsRelations = relations(usersToChats, ({ one }) => ({
+  chat: one(chats, {
+    fields: [usersToChats.chatId],
+    references: [chats.id],
   }),
   user: one(users, {
-    fields: [usersToAgents.userId],
+    fields: [usersToChats.userId],
     references: [users.id],
   }),
 }));
@@ -96,3 +105,52 @@ export const usersToRolesRelations = relations(usersToRoles, ({ one }) => ({
     references: [userRoles.role],
   }),
 }));
+
+export const usersToTeams = pgTable(
+  "users_to_teams",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    teamId: varchar("team_id", { length: 64 })
+      .notNull()
+      .references(() => teams.id),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.userId, t.teamId] }),
+  }),
+);
+
+export const usersToTeamsRelations = relations(usersToTeams, ({ many }) => ({
+  userId: many(users),
+  teamId: many(teams),
+}));
+
+export const usersToCalendars = pgTable(
+  "users_to_calendars",
+  {
+    userId: uuid("id")
+      .notNull()
+      .references(() => users.id),
+    calendarId: text("calendar_id")
+      .notNull()
+      .references(() => calendars.id),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.userId, t.calendarId] }),
+  }),
+);
+
+export const usersToCalendarsRelations = relations(
+  usersToCalendars,
+  ({ one }) => ({
+    calendar: one(calendars, {
+      fields: [usersToCalendars.calendarId],
+      references: [calendars.id],
+    }),
+    user: one(users, {
+      fields: [usersToCalendars.userId],
+      references: [users.id],
+    }),
+  }),
+);

@@ -1,3 +1,3 @@
-export type Level = "debug" | "info" | "error" | "log";
+export type Level = "debug" | "info" | "error" | "log" | "warn";
 
 export type User = { email?: string; id: string };

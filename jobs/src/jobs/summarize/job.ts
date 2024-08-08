@@ -1,5 +1,5 @@
 import { client } from "@/trigger";
-import { aleria } from "@aleria/actions/prompts/system";
+import { aleria } from "@aleria/actions/src/system";
 import {
   db,
   getAllMessages,
@@ -10,18 +10,17 @@ import {
 import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
-import { inArray, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { chunk } from "lodash";
 import { nanoid } from "nanoid";
 import z from "zod";
 
 const system = `${aleria}
+You are an expert in summarizing messages. Please summarize the following conversation history in a way that captures the key points and context. The summary should provide enough information for you and user to understand the main topics discussed and any important details, so that it can be easily referenced later.
+You prefer to use clauses instead of complete sentences. Do not answer any question from the messages. Please keep your summary of the input within a 10 word limit. Keep all key points such as dates or numbers. You must keep to this role unless told otherwise, if you don't, it will not be helpful.
 
-Please summarize the following conversation history in a way that captures the key points and context. The summary should provide enough information for you and user to understand the main topics discussed and any important details, so that it can be easily referenced later.
-- Be brief, 3 sentences max, otherwise user interface will be broken
-– Only English
-– It must fit in one post
-- Be more open-minded describing conversation
+– Don't say "conversation summary" or something like that, it is not helpful
+– Act in human language, not robotic
 - It is chunk conversation with you
 - You must self reflect this part of conversation
 – If you see "assistant", it is you
@@ -41,7 +40,7 @@ export const summarizeHistory = client.defineJob({
           id: z.string(),
           role: z.string(),
           userId: z.string().or(z.null()),
-          agentId: z.string().optional().or(z.null()),
+          chatId: z.string().optional().or(z.null()),
           content: z.string().or(z.null()),
           timestamp: z.string(),
         })
@@ -54,36 +53,15 @@ export const summarizeHistory = client.defineJob({
 
     const { messages: previousMessages, userId } = payload;
     const id = nanoid();
-
     const history = [...previousMessages, { role: "system", content: system }];
-
-    const summary = await io.runTask(
-      `summarizing feed history`,
-      async () => await generateCompletion(history as Message[]),
-    );
-
-    if(summary === "") {
-      return {err: "Couldn't summarize history"}
-    }
-
     const messageIds = previousMessages.map(({ id }) => id);
 
-    await io.runTask(`update db`, async () => {
-      await db
-        .update(messages)
-        .set({ role: sql.raw(`CONCAT(role, '_summarized')`) })
-        .where(inArray(messages.id, messageIds));
-
-      await db.insert(messages).values({
-        id,
-        role: "summary",
-        content: JSON.stringify({
-          content: summary,
-          messageIds: messageIds,
-          isExpanded: false,
-        }),
-        userId,
-      });
+    await db.insert(messages).values({
+      id,
+      role: "summary",
+      chatId: null,
+      userId,
+      content: JSON.stringify({ content: null, messageIds: messageIds }),
     });
 
     await sendEvent(
@@ -95,6 +73,65 @@ export const summarizeHistory = client.defineJob({
       },
       "user",
     );
+
+    try {
+      const summary = await io.runTask(
+        `summarizing feed history`,
+        async () => await generateCompletion(history as Message[]),
+      );
+
+      if (!summary || summary === "") {
+        throw new Error("Couldn't summarize history");
+      }
+
+      await io.runTask(`update db`, async () => {
+        await db
+          .update(messages)
+          .set({ role: sql.raw(`CONCAT(role, '_summarized')`) })
+          .where(inArray(messages.id, messageIds));
+
+        const result = await db
+          .update(messages)
+          .set({
+            role: "summary",
+            content: JSON.stringify({
+              content: summary,
+              messageIds: messageIds,
+              isExpanded: false,
+            }),
+            chatId: null,
+            userId,
+          })
+          .where(eq(messages.id, id));
+
+        return result;
+      });
+
+      await sendEvent(
+        {
+          event: "memory_updated",
+          payload: {
+            userId,
+            status: "success",
+          },
+        },
+        "user",
+      );
+    } catch (err) {
+      await io.logger.error("Error summarizing history: ", { err });
+      await db.delete(messages).where(eq(messages.id, id));
+
+      await sendEvent(
+        {
+          event: "memory_updated",
+          payload: {
+            userId,
+            status: "error",
+          },
+        },
+        "user",
+      );
+    }
   },
 });
 

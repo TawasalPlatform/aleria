@@ -1,7 +1,7 @@
 import { relations } from "drizzle-orm";
 import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
-import { agents } from "./agents";
+import { chats } from "./chats";
 import { users } from "./users";
 
 export const messages = pgTable("messages", {
@@ -16,14 +16,15 @@ export const messages = pgTable("messages", {
   role: text("role").notNull(),
   content: text("content"),
 
-  agentId: text("agent_id"),
+  chatId: text("chat_id"),
+  teamId: text("team_id"),
   userId: uuid("user_id"),
 });
 
 export const messagesRelations = relations(messages, ({ one }) => ({
-  agent: one(agents, {
-    fields: [messages.agentId],
-    references: [agents.id],
+  chat: one(chats, {
+    fields: [messages.chatId],
+    references: [chats.id],
   }),
   user: one(users, {
     fields: [messages.userId],

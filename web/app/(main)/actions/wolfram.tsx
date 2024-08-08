@@ -21,7 +21,7 @@ export const WolframAlpha = ({
   const resultTitle = `Used WolframAlpha for "${params?.query}"`;
 
   return (
-    <div className="flex max-w-[650px] flex-col gap-2">
+    <div className="flex max-w-[655px] flex-col gap-2">
       <LoaderOrTitle
         isLoading={isLoading}
         loadingTitle={loadingTitle}

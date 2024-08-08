@@ -1,13 +1,13 @@
 "use client";
 
-import { updateMemory } from "@/app/(main)/agents/actions";
+import { updateMemory } from "@/app/(main)/chats/actions";
 import { useUserEvents } from "@/app/(main)/feed/use-user";
 import { Actions } from "@/components/chat/actions";
 import { Alert } from "@/components/chat/alert";
 import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { Hints } from "@/components/chat/hints";
 import { Message } from "@/components/chat/message";
-import { useAgentEvents } from "@/components/chat/use-agent";
+import { useChatEvents } from "@/components/chat/use-chat";
 import { useScroll } from "@/components/chat/use-scroll";
 import { Button } from "@/components/ui/button";
 import { groupMessages } from "@/lib/chat/group-messages";
@@ -18,13 +18,13 @@ import logger from "@/lib/logger";
 import { useModel } from "@/lib/model-context";
 import { useSocket } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
-import { Agent, User } from "@/types/common";
-import { ExtendedMessage } from "@aleria/db";
+import { Chat as ChatType, ExtendedMessage, Model, User } from "@aleria/db";
 import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Minimize2,
+  PauseIcon,
   Trash2,
   X,
 } from "lucide-react";
@@ -40,13 +40,15 @@ import React, {
 
 type Props = PropsWithChildren<{
   id?: string;
-  agent?: Agent;
+  chat?: ChatType;
   user?: User;
   header?: ReactNode;
   feed?: boolean;
   noHints?: boolean;
   noContainer?: boolean;
   noTextarea?: boolean;
+  defaultModel?: Model;
+  teamId?: string;
   initialMessages: ExtendedMessage[];
 }>;
 
@@ -59,26 +61,32 @@ function getContentWithoutFunctionCall(content: string) {
 }
 
 export function Chat({
-  agent,
+  chat,
   initialMessages = [],
   user,
   feed,
   noHints,
   noContainer,
   noTextarea,
+  defaultModel,
+  teamId,
 }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const { model } = useModel();
+  const { model: selectedModel } = useModel();
+  const model = defaultModel || selectedModel;
+
   const { isBottom, scrollToEnd } = useScroll({ scrollToBottomOnMount: true });
 
-  const { messages, handleSubmit, isLoading, setMessages } = useChat({
-    agentId: agent?.id || null,
+  const { messages, handleSubmit, stop, isLoading, setMessages } = useChat({
+    chatId: chat?.id || null,
     userId: user?.id,
     isActionsEnabled: true,
+    teamId,
     model,
     feed,
     initialMessages,
+    chatKind: chat?.kind,
     onFinish(message) {
       if (message.content && checkChinese(message.content)) {
         logger.log("detected chinese: " + message.content);
@@ -94,7 +102,7 @@ export function Chat({
 
   const { socket } = useSocket();
 
-  useAgentEvents();
+  useChatEvents();
   useUserEvents(feed);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -124,7 +132,7 @@ export function Chat({
     try {
       const payload = {
         event: "chat_cleared",
-        agentId: agent?.id || null,
+        chatId: chat?.id || null,
         ids,
       };
       socket?.emit("chat_cleared", payload);
@@ -141,11 +149,16 @@ export function Chat({
   ) as Record<string, ExtendedMessage[]>;
 
   return (
-    <div className={cn("relative flex grow flex-col", !noTextarea && "pt-5")}>
+    <div
+      className={cn(
+        "relative flex h-full grow flex-col",
+        !noTextarea && "pt-5",
+      )}
+    >
       <div
         className={cn(
-          "flex grow flex-col justify-end gap-3 px-4",
-          !noContainer && "md:container",
+          "flex grow flex-col justify-end gap-3",
+          !noContainer && "px-4 md:container",
           !noTextarea && "pb-4 pt-12",
         )}
       >
@@ -156,7 +169,7 @@ export function Chat({
             {Object.entries(groupedMessages).map(([date, messages], i) => {
               return (
                 <React.Fragment key={date + i}>
-                  <p className="text-muted-foreground/50 bg-muted/30 mt-4 flex max-w-[650px] items-center self-center rounded-lg px-4 py-1 text-sm">
+                  <p className="text-muted-foreground/50 bg-muted/30 mt-4 flex max-w-[655px] items-center self-center rounded-lg px-4 py-1 text-sm">
                     {date}
                   </p>
                   {messages.map(
@@ -183,6 +196,10 @@ export function Chat({
                                 name={role}
                                 id={id}
                                 userId={userId}
+                                chatId={chat?.id}
+                                noContainer={noContainer}
+                                feed={feed}
+                                chatKind={chat?.kind}
                               />
                             )}
 
@@ -196,7 +213,8 @@ export function Chat({
                                   index={index}
                                   editedMsgIndex={editedMsgIndex}
                                   userId={userId}
-                                  agent={agent}
+                                  chat={chat}
+                                  teamId={teamId}
                                   setIsEditing={setIsEditing}
                                   startEdit={startEdit}
                                   isLoading={isLoading}
@@ -238,34 +256,54 @@ export function Chat({
                   noContainer ? "w-full px-4" : "max-w-prose",
                 )}
               >
-                <Button
-                  className={cn(
-                    "hover:text-primary text-muted-foreground/50 absolute bottom-14 left-1/2 z-10 hidden -translate-x-1/2 transform rounded-full border-0 bg-transparent hover:bg-transparent",
-                    !isBottom && "flex",
+                <div className="bg-background focus-within:border-primary flex w-full items-center rounded-[21px] border px-1">
+                  <Button
+                    className={cn(
+                      "hover:text-primary text-muted-foreground/50 absolute bottom-14 left-1/2 z-10 hidden -translate-x-1/2 transform rounded-full border-0 bg-transparent hover:bg-transparent",
+                      !isBottom && "flex",
+                    )}
+                    variant="outline"
+                    size="icon"
+                    type="button"
+                    onClick={scrollToEnd}
+                  >
+                    <ChevronDown size={20} />
+                  </Button>
+                  <AutoTextarea
+                    placeholder="Message…"
+                    className="w-full border-none"
+                    rows={1}
+                    autoFocus
+                    name="message"
+                    ref={textareaRef}
+                  />
+                  {isLoading ? (
+                    <Button
+                      size="icon"
+                      type="button"
+                      variant="secondary"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        stop();
+                      }}
+                      className="shrink-0 rounded-[17px]"
+                    >
+                      <PauseIcon
+                        size={20}
+                        className="text-secondary-foreground fill-text-secondary-foreground"
+                      />
+                    </Button>
+                  ) : (
+                    <Button
+                      type="submit"
+                      size="icon"
+                      className="shrink-0 rounded-[17px] pl-0.5"
+                      disabled={isEditing}
+                    >
+                      <ChevronRight size={26} className="text-muted" />
+                    </Button>
                   )}
-                  variant="outline"
-                  size="icon"
-                  type="button"
-                  onClick={scrollToEnd}
-                >
-                  <ChevronDown size={20} />
-                </Button>
-                <AutoTextarea
-                  placeholder="Message…"
-                  className="scrollbar-hide w-full rounded-[20px] backdrop-blur-xl"
-                  rows={1}
-                  autoFocus
-                  name="message"
-                  ref={textareaRef}
-                />
-                <Button
-                  type="submit"
-                  size="icon"
-                  className="absolute right-3 ml-2 rounded-[17px] pl-0.5"
-                  disabled={isEditing}
-                >
-                  <ChevronRight size={26} className="text-muted" />
-                </Button>
+                </div>
               </form>
             )
           ) : (

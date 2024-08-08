@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 
-export async function revalidateAgent(agentId: string) {
-  revalidatePath(`/agents/${agentId}`);
+export async function revalidateChat(chatId: string) {
+  revalidatePath(`/chats/${chatId}`);
 }
 
-export async function revalidateDataroom(agentId: string) {
-  revalidatePath(`/agents/${agentId}/dataroom`);
+export async function revalidateDataroom() {
+  revalidatePath(`/dataroom`);
 }
 
 export async function revalidateWorkspace(workspaceId: string) {
@@ -18,6 +18,14 @@ export async function revalidateFeed() {
   revalidatePath("/feed");
 }
 
-export async function revalidateStream(agentId: string) {
-  revalidatePath(`/agents/${agentId}/stream`);
+export async function revalidateTeamFeed(teamId: string) {
+  revalidatePath(`/feed/${teamId}`);
+}
+
+export async function revalidateStream(chatId: string) {
+  revalidatePath(`/chats/${chatId}/stream`);
+}
+
+export async function revalidate(path: string, type?: "layout" | "page") {
+  revalidatePath(path, type);
 }

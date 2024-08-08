@@ -7,6 +7,7 @@ export async function insertDocTask(
   cacheKey: string,
   io: IO,
   doc: typeof docs.$inferInsert,
+  chatId: string | null,
 ) {
   return await io.runTask(cacheKey, async () => {
     const [{ id, name, userId }] = await db
@@ -25,6 +26,20 @@ export async function insertDocTask(
       },
       "user",
     );
+
+    if (chatId) {
+      await sendEvent(
+        {
+          event: "dataroom_uploaded",
+          payload: {
+            fileName: doc.name,
+            chatId,
+            files: [id],
+          },
+        },
+        "chat",
+      );
+    }
 
     return { id, name, userId };
   });

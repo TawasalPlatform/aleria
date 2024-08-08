@@ -7,7 +7,7 @@ import { db, getUserByEmail, userRoles, users, usersToRoles } from "@aleria/db";
 import { genSaltSync, hashSync } from "bcrypt-ts";
 import { AuthError } from "next-auth";
 import { isRedirectError } from "next/dist/client/components/redirect";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 export async function signIn(
@@ -89,6 +89,9 @@ export async function signUp(
 }
 
 export async function signOut() {
+  cookies().delete("zitadel.login.csrf");
+  cookies().delete("zitadel.useragent");
+
   await _signOut({ redirectTo: "/auth/sign-in" });
 }
 

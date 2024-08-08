@@ -1,0 +1,242 @@
+import {
+  getChatMessages,
+  getFeed,
+  getTeamMessages,
+  getUserById,
+  upsertMessage,
+  type ChatKind,
+  type Model,
+  type ServerToClientEvents,
+} from "@aleria/db";
+import { get as getChat } from "@aleria/ws/src/chat/parser";
+import { getMessagesByChatKind } from "@aleria/ws/src/lib/getMessagesByChatKind";
+import { wsLogger, type Logger } from "@aleria/ws/src/logger";
+import { nanoid } from "nanoid";
+import { io, SocketClient } from "../";
+import { extractActionCalls } from "../lib/extracts";
+import type { User } from "../socket";
+
+type Props = {
+  id?: string | null;
+  chatId: string | null | undefined;
+  content: string;
+  role: string;
+  withActions?: boolean;
+  teamId?: string;
+  model?: Model;
+  additionalSysPrompt?: string;
+  chatKind?: ChatKind;
+  user: User;
+  socket: SocketClient;
+};
+
+export const onMessageSend =
+  (user: User, ulogger: Logger, socket: SocketClient) =>
+  async (payload: any) => {
+    try {
+      await sendMessage({ ...payload, userId: user.id, user, socket });
+    } catch (e) {
+      ulogger.error(`message:send error:`, { e });
+    }
+  };
+
+export async function getMessages(
+  chatId: string | null | undefined,
+  userId: string,
+  teamId: string | undefined,
+) {
+  if (teamId) {
+    return getTeamMessages(teamId);
+  }
+
+  if (!chatId && !teamId) {
+    return getFeed(userId);
+  } else {
+    return getChatMessages(chatId);
+  }
+}
+
+export async function sendMessage(request: Props) {
+  const {
+    chatId = null,
+    content,
+    role = "user",
+    teamId,
+    model = "aleria",
+    chatKind,
+    user,
+    socket,
+  } = request;
+
+  const ulogger = wsLogger(user) as Logger;
+  const incomingMessageId = request.id || nanoid();
+
+  const emit = (eventName: keyof ServerToClientEvents, payload?: any) => {
+    // if (teamId) {
+    //   io.to(`team-${payload.teamId}`).emit(eventName, payload);
+    if (!chatId && !teamId) {
+      io.to(`user-${user.id}`).emit(eventName, payload);
+    } else {
+      io.in(`user-${user.id}`).socketsJoin(`chat-${chatId}`);
+      io.to(`chat-${chatId}`).emit(eventName, payload);
+    }
+  };
+
+  const messages = (await getMessages(chatId, user.id, teamId)) || [];
+
+  const [message] = await upsertMessage({
+    id: incomingMessageId,
+    chatId,
+    userId: user.id,
+    role,
+    content,
+    teamId,
+  });
+
+  if (message.role === "user" && message.userId) {
+    const user = await getUserById(message.userId);
+
+    emit("message_new", { ...message, user });
+  } else {
+    emit("message_new", message);
+  }
+
+  const messagesByChatKind = await getMessagesByChatKind({
+    messages: messages.map(({ content, role }) => ({
+      role,
+      content: content!,
+    })),
+    message: { role, content },
+    chatKind,
+    chatId,
+  });
+
+  const responseMessageId = nanoid();
+
+  const completion = await getChat({
+    body: {
+      messages: messagesByChatKind,
+      max_tokens: 8192,
+      stream: true,
+    },
+    userId: user.id,
+    model,
+    cbs: {
+      onStart: async (controller) => {
+        emit("message_stream-started", { chatId, id: responseMessageId });
+        socket.data.fetchControllers[
+          `${chatId || "feed"}:${responseMessageId}`
+        ] = controller;
+      },
+
+      onToken: (token, acc) => {
+        emit("message_stream-chunk", {
+          id: responseMessageId,
+          chatId,
+          token,
+          acc,
+          role: "assistant",
+        });
+      },
+    },
+  });
+
+  ulogger.debug("content: ", { completion });
+
+  if (completion) {
+    try {
+      const responseMessage = {
+        id: responseMessageId,
+        content: completion,
+        chatId,
+        teamId,
+        role: "assistant",
+        userId: user.id,
+      };
+
+      const message = await upsertMessage(responseMessage);
+
+      ulogger.debug("response message", { message });
+      emit("message_stream-finish", responseMessage);
+    } catch (e) {
+      ulogger.error("onFinish error: ", { e });
+    }
+
+    const calls = extractActionCalls(completion, ulogger);
+
+    if (!calls?.length) {
+      ulogger.debug("no actions requested, finishing");
+      return;
+    }
+
+    ulogger.debug("detected action calls, executing", { calls });
+
+    for (const { name, params } of calls) {
+      const actionMessageId = nanoid();
+
+      emit("message_stream-started", { id: actionMessageId });
+
+      const actionMessage = {
+        id: actionMessageId,
+        content: JSON.stringify({
+          params,
+        }),
+        teamId,
+        chatId,
+        role: name,
+        userId: user.id,
+      };
+
+      const [message] = await upsertMessage(actionMessage);
+
+      emit("message_new", message);
+      ulogger.debug(`requested action ${name} with params`, params);
+
+      const controller = new AbortController();
+
+      const result = await fetch(`${process.env.ACTIONS_URL}/${name}`, {
+        signal: controller.signal,
+        method: "post",
+        body: JSON.stringify({
+          params,
+          userId: user.id,
+          chatId,
+          chatKind,
+        }),
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      socket.data.fetchControllers[`${chatId || "feed"}:${actionMessageId}`] =
+        controller;
+
+      const json = await result.json();
+      ulogger.debug("action call result: ", { json });
+
+      try {
+        await sendMessage({
+          model,
+          id: actionMessageId,
+          chatId,
+          teamId,
+          role: name,
+          content: JSON.stringify({
+            params,
+            result: json.data,
+            requestId: responseMessageId,
+          }),
+          withActions: false,
+          user,
+          socket,
+        });
+      } catch (e) {
+        ulogger.error("error occured sending action result", { e });
+      }
+
+      ulogger.debug("executed action", { name, params });
+    }
+
+    ulogger.debug("executed actions", { calls });
+  }
+}

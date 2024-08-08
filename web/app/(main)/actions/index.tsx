@@ -1,20 +1,27 @@
-import { File, Hammer } from "lucide-react";
+import { File, Hammer, UserPlus } from "lucide-react";
 
+export {
+  Calendar as get_calendar_events,
+  CalendarEvent as new_calendar_event,
+} from "./calendar";
 export { Chart as generate_chart } from "./chart";
-export { Email as send_email } from "./email";
+export { DownloadFile as prepare_download } from "./download";
+export { Email as draft_email } from "./email";
 export { ExecuteCode as execute_code } from "./execute-code";
+export { FileList as list_files } from "./file-list";
 export { ImageChunk as generate_image } from "./image";
 export { LoadUrl as load_url } from "./load-url";
+export { MarkStepAsCompleted as mark_step_as_completed } from "./mark-step-as-completed";
 export { RetrieveDocs as retrieve } from "./retrieve";
 export { SearchSource as search } from "./search-source";
-export { Instructions as self_instructions } from "./self-instructions";
 export { Grid as sql_query } from "./sql-query/grid";
+export { Streaming as start_streaming } from "./stream";
 export { Summary as summary } from "./summary";
 export { VideoChunk as generate_video } from "./video";
 export { WolframAlpha as wolfram } from "./wolfram";
 
 const className =
-  "text-muted-foreground/50 bg-muted/30 my-1 flex max-w-[650px] items-center rounded-3xl px-3 py-2 text-sm";
+  "text-muted-foreground/50 bg-muted/30 my-1 flex max-w-[655px] items-center rounded-3xl px-3 py-2 text-sm";
 
 export const dataroom_uploaded = ({ fileName }: { fileName: string }) => (
   <p className={className}>
@@ -32,14 +39,27 @@ export const dataroom_summarized = ({ fileName }: { fileName: string }) => (
 
 export const user_joined = ({
   email,
-  agentName,
+  chatName,
 }: {
   email: string;
-  agentName: string;
+  chatName: string;
 }) => (
   <p className={className}>
     <File className="text-muted-foreground/50 mr-1" size={14} /> User {email}{" "}
-    joined agent {agentName}
+    joined note {chatName}
+  </p>
+);
+
+export const new_member = ({
+  email,
+  team,
+}: {
+  email: string;
+  team: string;
+}) => (
+  <p className={className}>
+    <UserPlus className="text-muted-foreground/50 mr-1" size={14} /> User{" "}
+    {email} joined team {team}
   </p>
 );
 

@@ -8,7 +8,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PropsWithChildren } from "react";
 
 export default function Search({
-  placeholder = "Search",
+  placeholder = "search",
   ...inputProps
 }: PropsWithChildren<
   {
@@ -24,7 +24,7 @@ export default function Search({
   }, 300);
 
   return (
-    <div className={cn(inputClassName, "items-center")}>
+    <div className={cn(inputClassName, "items-center", inputProps.className)}>
       <SearchIcon size={16} className="text-muted-foreground" />
       <Input
         onChange={(e) => {

@@ -1,18 +1,18 @@
 import { relations, sql } from "drizzle-orm";
 import {
+  boolean,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
-  primaryKey,
   text,
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
 
 import { nanoid } from "nanoid";
-import { type Plan } from "../types";
-import { agents } from "./agents";
-import { docsToWorkspaces } from "./docs";
+import { type GeneratedStep } from "../types";
+import { chats } from "./chats";
 import { users } from "./users";
 
 export const workspaceStatus = pgEnum("status", [
@@ -35,73 +35,63 @@ export const workspaces = pgTable("workspaces", {
     .notNull()
     .$onUpdate(() => sql`CURRENT_TIMESTAMP`),
 
-  plan: jsonb("plan").$type<Plan>(),
-
   name: text("name").notNull(),
   prompt: text("prompt"),
+  result: text("result"),
   status: workspaceStatus("status").default("pending"),
+
+  strategyId: text("strategy_id"),
+  public: boolean("public").default(false),
+  chatId: text("chat_id"),
 });
 
-export const workspacesToAgents = pgTable(
-  "workspaces_to_agents",
-  {
-    workspaceId: text("workspace_id")
-      .notNull()
-      .references(() => workspaces.id),
-    agentId: text("agent_id")
-      .notNull()
-      .references(() => agents.id),
-  },
-  (t) => ({
-    pk: primaryKey({ columns: [t.workspaceId, t.agentId] }),
-  }),
-);
+export const steps = pgTable("steps", {
+  id: text("id")
+    .primaryKey()
+    .notNull()
+    .$defaultFn(() => nanoid()),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull()
+    .$onUpdate(() => sql`CURRENT_TIMESTAMP`),
 
-export const workspacesToAgentsRelations = relations(
-  workspacesToAgents,
-  ({ one }) => ({
-    workspace: one(workspaces, {
-      fields: [workspacesToAgents.workspaceId],
-      references: [workspaces.id],
-    }),
-    agent: one(agents, {
-      fields: [workspacesToAgents.agentId],
-      references: [agents.id],
-    }),
-  }),
-);
+  name: text("name").notNull(),
+  details: text("details").notNull(),
+  completed: boolean("completed").notNull().default(false),
+  order: integer("order").notNull(),
 
-export const workspacesToUsers = pgTable(
-  "workspaces_to_users",
-  {
-    workspaceId: text("workspace_id")
-      .notNull()
-      .references(() => workspaces.id),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id),
-  },
-  (t) => ({
-    pk: primaryKey({ columns: [t.workspaceId, t.userId] }),
-  }),
-);
+  workspaceId: text("workspace_id")
+    .notNull()
+    .references(() => workspaces.id),
+});
 
-export const workspacesToUsersRelations = relations(
-  workspacesToUsers,
-  ({ one }) => ({
-    workspace: one(workspaces, {
-      fields: [workspacesToUsers.workspaceId],
-      references: [workspaces.id],
-    }),
-    user: one(users, {
-      fields: [workspacesToUsers.userId],
-      references: [users.id],
-    }),
+export const stepsRelations = relations(steps, ({ one }) => ({
+  workspace: one(workspaces, {
+    fields: [steps.workspaceId],
+    references: [workspaces.id],
   }),
-);
-
-export const workspacesRelations = relations(workspaces, ({ many }) => ({
-  agents: many(workspacesToAgents),
-  users: many(workspacesToUsers),
-  docs: many(docsToWorkspaces),
 }));
+
+export const workspacesRelations = relations(workspaces, ({ many, one }) => ({
+  steps: many(steps),
+  chat: one(chats, {
+    fields: [workspaces.chatId],
+    references: [chats.id],
+  }),
+}));
+
+export const workspaceStrategies = pgTable("strategies", {
+  id: text("id")
+    .primaryKey()
+    .notNull()
+    .$defaultFn(() => nanoid()),
+
+  userId: uuid("user_id").references(() => users.id),
+  // save it in json, not like reference because workspace can be deleted
+  steps: jsonb("plan").notNull().$type<GeneratedStep[]>(),
+  name: text("name").notNull(),
+  prompt: text("prompt").notNull(),
+});

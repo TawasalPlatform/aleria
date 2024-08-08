@@ -1,44 +1,45 @@
 "use client";
 
-import { parse } from "partial-json";
-import { useState } from "react";
-
-import { Button } from "@/components/ui/button";
-import { revalidateWorkspace } from "@/lib/chat/revalidate";
-import { MessageChunk } from "@/lib/chat/use-chat";
-import { useSocket, useSocketOn } from "@/lib/socket/client";
-import { Workspace } from "@/types/common";
-
+import { DocumentList } from "@/app/(main)/chats/[id]/dataroom/document-list";
+import { transformToHierarchyByParent } from "@/app/(main)/chats/[id]/dataroom/utils";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { revalidateWorkspace } from "@/lib/chat/revalidate";
+import { MessageChunk } from "@/lib/chat/use-chat";
+import { useSocket, useSocketOn } from "@/lib/socket/client";
+import { cn } from "@/lib/utils";
+import { Workspace } from "@/types/common";
+import { parse } from "partial-json";
+import { useState } from "react";
 
-import { DocumentList } from "@/app/(main)/agents/[id]/dataroom/document-list";
-import { transformToHierarchyByParent } from "@/app/(main)/agents/[id]/dataroom/utils";
-import { StrippedDoc, User, type Plan, type Step } from "@aleria/db";
+import {
+  DbOrGeneratedStep,
+  Step,
+  StrippedDoc,
+  type GeneratedStep,
+} from "@aleria/db";
 import { Check, ChevronRight, Loader2, Plus, RefreshCcw } from "lucide-react";
 
 import { StepCollapsible } from "@/app/(main)/workspaces/[id]/step";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 export function Plan({
   workspace,
   sources,
-  user,
+  className,
 }: {
-  workspace: Workspace;
-  user?: User;
-  sources: StrippedDoc[];
+  workspace: Workspace & { steps: Step[] };
+  sources?: StrippedDoc[];
+  className?: string;
 }) {
   const { socket } = useSocket();
-  const router = useRouter();
 
   const [stream, setStream] = useState<string>("");
-  const [plan, setPlan] = useState<Plan | null>(workspace.plan);
+  const [steps, setSteps] = useState<DbOrGeneratedStep[]>(workspace.steps);
 
   const [status, setStatus] = useState<
     "uninitialized" | "loading" | "finished"
@@ -50,56 +51,48 @@ export function Plan({
     }
   };
 
-  const onSteamFinished = async (payload: {
+  const onStreamFinished = async (payload: {
     workspaceId: string;
     acc: string;
   }) => {
     if (workspace.id && payload.workspaceId === workspace.id) {
       setStatus("finished");
-      setPlan(JSON.parse(payload.acc));
+      setSteps(JSON.parse(payload.acc));
       await revalidateWorkspace(workspace.id);
     }
   };
 
   const onPlanSaved = async (payload: {
     workspaceId: string;
-    agentIds: string[];
+    chatIds: string[];
   }) => {
-    const { workspaceId, agentIds } = payload;
+    const { workspaceId, chatIds } = payload;
 
-    if (workspaceId && agentIds.length > 0) {
+    if (workspaceId && chatIds.length > 0) {
       await revalidateWorkspace(workspace.id);
 
-      router.push(`/workspaces/${workspaceId}/agents/${agentIds[0]}`);
+      socket?.emit("workspace_execute_step", {
+        workspaceId: workspace.id,
+      });
     }
   };
 
   useSocketOn("workspace_plan_stream-chunk", onStreamChunk);
-  useSocketOn("workspace_plan_stream-finish", onSteamFinished);
+  useSocketOn("workspace_plan_stream-finish", onStreamFinished);
   useSocketOn("workspace_plan_saved", onPlanSaved);
   useSocketOn("workspace_updated", () => revalidateWorkspace(workspace.id));
 
   const isLoading = status === "loading";
 
-  const allStepsHaveResults = workspace.plan?.steps.every(
-    (step) => !!step.result,
-  );
-
   function addStep() {
-    // @ts-expect-error idk idc
-    setPlan((plan) => {
-      return {
-        ...plan,
-        steps: [
-          ...plan!.steps,
-          {
-            name: "New Step",
-            details: "Enter step details",
-            isStarted: false,
-          },
-        ],
-      };
-    });
+    setSteps((oldPlan) => [
+      ...oldPlan,
+      {
+        name: "New Step",
+        details: "Enter step details",
+        completed: false,
+      },
+    ]);
   }
 
   function create() {
@@ -113,7 +106,7 @@ export function Plan({
 
   function reload() {
     setStream("");
-    setPlan(null);
+    setSteps([]);
 
     socket?.emit("workspace_plan", {
       prompt: workspace.prompt,
@@ -125,67 +118,57 @@ export function Plan({
 
   function save() {
     socket?.emit("workspace_plan_save", {
-      plan,
       workspaceId: workspace.id,
+      steps,
     });
   }
 
   return (
-    <div className="flex h-full flex-col pt-3">
-      <div className="mb-4 flex flex-col gap-2">
-        {!workspace.plan &&
-          (plan ? plan : stream && parse(stream)).steps?.map(
-            (step: Step, i: number) => (
-              <StepCollapsible
-                {...step}
-                key={i}
-                index={i}
-                setPlan={setPlan}
-                workspace={workspace}
-              />
-            ),
-          )}
+    <div className={cn("flex flex-col", className)}>
+      <header className="bg-background ticky top-0 mb-1">
+        <h2 className="text-xl font-medium">Plan</h2>
+      </header>
 
-        {!workspace.plan && plan && (
+      <div className="mb-4 flex flex-col">
+        {workspace.steps.length < 1 && (
+          <>
+            {(steps.length > 0 ? steps : parse(stream || "[]"))?.map(
+              (step: GeneratedStep, i: number) => (
+                <StepCollapsible
+                  {...step}
+                  key={i}
+                  index={i}
+                  setSteps={setSteps}
+                  workspace={workspace}
+                />
+              ),
+            )}
+          </>
+        )}
+
+        {workspace.steps.length < 1 && steps.length > 0 && (
           <button
             onClick={addStep}
-            className="hover:bg-muted/50 flex items-center justify-between rounded-xl p-1.5 pl-6 pr-3"
+            className="hover:bg-muted/50 flex items-center justify-between rounded-xl p-1.5 pl-6 pr-1.5"
           >
             <span>Add step</span>
             <Plus size={18} />
           </button>
         )}
 
-        {workspace.plan?.steps.map((step, i: number) => (
+        {workspace.steps.map((step, i: number) => (
           <StepCollapsible
             {...step}
             key={i}
+            stepId={step.id}
             index={i}
-            setPlan={setPlan}
-            user={user}
+            setSteps={setSteps}
             workspace={workspace}
           />
         ))}
 
-        {workspace.plan?.result && (
-          <Link
-            href={`${user ? "" : "/s"}/workspaces/${workspace.id}`}
-            className="flex items-center justify-between rounded-xl p-1.5"
-          >
-            <span>Final Result</span>
-            <ChevronRight size={18} />
-          </Link>
-        )}
-
         <div className="flex w-full items-center justify-center py-2 text-center">
-          {workspace.plan && allStepsHaveResults && !workspace.plan?.result && (
-            <Button onClick={() => {}} size="lg" className="rounded-full">
-              get a result
-              <ChevronRight size={18} />
-            </Button>
-          )}
-
-          {!workspace.plan && status !== "finished" && (
+          {workspace.steps.length < 1 && status !== "finished" && (
             <Button
               onClick={create}
               size="lg"
@@ -202,7 +185,7 @@ export function Plan({
             </Button>
           )}
 
-          {!workspace.plan && status === "finished" && (
+          {workspace.steps.length < 1 && status === "finished" && (
             <div className="fixed bottom-4 z-[9999] flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
               <Button
                 onClick={reload}
@@ -234,7 +217,7 @@ export function Plan({
           )}
         </div>
 
-        {sources?.length > 0 && (
+        {sources && sources?.length > 0 && (
           <Accordion type="single" collapsible>
             <AccordionItem className="border-none" value="item-1">
               <AccordionTrigger className="flex items-center pr-3 text-left align-middle hover:no-underline">
@@ -247,12 +230,7 @@ export function Plan({
               </AccordionTrigger>
               <AccordionContent>
                 {transformToHierarchyByParent(sources).map((node, index) => (
-                  <DocumentList
-                    active
-                    key={index}
-                    node={node}
-                    workspaceId={workspace.id}
-                  />
+                  <DocumentList active key={index} node={node} />
                 ))}
               </AccordionContent>
             </AccordionItem>

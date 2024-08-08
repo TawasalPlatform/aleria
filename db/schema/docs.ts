@@ -12,9 +12,8 @@ import { vector } from "pgvector/drizzle-orm";
 
 import { nanoid } from "nanoid";
 
-import { agents } from "./agents";
+import { chats } from "./chats";
 import { users } from "./users";
-import { workspaces } from "./workspaces";
 
 export const docKind = pgEnum("kind", ["file", "folder", "chunk", "url"]);
 
@@ -48,54 +47,24 @@ export const docs = pgTable("docs", {
 });
 
 export const docsRelations = relations(docs, ({ many, one }) => ({
-  docsToAgents: many(docsToAgents),
-  docsToWorkspaces: many(docsToWorkspaces),
+  docsToChats: many(docsToChats),
   users: one(users, {
     fields: [docs.userId],
     references: [users.id],
   }),
 }));
 
-export const docsToAgents = pgTable(
-  "docs_to_agents",
+export const docsToChats = pgTable(
+  "docs_to_chats",
   {
     docId: text("doc_id")
       .notNull()
       .references(() => docs.id),
-    agentId: text("agent_id")
+    chatId: text("chat_id")
       .notNull()
-      .references(() => agents.id),
+      .references(() => chats.id),
   },
   (t) => ({
-    pk: primaryKey({ columns: [t.docId, t.agentId] }),
-  }),
-);
-
-export const docsToWorkspaces = pgTable(
-  "docs_to_workspaces",
-  {
-    docId: text("doc_id")
-      .notNull()
-      .references(() => docs.id),
-    workspaceId: text("workspace_id")
-      .notNull()
-      .references(() => workspaces.id),
-  },
-  (t) => ({
-    pk: primaryKey({ columns: [t.docId, t.workspaceId] }),
-  }),
-);
-
-export const docsToWorkspacesRelations = relations(
-  docsToWorkspaces,
-  ({ one }) => ({
-    workspace: one(workspaces, {
-      fields: [docsToWorkspaces.workspaceId],
-      references: [workspaces.id],
-    }),
-    doc: one(docs, {
-      fields: [docsToWorkspaces.docId],
-      references: [docs.id],
-    }),
+    pk: primaryKey({ columns: [t.docId, t.chatId] }),
   }),
 );

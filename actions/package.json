@@ -1,13 +1,9 @@
 {
   "name": "@aleria/actions",
   "scripts": {
-    "dev": "tsx watch ./src/index.ts",
-    "start": "tsx ./src/index.ts"
-  },
-  "exports": {
-    ".": "./src/actions/index.ts",
-    "./prompts/actions": "./src/prompts/actions.ts",
-    "./prompts/system": "./src/prompts/system.ts"
+    "build": "tsc",
+    "dev": "tsx watch ./index.ts",
+    "start": "tsx ./index.ts"
   },
   "types": "./index.ts",
   "src": "index.ts",
@@ -16,17 +12,21 @@
   ],
   "devDependencies": {
     "@types/bun": "latest",
-    "@types/turndown": "^5.0.4"
+    "@types/jsonwebtoken": "^9.0.6",
+    "@types/turndown": "^5.0.4",
+    "typescript": "^5.5.4"
   },
   "peerDependencies": {
     "typescript": "^5.0.0"
   },
   "dependencies": {
     "@aleria/ws": "*",
+    "@aleria/db": "*",
     "@clickhouse/client": "^1.4.0",
     "@clickhouse/client-common": "^1.4.0",
     "dotenv": "^16.4.5",
     "hono": "^4.4.3",
+    "jsonwebtoken": "^9.0.2",
     "marked": "^12.0.2",
     "playwright": "^1.44.1",
     "playwright-chromium": "^1.45.1",

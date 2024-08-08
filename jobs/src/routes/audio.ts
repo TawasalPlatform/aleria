@@ -12,10 +12,10 @@ audio.post("/", async (c) => {
   const formData = await c.req.formData();
 
   const audio = formData.get("audio") as Blob;
-  const agentId = formData.get("agentId") as string;
+  const chatId = formData.get("chatId") as string;
   const userId = formData.get("userId") as string;
   const context = (formData.get("context") as string) || "";
-  const filePath = `recordings/${agentId}/${nanoid(6)}.webm`;
+  const filePath = `recordings/${chatId}/${nanoid(6)}.webm`;
   const fileName = `audio ${nanoid(6)}`;
 
   await uploadObjectBuffer({
@@ -27,7 +27,7 @@ audio.post("/", async (c) => {
   const jobRun = await transcriptAudioJob.invoke({
     filePath,
     fileName,
-    agentId,
+    chatId,
     userId,
     context,
   });

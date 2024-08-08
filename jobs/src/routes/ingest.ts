@@ -15,14 +15,18 @@ ingest.post("/", async (c) => {
   const formData = await c.req.formData();
 
   const userId = formData.get("userId") as string;
+  const defaultPath = formData.get("defaultPath") as string;
   const files = formData.getAll("files") as File[];
+  const chatId = formData.get("chatId") as string;
 
   try {
     await Promise.all(
       files.map(async (file) => {
         const splittedName = file.name.split("/");
         const name = splittedName.slice(-1)[0];
-        const path = `${userId}/${file.name}`;
+        const predefinedPath = defaultPath
+          ? `${userId}/${defaultPath}/${file.name}`
+          : `${userId}/${name}`;
 
         console.log(pool.stats());
 
@@ -30,16 +34,17 @@ ingest.post("/", async (c) => {
           {
             bucket: "docs",
             file,
-            filePath: path,
+            filePath: `${userId}/${name}`,
           },
         ]);
 
         console.log(pool.stats());
 
-        const entry = { path, etag, versionId, name };
+        const entry = { path: predefinedPath, etag, versionId, name };
 
         await ingestFilesJob.invoke({
           userId,
+          chatId,
           files: [entry],
         });
 

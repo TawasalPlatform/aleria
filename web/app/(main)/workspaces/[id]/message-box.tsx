@@ -8,7 +8,7 @@ import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 
-export function Message({
+export function MessageBox({
   content,
   className,
 }: {
@@ -16,13 +16,7 @@ export function Message({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "bg-primary/10 prose dark:prose-invert max-w-fit rounded-3xl p-3",
-        className,
-      )}
-      role="assistant"
-    >
+    <div className={cn(className)} role="assistant">
       <Markdown
         remarkPlugins={[
           remarkGfm,

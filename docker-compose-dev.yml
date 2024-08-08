@@ -3,8 +3,11 @@ services:
     image: pgvector/pgvector:pg16
     restart: always
     command: -c 'max_connections=1000' -c 'shared_buffers=1GB'
-    env_file:
-      - .env
+    environment:
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASS}
+      - POSTGRES_DB=${DB_NAME}
+      - max_connections=1000
     ports:
       - 5432:5432
     volumes:
@@ -17,11 +20,24 @@ services:
     container_name: triggerdotdev
     restart: always
     env_file:
-      - .env.trigger
+      - .env
     ports:
       - 3030:3030
     depends_on:
-      - aleria-db
+      - triggerdotdev-db
+    networks:
+      - aleria
+
+  triggerdotdev-db:
+    image: pgvector/pgvector:pg16
+    restart: always
+    command: -c 'max_connections=15000' -c 'shared_buffers=1GB'
+    environment:
+      - POSTGRES_USER=${TRIGGER_POSTGRES_USER}
+      - POSTGRES_PASSWORD=${TRIGGER_POSTGRES_PASSWORD}
+      - POSTGRES_DB=${TRIGGER_POSTGRES_DB}
+    volumes:
+      - triggerdotdev_data:/var/lib/postgresql/data
     networks:
       - aleria
 
@@ -40,7 +56,7 @@ services:
     container_name: minio
     restart: always
     env_file:
-      - .env.minio
+      - .env
     ports:
       - 9000:9000
       - 9001:9001
@@ -50,10 +66,73 @@ services:
       - aleria
     command: server --console-address ":9001" /data
 
+  # zitadel:
+  #   restart: "always"
+  #   networks:
+  #     - "zitadel"
+  #   image: "ghcr.io/zitadel/zitadel:latest"
+  #   command: 'start-from-init --masterkey "${ZITADEL_MASTERKEY}" --tlsMode disabled'
+  #   env_file:
+  #     - .env
+  #   depends_on:
+  #     zitadel-db:
+  #       condition: "service_healthy"
+  #   ports:
+  #     - "8080:8080"
+
+  # zitadel-db:
+  #   restart: "always"
+  #   image: postgres:16-alpine
+  #   environment:
+  #     - POSTGRES_USER=${ZITADEL_DATABASE_POSTGRES_ADMIN_USERNAME}
+  #     - POSTGRES_PASSWORD=${ZITADEL_DATABASE_POSTGRES_ADMIN_PASSWORD}
+  #     - POSTGRES_DB=${ZITADEL_DATABASE_POSTGRES_DATABASE}
+  #   networks:
+  #     - "zitadel"
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready", "-d", "zitadel", "-U", "postgres"]
+  #     interval: "10s"
+  #     timeout: "30s"
+  #     retries: 5
+  #     start_period: "20s"
+  #   ports:
+  #     - "5430:5432"
+
+  # metabase:
+  #   image: metabase/metabase:latest
+  #   volumes:
+  #     - /dev/urandom:/dev/random:ro
+  #   ports:
+  #     - 7777:3000
+  #   env_file:
+  #     - .env
+  #   networks:
+  #     - metabase
+  #     - aleria
+  #   healthcheck:
+  #     test: curl --fail -I http://localhost:3000/api/health || exit 1
+  #     interval: 15s
+  #     timeout: 5s
+  #     retries: 5
+
+  # metabase-db:
+  #   image: postgres:latest
+  #   environment:
+  #     - POSTGRES_USER=${MB_DB_USER}
+  #     - POSTGRES_PASSWORD=${MB_DB_PASS}
+  #     - POSTGRES_DB=${MB_DB_DBNAME}
+  #   networks:
+  #     - metabase
+
 volumes:
   db_data:
   minio_data:
+  triggerdotdev_data:
 
 networks:
   aleria:
+    driver: bridge
+  metabase:
+    driver: bridge
+  zitadel:
     driver: bridge

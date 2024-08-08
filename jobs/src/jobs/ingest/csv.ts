@@ -21,10 +21,11 @@ export const insertCsvJob = client.defineJob({
       parentId: z.string(),
       id: z.string(),
       userId: z.string(),
+      chatId: z.string().nullable(),
     }),
   }),
   run: async (payload, io) => {
-    const { filePath, fileName, id, userId } = payload;
+    const { filePath, fileName, id, userId, chatId } = payload;
     const tableName =
       fileName
         .replace(/[^a-zA-Z\s]/g, "")
@@ -148,6 +149,19 @@ export const insertCsvJob = client.defineJob({
         },
         "user",
       );
+      if (chatId) {
+        await sendEvent(
+          {
+            event: "dataroom_summarized",
+            payload: {
+              fileName,
+              chatId,
+              doc_id: id,
+            },
+          },
+          "chat",
+        );
+      }
     });
   },
 });

@@ -73,10 +73,22 @@ export async function unzip(file: File, prefix?: string): Promise<Entry[]> {
   return flatten(final);
 }
 
-export async function upload(files: File[], userId: string) {
+export async function upload(
+  files: File[],
+  userId: string,
+  defaultPath?: string | undefined | null,
+  chatId?: string | undefined,
+) {
   const formData = new FormData();
 
   formData.append("userId", userId);
+  if (defaultPath) {
+    formData.append("defaultPath", defaultPath);
+  }
+
+  if (chatId) {
+    formData.append("chatId", chatId);
+  }
 
   for (const file of files) {
     formData.append("files", file);

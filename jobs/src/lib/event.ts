@@ -3,9 +3,9 @@ export const sendEvent = async (
     event: string;
     payload: any;
     user_id?: string | null;
-    agentId?: string;
+    chatId?: string;
   },
-  scope: "user" | "agent",
+  scope: "user" | "chat",
 ) => {
   try {
     const response = await fetch(

@@ -20,6 +20,7 @@ export const ingestFilesJob = client.defineJob({
   trigger: invokeTrigger({
     schema: z.object({
       userId: z.string(),
+      chatId: z.string().nullable(),
       files: z
         .object({
           name: z.string(),
@@ -33,25 +34,31 @@ export const ingestFilesJob = client.defineJob({
   run: async (payload, io) => {
     await io.logger.debug("payload", payload);
 
-    const { userId, files } = payload;
+    const { userId, chatId, files } = payload;
 
     for (const file of files) {
       const { etag, name, path, versionId } = file;
 
-      const { id } = await insertDocTask(`insert ${name} to db`, io, {
-        id: nanoid(),
-        filePath: path,
-        kind: "file",
-        versionId,
-        etag,
-        name,
-        userId,
-      });
+      const { id } = await insertDocTask(
+        `insert ${name} to db`,
+        io,
+        {
+          id: nanoid(),
+          filePath: path,
+          kind: "file",
+          versionId,
+          etag,
+          name,
+          userId,
+        },
+        chatId,
+      );
 
       const run = await ingestFileJob.invoke(`ingest file ${name}`, {
         fileName: name,
         filePath: path,
         userId,
+        chatId,
         id,
       });
 

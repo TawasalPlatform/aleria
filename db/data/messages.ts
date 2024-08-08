@@ -3,37 +3,49 @@ import { nanoid } from "nanoid";
 import { db, messages, type ExtendedMessage } from "..";
 
 export const replaceHistory = async (
-  agentId: string | null,
+  chatId: string | null | undefined,
+  teamId: string | undefined,
   history: ExtendedMessage[],
   userId: string,
 ) => {
-  if (agentId) {
-    await db.delete(messages).where(eq(messages.agentId, agentId));
+  if (teamId) {
+    await db.delete(messages).where(eq(messages.teamId, teamId));
+  }
+  if (chatId) {
+    await db.delete(messages).where(eq(messages.chatId, chatId));
   } else {
     await db
       .delete(messages)
-      .where(and(eq(messages.userId, userId), isNull(messages.agentId)));
+      .where(and(eq(messages.userId, userId), isNull(messages.chatId)));
   }
 
   for (const message of history) {
-    const { role, content, userId } = message;
+    const { role, content, userId, teamId } = message;
 
     await db.insert(messages).values({
       id: nanoid(),
-      agentId,
+      chatId,
       userId,
+      teamId,
       role,
       content,
     });
   }
 };
 
-export async function getAgentMessages(agentId: string) {
-  return await db.query.messages.findMany({
-    where: eq(messages.agentId, agentId),
-    orderBy: asc(messages.timestamp),
-    with: { user: true },
-  });
+export async function getChatMessages(chatId: string | null | undefined) {
+  if (chatId) {
+    return await db.query.messages.findMany({
+      where: and(
+        eq(messages.chatId, chatId),
+        notLike(messages.role, "%_archived%"),
+      ),
+      orderBy: asc(messages.timestamp),
+      with: { user: true },
+    });
+  } else {
+    return [];
+  }
 }
 
 export function upsertMessage(message: typeof messages.$inferInsert) {
@@ -51,8 +63,9 @@ export async function getFeed(userId: string) {
   const history = await db.query.messages.findMany({
     where: and(
       eq(messages.userId, userId),
-      isNull(messages.agentId),
-      notLike(messages.role, "$_summarized$"),
+      isNull(messages.chatId),
+      isNull(messages.teamId),
+      notLike(messages.role, "%_summarized%"),
     ),
     orderBy: asc(messages.timestamp),
   });
@@ -64,7 +77,7 @@ export function getFeedByIds(userId: string, ids: string[]) {
   return db.query.messages.findMany({
     where: and(
       eq(messages.userId, userId),
-      isNull(messages.agentId),
+      isNull(messages.chatId),
       inArray(messages.id, ids),
     ),
     orderBy: [asc(messages.timestamp)],
@@ -76,7 +89,7 @@ export async function getAllMessages() {
     with: {
       messages: {
         where: and(
-          isNull(messages.agentId),
+          isNull(messages.chatId),
           notLike(messages.role, "%_summarized%"),
           notLike(messages.role, "%summary%"),
         ),
@@ -84,5 +97,12 @@ export async function getAllMessages() {
       },
     },
     columns: { id: true },
+  });
+}
+
+export async function getTeamMessages(teamId: string) {
+  return await db.query.messages.findMany({
+    where: eq(messages.teamId, teamId),
+    orderBy: asc(messages.timestamp),
   });
 }

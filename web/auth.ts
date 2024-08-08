@@ -8,18 +8,6 @@ import { z } from "zod";
 import { ip, userAgent } from "@/lib/request";
 import { attemptAuth } from "@aleria/db";
 
-class NotFoundError extends AuthError {
-  code = "User not found";
-}
-
-class InvalidLoginError extends AuthError {
-  code = "Invalid credentials";
-}
-
-class NoAccessError extends AuthError {
-  code = "No access";
-}
-
 export const {
   handlers: { GET, POST },
   auth,
@@ -71,5 +59,25 @@ export const {
         return null;
       },
     }),
+    // Zitadel({
+    //   issuer: process.env.ZITADEL_ISSUER,
+    //   clientId: process.env.ZITADEL_CLIENT_ID,
+    //   clientSecret: process.env.ZITADEL_CLIENT_SECRET,
+    //   authorization: {
+    //     params: {
+    //       scope: `openid email profile offline_access`,
+    //     },
+    //   },
+    //   async profile(profile) {
+    //     await db
+    //       .insert(users)
+    //       .values({ id: profile.sub, email: profile.email, password: "dummy" })
+    //       .onConflictDoUpdate({
+    //         target: users.id,
+    //         set: { email: profile.email },
+    //       });
+    //     return {};
+    //   },
+    // }),
   ],
 });

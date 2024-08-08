@@ -1,11 +1,13 @@
 import { and, count, desc, eq, inArray, ne } from "drizzle-orm";
+import { sql } from "drizzle-orm/sql/sql";
+import path from "path";
 import { cosineDistance } from "pgvector/drizzle-orm";
-import { db, docs, docsToAgents, docsToWorkspaces, type StrippedDoc } from "..";
+import { db, docs, docsToChats, type StrippedDoc } from "..";
 
-export async function getAgentDocs(
-  agentId: string | undefined,
+export async function getChatDocs(
+  chatId: string | undefined | null,
 ): Promise<StrippedDoc[]> {
-  if (agentId) {
+  if (chatId) {
     return await db
       .select({
         id: docs.id,
@@ -21,35 +23,13 @@ export async function getAgentDocs(
         createdAt: docs.createdAt,
         updatedAt: docs.updatedAt,
       })
-      .from(docsToAgents)
-      .innerJoin(docs, eq(docsToAgents.docId, docs.id))
-      .where(eq(docsToAgents.agentId, agentId))
+      .from(docsToChats)
+      .innerJoin(docs, eq(docsToChats.docId, docs.id))
+      .where(eq(docsToChats.chatId, chatId))
       .orderBy(docs.name, desc(docs.createdAt));
   } else {
     return [];
   }
-}
-
-export async function getWsDocs(workspaceId: string): Promise<StrippedDoc[]> {
-  return await db
-    .select({
-      id: docs.id,
-      name: docs.name,
-      kind: docs.kind,
-      etag: docs.etag,
-      versionId: docs.versionId,
-      runId: docs.runId,
-      userId: docs.userId,
-      parentDocId: docs.parentDocId,
-      summary: docs.summary,
-      filePath: docs.filePath,
-      createdAt: docs.createdAt,
-      updatedAt: docs.updatedAt,
-    })
-    .from(docsToWorkspaces)
-    .innerJoin(docs, eq(docsToWorkspaces.docId, docs.id))
-    .where(eq(docsToWorkspaces.workspaceId, workspaceId))
-    .orderBy(docs.name, desc(docs.createdAt));
 }
 
 export async function getUserDocs(
@@ -59,7 +39,7 @@ export async function getUserDocs(
     return await db.query.docs.findMany({
       where: and(
         eq(docs.userId, userId),
-        ne(docs.kind, "folder"),
+        // ne(docs.kind, "folder"),
         ne(docs.kind, "chunk"),
       ),
       orderBy: desc(docs.createdAt),
@@ -83,56 +63,111 @@ export async function getUserDocs(
   }
 }
 
-export async function getActiveAgentDocsCount(agentId: string) {
+export async function getAppDocs(appId: string): Promise<StrippedDoc[]> {
+  const parentDoc = await db.query.docs.findFirst({
+    where: eq(docs.id, appId),
+  });
+
+  if (parentDoc?.userId) {
+    const allDocs = await db.query.docs.findMany({
+      where: and(eq(docs.userId, parentDoc.userId), ne(docs.kind, "chunk")),
+      orderBy: desc(docs.createdAt),
+      columns: {
+        id: true,
+        name: true,
+        kind: true,
+        etag: true,
+        versionId: true,
+        runId: true,
+        userId: true,
+        parentDocId: true,
+        summary: true,
+        filePath: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    return allDocs.filter(
+      (doc) =>
+        doc.id === appId || doc?.filePath.startsWith(`${parentDoc?.filePath}/`),
+    );
+  } else return [];
+}
+
+export async function getUserDocList(userId: string) {
+  return await db.query.docs.findMany({
+    where: and(
+      eq(docs.userId, userId),
+      ne(docs.kind, "folder"),
+      ne(docs.kind, "chunk"),
+    ),
+    orderBy: desc(docs.createdAt),
+    columns: {
+      id: true,
+      name: true,
+      kind: true,
+      etag: true,
+      versionId: true,
+      summary: true,
+      runId: true,
+      userId: true,
+      parentDocId: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+}
+
+export async function getAppDocIds(appId: string) {
+  const parentDoc = await db.query.docs.findFirst({
+    where: eq(docs.id, appId),
+  });
+
+  if (parentDoc?.userId) {
+    const allDocs = await db.query.docs.findMany({
+      where: and(eq(docs.userId, parentDoc.userId), ne(docs.kind, "folder")),
+      orderBy: desc(docs.createdAt),
+      columns: {
+        id: true,
+        filePath: true,
+      },
+    });
+
+    return allDocs.filter(
+      (doc) =>
+        doc.id === appId || doc?.filePath.startsWith(`${parentDoc?.filePath}/`),
+    );
+  } else return [];
+}
+
+export async function getActiveChatsCount(chatId: string) {
   return await db
     .select({
       count: count(),
     })
-    .from(docsToAgents)
-    .innerJoin(docs, eq(docsToAgents.docId, docs.id))
-    .where(and(eq(docsToAgents.agentId, agentId)));
+    .from(docsToChats)
+    .innerJoin(docs, eq(docsToChats.docId, docs.id))
+    .where(and(eq(docsToChats.chatId, chatId)));
 }
 
 export async function setDocActive(
-  { agentId, docId }: { agentId: string; docId: string },
+  { chatId, docId }: { chatId: string; docId: string },
   flag: boolean,
 ) {
   if (flag) {
     await db
-      .insert(docsToAgents)
-      .values({ docId, agentId })
+      .insert(docsToChats)
+      .values({ docId, chatId })
       .onConflictDoNothing();
   } else {
     await db
-      .delete(docsToAgents)
-      .where(
-        and(eq(docsToAgents.docId, docId), eq(docsToAgents.agentId, agentId)),
-      );
+      .delete(docsToChats)
+      .where(and(eq(docsToChats.docId, docId), eq(docsToChats.chatId, chatId)));
   }
 }
 
-export async function setWsDocActive(
-  { workspaceId, docId }: { workspaceId: string; docId: string },
-  flag: boolean,
-) {
-  if (flag) {
-    await db
-      .insert(docsToWorkspaces)
-      .values({ docId, workspaceId })
-      .onConflictDoNothing();
-  } else {
-    await db
-      .delete(docsToWorkspaces)
-      .where(
-        and(
-          eq(docsToWorkspaces.docId, docId),
-          eq(docsToWorkspaces.workspaceId, workspaceId),
-        ),
-      );
-  }
-}
-
-export async function deleteDoc(docId: string, agentId: string) {
+export async function deleteDoc(docId: string) {
   const deleteNested = async (nestedIds: string[]) => {
     const nested = await db.query.docs.findMany({
       where: inArray(docs.parentDocId, nestedIds),
@@ -143,8 +178,8 @@ export async function deleteDoc(docId: string, agentId: string) {
       await deleteNested(nestedIds);
       await db.transaction(async (tx) => {
         await tx
-          .delete(docsToAgents)
-          .where(inArray(docsToAgents.docId, nestedIds));
+          .delete(docsToChats)
+          .where(inArray(docsToChats.docId, nestedIds));
         await tx.delete(docs).where(inArray(docs.id, nestedIds));
       });
     }
@@ -156,16 +191,103 @@ export async function deleteDoc(docId: string, agentId: string) {
   if (nested.length > 0) {
     const nestedIds = nested.map((child) => child.id);
     await deleteNested(nestedIds);
-    await db.delete(docsToAgents).where(inArray(docsToAgents.docId, nestedIds));
+    await db.delete(docsToChats).where(inArray(docsToChats.docId, nestedIds));
     await db.delete(docs).where(inArray(docs.id, nestedIds));
   }
 
-  await db.delete(docsToAgents).where(eq(docsToAgents.docId, docId));
+  await db.delete(docsToChats).where(eq(docsToChats.docId, docId));
   await db.delete(docs).where(eq(docs.id, docId));
 }
 
-export async function clearActiveDocs(agentId: string) {
-  await db.delete(docsToAgents).where(eq(docsToAgents.agentId, agentId));
+export async function renameDoc(docId: string, name: string, newPath: string) {
+  const renameNested = async (nestedIds: string[]) => {
+    const nested = await db.query.docs.findMany({
+      where: inArray(docs.parentDocId, nestedIds),
+    });
+    if (nested.length > 0) {
+      const nestedIds = nested.map((child) => child.id);
+
+      await renameNested(nestedIds);
+      await db
+        .update(docs)
+        .set({
+          filePath: newPath,
+          name: sql`CONCAT(substring(${docs.name}::text from 1 for position(' of ' in ${docs.name}::text) + 3), ${name}::text, substring(${docs.name}::text from position('.' in ${docs.name}::text)))`,
+        })
+        .where(inArray(docs.id, nestedIds));
+    }
+  };
+
+  const nested = await db.query.docs.findMany({
+    where: eq(docs.parentDocId, docId),
+  });
+  if (nested.length > 0) {
+    const nestedIds = nested.map((child) => child.id);
+    await renameNested(nestedIds);
+    await db
+      .update(docs)
+      .set({
+        filePath: newPath,
+        name: sql`CONCAT(substring(${docs.name}::text from 1 for position(' of ' in ${docs.name}::text) + 3), ${name}::text, substring(${docs.name}::text from position('.' in ${docs.name}::text)))`,
+      })
+      .where(inArray(docs.id, nestedIds));
+  }
+
+  const originalDoc = await db.query.docs.findFirst({
+    where: eq(docs.id, docId),
+  });
+  if (originalDoc && originalDoc?.name) {
+    const ext = path.parse(originalDoc.name).ext.toLowerCase();
+    await db
+      .update(docs)
+      .set({ name: `${name}${ext}`, filePath: newPath })
+      .where(eq(docs.id, docId));
+  }
+}
+
+export async function moveDoc(docId: string, path: string) {
+  const moveNested = async (nestedIds: string[]) => {
+    const nested = await db.query.docs.findMany({
+      where: inArray(docs.parentDocId, nestedIds),
+    });
+    if (nested.length > 0) {
+      const nestedIds = nested.map((child) => child.id);
+
+      await moveNested(nestedIds);
+      await db
+        .update(docs)
+        .set({
+          filePath: sql`CONCAT(${path}::text, '/', ${docs.name}::text)`,
+        })
+        .where(inArray(docs.id, nestedIds));
+    }
+  };
+
+  const nested = await db.query.docs.findMany({
+    where: eq(docs.parentDocId, docId),
+  });
+
+  if (nested.length > 0) {
+    const nestedIds = nested.map((child) => child.id);
+    await moveNested(nestedIds);
+    await db
+      .update(docs)
+      .set({
+        filePath: sql`CONCAT(${path}::text, '/', ${docs.name}::text)`,
+      })
+      .where(inArray(docs.id, nestedIds));
+  }
+
+  await db
+    .update(docs)
+    .set({
+      filePath: sql`CONCAT(${path}::text, '/', ${docs.name}::text)`,
+    })
+    .where(eq(docs.id, docId));
+}
+
+export async function clearActiveDocs(chatId: string) {
+  await db.delete(docsToChats).where(eq(docsToChats.chatId, chatId));
 }
 
 export function findDoc(nodeId: string) {
@@ -196,14 +318,31 @@ export async function getDocsByVector(
   }
 }
 
-export async function addAgentDocs(agentId: string, docId: string) {
+export async function addChatDocs(chatId: string, docId: string) {
   try {
-    await db.insert(docsToAgents).values({
-      agentId,
+    await db.insert(docsToChats).values({
+      chatId,
       docId,
     });
   } catch (err) {
     console.log(err);
     throw err;
+  }
+}
+
+export async function getFolderDocs(folderName: string | null, userId: string) {
+  try {
+    if (folderName) {
+      const documents = await db.query.docs.findMany({
+        where: eq(docs.userId, userId),
+      });
+      return documents.map((doc) => {
+        if (doc?.name && doc?.filePath.startsWith(`${folderName}/`)) {
+          return doc.name;
+        }
+      });
+    }
+  } catch (err) {
+    console.log("error getting folder docs: ", { err });
   }
 }
