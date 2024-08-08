@@ -37,4 +37,8 @@ if (process.env.NODE_ENV === "production") {
   dbInstance = global.dbInstance;
 }
 
+export function disconnect() {
+  return client.end();
+}
+
 export default dbInstance;

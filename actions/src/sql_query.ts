@@ -1,6 +1,6 @@
-import { client as clickhouse } from "@aleria/actions/src/utils/clickhouse";
 import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
+import { clickhouse } from "@aleria/db";
 import { format } from "date-fns";
 
 const currentDate = format(new Date(), "MMMM yyyy");
@@ -18,7 +18,7 @@ export const sql_query = createAction({
     const logger = ulogger({ id: userId });
 
     try {
-      const result = await clickhouse.query({
+      const result = await clickhouse.client.query({
         query: decodeURIComponent(params.query as string),
       });
 

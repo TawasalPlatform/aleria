@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npm run migrate && next start",
+    "start": "npm run migrate && npm run clickhouse-migrate && next start",
     "lint": "next lint",
+    "clickhouse-migrate": "npm run clickhouse-migrate -w @aleria/db",
     "migrate": "npm run migrate -w @aleria/db"
   },
   "dependencies": {

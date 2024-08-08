@@ -6,7 +6,8 @@
     "migrate": "node ./migrate.mjs",
     "create-migration": "npx drizzle-kit check && npx drizzle-kit generate",
     "drop-migration": "npx drizzle-kit drop",
-    "db-push": "npx drizzle-kit push"
+    "db-push": "npx drizzle-kit push",
+    "clickhouse-migrate": "tsx --env-file=.env ./clickhouse/migrate"
   },
   "exports": {
     ".": {
