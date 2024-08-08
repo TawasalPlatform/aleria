@@ -1,53 +1,34 @@
 "use server";
 
 import { extractColumnsFromQuery } from "@/app/(main)/logs/utils/columns";
-import { explodeFilters, Filter } from "@/app/(main)/logs/utils/filters";
+import { explodeFilters } from "@/app/(main)/logs/utils/filters";
 import { extractPaging } from "@/app/(main)/logs/utils/paging";
-import { Log } from "@/types/common";
-import { clickhouse } from "@aleria/db";
-// import { getAllLogs } from "@aleria/db";
-// import { addLogsFilter, getAllLogs } from "@aleria/db";
-
-async function logs(filters: Filter[], limit: number, offset: number) {
-  const query = `
-      SELECT *
-      FROM logs
-      ${
-        filters.length
-          ? `
-        WHERE (
-          ${filters
-            .map(
-              ([key, operator, value]) => `
-            ${key} ${operator} ${value}
-          `,
-            )
-            .join("AND")}
-        )
-        `
-          : ""
-      }
-      ORDER BY timestamp DESC
-      LIMIT ${limit}
-      OFFSET ${offset}
-    `;
-  console.log("logs query", query);
-
-  const result = await clickhouse.client.query({
-    query,
-  });
-  return (await result.json<Log>()).data;
-}
+import { addLogsFilter, getAllLogs } from "@aleria/db";
+import { sql } from "drizzle-orm";
 
 export async function getLogs(rawQuery?: string[]) {
   try {
-    const columns = extractColumnsFromQuery(rawQuery);
+    const dbQuery = getAllLogs();
+
+    if (rawQuery?.length) {
+      const explodedFilters = explodeFilters(rawQuery.map(decodeURIComponent));
+      console.log("Exploded filters", explodedFilters);
+
+      const dbFilters = explodedFilters.map(([key, operator, value]) => {
+        return sql.raw(`${key} ${operator} ${value}`);
+      });
+      if (dbFilters.length > 0) addLogsFilter(dbQuery, dbFilters);
+    }
 
     const { limit, offset } = extractPaging(rawQuery);
+    dbQuery.limit(limit);
+    dbQuery.offset(offset);
 
-    const filters = explodeFilters(rawQuery?.map(decodeURIComponent) ?? []);
+    console.log("logs query", dbQuery.toSQL());
+    const columns = extractColumnsFromQuery(rawQuery);
 
-    const data = await logs(filters, limit, offset);
+    const data = await dbQuery.execute();
+
     return {
       logs: data,
       columns,

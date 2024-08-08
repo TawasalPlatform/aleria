@@ -1,5 +1,4 @@
-import { client as clickhouse } from "@aleria/actions/src/utils/clickhouse";
-import { nanoid } from "nanoid";
+import { db, logs } from "@aleria/db";
 import os from "os";
 import type { User } from "./types";
 
@@ -11,25 +10,16 @@ export const insert = async (
   },
   user?: User,
 ) => {
-  try {
-    const values = {
-      id: nanoid(),
-      ...log,
-      extra: {
-        ...log.extra,
-        ...otherExtra(user),
-      },
-      timestamp: Math.floor(Date.now() / 1000),
-    };
+  const values = {
+    ...log,
+    extra: {
+      ...log.extra,
+      ...otherExtra(user),
+    },
+    timestamp: new Date().toISOString(),
+  };
 
-    await clickhouse.insert({
-      table: "logs",
-      values: values,
-      format: "JSON",
-    });
-  } catch (e) {
-    console.error("[logger] Cannot insert log", log, e);
-  }
+  db.insert(logs).values(values).execute();
 
   return { success: true };
 };

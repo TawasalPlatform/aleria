@@ -20,8 +20,10 @@
     "typescript": "^5.0.0"
   },
   "dependencies": {
+    "@aleria/ws": "*",
     "@aleria/db": "*",
-    "clickhouse-migrations": "^0.1.14",
+    "@clickhouse/client": "^1.4.0",
+    "@clickhouse/client-common": "^1.4.0",
     "dotenv": "^16.4.5",
     "hono": "^4.4.3",
     "jsonwebtoken": "^9.0.2",
