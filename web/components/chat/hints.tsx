@@ -4,7 +4,7 @@ import Image from "next/image";
 const hintsContent = [
   {
     title: "what is aleria v8",
-    description: "and what makes you executive level ai",
+    description: "and why aleria executive level ai",
   },
   // {
   //   title: "search online",
@@ -44,7 +44,7 @@ export const Hints = ({
             }}
           >
             <h3>{hint.title}</h3>
-            <p className="text-foreground truncate text-sm font-light opacity-50">
+            <p className="text-foreground text-sm font-light opacity-50">
               {hint.description}
             </p>
           </button>
