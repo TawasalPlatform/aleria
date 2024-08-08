@@ -67,7 +67,11 @@ export function Workspace({
             <div className="flex gap-1.5">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button size="icon" variant="ghost">
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="hover:bg-background hover:text-blue-500"
+                  >
                     <UserPlus2 size={16} />
                   </Button>
                 </DropdownMenuTrigger>
