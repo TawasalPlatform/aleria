@@ -121,6 +121,7 @@ export const useChat = ({
   useSocketOn("message_stream-chunk", (chunk: MessageChunk) => {
     if ((chatId && chunk.chatId === chatId) || feed || teamId) {
       onToken?.(chunk.token);
+      setLoading(true);
 
       setMessages((oldMessages) => {
         const messages = [...oldMessages];
