@@ -11,8 +11,9 @@ import {
 import { handleCopyClick } from "@/app/(main)/workspaces/copy-link";
 import { Alert } from "@/components/chat/alert";
 import { Button } from "@/components/ui/button";
-import { GemIcon, Link, Trash2, Undo2 } from "lucide-react";
+import { Copy, GemIcon, Link, Trash2, Undo2 } from "lucide-react";
 
+import { copyToClipboard } from "@/lib/utils";
 import { type Workspace } from "@/types/common";
 import { Step } from "@aleria/db";
 
@@ -32,12 +33,22 @@ export default function WorkspaceResult({
 
       <div className="sticky top-12 h-fit basis-2/5">
         <Plan workspace={workspace} />
-        <Button
-          onClick={() => handleCopyClick("public", workspace.id)}
-          className="mb-2 w-full gap-1"
-        >
-          <Link size={18} /> copy public link
-        </Button>
+
+        <div className="flex flex-col sm:flex-row sm:gap-2">
+          <Button
+            onClick={() => handleCopyClick("public", workspace.id)}
+            className="mb-2 w-full gap-1"
+          >
+            <Link size={18} /> copy public link
+          </Button>
+          <Button
+            onClick={() => copyToClipboard(workspace.result!)}
+            className="mb-2 w-full gap-1"
+            variant="outline"
+          >
+            <Copy size={18} /> copy result
+          </Button>
+        </div>
         <div className="flex flex-col sm:flex-row sm:gap-2">
           <Alert
             btn={
