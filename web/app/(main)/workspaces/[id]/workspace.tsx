@@ -31,7 +31,6 @@ import {
   UserPlus2,
 } from "lucide-react";
 
-import { PlanAccordion } from "@/app/(main)/workspaces/[id]/plan-accordion";
 import { handleCopyClick } from "@/app/(main)/workspaces/copy-link";
 import Link from "next/link";
 
@@ -123,12 +122,10 @@ export function Workspace({
         </div>
       </header>
 
-      <div className="flex flex-col gap-4 overflow-y-auto px-4 md:container md:h-full md:flex-row">
-        <section className="hidden w-full flex-col overflow-y-auto pt-2 md:flex md:basis-2/5">
+      <div className="flex h-full flex-col-reverse gap-4 overflow-y-auto px-4 md:container md:flex-row">
+        <section className="w-full shrink-0 flex-col overflow-y-auto pt-2 md:basis-2/5">
           <Plan workspace={workspace} sources={sources} />
         </section>
-
-        <PlanAccordion workspace={workspace} sources={sources} />
 
         {workspace.steps.length > 0 && (
           <section className="flex flex-col overflow-y-auto md:h-full md:basis-3/5">

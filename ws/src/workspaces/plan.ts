@@ -8,7 +8,6 @@ import {
   type ServerToClientEvents,
 } from "@aleria/db";
 
-import { getWorkspaceActionPrompt } from "@aleria/actions/src/workspaces";
 import { get as getChat } from "@aleria/ws/src/chat/parser";
 import { eq } from "drizzle-orm";
 import { io } from "../";
@@ -53,10 +52,6 @@ export const onPlan =
           docs: sources,
           strategy: await getStrategy(workspace?.strategyId),
         }),
-      },
-      {
-        role: "system",
-        content: await getWorkspaceActionPrompt(workspaceId),
       },
       { role: "user", content: prompt },
     ];

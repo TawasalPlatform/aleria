@@ -186,7 +186,7 @@ export function Plan({
           )}
 
           {workspace.steps.length < 1 && status === "finished" && (
-            <div className="fixed bottom-4 z-[9999] flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
+            <div className="flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
               <Button
                 onClick={reload}
                 size="icon"

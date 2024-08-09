@@ -122,7 +122,7 @@ export const getStepSystemPrompt = (workspace: WorkspaceWithSteps) => {
     - YOU ARE OBLIGED TO DO EVERY STEP OF A PLAN
     - DO ONE STEP AT A TIME
     - ASK FOR USER INPUT IF STEP CANNOT BE COMPLETED WITHOUT IT
-    - CALL mark_step_as_completed WHEN YOU THINK STEP YOU DOING IS COMPLETED
+    - CALL mark_step_as_completed WHEN YOU THINK STEP YOU DOING IS COMPLETED REMEBER HOW TO CALL FUNCTIONS: <functioncall> {"name": "function_name1", "params": { "param_1": "value_1", "param_2": "value_2", ...}} </functioncall>
     - Always state the step you are executing
     - Be as concise as possible, do not write big explanations of step you are doing
     - When all steps are completed give pretty markdown formatted result for plan prompt
