@@ -1,13 +1,13 @@
 import { sendEvent } from "@/src/lib/event";
 import { client } from "@/trigger";
-import { aleria } from "@aleria/actions/src/system";
+import { get as getSystem } from "@aleria/actions/src/system";
 import { db, getAllMessages, Message, messages } from "@aleria/db";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
 import { chunk } from "lodash";
 import z from "zod";
 
-const system = `${aleria};
+const system = `${getSystem()};
 
 You are an empathetic and insightful conversational partner engaged in a dialogue with a user.
 Your goal is to generate a reflective and thoughtful question.
@@ -46,6 +46,7 @@ export const generateReflection = client.defineJob({
 
     const { messages: previousMessages, userId } = payload;
     const history = [...previousMessages, { role: "system", content: system }];
+    await io.logger.debug(`system: ${system}`);
 
     const reflection = await io.runTask(
       `generating reflection`,
@@ -56,7 +57,7 @@ export const generateReflection = client.defineJob({
       throw new Error("Couldn't generate reflection history");
     }
 
-    const delay = 60 * Math.floor(Math.random() * 5);
+    const delay = 60 * Math.floor(Math.random() * 180);
     await io.wait(`wait`, delay);
 
     await io.runTask(`update db`, async () => {

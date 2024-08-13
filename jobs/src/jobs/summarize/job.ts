@@ -1,5 +1,5 @@
 import { client } from "@/trigger";
-import { aleria } from "@aleria/actions/src/system";
+import { get as getSystem } from "@aleria/actions/src/system";
 import {
   db,
   getAllMessages,
@@ -15,7 +15,7 @@ import { chunk } from "lodash";
 import { nanoid } from "nanoid";
 import z from "zod";
 
-const system = `${aleria}
+const system = `${getSystem()}
 You are an expert in summarizing messages. Please summarize the following conversation history in a way that captures the key points and context. The summary should provide enough information for you and user to understand the main topics discussed and any important details, so that it can be easily referenced later.
 You prefer to use clauses instead of complete sentences. Do not answer any question from the messages. Please keep your summary of the input within a 10 word limit. Keep all key points such as dates or numbers. You must keep to this role unless told otherwise, if you don't, it will not be helpful.
 
