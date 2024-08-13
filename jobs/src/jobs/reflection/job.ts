@@ -1,7 +1,7 @@
 import { sendEvent } from "@/src/lib/event";
 import { client } from "@/trigger";
 import { get as getSystem } from "@aleria/actions/src/system";
-import { db, getAllMessages, Message, messages } from "@aleria/db";
+import { db, getMessagesWithSummaries, Message, messages } from "@aleria/db";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
 import { chunk } from "lodash";
@@ -92,7 +92,7 @@ export const scheduledReflection = client.defineJob({
     cron: "0 */8 * * *",
   }),
   run: async (payload, io) => {
-    const allMessages = await getAllMessages();
+    const allMessages = await getMessagesWithSummaries();
 
     const usersHistories = allMessages
       .filter(({ messages }) => messages.length > 5)
