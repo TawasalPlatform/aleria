@@ -37,12 +37,12 @@ export default async function DataroomApp({
   }
 
   return (
-    <main className="flex h-full">
-      <div className="flex flex-col gap-4 overflow-y-auto px-4 md:container md:flex-row">
-        <div className="flex basis-1/5 md:basis-2/5">
+    <main className="flex flex-col">
+      <div className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
+        <div className="sticky h-max basis-2/5 md:top-12">
           <Dataroom docList={docList} userId={user.id} chatId={params.id} />
         </div>
-        <div className="basis-4/5 overflow-y-auto md:h-screen md:basis-3/5">
+        <div className="basis-4/5 md:basis-3/5">
           {chat && (
             <SelectProvider>
               <Chat

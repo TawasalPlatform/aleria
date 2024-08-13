@@ -24,9 +24,9 @@ export default async function CalendarEvent({
   const chatDocs = await getChatDocs(event.chatId);
 
   return (
-    <main className="flex h-screen flex-col pt-10">
-      <section className="flex flex-col overflow-y-auto px-4 md:container md:h-full md:flex-row md:gap-4">
-        <div className="sticky top-0 flex flex-col md:basis-2/5">
+    <main className="flex flex-col">
+      <div className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
+        <section className="h-max w-full shrink-0 basis-2/5 flex-col md:sticky md:top-12 md:basis-2/5">
           {event && (
             <DroApp
               user={user}
@@ -36,8 +36,8 @@ export default async function CalendarEvent({
               docList={docList}
             />
           )}
-        </div>
-        <section className="flex h-screen flex-col overflow-y-auto md:h-full md:basis-3/5">
+        </section>
+        <section className="flex flex-col md:h-full md:basis-3/5">
           {chat && initialMessages && (
             <SelectProvider>
               <Chat
@@ -50,7 +50,7 @@ export default async function CalendarEvent({
             </SelectProvider>
           )}
         </section>
-      </section>
+      </div>
     </main>
   );
 }

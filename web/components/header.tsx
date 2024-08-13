@@ -191,7 +191,7 @@ export function Header({
   const pathname = usePathname();
 
   return (
-    <header className="bg-background/80 fixed left-0 right-0 top-0 z-50 backdrop-blur-lg">
+    <header className="bg-background fixed left-0 right-0 top-0 z-50">
       <div className="flex w-screen items-center justify-between px-0 md:container md:px-5">
         <Menubar className="rounded-none border-none bg-transparent">
           <MenubarMenu>

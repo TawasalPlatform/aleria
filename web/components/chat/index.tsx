@@ -149,17 +149,12 @@ export function Chat({
   ) as Record<string, ExtendedMessage[]>;
 
   return (
-    <div
-      className={cn(
-        "relative flex h-full grow flex-col",
-        !noTextarea && "pt-5",
-      )}
-    >
+    <div className={cn("relative flex h-full grow flex-col")}>
       <div
         className={cn(
           "flex grow flex-col justify-end gap-3",
           !noContainer && "px-4 md:container",
-          !noTextarea && "pb-4 pt-12",
+          !noTextarea && "pb-4",
         )}
       >
         {!messages.length ? (
