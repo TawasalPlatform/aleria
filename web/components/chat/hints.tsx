@@ -4,7 +4,7 @@ import Image from "next/image";
 const hintsContent = [
   {
     title: "what is aleria v8",
-    description: "and why aleria executive level ai",
+    description: "and why aleria is executive level ai",
   },
   // {
   //   title: "search online",

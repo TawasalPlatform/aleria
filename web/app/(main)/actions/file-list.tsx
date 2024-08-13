@@ -34,18 +34,10 @@ export const FileList = ({
 
   const isLoading = !result?.data;
   const loadingTitle = `Retrieving files list..`;
-  const resultTitle = `Dataroom files list:`;
 
   return (
     <div className="flex max-w-[655px] flex-col gap-2">
-      <LoaderOrTitle
-        isLoading={isLoading}
-        loadingTitle={loadingTitle}
-        resultTitle={resultTitle}
-        resultIcon={
-          ChevronRight as React.ComponentType<{ size: number }> | null
-        }
-      />
+      <LoaderOrTitle isLoading={isLoading} loadingTitle={loadingTitle} />
 
       {result?.data && (
         <div className="grid grid-cols-2 gap-2 md:grid-cols-3">

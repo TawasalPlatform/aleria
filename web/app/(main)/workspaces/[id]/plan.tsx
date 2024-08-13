@@ -125,7 +125,7 @@ export function Plan({
 
   return (
     <div className={cn("flex flex-col", className)}>
-      <header className="bg-background ticky top-0 mb-1">
+      <header className="bg-background mb-1">
         <h2 className="text-xl font-medium">Plan</h2>
       </header>
 
@@ -223,9 +223,6 @@ export function Plan({
               <AccordionTrigger className="flex items-center pr-3 text-left align-middle hover:no-underline">
                 <header>
                   <h2 className="mb-1 text-xl font-medium">Sources</h2>
-                  <p className="text-muted-foreground/50 text-sm">
-                    Only these sources will be used in workspace
-                  </p>
                 </header>
               </AccordionTrigger>
               <AccordionContent>

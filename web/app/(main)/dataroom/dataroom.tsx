@@ -6,6 +6,7 @@ import { createNewFolder, ingestUrls } from "@/app/(main)/dataroom/actions";
 import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
 import Search from "@/app/(main)/dataroom/search";
 import { Upload } from "@/app/(main)/dataroom/upload";
+import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import {
   ContextMenuContent,
@@ -23,7 +24,6 @@ import {
   Link as LinkIcon,
   UserPlus2,
 } from "lucide-react";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
@@ -38,7 +38,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
   const pathname = usePathname();
-  const currentFolder = docList.find(({ id }) => id === chatId);
+  const chat = docList.find(({ id }) => id === chatId);
   const folderContent = chatId
     ? docList.filter(({ id }) => id !== chatId)
     : docList;
@@ -83,34 +83,29 @@ export function Dataroom({ docList, chatId, userId }: Props) {
     toast.success("Invite link copied!");
   };
 
+  const basePath = [
+    {
+      href: "/dataroom",
+      title: "dataroom",
+      className: !chat?.id ? "inline-block" : "",
+    },
+  ];
+
+  const paths = chat?.id ? [...basePath, { title: chat.name! }] : basePath;
+
   return (
-    <main className="flex w-full justify-center pt-10 md:h-full md:flex-row md:gap-4">
+    <main className="flex w-full justify-center md:h-full md:flex-row md:gap-4">
       <div className="w-full pb-4 md:h-full">
-        <header className="mb-2 flex items-center justify-between py-3 align-middle">
-          {chatId ? (
-            <>
-              <h1 className="line-clamp-1 text-2xl font-semibold">
-                <Link href={`/dataroom`} className="text-primary">
-                  data room
-                </Link>{" "}
-                / {currentFolder?.name}
-              </h1>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="hover:bg-background rounded-full hover:text-blue-500"
-                onClick={handleCopyClick}
-              >
-                <UserPlus2 size={16} />
-              </Button>
-            </>
-          ) : (
-            <h1 className="line-clamp-1 py-0.5 text-2xl font-semibold">
-              <Link href={`/dataroom`} className="text-primary">
-                data room
-              </Link>
-            </h1>
-          )}
+        <header className="flex items-center justify-between align-middle md:mb-2 md:pb-2">
+          <HeaderTitle paths={paths} />
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => handleCopyClick()}
+            className="hover:bg-background hover:text-blue-500"
+          >
+            <UserPlus2 size={18} />
+          </Button>
         </header>
 
         <div className="bg-background top-0 z-10">
@@ -141,7 +136,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
             <Upload
               withTitle
               userId={userId}
-              defaultPath={currentFolder?.name}
+              defaultPath={chat?.name}
               chatId={chatId}
             />
           </div>
@@ -149,29 +144,25 @@ export function Dataroom({ docList, chatId, userId }: Props) {
 
         <ContextMenu>
           <ContextMenuTrigger>
-            <div className="pb-32">
-              {transformToHierarchy(
-                filteredDocs().map((doc) => ({
-                  ...doc,
-                  filePath: doc.filePath.split("/").slice(1).join("/"),
-                })),
-                chatId,
-              ).map((node, index) => (
-                <AdvancedDocList
-                  key={index}
-                  node={node}
-                  chatId={chatId}
-                  userId={userId}
-                />
-              ))}
-            </div>
+            {transformToHierarchy(
+              filteredDocs().map((doc) => ({
+                ...doc,
+                filePath: doc.filePath.split("/").slice(1).join("/"),
+              })),
+              chatId,
+            ).map((node, index) => (
+              <AdvancedDocList
+                key={index}
+                node={node}
+                chatId={chatId}
+                userId={userId}
+              />
+            ))}
           </ContextMenuTrigger>
           <ContextMenuContent>
             <ContextMenuItem
               className="flex gap-2"
-              onClick={() =>
-                createNewFolder(userId, chatId, currentFolder?.name)
-              }
+              onClick={() => createNewFolder(userId, chatId, chat?.name)}
             >
               <FolderPlus size={20} /> Create new folder
             </ContextMenuItem>

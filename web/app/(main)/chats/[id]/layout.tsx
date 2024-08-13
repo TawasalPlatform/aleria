@@ -12,15 +12,11 @@ export default async function ChatLayout({
   const chats = await getChatsList();
 
   return (
-    <main className="flex h-screen flex-col pt-10">
-      <div className="flex flex-col overflow-y-auto px-4 md:container md:h-full md:flex-row md:gap-4">
-        <div className="md:basis-2/5">
-          {chat && <Sidebar user={user} chat={chat} chats={chats} hidden />}
-        </div>
-        <section className="flex h-screen flex-col overflow-y-auto md:h-full md:basis-3/5">
-          {children}
-        </section>
+    <main className="flex min-h-screen flex-col px-4 md:container md:flex-row md:gap-4">
+      <div className="bg-background sticky top-0 z-10 overflow-y-auto pt-12 md:h-screen md:basis-2/5">
+        {chat && <Sidebar user={user} chat={chat} chats={chats} hidden />}
       </div>
+      <section className="flex grow flex-col md:basis-3/5">{children}</section>
     </main>
   );
 }

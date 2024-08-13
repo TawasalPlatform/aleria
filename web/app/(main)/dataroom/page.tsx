@@ -7,8 +7,13 @@ export default async function DataroomPage() {
   const docList = await getUserDocs(user.id);
 
   return (
-    <main className="px-4 md:container">
-      <Dataroom docList={docList} userId={user.id} />
+    <main className="flex flex-col">
+      <div className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
+        <div className="h-max basis-2/5">
+          <Dataroom docList={docList} userId={user.id} />
+        </div>
+        <section className="flex flex-col md:h-full md:basis-3/5"></section>
+      </div>
     </main>
   );
 }

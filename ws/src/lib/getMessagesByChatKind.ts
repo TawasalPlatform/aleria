@@ -47,7 +47,7 @@ export async function getMessagesByChatKind(req: BaseRequest) {
     content: getSystemPrompt(),
   };
 
-  const messages = [...req.messages, actions, system, message];
+  const messages = [actions, system, ...req.messages, message];
 
   return messages;
 }

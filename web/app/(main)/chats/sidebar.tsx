@@ -2,6 +2,7 @@
 
 import { createNewChat } from "@/app/actions";
 import TryFeedBanner from "@/components/banners/try-feed";
+import { HeaderTitle } from "@/components/header-title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { revalidateChats } from "@/lib/chat/revalidate";
@@ -9,7 +10,7 @@ import { useSocketOn } from "@/lib/socket/client";
 import { cn, copyToClipboard } from "@/lib/utils";
 import { Chat, User } from "@aleria/db";
 import { groupBy } from "lodash";
-import { Check, Pen, Star, StarOff, UserPlus2, X } from "lucide-react";
+import { Check, Pen, Plus, Star, StarOff, UserPlus2, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -89,10 +90,10 @@ function Item({
           </div>
         </form>
       ) : (
-        <>
+        <div className="flex w-full justify-between">
           <Link
             href={`/chats/${chat.id}`}
-            className={cn("block py-2", isActive && "font-medium")}
+            className={cn("block grow py-2", isActive && "font-medium")}
           >
             {chat.name}
           </Link>
@@ -139,7 +140,7 @@ function Item({
               </Badge>
             )}
           </div>
-        </>
+        </div>
       )}
     </li>
   );
@@ -162,18 +163,27 @@ export default function Sidebar({
   const pathname = usePathname();
   const pinned = chats.filter(({ isPinned }) => !!isPinned);
 
+  const basePath = [
+    {
+      href: "/chats",
+      title: "notes",
+      className: !chat?.id ? "inline-block" : "",
+    },
+  ];
+  const paths = chat?.id ? [...basePath, { title: chat.name! }] : basePath;
+
   return (
     <>
-      <header className="flex items-center justify-between py-3 align-middle md:mb-2">
-        <h1 className="line-clamp-1 text-2xl font-semibold">
-          <Link href="/chats" className="text-primary">
-            notes
-          </Link>
-          {chat && " / "}
-          {chat?.name}
-        </h1>
-        <Button variant="outline" size="sm" onClick={() => createNewChat()}>
-          create note
+      <header className="flex items-center justify-between align-middle md:mb-2 md:pb-2">
+        <HeaderTitle paths={paths} />
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => createNewChat()}
+          className="hover:bg-background hover:text-primary"
+        >
+          <Plus size={18} />
         </Button>
       </header>
       {pinned?.length > 0 && (
