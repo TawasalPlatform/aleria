@@ -56,8 +56,8 @@ export const generateReflection = client.defineJob({
       throw new Error("Couldn't generate reflection history");
     }
 
-    const delay = Math.floor(Math.random() * 180);
-    await io.wait(`wait for reflection delay: ${delay}`, 60 * delay);
+    const delay = 60 * Math.floor(Math.random() * 5);
+    await io.wait(`wait`, delay);
 
     await io.runTask(`update db`, async () => {
       const result = await db.insert(messages).values({
