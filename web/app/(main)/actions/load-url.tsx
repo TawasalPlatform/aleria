@@ -30,7 +30,7 @@ export const LoadUrl = ({
     const loadingTitle = `Loading content from ${domain}...`;
 
     return (
-      <div className="flex max-w-[655px] flex-col gap-1">
+      <div className="flex w-full max-w-[655px] flex-col gap-1">
         <LoaderOrTitle
           isLoading={isLoading}
           loadingTitle={loadingTitle}
@@ -48,7 +48,7 @@ export const LoadUrl = ({
             title={result.title}
           >
             {result.title && (
-              <h4 className="dark:text-primary truncate">{result.title}</h4>
+              <h4 className="dark:text-primary line-clamp-1">{result.title}</h4>
             )}
             {result.description && (
               <p className="text-sm">{result.description}</p>

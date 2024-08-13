@@ -56,6 +56,30 @@ services:
               count: all
               capabilities: [gpu]
 
+  aleria-tools:
+    restart: always
+    build:
+      context: ./tools
+      # target: runner
+    env_file:
+      - ./tools/.env
+    ports:
+      - 9999:9999
+    depends_on:
+      - aleria-db
+    networks:
+      - aleria
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+      - ./logs:/app/logs
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
   aleria-ws:
     restart: always
     build:
