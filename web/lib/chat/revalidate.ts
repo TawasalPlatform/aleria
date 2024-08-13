@@ -6,6 +6,10 @@ export async function revalidateChat(chatId: string) {
   revalidatePath(`/chats/${chatId}`);
 }
 
+export async function revalidateChats() {
+  revalidatePath(`/chats`);
+}
+
 export async function revalidateDataroom() {
   revalidatePath(`/dataroom`);
 }

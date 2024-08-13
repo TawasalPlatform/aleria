@@ -4,6 +4,8 @@ import { createNewChat } from "@/app/actions";
 import TryFeedBanner from "@/components/banners/try-feed";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { revalidateChats } from "@/lib/chat/revalidate";
+import { useSocketOn } from "@/lib/socket/client";
 import { cn, copyToClipboard } from "@/lib/utils";
 import { Chat, User } from "@aleria/db";
 import { groupBy } from "lodash";
@@ -53,6 +55,10 @@ function Item({
 
     toast.success("link copied");
   }
+
+  useSocketOn("chat_repinned", () => {
+    revalidateChats();
+  });
 
   return (
     <li
