@@ -8,3 +8,4 @@ dependencies:
   - pip
   - cuda
   - poetry
+  - ffmpeg
