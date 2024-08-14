@@ -7,6 +7,7 @@ import { cors } from "hono/cors";
 import audio from "@/src/routes/audio";
 import chunks from "@/src/routes/chunks";
 import ingest from "@/src/routes/ingest";
+import load_url from "@/src/routes/load-url";
 import { summarize } from "@/src/routes/summarize";
 
 import "@/src/jobs";
@@ -44,6 +45,7 @@ app.route("/ingest", ingest);
 app.route("/chunks", chunks);
 app.route("/audio", audio);
 app.route("/summarize", summarize);
+app.route("/summarize-url", load_url);
 
 serve(
   {
