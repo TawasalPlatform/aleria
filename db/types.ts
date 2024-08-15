@@ -38,7 +38,12 @@ export type StrippedDoc = Omit<Doc, "embedding" | "rawData">;
 export type ChatKind = (typeof chatKind.enumValues)[number];
 export type UserRoles = (typeof chatKind.enumValues)[number];
 
-export type Model = "aleria" | "deepseek" | "llama" | "llama70b";
+export type Model =
+  | "aleria"
+  | "deepseek"
+  | "llama"
+  | "llama70b"
+  | "neuralmagic/Qwen2-72B-Instruct-FP8";
 
 export type ExtendedMessage = Message & {
   user?: {
@@ -95,10 +100,7 @@ export interface ServerToClientEvents {
 
   new_reflection: () => void;
 
-  chat_repinned: (payload: {
-    userId: string;
-    chatId: string;
-  }) => void;
+  chat_repinned: (payload: { userId: string; chatId: string }) => void;
 
   chat_deleted: (payload: {
     event: string;
