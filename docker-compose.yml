@@ -22,7 +22,7 @@ services:
       context: .
       dockerfile: ./web/Dockerfile
     env_file:
-      - ./web/.env
+      - .env
     ports:
       - 3000:3000
     depends_on:
@@ -38,7 +38,7 @@ services:
       context: ./api
       # target: runner
     env_file:
-      - ./api/.env
+      - .env
     ports:
       - 8888:8888
     depends_on:
@@ -62,7 +62,7 @@ services:
       context: ./tools
       # target: runner
     env_file:
-      - ./tools/.env
+      - .env
     ports:
       - 9999:9999
     depends_on:
@@ -86,7 +86,7 @@ services:
       context: .
       dockerfile: ./ws/Dockerfile
     env_file:
-      - ./ws/.env
+      - .env
     ports:
       - 4445:4445
     networks:
@@ -103,7 +103,7 @@ services:
       context: .
       dockerfile: ./actions/Dockerfile
     env_file:
-      - ./actions/.env
+      - .env
     networks:
       - aleria
     depends_on:
@@ -118,7 +118,7 @@ services:
       context: .
       dockerfile: ./jobs/Dockerfile
     env_file:
-      - ./jobs/.env
+      - .env
     ports:
       - 4444:4444
     depends_on:
@@ -134,6 +134,9 @@ services:
     restart: always
     env_file:
       - .env
+    environment:
+      - PORT=${TRIGGER_PORT}
+      - REMIX_APP_PORT=${TRIGGER_REMIX_APP_PORT}
     ports:
       - 3030:3030
     depends_on:
@@ -205,18 +208,18 @@ services:
     networks:
       - metabase
 
-  ###
-  ### ALERIA ID
-  ###
+      ###
+      ### ALERIA ID
+      ###
 
-  # zitadel:
-  #   restart: "always"
-  #   networks:
-  #     - "zitadel"
-  #   image: "ghcr.io/zitadel/zitadel:latest"
-  #   command: 'start-from-init --masterkey "${ZITADEL_MASTERKEY}" --tlsMode disabled'
-  #   env_file:
-  #     - .env
+      # zitadel:
+      #   restart: "always"
+      #   networks:
+      #     - "zitadel"
+      #   image: "ghcr.io/zitadel/zitadel:latest"
+      #   command: 'start-from-init --masterkey "${ZITADEL_MASTERKEY}" --tlsMode disabled'
+      #   env_file:
+      #      - .env
   #   depends_on:
   #     zitadel-db:
   #       condition: "service_healthy"

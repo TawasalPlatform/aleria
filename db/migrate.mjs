@@ -2,9 +2,10 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 
-import "dotenv/config";
+import dotenv from "dotenv";
+dotenv.config({ path: "../.env" });
 
-const connectionString = process.env.DATABASE_URL;
+const connectionString = process.env.DB_URL;
 
 console.log(`Migrating database at ${connectionString}`);
 
