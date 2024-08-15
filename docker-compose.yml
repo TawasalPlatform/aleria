@@ -33,6 +33,7 @@ services:
       - ./data:/app/public
 
   aleria-api:
+    image: aleria_aleria-api
     restart: always
     build:
       context: ./api
@@ -57,6 +58,7 @@ services:
               capabilities: [gpu]
 
   aleria-tools:
+    image: aleria_aleria-tools
     restart: always
     build:
       context: ./tools
