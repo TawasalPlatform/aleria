@@ -60,7 +60,6 @@ function File({ node, active, chatId }: Props) {
       isDragging: monitor.isDragging(),
       handlerId: monitor.getHandlerId(),
     }),
-    canDrag: () => (doc.kind === "file" && !!doc.summary) || doc.kind === "url",
   }));
 
   return (
