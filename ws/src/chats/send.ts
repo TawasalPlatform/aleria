@@ -230,20 +230,6 @@ export async function sendMessage(request: Props) {
           user,
           socket,
         });
-
-        if (name === "load_url") {
-          const response = await fetch(
-            `${process.env.JOBS_API_URL}/summarize-url`,
-            {
-              method: "POST",
-              body: JSON.stringify({ messageId: actionMessageId }),
-              headers: {
-                Accept: "application/json",
-              },
-            },
-          );
-          console.debug("summarize load url result: ", response);
-        }
       } catch (e) {
         ulogger.error("error occured sending action result", { e });
       }
