@@ -23,38 +23,34 @@ export default async function DataroomApp({
     const fileArray = Array.from(file);
 
     return (
-      <main className="flex h-full">
-        <div className="flex gap-4 overflow-y-auto px-4 md:container">
-          <div className="flex basis-2/5 flex-col">
-            <Dataroom docList={docList} userId={user.id} chatId={params.id} />
-          </div>
-          <div className="basis-3/5 overflow-y-auto">
-            <PdfViewer file={fileArray} chatId={params.id} />
-          </div>
+      <main className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
+        <div className="bg-background sticky top-0 z-10 overflow-y-auto pt-12 md:h-screen md:basis-2/5">
+          <Dataroom docList={docList} userId={user.id} chatId={params.id} />
+        </div>
+        <div className="flex grow flex-col md:basis-3/5">
+          <PdfViewer file={fileArray} chatId={params.id} />
         </div>
       </main>
     );
   }
 
   return (
-    <main className="flex flex-col">
-      <div className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
-        <div className="sticky h-max basis-2/5 md:top-12">
-          <Dataroom docList={docList} userId={user.id} chatId={params.id} />
-        </div>
-        <div className="basis-4/5 md:basis-3/5">
-          {chat && (
-            <SelectProvider>
-              <Chat
-                id={chat.id}
-                chat={chat}
-                user={user}
-                initialMessages={initialMessages}
-                noContainer
-              />
-            </SelectProvider>
-          )}
-        </div>
+    <main className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
+      <div className="bg-background sticky top-0 z-10 overflow-y-auto pt-12 md:h-screen md:basis-2/5">
+        <Dataroom docList={docList} userId={user.id} chatId={params.id} />
+      </div>
+      <div className="flex grow flex-col md:basis-3/5">
+        {chat && (
+          <SelectProvider>
+            <Chat
+              id={chat.id}
+              chat={chat}
+              user={user}
+              initialMessages={initialMessages}
+              noContainer
+            />
+          </SelectProvider>
+        )}
       </div>
     </main>
   );

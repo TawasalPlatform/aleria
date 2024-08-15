@@ -24,32 +24,30 @@ export default async function CalendarEvent({
   const chatDocs = await getChatDocs(event.chatId);
 
   return (
-    <main className="flex flex-col">
-      <div className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
-        <section className="h-max w-full shrink-0 basis-2/5 flex-col md:sticky md:top-12 md:basis-2/5">
-          {event && (
-            <DroApp
+    <main className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
+      <div className="bg-background sticky top-0 z-10 overflow-y-auto pt-12 md:h-screen md:basis-2/5">
+        {event && (
+          <DroApp
+            user={user}
+            event={event}
+            initChunks={initChunks}
+            activeDocs={chatDocs}
+            docList={docList}
+          />
+        )}
+      </div>
+      <div className="flex grow flex-col md:basis-3/5">
+        {chat && initialMessages && (
+          <SelectProvider>
+            <Chat
+              id={chat.id}
+              chat={chat}
               user={user}
-              event={event}
-              initChunks={initChunks}
-              activeDocs={chatDocs}
-              docList={docList}
+              initialMessages={initialMessages}
+              noContainer
             />
-          )}
-        </section>
-        <section className="flex flex-col md:h-full md:basis-3/5">
-          {chat && initialMessages && (
-            <SelectProvider>
-              <Chat
-                id={chat.id}
-                chat={chat}
-                user={user}
-                initialMessages={initialMessages}
-                noContainer
-              />
-            </SelectProvider>
-          )}
-        </section>
+          </SelectProvider>
+        )}
       </div>
     </main>
   );
