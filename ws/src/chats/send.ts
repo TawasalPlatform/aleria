@@ -12,7 +12,7 @@ import { get as getChat } from "@aleria/ws/src/chat/parser";
 import { getMessagesByChatKind } from "@aleria/ws/src/lib/getMessagesByChatKind";
 import { wsLogger, type Logger } from "@aleria/ws/src/logger";
 import { nanoid } from "nanoid";
-import { io, SocketClient } from "../";
+import { SocketClient, io } from "../";
 import { extractActionCalls } from "../lib/extracts";
 import type { User } from "../socket";
 
@@ -120,7 +120,7 @@ export async function sendMessage(request: Props) {
       stream: true,
     },
     userId: user.id,
-    model,
+    model: "neuralmagic/Qwen2-72B-Instruct-FP8",
     cbs: {
       onStart: async (controller) => {
         emit("message_stream-started", { chatId, id: responseMessageId });
