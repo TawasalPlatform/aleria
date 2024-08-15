@@ -1,6 +1,6 @@
 import { insertDocTask } from "@/src/jobs/ingest/tasks/insert-doc";
 import { client } from "@/trigger";
-import { db, docs } from "@aleria/db";
+import { chats, db, docs } from "@aleria/db";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { customAlphabet } from "nanoid";
 
@@ -55,6 +55,16 @@ export const ingestFilesJob = client.defineJob({
         },
         chatId,
       );
+
+      if (kind === "folder") {
+        await db.insert(chats).values({
+          id,
+          name: "Dataroom",
+          kind: "dataroom",
+          userId,
+        });
+      }
+
       if (kind === "file") {
         const run = await ingestFileJob.invoke(`ingest file ${name}`, {
           fileName: name,
