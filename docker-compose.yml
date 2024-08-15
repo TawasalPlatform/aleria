@@ -38,7 +38,7 @@ services:
     ipc: host
     environment:
       - HUGGING_FACE_HUB_TOKEN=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
-    command: --model Qwen/Qwen2-72B-Instruct --max_model_len 12000 --tensor_parallel_size 2 --gpu_memory_utilization 0.95 --port 8888
+    command: --model neuralmagic/Qwen2-72B-Instruct-FP8 --max_model_len 12000 --tensor_parallel_size 2 --gpu_memory_utilization 0.95 --port 8888
     env_file:
       - .env
     ports:
