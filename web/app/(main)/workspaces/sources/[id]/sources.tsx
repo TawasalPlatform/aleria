@@ -9,18 +9,13 @@ import {
   revalidateChatDataroom,
   revalidateWsSources,
 } from "@/app/(main)/chats/actions";
-import { ingestUrls } from "@/app/(main)/dataroom/actions";
 import Search from "@/app/(main)/dataroom/search";
 import { Upload } from "@/app/(main)/dataroom/upload";
-import { Button } from "@/components/ui/button";
 import { Dropzone } from "@/components/ui/dropzone";
-import { Input, inputClassName } from "@/components/ui/input";
 import { useSocketOn } from "@/lib/socket/client";
-import { cn } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
 import { filter } from "lodash";
-import { ChevronRight, Link } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { LegacyRef } from "react";
 import { useDrop } from "react-dnd";
@@ -90,63 +85,53 @@ export function Sources({
   };
 
   return (
-    <TriggerProvider
-      publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
-      apiUrl={triggerUrl}
-    >
-      <section className="flex h-full grow flex-col overflow-y-auto md:flex-row md:gap-4">
-        {!viewOnly && (
-          <div className="overflow-y-auto pb-4 md:basis-2/5">
-            <div className="top-0 z-10 pb-1">
-              <header className="mb-4">
-                <h2 className="mb-1 text-xl font-medium">Sources</h2>
-                <p className="text-muted-foreground/50 text-xs">
-                  Add Sources by drag and drop
-                </p>
-              </header>
+    <section className="flex h-full grow flex-col overflow-y-auto md:flex-row md:gap-4">
+      {!viewOnly && (
+        <div className="overflow-y-auto pb-4 md:basis-2/5">
+          <div className="top-0 z-10 pb-1">
+            <header className="mb-4">
+              <h2 className="mb-1 text-xl font-medium">Sources</h2>
+              <p className="text-muted-foreground/50 text-xs">
+                Add Sources by drag and drop
+              </p>
+            </header>
 
-              {!viewOnly && (
-                <div className="mb-2 flex items-center gap-2 pt-1">
-                  {docList.length > 0 && <Search />}
-                  <Upload withTitle={docList.length === 0} userId={userId} />
-                </div>
-              )}
-
-              <div className="mb-2">
-                <form
-                  action={ingestUrls}
-                  className={cn(inputClassName, "flex items-center")}
-                >
-                  <Link size={16} className="text-muted-foreground" />
-
-                  {workspaceId && (
-                    <input
-                      type="hidden"
-                      name="workspaceId"
-                      value={workspaceId}
-                    />
-                  )}
-                  {chatId && (
-                    <input type="hidden" name="chatId" value={chatId} />
-                  )}
-                  <Input
-                    type="url"
-                    placeholder="add link"
-                    name="urls"
-                    required
-                    className="rounded-xl border-none bg-transparent text-base focus-visible:ring-0 focus-visible:ring-offset-0"
-                  />
-                  <Button
-                    type="submit"
-                    variant="ghost"
-                    className="hover:text-primary pl-1 pr-0 hover:bg-transparent"
-                  >
-                    <ChevronRight size={16} />
-                  </Button>
-                </form>
+            {!viewOnly && (
+              <div className="mb-2 flex items-center gap-2 pt-1">
+                {docList.length > 0 && <Search />}
+                <Upload withTitle={docList.length === 0} userId={userId} />
               </div>
-            </div>
+            )}
 
+            {/* <div className="mb-2">
+              <form
+                action={ingestUrls}
+                className={cn(inputClassName, "flex items-center")}
+              >
+                <Link size={16} className="text-muted-foreground" />
+
+                <Input
+                  type="url"
+                  placeholder="add link"
+                  name="urls"
+                  required
+                  className="rounded-xl border-none bg-transparent text-base focus-visible:ring-0 focus-visible:ring-offset-0"
+                />
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  className="hover:text-primary pl-1 pr-0 hover:bg-transparent"
+                >
+                  <ChevronRight size={16} />
+                </Button>
+              </form>
+            </div> */}
+          </div>
+
+          <TriggerProvider
+            publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
+            apiUrl={triggerUrl}
+          >
             <div className="pb-32">
               {transformToHierarchy(
                 filteredDocs().map((doc) => ({
@@ -161,26 +146,31 @@ export function Sources({
                   <DocumentList key={index} node={node} chatId={chatId} />
                 ))}
             </div>
-          </div>
-        )}
+          </TriggerProvider>
+        </div>
+      )}
 
-        <div className="pr-1 md:basis-3/5">
-          {docList.length > 0 && (
-            <>
-              <div
-                className="hover-none:hidden pb-2"
-                ref={drop as unknown as LegacyRef<HTMLDivElement>}
+      <div className="pr-1 md:basis-3/5">
+        {docList.length > 0 && (
+          <>
+            <div
+              className="hover-none:hidden pb-2"
+              ref={drop as unknown as LegacyRef<HTMLDivElement>}
+            >
+              <header className="mb-4">
+                <h2 className="mb-1 text-xl font-medium">
+                  {viewOnly ? "Sources" : "Selected"}
+                </h2>
+                {!viewOnly && (
+                  <p className="text-muted-foreground/50 text-xs">
+                    Selected sources that can be used in context
+                  </p>
+                )}
+              </header>
+              <TriggerProvider
+                publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
+                apiUrl={triggerUrl}
               >
-                <header className="mb-4">
-                  <h2 className="mb-1 text-xl font-medium">
-                    {viewOnly ? "Sources" : "Selected"}
-                  </h2>
-                  {!viewOnly && (
-                    <p className="text-muted-foreground/50 text-xs">
-                      Selected sources that can be used in context
-                    </p>
-                  )}
-                </header>
                 <Dropzone canDrop={canDrop && !viewOnly}>
                   {activeDocs?.length > 0 ? (
                     <div className="mb-2 w-full">
@@ -203,11 +193,11 @@ export function Sources({
                     )
                   )}
                 </Dropzone>
-              </div>
-            </>
-          )}
-        </div>
-      </section>
-    </TriggerProvider>
+              </TriggerProvider>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
   );
 }
