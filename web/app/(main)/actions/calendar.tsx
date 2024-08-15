@@ -1,6 +1,5 @@
 "use client";
 
-import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Event } from "@aleria/db";
@@ -139,14 +138,6 @@ export function Calendar({
   const nowHours = now.getHours();
   const nowMinutes = now.getMinutes();
 
-  const basePath = [
-    {
-      href: "/calendar",
-      title: "august 2024",
-      className: "inline-block",
-    },
-  ];
-
   return (
     <div
       className={cn(
@@ -154,20 +145,13 @@ export function Calendar({
         className,
       )}
     >
-      <header className="bg-background sticky z-50 flex items-center justify-between align-middle md:top-10 md:mb-2 md:pb-2">
-        <HeaderTitle paths={basePath} />
-
-        {/* <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => createNewChat()}
-          className="hover:bg-background hover:text-primary"
-        >
-          <Plus size={18} />
-        </Button> */}
+      <header className="border-border/50 bg-background sticky top-8 z-40 flex flex-none items-center justify-between border-b py-2">
+        <h1 className="text-2xl font-semibold">august 2024</h1>
       </header>
-
-      <div ref={container} className="isolate flex flex-auto flex-col">
+      <div
+        ref={container}
+        className="isolate flex flex-auto flex-col overflow-auto"
+      >
         <div className="flex max-w-full flex-none flex-col md:max-w-full">
           <div
             ref={containerNav}
