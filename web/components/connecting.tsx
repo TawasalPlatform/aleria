@@ -24,7 +24,7 @@ export function Connecting() {
     !isConnected && "bg-muted/50 text-muted-foreground animate-pulse",
   );
 
-  if (!isConnected)
+  if (isConnected)
     return (
       <Popover>
         <PopoverTrigger>
@@ -38,6 +38,7 @@ export function Connecting() {
             onChange={(e) => {
               localStorage.setItem("baseIp", e.target.value);
             }}
+            defaultValue={window.location.hostname}
             placeholder="insert WebSocket ip address here"
           />
           <Button
