@@ -41,7 +41,6 @@ export const SocketProvider = ({
     }
 
     const socket: SocketClient = io(wsUrl, {
-      withCredentials: true,
       extraHeaders: {
         Authorization: `Bearer ${session.user.accessToken}`,
       },

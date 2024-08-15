@@ -71,7 +71,6 @@ export const io = new WebSocketServer<
   serveClient: false,
   cors: {
     origin: "*",
-    credentials: true,
   },
 });
 
