@@ -1,4 +1,4 @@
-import { Calendar } from "@/app/(main)/actions/calendar";
+import { Calendar } from "@/app/(main)/calendar/calendar";
 import { getMe } from "@/app/actions";
 import { getCalendarWithEvents } from "@aleria/db";
 
