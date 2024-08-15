@@ -33,8 +33,8 @@ async function generateEmbeddingWorker(content: string) {
 
 export const createEmbedding = client.defineJob({
   id: "create-embedding",
-  name: "Create Embedding",
-  version: "0.1.14",
+  name: "create embedding and write to docs table",
+  version: "3.0.0",
   trigger: invokeTrigger({
     schema: z.object({
       id: z.string(),
@@ -63,10 +63,8 @@ export const createEmbedding = client.defineJob({
         name: "generate embedding",
         retry: {
           limit: 3,
-          factor: 1.8,
           minTimeoutInMs: 1 * 60 * 1000,
           maxTimeoutInMs: 5 * 60 * 1000,
-          randomize: false,
         },
       },
     );

@@ -202,6 +202,7 @@ export async function sendMessage(request: Props) {
           userId: user.id,
           chatId,
           chatKind,
+          actionMessageId,
         }),
         headers: {
           Accept: "application/json",

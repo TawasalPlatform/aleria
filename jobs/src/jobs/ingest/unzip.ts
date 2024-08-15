@@ -10,7 +10,7 @@ import { z } from "zod";
 export const unzipJob = client.defineJob({
   id: "unzip",
   name: "unzip archive from minio and upload extracted",
-  version: "0.0.2",
+  version: "3.0.0",
   trigger: invokeTrigger({
     schema: z.object({
       path: z.string(),

@@ -79,7 +79,7 @@ const parseable = [
 export const summarizeJob = client.defineJob({
   id: "llm-summarize",
   name: "Summarize by LLM",
-  version: "0.0.14",
+  version: "3.0.0",
   trigger: invokeTrigger({
     schema: z.object({
       id: z.string(),

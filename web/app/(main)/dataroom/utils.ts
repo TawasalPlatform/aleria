@@ -7,7 +7,7 @@ export const allowedFiles = [
   ".xlsx",
   ".xls",
   // ".csv",
-  ".sql",
+  // ".sql",
   ".ppt",
   ".pptx",
   ".ppsx",

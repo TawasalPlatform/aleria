@@ -141,7 +141,7 @@ export function Message({
   const isSelected = ids.includes(id);
 
   const isUser = role === "user";
-  const isAi = role === "assistant";
+  const isAi = role === "assistant" || role === "reflection";
 
   const showEditingMsg =
     isEditing && index === editedMsgIndex && isUser && userId === me?.id;

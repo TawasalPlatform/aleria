@@ -20,7 +20,7 @@ export const load_url = createAction({
   },
 
   action: async function (payload) {
-    const { params } = payload;
+    const { params, actionMessageId } = payload;
 
     try {
       const browser = await chromium.launch({
@@ -64,6 +64,18 @@ export const load_url = createAction({
       console.debug("Error loading url: ", { err });
 
       return { error: "Error loading url" };
+    } finally {
+      const response = await fetch(
+        `${process.env.JOBS_API_URL}/summarize-url`,
+        {
+          method: "POST",
+          body: JSON.stringify({ messageId: actionMessageId }),
+          headers: {
+            Accept: "application/json",
+          },
+        },
+      );
+      console.debug("summarize load url result: ", response);
     }
   },
 });

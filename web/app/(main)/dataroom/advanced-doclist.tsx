@@ -7,21 +7,28 @@ import { Icon } from "@/app/(main)/dataroom/doc-icon";
 import { Alert } from "@/components/chat/alert";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
-import { Input } from "@/components/ui/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
+import { cn, copyToClipboard } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
 import { sortBy } from "lodash";
-import { ChevronDown, ChevronRight, Pen, Trash2 } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Pen,
+  UserPlus2,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useDrag, useDrop } from "react-dnd";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { toast } from "sonner";
 
 export interface DocNode {
   doc: StrippedDoc;
@@ -29,7 +36,7 @@ export interface DocNode {
 }
 
 const buttonClassName =
-  "line-clamp-1 group-hover:bg-secondary/40 hover:bg-secondary/40 group relative flex w-full cursor-pointer items-center gap-1 rounded-sm pl-1 py-2 text-left text-sm";
+  "line-clamp-1 group relative flex w-full cursor-pointer items-center gap-1 rounded-sm pl-1 py-2 text-left text-sm";
 
 type Props = {
   node: DocNode;
@@ -41,18 +48,14 @@ function File({ node, chatId, userId }: Props) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const { doc } = node;
 
-  const handleSaveName = (
-    e: React.FocusEvent<HTMLInputElement>,
-    docId: string,
-    name: string | null,
-  ) => {
-    e.preventDefault();
+  function updateName(formData: FormData) {
+    const name = formData.get("name") as string;
 
-    setIsEditing(false);
-    if (e.target.value && e.target.value !== name) {
-      editDocumentName(e.target.value, docId, userId);
+    if (name) {
+      editDocumentName(name, doc.id, userId);
     }
-  };
+    setIsEditing(false);
+  }
 
   const handleEdit = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
     e.preventDefault();
@@ -67,8 +70,6 @@ function File({ node, chatId, userId }: Props) {
         isDragging: monitor.isDragging(),
         handlerId: monitor.getHandlerId(),
       }),
-      canDrag: () =>
-        (doc.kind === "file" && !!doc.summary) || doc.kind === "url",
     }),
     [node],
   );
@@ -77,46 +78,72 @@ function File({ node, chatId, userId }: Props) {
 
   return (
     <Popover>
-      <div className="group flex items-center pl-3 align-middle">
+      <div
+        className={cn(
+          "hover:bg-muted/50 group -ml-2 flex justify-between rounded-md px-2 text-sm",
+          isEditing && "bg-muted/50",
+        )}
+      >
         <PopoverTrigger asChild>
           <div className="flex w-full items-center gap-1">
             {isEditing && doc.name ? (
-              <Input
-                defaultValue={withoutExt}
-                autoFocus
-                className="border-none bg-transparent focus-visible:ring-0"
-                onBlur={(e) => handleSaveName(e, doc.id, withoutExt)}
-              />
+              <form className="flex w-full justify-between" action={updateName}>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  className="w-full rounded-md py-2 focus:outline-0"
+                  defaultValue={withoutExt!}
+                  autoFocus
+                />
+                <div className="text-muted-foreground/50 invisible flex items-center align-middle group-hover:visible">
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                  >
+                    <Check size={14} />
+                  </Button>
+                </div>
+              </form>
             ) : (
-              <button className={buttonClassName} ref={drag as any}>
-                <Icon kind={doc.kind} runId={doc.runId} summary={doc.summary} />
-                {doc.name}
-              </button>
-            )}
-            <Alert
-              btn={
-                <Button
-                  className="hover:text-destructive text-muted-foreground/50 h-6 w-7 rounded-full hover:bg-transparent"
-                  size="icon"
-                  variant="ghost"
-                >
-                  <Trash2 size={16} />
-                </Button>
-              }
-              title="Do you want to delete this file?"
-              onAccept={async () =>
-                await deleteDocument(doc.id, chatId, userId)
-              }
-            />
+              <div className="flex w-full justify-between">
+                <button className={buttonClassName} ref={drag as any}>
+                  <Icon
+                    kind={doc.kind}
+                    runId={doc.runId}
+                    summary={doc.summary}
+                  />
+                  {doc.name}
+                </button>
+                <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                    onClick={(e) => handleEdit(e)}
+                  >
+                    <Pen size={14} />
+                  </Button>
 
-            <Button
-              size="icon"
-              variant="ghost"
-              className="hover:text-primary text-muted-foreground/50 h-6 w-7 rounded-full hover:bg-transparent"
-              onClick={(e) => handleEdit(e)}
-            >
-              <Pen size={14} />
-            </Button>
+                  <Alert
+                    btn={
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
+                      >
+                        <X size={18} />
+                      </Button>
+                    }
+                    title="Do you want to delete this file?"
+                    onAccept={async () =>
+                      await deleteDocument(doc.id, chatId, userId)
+                    }
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </PopoverTrigger>
       </div>
@@ -140,18 +167,14 @@ function Folder({ node, chatId, userId }: Props) {
   const [open, setOpen] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState<boolean>(false);
 
-  const handleSaveName = (
-    e: React.FocusEvent<HTMLInputElement>,
-    docId: string,
-    name: string | null,
-  ) => {
-    e.preventDefault();
+  function updateName(formData: FormData) {
+    const name = formData.get("name") as string;
 
-    setIsEditing(false);
-    if (e.target.value && e.target.value !== name) {
-      editDocumentName(e.target.value, docId, userId);
+    if (name) {
+      editDocumentName(name, doc.id, userId);
     }
-  };
+    setIsEditing(false);
+  }
 
   const [{ isOver }, drop] = useDrop(
     () => ({
@@ -167,65 +190,99 @@ function Folder({ node, chatId, userId }: Props) {
     [node],
   );
 
+  function invite() {
+    copyToClipboard(window.location.href + "/" + doc.id + "/join");
+
+    toast.success("link copied");
+  }
+
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
-      <div className="flex w-full items-center gap-1">
-        <button
-          onClick={() => !isEditing && setOpen && setOpen(!open)}
-          className="hover:text-primary pl-3"
-        >
-          {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-        </button>
-        <Link
-          href={`/dataroom/${doc.id}`}
-          className={cn(buttonClassName, isOver && "bg-secondary")}
-          ref={drop as any}
-        >
-          <Icon
-            kind={doc.kind}
-            runId={doc.runId}
-            summary={doc.summary}
-            isOpen={open}
-          />
-
-          {isEditing && doc.name ? (
-            <Input
-              defaultValue={doc.name}
+      <div
+        className={cn(
+          "hover:bg-muted/50 group -ml-2 flex justify-between rounded-md px-2 text-sm",
+          isEditing && "bg-muted/50",
+        )}
+      >
+        {isEditing && doc.name ? (
+          <form className="flex w-full justify-between" action={updateName}>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              className="w-full rounded-md py-2 pl-7 focus:outline-0"
+              defaultValue={doc.name!}
               autoFocus
-              className="border-none bg-transparent focus-visible:ring-0"
-              onBlur={(e) => handleSaveName(e, doc.id, doc?.name)}
             />
-          ) : (
-            <p>{doc.name}</p>
-          )}
-        </Link>
-        {!chatId && (
-          <>
-            <Alert
-              btn={
+            <div className="text-muted-foreground/50 invisible flex items-center align-middle group-hover:visible">
+              <Button
+                size="icon"
+                variant="ghost"
+                className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+              >
+                <Check size={14} />
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <div className="flex w-full justify-between">
+            <button
+              onClick={() => !isEditing && setOpen && setOpen(!open)}
+              className="hover:text-primary"
+            >
+              {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+            </button>
+            <Link
+              href={`/dataroom/${doc.id}`}
+              className={cn(buttonClassName, isOver && "bg-secondary")}
+              ref={drop as any}
+            >
+              <Icon
+                kind={doc.kind}
+                runId={doc.runId}
+                summary={doc.summary}
+                isOpen={open}
+              />
+              <p>{doc.name}</p>
+            </Link>
+            {!chatId && (
+              <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
                 <Button
-                  className="hover:text-destructive text-muted-foreground/50 h-6 w-7 rounded-full hover:bg-transparent"
                   size="icon"
                   variant="ghost"
+                  className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                  onClick={() => setIsEditing(true)}
                 >
-                  <Trash2 size={16} />
+                  <Pen size={14} />
                 </Button>
-              }
-              title="Do you want to delete this folder and app?"
-              onAccept={async () =>
-                await deleteDocument(doc.id, chatId, userId)
-              }
-            />
 
-            <Button
-              size="icon"
-              variant="ghost"
-              className="hover:text-primary text-muted-foreground/50 h-6 w-7 rounded-full hover:bg-transparent"
-              onClick={() => setIsEditing(true)}
-            >
-              <Pen size={14} />
-            </Button>
-          </>
+                <Alert
+                  btn={
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
+                    >
+                      <X size={18} />
+                    </Button>
+                  }
+                  title="Do you want to delete this folder and app?"
+                  onAccept={async () =>
+                    await deleteDocument(doc.id, chatId, userId)
+                  }
+                />
+
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-6 w-7 rounded-full hover:bg-transparent hover:text-blue-500"
+                  onClick={invite}
+                >
+                  <UserPlus2 size={16} />
+                </Button>
+              </div>
+            )}
+          </div>
         )}
       </div>
 

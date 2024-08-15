@@ -98,14 +98,34 @@ export function Dataroom({ docList, chatId, userId }: Props) {
       <div className="w-full pb-4 md:h-full">
         <header className="flex items-center justify-between align-middle md:mb-2 md:pb-2">
           <HeaderTitle paths={paths} />
+
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => handleCopyClick()}
-            className="hover:bg-background hover:text-blue-500"
+            className="hover:bg-background hover:text-primary"
           >
-            <UserPlus2 size={18} />
+            <Upload userId={userId} defaultPath={chat?.name} chatId={chatId} />
           </Button>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => createNewFolder(userId, chatId, chat?.name)}
+            className="hover:bg-background hover:text-primary"
+          >
+            <FolderPlus size={18} />
+          </Button>
+
+          {chat?.id && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => handleCopyClick()}
+              className="hover:bg-background hover:text-blue-500"
+            >
+              <UserPlus2 size={18} />
+            </Button>
+          )}
         </header>
 
         <div className="bg-background top-0 z-10">
@@ -133,12 +153,6 @@ export function Dataroom({ docList, chatId, userId }: Props) {
                 <ChevronRight size={16} />
               </Button>
             </form>
-            <Upload
-              withTitle
-              userId={userId}
-              defaultPath={chat?.name}
-              chatId={chatId}
-            />
           </div>
         </div>
 

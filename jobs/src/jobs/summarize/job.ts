@@ -31,8 +31,8 @@ You prefer to use clauses instead of complete sentences. Do not answer any quest
 
 export const summarizeHistory = client.defineJob({
   id: "summarize-history",
-  name: "summarize history",
-  version: "0.0.4",
+  name: "summarize history in feed",
+  version: "3.0.0",
   trigger: invokeTrigger({
     schema: z.object({
       messages: z
@@ -81,7 +81,7 @@ export const summarizeHistory = client.defineJob({
       );
 
       if (!summary || summary === "") {
-        throw new Error("Couldn't summarize history");
+        throw new Error("can't summarize history");
       }
 
       await io.runTask(`update db`, async () => {

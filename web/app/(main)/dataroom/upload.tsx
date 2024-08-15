@@ -1,6 +1,6 @@
 "use client";
 
-import { Input, inputClassName } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import logger from "@/lib/logger";
 import { cn } from "@/lib/utils";
@@ -89,14 +89,8 @@ export function Upload({
   const total = getCounter();
 
   return (
-    <div className={className}>
-      <Label
-        htmlFor="dataset"
-        className={cn(
-          inputClassName,
-          "text-muted-foreground items-center gap-1 text-sm font-normal",
-        )}
-      >
+    <>
+      <Label htmlFor="dataset">
         {uploading > 0 ? (
           <>
             <Loader2 className="text-primary mr-1 animate-spin" size={20} /> (
@@ -106,9 +100,8 @@ export function Upload({
             {total}
           </>
         ) : (
-          <UploadIcon size={16} />
+          <UploadIcon size={18} />
         )}
-        {withTitle && <span className="mr-auto">upload files</span>}
       </Label>
       <Input
         id="dataset"
@@ -119,6 +112,6 @@ export function Upload({
         multiple
         ref={inputRef as LegacyRef<HTMLInputElement> | undefined}
       />
-    </div>
+    </>
   );
 }

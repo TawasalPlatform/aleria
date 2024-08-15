@@ -4,11 +4,11 @@ export const parseable = [
   ".xls",
   ".pptx",
   ".pdf",
-  ".csv",
+  // ".csv",
   ".txt",
   ".json",
   ".html",
   ".docx",
   ".doc",
-  ".sql",
+  // ".sql",
 ];

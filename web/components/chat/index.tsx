@@ -52,7 +52,7 @@ type Props = PropsWithChildren<{
   initialMessages: ExtendedMessage[];
 }>;
 
-const chatRoles = ["user", "assistant"];
+const chatRoles = ["user", "assistant", "reflection"];
 
 function getContentWithoutFunctionCall(content: string) {
   const pattern = /<func[\s\S]*/;

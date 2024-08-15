@@ -15,8 +15,8 @@ const nanoid = customAlphabet(
 
 export const ingestFilesJob = client.defineJob({
   id: "ingest-files",
-  name: "ingest files",
-  version: "0.0.4",
+  name: "ingest multiple files",
+  version: "3.0.0",
   trigger: invokeTrigger({
     schema: z.object({
       userId: z.string(),
@@ -59,7 +59,7 @@ export const ingestFilesJob = client.defineJob({
       if (kind === "folder") {
         await db.insert(chats).values({
           id,
-          name: "Dataroom",
+          name: "dataroom folder",
           kind: "dataroom",
           userId,
         });

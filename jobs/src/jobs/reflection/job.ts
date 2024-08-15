@@ -24,8 +24,8 @@ Here is the context of your conversation so far:
 
 export const generateReflection = client.defineJob({
   id: "generate-reflection",
-  name: "generate reflection",
-  version: "0.0.1",
+  name: "aleria cares about user and asks some question in feed",
+  version: "3.0.0",
   trigger: invokeTrigger({
     schema: z.object({
       messages: z
@@ -61,7 +61,7 @@ export const generateReflection = client.defineJob({
 
     await io.runTask(`update db`, async () => {
       const result = await db.insert(messages).values({
-        role: "assistant",
+        role: "reflection",
         content: reflection,
         chatId: null,
         userId,
@@ -92,9 +92,12 @@ export const scheduledReflection = client.defineJob({
   }),
   run: async (payload, io) => {
     const allMessages = await getMessagesWithSummaries();
-
     const usersHistories = allMessages
-      .filter(({ messages }) => messages.length > 5)
+      .filter(
+        ({ messages }) =>
+          messages.length > 5 &&
+          messages[messages.length - 1].role !== "reflection",
+      )
       .map(({ messages, id }) => ({
         payload: { messages, userId: id },
       }));

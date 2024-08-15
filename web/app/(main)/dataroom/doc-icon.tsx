@@ -24,7 +24,9 @@ function TriggerIcon({ runId }: { runId: string }) {
     if (errors.includes(data?.status)) {
       return <CloudOff size={16} className="shrink-0 text-red-500" />;
     }
-
+    if (data?.status === "SUCCESS") {
+      return <File size={16} className="shrink-0" />;
+    }
     return <Cloud size={16} className="shrink-0 animate-pulse text-blue-500" />;
   }
 
