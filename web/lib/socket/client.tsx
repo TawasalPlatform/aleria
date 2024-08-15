@@ -31,12 +31,16 @@ export const SocketProvider = ({
   useEffect(() => {
     const baseIp = localStorage.getItem("baseIp");
 
-    if (!session?.user?.accessToken || !baseIp) {
+    const wsUrl = baseIp
+      ? `ws://${baseIp}:4445`
+      : process.env.NEXT_PUBLIC_WS_URL!;
+
+    if (!session?.user?.accessToken) {
       logger.log("cannot start socket", { data: session });
       return;
     }
 
-    const socket: SocketClient = io(`ws://${baseIp}:4445`, {
+    const socket: SocketClient = io(wsUrl, {
       withCredentials: true,
       extraHeaders: {
         Authorization: `Bearer ${session.user.accessToken}`,

@@ -1,8 +1,6 @@
 import dotenv from "dotenv";
 dotenv.config({ path: "../../.env" });
 
-console.log("aaaa", process.env.TRIGGER_API_KEY);
-
 import { client } from "@/src/trigger";
 import { serve } from "@hono/node-server";
 import { createMiddleware } from "@trigger.dev/hono";
