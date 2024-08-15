@@ -138,7 +138,7 @@ export async function createNewFolder(
   }
 }
 
-export async function editFolderName(
+export async function editDocumentName(
   name: string,
   docId: string,
   userId: string | undefined,
@@ -173,11 +173,13 @@ export async function editFolderName(
       );
 
       if (parentDoc?.name) {
-        const newPath = parentDoc?.filePath.replace(parentDoc?.name, name);
+        const splittedPath = parentDoc?.filePath.split("/");
+        const newPath = `${splittedPath.slice(0, -1).join("/")}/${name}`;
+
         await renameDoc(docId, name, newPath);
 
         await Promise.all(
-          childs.map(async ({ id }) => {
+          childs?.map(async ({ id }) => {
             await moveDoc(id, newPath);
           }),
         );
@@ -234,22 +236,54 @@ export async function moveDocument(
 export async function deleteDocument(
   docId: string,
   chatId: string | undefined,
+  userId: string | undefined,
 ) {
   try {
-    const doc = await db.query.docs.findFirst({
-      where: eq(docs.id, docId),
-    });
+    if (userId) {
+      const parentDoc = await db.query.docs.findFirst({
+        where: eq(docs.id, docId),
+      });
 
-    await deleteDoc(docId);
+      const allDocs = await db.query.docs.findMany({
+        where: and(eq(docs.userId, userId), ne(docs.kind, "chunk")),
+        orderBy: desc(docs.createdAt),
+        columns: {
+          id: true,
+          name: true,
+          kind: true,
+          etag: true,
+          versionId: true,
+          runId: true,
+          userId: true,
+          parentDocId: true,
+          summary: true,
+          filePath: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
 
-    if (doc?.filePath) {
-      await deleteObjectByName("docs", doc.filePath);
+      const childs = allDocs.filter((doc) =>
+        doc?.filePath.startsWith(`${parentDoc?.filePath}/`),
+      );
+
+      await deleteDoc(docId);
+
+      if (parentDoc?.link) {
+        await deleteObjectByName("docs", parentDoc.link);
+      }
+
+      await Promise.all(
+        childs?.map(async ({ id }) => {
+          await deleteDoc(id);
+        }),
+      );
+
+      if (chatId) {
+        await revalidateDataroomApp(chatId);
+      }
+      revalidateDataroom();
     }
-
-    if (chatId) {
-      await revalidateDataroomApp(chatId);
-    }
-    revalidateDataroom();
   } catch (err) {
     console.log("error deleting document", { err });
   }

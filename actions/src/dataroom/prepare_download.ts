@@ -29,7 +29,7 @@ export const prepare_download = createAction({
 
       if (doc.kind === "folder" && doc.name) {
         const nested = (await getFolderDocs(doc.name, userId)) || [];
-        const url = await downloadMinioFolder("docs", nested, doc.name);
+        const url = await downloadMinioFolder("docs", nested);
 
         return {
           result: "Success, DO NOT PROVIDE THIS URL TO USER",
@@ -39,10 +39,10 @@ export const prepare_download = createAction({
         };
       }
 
-      if (doc.kind === "file") {
+      if (doc.kind === "file" && doc.link) {
         const url = await getObjectUrl({
           bucket: "docs",
-          objectName: `${userId}/${doc.name}`,
+          objectName: doc.link,
         });
 
         return {

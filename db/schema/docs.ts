@@ -38,6 +38,7 @@ export const docs = pgTable("docs", {
   summary: text("summary"),
   rawData: text("raw_data"),
   filePath: text("file_path").notNull(),
+  link: text("link"),
   embedding: vector("embedding", { dimensions: 1024 }),
 
   userId: uuid("user_id"),

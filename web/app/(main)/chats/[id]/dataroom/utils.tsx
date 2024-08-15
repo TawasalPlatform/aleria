@@ -30,7 +30,7 @@ export function transformToHierarchyByParent(docs: StrippedDoc[]): DocNode[] {
 
 export function transformToHierarchy(
   docs: StrippedDoc[],
-  chatId: string | undefined,
+  chatId?: string | undefined,
 ): DocNode[] {
   const roots: DocNode[] = [];
   const processedPaths = new Set<string>();
@@ -81,118 +81,6 @@ export function transformToHierarchy(
         children: doc.kind === "folder" ? parseChildren(doc.filePath) : [],
       };
       roots.push(rootNode);
-    }
-  });
-
-  return roots;
-}
-
-export function transformToHierarchyByPath(docs: StrippedDoc[]): DocNode[] {
-  const map: { [key: string]: DocNode } = {};
-  const roots: DocNode[] = [];
-  const folderMap: { [key: string]: DocNode } = {};
-
-  // Function to get or create a folder node
-  const getOrCreateFolderNode = (
-    path: string,
-    folder: StrippedDoc | undefined,
-  ): DocNode => {
-    let currentPath = "";
-    let currentNode: DocNode | undefined;
-
-    path.split("/").forEach((segment) => {
-      currentPath += segment + "/";
-      if (!folderMap[currentPath] && folder) {
-        const folderNode: DocNode = {
-          doc: {
-            id: folder?.id,
-            name: folder?.name,
-            kind: "folder",
-            etag: folder?.etag,
-            versionId: folder?.versionId,
-            runId: folder?.runId,
-            userId: folder?.userId,
-            parentDocId: folder?.parentDocId,
-            summary: folder?.summary,
-            filePath: folder?.filePath,
-            createdAt: "",
-            updatedAt: "",
-          },
-          children: [],
-        };
-        folderMap[currentPath] = folderNode;
-        if (currentNode) {
-          currentNode.children?.push(folderNode);
-        } else {
-          roots.push(folderNode);
-        }
-      }
-      currentNode = folderMap[currentPath];
-    });
-
-    return currentNode!;
-  };
-
-  // First loop: Process all documents except chunks
-  docs.forEach((doc) => {
-    if (doc.kind === "file") {
-      const node: DocNode = {
-        doc: { ...doc },
-        children: [],
-      };
-      map[doc.id] = node;
-
-      // Find or create parent folder node based on filePath
-      const parentFolderPath = doc.filePath.substring(
-        0,
-        doc.filePath.lastIndexOf("/"),
-      );
-
-      if (parentFolderPath) {
-        const folder = docs.find(
-          (d) => d.filePath === parentFolderPath && d.kind === "folder",
-        );
-        const parentNode = getOrCreateFolderNode(parentFolderPath, folder);
-        parentNode?.children?.push(node);
-      } else {
-        roots.push(node);
-      }
-
-      // Add document node to the parent folder node
-    }
-  });
-
-  // Second loop: Handle documents of kind "chunk" UPD: we do not display chunks anymore so its not used now
-  docs.forEach((doc) => {
-    if (doc.kind === "chunk" && doc.parentDocId) {
-      const node: DocNode = { doc: { ...doc }, children: [] };
-      map[doc.id] = node;
-
-      // Find parent node by parentDocId
-      const parentNode = map[doc.parentDocId];
-      if (parentNode) {
-        parentNode.children?.push(node);
-      }
-    }
-  });
-
-  docs.forEach((doc) => {
-    if (doc.kind === "url") {
-      const node: DocNode = { doc: { ...doc }, children: [] };
-      map[doc.id] = node;
-
-      roots.push(node);
-    }
-  });
-
-  docs.forEach((doc) => {
-    if (doc.kind === "folder") {
-      const node: DocNode = { doc: { ...doc }, children: [] };
-      map[doc.id] = node;
-
-      if (!roots.some((root) => root.doc.id === node.doc.id)) {
-        roots.push(node);
-      }
     }
   });
 

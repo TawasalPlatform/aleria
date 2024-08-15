@@ -31,10 +31,11 @@ export const ingestFileJob = client.defineJob({
       filePath: z.string(),
       userId: z.string(),
       chatId: z.string().nullable(),
+      link: z.string(),
     }),
   }),
   run: async (payload, io) => {
-    const { id, filePath, fileName, userId, chatId } = payload;
+    const { id, filePath, fileName, userId, chatId, link } = payload;
     const parentId = id;
 
     const ext = path.parse(filePath).ext.toLowerCase();
@@ -51,6 +52,7 @@ export const ingestFileJob = client.defineJob({
       parentId,
       chatId,
       id,
+      link,
     };
 
     if (parseJobExts.includes(ext)) {

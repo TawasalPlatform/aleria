@@ -1,6 +1,6 @@
 import {
   deleteDocument,
-  editFolderName,
+  editDocumentName,
   moveDocument,
 } from "@/app/(main)/dataroom/actions";
 import { Icon } from "@/app/(main)/dataroom/doc-icon";
@@ -37,8 +37,27 @@ type Props = {
   userId?: string;
 };
 
-function File({ node }: Props) {
+function File({ node, chatId, userId }: Props) {
+  const [isEditing, setIsEditing] = useState<boolean>(false);
   const { doc } = node;
+
+  const handleSaveName = (
+    e: React.FocusEvent<HTMLInputElement>,
+    docId: string,
+    name: string | null,
+  ) => {
+    e.preventDefault();
+
+    setIsEditing(false);
+    if (e.target.value && e.target.value !== name) {
+      editDocumentName(e.target.value, docId, userId);
+    }
+  };
+
+  const handleEdit = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+    e.preventDefault();
+    setIsEditing(true);
+  };
 
   const [{}, drag] = useDrag(
     () => ({
@@ -54,17 +73,53 @@ function File({ node }: Props) {
     [node],
   );
 
+  const withoutExt = doc.name ? doc?.name.split(".").slice(0, -1).join("") : "";
+
   return (
     <Popover>
-      <p className="group flex items-center pl-3 align-middle">
+      <div className="group flex items-center pl-3 align-middle">
         <PopoverTrigger asChild>
-          <button className={buttonClassName} ref={drag as any}>
-            <Icon kind={doc.kind} runId={doc.runId} summary={doc.summary} />
+          <div className="flex w-full items-center gap-1">
+            {isEditing && doc.name ? (
+              <Input
+                defaultValue={withoutExt}
+                autoFocus
+                className="border-none bg-transparent focus-visible:ring-0"
+                onBlur={(e) => handleSaveName(e, doc.id, withoutExt)}
+              />
+            ) : (
+              <button className={buttonClassName} ref={drag as any}>
+                <Icon kind={doc.kind} runId={doc.runId} summary={doc.summary} />
+                {doc.name}
+              </button>
+            )}
+            <Alert
+              btn={
+                <Button
+                  className="hover:text-destructive text-muted-foreground/50 h-6 w-7 rounded-full hover:bg-transparent"
+                  size="icon"
+                  variant="ghost"
+                >
+                  <Trash2 size={16} />
+                </Button>
+              }
+              title="Do you want to delete this file?"
+              onAccept={async () =>
+                await deleteDocument(doc.id, chatId, userId)
+              }
+            />
 
-            {doc.name}
-          </button>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="hover:text-primary text-muted-foreground/50 h-6 w-7 rounded-full hover:bg-transparent"
+              onClick={(e) => handleEdit(e)}
+            >
+              <Pen size={14} />
+            </Button>
+          </div>
         </PopoverTrigger>
-      </p>
+      </div>
       {!!doc.summary && (
         <PopoverContent className="max-h-96 overflow-scroll md:w-[48rem]">
           <Markdown
@@ -88,12 +143,13 @@ function Folder({ node, chatId, userId }: Props) {
   const handleSaveName = (
     e: React.FocusEvent<HTMLInputElement>,
     docId: string,
+    name: string | null,
   ) => {
     e.preventDefault();
 
     setIsEditing(false);
-    if (e.target.value) {
-      editFolderName(e.target.value, docId, userId);
+    if (e.target.value && e.target.value !== name) {
+      editDocumentName(e.target.value, docId, userId);
     }
   };
 
@@ -137,7 +193,7 @@ function Folder({ node, chatId, userId }: Props) {
               defaultValue={doc.name}
               autoFocus
               className="border-none bg-transparent focus-visible:ring-0"
-              onBlur={(e) => handleSaveName(e, doc.id)}
+              onBlur={(e) => handleSaveName(e, doc.id, doc?.name)}
             />
           ) : (
             <p>{doc.name}</p>
@@ -156,7 +212,9 @@ function Folder({ node, chatId, userId }: Props) {
                 </Button>
               }
               title="Do you want to delete this folder and app?"
-              onAccept={async () => await deleteDocument(doc.id, chatId)}
+              onAccept={async () =>
+                await deleteDocument(doc.id, chatId, userId)
+              }
             />
 
             <Button
@@ -197,7 +255,7 @@ export function AdvancedDocList({ node, chatId, userId }: Props) {
   const { doc } = node;
 
   if (doc.kind === "file" || doc.kind === "url") {
-    return <File node={node} />;
+    return <File node={node} chatId={chatId} userId={userId} />;
   }
 
   if (doc.kind === "folder") {

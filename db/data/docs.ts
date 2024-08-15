@@ -22,6 +22,7 @@ export async function getChatDocs(
         filePath: docs.filePath,
         createdAt: docs.createdAt,
         updatedAt: docs.updatedAt,
+        link: docs.link,
       })
       .from(docsToChats)
       .innerJoin(docs, eq(docsToChats.docId, docs.id))
@@ -56,6 +57,7 @@ export async function getUserDocs(
         filePath: true,
         createdAt: true,
         updatedAt: true,
+        link: true,
       },
     });
   } else {
@@ -85,6 +87,7 @@ export async function getAppDocs(appId: string): Promise<StrippedDoc[]> {
         filePath: true,
         createdAt: true,
         updatedAt: true,
+        link: true,
       },
     });
 
@@ -338,7 +341,7 @@ export async function getFolderDocs(folderName: string | null, userId: string) {
       });
       return documents.map((doc) => {
         if (doc?.name && doc?.filePath.startsWith(`${folderName}/`)) {
-          return doc.name;
+          return doc.link;
         }
       });
     }

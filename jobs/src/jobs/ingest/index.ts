@@ -27,6 +27,7 @@ export const ingestFilesJob = client.defineJob({
           path: z.string(),
           etag: z.string(),
           versionId: z.string().nullable(),
+          kind: z.string(),
         })
         .array(),
     }),
@@ -37,7 +38,7 @@ export const ingestFilesJob = client.defineJob({
     const { userId, chatId, files } = payload;
 
     for (const file of files) {
-      const { etag, name, path, versionId } = file;
+      const { etag, name, path, versionId, kind } = file;
 
       const { id } = await insertDocTask(
         `insert ${name} to db`,
@@ -45,24 +46,27 @@ export const ingestFilesJob = client.defineJob({
         {
           id: nanoid(),
           filePath: path,
-          kind: "file",
+          kind: kind as any,
           versionId,
           etag,
           name,
           userId,
+          link: path,
         },
         chatId,
       );
+      if (kind === "file") {
+        const run = await ingestFileJob.invoke(`ingest file ${name}`, {
+          fileName: name,
+          filePath: path,
+          userId,
+          chatId,
+          id,
+          link: path,
+        });
 
-      const run = await ingestFileJob.invoke(`ingest file ${name}`, {
-        fileName: name,
-        filePath: path,
-        userId,
-        chatId,
-        id,
-      });
-
-      await db.update(docs).set({ runId: run.id }).where(eq(docs.id, id));
+        await db.update(docs).set({ runId: run.id }).where(eq(docs.id, id));
+      }
     }
   },
 });

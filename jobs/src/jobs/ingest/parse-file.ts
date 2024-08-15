@@ -23,16 +23,18 @@ export const parseFileJob = client.defineJob({
       userId: z.string(),
       ext: z.string(),
       chatId: z.string().nullable(),
+      link: z.string(),
     }),
   }),
   run: async (payload, io) => {
-    const { filePath, fileName, parentId, id, ext, userId, chatId } = payload;
+    const { filePath, fileName, parentId, id, ext, userId, chatId, link } =
+      payload;
 
     await io.logger.debug("getting file from minio: ", { filePath });
 
     const file = await getObjectByName({
       bucket: "docs",
-      objectName: `${userId}/${fileName}`,
+      objectName: filePath,
     });
 
     const parsedData = await getParserByExt(ext, file);
@@ -54,6 +56,7 @@ export const parseFileJob = client.defineJob({
               parentDocId: parentId,
               userId,
               filePath,
+              link,
             };
           });
 

@@ -109,19 +109,18 @@ export async function deleteObjectByName(bucket: string, objectName: string) {
 
 export async function downloadMinioFolder(
   bucket: string,
-  fileNames: (string | undefined)[],
-  userId: string,
+  fileLinks: (string | undefined | null)[],
 ): Promise<string | undefined> {
-  if (fileNames) {
+  if (fileLinks) {
     const zip = new JSZip();
     await Promise.all(
-      fileNames?.map(async (name) => {
-        if (name) {
+      fileLinks?.map(async (link) => {
+        if (link) {
           const fileData = await getObjectByName({
             bucket,
-            objectName: `${userId}/${name}`,
+            objectName: link,
           });
-          zip.file(name, fileData);
+          zip.file(link, fileData);
         }
       }),
     );

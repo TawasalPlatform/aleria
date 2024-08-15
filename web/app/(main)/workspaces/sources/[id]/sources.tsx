@@ -2,8 +2,8 @@
 
 import { DocumentList } from "@/app/(main)/chats/[id]/dataroom/document-list";
 import {
+  transformToHierarchy,
   transformToHierarchyByParent,
-  transformToHierarchyByPath,
 } from "@/app/(main)/chats/[id]/dataroom/utils";
 import {
   revalidateChatDataroom,
@@ -132,7 +132,7 @@ export function Sources({
           </div>
 
           <div className="pb-32">
-            {transformToHierarchyByPath(
+            {transformToHierarchy(
               filteredDocs().map((doc) => ({
                 ...doc,
                 filePath: doc.filePath.split("/").slice(1).join("/"),
