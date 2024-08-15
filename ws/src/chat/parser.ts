@@ -23,6 +23,7 @@ const baseUrl = {
   deepseek: `https://api.deepseek.aleria.cloud`,
   llama: `http://87.120.213.9:8000`,
   llama70b: `https://api.w.aleria.cloud`,
+  "neuralmagic/Qwen2-72B-Instruct-FP8": "http://aleria-api:8888",
 };
 
 function optionsByModel(model: Model, body: any, userId?: string) {
