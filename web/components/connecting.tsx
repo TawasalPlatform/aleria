@@ -3,11 +3,21 @@
 import { Badge } from "@/components/ui/badge";
 import { useSocket } from "@/lib/socket/client";
 
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export function Connecting() {
   const { isConnected } = useSocket();
+  const { refresh } = useRouter();
 
   const className = cn(
     "text-xs bg-transparent",
@@ -16,9 +26,28 @@ export function Connecting() {
 
   if (!isConnected)
     return (
-      <Badge className={className}>
-        <Loader2 size={16} strokeWidth={2} className="animate-spin" />
-        <span className="ml-1 hidden md:block">Connecting...</span>
-      </Badge>
+      <Popover>
+        <PopoverTrigger>
+          <Badge className={className}>
+            <Loader2 size={16} strokeWidth={2} className="animate-spin" />
+            <span className="ml-1 hidden md:block">Connecting...</span>
+          </Badge>
+        </PopoverTrigger>
+        <PopoverContent className="flex items-center gap-2">
+          <Input
+            onChange={(e) => {
+              localStorage.setItem("baseIp", e.target.value);
+            }}
+            placeholder="insert WebSocket ip address here"
+          />
+          <Button
+            onClick={() => location.reload()}
+            size="icon"
+            className="shrink-0"
+          >
+            <Check />
+          </Button>
+        </PopoverContent>
+      </Popover>
     );
 }

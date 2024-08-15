@@ -1,5 +1,5 @@
 import { updateMemoryJob } from "@/src/jobs/summarize/job";
-import "dotenv/config";
+
 import { Hono } from "hono";
 
 export const summarize = new Hono();

@@ -29,12 +29,14 @@ export const SocketProvider = ({
   const [socket, setSocket] = useState<SocketClient>();
 
   useEffect(() => {
-    if (!session?.user?.accessToken) {
+    const baseIp = localStorage.getItem("baseIp");
+
+    if (!session?.user?.accessToken || !baseIp) {
       logger.log("cannot start socket", { data: session });
       return;
     }
 
-    const socket: SocketClient = io(process.env.NEXT_PUBLIC_WS_URL!, {
+    const socket: SocketClient = io(`ws://${baseIp}:4445`, {
       withCredentials: true,
       extraHeaders: {
         Authorization: `Bearer ${session.user.accessToken}`,

@@ -1,5 +1,5 @@
 import "@/src/jobs";
-import "dotenv/config";
+
 import { Hono } from "hono";
 import { summarizeLoadUrl } from "../jobs/load-url/job";
 

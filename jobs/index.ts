@@ -1,4 +1,9 @@
-import { client } from "@/trigger";
+import dotenv from "dotenv";
+dotenv.config({ path: "../../.env" });
+
+console.log("aaaa", process.env.TRIGGER_API_KEY);
+
+import { client } from "@/src/trigger";
 import { serve } from "@hono/node-server";
 import { createMiddleware } from "@trigger.dev/hono";
 import { Hono } from "hono";
@@ -11,9 +16,6 @@ import load_url from "@/src/routes/load-url";
 import { summarize } from "@/src/routes/summarize";
 
 import "@/src/jobs";
-
-import dotenv from "dotenv";
-dotenv.config({ path: "../.env" });
 
 const app = new Hono();
 //@ts-expect-error idk

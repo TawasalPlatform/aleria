@@ -1,5 +1,6 @@
 import { TriggerClient } from "@trigger.dev/sdk";
-import "dotenv/config";
+
+console.log("AAAA", process.env.TRIGGER_API_KEY);
 
 export const client = new TriggerClient({
   id: process.env.TRIGGER_PROJECT_ID!,

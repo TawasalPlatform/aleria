@@ -1,7 +1,7 @@
 import { summarizeContent } from "@/src/jobs";
 import { sendEvent } from "@/src/lib/event";
 import { getObjectByName } from "@/src/minio";
-import { client } from "@/trigger";
+import { client } from "@/src/trigger";
 import { chunks, db } from "@aleria/db";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import z from "zod";

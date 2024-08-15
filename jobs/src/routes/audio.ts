@@ -1,5 +1,4 @@
 import "@/src/jobs";
-import "dotenv/config";
 
 import { transcriptAudioJob } from "@/src/jobs/audio/transcript";
 import { uploadObjectBuffer } from "@/src/minio";

@@ -76,16 +76,13 @@ export const Streaming = ({
     console.log(contextRef?.current?.value);
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_JOBS_API_URL}/audio`,
-        {
-          method: "POST",
-          body: formData,
-          headers: {
-            Accept: "application/json",
-          },
+      const response = await fetch(`${process.env.JOBS_API_URL}/audio`, {
+        method: "POST",
+        body: formData,
+        headers: {
+          Accept: "application/json",
         },
-      );
+      });
 
       const res = await response.json();
 

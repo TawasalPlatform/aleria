@@ -1,4 +1,4 @@
-import { client } from "@/trigger";
+import { client } from "@/src/trigger";
 import { db, docs } from "@aleria/db";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { eq } from "drizzle-orm";

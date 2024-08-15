@@ -2,7 +2,7 @@ import { createEmbedding } from "@/src/jobs/ingest/embeddings";
 import { parseFileJob } from "@/src/jobs/ingest/parse-file";
 import { sendEvent } from "@/src/lib/event";
 import { parseable } from "@/src/lib/extensions";
-import { client } from "@/trigger";
+import { client } from "@/src/trigger";
 import { db, docs } from "@aleria/db";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { chunk } from "lodash";

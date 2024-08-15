@@ -1,5 +1,5 @@
 import { insertDocTask } from "@/src/jobs/ingest/tasks/insert-doc";
-import { client } from "@/trigger";
+import { client } from "@/src/trigger";
 import { chats, db, docs } from "@aleria/db";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { customAlphabet } from "nanoid";

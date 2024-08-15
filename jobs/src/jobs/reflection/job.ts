@@ -1,5 +1,5 @@
 import { sendEvent } from "@/src/lib/event";
-import { client } from "@/trigger";
+import { client } from "@/src/trigger";
 import { get as getSystem } from "@aleria/actions/src/system";
 import { db, getMessagesWithSummaries, Message, messages } from "@aleria/db";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
