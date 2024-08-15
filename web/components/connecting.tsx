@@ -13,11 +13,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { Check, Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export function Connecting() {
   const { isConnected } = useSocket();
-  const { refresh } = useRouter();
+  const [ip, setIp] = useState(window.location.hostname);
 
   const className = cn(
     "text-xs bg-transparent",
@@ -36,13 +36,16 @@ export function Connecting() {
         <PopoverContent className="flex items-center gap-2">
           <Input
             onChange={(e) => {
-              localStorage.setItem("baseIp", e.target.value);
+              setIp(e.target.value);
             }}
-            defaultValue={window.location.hostname}
+            value={ip}
             placeholder="insert WebSocket ip address here"
           />
           <Button
-            onClick={() => location.reload()}
+            onClick={() => {
+              localStorage.setItem("baseIp", ip);
+              location.reload();
+            }}
             size="icon"
             className="shrink-0"
           >
