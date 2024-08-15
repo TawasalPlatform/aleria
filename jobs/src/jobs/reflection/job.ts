@@ -46,7 +46,6 @@ export const generateReflection = client.defineJob({
 
     const { messages: previousMessages, userId } = payload;
     const history = [...previousMessages, { role: "system", content: system }];
-    await io.logger.debug(`system: ${system}`);
 
     const reflection = await io.runTask(
       `generating reflection`,
