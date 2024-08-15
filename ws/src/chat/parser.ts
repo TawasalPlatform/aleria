@@ -66,6 +66,17 @@ function optionsByModel(model: Model, body: any, userId?: string) {
     };
   }
 
+  if (model === "neuralmagic/Qwen2-72B-Instruct-FP8") {
+    return {
+      ...base,
+      body: JSON.stringify({
+        ...base.body,
+        model: "neuralmagic/Qwen2-72B-Instruct-FP8",
+        max_tokens: 4096,
+      }),
+    };
+  }
+
   return {
     ...base,
     headers: {
@@ -79,7 +90,12 @@ function optionsByModel(model: Model, body: any, userId?: string) {
 }
 
 function getContent(model: Model, json: any) {
-  if (model === "deepseek" || model === "llama" || model === "llama70b") {
+  if (
+    model === "deepseek" ||
+    model === "llama" ||
+    model === "llama70b" ||
+    model === "neuralmagic/Qwen2-72B-Instruct-FP8"
+  ) {
     return json.choices[0]?.delta?.content;
   }
 
