@@ -149,7 +149,7 @@ export function Chat({
   ) as Record<string, ExtendedMessage[]>;
 
   return (
-    <div className={cn("relative flex h-full grow flex-col")}>
+    <div className={cn("relative flex h-full grow flex-col pt-10")}>
       <div
         className={cn(
           "flex grow flex-col justify-end gap-3",

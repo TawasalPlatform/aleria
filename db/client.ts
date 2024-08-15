@@ -2,9 +2,10 @@ import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
 
-import "dotenv/config";
+import dotenv from "dotenv";
+dotenv.config({ path: "../.env" });
 
-const connectionString = process.env.DATABASE_URL!;
+const connectionString = process.env.DB_URL!;
 declare global {
   var dbInstance: PostgresJsDatabase<typeof schema>;
 }

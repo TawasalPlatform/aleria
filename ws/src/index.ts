@@ -1,4 +1,5 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+dotenv.config({ path: "../.env" });
 
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";

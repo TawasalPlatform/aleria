@@ -10,7 +10,9 @@ import ingest from "@/src/routes/ingest";
 import { summarize } from "@/src/routes/summarize";
 
 import "@/src/jobs";
-import "dotenv/config";
+
+import dotenv from "dotenv";
+dotenv.config({ path: "../.env" });
 
 const app = new Hono();
 //@ts-expect-error idk
