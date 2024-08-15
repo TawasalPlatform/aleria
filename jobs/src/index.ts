@@ -23,8 +23,7 @@ if (process.env.NODE_ENV === "develop") {
   app.use(
     "*",
     cors({
-      origin: ["http://localhost:3000"],
-      credentials: true,
+      origin: "*",
     }),
   );
 }
