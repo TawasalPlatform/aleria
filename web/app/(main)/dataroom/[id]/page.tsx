@@ -17,7 +17,7 @@ export default async function DataroomApp({
   const docList = await getAppDocs(params.id);
 
   return (
-    <main className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
+    <main className="flex min-h-screen flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
       <div className="sticky top-12 h-max basis-2/5">
         <Dataroom docList={docList} userId={user.id} chatId={params.id} />
       </div>
