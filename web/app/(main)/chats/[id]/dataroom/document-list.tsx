@@ -60,7 +60,6 @@ function File({ node, active, chatId }: Props) {
       isDragging: monitor.isDragging(),
       handlerId: monitor.getHandlerId(),
     }),
-    canDrag: () => (doc.kind === "file" && !!doc.summary) || doc.kind === "url",
   }));
 
   return (
@@ -73,20 +72,18 @@ function File({ node, active, chatId }: Props) {
             {doc.name}
           </button>
         </PopoverTrigger>
-        {(!!doc.summary || doc.kind === "url") && (
-          <Button
-            className="hover-none:inline-flex group-hover:bg-secondary/40 text-muted-foreground invisible ml-1 h-9 rounded-sm transition-opacity group-hover:visible"
-            onClick={async () => {
-              if (chatId) {
-                await setDocActive({ chatId, docId: doc.id }, !active);
-              }
-            }}
-            size="icon"
-            variant="ghost"
-          >
-            {active ? <X size={16} /> : <Plus size={16} />}
-          </Button>
-        )}
+        <Button
+          className="hover-none:inline-flex group-hover:bg-secondary/40 text-muted-foreground invisible ml-1 h-9 rounded-sm transition-opacity group-hover:visible"
+          onClick={async () => {
+            if (chatId) {
+              await setDocActive({ chatId, docId: doc.id }, !active);
+            }
+          }}
+          size="icon"
+          variant="ghost"
+        >
+          {active ? <X size={16} /> : <Plus size={16} />}
+        </Button>
       </p>
       {!!doc.summary && (
         <PopoverContent className="max-h-96 overflow-scroll md:w-[48rem]">
