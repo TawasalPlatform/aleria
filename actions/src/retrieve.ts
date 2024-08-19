@@ -56,7 +56,7 @@ async function getDocIds(userId: string, chatId: string | undefined | null) {
 export const retrieve = createAction({
   name: "retrieve",
   prompt:
-    "Use this function if user asks anything about contents in files or documents or database, this is function of search in them",
+    "Use this function if user asks anything about contents in files or documents, this is function of search in them",
 
   schema: {
     query: "query for search",

@@ -7,10 +7,10 @@ const currentDate = format(new Date(), "MMMM yyyy");
 
 export const sql_query = createAction({
   name: "sql_query",
-  prompt: `Be thoughtful and create sql queries based only this schema, don't make up new columns besides provided. If user asks something relative dates, you must reason based on current date: ${currentDate}. If not asked about dates – don't use it.`,
+  prompt: `Use this action when you have sql table. If user asks something relative dates, you must reason based on current date: ${currentDate}. If not asked about dates – don't use it.`,
 
   schema: {
-    query: "sql query",
+    query: "your sql query",
   },
 
   action: async function (payload) {
