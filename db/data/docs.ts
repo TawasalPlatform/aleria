@@ -59,19 +59,7 @@ export async function getAppDocs(appId: string): Promise<StrippedDoc[]> {
       where: and(eq(docs.userId, parentDoc.userId), ne(docs.kind, "chunk")),
       orderBy: desc(docs.createdAt),
       columns: {
-        id: true,
-        name: true,
-        kind: true,
-        etag: true,
-        versionId: true,
-        runId: true,
-        userId: true,
-        parentDocId: true,
-        summary: true,
-        filePath: true,
-        createdAt: true,
-        updatedAt: true,
-        link: true,
+        embedding: false,
       },
     });
 
