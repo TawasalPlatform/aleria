@@ -8,7 +8,7 @@ export { Chart as generate_chart } from "./chart";
 export { DownloadFile as prepare_download } from "./download";
 export { Email as draft_email } from "./email";
 export { ExecuteCode as execute_code } from "./execute-code";
-export { FileList as list_files } from "./file-list";
+export { ListFiles as list_files } from "./list-files";
 export { ImageChunk as generate_image } from "./image";
 export { LoadUrl as load_url } from "./load-url";
 export { MarkStepAsCompleted as mark_step_as_completed } from "./mark-step-as-completed";
