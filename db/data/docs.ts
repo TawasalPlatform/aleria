@@ -38,26 +38,10 @@ export async function getUserDocs(
 ): Promise<StrippedDoc[]> {
   if (userId) {
     return await db.query.docs.findMany({
-      where: and(
-        eq(docs.userId, userId),
-        // ne(docs.kind, "folder"),
-        ne(docs.kind, "chunk"),
-      ),
+      where: and(eq(docs.userId, userId), ne(docs.kind, "chunk")),
       orderBy: desc(docs.createdAt),
       columns: {
-        id: true,
-        name: true,
-        kind: true,
-        etag: true,
-        versionId: true,
-        runId: true,
-        userId: true,
-        parentDocId: true,
-        summary: true,
-        filePath: true,
-        createdAt: true,
-        updatedAt: true,
-        link: true,
+        embedding: false,
       },
     });
   } else {

@@ -315,6 +315,10 @@ export function AdvancedDocList({ node, chatId, userId }: Props) {
     return <File node={node} chatId={chatId} userId={userId} />;
   }
 
+  if (doc.kind === "sqltable") {
+    return <File node={node} chatId={chatId} userId={userId} />;
+  }
+
   if (doc.kind === "folder") {
     return <Folder node={node} chatId={chatId} userId={userId} />;
   }
