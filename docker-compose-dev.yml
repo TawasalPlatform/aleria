@@ -47,10 +47,12 @@ services:
   clickhouse:
     image: clickhouse/clickhouse-server
     restart: always
-    env_file:
-      - .env
     ports:
       - 8123:8123
+    env_file:
+      - .env
+    # volumes:
+    #   - ./users.xml:/etc/clickhouse-server/users.d/aleria.xml
     networks:
       - aleria
 
