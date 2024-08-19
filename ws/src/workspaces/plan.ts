@@ -63,7 +63,7 @@ export const onPlan =
         max_tokens: 8192,
       },
       userId: user.id,
-      model: "aleria",
+      model,
       cbs: {
         onToken: (token) => {
           emit("workspace_plan_stream-chunk", {

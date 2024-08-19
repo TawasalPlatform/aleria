@@ -154,7 +154,7 @@ export function Calendar({
         className,
       )}
     >
-      <header className="bg-background sticky z-10 flex items-center justify-between align-middle md:top-10 md:mb-2 md:pb-2">
+      <header className="bg-background sticky z-50 flex items-center justify-between align-middle md:top-10 md:mb-2 md:pb-2">
         <HeaderTitle paths={basePath} />
 
         {/* <Button

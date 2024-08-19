@@ -41,7 +41,7 @@ export async function ingestUrls(formData: FormData) {
       await db
         .insert(docs)
         .values({
-          filePath: `${user.id}/}url`,
+          filePath: `${user.id}/${url}`,
           kind: "url",
           name: `${hostname}${pathname}`,
           userId: user.id,

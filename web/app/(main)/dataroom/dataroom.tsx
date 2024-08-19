@@ -2,7 +2,7 @@
 
 import { transformToHierarchy } from "@/app/(main)/chats/[id]/dataroom/utils";
 import { revalidateChatDataroom } from "@/app/(main)/chats/actions";
-import { createNewFolder, ingestUrls } from "@/app/(main)/dataroom/actions";
+import { createNewFolder } from "@/app/(main)/dataroom/actions";
 import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
 import Search from "@/app/(main)/dataroom/search";
 import { Upload } from "@/app/(main)/dataroom/upload";
@@ -12,18 +12,13 @@ import {
   ContextMenuContent,
   ContextMenuItem,
 } from "@/components/ui/context-menu";
-import { Input, inputClassName } from "@/components/ui/input";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
-import { cn, copyToClipboard } from "@/lib/utils";
+import { copyToClipboard } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
 import { ContextMenu, ContextMenuTrigger } from "@radix-ui/react-context-menu";
-import {
-  ChevronRight,
-  FolderPlus,
-  Link as LinkIcon,
-  UserPlus2,
-} from "lucide-react";
+import { TriggerProvider } from "@trigger.dev/react";
+import { FolderPlus, UserPlus2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
@@ -42,6 +37,12 @@ export function Dataroom({ docList, chatId, userId }: Props) {
   const folderContent = chatId
     ? docList.filter(({ id }) => id !== chatId)
     : docList;
+
+  const baseIp = localStorage.getItem("baseIp");
+
+  const triggerUrl = baseIp
+    ? `http://${baseIp}:3030`
+    : process.env.NEXT_PUBLIC_TRIGGER_API_URL!;
 
   useSocketOn("dataroom_uploaded", () => {
     if (chatId) {
@@ -94,95 +95,104 @@ export function Dataroom({ docList, chatId, userId }: Props) {
   const paths = chat?.id ? [...basePath, { title: chat.name! }] : basePath;
 
   return (
-    <main className="flex w-full justify-center md:h-full md:flex-row md:gap-4">
-      <div className="w-full pb-4 md:h-full">
-        <header className="flex items-center justify-between align-middle md:mb-2 md:pb-2">
-          <HeaderTitle paths={paths} />
+    <TriggerProvider
+      publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
+      apiUrl={triggerUrl}
+    >
+      <main className="flex w-full justify-center md:h-full md:flex-row md:gap-4">
+        <div className="w-full pb-4 md:h-full">
+          <header className="flex items-center justify-between align-middle md:mb-2 md:pb-2">
+            <HeaderTitle paths={paths} />
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hover:bg-background hover:text-primary"
-          >
-            <Upload userId={userId} defaultPath={chat?.name} chatId={chatId} />
-          </Button>
-
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => createNewFolder(userId, chatId, chat?.name)}
-            className="hover:bg-background hover:text-primary"
-          >
-            <FolderPlus size={18} />
-          </Button>
-
-          {chat?.id && (
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => handleCopyClick()}
-              className="hover:bg-background hover:text-blue-500"
+              className="hover:bg-background hover:text-primary"
             >
-              <UserPlus2 size={18} />
-            </Button>
-          )}
-        </header>
-
-        <div className="bg-background top-0 z-10">
-          <div className="mb-2">{docList.length > 0 && <Search />}</div>
-          <div className="mb-2 flex items-center gap-2">
-            <form
-              action={ingestUrls}
-              className={cn(inputClassName, "flex items-center")}
-            >
-              <LinkIcon size={16} className="text-muted-foreground" />
-
-              {chatId && <input type="hidden" name="chatId" value={chatId} />}
-              <Input
-                type="url"
-                placeholder="add link"
-                name="urls"
-                required
-                className="rounded-xl border-none bg-transparent text-base focus-visible:ring-0 focus-visible:ring-offset-0"
-              />
-              <Button
-                type="submit"
-                variant="ghost"
-                className="hover:text-primary pl-1 pr-0 hover:bg-transparent"
-              >
-                <ChevronRight size={16} />
-              </Button>
-            </form>
-          </div>
-        </div>
-
-        <ContextMenu>
-          <ContextMenuTrigger>
-            {transformToHierarchy(
-              filteredDocs().map((doc) => ({
-                ...doc,
-                filePath: doc.filePath.split("/").slice(1).join("/"),
-              })),
-              chatId,
-            ).map((node, index) => (
-              <AdvancedDocList
-                key={index}
-                node={node}
-                chatId={chatId}
+              <Upload
                 userId={userId}
+                defaultPath={chat?.name}
+                chatId={chatId}
               />
-            ))}
-          </ContextMenuTrigger>
-          <ContextMenuContent>
-            <ContextMenuItem
-              className="flex gap-2"
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => createNewFolder(userId, chatId, chat?.name)}
+              className="hover:bg-background hover:text-primary"
             >
-              <FolderPlus size={20} /> Create new folder
-            </ContextMenuItem>
-          </ContextMenuContent>
-        </ContextMenu>
-      </div>
-    </main>
+              <FolderPlus size={18} />
+            </Button>
+
+            {chat?.id && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => handleCopyClick()}
+                className="hover:bg-background hover:text-blue-500"
+              >
+                <UserPlus2 size={18} />
+              </Button>
+            )}
+          </header>
+
+          <div className="bg-background top-0 z-10">
+            <div className="mb-2">{docList.length > 0 && <Search />}</div>
+            {/* <div className="mb-2 flex items-center gap-2">
+              <form
+                action={ingestUrls}
+                className={cn(inputClassName, "flex items-center")}
+              >
+                <LinkIcon size={16} className="text-muted-foreground" />
+
+                {chatId && <input type="hidden" name="chatId" value={chatId} />}
+                <Input
+                  type="url"
+                  placeholder="add link"
+                  name="urls"
+                  required
+                  className="rounded-xl border-none bg-transparent text-base focus-visible:ring-0 focus-visible:ring-offset-0"
+                />
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  className="hover:text-primary pl-1 pr-0 hover:bg-transparent"
+                >
+                  <ChevronRight size={16} />
+                </Button>
+              </form>
+            </div> */}
+          </div>
+
+          <ContextMenu>
+            <ContextMenuTrigger>
+              {transformToHierarchy(
+                filteredDocs().map((doc) => ({
+                  ...doc,
+                  filePath: doc.filePath.split("/").slice(1).join("/"),
+                })),
+                chatId,
+              ).map((node, index) => (
+                <AdvancedDocList
+                  key={index}
+                  node={node}
+                  chatId={chatId}
+                  userId={userId}
+                />
+              ))}
+            </ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuItem
+                className="flex gap-2"
+                onClick={() => createNewFolder(userId, chatId, chat?.name)}
+              >
+                <FolderPlus size={20} /> Create new folder
+              </ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+        </div>
+      </main>
+    </TriggerProvider>
   );
 }

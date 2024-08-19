@@ -1,3 +1,6 @@
+import dotenv from "dotenv";
+dotenv.config({ path: "../../.env" });
+
 import { client } from "@/trigger";
 import { serve } from "@hono/node-server";
 import { createMiddleware } from "@trigger.dev/hono";
@@ -12,9 +15,6 @@ import { summarize } from "@/src/routes/summarize";
 
 import "@/src/jobs";
 
-import dotenv from "dotenv";
-dotenv.config({ path: "../.env" });
-
 const app = new Hono();
 //@ts-expect-error idk
 app.use("/api/trigger", createMiddleware(client));
@@ -23,8 +23,7 @@ if (process.env.NODE_ENV === "develop") {
   app.use(
     "*",
     cors({
-      origin: ["http://localhost:3000"],
-      credentials: true,
+      origin: "*",
     }),
   );
 }

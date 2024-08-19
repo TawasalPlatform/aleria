@@ -23,6 +23,7 @@ const baseUrl = {
   deepseek: `https://api.deepseek.aleria.cloud`,
   llama: `http://87.120.213.9:8000`,
   llama70b: `https://api.w.aleria.cloud`,
+  "neuralmagic/Qwen2-72B-Instruct-FP8": "http://aleria-api:8888",
 };
 
 function optionsByModel(model: Model, body: any, userId?: string) {
@@ -66,6 +67,17 @@ function optionsByModel(model: Model, body: any, userId?: string) {
     };
   }
 
+  if (model === "neuralmagic/Qwen2-72B-Instruct-FP8") {
+    return {
+      ...base,
+      body: JSON.stringify({
+        ...base.body,
+        model,
+        max_tokens: 4096,
+      }),
+    };
+  }
+
   return {
     ...base,
     headers: {
@@ -79,7 +91,12 @@ function optionsByModel(model: Model, body: any, userId?: string) {
 }
 
 function getContent(model: Model, json: any) {
-  if (model === "deepseek" || model === "llama" || model === "llama70b") {
+  if (
+    model === "deepseek" ||
+    model === "llama" ||
+    model === "llama70b" ||
+    model === "neuralmagic/Qwen2-72B-Instruct-FP8"
+  ) {
     return json.choices[0]?.delta?.content;
   }
 

@@ -9,7 +9,7 @@ export type Chunk = typeof chunks.$inferSelect;
 export const summarizeAudio = async (chatId: string, transcript: string) => {
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_JOBS_API_URL}/chunk/${chatId}`,
+      `${process.env.JOBS_API_URL}/chunk/${chatId}`,
       {
         method: "POST",
         body: JSON.stringify(transcript),

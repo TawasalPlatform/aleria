@@ -9,17 +9,13 @@ import {
   revalidateChatDataroom,
   revalidateWsSources,
 } from "@/app/(main)/chats/actions";
-import { ingestUrls } from "@/app/(main)/dataroom/actions";
 import Search from "@/app/(main)/dataroom/search";
 import { Upload } from "@/app/(main)/dataroom/upload";
-import { Button } from "@/components/ui/button";
 import { Dropzone } from "@/components/ui/dropzone";
-import { Input, inputClassName } from "@/components/ui/input";
 import { useSocketOn } from "@/lib/socket/client";
-import { cn } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
+import { TriggerProvider } from "@trigger.dev/react";
 import { filter } from "lodash";
-import { ChevronRight, Link } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { LegacyRef } from "react";
 import { useDrop } from "react-dnd";
@@ -43,6 +39,11 @@ export function Sources({
 }: Props) {
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
+  const baseIp = localStorage.getItem("baseIp");
+
+  const triggerUrl = baseIp
+    ? `http://${baseIp}:3030`
+    : process.env.NEXT_PUBLIC_TRIGGER_API_URL!;
 
   useSocketOn("dataroom_uploaded", () => {
     if (chatId) {
@@ -102,17 +103,13 @@ export function Sources({
               </div>
             )}
 
-            <div className="mb-2">
+            {/* <div className="mb-2">
               <form
                 action={ingestUrls}
                 className={cn(inputClassName, "flex items-center")}
               >
                 <Link size={16} className="text-muted-foreground" />
 
-                {workspaceId && (
-                  <input type="hidden" name="workspaceId" value={workspaceId} />
-                )}
-                {chatId && <input type="hidden" name="chatId" value={chatId} />}
                 <Input
                   type="url"
                   placeholder="add link"
@@ -128,23 +125,28 @@ export function Sources({
                   <ChevronRight size={16} />
                 </Button>
               </form>
-            </div>
+            </div> */}
           </div>
 
-          <div className="pb-32">
-            {transformToHierarchy(
-              filteredDocs().map((doc) => ({
-                ...doc,
-                filePath: doc.filePath.split("/").slice(1).join("/"),
-              })),
-            )
-              .filter(
-                (doc) => filter(activeDocs, ["id", doc.doc.id]).length === 0,
+          <TriggerProvider
+            publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
+            apiUrl={triggerUrl}
+          >
+            <div className="pb-32">
+              {transformToHierarchy(
+                filteredDocs().map((doc) => ({
+                  ...doc,
+                  filePath: doc.filePath.split("/").slice(1).join("/"),
+                })),
               )
-              .map((node, index) => (
-                <DocumentList key={index} node={node} chatId={chatId} />
-              ))}
-          </div>
+                .filter(
+                  (doc) => filter(activeDocs, ["id", doc.doc.id]).length === 0,
+                )
+                .map((node, index) => (
+                  <DocumentList key={index} node={node} chatId={chatId} />
+                ))}
+            </div>
+          </TriggerProvider>
         </div>
       )}
 
@@ -165,28 +167,33 @@ export function Sources({
                   </p>
                 )}
               </header>
-              <Dropzone canDrop={canDrop && !viewOnly}>
-                {activeDocs?.length > 0 ? (
-                  <div className="mb-2 w-full">
-                    {transformToHierarchyByParent(activeDocs).map(
-                      (node, index) => (
-                        <DocumentList
-                          active
-                          key={index}
-                          node={node}
-                          chatId={chatId}
-                        />
-                      ),
-                    )}
-                  </div>
-                ) : (
-                  !viewOnly && (
-                    <h1 className="my-auto w-full px-2 text-center text-xl font-semibold">
-                      Drag sources here to add to context
-                    </h1>
-                  )
-                )}
-              </Dropzone>
+              <TriggerProvider
+                publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
+                apiUrl={triggerUrl}
+              >
+                <Dropzone canDrop={canDrop && !viewOnly}>
+                  {activeDocs?.length > 0 ? (
+                    <div className="mb-2 w-full">
+                      {transformToHierarchyByParent(activeDocs).map(
+                        (node, index) => (
+                          <DocumentList
+                            active
+                            key={index}
+                            node={node}
+                            chatId={chatId}
+                          />
+                        ),
+                      )}
+                    </div>
+                  ) : (
+                    !viewOnly && (
+                      <h1 className="my-auto w-full px-2 text-center text-xl font-semibold">
+                        Drag sources here to add to context
+                      </h1>
+                    )
+                  )}
+                </Dropzone>
+              </TriggerProvider>
             </div>
           </>
         )}

@@ -123,6 +123,7 @@ const UserMenu = ({ user }: { user: User }) => {
                 {model === "llama70b" && (
                   <BadgeAlert size={16} className="mr-1 text-blue-500" />
                 )}
+                {/* @ts-expect-error whatever */}
                 {models[model]}
               </MenubarSubTrigger>
               <MenubarSubContent className="bg-background">

@@ -5,11 +5,6 @@ import { Icon } from "@/app/(main)/dataroom/doc-icon";
 
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 
 import { StrippedDoc, docs } from "@aleria/db";
 
@@ -18,8 +13,6 @@ import { Plus, X } from "lucide-react";
 import { useState } from "react";
 
 import { useDrag } from "react-dnd";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 
 interface DropResult {
   name: string;
@@ -63,15 +56,13 @@ function File({ node, active, chatId }: Props) {
   }));
 
   return (
-    <Popover>
-      <p className="group flex items-center align-middle">
-        <PopoverTrigger asChild>
-          <button className={buttonClassName} ref={drag as any}>
-            <Icon kind={doc.kind} runId={doc.runId} summary={doc.summary} />
+    <p className="group flex items-center align-middle">
+      <button className={buttonClassName} ref={drag as any}>
+        <Icon kind={doc.kind} runId={doc.runId} summary={doc.summary} />
 
-            {doc.name}
-          </button>
-        </PopoverTrigger>
+        {doc.name}
+      </button>
+      {(!!doc.summary || doc.kind === "url") && (
         <Button
           className="hover-none:inline-flex group-hover:bg-secondary/40 text-muted-foreground invisible ml-1 h-9 rounded-sm transition-opacity group-hover:visible"
           onClick={async () => {
@@ -84,18 +75,8 @@ function File({ node, active, chatId }: Props) {
         >
           {active ? <X size={16} /> : <Plus size={16} />}
         </Button>
-      </p>
-      {!!doc.summary && (
-        <PopoverContent className="max-h-96 overflow-scroll md:w-[48rem]">
-          <Markdown
-            className="whitespace-pre-wrap text-sm"
-            remarkPlugins={[remarkGfm]}
-          >
-            {doc.summary}
-          </Markdown>
-        </PopoverContent>
       )}
-    </Popover>
+    </p>
   );
 }
 
@@ -140,7 +121,7 @@ function Folder({ node, chatId }: Props) {
 export function DocumentList({ node, active, chatId }: Props) {
   const { doc } = node;
 
-  if (doc.kind === "file" || doc.kind === "url") {
+  if (doc.kind === "file" || doc.kind === "url" || doc.kind === "sqltable") {
     return <File node={node} chatId={chatId} active={active} />;
   }
 

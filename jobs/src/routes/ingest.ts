@@ -3,7 +3,6 @@ import { Hono } from "hono";
 import "@/src/jobs";
 import { ingestFilesJob } from "@/src/jobs/ingest";
 import { uploadObjectFile } from "@/src/minio";
-import "dotenv/config";
 import workerpool from "workerpool";
 
 const ingest = new Hono();

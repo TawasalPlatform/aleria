@@ -95,16 +95,15 @@ export async function upload(
   }
 
   try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_JOBS_API_URL}/ingest`,
-      {
-        method: "POST",
-        body: formData,
-        headers: {
-          Accept: "application/json",
-        },
+    const baseIp = localStorage.getItem("baseIp");
+
+    const response = await fetch(`http://${baseIp}:4444/ingest`, {
+      method: "POST",
+      body: formData,
+      headers: {
+        Accept: "application/json",
       },
-    );
+    });
 
     const json = await response.json();
 

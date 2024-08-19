@@ -90,16 +90,13 @@ export async function updateMemory(
 ) {
   try {
     if (userId) {
-      await fetch(
-        `${process.env.NEXT_PUBLIC_JOBS_API_URL}/summarize/${userId}`,
-        {
-          method: "POST",
-          body: JSON.stringify({ messageIds }),
-          headers: {
-            Accept: "application/json",
-          },
+      await fetch(`${process.env.JOBS_API_URL}/summarize/${userId}`, {
+        method: "POST",
+        body: JSON.stringify({ messageIds }),
+        headers: {
+          Accept: "application/json",
         },
-      );
+      });
     }
   } catch (err) {
     logger.error("error updating memory: ", { err });

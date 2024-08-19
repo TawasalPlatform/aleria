@@ -3,7 +3,7 @@
   "scripts": {
     "dev": "run-p dev:node dev:trigger",
     "dev:node": "cross-env NODE_ENV=develop tsx watch ./src/index.ts",
-    "dev:trigger": "npx @trigger.dev/cli@latest dev -p 4444",
+    "dev:trigger": "npx @trigger.dev/cli@latest dev -p 4444 --client-id=$(cat .env | grep TRIGGER_PROJECT_ID | cut -d'=' -f2)",
     "start": "tsx ./src/index.ts"
   },
   "dependencies": {
@@ -73,8 +73,5 @@
     "postcss": "^8.4.23",
     "typescript": "^5.3.3",
     "typescript-eslint": "^7.1.0"
-  },
-  "trigger.dev": {
-    "endpointId": "aleria-s-kL"
   }
 }
