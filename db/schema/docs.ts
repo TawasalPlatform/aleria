@@ -15,7 +15,13 @@ import { nanoid } from "nanoid";
 import { chats } from "./chats";
 import { users } from "./users";
 
-export const docKind = pgEnum("kind", ["file", "folder", "chunk", "url"]);
+export const docKind = pgEnum("kind", [
+  "file",
+  "folder",
+  "chunk",
+  "url",
+  "sqltable",
+]);
 
 export const docs = pgTable("docs", {
   id: text("id")

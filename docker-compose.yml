@@ -166,6 +166,8 @@ services:
   clickhouse:
     image: clickhouse/clickhouse-server
     restart: always
+    ports:
+      - 8123:8123
     env_file:
       - .env
     networks:
