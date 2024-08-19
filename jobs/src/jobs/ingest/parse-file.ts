@@ -1,6 +1,6 @@
 import { getParserByExt } from "@/src/jobs/ingest/parsers/getByExt";
 import { getObjectByName } from "@/src/minio";
-import { client } from "@/src/trigger";
+import { client } from "@/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import z from "zod";
 

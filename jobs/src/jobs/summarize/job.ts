@@ -1,4 +1,4 @@
-import { client } from "@/src/trigger";
+import { client } from "@/trigger";
 import { get as getSystem } from "@aleria/actions/src/system";
 import {
   db,

@@ -1,5 +1,5 @@
 import { sendEvent } from "@/src/lib/event";
-import { client } from "@/src/trigger";
+import { client } from "@/trigger";
 import { db, docs, messages } from "@aleria/db";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { eq } from "drizzle-orm";
