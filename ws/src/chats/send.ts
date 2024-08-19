@@ -121,6 +121,7 @@ export async function sendMessage(request: Props) {
     },
     userId: user.id,
     model: "neuralmagic/Qwen2-72B-Instruct-FP8",
+    // model: "aleria",
     cbs: {
       onStart: async (controller) => {
         emit("message_stream-started", { chatId, id: responseMessageId });
@@ -162,82 +163,98 @@ export async function sendMessage(request: Props) {
       ulogger.error("onFinish error: ", { e });
     }
 
-    const calls = extractActionCalls(completion, ulogger);
+    try {
+      const calls = extractActionCalls(completion, ulogger);
 
-    if (!calls?.length) {
-      ulogger.debug("no actions requested, finishing");
-      return;
-    }
-
-    ulogger.debug("detected action calls, executing", { calls });
-
-    for (const { name, params } of calls) {
-      const actionMessageId = nanoid();
-
-      emit("message_stream-started", { id: actionMessageId });
-
-      const actionMessage = {
-        id: actionMessageId,
-        content: JSON.stringify({
-          params,
-        }),
-        teamId,
-        chatId,
-        role: name,
-        userId: user.id,
-      };
-
-      const [message] = await upsertMessage(actionMessage);
-
-      emit("message_new", message);
-      ulogger.debug(`requested action ${name} with params`, params);
-
-      const controller = new AbortController();
-
-      const result = await fetch(`${process.env.ACTIONS_URL}/${name}`, {
-        signal: controller.signal,
-        method: "post",
-        body: JSON.stringify({
-          params,
-          userId: user.id,
-          chatId,
-          chatKind,
-          actionMessageId,
-        }),
-        headers: {
-          Accept: "application/json",
-        },
-      });
-
-      socket.data.fetchControllers[`${chatId || "feed"}:${actionMessageId}`] =
-        controller;
-
-      const json = await result.json();
-      ulogger.debug("action call result: ", { json });
-
-      try {
-        await sendMessage({
-          model,
-          id: actionMessageId,
-          chatId,
-          teamId,
-          role: name,
-          content: JSON.stringify({
-            params,
-            result: json.data,
-            requestId: responseMessageId,
-          }),
-          withActions: false,
-          user,
-          socket,
-        });
-      } catch (e) {
-        ulogger.error("error occured sending action result", { e });
+      if (!calls?.length) {
+        ulogger.debug("no actions requested, finishing");
+        return;
       }
 
-      ulogger.debug("executed action", { name, params });
-    }
+      ulogger.debug("detected action calls, executing", { calls });
 
-    ulogger.debug("executed actions", { calls });
+      for (const { name, params } of calls) {
+        const actionMessageId = nanoid();
+
+        emit("message_stream-started", { id: actionMessageId });
+
+        const actionMessage = {
+          id: actionMessageId,
+          content: JSON.stringify({
+            params,
+          }),
+          teamId,
+          chatId,
+          role: name,
+          userId: user.id,
+        };
+
+        const [message] = await upsertMessage(actionMessage);
+
+        emit("message_new", message);
+        ulogger.debug(`requested action ${name} with params`, params);
+
+        const controller = new AbortController();
+
+        const result = await fetch(`${process.env.ACTIONS_URL}/${name}`, {
+          signal: controller.signal,
+          method: "post",
+          body: JSON.stringify({
+            params,
+            userId: user.id,
+            chatId,
+            chatKind,
+            actionMessageId,
+          }),
+          headers: {
+            Accept: "application/json",
+          },
+        });
+
+        socket.data.fetchControllers[`${chatId || "feed"}:${actionMessageId}`] =
+          controller;
+
+        const json = await result.json();
+        ulogger.debug("action call result: ", { json });
+
+        try {
+          await sendMessage({
+            model,
+            id: actionMessageId,
+            chatId,
+            teamId,
+            role: name,
+            content: JSON.stringify({
+              params,
+              result: json.data,
+              requestId: responseMessageId,
+            }),
+            withActions: false,
+            user,
+            socket,
+          });
+        } catch (e) {
+          ulogger.error("error occured sending action result", { e });
+        }
+
+        ulogger.debug("executed action", { name, params });
+      }
+
+      ulogger.debug("executed actions", { calls });
+    } catch (error) {
+      ulogger.error("error trying to extract action params", { error });
+
+      await sendMessage({
+        model,
+        chatId,
+        teamId,
+        role: "error",
+        content: JSON.stringify({
+          error: String(error),
+        }),
+        user,
+        socket,
+      });
+    }
   }
 }

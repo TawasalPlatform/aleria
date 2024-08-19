@@ -17,7 +17,7 @@ import { format } from "date-fns";
 
 const currentDate = format(new Date(), "MMMM yyyy");
 
-function getFileDescription({ name, kind, summary }: StrippedDoc) {
+export function getFileDescription({ name, kind, summary }: StrippedDoc) {
   if (kind === "sqltable") {
     return `\n – sql table \`aleria.${name}\`, schema: ${summary}`;
   }

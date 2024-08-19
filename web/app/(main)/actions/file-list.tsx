@@ -1,6 +1,12 @@
 import { LoaderOrTitle } from "@/app/(main)/actions/loader-or-title";
 import { Button } from "@/components/ui/button";
-import { ChevronRight, FileIcon, Folder, Link as LinkIcon } from "lucide-react";
+import {
+  ChevronRight,
+  FileIcon,
+  Folder,
+  Link as LinkIcon,
+  Table2,
+} from "lucide-react";
 
 type Result = {
   error?: string;
@@ -46,6 +52,7 @@ export const FileList = ({
               {kind === "file" && <FileIcon size={16} className="shrink-0" />}
               {kind === "url" && <LinkIcon size={16} className="shrink-0" />}
               {kind === "folder" && <Folder size={16} className="shrink-0" />}
+              {kind === "sqltable" && <Table2 size={16} className="shrink-0" />}
               <p className="ml-1 truncate text-sm">{name as string}</p>
             </Button>
           ))}
