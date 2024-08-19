@@ -44,7 +44,7 @@ export const scheduledInsertFromCh = client.defineJob({
             DDLs.map(({ name, definition }) => ({
               id: id + name + definition,
               summary: definition,
-              name: name + ".clickhouse",
+              name,
               filePath: `${id}/${name}`,
               kind: "sqltable" as any,
               userId: id,
