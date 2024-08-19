@@ -11,7 +11,7 @@ export const scheduledInsertFromCh = client.defineJob({
   trigger: cronTrigger({
     cron: "* * * * *",
   }),
-  run: async () => {
+  run: async (payload, io) => {
     const users = await db.query.users.findMany();
 
     const chTablesQuery = await clickhouse.query({
@@ -20,32 +20,46 @@ export const scheduledInsertFromCh = client.defineJob({
 
     const chTables = (await chTablesQuery.json()).data as { name: string }[];
 
-    const DDLs = await Promise.all(
-      chTables.map(async (table) => {
-        const schema = await clickhouse.query({
-          query: `SHOW CREATE TABLE ${table.name}`,
-        });
-        return {
-          name: table.name,
-          definition: ((await schema.json()).data as any[])[0].statement,
-        };
-      }),
-    );
+    await io.runTask(`update db with clickhouse ddls`, async () => {
+      const DDLs = await Promise.all(
+        chTables.map(async (table) => {
+          const schema = await clickhouse.query({
+            query: `SHOW CREATE TABLE ${table.name}`,
+          });
+          return {
+            name: table.name,
+            definition: ((await schema.json()).data as any[])[0].statement,
+          };
+        }),
+      );
 
-    for (const { id } of users) {
-      await db
-        .insert(docs)
-        .values(
-          DDLs.map(({ name, definition }) => ({
-            id: id + name + definition,
-            summary: definition,
-            name: name + ".clickhouse",
-            filePath: `${id}/${name}`,
-            kind: "sqltable" as any,
-            userId: id,
-          })),
-        )
-        .onConflictDoNothing();
-    }
+      await io.logger.debug("all ch tables with DDLs: ", {
+        DDLs,
+      });
+
+      for (const { id, email } of users) {
+        const result = await db
+          .insert(docs)
+          .values(
+            DDLs.map(({ name, definition }) => ({
+              id: id + name + definition,
+              summary: definition,
+              name: name + ".clickhouse",
+              filePath: `${id}/${name}`,
+              kind: "sqltable" as any,
+              userId: id,
+            })),
+          )
+          .returning()
+          .onConflictDoNothing();
+
+        await io.logger.debug(
+          "return value of drizzle insert inside user" + email,
+          {
+            result,
+          },
+        );
+      }
+    });
   },
 });
