@@ -121,7 +121,7 @@ function Folder({ node, chatId }: Props) {
 export function DocumentList({ node, active, chatId }: Props) {
   const { doc } = node;
 
-  if (doc.kind === "file" || doc.kind === "url") {
+  if (doc.kind === "file" || doc.kind === "url" || doc.kind === "sqltable") {
     return <File node={node} chatId={chatId} active={active} />;
   }
 
