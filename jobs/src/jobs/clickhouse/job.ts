@@ -7,7 +7,7 @@ import { cronTrigger } from "@trigger.dev/sdk";
 export const scheduledInsertFromCh = client.defineJob({
   id: "clickhouse-scheduled",
   name: "insert DDL of tables",
-  version: "0.0.1",
+  version: "0.0.2",
   trigger: cronTrigger({
     cron: "* * * * *",
   }),
