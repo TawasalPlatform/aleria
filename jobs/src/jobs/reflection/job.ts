@@ -4,10 +4,13 @@ import { get as getSystem } from "@aleria/actions/src/system";
 import { db, getMessagesWithSummaries, Message, messages } from "@aleria/db";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
+import { format } from "date-fns";
 import { chunk } from "lodash";
 import z from "zod";
 
-const system = `${getSystem()};
+const getSystemPrompt = () => {
+  const currentDate = format(new Date(), "dd MMMM yyyy");
+  return `${getSystem()};
 
 You are an empathetic and insightful conversational partner engaged in a dialogue with a user.
 Your goal is to generate a reflective and thoughtful question.
@@ -19,8 +22,9 @@ Do not start question with "Reflecting, based on our chat" and etc., be more mun
 Your question should be relevant to the topics discussed. Ask user about discussed topics, planned or future events.
 Take into account dates and other time context from dialog, comparing with current date and try to guess what's happening now based on the previous conversation.
 
-Here is the context of your conversation so far:
-`;
+Current date is ${currentDate};
+Here is the context of your conversation so far:`;
+};
 
 export const generateReflection = client.defineJob({
   id: "generate-reflection",
@@ -43,6 +47,7 @@ export const generateReflection = client.defineJob({
   }),
   run: async (payload, io) => {
     await io.logger.debug("payload", payload);
+    const system = getSystemPrompt();
 
     const { messages: previousMessages, userId } = payload;
     const history = [...previousMessages, { role: "system", content: system }];
