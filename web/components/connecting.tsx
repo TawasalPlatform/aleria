@@ -17,7 +17,7 @@ import { useState } from "react";
 
 export function Connecting() {
   const { isConnected } = useSocket();
-  const [ip, setIp] = useState(window.location.hostname);
+  const [ip, setIp] = useState(window?.location.hostname);
 
   const className = cn(
     "text-xs bg-transparent",
