@@ -4,16 +4,8 @@ import { io } from "..";
 import { type Logger } from "../logger";
 import type { User } from "../socket";
 
-type Payload = {
-  event: string;
-  chatId: string;
-  payload: {
-    chatId?: string;
-  };
-};
-
 export const onChatDeleted =
-  (user: User, ulogger: Logger) => async (payload: Payload) => {
+  (user: User, ulogger: Logger) => async (payload: { chatId: string }) => {
     ulogger.log("on chat delete", { payload });
 
     try {

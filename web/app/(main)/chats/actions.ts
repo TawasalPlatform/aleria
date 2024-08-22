@@ -30,15 +30,16 @@ export async function remove(chatId: string) {
 export async function deleteChat(chatId: string) {
   if (chatId) {
     try {
-      const params = {
-        event: "chat_deleted",
-        chatId,
-        payload: {
+      await sendEvent(
+        {
+          event: "chat_deleted",
           chatId,
+          payload: {
+            chatId,
+          },
         },
-      };
-
-      await sendEvent(params, "chat");
+        "chat",
+      );
     } catch (err) {
       logger.error("error deleting chat", { chatId, err });
     }
@@ -50,16 +51,17 @@ export async function deleteChat(chatId: string) {
 export async function repinChat(chatId: string, userId: string) {
   if (chatId) {
     try {
-      const params = {
-        event: "chat_repinned",
-        chatId,
-        payload: {
+      await sendEvent(
+        {
+          event: "chat_repinned",
           chatId,
-          userId,
+          payload: {
+            chatId,
+            userId,
+          },
         },
-      };
-
-      await sendEvent(params, "chat");
+        "chat",
+      );
     } catch (err) {
       logger.error("error deleting chat", { chatId, err });
     }

@@ -5,18 +5,17 @@ import {
 } from "@/lib/chat/revalidate";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { Message } from "@/types/common";
-import { ChatKind, ExtendedMessage, MessageInsert, Model } from "@aleria/db";
+import {
+  ChatKind,
+  ExtendedMessage,
+  MessageChunk,
+  MessageInsert,
+  Model,
+} from "@aleria/db";
 import { nanoid } from "nanoid";
 import { useCallback, useEffect, useState } from "react";
 
-export type MessageChunk = {
-  id: string;
-  acc: string;
-  chatId?: string;
-  workspaceId?: string;
-  token: string;
-  role: string;
-};
+export { type MessageChunk } from "@aleria/db";
 
 export type DbOrClientMessage =
   | ExtendedMessage
@@ -68,7 +67,7 @@ export const useChat = ({
 
   useSocketOn(
     "message_new",
-    (message: Message) => {
+    (message) => {
       if (
         (feed && message.chatId === null) ||
         chatId === message.chatId ||
@@ -94,29 +93,26 @@ export const useChat = ({
     [messages],
   );
 
-  useSocketOn(
-    "message_stream-started",
-    (payload: { chatId?: string; id: string }) => {
-      if (
-        (feed && payload.chatId === null) ||
-        chatId === payload.chatId ||
-        teamId
-      ) {
-        setMessages((oldMessages) => [
-          ...oldMessages,
-          {
-            id: payload.id,
-            content: "",
-            role: "assistant",
-            userId,
-            chatId,
-          },
-        ]);
-      }
+  useSocketOn("message_stream-started", (payload) => {
+    if (
+      (feed && payload.chatId === null) ||
+      chatId === payload.chatId ||
+      teamId
+    ) {
+      setMessages((oldMessages) => [
+        ...oldMessages,
+        {
+          id: payload.id,
+          content: "",
+          role: "assistant",
+          userId,
+          chatId,
+        },
+      ]);
+    }
 
-      onStart?.();
-    },
-  );
+    onStart?.();
+  });
 
   useSocketOn("message_stream-chunk", (chunk: MessageChunk) => {
     if ((chatId && chunk.chatId === chatId) || feed || teamId) {
@@ -147,7 +143,7 @@ export const useChat = ({
     }
   });
 
-  useSocketOn("message_stream-finish", (payload: ExtendedMessage) => {
+  useSocketOn("message_stream-finish", (payload) => {
     if (onFinish) onFinish(payload);
     setLoading(false);
     if (teamId) {

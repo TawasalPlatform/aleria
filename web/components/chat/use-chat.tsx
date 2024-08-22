@@ -1,14 +1,13 @@
 import { revalidateChat, revalidateStream } from "@/lib/chat/revalidate";
 import logger from "@/lib/logger";
 import { useSocketOn } from "@/lib/socket/client";
-import { Chat } from "@/types/common";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 export function useChatEvents() {
   const { replace } = useRouter();
 
-  useSocketOn("chat_cleared", async (payload: { chatId: string | null }) => {
+  useSocketOn("chat_cleared", async (payload) => {
     if (payload?.chatId) {
       logger.log("clear history event with payload in chat: ", payload);
 
@@ -17,7 +16,7 @@ export function useChatEvents() {
     }
   });
 
-  useSocketOn("chat_deleted", async (payload: Chat) => {
+  useSocketOn("chat_deleted", async (payload) => {
     logger.log("delete chat event with payload: ", payload);
     toast.info("Chat has been deleted");
 
@@ -30,7 +29,7 @@ export function useChatEvents() {
     await revalidateChat(chatId);
   });
 
-  useSocketOn("chat_actions-edited", async (payload: { chatId: string }) => {
+  useSocketOn("chat_actions-edited", async (payload) => {
     logger.log("edit chat's actions list event with payload: ", payload);
     const { chatId } = payload;
 
@@ -39,14 +38,14 @@ export function useChatEvents() {
     await revalidateChat(chatId);
   });
 
-  useSocketOn("audio_transcripted", async (payload: { chatId: string }) => {
+  useSocketOn("audio_transcripted", async (payload) => {
     logger.log("audio transcripted event with payload: ", payload);
     const { chatId } = payload;
 
     await revalidateStream(chatId);
   });
 
-  useSocketOn("audio_summarized", async (payload: { chatId: string }) => {
+  useSocketOn("audio_summarized", async (payload) => {
     logger.log("audio summarized event with payload: ", payload);
     const { chatId } = payload;
 
@@ -67,80 +66,51 @@ export function useChatEvents() {
     },
   );
 
-  useSocketOn(
-    "message_removed",
-    async (payload: {
-      id: string;
-      model: string;
-      userId: string;
-      chatId: string;
-    }) => {
-      logger.log("message removed: ", { payload });
+  useSocketOn("message_removed", async (payload) => {
+    logger.log("message removed: ", { payload });
 
-      revalidateChat(payload.chatId);
-    },
-  );
+    revalidateChat(payload.chatId);
+  });
 
-  useSocketOn(
-    "dataroom_summarized",
-    async (payload: { fileName: string; chatId: string; doc_id: string }) => {
-      logger.log("summarized file event with payload: ", { payload });
+  useSocketOn("dataroom_summarized", async (payload) => {
+    logger.log("summarized file event with payload: ", { payload });
 
-      revalidateChat(payload.chatId);
-    },
-  );
+    revalidateChat(payload.chatId);
+  });
 
-  useSocketOn(
-    "dataroom_uploaded",
-    async (payload: { fileName: string; chatId: string; files: string[] }) => {
-      logger.log("uploaded file event with payload: ", { payload });
+  useSocketOn("dataroom_uploaded", async (payload) => {
+    logger.log("uploaded file event with payload: ", { payload });
 
-      revalidateChat(payload.chatId);
-    },
-  );
+    revalidateChat(payload.chatId);
+  });
 
-  useSocketOn(
-    "file_copied",
-    async (payload: { fileName: string; chatId: string; files: string[] }) => {
-      logger.log("copied file event with payload: ", { payload });
+  useSocketOn("file_copied", async (payload) => {
+    logger.log("copied file event with payload: ", { payload });
 
-      revalidateChat(payload.chatId);
-    },
-  );
+    revalidateChat(payload.chatId);
+  });
 
-  useSocketOn(
-    "folder_created",
-    async (payload: { fileName: string; chatId: string; files: string[] }) => {
-      logger.log("folder created event with payload: ", { payload });
+  useSocketOn("folder_created", async (payload) => {
+    logger.log("folder created event with payload: ", { payload });
 
-      revalidateChat(payload.chatId);
-    },
-  );
+    revalidateChat(payload.chatId);
+  });
 
-  useSocketOn(
-    "file_deleted",
-    async (payload: { fileName: string; chatId: string; files: string[] }) => {
-      logger.log("folder created event with payload: ", { payload });
+  useSocketOn("file_deleted", async (payload) => {
+    logger.log("folder created event with payload: ", { payload });
 
-      revalidateChat(payload.chatId);
-    },
-  );
+    revalidateChat(payload.chatId);
+  });
 
-  useSocketOn(
-    "file_moved",
-    async (payload: { fileName: string; chatId: string; files: string[] }) => {
-      logger.log("file moved event with payload: ", { payload });
+  useSocketOn("file_moved", async (payload) => {
+    logger.log("file moved event with payload: ", { payload });
 
-      revalidateChat(payload.chatId);
-    },
-  );
+    revalidateChat(payload.chatId);
+  });
 
-  useSocketOn(
-    "file_renamed",
-    async (payload: { fileName: string; chatId: string; files: string[] }) => {
-      logger.log("file renamed event with payload: ", { payload });
+  useSocketOn("file_renamed", async (payload) => {
+    logger.log("file renamed event with payload: ", { payload });
 
-      revalidateChat(payload.chatId);
-    },
-  );
+    revalidateChat(payload.chatId);
+  });
 }

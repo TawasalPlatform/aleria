@@ -1,8 +1,10 @@
-export const sendEvent = async (
+import { SocketEvents } from "@aleria/db";
+
+export const sendEvent = async <Event extends keyof SocketEvents>(
   body: {
-    event: string;
-    payload: any;
-    user_id?: string | null;
+    event: Event;
+    payload: Parameters<SocketEvents[Event]>[0];
+    userId?: string | null;
     chatId?: string;
   },
   scope: "user" | "chat",

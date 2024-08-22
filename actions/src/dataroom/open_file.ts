@@ -29,8 +29,8 @@ export const open_file = createAction({
             event: "open_file",
             payload: {
               fileName: params.fileName,
-              userId,
             },
+            userId,
           },
           "user",
         );

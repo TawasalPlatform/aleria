@@ -1,6 +1,16 @@
+import { SocketEvents } from "@aleria/db";
 import EventEmitter from "events";
 
-export const emitter = new EventEmitter();
+type Events = SocketEvents;
+
+interface Emitter {
+  on: <Event extends keyof Events>(
+    event: Event,
+    callback: (payload: Parameters<Events[Event]>[0]) => void,
+  ) => void;
+}
+
+export const emitter = new EventEmitter() as unknown as Emitter;
 
 import { onChatRepinned } from "@/chats/repinned";
 import { onSummarized } from "@aleria/ws/src/dataroom/summarized";

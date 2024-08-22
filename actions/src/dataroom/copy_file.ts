@@ -58,7 +58,7 @@ export const copy_file = createAction({
       await sendEvent(
         {
           event: "file_copied",
-          payload: {},
+          payload: { chatId },
           chatId,
         },
         "chat",
