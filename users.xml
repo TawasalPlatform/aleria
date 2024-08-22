@@ -1,5 +1,8 @@
 <yandex>
     <users>
+        <default>
+            <!-- Existing default user settings -->
+        </default>
         <aleria>
             <password>aleria</password>
             <grants>
