@@ -1,7 +1,7 @@
 import { IO } from "@trigger.dev/sdk";
 
-import { sendEvent } from "@/src/lib/event";
 import { db, docs } from "@aleria/db";
+import { sendEvent } from "@aleria/jobs/src/lib/event";
 
 export async function insertDocTask(
   cacheKey: string,

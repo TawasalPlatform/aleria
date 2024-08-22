@@ -1,9 +1,9 @@
-import { createEmbedding } from "@/src/jobs/ingest/embeddings";
-import { parseFileJob } from "@/src/jobs/ingest/parse-file";
-import { sendEvent } from "@/src/lib/event";
-import { parseable } from "@/src/lib/extensions";
-import { client } from "@/trigger";
 import { db, docs } from "@aleria/db";
+import { createEmbedding } from "@aleria/jobs/src/jobs/ingest/embeddings";
+import { parseFileJob } from "@aleria/jobs/src/jobs/ingest/parse-file";
+import { sendEvent } from "@aleria/jobs/src/lib/event";
+import { parseable } from "@aleria/jobs/src/lib/extensions";
+import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { chunk } from "lodash";
 import { nanoid } from "nanoid";

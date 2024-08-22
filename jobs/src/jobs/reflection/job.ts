@@ -1,7 +1,7 @@
-import { sendEvent } from "@/src/lib/event";
-import { client } from "@/trigger";
 import { get as getSystem } from "@aleria/actions/src/system";
 import { db, getMessagesWithSummaries, Message, messages } from "@aleria/db";
+import { sendEvent } from "@aleria/jobs/src/lib/event";
+import { client } from "@aleria/jobs/src/trigger";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
 import { format } from "date-fns";

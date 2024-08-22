@@ -1,8 +1,9 @@
 import { Hono } from "hono";
 
-import "@/src/jobs";
-import { ingestFilesJob } from "@/src/jobs/ingest";
-import { uploadObjectFile } from "@/src/minio";
+import "@aleria/jobs/src/jobs";
+import { ingestFilesJob } from "@aleria/jobs/src/jobs/ingest";
+import { uploadObjectFile } from "@aleria/jobs/src/minio";
+
 import workerpool from "workerpool";
 
 const ingest = new Hono();

@@ -1,4 +1,4 @@
-import "@/src/jobs";
+import "@aleria/jobs/src/jobs";
 
 import { Hono } from "hono";
 

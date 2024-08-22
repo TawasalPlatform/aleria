@@ -1,19 +1,19 @@
 import dotenv from "dotenv";
 dotenv.config({ path: "../../.env" });
 
-import { client } from "@/trigger";
+import { client } from "@aleria/jobs/src/trigger";
 import { serve } from "@hono/node-server";
 import { createMiddleware } from "@trigger.dev/hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 
-import audio from "@/src/routes/audio";
-import chunks from "@/src/routes/chunks";
-import ingest from "@/src/routes/ingest";
-import load_url from "@/src/routes/load-url";
-import { summarize } from "@/src/routes/summarize";
+import generic from "@aleria/jobs/src/routes";
+import audio from "@aleria/jobs/src/routes/audio";
+import chunks from "@aleria/jobs/src/routes/chunks";
+import ingest from "@aleria/jobs/src/routes/ingest";
+import { summarize } from "@aleria/jobs/src/routes/summarize";
 
-import "@/src/jobs";
+import "@aleria/jobs/src/jobs";
 
 const app = new Hono();
 //@ts-expect-error idk
@@ -46,7 +46,7 @@ app.route("/ingest", ingest);
 app.route("/chunks", chunks);
 app.route("/audio", audio);
 app.route("/summarize", summarize);
-app.route("/summarize-url", load_url);
+app.route("/generic", generic);
 
 serve(
   {

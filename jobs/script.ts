@@ -1,5 +1,5 @@
-// import { generateCompletion } from "@/src/jobs";
-// import { generateEmbedding } from "@/src/lib/embedding";
+// import { generateCompletion } from "@aleria/jobs/src/jobs";
+// import { generateEmbedding } from "@aleria/jobs/src/lib/embedding";
 // import { db, docs } from "@aleria/drizzle";
 // import { eq } from "drizzle-orm";
 

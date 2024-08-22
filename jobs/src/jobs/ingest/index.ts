@@ -1,12 +1,12 @@
-import { insertDocTask } from "@/src/jobs/ingest/tasks/insert-doc";
-import { client } from "@/trigger";
 import { chats, db, docs } from "@aleria/db";
+import { ingestFileJob } from "@aleria/jobs/src/jobs/ingest/ingest-file";
+import { insertDocTask } from "@aleria/jobs/src/jobs/ingest/tasks/insert-doc";
+import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { customAlphabet } from "nanoid";
 
 import { eq } from "drizzle-orm";
 import z from "zod";
-import { ingestFileJob } from "./ingest-file";
 
 const nanoid = customAlphabet(
   "ABCDEGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuwxyz",

@@ -1,7 +1,7 @@
-import "@/src/jobs";
+import "@aleria/jobs/src/jobs";
 
-import { transcriptAudioJob } from "@/src/jobs/audio/transcript";
-import { uploadObjectBuffer } from "@/src/minio";
+import { transcriptAudioJob } from "@aleria/jobs/src/jobs/audio/transcript";
+import { uploadObjectBuffer } from "@aleria/jobs/src/minio";
 import { Hono } from "hono";
 import { nanoid } from "nanoid";
 

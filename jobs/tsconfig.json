@@ -16,7 +16,7 @@
     "jsxImportSource": "hono/jsx",
     "esModuleInterop": true,
     "paths": {
-      "@/*": ["./*"]
+      "@aleria/jobs/*": ["./*"]
     }
   }
 }

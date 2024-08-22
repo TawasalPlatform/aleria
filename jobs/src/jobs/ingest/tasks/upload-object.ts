@@ -1,6 +1,6 @@
 import { IO } from "@trigger.dev/sdk";
 
-import { uploadObjectBuffer } from "@/src/minio";
+import { uploadObjectBuffer } from "@aleria/jobs/src/minio";
 
 export async function uploadObjectTask(
   cacheKey: string,

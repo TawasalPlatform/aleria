@@ -1,9 +1,9 @@
-import { client } from "@/trigger";
+import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
 
-import { getObjectByName } from "@/src/minio";
+import { getObjectByName } from "@aleria/jobs/src/minio";
 
-import { uploadObjectTask } from "@/src/jobs/ingest/tasks/upload-object";
+import { uploadObjectTask } from "@aleria/jobs/src/jobs/ingest/tasks/upload-object";
 import unzipper from "unzipper";
 import { z } from "zod";
 

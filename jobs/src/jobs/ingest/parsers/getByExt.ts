@@ -1,10 +1,10 @@
-import { parseDoc } from "@/src/jobs/ingest/parsers/doc";
-import { parseDocx } from "@/src/jobs/ingest/parsers/docx";
-import { parseMsg } from "@/src/jobs/ingest/parsers/msg";
-import { parsePdfFile } from "@/src/jobs/ingest/parsers/pdf";
-import { getTextFromPPTX } from "@/src/jobs/ingest/parsers/pptx";
-import { parseTxt } from "@/src/jobs/ingest/parsers/txt";
-import { parseExcel } from "@/src/jobs/ingest/parsers/xlsx";
+import { parseDoc } from "@aleria/jobs/src/jobs/ingest/parsers/doc";
+import { parseDocx } from "@aleria/jobs/src/jobs/ingest/parsers/docx";
+import { parseMsg } from "@aleria/jobs/src/jobs/ingest/parsers/msg";
+import { parsePdfFile } from "@aleria/jobs/src/jobs/ingest/parsers/pdf";
+import { getTextFromPPTX } from "@aleria/jobs/src/jobs/ingest/parsers/pptx";
+import { parseTxt } from "@aleria/jobs/src/jobs/ingest/parsers/txt";
+import { parseExcel } from "@aleria/jobs/src/jobs/ingest/parsers/xlsx";
 import workerpool from "workerpool";
 
 const pool = workerpool.pool({

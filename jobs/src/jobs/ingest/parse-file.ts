@@ -1,6 +1,6 @@
-import { getParserByExt } from "@/src/jobs/ingest/parsers/getByExt";
-import { getObjectByName } from "@/src/minio";
-import { client } from "@/trigger";
+import { getParserByExt } from "@aleria/jobs/src/jobs/ingest/parsers/getByExt";
+import { getObjectByName } from "@aleria/jobs/src/minio";
+import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import z from "zod";
 

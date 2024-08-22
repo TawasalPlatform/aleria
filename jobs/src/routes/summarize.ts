@@ -1,4 +1,4 @@
-import { updateMemoryJob } from "@/src/jobs/summarize/job";
+import { updateMemoryJob } from "@aleria/jobs/src/jobs/summarize/job";
 
 import { Hono } from "hono";
 

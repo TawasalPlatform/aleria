@@ -1,6 +1,6 @@
-import { sendEvent } from "@/src/lib/event";
-import { client } from "@/trigger";
 import { db, docs, messages } from "@aleria/db";
+import { sendEvent } from "@aleria/jobs/src/lib/event";
+import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";

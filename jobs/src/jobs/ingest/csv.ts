@@ -1,10 +1,10 @@
-import { clickhouse } from "@/src/clickhouse";
-import { sendEvent } from "@/src/lib/event";
-import { getCsvExample } from "@/src/lib/getCsvExample";
-import { bufferToStream } from "@/src/lib/utils";
-import { getObjectByName, getObjectUrl } from "@/src/minio";
-import { client } from "@/trigger";
 import { db, docs } from "@aleria/db";
+import { clickhouse } from "@aleria/jobs/src/clickhouse";
+import { sendEvent } from "@aleria/jobs/src/lib/event";
+import { getCsvExample } from "@aleria/jobs/src/lib/getCsvExample";
+import { bufferToStream } from "@aleria/jobs/src/lib/utils";
+import { getObjectByName, getObjectUrl } from "@aleria/jobs/src/minio";
+import { client } from "@aleria/jobs/src/trigger";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { eq } from "drizzle-orm";

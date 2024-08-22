@@ -1,4 +1,5 @@
 import { createAction } from "@aleria/actions/src/utils/create";
+import invoke from "@aleria/jobs/src/invoke";
 import { chromium, devices } from "playwright-chromium";
 import TurndownService from "turndown";
 
@@ -65,16 +66,7 @@ export const load_url = createAction({
 
       return { error: "Error loading url" };
     } finally {
-      const response = await fetch(
-        `${process.env.JOBS_API_URL}/summarize-url`,
-        {
-          method: "POST",
-          body: JSON.stringify({ messageId: actionMessageId }),
-          headers: {
-            Accept: "application/json",
-          },
-        },
-      );
+      const response = invoke.summarizeLoadUrl({ messageId: actionMessageId });
       console.debug("summarize load url result: ", response);
     }
   },

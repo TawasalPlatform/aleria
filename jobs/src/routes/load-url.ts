@@ -1,7 +1,7 @@
-import "@/src/jobs";
+import "@aleria/jobs/src/jobs";
+import { summarizeLoadUrl } from "@aleria/jobs/src/jobs/load-url/job";
 
 import { Hono } from "hono";
-import { summarizeLoadUrl } from "../jobs/load-url/job";
 
 const load_url = new Hono();
 
