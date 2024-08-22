@@ -1,5 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import {
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -8,6 +9,9 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+
+import { Menu } from "../types";
+
 import { calendars } from "./calendars";
 import { chats } from "./chats";
 import { docs } from "./docs";
@@ -37,13 +41,14 @@ export const users = pgTable("users", {
   password: varchar("password", { length: 64 }).notNull(),
 });
 
-export const usersRelations = relations(users, ({ many }) => ({
+export const usersRelations = relations(users, ({ many, one }) => ({
   usersToChats: many(usersToChats),
   docs: many(docs),
   roles: many(usersToRoles),
   teams: many(teams),
   messages: many(messages),
   calendars: many(usersToCalendars),
+  settings: one(userSettings),
 }));
 
 export const usersToChats = pgTable(
@@ -74,6 +79,16 @@ export const usersToChatsRelations = relations(usersToChats, ({ one }) => ({
 
 export const userRoles = pgTable("user_roles", {
   role: varchar("role", { length: 64 }).primaryKey().notNull(),
+});
+
+export const userSettings = pgTable("user_settings", {
+  menus: jsonb("menus")
+    .notNull()
+    .$type<[Menu, Menu, Menu, Menu, Menu]>()
+    .default(["workspaces", "dataroom", "calendar", "notes", "books"]),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id),
 });
 
 export const rolesRelations = relations(userRoles, ({ many }) => ({

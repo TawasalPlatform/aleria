@@ -7,7 +7,7 @@ const logger = wsLogger();
 
 type Callbacks = {
   onStart?: (controller: AbortController) => void;
-  onToken?: (token: string, total: string) => void;
+  onToken?: (token: string, acc: string) => void;
 };
 
 type Body = {

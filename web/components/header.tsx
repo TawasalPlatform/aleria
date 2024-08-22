@@ -20,6 +20,7 @@ import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
 import aleria from "@/public/aleria.svg";
 import { User, Workspace } from "@/types/common";
+import { Book, Menu } from "@aleria/db";
 import {
   BadgeAlert,
   BadgeCheck,
@@ -28,6 +29,7 @@ import {
   Loader2,
   LogOut,
   Moon,
+  MoreHorizontal,
   Plus,
   Settings,
   Sun,
@@ -183,11 +185,15 @@ const UserMenu = ({ user }: { user: User }) => {
 };
 
 export function Header({
-  user,
   workspaces,
+  books,
+  user,
+  menus,
 }: {
   workspaces: Workspace[];
+  books: Book[];
   user: User;
+  menus: Menu[];
 }) {
   const pathname = usePathname();
 
@@ -265,7 +271,10 @@ export function Header({
           </MenubarMenu>
           <MenubarMenu>
             <MenubarLabel
-              className={cn(pathname.startsWith("/calendar") && "text-primary")}
+              className={cn(
+                "hidden md:block",
+                pathname.startsWith("/calendar") && "text-primary",
+              )}
               asChild
             >
               <Link href="/calendar">calendar</Link>
@@ -273,11 +282,178 @@ export function Header({
           </MenubarMenu>
           <MenubarMenu>
             <MenubarLabel
-              className={cn(pathname.startsWith("/chats") && "text-primary")}
+              className={cn(
+                "hidden sm:block",
+                pathname.startsWith("/chats") && "text-primary",
+              )}
               asChild
             >
               <Link href="/chats">notes</Link>
             </MenubarLabel>
+          </MenubarMenu>
+          {whitelist.includes(user.email) && (
+            <MenubarMenu>
+              <MenubarTrigger
+                className={cn(
+                  "hidden sm:block",
+                  pathname.startsWith("/books") && "text-primary",
+                )}
+              >
+                books
+              </MenubarTrigger>
+              <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-96">
+                <MenubarItem asChild>
+                  <Link href="/books/create">
+                    <span className="mr-3 text-center">
+                      <Plus size={16} />
+                    </span>
+                    create book
+                  </Link>
+                </MenubarItem>
+
+                {books.length > 0 && <MenubarSeparator />}
+
+                {books.map((book) => {
+                  return (
+                    <MenubarItem key={book.id} asChild>
+                      <Link
+                        href={`/books/${book.id}`}
+                        className={cn(
+                          pathname.startsWith(`/books/${book.id}`) &&
+                            "text-primary",
+                        )}
+                      >
+                        {book.title}
+                      </Link>
+                    </MenubarItem>
+                  );
+                })}
+              </MenubarContent>
+            </MenubarMenu>
+          )}
+          {/* /More menu */}
+          <MenubarMenu>
+            <MenubarTrigger
+              className={cn(
+                pathname.startsWith("/workspaces") && "text-primary",
+                "sm:hidden",
+              )}
+            >
+              <button>
+                <MoreHorizontal size={18} />
+              </button>
+            </MenubarTrigger>
+
+            <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-44">
+              {/* <MenubarSub>
+                <MenubarSubTrigger>workspaces</MenubarSubTrigger>
+                <MenubarSubContent className="bg-background">
+                  <MenubarItem asChild>
+                    <Link href="/workspaces/create">
+                      <span className="mr-3 text-center">
+                        <Plus size={16} />
+                      </span>
+                      add new workspace
+                    </Link>
+                  </MenubarItem>
+
+                  {workspaces.length > 0 && <MenubarSeparator />}
+
+                  {workspaces.map((workspace) => {
+                    const icon = workspace.status
+                      ? IconByStatus[workspace.status]
+                      : null;
+
+                    return (
+                      <MenubarItem key={workspace.id} asChild>
+                        <Link
+                          href={`/workspaces/${workspace.id}`}
+                          className={cn(
+                            pathname.startsWith(
+                              `/workspaces/${workspace.id}`,
+                            ) && "text-primary",
+                          )}
+                        >
+                          <span className="mr-3 text-center">{icon}</span>
+                          {workspace.name}
+                        </Link>
+                      </MenubarItem>
+                    );
+                  })}
+                </MenubarSubContent>
+              </MenubarSub>
+              <MenubarItem asChild></MenubarItem>
+
+              <MenubarItem asChild>
+                <Link
+                  href={`/dataroom`}
+                  className={cn(
+                    pathname.startsWith(`/dataroom`) && "text-primary",
+                  )}
+                >
+                  data room
+                </Link>
+              </MenubarItem> */}
+              <MenubarItem asChild>
+                <Link
+                  href={`/calendar`}
+                  className={cn(
+                    pathname.startsWith(`/calendar`) && "text-primary",
+                  )}
+                >
+                  calendar
+                </Link>
+              </MenubarItem>
+
+              <MenubarItem asChild>
+                <Link
+                  href={`/chats`}
+                  className={cn(
+                    pathname.startsWith(`/chats`) && "text-primary",
+                  )}
+                >
+                  notes
+                </Link>
+              </MenubarItem>
+
+              {whitelist.includes(user.email) && (
+                <MenubarSub>
+                  <MenubarSubTrigger>books</MenubarSubTrigger>
+                  <MenubarSubContent
+                    className="bg-background"
+                    sideOffset={-150}
+                    alignOffset={200}
+                  >
+                    <MenubarItem asChild>
+                      <Link href="/books/create">
+                        <span className="mr-3 text-center">
+                          <Plus size={16} />
+                        </span>
+                        create book
+                      </Link>
+                    </MenubarItem>
+
+                    {books.length > 0 && <MenubarSeparator />}
+
+                    {books.map((book) => {
+                      return (
+                        <MenubarItem key={book.id} asChild>
+                          <Link
+                            href={`/books/${book.id}`}
+                            className={cn(
+                              pathname.startsWith(`/books/${book.id}`) &&
+                                "text-primary",
+                            )}
+                          >
+                            {book.title}
+                          </Link>
+                        </MenubarItem>
+                      );
+                    })}
+                  </MenubarSubContent>
+                </MenubarSub>
+              )}
+            </MenubarContent>
           </MenubarMenu>
         </Menubar>
         <Menubar className="rounded-none border-none bg-transparent">

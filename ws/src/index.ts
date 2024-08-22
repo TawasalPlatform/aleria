@@ -88,9 +88,9 @@ app.post("/send-event-user", async (c) => {
 });
 
 app.post("/send-event-chat", async (c) => {
-  const { chatId, event, payload } = await c.req.json();
+  const { event, payload } = await c.req.json();
 
-  logger.debug("send-event-chat", { event, payload, chatId });
+  logger.debug("send-event-chat", { event, payload });
 
   io.to(`chat-${payload?.chatId}`).emit(event, payload);
   internalEmitter.emit(event, payload);

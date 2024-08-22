@@ -50,3 +50,22 @@ export type GroupedMessages = {
   date: string;
   messages: Message[];
 }[];
+
+export interface Block {
+  id: string;
+  type: string;
+  value: {
+    id: string;
+    type: string;
+    props: {
+      nodeType: string;
+    };
+    children: {
+      text: string;
+    }[];
+  }[];
+  meta: {
+    order: string;
+    depth: string;
+  };
+}

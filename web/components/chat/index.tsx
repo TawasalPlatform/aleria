@@ -251,7 +251,7 @@ export function Chat({
                   noContainer ? "w-full px-4" : "max-w-prose",
                 )}
               >
-                <div className="bg-background focus-within:border-primary flex w-full items-center rounded-[21px] border px-1">
+                <div className="bg-background focus-within:border-primary flex w-full items-center rounded-3xl border px-1 pl-2">
                   <Button
                     className={cn(
                       "hover:text-primary text-muted-foreground/50 absolute bottom-14 left-1/2 z-10 hidden -translate-x-1/2 transform rounded-full border-0 bg-transparent hover:bg-transparent",
@@ -281,7 +281,7 @@ export function Chat({
                         e.preventDefault();
                         stop();
                       }}
-                      className="shrink-0 rounded-[17px]"
+                      className="shrink-0 rounded-full"
                     >
                       <PauseIcon
                         size={20}
@@ -292,7 +292,7 @@ export function Chat({
                     <Button
                       type="submit"
                       size="icon"
-                      className="shrink-0 rounded-[17px] pl-0.5"
+                      className="shrink-0 rounded-full pl-0.5"
                       disabled={isEditing}
                     >
                       <ChevronRight size={26} className="text-muted" />

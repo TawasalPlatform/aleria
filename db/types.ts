@@ -1,5 +1,6 @@
 import {
   attendees,
+  books,
   calendars,
   chatKind,
   chats,
@@ -13,6 +14,8 @@ import {
   workspaces,
 } from "./schema";
 
+export type Menu = "workspaces" | "dataroom" | "calendar" | "notes" | "books";
+
 export type User = typeof users.$inferSelect;
 export type Chat = typeof chats.$inferInsert;
 
@@ -23,6 +26,7 @@ export type Calendar = typeof calendars.$inferSelect;
 export type Event = typeof events.$inferSelect;
 export type Attendee = typeof attendees.$inferSelect;
 export type Team = typeof teams.$inferSelect;
+export type Book = typeof books.$inferSelect;
 
 export type ExtendedTeam = Team & {
   members: User[] | undefined;
@@ -227,6 +231,25 @@ export interface ServerToClientEvents {
     team?: string | null;
     teamId?: string;
   }) => void;
+
+  "generate_book-chunk": ({
+    chatId,
+    blockId,
+    acc,
+  }: {
+    chatId: string;
+    blockId: string;
+    acc: string;
+  }) => void;
+  "generate_book-stream-finish": ({
+    acc,
+    blockId,
+    chatId,
+  }: {
+    acc: string;
+    blockId: string;
+    chatId: string;
+  }) => void;
 }
 
 export interface ClientToServerEvents {
@@ -293,5 +316,15 @@ export interface ClientToServerEvents {
     workspaceId: string;
     stepId: string;
     messageId: string;
+  }) => Promise<void>;
+
+  generate_book_block: ({
+    chatId,
+    block,
+    content,
+  }: {
+    chatId: string;
+    block: string;
+    content: string;
   }) => Promise<void>;
 }

@@ -30,6 +30,6 @@
     "pre-commit": "npx pretty-quick --staged"
   },
   "dependencies": {
-    "partial-json": "^0.1.7"
+    "@yoopta/exports": "^4.7.0"
   }
 }

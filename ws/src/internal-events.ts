@@ -17,8 +17,8 @@ import { onSummarized } from "@aleria/ws/src/dataroom/summarized";
 import { onUploaded } from "@aleria/ws/src/dataroom/uploaded";
 import { onExpand } from "@aleria/ws/src/messages/expand";
 import { onShrink } from "@aleria/ws/src/messages/shrink";
+import { onDownload } from "@aleria/ws/src/user/download";
 import { onJoined } from "@aleria/ws/src/user/joined";
-import { onDownload } from "./user/download";
 import { onEmail } from "./user/email";
 import { onNewMember } from "./user/new-member";
 

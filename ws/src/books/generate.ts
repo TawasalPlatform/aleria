@@ -1,0 +1,65 @@
+import { books, db, getChatDocs, type ServerToClientEvents } from "@aleria/db";
+
+import { get as getChat } from "@aleria/ws/src/chat/parser";
+import { eq } from "drizzle-orm";
+import { io } from "../";
+import { getGenerateSystemPrompt } from "./prompts";
+
+type Payload = {
+  chatId: string;
+  block: any;
+  content: string;
+};
+
+export const onBlockGenerate = async ({ chatId, block, content }: Payload) => {
+  console.log("on generate block payload", { chatId, block, content });
+
+  const targetBook = await db.query.books.findFirst({
+    where: eq(books.id, chatId),
+  });
+
+  io.in(`chat-${chatId}`);
+
+  const emit = (eventName: keyof ServerToClientEvents, payload?: any) => {
+    io.to(`chat-${chatId}`).emit(eventName, payload);
+  };
+
+  const sources = await getChatDocs(chatId);
+  const prompt = `Now you are working on block with content: ${block?.value[0]?.children[0]?.text}`;
+
+  const messages = [
+    {
+      role: "system",
+      content: getGenerateSystemPrompt({
+        docs: sources,
+        prompt: targetBook?.prompt!,
+        content,
+      }),
+    },
+    { role: "user", content: prompt },
+  ];
+
+  const acc = await getChat({
+    body: {
+      messages,
+      stream: true,
+      max_tokens: 8192,
+    },
+    model: "aleria",
+    cbs: {
+      onToken: (token, acc) => {
+        emit("generate_book-chunk", {
+          chatId,
+          blockId: block.id,
+          acc,
+        });
+      },
+    },
+  });
+
+  emit("generate_book-stream-finish", {
+    chatId,
+    blockId: block.id,
+    acc,
+  });
+};

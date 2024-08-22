@@ -30,14 +30,14 @@ export async function getMe() {
   }
 }
 
-export async function createChat(id: string, kind?: ChatKind) {
+export async function createChat(id: string, name: string, kind?: ChatKind) {
   const user = await getMe();
   if (user) {
     try {
       await db.insert(chats).values({
         id,
         kind,
-        name: "new note",
+        name,
         userId: user.id,
       });
 
@@ -157,7 +157,7 @@ export async function updateChat(id: string, chat: typeof chats.$inferInsert) {
 
 export async function createNewChat() {
   const id = nanoid(7);
-  await createChat(id, "notes");
+  await createChat(id, "new note", "notes");
 
   redirect(`/chats/${id}`);
 }

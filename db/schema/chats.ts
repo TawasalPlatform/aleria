@@ -19,6 +19,7 @@ export const chatKind = pgEnum("chat_kind", [
   "meeting",
   "workspace",
   "notes",
+  "books",
 ]);
 
 export const chats = pgTable("chats", {

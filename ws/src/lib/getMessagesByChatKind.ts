@@ -1,4 +1,5 @@
 import { getActionsSystemPrompt } from "@aleria/actions/src";
+import { getBooksActionPrompt } from "@aleria/actions/src/books";
 import { getCalendarActionsPrompt } from "@aleria/actions/src/calendar";
 import { getDataroomActionsPrompt } from "@aleria/actions/src/dataroom";
 import { getNotesActionPrompt } from "@aleria/actions/src/notes";
@@ -24,6 +25,7 @@ const appsToGetPrompt = {
   meeting: getCalendarActionsPrompt,
   workspace: getWorkspaceActionPrompt,
   notes: getNotesActionPrompt,
+  books: getBooksActionPrompt,
   default: getActionsSystemPrompt,
 };
 

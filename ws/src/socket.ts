@@ -2,6 +2,7 @@ import { getChats, getToken, getUserTeams, getWorkspaces } from "@aleria/db";
 import { type SocketClient, type SocketServer } from "./index";
 
 import { onAbort } from "@/chats/abort";
+import { onBlockGenerate } from "./books/generate";
 import { onChatDeleted } from "./chats/delete";
 import { onMessageSend } from "./chats/send";
 import { onDataroomCreateDatabase } from "./dataroom/database";
@@ -55,6 +56,8 @@ function onConnection(socket: SocketClient) {
   socket.on("workspace_plan_save", onPlanSave(user, ulogger));
   socket.on("workspace_revert", onStepRevert(user, ulogger));
   socket.on("workspace_execute_step", onStepExecute(user, ulogger, socket));
+
+  socket.on("generate_book_block", onBlockGenerate);
 
   socket.on("disconnect", () => onDisconnect(user, ulogger));
 }

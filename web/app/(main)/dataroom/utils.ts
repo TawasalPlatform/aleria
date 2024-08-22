@@ -95,9 +95,13 @@ export async function upload(
   }
 
   try {
-    const baseIp = localStorage.getItem("baseIp");
+    console.log(localStorage.getItem("baseIp"));
 
-    const response = await fetch(`http://${baseIp}:4444/ingest`, {
+    const baseUrl = localStorage.getItem("baseIp")
+      ? `http://${localStorage.getItem("baseIp")}:4444`
+      : process.env.NEXT_PUBLIC_JOBS_API_URL;
+
+    const response = await fetch(`${baseUrl}/ingest`, {
       method: "POST",
       body: formData,
       headers: {
