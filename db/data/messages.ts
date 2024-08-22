@@ -100,6 +100,21 @@ export async function getAllMessages() {
   });
 }
 
+export async function getAllSummaries() {
+  return await db.query.users.findMany({
+    with: {
+      messages: {
+        where: and(
+          isNull(messages.chatId),
+          eq(messages.role, "summary"),
+        ),
+        orderBy: asc(messages.timestamp),
+      },
+    },
+    columns: { id: true },
+  });
+}
+
 export async function getMessagesWithSummaries() {
   return await db.query.users.findMany({
     with: {

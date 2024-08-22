@@ -3,6 +3,7 @@ import { get as getSystem } from "@aleria/actions/src/system";
 import {
   db,
   getAllMessages,
+  getAllSummaries,
   getFeedByIds,
   Message,
   messages,
@@ -193,6 +194,37 @@ export const scheduledMemoryUpdate = client.defineJob({
         batches.map(async (batch, index) => {
           await summarizeHistory.batchInvokeAndWaitForCompletion(
             `summarizing #${index} batch os users histories`,
+            batch,
+          );
+        }),
+      );
+    });
+  },
+});
+
+export const weeklyMemoryUpdate = client.defineJob({
+  id: "update-memory-weekly",
+  name: "summarize summaries every week",
+  version: "0.0.1",
+  trigger: cronTrigger({
+    cron: "30 00 * * 7",
+  }),
+  run: async (payload, io) => {
+    const summaries = await getAllSummaries();
+
+    const usersHistories = summaries
+      .filter(({ messages }) => messages.length > 2)
+      .map(({ messages, id }) => ({
+        payload: { messages, userId: id },
+      }));
+
+    const batches = chunk(usersHistories, 25);
+
+    await io.runTask(`scheduled summarize of summaries`, async () => {
+      await Promise.all(
+        batches.map(async (batch, index) => {
+          await summarizeHistory.batchInvokeAndWaitForCompletion(
+            `summarizing #${index} batch os users summaries`,
             batch,
           );
         }),
