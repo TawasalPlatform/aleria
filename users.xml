@@ -1,6 +1,6 @@
 <yandex>
     <users>
-        <aleria>
+        <default>
             <password>aleria</password>
             <grants>
                 <query>GRANT SHOW ON *.*</query>
@@ -10,6 +10,6 @@
                 <query>GRANT SELECT ON *.* WITH GRANT OPTION</query>
                 <query>GRANT ALL ON *.* WITH GRANT OPTION</query>
             </grants>
-        </aleria>
+        </default>
     </users>
 </yandex>
