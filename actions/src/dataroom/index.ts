@@ -7,7 +7,7 @@ import { rename_file } from "@aleria/actions/src/dataroom/rename_file";
 import { generate_chart } from "@aleria/actions/src/generate_chart";
 import { getActionsRules } from "@aleria/actions/src/index";
 import { retrieve } from "@aleria/actions/src/retrieve";
-import { sql_query } from "@aleria/actions/src/sql_query";
+import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
 import { getAppDocs, type StrippedDoc } from "@aleria/db";
 import {
   parseHierarchy,
@@ -34,7 +34,11 @@ function getSystem(
   rootFolder: string | null | undefined,
   chatId: string,
 ) {
-  const hierarchy = transformToHierarchy(docs, chatId);
+  const withoutConnections = docs.filter(
+    ({ kind }) => kind !== "sqlconnection" && kind !== "sqltable",
+  );
+
+  const hierarchy = transformToHierarchy(withoutConnections, chatId);
 
   return `Your rules are:
   Important App instructions:
@@ -43,11 +47,12 @@ function getSystem(
   - You are integrated into app designed for working with files.
   - App is divided by directories containing files, you are located in one of them, so only files in this root directory are in your scope.
   - Your role is to assist users in efficiently managing their files and folders.
-  - You have access to these files: ${docs.map(getFileDescription)}
+  - You have access to these files: ${withoutConnections.map(getFileDescription)}
   - The root folder is ${rootFolder}, use it when creating new folders, moving or copying files.
   - Here is docs hierarchy:
   ${JSON.stringify(parseHierarchy(hierarchy))};
   - If you are not sure what file to use in action - always ask user
+  - Use these ids to access databases with sql_query action. If you're unsure about what connection id to use: ask user
   - Current date is ${currentDate}`;
 }
 
@@ -56,12 +61,14 @@ export async function getDataroomActionsPrompt(chatId: string) {
   const docs = await getAppDocs(chatId);
   const rootFolder = docs.find(({ id }) => id === chatId);
   const system = getSystem(docs, rootFolder?.name, chatId);
+  const sqlSources = getSqlSources(docs);
 
   const set = [
     system,
     rules,
     retrieve.definition,
     sql_query.definition,
+    sqlSources,
     delete_file.definition,
     list_files.definition,
     create_folder.definition,

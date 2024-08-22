@@ -311,15 +311,16 @@ function Folder({ node, chatId, userId }: Props) {
 export function AdvancedDocList({ node, chatId, userId }: Props) {
   const { doc } = node;
 
-  if (doc.kind === "file" || doc.kind === "url") {
-    return <File node={node} chatId={chatId} userId={userId} />;
-  }
-
-  if (doc.kind === "sqltable") {
-    return <File node={node} chatId={chatId} userId={userId} />;
-  }
-
-  if (doc.kind === "folder") {
-    return <Folder node={node} chatId={chatId} userId={userId} />;
+  switch (doc.kind) {
+    case "file":
+    case "url":
+    case "sqltable":
+    case "sqlconnection":
+      return <File node={node} chatId={chatId} userId={userId} />;
+    case "folder":
+      return <Folder node={node} chatId={chatId} userId={userId} />;
+    case "chunk":
+    case null:
+      return;
   }
 }

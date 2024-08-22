@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "npm run migrate && next start",
     "lint": "next lint",
-    "migrate": "npm run migrate -w @aleria/db"
+    "migrate": "npm run migrate -w @aleria/db",
+    "migrate:ch": "tsx migrate.ts"
   },
   "dependencies": {
     "@aleria/actions": "*",

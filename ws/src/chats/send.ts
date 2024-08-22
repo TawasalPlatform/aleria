@@ -109,6 +109,7 @@ export async function sendMessage(request: Props) {
     message: { role, content },
     chatKind,
     chatId,
+    userId: user.id,
   });
 
   const responseMessageId = nanoid();

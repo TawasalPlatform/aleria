@@ -2,6 +2,7 @@ import { LoaderOrTitle } from "@/app/(main)/actions/loader-or-title";
 import { Button } from "@/components/ui/button";
 import {
   ChevronRight,
+  Database,
   FileIcon,
   Folder,
   Link as LinkIcon,
@@ -53,6 +54,9 @@ export const FileList = ({
               {kind === "url" && <LinkIcon size={16} className="shrink-0" />}
               {kind === "folder" && <Folder size={16} className="shrink-0" />}
               {kind === "sqltable" && <Table2 size={16} className="shrink-0" />}
+              {kind === "sqlconnection" && (
+                <Database size={16} className="shrink-0" />
+              )}
               <p className="ml-1 truncate text-sm">{name as string}</p>
             </Button>
           ))}

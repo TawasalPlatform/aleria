@@ -12,17 +12,13 @@ import {
   db,
   findChats,
   getWorkspaces,
+  nanoid,
   usersToChats,
 } from "@aleria/db";
 import { and, desc, eq } from "drizzle-orm";
 import { sortBy } from "lodash";
-import { customAlphabet } from "nanoid";
-import { redirect } from "next/navigation";
 
-const nanoid = customAlphabet(
-  "ABCDEGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuwxyz",
-  7,
-);
+import { redirect } from "next/navigation";
 
 export async function getMe() {
   const user = (await auth())?.user;

@@ -26,6 +26,7 @@ import {
 import { Check, ChevronRight, Loader2, Plus, RefreshCcw } from "lucide-react";
 
 import { StepCollapsible } from "@/app/(main)/workspaces/[id]/step";
+import { useModel } from "@/lib/model-context";
 
 export function Plan({
   workspace,
@@ -37,7 +38,7 @@ export function Plan({
   className?: string;
 }) {
   const { socket } = useSocket();
-
+  const { model } = useModel();
   const [stream, setStream] = useState<string>("");
   const [steps, setSteps] = useState<DbOrGeneratedStep[]>(workspace.steps);
 
@@ -99,6 +100,7 @@ export function Plan({
     socket?.emit("workspace_plan", {
       prompt: workspace.prompt,
       workspaceId: workspace.id,
+      model,
     });
 
     setStatus("loading");
@@ -111,6 +113,7 @@ export function Plan({
     socket?.emit("workspace_plan", {
       prompt: workspace.prompt,
       workspaceId: workspace.id,
+      model,
     });
 
     setStatus("loading");

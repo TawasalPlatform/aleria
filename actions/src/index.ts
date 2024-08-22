@@ -15,10 +15,11 @@ import { generate_video } from "@aleria/actions/src/generate_video";
 import { load_url } from "@aleria/actions/src/load_url";
 import { retrieve } from "@aleria/actions/src/retrieve";
 import { search } from "@aleria/actions/src/search";
-import { sql_query } from "@aleria/actions/src/sql_query";
+import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
 import { start_recording } from "@aleria/actions/src/start_recording";
 import { wolfram } from "@aleria/actions/src/wolfram";
 import { mark_step_as_completed } from "@aleria/actions/src/workspaces/mark_step_as_completed";
+import { getUserDocs } from "@aleria/db";
 
 const actions = {
   wolfram,
@@ -61,8 +62,11 @@ export const getActionsRules = () => {
   Your response is:`;
 };
 
-export async function getActionsSystemPrompt() {
+export async function getActionsSystemPrompt(userId: string) {
   const rules = getActionsRules();
+  const docs = await getUserDocs(userId);
+
+  const sqlSources = await getSqlSources(docs);
 
   const set = [
     generate_image.definition,
@@ -72,6 +76,7 @@ export async function getActionsSystemPrompt() {
     draft_email.definition,
     retrieve.definition,
     sql_query.definition,
+    sqlSources,
     load_url.definition,
     list_files.definition,
     get_calendar_events.definition,

@@ -76,6 +76,8 @@ export async function getUserDocList(userId: string) {
       eq(docs.userId, userId),
       ne(docs.kind, "folder"),
       ne(docs.kind, "chunk"),
+      ne(docs.kind, "sqlconnection"),
+      ne(docs.kind, "sqltable"),
     ),
     orderBy: desc(docs.createdAt),
     columns: {

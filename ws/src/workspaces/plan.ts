@@ -1,6 +1,7 @@
 import {
   db,
   getChatDocs,
+  Model,
   steps as stepsSchema,
   workspaces,
   workspaceStrategies,
@@ -18,6 +19,7 @@ import { getPlanSystemPrompt } from "./prompts";
 type Payload = {
   workspaceId: string;
   prompt: string | null;
+  model: Model;
 };
 
 async function getStrategy(strategyId?: string | null) {
@@ -63,7 +65,7 @@ export const onPlan =
         max_tokens: 8192,
       },
       userId: user.id,
-      model,
+      model: payload.model,
       cbs: {
         onToken: (token) => {
           emit("workspace_plan_stream-chunk", {

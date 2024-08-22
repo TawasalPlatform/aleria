@@ -104,10 +104,7 @@ export async function getAllSummaries() {
   return await db.query.users.findMany({
     with: {
       messages: {
-        where: and(
-          isNull(messages.chatId),
-          eq(messages.role, "summary"),
-        ),
+        where: and(isNull(messages.chatId), eq(messages.role, "summary")),
         orderBy: asc(messages.timestamp),
       },
     },

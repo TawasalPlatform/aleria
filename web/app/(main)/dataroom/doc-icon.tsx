@@ -4,6 +4,7 @@ import { useRunDetails } from "@trigger.dev/react";
 import {
   Cloud,
   CloudOff,
+  Database,
   File,
   Folder,
   FolderOpen,
@@ -61,6 +62,10 @@ export function Icon({ runId, kind, summary, isOpen }: Props) {
 
   if (kind === "sqltable") {
     return <Table2 size={16} className="shrink-0" />;
+  }
+
+  if (kind === "sqlconnection") {
+    return <Database size={16} className="shrink-0" />;
   }
 
   if (summary) {

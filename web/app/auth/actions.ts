@@ -74,10 +74,6 @@ export async function signUp(
       .values({ email, password: hash })
       .returning({ id: users.id });
 
-    // await clickhouse.command({
-    //   query: `CREATE USER IF NOT EXISTS ${email.substring(0, email.indexOf("@"))} IDENTIFIED WITH plaintext_password BY '${password}';`,
-    // });
-
     await db.insert(usersToRoles).values({
       userId,
       role: "whitelisted",

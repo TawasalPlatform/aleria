@@ -84,6 +84,7 @@ export const SocketProvider = ({
 
   return (
     <SocketContext.Provider value={{ isConnected, socket, transport }}>
+      <RevalidateListener />
       {children}
     </SocketContext.Provider>
   );
@@ -112,4 +113,12 @@ export const useSocket = () => {
   return {
     ...context,
   };
+};
+
+export const RevalidateListener = () => {
+  useSocketOn("revalidate", (path: string) => {
+    revalidate(path);
+  });
+
+  return <></>;
 };

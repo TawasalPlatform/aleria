@@ -219,6 +219,8 @@ export interface ServerToClientEvents {
   file_moved: (payload: { chatId: string }) => void;
   file_renamed: (payload: { chatId: string }) => void;
 
+  revalidate: (path: string) => void;
+
   new_member: (payload: {
     userId?: string;
     email?: string;
@@ -259,6 +261,11 @@ export interface ClientToServerEvents {
     userId?: string;
   }) => Promise<void>;
 
+  dataroom_create_database: (payload: {
+    chatId: string | undefined;
+    userId: string;
+  }) => void;
+
   workspace_execute_step: (payload: {
     workspaceId: string;
     chatId?: string;
@@ -272,6 +279,7 @@ export interface ClientToServerEvents {
   workspace_plan: (payload: {
     workspaceId: string;
     prompt: string | null;
+    model: string;
   }) => Promise<void>;
 
   workspace_plan_save: (payload: {

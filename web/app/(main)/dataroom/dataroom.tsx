@@ -13,12 +13,12 @@ import {
   ContextMenuItem,
 } from "@/components/ui/context-menu";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
-import { useSocketOn } from "@/lib/socket/client";
+import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { copyToClipboard } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
 import { ContextMenu, ContextMenuTrigger } from "@radix-ui/react-context-menu";
 import { TriggerProvider } from "@trigger.dev/react";
-import { FolderPlus, UserPlus2 } from "lucide-react";
+import { Database, FolderPlus, UserPlus2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
@@ -43,6 +43,8 @@ export function Dataroom({ docList, chatId, userId }: Props) {
   const triggerUrl = baseIp
     ? `http://${baseIp}:3030`
     : process.env.NEXT_PUBLIC_TRIGGER_API_URL!;
+
+  const { socket } = useSocket();
 
   useSocketOn("dataroom_uploaded", () => {
     if (chatId) {
@@ -114,6 +116,17 @@ export function Dataroom({ docList, chatId, userId }: Props) {
                 defaultPath={chat?.name}
                 chatId={chatId}
               />
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hover:bg-background hover:text-primary"
+              onClick={() =>
+                socket?.emit("dataroom_create_database", { userId, chatId })
+              }
+            >
+              <Database size={18} />
             </Button>
 
             <Button

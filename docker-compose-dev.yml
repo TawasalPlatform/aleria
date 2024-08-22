@@ -51,8 +51,8 @@ services:
       - 8123:8123
     env_file:
       - .env
-    # volumes:
-    #   - ./users.xml:/etc/clickhouse-server/users.d/aleria.xml
+    volumes:
+      - ./users.xml:/etc/clickhouse-server/users.d/aleria.xml
     networks:
       - aleria
 

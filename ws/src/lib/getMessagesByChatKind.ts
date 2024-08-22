@@ -16,6 +16,7 @@ type BaseRequest = {
   messages: ChatMessage[];
   chatKind?: ChatKind;
   chatId: string | null;
+  userId: string;
 };
 
 const appsToGetPrompt = {
@@ -26,20 +27,24 @@ const appsToGetPrompt = {
   default: getActionsSystemPrompt,
 };
 
-async function getActionsByApp(chatKind?: ChatKind, chatId?: string | null) {
+async function getActionsByApp(
+  userId: string,
+  chatKind?: ChatKind,
+  chatId?: string | null,
+) {
   if (chatId && chatKind) {
     return await appsToGetPrompt[chatKind](chatId);
   }
 
-  return appsToGetPrompt.default();
+  return appsToGetPrompt.default(userId);
 }
 
 export async function getMessagesByChatKind(req: BaseRequest) {
-  const { chatKind, chatId, message } = req;
+  const { chatKind, chatId, message, userId } = req;
 
   const actions = {
     role: "system",
-    content: await getActionsByApp(chatKind, chatId),
+    content: await getActionsByApp(userId, chatKind, chatId),
   };
 
   const system = {

@@ -4,6 +4,7 @@ import { type SocketClient, type SocketServer } from "./index";
 import { onAbort } from "@/chats/abort";
 import { onChatDeleted } from "./chats/delete";
 import { onMessageSend } from "./chats/send";
+import { onDataroomCreateDatabase } from "./dataroom/database";
 import { wsLogger, type Logger } from "./logger";
 import { onChatCleared } from "./messages/clear";
 import { onMessageEdited } from "./messages/edit";
@@ -44,6 +45,11 @@ function onConnection(socket: SocketClient) {
   socket.on("chat_cleared", onChatCleared(user, ulogger));
   socket.on("message_send", onMessageSend(user, ulogger, socket));
   socket.on("stop_stream", onAbort(user, ulogger, socket));
+
+  socket.on(
+    "dataroom_create_database",
+    onDataroomCreateDatabase(user, ulogger, socket),
+  );
 
   socket.on("workspace_plan", onPlan(user, ulogger));
   socket.on("workspace_plan_save", onPlanSave(user, ulogger));

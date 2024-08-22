@@ -165,6 +165,8 @@ services:
     restart: always
     env_file:
       - .env
+    volumes:
+      - ./users.xml:/etc/clickhouse-server/users.d/aleria.xml
     networks:
       - aleria
 

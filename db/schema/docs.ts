@@ -21,6 +21,7 @@ export const docKind = pgEnum("kind", [
   "chunk",
   "url",
   "sqltable",
+  "sqlconnection",
 ]);
 
 export const docs = pgTable("docs", {
