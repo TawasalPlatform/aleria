@@ -238,7 +238,7 @@ export const Editor = ({ book, editor }: { book: Book; editor: YooEditor }) => {
   );
 
   return (
-    <div ref={selectionRef} className="flex h-full w-full p-10">
+    <div ref={selectionRef} className="flex h-full w-full">
       <YooptaEditor
         id={book.id}
         key={editorId}

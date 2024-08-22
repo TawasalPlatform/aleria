@@ -75,7 +75,7 @@ export const Book = ({ book, chat, user, messages }: Props) => {
         )}
       </header>
       <div className="flex h-full flex-col px-4 md:container md:flex-row md:gap-4">
-        <div className="bg-background sticky top-0 overflow-y-auto p-10 md:h-full md:basis-8/12">
+        <div className="bg-background sticky top-0 overflow-y-auto pt-20 md:h-full md:basis-8/12">
           {book && <Editor book={book} editor={editor} />}
         </div>
         <section className="flex h-screen flex-col md:basis-4/12">
