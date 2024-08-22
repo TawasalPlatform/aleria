@@ -32,7 +32,7 @@ export const Book = ({ book, chat, user, messages }: Props) => {
 
   const basePath = [
     {
-      href: "/books",
+      href: "/feed",
       title: "books",
       className: !book?.id ? "inline-block" : "",
     },
@@ -74,11 +74,11 @@ export const Book = ({ book, chat, user, messages }: Props) => {
           </div>
         )}
       </header>
-      <div className="flex h-full flex-col px-4 md:container md:flex-row md:gap-4">
-        <div className="bg-background sticky top-0 overflow-y-auto pt-10 md:h-full md:basis-8/12">
+      <div className="flex h-full px-4 md:container md:gap-4">
+        <div className="bg-background sticky top-0 z-10 overflow-y-auto md:h-full md:basis-8/12">
           {book && <Editor book={book} editor={editor} />}
         </div>
-        <section className="s flex h-max flex-col md:basis-4/12">
+        <section className="flex flex-col md:basis-4/12">
           <Sidebar editor={editor} />
           <div className="mb-6 flex flex-grow flex-col">
             <h1 className="line-clamp-1 grow text-xl font-semibold md:text-2xl">

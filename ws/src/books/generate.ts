@@ -25,7 +25,11 @@ export const onBlockGenerate = async ({ chatId, block, content }: Payload) => {
   };
 
   const sources = await getChatDocs(chatId);
-  const prompt = `Now you are working on block with content: ${block?.value[0]?.children[0]?.text}`;
+  console.log("block: ", block.value[0]);
+  const prompt =
+    block?.value[0]?.children[0]?.text === "/"
+      ? "Based on the content of book generate the next chapter"
+      : `Now you are working on block with content: ${block?.value[0]?.children[0]?.text}`;
 
   const messages = [
     {
