@@ -29,7 +29,8 @@ export function LoaderOrTitle({
     return (
       <p className={className}>
         <ChevronRight size={20} className="shrink-0" />
-        {error}
+        {/* {error} */}
+        Error occured while performing action
       </p>
     );
   }
