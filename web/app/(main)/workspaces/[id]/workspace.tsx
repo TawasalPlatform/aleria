@@ -142,7 +142,6 @@ export function Workspace({
               user={user}
               chat={chat}
               initialMessages={messages}
-              noHints
               noContainer
               defaultModel="llama"
             />

@@ -17,6 +17,21 @@ export default async function ChatPage({ params }: { params: { id: string } }) {
           user={user}
           initialMessages={initialMessages}
           noContainer
+          hints={[
+            {
+              title: "what is aleria v8",
+              description: "and why aleria is executive level ai",
+            },
+            // {
+            //   title: "search online",
+            //   description: "for news from uae",
+            // },
+            // { title: "retrieve from my docs", description: "info about deal price" },
+            // {
+            //   title: "list all my employees",
+            //   description: "and filter who have visa expiring",
+            // },
+          ]}
         />
       </SelectProvider>
     )

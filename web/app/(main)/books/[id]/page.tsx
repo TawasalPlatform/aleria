@@ -10,6 +10,8 @@ export default async function BookPage({ params }: { params: { id: string } }) {
   const initialMessages = await getChatMessages(params.id);
 
   return (
-    <Book book={book} user={user} chat={chat} messages={initialMessages} />
+    chat && (
+      <Book book={book} user={user} chat={chat} messages={initialMessages} />
+    )
   );
 }

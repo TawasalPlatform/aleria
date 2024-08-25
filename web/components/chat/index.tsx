@@ -44,12 +44,12 @@ type Props = PropsWithChildren<{
   user?: User;
   header?: ReactNode;
   feed?: boolean;
-  noHints?: boolean;
   noContainer?: boolean;
   noTextarea?: boolean;
   defaultModel?: Model;
   teamId?: string;
   initialMessages: ExtendedMessage[];
+  hints?: { title: string; description: string }[];
 }>;
 
 const chatRoles = ["user", "assistant", "reflection"];
@@ -65,7 +65,7 @@ export function Chat({
   initialMessages = [],
   user,
   feed,
-  noHints,
+  hints,
   noContainer,
   noTextarea,
   defaultModel,
@@ -158,7 +158,7 @@ export function Chat({
         )}
       >
         {!messages.length ? (
-          <>{!noHints && <Hints textareaRef={textareaRef} />}</>
+          <>{hints && <Hints hints={hints} textareaRef={textareaRef} />}</>
         ) : (
           <>
             {Object.entries(groupedMessages).map(([date, messages], i) => {

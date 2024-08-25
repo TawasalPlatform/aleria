@@ -19,8 +19,10 @@ const hintsContent = [
 
 export const Hints = ({
   textareaRef,
+  hints,
 }: {
   textareaRef: React.RefObject<HTMLTextAreaElement>;
+  hints: { title: string; description: string }[];
 }) => {
   return (
     <div className="m-auto md:w-1/4">
@@ -32,7 +34,7 @@ export const Hints = ({
         alt="bg"
       />
       <div className="grid grid-cols-1 gap-2 md:grid-cols-1 md:gap-4">
-        {hintsContent.map((hint, index) => (
+        {hints.map((hint, index) => (
           <button
             key={index}
             className="hover:text-primary duration-400 animate-fadeIn transform cursor-pointer rounded-lg p-3 text-center opacity-0 transition md:p-4"

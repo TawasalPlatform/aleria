@@ -63,7 +63,7 @@ export const CustomToolBar = ({ props }: { props: ToolbarRenderProps }) => {
   });
 
   return (
-    <div className="bg-background pointer-events-auto inline-flex h-8 items-stretch overflow-hidden rounded-[5px] !border text-sm">
+    <div className="bg-background pointer-events-auto z-[9999] inline-flex h-8 items-stretch overflow-hidden rounded-[5px] !border text-sm">
       <div className="mr-px flex cursor-pointer select-none items-center whitespace-nowrap p-0">
         <button
           type="button"
@@ -88,7 +88,7 @@ export const CustomToolBar = ({ props }: { props: ToolbarRenderProps }) => {
           ref={actionMenuRefs.setReference}
           onClick={() => onChangeModal("actionMenu", !modals.actionMenu)}
         >
-          <span className="items-center; flex">
+          <span className="flex items-center">
             {blockLabel} <ChevronDownIcon size={12} strokeWidth={2} />
           </span>
           {modals.actionMenu && !!ActionMenu && (

@@ -48,6 +48,9 @@ export default function Sidebar({ editor }: { editor: YooEditor }) {
           Chapters
         </h1>
         <div className="flex flex-col gap-2">
+          <h4 className="text-muted-foreground/70 text-xs">
+            Create header to add a chapter
+          </h4>
           {headers?.map((header) => (
             <Link
               href={`#${header.id}`}

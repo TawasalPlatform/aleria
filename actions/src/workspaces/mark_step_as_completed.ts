@@ -6,9 +6,11 @@ import { eq } from "drizzle-orm";
 const getSummarizeSystemPrompt = (
   prompt: string,
 ) => `Answer to initial user query: ${prompt}
-Respond in Markdown format, presenting key points in a clear and visually appealing manner
 
-First line must start with header in tag #
+- Respond in Markdown format, presenting key points in a clear and visually appealing manner
+- Be as elaborate as possible - use all info you have to describe your answer
+- Always include tables and other structured data if you have it in history
+- First line must start with header in tag #
 `;
 
 type Params = {
