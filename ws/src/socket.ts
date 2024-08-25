@@ -57,7 +57,7 @@ function onConnection(socket: SocketClient) {
   socket.on("workspace_revert", onStepRevert(user, ulogger));
   socket.on("workspace_execute_step", onStepExecute(user, ulogger, socket));
 
-  socket.on("generate_book_block", onBlockGenerate);
+  socket.on("generate_book_block", onBlockGenerate(user));
 
   socket.on("disconnect", () => onDisconnect(user, ulogger));
 }
