@@ -10,6 +10,7 @@ const getSummarizeSystemPrompt = (
 - Respond in Markdown format, presenting key points in a clear and visually appealing manner
 - Be as elaborate as possible - use all info you have to describe your answer
 - Always include tables and other structured data if you have it in history
+- DO NOT STATE STEPS YOU ARE COMPLETED, ONLY TELL ABOUT RESULT
 - First line must start with header in tag #
 `;
 
