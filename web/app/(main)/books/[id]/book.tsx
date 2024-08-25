@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { SelectProvider } from "@/lib/chat/select";
+import { throttle } from "lodash";
 import { MoreVertical, Trash2 } from "lucide-react";
 
 type Props = {
@@ -43,12 +44,12 @@ export const Book = ({ book, chat, user, messages }: Props) => {
 
   const [wordCount, setWordCount] = useState(0);
 
-  function countWords() {
+  const countWords = throttle(() => {
     const content = editor.getEditorValue();
     const plainText = editor.getPlainText(content);
     const words = plainText.trim().split(/\s+/).filter(Boolean);
     setWordCount(words.length);
-  }
+  }, 1000);
 
   useEffect(() => {
     countWords();
@@ -61,7 +62,9 @@ export const Book = ({ book, chat, user, messages }: Props) => {
       <header className="bg-background self fixed left-0 right-0 top-10 z-10 flex w-full items-center justify-between px-4 align-middle md:container md:py-2">
         <HeaderTitle paths={paths} />
 
-        <Badge variant="outline">{wordCount} words</Badge>
+        <Badge variant="outline" className="min-w-max">
+          {wordCount} words
+        </Badge>
 
         {user && (
           <div className="flex gap-1.5">

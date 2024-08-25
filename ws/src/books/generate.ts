@@ -36,7 +36,7 @@ export const onBlockGenerate =
     console.log("block: ", block.value[0]);
     const prompt =
       block?.value[0]?.children[0]?.text === "/"
-        ? "Based on the content of book generate chapter"
+        ? "Based on the content of book generate chapter, write as long as possible"
         : `Now you are working on block with content: ${block?.value[0]?.children[0]?.text}`;
 
     const messages = [
