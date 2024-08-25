@@ -3,13 +3,14 @@
 import { HeaderTitle } from "@/components/header-title";
 import { Book as BookType, Chat as ChatType, Message, User } from "@aleria/db";
 import { createYooptaEditor } from "@yoopta/editor";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Editor } from "../editor";
 
 import Sidebar from "@/app/(main)/books/[id]/sidebar";
 import { deleteBook } from "@/app/(main)/books/actions";
 import { Chat } from "@/components/chat";
 import { Alert } from "@/components/chat/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -40,10 +41,27 @@ export const Book = ({ book, chat, user, messages }: Props) => {
   ];
   const paths = book?.id ? [...basePath, { title: book.title! }] : basePath;
 
+  const [wordCount, setWordCount] = useState(0);
+
+  function countWords() {
+    const content = editor.getEditorValue();
+    const plainText = editor.getPlainText(content);
+    const words = plainText.trim().split(/\s+/).filter(Boolean);
+    setWordCount(words.length);
+  }
+
+  useEffect(() => {
+    countWords();
+  }, []);
+
+  editor.on("change", countWords);
+
   return (
     <main className="flex min-h-screen flex-col">
       <header className="bg-background self fixed left-0 right-0 top-10 z-10 flex w-full items-center justify-between px-4 align-middle md:container md:py-2">
         <HeaderTitle paths={paths} />
+
+        <Badge variant="outline">{wordCount}/3000</Badge>
 
         {user && (
           <div className="flex gap-1.5">

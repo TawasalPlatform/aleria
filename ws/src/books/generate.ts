@@ -36,7 +36,7 @@ export const onBlockGenerate =
     console.log("block: ", block.value[0]);
     const prompt =
       block?.value[0]?.children[0]?.text === "/"
-        ? "Based on the content of book generate the next chapter"
+        ? "Based on the content of book generate chapter"
         : `Now you are working on block with content: ${block?.value[0]?.children[0]?.text}`;
 
     const messages = [
@@ -55,7 +55,7 @@ export const onBlockGenerate =
       body: {
         messages,
         stream: true,
-        max_tokens: 8192,
+        max_tokens: 50000,
       },
       model: "aleria",
       cbs: {
