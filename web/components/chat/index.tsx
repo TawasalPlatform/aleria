@@ -46,6 +46,8 @@ type Props = PropsWithChildren<{
   feed?: boolean;
   noContainer?: boolean;
   noTextarea?: boolean;
+  noAutoFocus?: boolean;
+  noScrollDownOnMount?: boolean;
   defaultModel?: Model;
   teamId?: string;
   initialMessages: ExtendedMessage[];
@@ -68,15 +70,19 @@ export function Chat({
   hints,
   noContainer,
   noTextarea,
-  defaultModel,
+  noAutoFocus,
+  noScrollDownOnMount,
   teamId,
+  defaultModel,
 }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const { model: selectedModel } = useModel();
   const model = defaultModel || selectedModel;
 
-  const { isBottom, scrollToEnd } = useScroll({ scrollToBottomOnMount: true });
+  const { isBottom, scrollToEnd } = useScroll({
+    scrollToBottomOnMount: noScrollDownOnMount ? false : true,
+  });
 
   const { messages, handleSubmit, stop, isLoading, setMessages } = useChat({
     chatId: chat?.id || null,
@@ -268,7 +274,7 @@ export function Chat({
                     placeholder="Message…"
                     className="w-full border-none"
                     rows={1}
-                    autoFocus
+                    autoFocus={noAutoFocus ? false : true}
                     name="message"
                     ref={textareaRef}
                   />
