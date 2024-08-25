@@ -61,7 +61,7 @@ export const Book = ({ book, chat, user, messages }: Props) => {
       <header className="bg-background self fixed left-0 right-0 top-10 z-10 flex w-full items-center justify-between px-4 align-middle md:container md:py-2">
         <HeaderTitle paths={paths} />
 
-        <Badge variant="outline">{wordCount}/3000</Badge>
+        <Badge variant="outline">{wordCount} words</Badge>
 
         {user && (
           <div className="flex gap-1.5">
