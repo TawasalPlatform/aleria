@@ -57,7 +57,7 @@ export const onBlockGenerate =
         stream: true,
         max_tokens: 50000,
       },
-      model: "aleria",
+      model: "llama",
       cbs: {
         onToken: (token, acc) => {
           emit("generate_book-chunk", {

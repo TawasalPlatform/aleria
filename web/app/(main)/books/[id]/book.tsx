@@ -103,9 +103,7 @@ export const Book = ({ book, chat, user, messages }: Props) => {
         <section className="bg-background flex flex-col pt-24 md:sticky md:top-0 md:h-screen md:grow md:basis-4/12 md:overflow-y-auto">
           <Sidebar editor={editor} />
           <Separator className="my-2" />
-          <h1 className="line-clamp-1 grow text-xl font-semibold md:text-2xl">
-            Chat
-          </h1>
+          <h1 className="text-xl font-semibold md:text-2xl">Chat</h1>
           <SelectProvider>
             <Chat
               id={chat.id}
