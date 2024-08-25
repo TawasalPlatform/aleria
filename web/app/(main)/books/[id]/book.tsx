@@ -44,18 +44,18 @@ export const Book = ({ book, chat, user, messages }: Props) => {
 
   const [wordCount, setWordCount] = useState(0);
 
-  const countWords = throttle(() => {
+  function countWords() {
     const content = editor.getEditorValue();
     const plainText = editor.getPlainText(content);
     const words = plainText.trim().split(/\s+/).filter(Boolean);
     setWordCount(words.length);
-  }, 1000);
+  }
+
+  const countWordsThrottled = throttle(countWords, 1000);
 
   useEffect(() => {
     countWords();
   }, []);
-
-  editor.on("change", countWords);
 
   return (
     <main className="flex min-h-screen flex-col">
@@ -98,7 +98,13 @@ export const Book = ({ book, chat, user, messages }: Props) => {
       </header>
       <div className="flex flex-col justify-between px-3 md:container md:flex-row md:gap-20">
         <div className="bg-background h-full min-h-screen max-w-prose basis-6/12 pt-24">
-          {book && <Editor book={book} editor={editor} />}
+          {book && (
+            <Editor
+              book={book}
+              editor={editor}
+              countWords={countWordsThrottled}
+            />
+          )}
         </div>
         <section className="bg-background flex flex-col pt-24 md:sticky md:top-0 md:h-screen md:grow md:basis-4/12 md:overflow-y-auto">
           <Sidebar editor={editor} />

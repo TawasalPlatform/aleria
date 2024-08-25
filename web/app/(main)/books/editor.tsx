@@ -135,7 +135,15 @@ const TOOLS = {
 
 const MARKS = [Bold, Italic, CodeMark, Underline, Strike, Highlight];
 
-export const Editor = ({ book, editor }: { book: Book; editor: YooEditor }) => {
+export const Editor = ({
+  book,
+  editor,
+  countWords,
+}: {
+  book: Book;
+  editor: YooEditor;
+  countWords: () => void;
+}) => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const [editorId, setEditorId] = useState<string>(nanoid(7));
 
@@ -150,11 +158,12 @@ export const Editor = ({ book, editor }: { book: Book; editor: YooEditor }) => {
     );
 
     editor.on("change", throttledSave);
+    editor.on("change", countWords);
 
     return () => {
       editor.off("change", throttledSave);
     };
-  }, [editor, book.id]);
+  }, [editor, book.id, countWords]);
 
   useSocketOn(
     "generate_book-chunk",
