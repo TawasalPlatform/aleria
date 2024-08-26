@@ -16,8 +16,14 @@ import { Check, Loader2 } from "lucide-react";
 import { useState } from "react";
 
 export function Connecting() {
+  const window = useWindow();
+  const localStorage = useLocalStorage();
+
   const { isConnected } = useSocket();
-  const [ip, setIp] = useState(window?.location.hostname);
+
+  const [ip, setIp] = useState(
+    localStorage?.getItem("baseIp") || window?.location.hostname,
+  );
 
   const className = cn(
     "text-xs bg-transparent",
@@ -43,8 +49,10 @@ export function Connecting() {
           />
           <Button
             onClick={() => {
-              localStorage.setItem("baseIp", ip);
-              location.reload();
+              if (ip && localStorage) {
+                localStorage.setItem("baseIp", ip);
+                location.reload();
+              }
             }}
             size="icon"
             className="shrink-0"
@@ -55,3 +63,17 @@ export function Connecting() {
       </Popover>
     );
 }
+
+const useWindow = () => {
+  if (typeof window === "undefined") {
+    return undefined;
+  }
+  return window;
+};
+
+const useLocalStorage = () => {
+  if (typeof localStorage === "undefined") {
+    return undefined;
+  }
+  return localStorage;
+};
