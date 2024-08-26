@@ -90,7 +90,7 @@ function getDoc({ name, id, summary }: StrippedDoc) {
   summary: ${summary}\n\n`;
 }
 
-function getDocs(docs?: StrippedDoc[]) {
+export function getDocs(docs?: StrippedDoc[]) {
   if (docs && docs.length > 0) {
     return `You have access to this documents:\n${docs.map(getDoc)}`;
   }
