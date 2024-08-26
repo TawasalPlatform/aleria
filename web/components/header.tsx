@@ -338,6 +338,7 @@ export function Header({
                 pathname.startsWith("/workspaces") && "text-primary",
                 "sm:hidden",
               )}
+              asChild
             >
               <button>
                 <MoreHorizontal size={18} />
