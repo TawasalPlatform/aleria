@@ -1,7 +1,7 @@
 import { Logger } from "@/logger";
 import { User } from "@/socket";
 import { db, docs, nanoid } from "@aleria/db";
-import * as clickhouse from "@aleria/jobs/src/clickhouse";
+import * as clickhouse from "@aleria/db/clickhouse";
 import { SocketClient } from "..";
 
 export const onDataroomCreateDatabase =

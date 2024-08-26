@@ -31,6 +31,7 @@ RUN adduser --system --uid 1001 nextjs
 COPY package.json ./
 COPY --from=builder --chown=nextjs:nodejs /app/web/.next ./web/.next
 COPY --from=builder --chown=nextjs:nodejs /app/web/.next/static ./web/.next/static
+COPY --from=builder /app/.env ./.env
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/db ./db
 COPY --from=builder /app/web/node_modules ./web/node_modules

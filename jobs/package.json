@@ -2,9 +2,9 @@
   "name": "@aleria/jobs",
   "scripts": {
     "dev": "run-p dev:node dev:trigger",
-    "dev:node": "cross-env NODE_ENV=develop tsx watch ./src/index.ts",
+    "dev:node": "cross-env NODE_ENV=develop tsx watch --env-file=../.env ./src/index.ts",
     "dev:trigger": "npx @trigger.dev/cli@latest dev -p 4444 --client-id=$(cat .env | grep TRIGGER_PROJECT_ID | cut -d'=' -f2)",
-    "start": "tsx ./src/index.ts"
+    "start": "tsx --env-file=../.env ./src/index.ts"
   },
   "dependencies": {
     "@aleria/db": "*",
@@ -59,8 +59,6 @@
     "zod": "3.22.3"
   },
   "devDependencies": {
-    "@clickhouse/client": "^1.0.1",
-    "@clickhouse/client-common": "^1.0.1",
     "@types/dagre": "^0.7.52",
     "@types/lodash": "^4.14.202",
     "@types/uuid": "^9.0.7",

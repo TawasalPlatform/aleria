@@ -1,6 +1,5 @@
 import { invokableJobs } from "@aleria/jobs/src/invoke";
 import "@aleria/jobs/src/jobs";
-import "dotenv/config";
 import { Hono } from "hono";
 
 const generic = new Hono();
