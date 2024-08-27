@@ -20,9 +20,10 @@ export async function insertDocTask(
         event: "dataroom_uploaded",
         payload: {
           fileName: doc.name,
-          userId,
           files: [id],
+          chatId,
         },
+        chatId,
       },
       "user",
     );

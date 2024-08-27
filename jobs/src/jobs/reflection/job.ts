@@ -75,10 +75,8 @@ export const generateReflection = client.defineJob({
       await sendEvent(
         {
           event: "new_reflection",
-          user_id: userId,
-          payload: {
-            userId: userId,
-          },
+          userId,
+          payload: undefined,
         },
         "user",
       );

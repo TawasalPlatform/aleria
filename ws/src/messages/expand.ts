@@ -5,7 +5,7 @@ import { wsLogger } from "../logger";
 type Payload = {
   userId: string;
   messageIds: string[];
-  id?: string;
+  id: string;
 };
 
 export const onExpand = async (payload: Payload) => {

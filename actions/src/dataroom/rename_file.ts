@@ -43,7 +43,7 @@ export const rename_file = createAction({
       await sendEvent(
         {
           event: "file_renamed",
-          payload: {},
+          payload: { chatId },
           chatId,
         },
         "chat",

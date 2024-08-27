@@ -8,6 +8,11 @@ interface Emitter {
     event: Event,
     callback: (payload: Parameters<Events[Event]>[0]) => void,
   ) => void;
+
+  emit: <Event extends keyof Events>(
+    event: Event,
+    payload: Parameters<Events[Event]>[0],
+  ) => void;
 }
 
 export const emitter = new EventEmitter() as unknown as Emitter;

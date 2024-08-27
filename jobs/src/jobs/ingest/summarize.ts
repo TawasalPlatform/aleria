@@ -201,7 +201,7 @@ export const summarizeContent = client.defineJob({
       {
         event: "audio_summarized",
         chatId: chatId,
-        payload: {},
+        payload: { chatId },
       },
       "chat",
     );

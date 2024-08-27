@@ -87,6 +87,7 @@ export const insertSqlJob = client.defineJob({
             fileName,
             userId,
             doc_id: id,
+            chatId,
           },
         },
         "user",
