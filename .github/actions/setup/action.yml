@@ -1,15 +1,15 @@
-name: "Setup node, npm and cache of node_modules"
+name: "setup node, npm and cache of node_modules"
 
 runs:
   using: "composite"
   steps:
-    - name: Set up Node.js
+    - name: set up node.js
       uses: actions/setup-node@v4
       with:
         node-version: "20"
         cache: "npm"
 
-    - name: Cache node modules
+    - name: cache node_modules
       id: cache
       uses: actions/cache@v4
       env:
@@ -23,7 +23,7 @@ runs:
           ${{ runner.os }}-build-
           ${{ runner.os }}-
 
-    - name: Install dependencies
+    - name: install deps
       # if: steps.cache.outputs.cache-hit != 'true'
       run: npm install
       shell: bash

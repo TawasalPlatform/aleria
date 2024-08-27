@@ -1,4 +1,4 @@
-name: Jobs
+name: jobs
 
 on:
   pull_request:
