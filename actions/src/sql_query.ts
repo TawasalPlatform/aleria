@@ -41,7 +41,7 @@ export const sql_query = createAction({
       } catch (err) {
         logger.error("Error performing sql query: ", { err });
 
-        return { error: "Error performing sql query" };
+        return { error: "Error performing sql query", message: err };
       }
     }
   },
