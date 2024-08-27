@@ -48,22 +48,24 @@ export const sql_query = createAction({
 });
 
 export function getSqlSources(docs: StrippedDoc[]) {
-  const res = "";
-
   const connectionsWithTables = docs
     .map((doc) => {
       if (doc.kind === "sqlconnection") {
-        const connection = doc.name?.split(" ")[2];
-        const tables = docs.filter(
-          (table) => table.kind === "sqltable" && table.parentDocId === doc.id,
-        );
+        const tables = docs
+          .filter(
+            (table) =>
+              table.kind === "sqltable" && table.parentDocId === doc.id,
+          )
+          .map((table) => `Table ${table.name} with schema ${table.summary}`)
+          .join(", ");
 
-        return ` Database ${doc.name} with id ${doc.id} with tables: ${tables.map((table) => `Table ${table.name} with schema ${table.summary}`)}`;
+        return `Database ${doc.name} with id ${doc.id} with tables: ${tables}`;
       }
+      return null;
     })
-    .join("\n");
+    .filter(Boolean);
 
-  return `You have access to these databases and tables: \n
-${connectionsWithTables}
-  `;
+  return connectionsWithTables.length > 0
+    ? `You have access to these databases and tables:\n${connectionsWithTables.join("\n")}`
+    : "";
 }
