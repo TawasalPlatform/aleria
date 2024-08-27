@@ -28,7 +28,7 @@ export function createAction<Params, Result>({
   action: (params: {
     userId: string;
     chatId?: string;
-    actionMessageId?: string;
+    actionMessageId: string;
     params: Params;
   }) => Promise<
     | Result

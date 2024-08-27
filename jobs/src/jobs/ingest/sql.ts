@@ -1,5 +1,5 @@
 import { db, docs } from "@aleria/db";
-import { clickhouse } from "@aleria/jobs/src/clickhouse";
+import { clickhouse } from "@aleria/db/clickhouse";
 import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { getObjectByName } from "@aleria/jobs/src/minio";
 import { client } from "@aleria/jobs/src/trigger";
@@ -87,6 +87,7 @@ export const insertSqlJob = client.defineJob({
             fileName,
             userId,
             doc_id: id,
+            chatId,
           },
         },
         "user",

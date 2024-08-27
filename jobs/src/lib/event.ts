@@ -5,7 +5,7 @@ export const sendEvent = async <Event extends keyof SocketEvents>(
     event: Event;
     payload: Parameters<SocketEvents[Event]>[0];
     userId?: string | null;
-    chatId?: string;
+    chatId?: string | null;
   },
   scope: "user" | "chat",
 ) => {

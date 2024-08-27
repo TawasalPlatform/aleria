@@ -3,7 +3,7 @@ import { nanoid } from "nanoid";
 import { wsLogger } from "../logger";
 
 type Payload = {
-  userId: string;
+  userId?: string | null;
   fileName: string;
 };
 

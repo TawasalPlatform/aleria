@@ -81,10 +81,7 @@ async function auth(socket: SocketClient, next: Function) {
     const user = accessToken.users;
     const logger = wsLogger(user);
 
-    socket.data.user = {
-      id: user.id,
-      email: user.email,
-    };
+    socket.data.user = user;
 
     socket.data.userId = user.id;
     socket.data.logger = logger as Logger;

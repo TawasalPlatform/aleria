@@ -3,10 +3,10 @@ import { nanoid } from "nanoid";
 import { wsLogger } from "../logger";
 
 type Payload = {
-  userId: string;
-  email: string;
-  team: string;
-  teamId: string;
+  userId?: string;
+  email?: string;
+  team?: string | null;
+  teamId?: string;
 };
 
 export const onNewMember = async ({ userId, email, team, teamId }: Payload) => {

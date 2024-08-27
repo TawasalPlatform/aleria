@@ -2,8 +2,8 @@
   "name": "@aleria/actions",
   "scripts": {
     "build": "tsc",
-    "dev": "tsx watch ./index.ts",
-    "start": "tsx ./index.ts"
+    "dev": "tsx watch --env-file=../.env ./index.ts",
+    "start": "tsx --env-file=../.env ./index.ts"
   },
   "types": "./index.ts",
   "src": "index.ts",
@@ -20,10 +20,9 @@
     "typescript": "^5.0.0"
   },
   "dependencies": {
-    "@aleria/ws": "*",
     "@aleria/db": "*",
-    "@clickhouse/client": "^1.4.0",
-    "@clickhouse/client-common": "^1.4.0",
+    "@aleria/ws": "*",
+    "clickhouse-migrations": "^0.1.14",
     "dotenv": "^16.4.5",
     "hono": "^4.4.3",
     "jsonwebtoken": "^9.0.2",

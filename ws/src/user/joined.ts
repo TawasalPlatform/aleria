@@ -5,7 +5,7 @@ import { wsLogger } from "../logger";
 type Payload = {
   userId: string;
   email: string;
-  chatName: string;
+  chatName?: string | null;
 };
 
 export const onJoined = async ({ userId, email, chatName }: Payload) => {

@@ -3,8 +3,8 @@ import { nanoid } from "nanoid";
 import { wsLogger } from "../logger";
 
 type Payload = {
-  fileName: string;
-  userId: string;
+  fileName?: string | null;
+  userId?: string;
 };
 
 export const onUploaded = async ({ fileName, userId }: Payload) => {

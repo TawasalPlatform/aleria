@@ -47,7 +47,7 @@ export const move_file = createAction({
       await sendEvent(
         {
           event: "file_moved",
-          payload: {},
+          payload: { chatId },
           chatId,
         },
         "chat",

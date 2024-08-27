@@ -4,7 +4,6 @@ export * from "./calendars";
 export * from "./chats";
 export * from "./chunks";
 export * from "./docs";
-export * from "./logs";
 export * from "./messages";
 export * from "./teams";
 export * from "./users";

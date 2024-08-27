@@ -78,10 +78,7 @@ export type MessageChunk = {
 
 export interface SocketData {
   userId: string;
-  user: {
-    email: string;
-    id: string;
-  };
+  user: User;
   logger: {
     log: (message: string, data?: any) => void;
     error: (message: string, data?: any) => void;
@@ -128,7 +125,7 @@ export interface ServerToClientEvents {
 
   chat_repinned: (payload: { userId: string; chatId: string }) => void;
 
-  chat_deleted: (payload: { chatId?: string }) => void;
+  chat_deleted: (payload: { chatId: string }) => void;
 
   "chat_actions-edited": (payload: { chatId: string }) => void;
 
@@ -145,8 +142,17 @@ export interface ServerToClientEvents {
     messageId: string;
   }) => void;
 
-  dataroom_uploaded: (payload: { chatId: string }) => void;
-  dataroom_summarized: (payload: { chatId: string }) => void;
+  dataroom_uploaded: (payload: {
+    fileName: string | undefined | null;
+    files: string[];
+    chatId: string | null;
+  }) => void;
+  dataroom_summarized: (payload: {
+    fileName: string;
+    doc_id: string;
+    chatId?: string | null;
+    userId?: string | null;
+  }) => void;
 
   open_file: (payload: { fileName: string }) => void;
 
@@ -160,13 +166,13 @@ export interface ServerToClientEvents {
 
   expand_history: (payload: {
     messageIds: string[];
-    id: string | undefined;
+    id: string;
     userId: string;
   }) => void;
   shrink_history: (payload: {
     userId: string;
     messageIds: string[];
-    id: string | undefined;
+    id: string;
   }) => void;
   email_sent: (payload: {
     to_email: string;
@@ -174,10 +180,7 @@ export interface ServerToClientEvents {
     chatId: string | null;
   }) => void;
 
-  workspace_plan: (payload: {
-    workspaceId: string;
-    prompt: string | null;
-  }) => void;
+  workspace_plan: (payload: { workspaceId: string; prompt: string }) => void;
 
   workspace_plan_save: (payload: {
     workspaceId: string;
@@ -217,11 +220,11 @@ export interface ServerToClientEvents {
 
   stop_stream: () => void;
 
-  file_copied: (payload: { chatId: string }) => void;
-  folder_created: (payload: { chatId: string }) => void;
-  file_deleted: (payload: { chatId: string }) => void;
-  file_moved: (payload: { chatId: string }) => void;
-  file_renamed: (payload: { chatId: string }) => void;
+  file_copied: (payload: { chatId?: string }) => void;
+  folder_created: (payload: { chatId?: string }) => void;
+  file_deleted: (payload: { chatId?: string }) => void;
+  file_moved: (payload: { chatId?: string }) => void;
+  file_renamed: (payload: { chatId?: string | undefined }) => void;
 
   revalidate: (path: string) => void;
 
@@ -277,7 +280,7 @@ export interface ClientToServerEvents {
     ids: string[];
   }) => Promise<void>;
 
-  chat_deleted: (payload: { chatId?: string }) => Promise<void>;
+  chat_deleted: (payload: { chatId: string }) => Promise<void>;
 
   chat_repinned: (payload: {
     chatId?: string;
@@ -302,7 +305,7 @@ export interface ClientToServerEvents {
   workspace_plan: (payload: {
     workspaceId: string;
     prompt: string | null;
-    model: string;
+    model: Model;
   }) => Promise<void>;
 
   workspace_plan_save: (payload: {

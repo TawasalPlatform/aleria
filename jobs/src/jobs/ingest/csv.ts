@@ -1,5 +1,5 @@
 import { db, docs } from "@aleria/db";
-import { clickhouse } from "@aleria/jobs/src/clickhouse";
+import { clickhouse } from "@aleria/db/clickhouse";
 import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { getCsvExample } from "@aleria/jobs/src/lib/getCsvExample";
 import { bufferToStream } from "@aleria/jobs/src/lib/utils";

@@ -1,10 +1,5 @@
 import { Hono } from "hono";
 
-import dotenv from "dotenv";
-dotenv.config({ path: "../.env" });
-
-console.log("ENV", process.env.DB_URL);
-
 import { logger } from "@aleria/actions/src/utils/logger";
 import { serve } from "@hono/node-server";
 import * as fs from "fs";

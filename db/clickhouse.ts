@@ -4,6 +4,8 @@ export const clickhouse = createClient({
   url: process.env.CLICKHOUSE_URL,
 });
 
+export const client = clickhouse;
+
 const command = async (query: string) => {
   console.debug("querying clickhouse", query);
   const result = await clickhouse.command({ query });

@@ -1,7 +1,7 @@
 import { Logger } from "@/logger";
 import { User } from "@/socket";
 import { db, docs, nanoid } from "@aleria/db";
-import * as clickhouse from "@aleria/jobs/src/clickhouse";
+import * as clickhouse from "@aleria/db/clickhouse";
 import { SocketClient } from "..";
 
 export const onDataroomCreateDatabase =
@@ -9,9 +9,9 @@ export const onDataroomCreateDatabase =
   async (payload: { chatId: string | undefined; userId: string }) => {
     const id = nanoid(7);
 
-    const username = nanoid(7);
-    const password = nanoid(7);
-    const database = nanoid(7);
+    const username = `user_${nanoid(7)}`;
+    const password = nanoid(32);
+    const database = `db_${nanoid(7)}`;
 
     await clickhouse.createDatabase(database);
     await clickhouse.createUser(username, password);

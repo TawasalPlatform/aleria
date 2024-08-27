@@ -16,7 +16,7 @@ export function Summary({
   userId: string;
   messageIds: string[];
   isExpanded: boolean;
-  id: string | undefined;
+  id: string;
   noContainer?: boolean;
 }) {
   const handleShrink = async () => {
