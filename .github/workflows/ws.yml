@@ -1,4 +1,4 @@
-name: WS
+name: ws
 
 on:
   pull_request:
