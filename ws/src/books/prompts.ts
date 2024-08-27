@@ -1,3 +1,4 @@
+import { getDocs } from "@/workspaces/prompts";
 import type { StrippedDoc } from "@aleria/db";
 
 type Props = {
@@ -18,18 +19,6 @@ const getRules = (prompt: string, content: string) => {
     3. Now the book consists of these blocks and contents inside: ${content};
 `;
 };
-
-function getDoc({ name, id, summary }: StrippedDoc) {
-  return `– name: ${name}
-    id: ${id}
-    summary: ${summary}\n\n`;
-}
-
-function getDocs(docs?: StrippedDoc[]) {
-  if (docs && docs.length > 0) {
-    return `You have access to this documents:\n${docs.map(getDoc)}`;
-  }
-}
 
 export const getGenerateSystemPrompt = ({ docs, prompt, content }: Props) => {
   const docsPrompt = getDocs(docs);
