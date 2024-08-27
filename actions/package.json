@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@aleria/db": "*",
+    "@aleria/ws": "*",
     "clickhouse-migrations": "^0.1.14",
     "dotenv": "^16.4.5",
     "hono": "^4.4.3",
