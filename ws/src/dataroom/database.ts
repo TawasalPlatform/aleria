@@ -9,7 +9,7 @@ export const onDataroomCreateDatabase =
   async (payload: { chatId: string | undefined; userId: string }) => {
     const id = nanoid(7);
 
-    const username = `user_${nanoid}`;
+    const username = `user_${nanoid(7)}`;
     const password = nanoid(32);
     const database = `db_${nanoid(7)}`;
 
