@@ -38,10 +38,10 @@ export const sql_query = createAction({
         logger.debug("sql-query → json", { json });
 
         return { data: json.data };
-      } catch (err) {
+      } catch (err: any) {
         logger.error("Error performing sql query: ", { err });
 
-        return { error: "Error performing sql query", message: err };
+        return { error: "Error performing sql query", message: err.message };
       }
     }
   },
