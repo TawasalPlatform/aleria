@@ -1,10 +1,7 @@
 "use client";
 
 import { DocumentList } from "@/app/(main)/chats/[id]/dataroom/document-list";
-import {
-  transformToHierarchy,
-  transformToHierarchyByParent,
-} from "@/app/(main)/chats/[id]/dataroom/utils";
+import { transformToHierarchy } from "@/app/(main)/chats/[id]/dataroom/utils";
 import {
   revalidateChatDataroom,
   revalidateWsSources,
@@ -174,16 +171,14 @@ export function Sources({
                 <Dropzone canDrop={canDrop && !viewOnly}>
                   {activeDocs?.length > 0 ? (
                     <div className="mb-2 w-full">
-                      {transformToHierarchyByParent(activeDocs).map(
-                        (node, index) => (
-                          <DocumentList
-                            active
-                            key={index}
-                            node={node}
-                            chatId={chatId}
-                          />
-                        ),
-                      )}
+                      {activeDocs.map((node, index) => (
+                        <DocumentList
+                          active
+                          key={index}
+                          node={{ doc: node }}
+                          chatId={chatId}
+                        />
+                      ))}
                     </div>
                   ) : (
                     !viewOnly && (
