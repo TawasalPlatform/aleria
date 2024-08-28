@@ -189,36 +189,37 @@ export function Plan({
             </Button>
           )}
 
-          {workspace.steps.length < 1 && status === "finished" && (
-            <div className="flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
-              <Button
-                onClick={reload}
-                size="icon"
-                variant="secondary"
-                className="rounded-full"
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <Loader2 size={20} className="animate-spin" />
-                ) : (
-                  <RefreshCcw size={20} />
-                )}
-              </Button>
+          {(workspace.steps.length < 1 && status === "finished") ||
+            (workspace?.strategyId && workspace.status === "pending" && (
+              <div className="flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
+                <Button
+                  onClick={reload}
+                  size="icon"
+                  variant="secondary"
+                  className="rounded-full"
+                  disabled={isLoading}
+                >
+                  {isLoading ? (
+                    <Loader2 size={20} className="animate-spin" />
+                  ) : (
+                    <RefreshCcw size={20} />
+                  )}
+                </Button>
 
-              <Button
-                onClick={save}
-                size="icon"
-                className="rounded-full"
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <Loader2 size={20} className="animate-spin" />
-                ) : (
-                  <Check size={20} />
-                )}
-              </Button>
-            </div>
-          )}
+                <Button
+                  onClick={save}
+                  size="icon"
+                  className="rounded-full"
+                  disabled={isLoading}
+                >
+                  {isLoading ? (
+                    <Loader2 size={20} className="animate-spin" />
+                  ) : (
+                    <Check size={20} />
+                  )}
+                </Button>
+              </div>
+            ))}
         </div>
 
         {sources && sources?.length > 0 && (
