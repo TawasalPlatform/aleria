@@ -24,14 +24,14 @@ export default function WorkspaceResult({
 }) {
   return (
     <main className="flex flex-col px-4 pb-12 pt-12 md:container md:flex-row md:gap-10">
-      <section className="mb-10 flex basis-3/5 flex-col items-center gap-2">
+      <section className="mb-10 flex basis-2/3 flex-col items-center gap-2">
         <MessageBox
           content={workspace.result || ""}
           className="prose dark:prose-invert max-w-full"
         />
       </section>
 
-      <div className="sticky top-12 h-fit basis-2/5">
+      <div className="sticky top-12 h-fit basis-1/3">
         <Plan workspace={workspace} />
 
         <div className="flex flex-col sm:flex-row sm:gap-2">
