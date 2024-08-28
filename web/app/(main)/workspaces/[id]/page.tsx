@@ -1,12 +1,7 @@
 import { Workspace } from "@/app/(main)/workspaces/[id]/workspace";
 import WorkspaceResult from "@/app/(main)/workspaces/result";
 import { getChat, getMe } from "@/app/actions";
-import {
-  getChatDocs,
-  getChatMessages,
-  getStrategy,
-  getWorkspace,
-} from "@aleria/db";
+import { getChatDocs, getChatMessages, getWorkspace } from "@aleria/db";
 
 export default async function WorkspacePage({
   params: { id: workspaceId },
@@ -14,7 +9,6 @@ export default async function WorkspacePage({
   params: { id: string };
 }) {
   const workspace = await getWorkspace(workspaceId);
-  const strategy = await getStrategy(workspace?.strategyId);
 
   if (workspace?.result) {
     return <WorkspaceResult workspace={workspace} />;
@@ -34,7 +28,6 @@ export default async function WorkspacePage({
         messages={messages}
         workspace={workspace}
         sources={sources}
-        strategy={strategy?.steps}
       />
     )
   );

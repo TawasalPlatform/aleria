@@ -32,19 +32,15 @@ export function Plan({
   workspace,
   sources,
   className,
-  strategy,
 }: {
   workspace: Workspace & { steps: Step[] };
   sources?: StrippedDoc[];
   className?: string;
-  strategy?: GeneratedStep[] | undefined;
 }) {
   const { socket } = useSocket();
   const { model } = useModel();
   const [stream, setStream] = useState<string>("");
-  const [steps, setSteps] = useState<DbOrGeneratedStep[]>(
-    strategy ? strategy : workspace.steps,
-  );
+  const [steps, setSteps] = useState<DbOrGeneratedStep[]>(workspace.steps);
 
   const [status, setStatus] = useState<
     "uninitialized" | "loading" | "finished"
@@ -192,37 +188,36 @@ export function Plan({
             </Button>
           )}
 
-          {(workspace.steps.length < 1 && status === "finished") ||
-            (strategy && (
-              <div className="flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
-                <Button
-                  onClick={reload}
-                  size="icon"
-                  variant="secondary"
-                  className="rounded-full"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <Loader2 size={20} className="animate-spin" />
-                  ) : (
-                    <RefreshCcw size={20} />
-                  )}
-                </Button>
+          {workspace.steps.length < 1 && status === "finished" && (
+            <div className="flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
+              <Button
+                onClick={reload}
+                size="icon"
+                variant="secondary"
+                className="rounded-full"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <Loader2 size={20} className="animate-spin" />
+                ) : (
+                  <RefreshCcw size={20} />
+                )}
+              </Button>
 
-                <Button
-                  onClick={save}
-                  size="icon"
-                  className="rounded-full"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <Loader2 size={20} className="animate-spin" />
-                  ) : (
-                    <Check size={20} />
-                  )}
-                </Button>
-              </div>
-            ))}
+              <Button
+                onClick={save}
+                size="icon"
+                className="rounded-full"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <Loader2 size={20} className="animate-spin" />
+                ) : (
+                  <Check size={20} />
+                )}
+              </Button>
+            </div>
+          )}
         </div>
 
         {sources && sources?.length > 0 && (

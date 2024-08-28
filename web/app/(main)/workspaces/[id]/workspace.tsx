@@ -5,7 +5,6 @@ import { type Workspace } from "@/types/common";
 import {
   Chat as ChatType,
   ExtendedMessage,
-  GeneratedStep,
   Step,
   StrippedDoc,
   User,
@@ -41,14 +40,12 @@ export function Workspace({
   chat,
   messages,
   user,
-  strategy,
 }: {
   workspace: Workspace & { steps: Step[] };
   sources: StrippedDoc[];
   user?: User;
   chat: ChatType;
   messages: ExtendedMessage[];
-  strategy?: GeneratedStep[] | undefined;
 }) {
   const basePath = [
     {
@@ -136,7 +133,7 @@ export function Workspace({
 
       <div className="flex flex-col gap-4 px-4 md:container md:flex-row">
         <section className="h-max w-full shrink-0 flex-col pt-12 md:sticky md:top-14 md:basis-1/3">
-          <Plan workspace={workspace} sources={sources} strategy={strategy} />
+          <Plan workspace={workspace} sources={sources} />
         </section>
 
         {workspace.steps.length > 0 && (
