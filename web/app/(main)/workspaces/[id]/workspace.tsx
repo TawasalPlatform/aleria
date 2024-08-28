@@ -132,7 +132,7 @@ export function Workspace({
       </header>
 
       <div className="flex flex-col gap-4 px-4 md:container md:flex-row">
-        <section className="h-max w-full shrink-0 flex-col pt-12 md:sticky md:top-14 md:basis-2/5">
+        <section className="h-max w-full shrink-0 flex-col pt-12 md:sticky md:top-14 md:basis-1/3">
           <Plan workspace={workspace} sources={sources} />
         </section>
 

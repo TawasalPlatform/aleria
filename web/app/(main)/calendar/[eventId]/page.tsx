@@ -25,7 +25,7 @@ export default async function CalendarEvent({
 
   return (
     <main className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
-      <div className="bg-background sticky top-0 z-10 overflow-y-auto pt-12 md:h-screen md:basis-2/5">
+      <div className="bg-background sticky top-0 z-10 overflow-y-auto pt-12 md:h-screen md:basis-1/3">
         {event && (
           <DroApp
             user={user}
@@ -36,7 +36,7 @@ export default async function CalendarEvent({
           />
         )}
       </div>
-      <div className="flex grow flex-col md:basis-3/5">
+      <div className="flex grow flex-col md:basis-2/3">
         {chat && initialMessages && (
           <SelectProvider>
             <Chat

@@ -84,7 +84,7 @@ export function Sources({
   return (
     <section className="flex h-full grow flex-col overflow-y-auto md:flex-row md:gap-4">
       {!viewOnly && (
-        <div className="overflow-y-auto pb-4 md:basis-2/5">
+        <div className="overflow-y-auto pb-4 md:basis-1/3">
           <div className="top-0 z-10 pb-1">
             <header className="mb-4">
               <h2 className="mb-1 text-xl font-medium">Sources</h2>
@@ -147,7 +147,7 @@ export function Sources({
         </div>
       )}
 
-      <div className="pr-1 md:basis-3/5">
+      <div className="pr-1 md:basis-2/3">
         {docList.length > 0 && (
           <>
             <div
