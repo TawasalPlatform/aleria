@@ -1,5 +1,5 @@
 import { desc, eq } from "drizzle-orm";
-import { db, steps, usersToChats, workspaces } from "..";
+import { db, steps, usersToChats, workspaces, workspaceStrategies } from "..";
 
 export const getWorkspaces = async (userId: string, limit?: number) => {
   const query = db
@@ -21,4 +21,12 @@ export const getWorkspace = async (id: string) => {
     where: eq(workspaces.id, id),
     with: { steps: { orderBy: steps.order } },
   });
+};
+
+export const getStrategy = async (id: string | null | undefined) => {
+  if (id) {
+    return db.query.workspaceStrategies.findFirst({
+      where: eq(workspaceStrategies.id, id),
+    });
+  }
 };
