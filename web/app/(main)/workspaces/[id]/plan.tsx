@@ -189,8 +189,7 @@ export function Plan({
             </Button>
           )}
 
-          {(workspace.steps.length < 1 && status === "finished") ||
-            (workspace?.strategyId && workspace.status === "pending" && (
+          {(workspace.steps.length < 1 && status === "finished") && (
               <div className="flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
                 <Button
                   onClick={reload}
@@ -219,7 +218,7 @@ export function Plan({
                   )}
                 </Button>
               </div>
-            ))}
+            )}
         </div>
 
         {sources && sources?.length > 0 && (
