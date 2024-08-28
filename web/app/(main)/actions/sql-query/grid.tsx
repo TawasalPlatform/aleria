@@ -65,7 +65,7 @@ export const Grid = ({
 
   if (result?.error) {
     return (
-      <p className="flex items-center font-semibold text-red-700">
+      <p className="flex items-center text-lg font-semibold text-red-700">
         <ChevronRight size={20} className="mr-1" /> Sql query action returned
         error
       </p>
@@ -76,7 +76,7 @@ export const Grid = ({
     <div className="flex w-full flex-col gap-3">
       {result?.data && result.data[0] ? (
         <>
-          <p className="text-primary mb-1 flex items-center align-middle">
+          <p className="text-primary max-w-[655px] whitespace-pre-wrap align-middle text-lg">
             <ChevronRight size={20} className="mr-.5" /> Retrieved from database
             by SQL query
           </p>
@@ -128,7 +128,7 @@ export const Grid = ({
         </>
       ) : (
         <>
-          <p className="mb-1 flex items-center align-middle text-red-700">
+          <p className="mb-1 flex items-center align-middle text-lg text-red-700">
             <ChevronRight size={20} className="mr-.5" /> No data returned
           </p>
           <p className="text-muted-foreground/50 text-xs">{query}</p>
