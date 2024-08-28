@@ -311,6 +311,7 @@ export interface ClientToServerEvents {
   workspace_plan_save: (payload: {
     workspaceId: string;
     steps: DbOrGeneratedStep[];
+    strategy: string | null;
   }) => void;
 
   workspace_result: (payload: { workspaceId: string }) => void;

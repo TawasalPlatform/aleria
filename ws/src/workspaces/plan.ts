@@ -85,11 +85,12 @@ export const onPlan =
 type SavePayload = {
   workspaceId: string;
   steps: GeneratedStep[];
+  strategy: string | null;
 };
 
 export const onPlanSave =
   (user: User, ulogger: Logger) => async (payload: SavePayload) => {
-    const { workspaceId, steps } = payload;
+    const { workspaceId, steps, strategy } = payload;
 
     ulogger.log("on plan save payload", payload);
 
@@ -101,14 +102,16 @@ export const onPlanSave =
       await db.transaction(async (tx) => {
         io.in(`user-${user.id}`).socketsJoin(`chat-${workspaceId}`);
 
-        await tx.insert(stepsSchema).values(
-          steps.map(({ details, name }, i) => ({
-            details,
-            name,
-            workspaceId,
-            order: i + 1,
-          })),
-        );
+        if (!strategy) {
+          await tx.insert(stepsSchema).values(
+            steps.map(({ details, name }, i) => ({
+              details,
+              name,
+              workspaceId,
+              order: i + 1,
+            })),
+          );
+        }
 
         emit("workspace_plan_saved", {
           workspaceId,

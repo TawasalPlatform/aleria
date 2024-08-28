@@ -76,6 +76,21 @@ export async function createWorkspace(formData: FormData) {
         .values({ name: title || prompt, prompt, strategyId })
         .returning({ id: workspaces.id });
 
+      if (strategy) {
+        strategy?.steps?.map(async (step, i) => {
+          await tx
+            .insert(steps)
+            .values({
+              name: step.name,
+              details: step.details,
+              workspaceId: workspace.id,
+              order: i + 1,
+              completed: false,
+            })
+            .returning({ id: steps.id });
+        });
+      }
+
       const [chat] = await tx
         .insert(chats)
         .values({

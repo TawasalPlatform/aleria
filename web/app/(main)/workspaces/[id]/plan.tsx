@@ -127,6 +127,7 @@ export function Plan({
     socket?.emit("workspace_plan_save", {
       workspaceId: workspace.id,
       steps,
+      strategy: workspace.strategyId,
     });
   }
 
