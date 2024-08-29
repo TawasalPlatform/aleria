@@ -2,7 +2,7 @@
 
 import { transformToHierarchy } from "@/app/(main)/chats/[id]/dataroom/utils";
 import { revalidateChatDataroom } from "@/app/(main)/chats/actions";
-import { createNewFolder } from "@/app/(main)/dataroom/actions";
+import { createNewFolder, ingestUrls } from "@/app/(main)/dataroom/actions";
 import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
 import Search from "@/app/(main)/dataroom/search";
 import { Upload } from "@/app/(main)/dataroom/upload";
@@ -12,13 +12,20 @@ import {
   ContextMenuContent,
   ContextMenuItem,
 } from "@/components/ui/context-menu";
+import { Input, inputClassName } from "@/components/ui/input";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
-import { copyToClipboard } from "@/lib/utils";
+import { cn, copyToClipboard } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
 import { ContextMenu, ContextMenuTrigger } from "@radix-ui/react-context-menu";
 import { TriggerProvider } from "@trigger.dev/react";
-import { Database, FolderPlus, UserPlus2 } from "lucide-react";
+import {
+  ChevronRight,
+  Database,
+  FolderPlus,
+  LinkIcon,
+  UserPlus2,
+} from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
@@ -152,7 +159,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
 
           <div className="bg-background top-0 z-10">
             <div className="mb-2">{docList.length > 0 && <Search />}</div>
-            {/* <div className="mb-2 flex items-center gap-2">
+            <div className="mb-2 flex items-center gap-2">
               <form
                 action={ingestUrls}
                 className={cn(inputClassName, "flex items-center")}
@@ -175,7 +182,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
                   <ChevronRight size={16} />
                 </Button>
               </form>
-            </div> */}
+            </div>
           </div>
 
           <ContextMenu>
