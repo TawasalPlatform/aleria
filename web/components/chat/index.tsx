@@ -1,9 +1,7 @@
 "use client";
 
-import { updateMemory } from "@/app/(main)/chats/actions";
 import { useUserEvents } from "@/app/(main)/feed/use-user";
 import { Actions } from "@/components/chat/actions";
-import { Alert } from "@/components/chat/alert";
 import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { Hints } from "@/components/chat/hints";
 import { Message } from "@/components/chat/message";
@@ -16,19 +14,9 @@ import { useChat } from "@/lib/chat/use-chat";
 import { checkChinese } from "@/lib/extractChinese";
 import logger from "@/lib/logger";
 import { useModel } from "@/lib/model-context";
-import { useSocket } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
 import { Chat as ChatType, ExtendedMessage, Model, User } from "@aleria/db";
-import {
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  Forward,
-  Minimize2,
-  PauseIcon,
-  Trash2,
-  X,
-} from "lucide-react";
+import { ChevronDown, ChevronRight, PauseIcon } from "lucide-react";
 import React, {
   FormEvent,
   PropsWithChildren,
@@ -38,18 +26,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuPortal,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
+import { SelectPanel } from "./select-panel";
 
 type Props = PropsWithChildren<{
   id?: string;
@@ -119,9 +96,7 @@ export function Chat({
   const [, setEditedMessage] = useState<string>("");
   const [editedMsgIndex, setEditedIndex] = useState<number>(0);
 
-  const { isSelecting, ids, cancel, selectMsgAll } = useContext(SelectContext);
-
-  const { socket } = useSocket();
+  const { isSelecting } = useContext(SelectContext);
 
   useChatEvents();
   useUserEvents(feed);
@@ -149,41 +124,10 @@ export function Chat({
     setEditedMessage(message);
   };
 
-  async function onClear() {
-    try {
-      const payload = {
-        event: "chat_cleared",
-        chatId: chat?.id || null,
-        ids,
-      };
-      socket?.emit("chat_cleared", payload);
-      cancel();
-    } catch (err) {
-      console.log("error occured while clearing history: ", err);
-      throw err;
-    }
-  }
-
   const groupedMessages = useMemo(
     () => groupMessages(messages),
     [messages],
   ) as Record<string, ExtendedMessage[]>;
-
-  const forward = (forwardTo: string | undefined) => {
-    try {
-      const payload = {
-        event: "forward_messages",
-        forwardTo,
-        chatId: chat?.id,
-        ids,
-      };
-      socket?.emit("forward_messages", payload);
-      cancel();
-    } catch (err) {
-      console.log("error occured while clearing history: ", err);
-      throw err;
-    }
-  };
 
   return (
     <div className={cn("relative flex h-full grow flex-col pt-10")}>
@@ -346,187 +290,13 @@ export function Chat({
                   !noContainer && "md:container",
                 )}
               >
-                <div className="-ml-4 flex items-center gap-2">
-                  <Alert
-                    btn={
-                      <Button
-                        variant="ghost"
-                        className="group flex items-center gap-1 align-middle text-red-500 hover:text-red-700"
-                        disabled={ids.length < 1}
-                      >
-                        <Trash2
-                          size={18}
-                          className="text-red-500 group-hover:text-red-700"
-                        />
-                        <span className="hidden md:inline">
-                          Delete {ids.length}
-                        </span>
-                      </Button>
-                    }
-                    title="Do you really want to clear chat?"
-                    onAccept={onClear}
-                  />
-                  {feed && (
-                    <Button
-                      variant="ghost"
-                      className="group flex items-center gap-1 align-middle"
-                      onClick={async () => {
-                        await updateMemory(user.id, ids);
-                        cancel();
-                      }}
-                    >
-                      <Minimize2 size={18} />
-                      <span className="hidden md:inline">
-                        Summarize {ids.length}
-                      </span>
-                    </Button>
-                  )}
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        className="group flex items-center gap-1 align-middle"
-                        onClick={async () => {
-                          cancel();
-                        }}
-                      >
-                        <Forward size={18} />
-                        <span className="hidden md:inline">
-                          Forward {ids.length}
-                        </span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-56">
-                      <DropdownMenuLabel>Forward to</DropdownMenuLabel>
-                      <DropdownMenuGroup>
-                        <DropdownMenuItem onClick={() => forward("feed")}>
-                          Feed
-                        </DropdownMenuItem>
-                        <DropdownMenuSub>
-                          <DropdownMenuSubTrigger>
-                            Workspaces
-                          </DropdownMenuSubTrigger>
-                          <DropdownMenuPortal>
-                            <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                              {chatList
-                                ?.filter((chat) => chat.kind === "workspace")
-                                .map(({ id, name }) => (
-                                  <DropdownMenuItem
-                                    key={id}
-                                    className="max-w-[400px]"
-                                    onClick={() => forward(id)}
-                                  >
-                                    {name?.slice(0, 100)}
-                                  </DropdownMenuItem>
-                                ))}
-                            </DropdownMenuSubContent>
-                          </DropdownMenuPortal>
-                        </DropdownMenuSub>
-
-                        <DropdownMenuSub>
-                          <DropdownMenuSubTrigger>
-                            Data room
-                          </DropdownMenuSubTrigger>
-                          <DropdownMenuPortal>
-                            <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                              {chatList
-                                ?.filter((chat) => chat.kind === "dataroom")
-                                .map(({ id, name }) => (
-                                  <DropdownMenuItem
-                                    key={id}
-                                    className="max-w-[400px]"
-                                    onClick={() => forward(id)}
-                                  >
-                                    {name?.slice(0, 100)}
-                                  </DropdownMenuItem>
-                                ))}
-                            </DropdownMenuSubContent>
-                          </DropdownMenuPortal>
-                        </DropdownMenuSub>
-
-                        <DropdownMenuSub>
-                          <DropdownMenuSubTrigger>Notes</DropdownMenuSubTrigger>
-                          <DropdownMenuPortal>
-                            <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                              {chatList
-                                ?.filter((chat) => chat.kind === "notes")
-                                .map(({ id, name }) => (
-                                  <DropdownMenuItem
-                                    key={id}
-                                    className="max-w-[400px]"
-                                    onClick={() => forward(id)}
-                                  >
-                                    {name?.slice(0, 100)}
-                                  </DropdownMenuItem>
-                                ))}
-                            </DropdownMenuSubContent>
-                          </DropdownMenuPortal>
-                        </DropdownMenuSub>
-
-                        <DropdownMenuSub>
-                          <DropdownMenuSubTrigger>Books</DropdownMenuSubTrigger>
-                          <DropdownMenuPortal>
-                            <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                              {chatList
-                                ?.filter((chat) => chat.kind === "books")
-                                .map(({ id, name }) => (
-                                  <DropdownMenuItem
-                                    key={id}
-                                    className="max-w-[400px]"
-                                    onClick={() => forward(id)}
-                                  >
-                                    {name?.slice(0, 100)}
-                                  </DropdownMenuItem>
-                                ))}
-                            </DropdownMenuSubContent>
-                          </DropdownMenuPortal>
-                        </DropdownMenuSub>
-
-                        <DropdownMenuSub>
-                          <DropdownMenuSubTrigger>
-                            Meetings
-                          </DropdownMenuSubTrigger>
-                          <DropdownMenuPortal>
-                            <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                              {chatList
-                                ?.filter((chat) => chat.kind === "meeting")
-                                .map(({ id, name }) => (
-                                  <DropdownMenuItem
-                                    key={id}
-                                    className="max-w-[400px]"
-                                    onClick={() => forward(id)}
-                                  >
-                                    {name?.slice(0, 100)}
-                                  </DropdownMenuItem>
-                                ))}
-                            </DropdownMenuSubContent>
-                          </DropdownMenuPortal>
-                        </DropdownMenuSub>
-                      </DropdownMenuGroup>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-                <p className="text-muted-foreground text-center text-sm">
-                  {ids.length > 0 && <>{ids.length} messages selected</>}
-                </p>
-                <div className="-mr-4 flex justify-end text-right">
-                  <Button
-                    variant="ghost"
-                    className="group flex items-center gap-1 align-middle"
-                    onClick={() => selectMsgAll(messages.map(({ id }) => id))}
-                  >
-                    <CheckCircle2 size={18} />
-                    <span className="hidden md:inline">Select all</span>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    className="group flex items-center gap-1 align-middle"
-                    onClick={cancel}
-                  >
-                    <X size={18} />
-                    <span className="hidden md:inline">Cancel</span>
-                  </Button>
-                </div>
+                <SelectPanel
+                  user={user}
+                  chat={chat}
+                  chatList={chatList}
+                  feed={feed}
+                  messages={messages}
+                />
               </div>
             </div>
           )}
