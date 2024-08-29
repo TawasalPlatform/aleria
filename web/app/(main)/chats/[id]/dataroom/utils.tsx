@@ -84,6 +84,18 @@ export function transformToHierarchy(
     }
   });
 
+  docs.forEach((doc) => {
+    if (doc.kind === "url" && !processedPaths.has(doc.filePath)) {
+      console.log(doc.filePath);
+      processedPaths.add(doc.filePath);
+      const rootNode: DocNode = {
+        doc,
+        children: [],
+      };
+      roots.push(rootNode);
+    }
+  });
+
   return roots;
 }
 
