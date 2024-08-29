@@ -23,6 +23,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Forward,
   Minimize2,
   PauseIcon,
   Trash2,
@@ -37,6 +38,18 @@ import React, {
   useRef,
   useState,
 } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
 
 type Props = PropsWithChildren<{
   id?: string;
@@ -52,6 +65,7 @@ type Props = PropsWithChildren<{
   teamId?: string;
   initialMessages: ExtendedMessage[];
   hints?: { title: string; description: string }[];
+  chatList?: ChatType[];
 }>;
 
 const chatRoles = ["user", "assistant", "reflection"];
@@ -74,6 +88,7 @@ export function Chat({
   noScrollDownOnMount,
   teamId,
   defaultModel,
+  chatList,
 }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -350,6 +365,108 @@ export function Chat({
                       </span>
                     </Button>
                   )}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        className="group flex items-center gap-1 align-middle"
+                        onClick={async () => {
+                          cancel();
+                        }}
+                      >
+                        <Forward size={18} />
+                        <span className="hidden md:inline">
+                          Forward {ids.length}
+                        </span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-56">
+                      <DropdownMenuLabel>Forward to</DropdownMenuLabel>
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem>Feed</DropdownMenuItem>
+                        <DropdownMenuSub>
+                          <DropdownMenuSubTrigger>
+                            Workspaces
+                          </DropdownMenuSubTrigger>
+                          <DropdownMenuPortal>
+                            <DropdownMenuSubContent>
+                              {chatList
+                                ?.filter((chat) => chat.kind === "workspace")
+                                .map(({ id, name }) => (
+                                  <DropdownMenuItem key={id}>
+                                    {name}
+                                  </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuSubContent>
+                          </DropdownMenuPortal>
+                        </DropdownMenuSub>
+
+                        <DropdownMenuSub>
+                          <DropdownMenuSubTrigger>
+                            Data room
+                          </DropdownMenuSubTrigger>
+                          <DropdownMenuPortal>
+                            <DropdownMenuSubContent>
+                              {chatList
+                                ?.filter((chat) => chat.kind === "dataroom")
+                                .map(({ id, name }) => (
+                                  <DropdownMenuItem key={id}>
+                                    {name}
+                                  </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuSubContent>
+                          </DropdownMenuPortal>
+                        </DropdownMenuSub>
+
+                        <DropdownMenuSub>
+                          <DropdownMenuSubTrigger>Notes</DropdownMenuSubTrigger>
+                          <DropdownMenuPortal>
+                            <DropdownMenuSubContent>
+                              {chatList
+                                ?.filter((chat) => chat.kind === "notes")
+                                .map(({ id, name }) => (
+                                  <DropdownMenuItem key={id}>
+                                    {name}
+                                  </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuSubContent>
+                          </DropdownMenuPortal>
+                        </DropdownMenuSub>
+
+                        <DropdownMenuSub>
+                          <DropdownMenuSubTrigger>Books</DropdownMenuSubTrigger>
+                          <DropdownMenuPortal>
+                            <DropdownMenuSubContent>
+                              {chatList
+                                ?.filter((chat) => chat.kind === "books")
+                                .map(({ id, name }) => (
+                                  <DropdownMenuItem key={id}>
+                                    {name}
+                                  </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuSubContent>
+                          </DropdownMenuPortal>
+                        </DropdownMenuSub>
+
+                        <DropdownMenuSub>
+                          <DropdownMenuSubTrigger>
+                            Meetings
+                          </DropdownMenuSubTrigger>
+                          <DropdownMenuPortal>
+                            <DropdownMenuSubContent>
+                              {chatList
+                                ?.filter((chat) => chat.kind === "meeting")
+                                .map(({ id, name }) => (
+                                  <DropdownMenuItem key={id}>
+                                    {name}
+                                  </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuSubContent>
+                          </DropdownMenuPortal>
+                        </DropdownMenuSub>
+                      </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
                 <p className="text-muted-foreground text-center text-sm">
                   {ids.length > 0 && <>{ids.length} messages selected</>}
