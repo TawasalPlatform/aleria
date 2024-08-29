@@ -169,6 +169,22 @@ export function Chat({
     [messages],
   ) as Record<string, ExtendedMessage[]>;
 
+  const forward = (forwardTo: string | undefined) => {
+    try {
+      const payload = {
+        event: "forward_messages",
+        forwardTo,
+        chatId: chat?.id,
+        ids,
+      };
+      socket?.emit("forward_messages", payload);
+      cancel();
+    } catch (err) {
+      console.log("error occured while clearing history: ", err);
+      throw err;
+    }
+  };
+
   return (
     <div className={cn("relative flex h-full grow flex-col pt-10")}>
       <div
@@ -383,18 +399,24 @@ export function Chat({
                     <DropdownMenuContent className="w-56">
                       <DropdownMenuLabel>Forward to</DropdownMenuLabel>
                       <DropdownMenuGroup>
-                        <DropdownMenuItem>Feed</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => forward("feed")}>
+                          Feed
+                        </DropdownMenuItem>
                         <DropdownMenuSub>
                           <DropdownMenuSubTrigger>
                             Workspaces
                           </DropdownMenuSubTrigger>
                           <DropdownMenuPortal>
-                            <DropdownMenuSubContent>
+                            <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
                               {chatList
                                 ?.filter((chat) => chat.kind === "workspace")
                                 .map(({ id, name }) => (
-                                  <DropdownMenuItem key={id}>
-                                    {name}
+                                  <DropdownMenuItem
+                                    key={id}
+                                    className="max-w-[400px]"
+                                    onClick={() => forward(id)}
+                                  >
+                                    {name?.slice(0, 100)}
                                   </DropdownMenuItem>
                                 ))}
                             </DropdownMenuSubContent>
@@ -406,12 +428,16 @@ export function Chat({
                             Data room
                           </DropdownMenuSubTrigger>
                           <DropdownMenuPortal>
-                            <DropdownMenuSubContent>
+                            <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
                               {chatList
                                 ?.filter((chat) => chat.kind === "dataroom")
                                 .map(({ id, name }) => (
-                                  <DropdownMenuItem key={id}>
-                                    {name}
+                                  <DropdownMenuItem
+                                    key={id}
+                                    className="max-w-[400px]"
+                                    onClick={() => forward(id)}
+                                  >
+                                    {name?.slice(0, 100)}
                                   </DropdownMenuItem>
                                 ))}
                             </DropdownMenuSubContent>
@@ -421,12 +447,16 @@ export function Chat({
                         <DropdownMenuSub>
                           <DropdownMenuSubTrigger>Notes</DropdownMenuSubTrigger>
                           <DropdownMenuPortal>
-                            <DropdownMenuSubContent>
+                            <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
                               {chatList
                                 ?.filter((chat) => chat.kind === "notes")
                                 .map(({ id, name }) => (
-                                  <DropdownMenuItem key={id}>
-                                    {name}
+                                  <DropdownMenuItem
+                                    key={id}
+                                    className="max-w-[400px]"
+                                    onClick={() => forward(id)}
+                                  >
+                                    {name?.slice(0, 100)}
                                   </DropdownMenuItem>
                                 ))}
                             </DropdownMenuSubContent>
@@ -436,12 +466,16 @@ export function Chat({
                         <DropdownMenuSub>
                           <DropdownMenuSubTrigger>Books</DropdownMenuSubTrigger>
                           <DropdownMenuPortal>
-                            <DropdownMenuSubContent>
+                            <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
                               {chatList
                                 ?.filter((chat) => chat.kind === "books")
                                 .map(({ id, name }) => (
-                                  <DropdownMenuItem key={id}>
-                                    {name}
+                                  <DropdownMenuItem
+                                    key={id}
+                                    className="max-w-[400px]"
+                                    onClick={() => forward(id)}
+                                  >
+                                    {name?.slice(0, 100)}
                                   </DropdownMenuItem>
                                 ))}
                             </DropdownMenuSubContent>
@@ -453,12 +487,16 @@ export function Chat({
                             Meetings
                           </DropdownMenuSubTrigger>
                           <DropdownMenuPortal>
-                            <DropdownMenuSubContent>
+                            <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
                               {chatList
                                 ?.filter((chat) => chat.kind === "meeting")
                                 .map(({ id, name }) => (
-                                  <DropdownMenuItem key={id}>
-                                    {name}
+                                  <DropdownMenuItem
+                                    key={id}
+                                    className="max-w-[400px]"
+                                    onClick={() => forward(id)}
+                                  >
+                                    {name?.slice(0, 100)}
                                   </DropdownMenuItem>
                                 ))}
                             </DropdownMenuSubContent>

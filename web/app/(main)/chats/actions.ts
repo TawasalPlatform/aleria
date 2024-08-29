@@ -105,6 +105,30 @@ export async function updateMemory(
   }
 }
 
+export async function forwardMessages(
+  messageIds: string[],
+  userId: string,
+  forwardTo: string,
+  chatId?: string,
+) {
+  try {
+    await sendEvent(
+      {
+        event: "forward_messages",
+        payload: {
+          messageIds,
+          forwardTo,
+          chatId,
+        },
+        chatId,
+      },
+      "chat",
+    );
+  } catch (err) {
+    logger.error("error forwarding messages: ", { err });
+  }
+}
+
 export async function revalidateChatDataroom(id: string) {
   revalidatePath(`/chats/${id}/dataroom`);
 }
