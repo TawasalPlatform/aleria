@@ -1,5 +1,5 @@
 import { getMe } from "@/app/actions";
-import { findBook, getChat, getChatMessages } from "@aleria/db";
+import { findBook, getChat, getChatMessages, getChats } from "@aleria/db";
 import { Book } from "./book";
 
 export default async function BookPage({ params }: { params: { id: string } }) {
@@ -7,10 +7,17 @@ export default async function BookPage({ params }: { params: { id: string } }) {
   const chat = await getChat(params.id);
   const user = await getMe();
   const initialMessages = await getChatMessages(params.id);
+  const chatList = await getChats(user.id);
 
   return (
     chat && (
-      <Book book={book} user={user} chat={chat} messages={initialMessages} />
+      <Book
+        book={book}
+        user={user}
+        chat={chat}
+        messages={initialMessages}
+        chatList={chatList}
+      />
     )
   );
 }

@@ -7,6 +7,7 @@ import {
   getCalendarEvent,
   getChatDocs,
   getChatMessages,
+  getChats,
   getUserDocs,
 } from "@aleria/db";
 
@@ -22,6 +23,7 @@ export default async function CalendarEvent({
   const initChunks = await getChunks(event.chatId);
   const docList = await getUserDocs(user.id);
   const chatDocs = await getChatDocs(event.chatId);
+  const chatList = await getChats(user.id);
 
   return (
     <main className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
@@ -44,6 +46,7 @@ export default async function CalendarEvent({
               chat={chat}
               user={user}
               initialMessages={initialMessages}
+              chatList={chatList}
               noContainer
             />
           </SelectProvider>

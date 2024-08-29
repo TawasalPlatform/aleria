@@ -28,9 +28,10 @@ type Props = {
   chat: ChatType;
   user: User;
   messages: Message[];
+  chatList: ChatType[];
 };
 
-export const Book = ({ book, chat, user, messages }: Props) => {
+export const Book = ({ book, chat, user, messages, chatList }: Props) => {
   const editor = useMemo(() => createYooptaEditor(), []);
 
   const basePath = [
@@ -117,6 +118,7 @@ export const Book = ({ book, chat, user, messages }: Props) => {
               user={user}
               noScrollDownOnMount
               initialMessages={messages}
+              chatList={chatList}
               noAutoFocus
               noContainer
             />

@@ -40,12 +40,14 @@ export function Workspace({
   chat,
   messages,
   user,
+  chatList,
 }: {
   workspace: Workspace & { steps: Step[] };
   sources: StrippedDoc[];
   user?: User;
   chat: ChatType;
   messages: ExtendedMessage[];
+  chatList: ChatType[];
 }) {
   const basePath = [
     {
@@ -143,6 +145,7 @@ export function Workspace({
               chat={chat}
               initialMessages={messages}
               noContainer
+              chatList={chatList}
               defaultModel="llama"
             />
           </SelectProvider>
