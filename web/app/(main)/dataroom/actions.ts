@@ -151,7 +151,7 @@ export async function editDocumentName(
   name: string,
   docId: string,
   userId: string | undefined,
-  docKind: DocKind,
+  docKind: DocKind | null,
 ) {
   try {
     if (userId) {
