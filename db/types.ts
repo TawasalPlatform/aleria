@@ -4,6 +4,7 @@ import {
   calendars,
   chatKind,
   chats,
+  docKind,
   docs,
   events,
   messages,
@@ -39,8 +40,8 @@ export type ExtendedEvent = Event & {
 export type Doc = typeof docs.$inferSelect;
 export type StrippedDoc = Omit<Doc, "embedding" | "rawData">;
 
+export type DocKind = (typeof docKind.enumValues)[number];
 export type ChatKind = (typeof chatKind.enumValues)[number];
-export type UserRoles = (typeof chatKind.enumValues)[number];
 
 export type Model =
   | "aleria"

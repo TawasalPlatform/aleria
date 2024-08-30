@@ -52,6 +52,9 @@ export const onForwardMessages =
           if (!targetChat) {
             return "/feed";
           }
+          if (targetChat?.kind === "workspace") {
+            return `/workspaces/${targetChat.id}`;
+          }
           if (targetChat?.kind === "notes") {
             return `/chats/${targetChat.id}`;
           }

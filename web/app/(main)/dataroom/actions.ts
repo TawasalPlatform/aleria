@@ -4,7 +4,16 @@ import { revalidateDataroomApp } from "@/app/(main)/chats/actions";
 import { getMe } from "@/app/actions";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
 import * as queries from "@aleria/db";
-import { chats, db, deleteDoc, docs, moveDoc, renameDoc } from "@aleria/db";
+import {
+  chats,
+  db,
+  deleteDoc,
+  DocKind,
+  docs,
+  moveDoc,
+  renameDoc,
+  updateName,
+} from "@aleria/db";
 import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { deleteObjectByName, getObjectByName } from "@aleria/jobs/src/minio";
 import { and, count, desc, eq, like, ne } from "drizzle-orm";
@@ -124,7 +133,7 @@ export async function createNewFolder(
 
     await db.insert(chats).values({
       id: id,
-      name: "Dataroom",
+      name: folderName,
       kind: "dataroom",
       userId,
     });
@@ -142,6 +151,7 @@ export async function editDocumentName(
   name: string,
   docId: string,
   userId: string | undefined,
+  docKind: DocKind,
 ) {
   try {
     if (userId) {
@@ -183,6 +193,10 @@ export async function editDocumentName(
             await moveDoc(id, newPath);
           }),
         );
+
+        if (docKind === "folder") {
+          await updateName(docId, name);
+        }
 
         await revalidateDataroom();
       }
