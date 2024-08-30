@@ -253,6 +253,12 @@ export interface ServerToClientEvents {
     blockId: string;
     chatId: string;
   }) => void;
+
+  messages_forwarded: (payload: {
+    forwardTo: string;
+    userId?: string;
+    chatId?: string;
+  }) => void;
 }
 
 export interface ClientToServerEvents {

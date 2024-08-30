@@ -1,6 +1,7 @@
 import { SocketClient } from "@/index";
-import { ChatKind, db, messages } from "@aleria/db";
-import { inArray } from "drizzle-orm";
+import { ChatKind, chats, db, messages } from "@aleria/db";
+import { sendEvent } from "@aleria/jobs/src/lib/event";
+import { eq, inArray } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { type Logger } from "../logger";
 import type { User } from "../socket";
@@ -15,12 +16,16 @@ type Payload = {
 export const onForwardMessages =
   (user: User, ulogger: Logger, socket: SocketClient) =>
   async (payload: Payload) => {
-    ulogger.debug("on message reload", payload);
+    ulogger.debug("on message forward", payload);
 
     try {
       const { ids, forwardTo, chatKind, chatId } = payload;
       const forwarded = await db.query.messages.findMany({
         where: inArray(messages.id, ids),
+      });
+
+      const targetChat = await db.query.chats.findFirst({
+        where: eq(chats.id, forwardTo),
       });
 
       if (forwardTo === "feed") {
@@ -43,10 +48,32 @@ export const onForwardMessages =
         });
       }
 
+      const getForwardTarget = () => {
+        if (!targetChat) {
+          return "/feed";
+        }
+        if (targetChat?.kind === "notes") {
+          return `/chats/${targetChat.id}`;
+        }
+        return `/${targetChat.kind}/${targetChat.id}`;
+      };
+
       if (chatKind && chatId) {
-        socket.emit("revalidate", `/${chatKind}/${payload.chatId}`);
+        await sendEvent(
+          {
+            event: "messages_forwarded",
+            payload: { forwardTo: getForwardTarget(), chatId },
+          },
+          "chat",
+        );
       } else {
-        socket.emit("revalidate", `/feed`);
+        await sendEvent(
+          {
+            event: "messages_forwarded",
+            payload: { forwardTo: getForwardTarget(), userId: user.id },
+          },
+          "user",
+        );
       }
     } catch (e) {
       ulogger.error("on message reload error", { e });

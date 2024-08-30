@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 export function useChatEvents() {
-  const { replace } = useRouter();
+  const { replace, push } = useRouter();
 
   useSocketOn("chat_cleared", async (payload) => {
     if (payload?.chatId) {
@@ -112,5 +112,11 @@ export function useChatEvents() {
     logger.log("file renamed event with payload: ", { payload });
 
     revalidateChat(payload.chatId);
+  });
+
+  useSocketOn("messages_forwarded", async (payload: { forwardTo: string }) => {
+    logger.log(`messages forwarded to: ${payload.forwardTo}, redirecting..`);
+
+    push(payload.forwardTo);
   });
 }

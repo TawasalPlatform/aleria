@@ -100,5 +100,17 @@ export function useUserEvents(feed: boolean | undefined) {
     useSocketOn("new_reflection", async () => {
       await revalidateFeed();
     });
+
+    useSocketOn(
+      "messages_forwarded",
+      async (payload: { forwardTo: string }) => {
+        console.log("messages_forwarded");
+        logger.log(
+          `messages forwarded to: ${payload.forwardTo}, redirecting..`,
+        );
+
+        router.push(payload.forwardTo);
+      },
+    );
   }
 }
