@@ -55,6 +55,9 @@ export const onForwardMessages =
           if (targetChat?.kind === "workspace") {
             return `/workspaces/${targetChat.id}`;
           }
+          if (targetChat?.kind === "meeting") {
+            return `/calendar/${targetChat.id}`;
+          }
           if (targetChat?.kind === "notes") {
             return `/chats/${targetChat.id}`;
           }
