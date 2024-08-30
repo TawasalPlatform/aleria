@@ -1,4 +1,5 @@
 import { and, desc, eq, notInArray } from "drizzle-orm";
+import _ from "lodash";
 import { chats, db, usersToChats } from "..";
 
 export const findChats = async (userId: string, limit?: number) => {
@@ -45,7 +46,7 @@ export const getChats = async (userId: string) => {
       .innerJoin(chats, eq(chats.id, usersToChats.chatId))
   ).map(({ chats }) => chats);
 
-  return [...chatList, ...joinedChatsList];
+  return _.uniqBy([...chatList, ...joinedChatsList], "id");
 };
 
 export function updateName(chatId: string, name: string) {
