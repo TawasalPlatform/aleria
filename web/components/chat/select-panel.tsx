@@ -3,6 +3,7 @@ import { Alert } from "@/components/chat/alert";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Forward, Minimize2, Trash2, X } from "lucide-react";
 
+import { whitelist } from "@/app/auth/whitelist";
 import { SelectContext } from "@/lib/chat/select";
 import { DbOrClientMessage } from "@/lib/chat/use-chat";
 import { useSocket } from "@/lib/socket/client";
@@ -178,25 +179,26 @@ export const SelectPanel = ({
                   </DropdownMenuSubContent>
                 </DropdownMenuPortal>
               </DropdownMenuSub>
-
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>Books</DropdownMenuSubTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                    {chatList
-                      ?.filter((chat) => chat.kind === "books")
-                      .map(({ id, name }) => (
-                        <DropdownMenuItem
-                          key={id}
-                          className="max-w-[400px]"
-                          onClick={() => forward(id)}
-                        >
-                          {name?.slice(0, 100)}
-                        </DropdownMenuItem>
-                      ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuPortal>
-              </DropdownMenuSub>
+              {whitelist.includes(user.email) && (
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>Books</DropdownMenuSubTrigger>
+                  <DropdownMenuPortal>
+                    <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
+                      {chatList
+                        ?.filter((chat) => chat.kind === "books")
+                        .map(({ id, name }) => (
+                          <DropdownMenuItem
+                            key={id}
+                            className="max-w-[400px]"
+                            onClick={() => forward(id)}
+                          >
+                            {name?.slice(0, 100)}
+                          </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuPortal>
+                </DropdownMenuSub>
+              )}
 
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>Meetings</DropdownMenuSubTrigger>
