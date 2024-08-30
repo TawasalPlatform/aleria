@@ -283,13 +283,13 @@ export interface ClientToServerEvents {
 
   chat_cleared: (payload: {
     chatId?: string | null;
-    forwardTo: string;
     ids: string[];
   }) => Promise<void>;
 
   forward_messages: (payload: {
+    messageIds: string[];
+    forwardTo: string | undefined;
     chatId?: string | null;
-    ids: string[];
   }) => Promise<void>;
 
   chat_deleted: (payload: { chatId: string }) => Promise<void>;

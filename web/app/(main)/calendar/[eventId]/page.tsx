@@ -46,8 +46,8 @@ export default async function CalendarEvent({
               chat={chat}
               user={user}
               initialMessages={initialMessages}
-              chatList={chatList}
               noContainer
+              chatList={chatList}
             />
           </SelectProvider>
         )}
