@@ -80,7 +80,7 @@ function File({ node, chatId, userId }: Props) {
     <Popover>
       <div
         className={cn(
-          "hover:bg-muted/50 group -ml-2 flex justify-between rounded-md px-2 text-sm",
+          "hover:bg-muted/50 group flex justify-between rounded-md px-4 text-sm",
           isEditing && "bg-muted/50",
         )}
       >
