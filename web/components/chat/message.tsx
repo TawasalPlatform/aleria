@@ -32,6 +32,7 @@ import logger from "@/lib/logger";
 import { useSocket } from "@/lib/socket/client";
 import { Chat, Model, User } from "@aleria/db";
 import { format } from "date-fns";
+import Link from "next/link";
 import { PluggableList } from "react-markdown/lib";
 
 export const MessageBox = ({
@@ -87,6 +88,7 @@ type Props = {
   timestamp?: string;
   me?: User;
   setMessages: React.Dispatch<React.SetStateAction<DbOrClientMessage[]>>;
+  forwarded_from: string | null;
 };
 
 const remarkPlugins = [
@@ -133,6 +135,7 @@ export function Message({
   timestamp,
   me,
   setMessages,
+  forwarded_from,
 }: Props) {
   const { socket } = useSocket();
   const contentWithoutActions = extractResponseWithoutActions(content).trim();
@@ -215,7 +218,12 @@ export function Message({
               : "mr-auto",
           )}
         >
-          <div className="relative flex items-center gap-2">
+          <div
+            className={cn(
+              "relative flex items-center gap-2",
+              forwarded_from && "border-primary border-l-2 pl-1",
+            )}
+          >
             <div className="relative flex w-full">
               <div
                 className={cn(
@@ -268,7 +276,15 @@ export function Message({
                 <>
                   {contentWithoutActions.length > 0 && (
                     <ContextMenu>
-                      <ContextMenuTrigger>
+                      <ContextMenuTrigger className="flex flex-col">
+                        {forwarded_from && (
+                          <Link
+                            href={`${forwarded_from}`}
+                            className={cn("text-primary mb-1 ml-1 text-sm")}
+                          >
+                            Forwarded from {forwarded_from}
+                          </Link>
+                        )}
                         <MessageBox
                           role={role}
                           className={cn(

@@ -28,26 +28,6 @@ export const onForwardMessages =
           where: eq(chats.id, forwardTo),
         });
 
-        if (forwardTo === "feed") {
-          forwarded.map(async (message) => {
-            await db.insert(messages).values({
-              ...message,
-              id: nanoid(),
-              chatId: null,
-              userId: user.id,
-            });
-          });
-        } else {
-          forwarded.map(async (message) => {
-            await db.insert(messages).values({
-              ...message,
-              id: nanoid(),
-              chatId: forwardTo,
-              userId: user.id,
-            });
-          });
-        }
-
         const getForwardTarget = () => {
           if (!targetChat) {
             return "/feed";
@@ -63,6 +43,28 @@ export const onForwardMessages =
           }
           return `/${targetChat.kind}/${targetChat.id}`;
         };
+
+        if (forwardTo === "feed") {
+          forwarded.map(async (message) => {
+            await db.insert(messages).values({
+              ...message,
+              id: nanoid(),
+              chatId: null,
+              userId: user.id,
+              forwarded_from: chatId,
+            });
+          });
+        } else {
+          forwarded.map(async (message) => {
+            await db.insert(messages).values({
+              ...message,
+              id: nanoid(),
+              chatId: forwardTo,
+              userId: user.id,
+              forwarded_from: chatId,
+            });
+          });
+        }
 
         if (chatId) {
           await sendEvent(

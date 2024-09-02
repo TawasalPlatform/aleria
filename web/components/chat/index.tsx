@@ -157,6 +157,7 @@ export function Chat({
                         userId,
                         user: messageOwner,
                         timestamp,
+                        forwarded_from,
                       },
                       index,
                     ) => {
@@ -199,6 +200,7 @@ export function Chat({
                                   timestamp={timestamp}
                                   me={user}
                                   setMessages={setMessages}
+                                  forwarded_from={forwarded_from}
                                 />
                               )}
                           </React.Fragment>

@@ -19,6 +19,7 @@ export const messages = pgTable("messages", {
   chatId: text("chat_id"),
   teamId: text("team_id"),
   userId: uuid("user_id"),
+  forwarded_from: text("forwarded_from"),
 });
 
 export const messagesRelations = relations(messages, ({ one }) => ({
