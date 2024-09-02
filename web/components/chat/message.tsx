@@ -49,7 +49,7 @@ export const MessageBox = ({
 
   return (
     <>
-      <div className="flex w-full flex-col">
+      <div className="flex w-max flex-col">
         <div
           className={cn(
             "prose prose-slate dark:prose-invert bg-muted/50 rounded-3xl px-3 py-2",
@@ -88,7 +88,7 @@ type Props = {
   timestamp?: string;
   me?: User;
   setMessages: React.Dispatch<React.SetStateAction<DbOrClientMessage[]>>;
-  forwarded_from: string | null;
+  forwarded_from?: string | null;
 };
 
 const remarkPlugins = [
