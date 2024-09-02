@@ -1,7 +1,7 @@
 import { db, docs, nanoid, users } from "@aleria/db";
 import { client } from "@aleria/jobs/src/trigger";
 import { createClient } from "@clickhouse/client";
-import { and, eq, like } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 const ch = client.defineHttpEndpoint({
   id: "clickhouse-refresh-webhook",
@@ -12,8 +12,6 @@ const ch = client.defineHttpEndpoint({
       method: ["POST"],
       body: {
         email: [{ $exists: true, $includes: "@" }],
-        table: [{ $exists: true }],
-        database: [{ $exists: true }],
       },
     },
     handler: async (req) => {
@@ -30,15 +28,19 @@ const ch = client.defineHttpEndpoint({
 export const clickhouseInsertWebhook = client.defineJob({
   id: "clickhouse-refresh-webhook",
   name: "Process updated clichouse table",
-  version: "0.0.5",
+  version: "0.0.7",
   trigger: ch.onRequest(),
   run: async (request, io) => {
     const payload = await request.json();
-    const { table, database } = payload;
 
-    const user = await io.runTask("searching user", () =>
+    const user = await io.runTask("searching user and connections", () =>
       db.query.users.findFirst({
         where: eq(users.email, payload.email),
+        with: {
+          docs: {
+            where: eq(docs.kind, "sqlconnection"),
+          },
+        },
       }),
     );
 
@@ -46,59 +48,77 @@ export const clickhouseInsertWebhook = client.defineJob({
       throw new Error(`User with email ${payload.email} was not found`);
     }
 
-    const connection = await io.runTask("searching for connection", () =>
-      db.query.docs.findFirst({
-        where: and(
-          eq(docs.kind, "sqlconnection"),
-          like(docs.summary, `%/${database}?max%`),
-        ),
-      }),
-    );
+    await Promise.all(
+      user.docs.map(async (connectionDoc) => {
+        const databaseURL = connectionDoc?.summary;
+        if (!databaseURL) {
+          throw new Error(`Database connection url is empty`);
+        }
 
-    const databaseURL = connection?.summary;
+        const database = new URL(databaseURL!).pathname.substring(1);
 
-    if (!databaseURL) {
-      throw new Error(`Database connection url is empty`);
-    }
-
-    const definition = await io.runTask(
-      `updating db with clickhouse DDL`,
-      async () => {
         const clickhouse = createClient({ url: databaseURL });
 
-        const schema = await clickhouse.query({
-          query: `SHOW CREATE TABLE ${database}.${table}`,
-        });
-        return ((await schema.json()).data as any[])[0].statement;
-      },
+        const tables = await io.runTask(
+          `fetching all tables from database ${databaseURL}`,
+          async () => {
+            return (
+              await (await clickhouse.query({ query: "show tables" })).json()
+            ).data.map((t) => (t as any).name as string);
+          },
+        );
+
+        await Promise.all(
+          tables.map(async (table) => {
+            const definition = await io.runTask(
+              `fetching ddl of ${database}.${table}`,
+              async () => {
+                const schema = await clickhouse.query({
+                  query: `SHOW CREATE TABLE ${database}.${table}`,
+                });
+                return ((await schema.json()).data as any[])[0].statement;
+              },
+            );
+
+            const insertTable = {
+              id: nanoid(7),
+              summary: definition,
+              name: table,
+              filePath: `${user.id}/${table}`,
+              kind: "sqltable" as const,
+              userId: user.id,
+              parentDocId: connectionDoc.id,
+            };
+
+            await io.logger.debug(`DDL of table ${table}`, {
+              definition,
+              insertTable,
+            });
+
+            await io.runTask(`removing old ddl of ${database}.${table}`, () =>
+              db
+                .delete(docs)
+                .where(
+                  and(
+                    eq(docs.name, table),
+                    eq(docs.kind, "sqltable"),
+                    eq(docs.userId, user.id),
+                    eq(docs.parentDocId, connectionDoc.id),
+                  ),
+                )
+                .returning(),
+            );
+
+            await io.runTask(`updating ddl of ${database}.${table}`, () =>
+              db
+                .insert(docs)
+                .values(insertTable)
+                .returning()
+                .onConflictDoNothing(),
+            );
+          }),
+        );
+      }),
     );
-
-    const insertTable = {
-      id: nanoid(7),
-      summary: definition,
-      name: table,
-      filePath: `${user.id}/${table}`,
-      kind: "sqltable" as const,
-      userId: user.id,
-      parentDocId: connection.id,
-    };
-
-    await io.logger.debug(`DDL of table ${table}`, {
-      definition,
-      insertTable,
-    });
-
-    const result = await io.runTask("inserting ddl", () =>
-      db.insert(docs).values(insertTable).returning().onConflictDoNothing(),
-    );
-
-    await io.logger.debug(
-      "return value of drizzle insert inside user" + user.email,
-      {
-        result,
-      },
-    );
-
-    return result;
   },
 });

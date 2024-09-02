@@ -17,16 +17,30 @@ export const onDataroomCreateDatabase =
     await clickhouse.createUser(username, password);
     await clickhouse.grantAccess(database, username);
 
-    const connectionURL = `http://${username}:${password}@${process.env.CLICKHOUSE_HOST}:8123/${database}?max_open_connections=100`;
     const name = `database connection ${database}`;
+
     await db.insert(docs).values({
       id,
       name: name,
       kind: "sqlconnection",
       filePath: `${payload.userId}/${name}`,
       userId: payload.userId,
-      summary: connectionURL,
+      summary: getPublicConnectionString(username, password, database),
     });
 
     socket.emit("revalidate", `/dataroom/${payload.chatId}`);
   };
+
+function getPublicConnectionString(
+  user: string,
+  password: string,
+  database: string,
+) {
+  const connection = new URL(process.env.CLICKHOUSE_PUBLIC_URL!);
+
+  connection.username = user;
+  connection.password = password;
+  connection.pathname = database;
+
+  return connection.toString();
+}
