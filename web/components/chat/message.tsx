@@ -221,7 +221,9 @@ export function Message({
           <div
             className={cn(
               "relative flex items-center gap-2",
-              forwarded_from && "border-primary border-l-2 pl-1",
+              forwarded_from &&
+                !isSelecting &&
+                "border-primary border-l-2 pl-1",
             )}
           >
             <div className="relative flex w-full">

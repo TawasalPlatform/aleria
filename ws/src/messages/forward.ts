@@ -1,5 +1,5 @@
 import { SocketClient } from "@/index";
-import { chats, db, messages } from "@aleria/db";
+import { ChatKind, chats, db, messages } from "@aleria/db";
 import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { eq, inArray } from "drizzle-orm";
 import { nanoid } from "nanoid";
@@ -8,8 +8,25 @@ import type { User } from "../socket";
 
 type Payload = {
   chatId?: string | null;
+  chatKind?: ChatKind | null;
   forwardTo: string | undefined;
   messageIds: string[];
+};
+
+const getForwardLink = (id?: string | null, kind?: ChatKind | null) => {
+  if (!id) {
+    return "/feed";
+  }
+  if (kind === "workspace") {
+    return `/workspaces/${id}`;
+  }
+  if (kind === "meeting") {
+    return `/calendar/${id}`;
+  }
+  if (kind === "notes") {
+    return `/chats/${id}`;
+  }
+  return `/${kind}/${id}`;
 };
 
 export const onForwardMessages =
@@ -18,7 +35,7 @@ export const onForwardMessages =
     ulogger.debug("on message forward", payload);
 
     try {
-      const { messageIds, forwardTo, chatId } = payload;
+      const { messageIds, forwardTo, chatId, chatKind } = payload;
       if (forwardTo) {
         const forwarded = await db.query.messages.findMany({
           where: inArray(messages.id, messageIds),
@@ -27,22 +44,8 @@ export const onForwardMessages =
         const targetChat = await db.query.chats.findFirst({
           where: eq(chats.id, forwardTo),
         });
-
-        const getForwardTarget = () => {
-          if (!targetChat) {
-            return "/feed";
-          }
-          if (targetChat?.kind === "workspace") {
-            return `/workspaces/${targetChat.id}`;
-          }
-          if (targetChat?.kind === "meeting") {
-            return `/calendar/${targetChat.id}`;
-          }
-          if (targetChat?.kind === "notes") {
-            return `/chats/${targetChat.id}`;
-          }
-          return `/${targetChat.kind}/${targetChat.id}`;
-        };
+        const targetLink = getForwardLink(targetChat?.id, targetChat?.kind);
+        const originLink = getForwardLink(chatId, chatKind);
 
         if (forwardTo === "feed") {
           forwarded.map(async (message) => {
@@ -51,7 +54,7 @@ export const onForwardMessages =
               id: nanoid(),
               chatId: null,
               userId: user.id,
-              forwarded_from: chatId,
+              forwarded_from: originLink,
             });
           });
         } else {
@@ -61,7 +64,7 @@ export const onForwardMessages =
               id: nanoid(),
               chatId: forwardTo,
               userId: user.id,
-              forwarded_from: chatId,
+              forwarded_from: originLink,
             });
           });
         }
@@ -70,7 +73,7 @@ export const onForwardMessages =
           await sendEvent(
             {
               event: "messages_forwarded",
-              payload: { forwardTo: getForwardTarget(), chatId },
+              payload: { forwardTo: targetLink, chatId },
             },
             "chat",
           );
@@ -78,7 +81,7 @@ export const onForwardMessages =
           await sendEvent(
             {
               event: "messages_forwarded",
-              payload: { forwardTo: getForwardTarget(), userId: user.id },
+              payload: { forwardTo: targetLink, userId: user.id },
             },
             "user",
           );

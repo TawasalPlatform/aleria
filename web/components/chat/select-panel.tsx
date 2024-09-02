@@ -62,6 +62,7 @@ export const SelectPanel = ({
         forwardTo,
         chatId: chat?.id,
         messageIds: ids,
+        chatKind: chat?.kind,
       };
       socket?.emit("forward_messages", payload);
       cancel();
