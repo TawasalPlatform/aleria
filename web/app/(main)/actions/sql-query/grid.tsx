@@ -76,7 +76,7 @@ export const Grid = ({
     <div className="flex w-full flex-col gap-3">
       {result?.data && result.data[0] ? (
         <>
-          <p className="text-primary max-w-[655px] whitespace-pre-wrap align-middle text-lg">
+          <p className="text-primary flex max-w-[655px] gap-2 whitespace-pre-wrap align-middle text-lg">
             <ChevronRight size={20} className="mr-.5" /> Retrieved from database
             by SQL query
           </p>

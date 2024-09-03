@@ -241,7 +241,7 @@ export async function moveDoc(docId: string, path: string) {
   };
 
   const nested = await db.query.docs.findMany({
-    where: eq(docs.parentDocId, docId),
+    where: and(eq(docs.parentDocId, docId), ne(docs.kind, "sqltable")),
   });
 
   if (nested.length > 0) {
