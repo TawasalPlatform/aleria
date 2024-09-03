@@ -3,11 +3,13 @@ import { Alert } from "@/components/chat/alert";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Forward, Minimize2, Trash2, X } from "lucide-react";
 
+import Search from "@/app/(main)/dataroom/search";
 import { whitelist } from "@/app/auth/whitelist";
 import { SelectContext } from "@/lib/chat/select";
 import { DbOrClientMessage } from "@/lib/chat/use-chat";
 import { useSocket } from "@/lib/socket/client";
 import { Chat, User } from "@aleria/db";
+import { useSearchParams } from "next/navigation";
 import { useContext } from "react";
 import {
   DropdownMenu,
@@ -16,6 +18,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuPortal,
+  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -39,6 +42,18 @@ export const SelectPanel = ({
 }: Props) => {
   const { ids, cancel, selectMsgAll } = useContext(SelectContext);
   const { socket } = useSocket();
+  const searchParams = useSearchParams();
+  const params = new URLSearchParams(searchParams);
+
+  const filterChats = (chats: Chat[] | undefined) => {
+    const search = params.get("search")?.toLowerCase();
+
+    if (search) {
+      return chats?.filter(({ name }) => name?.toLowerCase()?.includes(search));
+    } else {
+      return chats;
+    }
+  };
 
   async function onClear() {
     try {
@@ -124,90 +139,119 @@ export const SelectPanel = ({
               <DropdownMenuItem onClick={() => forward("feed")}>
                 feed
               </DropdownMenuItem>
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>workspaces</DropdownMenuSubTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                    {chatList
-                      ?.filter((chat) => chat.kind === "workspace")
-                      .map(({ id, name }) => (
-                        <DropdownMenuItem
-                          key={id}
-                          className="max-w-[400px]"
-                          onClick={() => forward(id)}
-                        >
-                          {name?.slice(0, 100)}
-                        </DropdownMenuItem>
-                      ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuPortal>
-              </DropdownMenuSub>
-
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>data room</DropdownMenuSubTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                    {chatList
-                      ?.filter((chat) => chat.kind === "dataroom")
-                      .map(({ id, name }) => (
-                        <DropdownMenuItem
-                          key={id}
-                          className="max-w-[400px]"
-                          onClick={() => forward(id)}
-                        >
-                          {name?.slice(0, 100)}
-                        </DropdownMenuItem>
-                      ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuPortal>
-              </DropdownMenuSub>
-
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>calendar</DropdownMenuSubTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                    {chatList
-                      ?.filter((chat) => chat.kind === "meeting")
-                      .map(({ id, name }) => (
-                        <DropdownMenuItem
-                          key={id}
-                          className="max-w-[400px]"
-                          onClick={() => forward(id)}
-                        >
-                          {name?.slice(0, 100)}
-                        </DropdownMenuItem>
-                      ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuPortal>
-              </DropdownMenuSub>
-
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>notes</DropdownMenuSubTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                    {chatList
-                      ?.filter((chat) => chat.kind === "notes")
-                      .map(({ id, name }) => (
-                        <DropdownMenuItem
-                          key={id}
-                          className="max-w-[400px]"
-                          onClick={() => forward(id)}
-                        >
-                          {name?.slice(0, 100)}
-                        </DropdownMenuItem>
-                      ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuPortal>
-              </DropdownMenuSub>
-
-              {whitelist.includes(user.email) && (
+              {!!chatList?.filter((chat) => chat.kind === "workspace")
+                .length && (
                 <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>books</DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger>workspaces</DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                      {chatList
-                        ?.filter((chat) => chat.kind === "books")
-                        .map(({ id, name }) => (
+                      {chatList?.filter(
+                        (chat) => chat.kind === "workspace",
+                      ) && <Search />}
+                      <DropdownMenuSeparator />
+                      {filterChats(
+                        chatList?.filter((chat) => chat.kind === "workspace"),
+                      )?.map(({ id, name }) => (
+                        <DropdownMenuItem
+                          key={id}
+                          className="max-w-[400px]"
+                          onClick={() => forward(id)}
+                        >
+                          {name?.slice(0, 100)}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuPortal>
+                </DropdownMenuSub>
+              )}
+
+              {!!chatList?.filter((chat) => chat.kind === "dataroom")
+                .length && (
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>data room</DropdownMenuSubTrigger>
+                  <DropdownMenuPortal>
+                    <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
+                      {chatList?.filter((chat) => chat.kind === "dataroom") && (
+                        <Search />
+                      )}
+                      <DropdownMenuSeparator />
+                      {filterChats(
+                        chatList?.filter((chat) => chat.kind === "dataroom"),
+                      )?.map(({ id, name }) => (
+                        <DropdownMenuItem
+                          key={id}
+                          className="max-w-[400px]"
+                          onClick={() => forward(id)}
+                        >
+                          {name?.slice(0, 100)}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuPortal>
+                </DropdownMenuSub>
+              )}
+
+              {!!chatList?.filter((chat) => chat.kind === "meeting").length && (
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>calendar</DropdownMenuSubTrigger>
+                  <DropdownMenuPortal>
+                    <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
+                      {chatList?.filter((chat) => chat.kind === "meeting") && (
+                        <Search />
+                      )}
+                      <DropdownMenuSeparator />
+                      {filterChats(
+                        chatList?.filter((chat) => chat.kind === "meeting"),
+                      )?.map(({ id, name }) => (
+                        <DropdownMenuItem
+                          key={id}
+                          className="max-w-[400px]"
+                          onClick={() => forward(id)}
+                        >
+                          {name?.slice(0, 100)}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuPortal>
+                </DropdownMenuSub>
+              )}
+
+              {!!chatList?.filter((chat) => chat.kind === "notes").length && (
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>notes</DropdownMenuSubTrigger>
+                  <DropdownMenuPortal>
+                    <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
+                      <Search />
+                      <DropdownMenuSeparator />
+                      {filterChats(
+                        chatList?.filter((chat) => chat.kind === "notes"),
+                      )?.map(({ id, name }) => (
+                        <DropdownMenuItem
+                          key={id}
+                          className="max-w-[400px]"
+                          onClick={() => forward(id)}
+                        >
+                          {name?.slice(0, 100)}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuPortal>
+                </DropdownMenuSub>
+              )}
+
+              {whitelist.includes(user.email) &&
+                !!chatList?.filter((chat) => chat.kind === "books").length && (
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>books</DropdownMenuSubTrigger>
+                    <DropdownMenuPortal>
+                      <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
+                        <DropdownMenuSeparator />
+                        {chatList?.filter((chat) => chat.kind === "books") && (
+                          <Search />
+                        )}
+                        {filterChats(
+                          chatList?.filter((chat) => chat.kind === "books"),
+                        )?.map(({ id, name }) => (
                           <DropdownMenuItem
                             key={id}
                             className="max-w-[400px]"
@@ -216,10 +260,10 @@ export const SelectPanel = ({
                             {name?.slice(0, 100)}
                           </DropdownMenuItem>
                         ))}
-                    </DropdownMenuSubContent>
-                  </DropdownMenuPortal>
-                </DropdownMenuSub>
-              )}
+                      </DropdownMenuSubContent>
+                    </DropdownMenuPortal>
+                  </DropdownMenuSub>
+                )}
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
