@@ -119,13 +119,13 @@ export const SelectPanel = ({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-56">
-            <DropdownMenuLabel>Forward to</DropdownMenuLabel>
+            <DropdownMenuLabel>forward to</DropdownMenuLabel>
             <DropdownMenuGroup>
               <DropdownMenuItem onClick={() => forward("feed")}>
-                Feed
+                feed
               </DropdownMenuItem>
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger>Workspaces</DropdownMenuSubTrigger>
+                <DropdownMenuSubTrigger>workspaces</DropdownMenuSubTrigger>
                 <DropdownMenuPortal>
                   <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
                     {chatList
@@ -144,7 +144,7 @@ export const SelectPanel = ({
               </DropdownMenuSub>
 
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger>Data room</DropdownMenuSubTrigger>
+                <DropdownMenuSubTrigger>data room</DropdownMenuSubTrigger>
                 <DropdownMenuPortal>
                   <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
                     {chatList
@@ -163,7 +163,26 @@ export const SelectPanel = ({
               </DropdownMenuSub>
 
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger>Notes</DropdownMenuSubTrigger>
+                <DropdownMenuSubTrigger>calendar</DropdownMenuSubTrigger>
+                <DropdownMenuPortal>
+                  <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
+                    {chatList
+                      ?.filter((chat) => chat.kind === "meeting")
+                      .map(({ id, name }) => (
+                        <DropdownMenuItem
+                          key={id}
+                          className="max-w-[400px]"
+                          onClick={() => forward(id)}
+                        >
+                          {name?.slice(0, 100)}
+                        </DropdownMenuItem>
+                      ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuPortal>
+              </DropdownMenuSub>
+
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>notes</DropdownMenuSubTrigger>
                 <DropdownMenuPortal>
                   <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
                     {chatList
@@ -180,9 +199,10 @@ export const SelectPanel = ({
                   </DropdownMenuSubContent>
                 </DropdownMenuPortal>
               </DropdownMenuSub>
+
               {whitelist.includes(user.email) && (
                 <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>Books</DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger>books</DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
                       {chatList
@@ -200,25 +220,6 @@ export const SelectPanel = ({
                   </DropdownMenuPortal>
                 </DropdownMenuSub>
               )}
-
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>Meetings</DropdownMenuSubTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                    {chatList
-                      ?.filter((chat) => chat.kind === "meeting")
-                      .map(({ id, name }) => (
-                        <DropdownMenuItem
-                          key={id}
-                          className="max-w-[400px]"
-                          onClick={() => forward(id)}
-                        >
-                          {name?.slice(0, 100)}
-                        </DropdownMenuItem>
-                      ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuPortal>
-              </DropdownMenuSub>
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
