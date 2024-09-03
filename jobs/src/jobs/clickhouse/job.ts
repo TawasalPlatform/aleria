@@ -28,7 +28,7 @@ const ch = client.defineHttpEndpoint({
 export const clickhouseInsertWebhook = client.defineJob({
   id: "clickhouse-refresh-webhook",
   name: "Process updated clichouse table",
-  version: "0.0.7",
+  version: "0.0.8",
   trigger: ch.onRequest(),
   run: async (request, io) => {
     const payload = await request.json();
@@ -90,7 +90,7 @@ export const clickhouseInsertWebhook = client.defineJob({
               parentDocId: connectionDoc.id,
             };
 
-            await io.logger.debug(`DDL of table ${table}`, {
+            await io.logger.debug(`DDL of table ${database}.${table}`, {
               definition,
               insertTable,
             });
