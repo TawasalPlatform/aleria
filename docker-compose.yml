@@ -24,7 +24,7 @@ services:
     env_file:
       - .env
     ports:
-      - 3000:3000
+      - 127.0.0.1:3000:3000
     depends_on:
       - aleria-db
     networks:
@@ -40,7 +40,7 @@ services:
     env_file:
       - .env
     ports:
-      - 8888:8888
+      - 127.0.0.1:8888:8888
     depends_on:
       - aleria-db
     networks:
@@ -64,7 +64,7 @@ services:
     env_file:
       - .env
     ports:
-      - 9999:9999
+      - 127.0.0.1:9999:9999
     depends_on:
       - aleria-db
     networks:
@@ -88,7 +88,7 @@ services:
     env_file:
       - .env
     ports:
-      - 4445:4445
+      - 127.0.0.1:4445:4445
     networks:
       - aleria
     depends_on:
@@ -120,7 +120,7 @@ services:
     env_file:
       - .env
     ports:
-      - 4444:4444
+      - 127.0.0.1:4444:4444
     depends_on:
       - aleria-db
     networks:
@@ -138,7 +138,7 @@ services:
       - PORT=${TRIGGER_PORT}
       - REMIX_APP_PORT=${TRIGGER_REMIX_APP_PORT}
     ports:
-      - 3030:3030
+      - 127.0.0.1:3030:3030
     depends_on:
       - triggerdotdev-db
     networks:
@@ -164,7 +164,7 @@ services:
     image: clickhouse/clickhouse-server
     restart: always
     ports:
-      - 8123:8123
+      - 127.0.0.1:8123:8123
     env_file:
       - .env
     volumes:
@@ -181,7 +181,7 @@ services:
     env_file:
       - .env
     ports:
-      - 9001:9001
+      - 127.0.0.1:9001:9001
     volumes:
       - minio_data:/data
     networks:
@@ -193,7 +193,7 @@ services:
     volumes:
       - /dev/urandom:/dev/random:ro
     ports:
-      - 7777:3000
+      - 127.0.0.1:7777:3000
     env_file:
       - .env
     networks:
