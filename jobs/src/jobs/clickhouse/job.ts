@@ -27,32 +27,37 @@ const ch = client.defineHttpEndpoint({
 
 export const clickhouseInsertWebhook = client.defineJob({
   id: "clickhouse-refresh-webhook",
-  name: "Process updated clichouse table",
-  version: "0.0.8",
+  name: "refresh all tables under user email",
+  version: "0.0.9",
   trigger: ch.onRequest(),
   run: async (request, io) => {
     const payload = await request.json();
 
-    const user = await io.runTask("searching user and connections", () =>
-      db.query.users.findFirst({
-        where: eq(users.email, payload.email),
-        with: {
-          docs: {
-            where: eq(docs.kind, "sqlconnection"),
+    await io.logger.debug("payload", payload);
+
+    const user = await io.runTask(
+      `get all connections of ${payload.email}`,
+      () =>
+        db.query.users.findFirst({
+          where: eq(users.email, payload.email),
+          with: {
+            docs: {
+              where: eq(docs.kind, "sqlconnection"),
+            },
           },
-        },
-      }),
+        }),
     );
 
     if (!user) {
-      throw new Error(`User with email ${payload.email} was not found`);
+      throw new Error(`user with email ${payload.email} was not found`);
     }
 
     await Promise.all(
       user.docs.map(async (connectionDoc) => {
-        const databaseURL = connectionDoc?.summary;
+        const { summary: databaseURL } = connectionDoc;
+
         if (!databaseURL) {
-          throw new Error(`Database connection url is empty`);
+          throw new Error(`database connection url is empty`);
         }
 
         const database = new URL(databaseURL!).pathname.substring(1);
@@ -60,7 +65,7 @@ export const clickhouseInsertWebhook = client.defineJob({
         const clickhouse = createClient({ url: databaseURL });
 
         const tables = await io.runTask(
-          `fetching all tables from database ${databaseURL}`,
+          `get from clickhouse all tables of database ${databaseURL}`,
           async () => {
             return (
               await (await clickhouse.query({ query: "show tables" })).json()
@@ -71,7 +76,7 @@ export const clickhouseInsertWebhook = client.defineJob({
         await Promise.all(
           tables.map(async (table) => {
             const definition = await io.runTask(
-              `fetching ddl of ${database}.${table}`,
+              `fetch ddl of ${database}.${table}`,
               async () => {
                 const schema = await clickhouse.query({
                   query: `SHOW CREATE TABLE ${database}.${table}`,
@@ -90,12 +95,7 @@ export const clickhouseInsertWebhook = client.defineJob({
               parentDocId: connectionDoc.id,
             };
 
-            await io.logger.debug(`DDL of table ${database}.${table}`, {
-              definition,
-              insertTable,
-            });
-
-            await io.runTask(`removing old ddl of ${database}.${table}`, () =>
+            await io.runTask(`remove old ddl of ${database}.${table}`, () =>
               db
                 .delete(docs)
                 .where(
@@ -109,7 +109,7 @@ export const clickhouseInsertWebhook = client.defineJob({
                 .returning(),
             );
 
-            await io.runTask(`updating ddl of ${database}.${table}`, () =>
+            await io.runTask(`update ddl of ${database}.${table}`, () =>
               db
                 .insert(docs)
                 .values(insertTable)
