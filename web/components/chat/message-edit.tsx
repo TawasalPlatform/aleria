@@ -37,7 +37,8 @@ export const MessageEdit = ({
           content: editedContent,
           messageId: id,
           teamId,
-          model: model,
+          model,
+          chatKind: chat?.kind,
         };
 
         setMessages((oldMessages) =>

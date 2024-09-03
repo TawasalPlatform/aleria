@@ -1,5 +1,5 @@
 import { SocketClient } from "@/index";
-import { replaceHistory, type Message, type Model } from "@aleria/db";
+import { ChatKind, replaceHistory, type Message, type Model } from "@aleria/db";
 import { getMessages, sendMessage } from "@aleria/ws/src/chats/send";
 import { type Logger } from "../logger";
 import type { User } from "../socket";
@@ -10,6 +10,7 @@ type Payload = {
   content: string;
   teamId?: string | undefined;
   model: Model;
+  chatKind?: ChatKind | null;
 };
 
 export const onMessageEdited =
@@ -18,7 +19,7 @@ export const onMessageEdited =
     ulogger.log("on message edit", payload);
 
     try {
-      const { chatId, content, messageId, model, teamId } = payload;
+      const { chatId, content, messageId, model, teamId, chatKind } = payload;
       const messages = await getMessages(chatId, user.id, teamId);
 
       const oldMessageIndex = messages?.findIndex(
@@ -38,6 +39,7 @@ export const onMessageEdited =
         model,
         id: messageId,
         socket,
+        chatKind,
       });
     } catch (e) {
       ulogger.error("on message edit error", { e });

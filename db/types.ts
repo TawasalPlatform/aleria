@@ -265,6 +265,7 @@ export interface ClientToServerEvents {
     messageId?: string | null;
     content: string;
     model: Model;
+    chatKind?: ChatKind | null;
   }) => Promise<void>;
 
   message_removed: (payload: { chatId: string; id: string }) => Promise<void>;
@@ -273,6 +274,7 @@ export interface ClientToServerEvents {
     chatId?: string | null;
     messageId?: string | null;
     model: Model;
+    chatKind?: ChatKind | null;
   }) => Promise<void>;
 
   chat_cleared: (payload: {

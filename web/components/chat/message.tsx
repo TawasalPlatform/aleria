@@ -172,6 +172,7 @@ export function Message({
         model,
         teamId,
         userId,
+        chatKind: chat?.kind,
       };
 
       setMessages((oldMessages) => {
