@@ -33,6 +33,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
   const pathname = usePathname();
+
   const chat = docList.find(({ id }) => id === chatId);
   const folderContent = chatId
     ? docList.filter(({ id }) => id !== chatId)

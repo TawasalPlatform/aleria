@@ -5,13 +5,11 @@ import { Alert } from "@/components/chat/alert";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Forward, Minimize2, Trash2, X } from "lucide-react";
 
-import Search from "@/app/(main)/dataroom/search";
 import { whitelist } from "@/app/auth/whitelist";
 import { SelectContext } from "@/lib/chat/select";
 import { DbOrClientMessage } from "@/lib/chat/use-chat";
 import { useSocket } from "@/lib/socket/client";
 import { Chat, User } from "@aleria/db";
-import { useSearchParams } from "next/navigation";
 import { useContext } from "react";
 import {
   DropdownMenu,
@@ -44,18 +42,6 @@ export const SelectPanel = ({
 }: Props) => {
   const { ids, cancel, selectMsgAll } = useContext(SelectContext);
   const { socket } = useSocket();
-  const searchParams = useSearchParams();
-  const params = new URLSearchParams(searchParams);
-
-  const filterChats = (chats: Chat[] | undefined) => {
-    const search = params.get("search")?.toLowerCase();
-
-    if (search) {
-      return chats?.filter(({ name }) => name?.toLowerCase()?.includes(search));
-    } else {
-      return chats;
-    }
-  };
 
   async function onClear() {
     try {
@@ -147,21 +133,18 @@ export const SelectPanel = ({
                   <DropdownMenuSubTrigger>workspaces</DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                      {chatList?.filter(
-                        (chat) => chat.kind === "workspace",
-                      ) && <Search />}
                       <DropdownMenuSeparator />
-                      {filterChats(
-                        chatList?.filter((chat) => chat.kind === "workspace"),
-                      )?.map(({ id, name }) => (
-                        <DropdownMenuItem
-                          key={id}
-                          className="max-w-[300px]"
-                          onClick={() => forward(id)}
-                        >
-                          {name?.slice(0, 100)}
-                        </DropdownMenuItem>
-                      ))}
+                      {chatList
+                        ?.filter((chat) => chat.kind === "workspace")
+                        ?.map(({ id, name }) => (
+                          <DropdownMenuItem
+                            key={id}
+                            className="max-w-[300px]"
+                            onClick={() => forward(id)}
+                          >
+                            {name?.slice(0, 100)}
+                          </DropdownMenuItem>
+                        ))}
                     </DropdownMenuSubContent>
                   </DropdownMenuPortal>
                 </DropdownMenuSub>
@@ -173,21 +156,18 @@ export const SelectPanel = ({
                   <DropdownMenuSubTrigger>data room</DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                      {chatList?.filter((chat) => chat.kind === "dataroom") && (
-                        <Search />
-                      )}
                       <DropdownMenuSeparator />
-                      {filterChats(
-                        chatList?.filter((chat) => chat.kind === "dataroom"),
-                      )?.map(({ id, name }) => (
-                        <DropdownMenuItem
-                          key={id}
-                          className="max-w-[300px]"
-                          onClick={() => forward(id)}
-                        >
-                          {name?.slice(0, 100)}
-                        </DropdownMenuItem>
-                      ))}
+                      {chatList
+                        ?.filter((chat) => chat.kind === "dataroom")
+                        ?.map(({ id, name }) => (
+                          <DropdownMenuItem
+                            key={id}
+                            className="max-w-[300px]"
+                            onClick={() => forward(id)}
+                          >
+                            {name?.slice(0, 100)}
+                          </DropdownMenuItem>
+                        ))}
                     </DropdownMenuSubContent>
                   </DropdownMenuPortal>
                 </DropdownMenuSub>
@@ -198,21 +178,18 @@ export const SelectPanel = ({
                   <DropdownMenuSubTrigger>calendar</DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                      {chatList?.filter((chat) => chat.kind === "meeting") && (
-                        <Search />
-                      )}
                       <DropdownMenuSeparator />
-                      {filterChats(
-                        chatList?.filter((chat) => chat.kind === "meeting"),
-                      )?.map(({ id, name }) => (
-                        <DropdownMenuItem
-                          key={id}
-                          className="max-w-[300px]"
-                          onClick={() => forward(id)}
-                        >
-                          {name?.slice(0, 100)}
-                        </DropdownMenuItem>
-                      ))}
+                      {chatList
+                        ?.filter((chat) => chat.kind === "meeting")
+                        ?.map(({ id, name }) => (
+                          <DropdownMenuItem
+                            key={id}
+                            className="max-w-[300px]"
+                            onClick={() => forward(id)}
+                          >
+                            {name?.slice(0, 100)}
+                          </DropdownMenuItem>
+                        ))}
                     </DropdownMenuSubContent>
                   </DropdownMenuPortal>
                 </DropdownMenuSub>
@@ -223,19 +200,18 @@ export const SelectPanel = ({
                   <DropdownMenuSubTrigger>notes</DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                      <Search />
                       <DropdownMenuSeparator />
-                      {filterChats(
-                        chatList?.filter((chat) => chat.kind === "notes"),
-                      )?.map(({ id, name }) => (
-                        <DropdownMenuItem
-                          key={id}
-                          className="max-w-[300px]"
-                          onClick={() => forward(id)}
-                        >
-                          {name?.slice(0, 100)}
-                        </DropdownMenuItem>
-                      ))}
+                      {chatList
+                        ?.filter((chat) => chat.kind === "notes")
+                        ?.map(({ id, name }) => (
+                          <DropdownMenuItem
+                            key={id}
+                            className="max-w-[300px]"
+                            onClick={() => forward(id)}
+                          >
+                            {name?.slice(0, 100)}
+                          </DropdownMenuItem>
+                        ))}
                     </DropdownMenuSubContent>
                   </DropdownMenuPortal>
                 </DropdownMenuSub>
@@ -248,20 +224,17 @@ export const SelectPanel = ({
                     <DropdownMenuPortal>
                       <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
                         <DropdownMenuSeparator />
-                        {chatList?.filter((chat) => chat.kind === "books") && (
-                          <Search />
-                        )}
-                        {filterChats(
-                          chatList?.filter((chat) => chat.kind === "books"),
-                        )?.map(({ id, name }) => (
-                          <DropdownMenuItem
-                            key={id}
-                            className="max-w-[300px]"
-                            onClick={() => forward(id)}
-                          >
-                            {name?.slice(0, 100)}
-                          </DropdownMenuItem>
-                        ))}
+                        {chatList
+                          ?.filter((chat) => chat.kind === "books")
+                          ?.map(({ id, name }) => (
+                            <DropdownMenuItem
+                              key={id}
+                              className="max-w-[300px]"
+                              onClick={() => forward(id)}
+                            >
+                              {name?.slice(0, 100)}
+                            </DropdownMenuItem>
+                          ))}
                       </DropdownMenuSubContent>
                     </DropdownMenuPortal>
                   </DropdownMenuSub>
