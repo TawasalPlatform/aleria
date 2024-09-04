@@ -116,9 +116,9 @@ const UserMenu = ({ user }: { user: User }) => {
                 {model === "aleria" && (
                   <BadgeCheck size={16} className="text-primary mr-1" />
                 )}
-                {model === "deepseek" && (
+                {/* model === "deepseek" && (
                   <BadgeAlert size={16} className="mr-1 text-orange-400" />
-                )}
+                ) */}
                 {model === "llama" && (
                   <BadgeAlert size={16} className="mr-1 text-blue-500" />
                 )}
@@ -141,22 +141,22 @@ const UserMenu = ({ user }: { user: User }) => {
                   className={cn(model === "llama" && "text-blue-500")}
                 >
                   <BadgeAlert size={16} className="mr-1 text-blue-500" />
-                  aleria New (big)
+                  aleria new (big)
                 </MenubarItem>
                 <MenubarItem
                   onClick={() => setModel("llama")}
                   className={cn(model === "llama" && "text-blue-700")}
                 >
                   <BadgeAlert size={16} className="mr-1 text-blue-700" />
-                  aleria New (medium)
+                  aleria new (medium)
                 </MenubarItem>
-                <MenubarItem
+                {/* <MenubarItem
                   onClick={() => setModel("deepseek")}
                   className={cn(model === "deepseek" && "text-orange-400")}
                 >
                   <BadgeAlert size={16} className="mr-1 text-orange-400" />
                   aleria A (experimental)
-                </MenubarItem>
+                </MenubarItem> */}
               </MenubarSubContent>
             </MenubarSub>
             <MenubarSeparator />
