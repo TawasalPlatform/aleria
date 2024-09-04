@@ -1,3 +1,5 @@
+"use client";
+
 import { updateMemory } from "@/app/(main)/chats/actions";
 import { Alert } from "@/components/chat/alert";
 import { Button } from "@/components/ui/button";
@@ -154,7 +156,7 @@ export const SelectPanel = ({
                       )?.map(({ id, name }) => (
                         <DropdownMenuItem
                           key={id}
-                          className="max-w-[400px]"
+                          className="max-w-[300px]"
                           onClick={() => forward(id)}
                         >
                           {name?.slice(0, 100)}
@@ -180,7 +182,7 @@ export const SelectPanel = ({
                       )?.map(({ id, name }) => (
                         <DropdownMenuItem
                           key={id}
-                          className="max-w-[400px]"
+                          className="max-w-[300px]"
                           onClick={() => forward(id)}
                         >
                           {name?.slice(0, 100)}
@@ -205,7 +207,7 @@ export const SelectPanel = ({
                       )?.map(({ id, name }) => (
                         <DropdownMenuItem
                           key={id}
-                          className="max-w-[400px]"
+                          className="max-w-[300px]"
                           onClick={() => forward(id)}
                         >
                           {name?.slice(0, 100)}
@@ -228,7 +230,7 @@ export const SelectPanel = ({
                       )?.map(({ id, name }) => (
                         <DropdownMenuItem
                           key={id}
-                          className="max-w-[400px]"
+                          className="max-w-[300px]"
                           onClick={() => forward(id)}
                         >
                           {name?.slice(0, 100)}
@@ -254,7 +256,7 @@ export const SelectPanel = ({
                         )?.map(({ id, name }) => (
                           <DropdownMenuItem
                             key={id}
-                            className="max-w-[400px]"
+                            className="max-w-[300px]"
                             onClick={() => forward(id)}
                           >
                             {name?.slice(0, 100)}
