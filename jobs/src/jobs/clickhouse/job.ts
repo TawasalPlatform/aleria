@@ -28,7 +28,7 @@ const ch = client.defineHttpEndpoint({
 export const clickhouseInsertWebhook = client.defineJob({
   id: "clickhouse-refresh-webhook",
   name: "refresh all tables under user email",
-  version: "0.0.9",
+  version: "0.0.10",
   trigger: ch.onRequest(),
   run: async (request, io) => {
     const payload = await request.json();
@@ -85,37 +85,45 @@ export const clickhouseInsertWebhook = client.defineJob({
               },
             );
 
-            const insertTable = {
-              id: nanoid(7),
-              summary: definition,
-              name: table,
-              filePath: `${user.id}/${table}`,
-              kind: "sqltable" as const,
-              userId: user.id,
-              parentDocId: connectionDoc.id,
-            };
-
-            await io.runTask(`remove old ddl of ${database}.${table}`, () =>
-              db
-                .delete(docs)
-                .where(
-                  and(
+            const existingDoc = await io.runTask(
+              `check table in docs ${database}.${table}`,
+              () =>
+                db.query.docs.findFirst({
+                  where: and(
                     eq(docs.name, table),
                     eq(docs.kind, "sqltable"),
                     eq(docs.userId, user.id),
                     eq(docs.parentDocId, connectionDoc.id),
                   ),
-                )
-                .returning(),
+                }),
             );
 
-            await io.runTask(`update ddl of ${database}.${table}`, () =>
-              db
-                .insert(docs)
-                .values(insertTable)
-                .returning()
-                .onConflictDoNothing(),
-            );
+            if (existingDoc) {
+              await io.runTask(`update ddl of ${database}.${table}`, () =>
+                db
+                  .update(docs)
+                  .set({
+                    summary: definition,
+                  })
+                  .where(eq(docs.id, existingDoc.id))
+                  .returning(),
+              );
+            } else {
+              await io.runTask(`insert ddl of ${database}.${table}`, () =>
+                db
+                  .insert(docs)
+                  .values({
+                    id: nanoid(),
+                    summary: definition,
+                    name: table,
+                    filePath: `${user.id}/${table}`,
+                    kind: "sqltable" as const,
+                    userId: user.id,
+                    parentDocId: connectionDoc.id,
+                  })
+                  .returning(),
+              );
+            }
           }),
         );
       }),
