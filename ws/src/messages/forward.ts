@@ -23,9 +23,6 @@ const getForwardLink = (id?: string | null, kind?: ChatKind | null) => {
   if (kind === "meeting") {
     return `/calendar/${id}`;
   }
-  if (kind === "notes") {
-    return `/chats/${id}`;
-  }
   return `/${kind}/${id}`;
 };
 
@@ -54,7 +51,7 @@ export const onForwardMessages =
               id: nanoid(),
               chatId: null,
               userId: user.id,
-              forwarded_from: originLink,
+              forwarded_from: chatId || "feed",
             });
           });
         } else {
@@ -64,7 +61,7 @@ export const onForwardMessages =
               id: nanoid(),
               chatId: forwardTo,
               userId: user.id,
-              forwarded_from: originLink,
+              forwarded_from: chatId || "feed",
             });
           });
         }

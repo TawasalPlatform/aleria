@@ -281,7 +281,11 @@ export function Message({
                       <ContextMenuTrigger className="flex flex-col">
                         {forwarded_from && (
                           <Link
-                            href={`${forwarded_from}`}
+                            href={
+                              forwarded_from === "feed"
+                                ? "/feed"
+                                : `/chats/${forwarded_from}`
+                            }
                             className={cn("text-primary mb-1 ml-1 text-sm")}
                           >
                             Forwarded from {forwarded_from}
