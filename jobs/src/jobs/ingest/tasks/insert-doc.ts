@@ -21,9 +21,8 @@ export async function insertDocTask(
         payload: {
           fileName: doc.name,
           files: [id],
-          chatId,
+          userId,
         },
-        chatId,
       },
       "user",
     );

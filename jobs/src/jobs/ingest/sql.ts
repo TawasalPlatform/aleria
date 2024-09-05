@@ -1,6 +1,5 @@
 import { db, docs } from "@aleria/db";
 import { clickhouse } from "@aleria/db/clickhouse";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { getObjectByName } from "@aleria/jobs/src/minio";
 import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
@@ -77,34 +76,6 @@ export const insertSqlJob = client.defineJob({
         })
         .where(eq(docs.id, id))
         .returning({ id: docs.id, name: docs.name });
-    });
-
-    await io.runTask(`sending event ${fileName} processed`, async () => {
-      await sendEvent(
-        {
-          event: "dataroom_summarized",
-          payload: {
-            fileName,
-            userId,
-            doc_id: id,
-            chatId,
-          },
-        },
-        "user",
-      );
-      if (chatId) {
-        await sendEvent(
-          {
-            event: "dataroom_summarized",
-            payload: {
-              fileName,
-              chatId,
-              doc_id: id,
-            },
-          },
-          "chat",
-        );
-      }
     });
   },
 });

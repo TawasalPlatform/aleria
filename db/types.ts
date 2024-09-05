@@ -145,7 +145,8 @@ export interface ServerToClientEvents {
   dataroom_uploaded: (payload: {
     fileName: string | undefined | null;
     files: string[];
-    chatId: string | null;
+    chatId?: string | null;
+    userId?: string | null;
   }) => void;
   dataroom_summarized: (payload: {
     fileName: string;
@@ -292,6 +293,7 @@ export interface ClientToServerEvents {
   dataroom_create_database: (payload: {
     chatId: string | undefined;
     userId: string;
+    defaultPath: string | null | undefined;
   }) => void;
 
   workspace_execute_step: (payload: {

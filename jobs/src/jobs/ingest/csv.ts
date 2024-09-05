@@ -1,6 +1,5 @@
 import { db, docs } from "@aleria/db";
 import { clickhouse } from "@aleria/db/clickhouse";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { getCsvExample } from "@aleria/jobs/src/lib/getCsvExample";
 import { bufferToStream } from "@aleria/jobs/src/lib/utils";
 import { getObjectByName, getObjectUrl } from "@aleria/jobs/src/minio";
@@ -136,32 +135,6 @@ export const insertCsvJob = client.defineJob({
         })
         .where(eq(docs.id, id))
         .returning({ id: docs.id, name: docs.name });
-    });
-    await io.runTask(`sending event ${fileName} processed`, async () => {
-      await sendEvent(
-        {
-          event: "dataroom_summarized",
-          payload: {
-            fileName,
-            userId,
-            doc_id: id,
-          },
-        },
-        "user",
-      );
-      if (chatId) {
-        await sendEvent(
-          {
-            event: "dataroom_summarized",
-            payload: {
-              fileName,
-              chatId,
-              doc_id: id,
-            },
-          },
-          "chat",
-        );
-      }
     });
   },
 });

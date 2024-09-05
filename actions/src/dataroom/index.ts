@@ -38,7 +38,7 @@ function getSystem(
     ({ kind }) => kind !== "sqlconnection" && kind !== "sqltable",
   );
 
-  const hierarchy = transformToHierarchy(withoutConnections, chatId);
+  const hierarchy = transformToHierarchy(withoutConnections);
 
   return `Your rules are:
   Important App instructions:

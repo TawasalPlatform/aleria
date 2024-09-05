@@ -40,6 +40,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
   const pathname = usePathname();
+
   const chat = docList.find(({ id }) => id === chatId);
   const folderContent = chatId
     ? docList.filter(({ id }) => id !== chatId)
@@ -111,7 +112,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
       <main className="flex w-full justify-center md:h-full md:flex-row md:gap-4">
         <div className="w-full pb-4 md:h-full">
           <header className="flex items-center justify-between align-middle md:mb-2 md:pb-2">
-            <HeaderTitle paths={paths} />
+            <HeaderTitle paths={paths} className="w-2/3 overflow-hidden" />
 
             <Button
               variant="ghost"
@@ -130,7 +131,11 @@ export function Dataroom({ docList, chatId, userId }: Props) {
               size="icon"
               className="hover:bg-background hover:text-primary"
               onClick={() =>
-                socket?.emit("dataroom_create_database", { userId, chatId })
+                socket?.emit("dataroom_create_database", {
+                  userId,
+                  chatId,
+                  defaultPath: chat?.filePath,
+                })
               }
             >
               <Database size={18} />
@@ -139,7 +144,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => createNewFolder(userId, chatId, chat?.name)}
+              onClick={() => createNewFolder(userId, chatId, chat?.filePath)}
               className="hover:bg-background hover:text-primary"
             >
               <FolderPlus size={18} />
@@ -192,7 +197,6 @@ export function Dataroom({ docList, chatId, userId }: Props) {
                   ...doc,
                   filePath: doc.filePath.split("/").slice(1).join("/"),
                 })),
-                chatId,
               ).map((node, index) => (
                 <AdvancedDocList
                   key={index}
@@ -205,7 +209,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
             <ContextMenuContent>
               <ContextMenuItem
                 className="flex gap-2"
-                onClick={() => createNewFolder(userId, chatId, chat?.name)}
+                onClick={() => createNewFolder(userId, chatId, chat?.filePath)}
               >
                 <FolderPlus size={20} /> Create new folder
               </ContextMenuItem>

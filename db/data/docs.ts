@@ -263,6 +263,54 @@ export async function moveDoc(docId: string, path: string) {
     .where(eq(docs.id, docId));
 }
 
+export async function moveFolder(docId: string, path: string, userId: string) {
+  const allDocs = await db.query.docs.findMany({
+    where: and(eq(docs.userId, userId), ne(docs.kind, "chunk")),
+    orderBy: desc(docs.createdAt),
+    columns: {
+      id: true,
+      name: true,
+      kind: true,
+      etag: true,
+      versionId: true,
+      runId: true,
+      userId: true,
+      parentDocId: true,
+      summary: true,
+      filePath: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+  async function moveChilds(parentDoc: any, targetPath: string) {
+    const childs = allDocs.filter(
+      (doc) => doc?.filePath === `${parentDoc?.filePath}/${doc.name}`,
+    );
+
+    await Promise.all(
+      childs.map(async (child) => {
+        console.log("child: ", { child });
+        if (child.kind === "folder") {
+          await moveChilds(child, `${targetPath}/${child.name}`);
+        }
+        await moveDoc(child.id, targetPath);
+      }),
+    );
+
+    await moveDoc(parentDoc.id, targetPath);
+  }
+
+  const parentDoc = await db.query.docs.findFirst({
+    where: eq(docs.id, docId),
+  });
+
+  if (parentDoc) {
+    await moveChilds(parentDoc, `${path}/${parentDoc.name}`);
+    await moveDoc(parentDoc.id, path);
+  }
+}
+
 export async function clearActiveDocs(chatId: string) {
   await db.delete(docsToChats).where(eq(docsToChats.chatId, chatId));
 }

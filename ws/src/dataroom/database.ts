@@ -6,7 +6,11 @@ import { SocketClient } from "..";
 
 export const onDataroomCreateDatabase =
   (user: User, logger: Logger, socket: SocketClient) =>
-  async (payload: { chatId: string | undefined; userId: string }) => {
+  async (payload: {
+    chatId: string | undefined;
+    userId: string;
+    defaultPath: string | null | undefined;
+  }) => {
     const id = nanoid(7);
 
     const username = `user_${nanoid(7)}`;
@@ -19,11 +23,15 @@ export const onDataroomCreateDatabase =
 
     const name = `database connection ${database}`;
 
+    const path = payload?.defaultPath
+      ? `${payload.defaultPath}/${name}`
+      : `${payload?.userId}/${name}`;
+
     await db.insert(docs).values({
       id,
       name: name,
       kind: "sqlconnection",
-      filePath: `${payload.userId}/${name}`,
+      filePath: path,
       userId: payload.userId,
       summary: getPublicConnectionString(username, password, database),
     });

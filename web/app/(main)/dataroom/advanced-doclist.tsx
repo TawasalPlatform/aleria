@@ -1,6 +1,7 @@
 import {
   deleteDocument,
   editDocumentName,
+  moveDirectory,
   moveDocument,
 } from "@/app/(main)/dataroom/actions";
 import { Icon } from "@/app/(main)/dataroom/doc-icon";
@@ -19,11 +20,13 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
+  Copy,
   Pen,
   UserPlus2,
   X,
 } from "lucide-react";
 import Link from "next/link";
+import path from "path";
 import { useState } from "react";
 import { useDrag, useDrop } from "react-dnd";
 import Markdown from "react-markdown";
@@ -73,8 +76,8 @@ function File({ node, chatId, userId }: Props) {
     }),
     [node],
   );
-
-  const withoutExt = doc.name ? doc?.name.split(".").slice(0, -1).join("") : "";
+  const ext = doc?.name && path.parse(doc?.name).ext.toLowerCase();
+  const withoutExt = doc?.name && ext ? doc.name.split(ext).join("") : doc.name;
 
   return (
     <Popover>
@@ -84,30 +87,34 @@ function File({ node, chatId, userId }: Props) {
           isEditing && "bg-muted/50",
         )}
       >
-        <PopoverTrigger asChild>
-          <div className="flex w-full items-center gap-1">
-            {isEditing && doc.name ? (
-              <form className="flex w-full justify-between" action={updateName}>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  className="w-full rounded-md py-2 focus:outline-0"
-                  defaultValue={withoutExt!}
-                  autoFocus
-                />
-                <div className="text-muted-foreground/50 invisible flex items-center align-middle group-hover:visible">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                  >
-                    <Check size={14} />
-                  </Button>
-                </div>
-              </form>
-            ) : (
-              <div className="flex w-full justify-between">
+        <div className="flex w-full items-center gap-1">
+          {isEditing && doc.name ? (
+            <form
+              className="flex w-full items-center justify-between gap-1 pl-1"
+              action={updateName}
+            >
+              <Icon kind={doc.kind} runId={doc.runId} summary={doc.summary} />
+              <input
+                id="name"
+                name="name"
+                type="text"
+                className="w-full rounded-md bg-transparent py-2 focus:outline-0"
+                defaultValue={withoutExt!}
+                autoFocus
+              />
+              <div className="text-muted-foreground/50 invisible flex items-center align-middle group-hover:visible">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                >
+                  <Check size={14} />
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <div className="flex w-full justify-between">
+              <PopoverTrigger asChild>
                 <button className={buttonClassName} ref={drag as any}>
                   <Icon
                     kind={doc.kind}
@@ -116,45 +123,57 @@ function File({ node, chatId, userId }: Props) {
                   />
                   {doc.name}
                 </button>
-                <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                    onClick={(e) => handleEdit(e)}
-                  >
-                    <Pen size={14} />
-                  </Button>
+              </PopoverTrigger>
+              <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                  onClick={(e) => handleEdit(e)}
+                >
+                  <Pen size={14} />
+                </Button>
 
-                  <Alert
-                    btn={
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
-                      >
-                        <X size={18} />
-                      </Button>
-                    }
-                    title="Do you want to delete this file?"
-                    onAccept={async () =>
-                      await deleteDocument(doc.id, chatId, userId)
-                    }
-                  />
-                </div>
+                <Alert
+                  btn={
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
+                    >
+                      <X size={18} />
+                    </Button>
+                  }
+                  title="Do you want to delete this file?"
+                  onAccept={async () =>
+                    await deleteDocument(doc.id, chatId, userId)
+                  }
+                />
               </div>
-            )}
-          </div>
-        </PopoverTrigger>
+            </div>
+          )}
+        </div>
       </div>
       {!!doc.summary && (
-        <PopoverContent className="max-h-96 overflow-scroll md:w-[48rem]">
+        <PopoverContent
+          className="relative max-h-96 overflow-scroll md:w-[28rem]"
+          align="start"
+        >
           <Markdown
             className="whitespace-pre-wrap text-sm"
             remarkPlugins={[remarkGfm]}
           >
             {doc.summary}
           </Markdown>
+
+          <Button
+            className="hover:text-primary bg-card hover:bg-card absolute right-0 top-2"
+            size="icon"
+            variant="ghost"
+            onClick={async () => await copyToClipboard(doc.summary)}
+          >
+            <Copy size={16} />
+          </Button>
         </PopoverContent>
       )}
     </Popover>
@@ -176,11 +195,27 @@ function Folder({ node, chatId, userId }: Props) {
     setIsEditing(false);
   }
 
+  const [{}, drag] = useDrag(
+    () => ({
+      type: "doc",
+      item: node,
+      collect: (monitor) => ({
+        isDragging: monitor.isDragging(),
+        handlerId: monitor.getHandlerId(),
+      }),
+    }),
+    [node],
+  );
+
   const [{ isOver }, drop] = useDrop(
     () => ({
       accept: "doc",
       drop: (item: DocNode) => {
-        moveDocument(item.doc.id, doc.filePath, chatId, userId);
+        if (item.doc.kind === "folder") {
+          moveDirectory(item.doc.id, doc.filePath, chatId, userId);
+        } else {
+          moveDocument(item.doc.id, doc.filePath, chatId, userId);
+        }
         setOpen(true);
       },
       collect: (monitor) => ({
@@ -203,39 +238,19 @@ function Folder({ node, chatId, userId }: Props) {
           "hover:bg-muted/50 group -ml-2 flex justify-between rounded-md px-2 text-sm",
           isEditing && "bg-muted/50",
         )}
+        ref={drag as any}
       >
-        {isEditing && doc.name ? (
-          <form className="flex w-full justify-between" action={updateName}>
-            <input
-              id="name"
-              name="name"
-              type="text"
-              className="w-full rounded-md py-2 pl-7 focus:outline-0"
-              defaultValue={doc.name!}
-              autoFocus
-            />
-            <div className="text-muted-foreground/50 invisible flex items-center align-middle group-hover:visible">
-              <Button
-                size="icon"
-                variant="ghost"
-                className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-              >
-                <Check size={14} />
-              </Button>
-            </div>
-          </form>
-        ) : (
-          <div className="flex w-full justify-between">
-            <button
-              onClick={() => !isEditing && setOpen && setOpen(!open)}
-              className="hover:text-primary"
-            >
-              {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-            </button>
-            <Link
-              href={`/dataroom/${doc.id}`}
-              className={cn(buttonClassName, isOver && "bg-secondary")}
-              ref={drop as any}
+        <div className="flex w-full justify-between">
+          <button
+            onClick={() => !isEditing && setOpen && setOpen(!open)}
+            className="hover:text-primary"
+          >
+            {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+          </button>
+          {isEditing && doc.name ? (
+            <form
+              className="flex w-full items-center justify-between gap-1 pl-1"
+              action={updateName}
             >
               <Icon
                 kind={doc.kind}
@@ -243,10 +258,50 @@ function Folder({ node, chatId, userId }: Props) {
                 summary={doc.summary}
                 isOpen={open}
               />
-              <p>{doc.name}</p>
-            </Link>
-            {!chatId && (
+              <input
+                id="name"
+                name="name"
+                type="text"
+                className="w-full rounded-md bg-transparent py-2 focus:outline-0"
+                defaultValue={doc.name!}
+                autoFocus
+              />
+              <div className="text-muted-foreground/50 invisible flex items-center align-middle group-hover:visible">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                >
+                  <Check size={14} />
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <Link
+                href={`/dataroom/${doc.id}`}
+                className={cn(buttonClassName, isOver && "bg-secondary")}
+                ref={drop as any}
+              >
+                <Icon
+                  kind={doc.kind}
+                  runId={doc.runId}
+                  summary={doc.summary}
+                  isOpen={open}
+                />
+                <p>{doc.name}</p>
+              </Link>
+
               <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-6 w-7 rounded-full hover:bg-transparent hover:text-blue-500"
+                  onClick={invite}
+                >
+                  <UserPlus2 size={16} />
+                </Button>
+
                 <Button
                   size="icon"
                   variant="ghost"
@@ -271,19 +326,10 @@ function Folder({ node, chatId, userId }: Props) {
                     await deleteDocument(doc.id, chatId, userId)
                   }
                 />
-
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-6 w-7 rounded-full hover:bg-transparent hover:text-blue-500"
-                  onClick={invite}
-                >
-                  <UserPlus2 size={16} />
-                </Button>
               </div>
-            )}
-          </div>
-        )}
+            </>
+          )}
+        </div>
       </div>
 
       <CollapsibleContent className="pl-1.5">

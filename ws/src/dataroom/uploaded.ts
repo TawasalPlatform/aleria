@@ -4,7 +4,7 @@ import { wsLogger } from "../logger";
 
 type Payload = {
   fileName?: string | null;
-  userId?: string;
+  userId?: string | null;
 };
 
 export const onUploaded = async ({ fileName, userId }: Payload) => {
