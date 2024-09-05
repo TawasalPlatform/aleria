@@ -1,5 +1,5 @@
 import { SocketClient } from "@/index";
-import { ChatKind, chats, db, messages } from "@aleria/db";
+import { chats, db, messages } from "@aleria/db";
 import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { eq, inArray } from "drizzle-orm";
 import { nanoid } from "nanoid";
@@ -10,7 +10,6 @@ type Payload = {
   forwardTo: string | undefined;
   messageIds: string[];
   chatId?: string | null;
-  chatKind?: ChatKind | null;
 };
 
 const kindToRoute = {

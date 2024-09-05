@@ -31,16 +31,13 @@ export function transformToHierarchyByParent(docs: StrippedDoc[]): DocNode[] {
   return roots;
 }
 
-export function transformToHierarchy(
-  docs: StrippedDoc[],
-  chatId?: string | undefined,
-): DocNode[] {
+export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {
   const roots: DocNode[] = [];
   const processedPaths = new Set<string>();
 
   docs.sort((a, b) => {
     if (a.kind === b.kind) {
-      return b.filePath.length - a.filePath.length;
+      return a.filePath.length - b.filePath.length;
     }
     return a.kind === "folder" ? -1 : 1;
   });
@@ -74,10 +71,7 @@ export function transformToHierarchy(
   };
 
   docs.forEach((doc) => {
-    if (
-      (!doc.filePath.includes("/") || chatId) &&
-      !processedPaths.has(doc.filePath)
-    ) {
+    if (!processedPaths.has(doc.filePath)) {
       processedPaths.add(doc.filePath);
       const rootNode: DocNode = {
         doc,
@@ -87,6 +81,16 @@ export function transformToHierarchy(
     }
   });
 
+  docs.forEach((doc) => {
+    if (doc.kind === "url" && !processedPaths.has(doc.filePath)) {
+      processedPaths.add(doc.filePath);
+      const rootNode: DocNode = {
+        doc,
+        children: [],
+      };
+      roots.push(rootNode);
+    }
+  });
   return roots;
 }
 
