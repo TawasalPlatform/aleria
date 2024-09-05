@@ -25,7 +25,7 @@ type Props = {
   teamId?: string;
   model?: Model;
   additionalSysPrompt?: string;
-  chatKind?: ChatKind;
+  chatKind?: ChatKind | null;
   user: User;
   socket: SocketClient;
 };

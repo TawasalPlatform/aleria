@@ -15,7 +15,7 @@ type ChatMessage = {
 type BaseRequest = {
   message: ChatMessage;
   messages: ChatMessage[];
-  chatKind?: ChatKind;
+  chatKind?: ChatKind | null;
   chatId: string | null;
   userId: string;
 };
@@ -31,7 +31,7 @@ const appsToGetPrompt = {
 
 async function getActionsByApp(
   userId: string,
-  chatKind?: ChatKind,
+  chatKind?: ChatKind | null,
   chatId?: string | null,
 ) {
   if (chatId && chatKind) {

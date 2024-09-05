@@ -24,8 +24,9 @@ export const sql_query = createAction({
       where: eq(docs.id, params.connectionId),
     });
     if (database && database.summary) {
+      const connection = getPrivateConnectionString(database.summary);
       const clickhouse = createClient({
-        url: database.summary,
+        url: connection,
       });
 
       try {
@@ -43,9 +44,23 @@ export const sql_query = createAction({
 
         return { error: "Error performing sql query", message: err.message };
       }
+    } else {
+      return { error: "Database not found" };
     }
   },
 });
+
+// replacing public clickhouse url to internal docker host
+function getPrivateConnectionString(publicURL: string) {
+  const base = new URL(process.env.CLICKHOUSE_URL!);
+  const destination = new URL(publicURL);
+
+  destination.host = base.host;
+  destination.port = base.port;
+  destination.protocol = base.protocol;
+
+  return destination.toString();
+}
 
 export function getSqlSources(docs: StrippedDoc[]) {
   const connectionsWithTables = docs

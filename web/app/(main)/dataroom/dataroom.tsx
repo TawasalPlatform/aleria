@@ -1,6 +1,8 @@
 "use client";
 
-import { createNewFolder } from "@/app/(main)/dataroom/actions";
+import { transformToHierarchy } from "@/app/(main)/chats/[id]/dataroom/utils";
+import { revalidateChatDataroom } from "@/app/(main)/chats/actions";
+import { createNewFolder, ingestUrls } from "@/app/(main)/dataroom/actions";
 import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
 import Search from "@/app/(main)/dataroom/search";
 import { Upload } from "@/app/(main)/dataroom/upload";
@@ -10,13 +12,20 @@ import {
   ContextMenuContent,
   ContextMenuItem,
 } from "@/components/ui/context-menu";
+import { Input, inputClassName } from "@/components/ui/input";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
-import { copyToClipboard } from "@/lib/utils";
+import { cn, copyToClipboard } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
 import { ContextMenu, ContextMenuTrigger } from "@radix-ui/react-context-menu";
 import { TriggerProvider } from "@trigger.dev/react";
-import { Database, FolderPlus, UserPlus2 } from "lucide-react";
+import {
+  ChevronRight,
+  Database,
+  FolderPlus,
+  LinkIcon,
+  UserPlus2,
+} from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { transformToHierarchy } from "./utils";
@@ -96,7 +105,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
       <main className="flex w-full justify-center md:h-full md:flex-row md:gap-4">
         <div className="w-full pb-4 md:h-full">
           <header className="flex items-center justify-between align-middle md:mb-2 md:pb-2">
-            <HeaderTitle paths={paths} />
+            <HeaderTitle paths={paths} className="w-2/3 overflow-hidden" />
 
             <Button
               variant="ghost"
@@ -115,7 +124,11 @@ export function Dataroom({ docList, chatId, userId }: Props) {
               size="icon"
               className="hover:bg-background hover:text-primary"
               onClick={() =>
-                socket?.emit("dataroom_create_database", { userId, chatId })
+                socket?.emit("dataroom_create_database", {
+                  userId,
+                  chatId,
+                  defaultPath: chat?.filePath,
+                })
               }
             >
               <Database size={18} />
@@ -124,7 +137,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => createNewFolder(userId, chatId, chat?.name)}
+              onClick={() => createNewFolder(userId, chatId, chat?.filePath)}
               className="hover:bg-background hover:text-primary"
             >
               <FolderPlus size={18} />
@@ -144,7 +157,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
 
           <div className="bg-background top-0 z-10">
             <div className="mb-2">{docList.length > 0 && <Search />}</div>
-            {/* <div className="mb-2 flex items-center gap-2">
+            <div className="mb-2 flex items-center gap-2">
               <form
                 action={ingestUrls}
                 className={cn(inputClassName, "flex items-center")}
@@ -167,7 +180,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
                   <ChevronRight size={16} />
                 </Button>
               </form>
-            </div> */}
+            </div>
           </div>
 
           <ContextMenu>
@@ -177,7 +190,6 @@ export function Dataroom({ docList, chatId, userId }: Props) {
                   ...doc,
                   filePath: doc.filePath.split("/").slice(1).join("/"),
                 })),
-                chatId,
               ).map((node, index) => (
                 <AdvancedDocList
                   key={index}
@@ -190,7 +202,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
             <ContextMenuContent>
               <ContextMenuItem
                 className="flex gap-2"
-                onClick={() => createNewFolder(userId, chatId, chat?.name)}
+                onClick={() => createNewFolder(userId, chatId, chat?.filePath)}
               >
                 <FolderPlus size={20} /> Create new folder
               </ContextMenuItem>

@@ -120,7 +120,7 @@ export async function createNewFolder(
         : `new folder ${foldersCount[0].count}`;
 
     const folderPath = path
-      ? `${userId}/${path}/${folderName}`
+      ? `${path}/${folderName}`
       : `${userId}/${folderName}`;
 
     await db.insert(docs).values({
@@ -238,6 +238,25 @@ export async function moveDocument(
 ) {
   try {
     await moveDoc(docId, `${userId}/${filePath}`);
+    if (chatId) {
+      await revalidateDataroomApp(chatId);
+    }
+    revalidateDataroom();
+  } catch (err) {
+    console.log("error moving document", { err });
+  }
+}
+
+export async function moveDirectory(
+  docId: string,
+  filePath: string,
+  chatId: string | undefined,
+  userId: string | undefined,
+) {
+  try {
+    if (userId) {
+      await queries.moveFolder(docId, `${userId}/${filePath}`, userId);
+    }
     if (chatId) {
       await revalidateDataroomApp(chatId);
     }

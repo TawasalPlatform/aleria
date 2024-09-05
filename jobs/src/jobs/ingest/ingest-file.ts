@@ -1,7 +1,6 @@
 import { db, docs } from "@aleria/db";
 import { createEmbedding } from "@aleria/jobs/src/jobs/ingest/embeddings";
 import { parseFileJob } from "@aleria/jobs/src/jobs/ingest/parse-file";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { parseable } from "@aleria/jobs/src/lib/extensions";
 import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
@@ -137,33 +136,6 @@ export const ingestFileJob = client.defineJob({
       // if (!summaryRun.ok) {
       //   throw Error("run errored", summaryRun.error);
       // }
-
-      await io.runTask(`sending event ${fileName} processed`, async () => {
-        await sendEvent(
-          {
-            event: "dataroom_summarized",
-            payload: {
-              fileName,
-              userId,
-              doc_id: id,
-            },
-          },
-          "user",
-        );
-        if (chatId) {
-          await sendEvent(
-            {
-              event: "dataroom_summarized",
-              payload: {
-                fileName,
-                chatId,
-                doc_id: id,
-              },
-            },
-            "chat",
-          );
-        }
-      });
     }
   },
 });

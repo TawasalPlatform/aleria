@@ -146,7 +146,8 @@ export interface ServerToClientEvents {
   dataroom_uploaded: (payload: {
     fileName: string | undefined | null;
     files: string[];
-    chatId: string | null;
+    chatId?: string | null;
+    userId?: string | null;
   }) => void;
   dataroom_summarized: (payload: {
     fileName: string;
@@ -272,6 +273,7 @@ export interface ClientToServerEvents {
     messageId?: string | null;
     content: string;
     model: Model;
+    chatKind?: ChatKind | null;
   }) => Promise<void>;
 
   message_removed: (payload: { chatId: string; id: string }) => Promise<void>;
@@ -280,6 +282,7 @@ export interface ClientToServerEvents {
     chatId?: string | null;
     messageId?: string | null;
     model: Model;
+    chatKind?: ChatKind | null;
   }) => Promise<void>;
 
   chat_cleared: (payload: {
@@ -303,6 +306,7 @@ export interface ClientToServerEvents {
   dataroom_create_database: (payload: {
     chatId: string | undefined;
     userId: string;
+    defaultPath: string | null | undefined;
   }) => void;
 
   workspace_execute_step: (payload: {

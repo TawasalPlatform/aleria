@@ -6,7 +6,11 @@ import { SocketClient } from "..";
 
 export const onDataroomCreateDatabase =
   (user: User, logger: Logger, socket: SocketClient) =>
-  async (payload: { chatId: string | undefined; userId: string }) => {
+  async (payload: {
+    chatId: string | undefined;
+    userId: string;
+    defaultPath: string | null | undefined;
+  }) => {
     const id = nanoid(7);
 
     const username = `user_${nanoid(7)}`;
@@ -17,16 +21,34 @@ export const onDataroomCreateDatabase =
     await clickhouse.createUser(username, password);
     await clickhouse.grantAccess(database, username);
 
-    const connectionURL = `http://${username}:${password}@${process.env.CLICKHOUSE_HOST}:8123/${database}?max_open_connections=100`;
     const name = `database connection ${database}`;
+
+    const path = payload?.defaultPath
+      ? `${payload.defaultPath}/${name}`
+      : `${payload?.userId}/${name}`;
+
     await db.insert(docs).values({
       id,
       name: name,
       kind: "sqlconnection",
-      filePath: `${payload.userId}/${name}`,
+      filePath: path,
       userId: payload.userId,
-      summary: connectionURL,
+      summary: getPublicConnectionString(username, password, database),
     });
 
     socket.emit("revalidate", `/dataroom/${payload.chatId}`);
   };
+
+function getPublicConnectionString(
+  user: string,
+  password: string,
+  database: string,
+) {
+  const connection = new URL(process.env.CLICKHOUSE_PUBLIC_URL!);
+
+  connection.username = user;
+  connection.password = password;
+  connection.pathname = database;
+
+  return connection.toString();
+}
