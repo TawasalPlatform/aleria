@@ -27,7 +27,7 @@ export const onForwardMessages =
     ulogger.debug("on message forward", payload);
 
     try {
-      const { messageIds, forwardTo, chatId, chatKind } = payload;
+      const { messageIds, forwardTo, chatId } = payload;
       if (forwardTo) {
         const forwarded = await db.query.messages.findMany({
           where: inArray(messages.id, messageIds),
@@ -59,29 +59,33 @@ export const onForwardMessages =
           });
         }
 
-        if (targetChat && targetChat?.kind) {
-          const targetLink =
-            forwardTo === "feed"
-              ? "/feed"
-              : `/${kindToRoute[targetChat.kind]}/${targetChat?.id}`;
+        const targetLink =
+          targetChat &&
+          targetChat.kind &&
+          `/${kindToRoute[targetChat.kind]}/${targetChat?.id}`;
 
-          if (chatId) {
-            await sendEvent(
-              {
-                event: "messages_forwarded",
-                payload: { forwardTo: targetLink, chatId },
+        if (chatId) {
+          await sendEvent(
+            {
+              event: "messages_forwarded",
+              payload: {
+                forwardTo: forwardTo === "feed" ? "/feed" : targetLink || "",
+                chatId,
               },
-              "chat",
-            );
-          } else {
-            await sendEvent(
-              {
-                event: "messages_forwarded",
-                payload: { forwardTo: targetLink, userId: user.id },
+            },
+            "chat",
+          );
+        } else {
+          await sendEvent(
+            {
+              event: "messages_forwarded",
+              payload: {
+                forwardTo: forwardTo === "feed" ? "/feed" : targetLink || "",
+                userId: user.id,
               },
-              "user",
-            );
-          }
+            },
+            "user",
+          );
         }
       }
     } catch (e) {
