@@ -1,6 +1,6 @@
 import { getChat, getChatsList, getMe } from "@/app/actions";
 import { PropsWithChildren } from "react";
-import Sidebar from "../sidebar";
+import Sidebar from "../../notes/sidebar";
 
 export default async function ChatLayout({
   children,

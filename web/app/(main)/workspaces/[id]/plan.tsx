@@ -1,7 +1,5 @@
 "use client";
 
-import { DocumentList } from "@/app/(main)/chats/[id]/dataroom/document-list";
-import { transformToHierarchyByParent } from "@/app/(main)/chats/[id]/dataroom/utils";
 import {
   Accordion,
   AccordionContent,
@@ -27,6 +25,8 @@ import { Check, ChevronRight, Loader2, Plus, RefreshCcw } from "lucide-react";
 
 import { StepCollapsible } from "@/app/(main)/workspaces/[id]/step";
 import { useModel } from "@/lib/model-context";
+import { DocumentList } from "../../dataroom/document-list";
+import { transformToHierarchyByParent } from "../../dataroom/utils";
 
 export function Plan({
   workspace,
@@ -189,36 +189,36 @@ export function Plan({
             </Button>
           )}
 
-          {(workspace.steps.length < 1 && status === "finished") && (
-              <div className="flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
-                <Button
-                  onClick={reload}
-                  size="icon"
-                  variant="secondary"
-                  className="rounded-full"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <Loader2 size={20} className="animate-spin" />
-                  ) : (
-                    <RefreshCcw size={20} />
-                  )}
-                </Button>
+          {workspace.steps.length < 1 && status === "finished" && (
+            <div className="flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
+              <Button
+                onClick={reload}
+                size="icon"
+                variant="secondary"
+                className="rounded-full"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <Loader2 size={20} className="animate-spin" />
+                ) : (
+                  <RefreshCcw size={20} />
+                )}
+              </Button>
 
-                <Button
-                  onClick={save}
-                  size="icon"
-                  className="rounded-full"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <Loader2 size={20} className="animate-spin" />
-                  ) : (
-                    <Check size={20} />
-                  )}
-                </Button>
-              </div>
-            )}
+              <Button
+                onClick={save}
+                size="icon"
+                className="rounded-full"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <Loader2 size={20} className="animate-spin" />
+                ) : (
+                  <Check size={20} />
+                )}
+              </Button>
+            </div>
+          )}
         </div>
 
         {sources && sources?.length > 0 && (

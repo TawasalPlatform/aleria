@@ -1,12 +1,8 @@
 "use client";
 
-import {
-  Chunk,
-  saveChunks,
-  summarizeAudio,
-} from "@/app/(main)/chats/[id]/stream/actions";
 import { chunks } from "@aleria/db";
 import { useEffect, useState } from "react";
+import { Chunk, saveChunks, summarizeAudio } from "./actions";
 
 export interface WhisperChunk {
   timestamp: Array<number | null>;

@@ -1,7 +1,5 @@
 "use client";
 
-import { transformToHierarchy } from "@/app/(main)/chats/[id]/dataroom/utils";
-import { revalidateChatDataroom } from "@/app/(main)/chats/actions";
 import { createNewFolder } from "@/app/(main)/dataroom/actions";
 import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
 import Search from "@/app/(main)/dataroom/search";
@@ -21,6 +19,7 @@ import { TriggerProvider } from "@trigger.dev/react";
 import { Database, FolderPlus, UserPlus2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import { transformToHierarchy } from "./utils";
 
 type Props = {
   docList: StrippedDoc[];
@@ -48,19 +47,11 @@ export function Dataroom({ docList, chatId, userId }: Props) {
   const { socket } = useSocket();
 
   useSocketOn("dataroom_uploaded", () => {
-    if (chatId) {
-      revalidateChatDataroom(chatId);
-    } else {
-      revalidateDataroom();
-    }
+    revalidateDataroom();
   });
 
   useSocketOn("dataroom_summarized", () => {
-    if (chatId) {
-      revalidateChatDataroom(chatId);
-    } else {
-      revalidateDataroom();
-    }
+    revalidateDataroom();
   });
 
   useSocketOn("open_file", (payload: { fileName: string }) => {

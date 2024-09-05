@@ -1,13 +1,13 @@
 "use client";
 
-import { DocumentList } from "@/app/(main)/chats/[id]/dataroom/document-list";
-import { transformToHierarchy } from "@/app/(main)/chats/[id]/dataroom/utils";
+import { DocumentList } from "@/app/(main)/dataroom/document-list";
+import Search from "@/app/(main)/dataroom/search";
+import { Upload } from "@/app/(main)/dataroom/upload";
+import { transformToHierarchy } from "@/app/(main)/dataroom/utils";
 import {
   revalidateChatDataroom,
   revalidateWsSources,
-} from "@/app/(main)/chats/actions";
-import Search from "@/app/(main)/dataroom/search";
-import { Upload } from "@/app/(main)/dataroom/upload";
+} from "@/app/(main)/notes/actions";
 import { Dropzone } from "@/components/ui/dropzone";
 import { useSocketOn } from "@/lib/socket/client";
 import { StrippedDoc } from "@aleria/db";

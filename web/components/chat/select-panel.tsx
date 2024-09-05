@@ -1,10 +1,10 @@
 "use client";
 
-import { updateMemory } from "@/app/(main)/chats/actions";
 import { Alert } from "@/components/chat/alert";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Forward, Minimize2, Trash2, X } from "lucide-react";
 
+import { updateMemory } from "@/app/(main)/notes/actions";
 import { whitelist } from "@/app/auth/whitelist";
 import { SelectContext } from "@/lib/chat/select";
 import { DbOrClientMessage } from "@/lib/chat/use-chat";

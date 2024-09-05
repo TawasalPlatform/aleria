@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidateDataroomApp } from "@/app/(main)/chats/actions";
 import { getMe } from "@/app/actions";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
 import * as queries from "@aleria/db";
@@ -19,6 +18,7 @@ import { deleteObjectByName, getObjectByName } from "@aleria/jobs/src/minio";
 import { and, count, desc, eq, like, ne } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
+import { revalidateDataroomApp } from "../notes/actions";
 
 export async function ingestUrls(formData: FormData) {
   const urls = formData.getAll("urls") as string[];

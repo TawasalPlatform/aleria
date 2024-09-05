@@ -1,5 +1,5 @@
-import Sidebar from "@/app/(main)/chats/sidebar";
 import { getChatsList, getMe } from "@/app/actions";
+import Sidebar from "./sidebar";
 
 export default async function Chats() {
   const user = await getMe();
