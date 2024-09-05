@@ -170,7 +170,7 @@ function File({ node, chatId, userId }: Props) {
             className="hover:text-primary bg-card hover:bg-card absolute right-0 top-2"
             size="icon"
             variant="ghost"
-            onClick={async () => await copyToClipboard(doc.summary)}
+            onClick={async () => await copyToClipboard(doc.summary!)}
           >
             <Copy size={16} />
           </Button>
