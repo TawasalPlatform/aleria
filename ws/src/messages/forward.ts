@@ -7,23 +7,18 @@ import { type Logger } from "../logger";
 import type { User } from "../socket";
 
 type Payload = {
-  chatId?: string | null;
-  chatKind?: ChatKind | null;
   forwardTo: string | undefined;
   messageIds: string[];
+  chatId?: string | null;
+  chatKind?: ChatKind | null;
 };
 
-const getForwardLink = (id?: string | null, kind?: ChatKind | null) => {
-  if (!id) {
-    return "/feed";
-  }
-  if (kind === "workspace") {
-    return `/workspaces/${id}`;
-  }
-  if (kind === "meeting") {
-    return `/calendar/${id}`;
-  }
-  return `/${kind}/${id}`;
+const kindToRoute = {
+  meeting: "calendar",
+  workspace: "workspaces",
+  dataroom: "dataroom",
+  notes: "notes",
+  books: "books",
 };
 
 export const onForwardMessages =
@@ -41,8 +36,6 @@ export const onForwardMessages =
         const targetChat = await db.query.chats.findFirst({
           where: eq(chats.id, forwardTo),
         });
-        const targetLink = getForwardLink(targetChat?.id, targetChat?.kind);
-        const originLink = getForwardLink(chatId, chatKind);
 
         if (forwardTo === "feed") {
           forwarded.map(async (message) => {
@@ -66,22 +59,29 @@ export const onForwardMessages =
           });
         }
 
-        if (chatId) {
-          await sendEvent(
-            {
-              event: "messages_forwarded",
-              payload: { forwardTo: targetLink, chatId },
-            },
-            "chat",
-          );
-        } else {
-          await sendEvent(
-            {
-              event: "messages_forwarded",
-              payload: { forwardTo: targetLink, userId: user.id },
-            },
-            "user",
-          );
+        if (targetChat && targetChat?.kind) {
+          const targetLink =
+            forwardTo === "feed"
+              ? "/feed"
+              : `/${kindToRoute[targetChat.kind]}/${targetChat?.id}`;
+
+          if (chatId) {
+            await sendEvent(
+              {
+                event: "messages_forwarded",
+                payload: { forwardTo: targetLink, chatId },
+              },
+              "chat",
+            );
+          } else {
+            await sendEvent(
+              {
+                event: "messages_forwarded",
+                payload: { forwardTo: targetLink, userId: user.id },
+              },
+              "user",
+            );
+          }
         }
       }
     } catch (e) {
