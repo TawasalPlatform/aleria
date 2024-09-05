@@ -92,7 +92,7 @@ function Item({
       ) : (
         <div className="flex w-full justify-between">
           <Link
-            href={`/chats/${chat.id}`}
+            href={`/notes/${chat.id}`}
             className={cn("block grow py-2", isActive && "font-medium")}
           >
             {chat.name}

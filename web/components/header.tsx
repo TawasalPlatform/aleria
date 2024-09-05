@@ -284,11 +284,11 @@ export function Header({
             <MenubarLabel
               className={cn(
                 "hidden sm:block",
-                pathname.startsWith("/chats") && "text-primary",
+                pathname.startsWith("/notes") && "text-primary",
               )}
               asChild
             >
-              <Link href="/chats">notes</Link>
+              <Link href="/notes">notes</Link>
             </MenubarLabel>
           </MenubarMenu>
           {whitelist.includes(user.email) && (
