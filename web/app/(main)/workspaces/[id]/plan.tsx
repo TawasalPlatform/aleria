@@ -150,7 +150,8 @@ export function Plan({
           </>
         )}
 
-        {workspace.steps.length < 1 && steps.length > 0 && (
+        {((workspace.steps.length < 1 && steps.length > 0) ||
+          workspace?.strategyId) && (
           <button
             onClick={addStep}
             className="hover:bg-muted/50 flex items-center justify-between rounded-xl p-1.5 pl-6 pr-1.5"
@@ -159,17 +160,27 @@ export function Plan({
             <Plus size={18} />
           </button>
         )}
-
-        {workspace.steps.map((step, i: number) => (
-          <StepCollapsible
-            {...step}
-            key={i}
-            stepId={step.id}
-            index={i}
-            setSteps={setSteps}
-            workspace={workspace}
-          />
-        ))}
+        {workspace?.strategyId
+          ? steps.map((step, i: number) => (
+              <StepCollapsible
+                {...step}
+                key={i}
+                stepId={step.id}
+                index={i}
+                setSteps={setSteps}
+                workspace={workspace}
+              />
+            ))
+          : workspace.steps.map((step, i: number) => (
+              <StepCollapsible
+                {...step}
+                key={i}
+                stepId={step.id}
+                index={i}
+                setSteps={setSteps}
+                workspace={workspace}
+              />
+            ))}
 
         <div className="flex w-full items-center justify-center py-2 text-center">
           {workspace.steps.length < 1 && status !== "finished" && (
@@ -189,36 +200,37 @@ export function Plan({
             </Button>
           )}
 
-          {(workspace.steps.length < 1 && status === "finished") && (
-              <div className="flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
-                <Button
-                  onClick={reload}
-                  size="icon"
-                  variant="secondary"
-                  className="rounded-full"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <Loader2 size={20} className="animate-spin" />
-                  ) : (
-                    <RefreshCcw size={20} />
-                  )}
-                </Button>
+          {((workspace.steps.length < 1 && status === "finished") ||
+            workspace?.strategyId) && (
+            <div className="flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
+              <Button
+                onClick={reload}
+                size="icon"
+                variant="secondary"
+                className="rounded-full"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <Loader2 size={20} className="animate-spin" />
+                ) : (
+                  <RefreshCcw size={20} />
+                )}
+              </Button>
 
-                <Button
-                  onClick={save}
-                  size="icon"
-                  className="rounded-full"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <Loader2 size={20} className="animate-spin" />
-                  ) : (
-                    <Check size={20} />
-                  )}
-                </Button>
-              </div>
-            )}
+              <Button
+                onClick={save}
+                size="icon"
+                className="rounded-full"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <Loader2 size={20} className="animate-spin" />
+                ) : (
+                  <Check size={20} />
+                )}
+              </Button>
+            </div>
+          )}
         </div>
 
         {sources && sources?.length > 0 && (

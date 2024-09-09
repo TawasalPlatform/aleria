@@ -50,7 +50,6 @@ export function StepCollapsible({
         const draggedItem = newSteps.splice(dragIndex, 1)[0];
 
         newSteps.splice(hoverIndex, 0, draggedItem);
-        console.log({ newSteps });
         return newSteps;
       });
     },
@@ -124,23 +123,23 @@ export function StepCollapsible({
               index + 1 + "."
             )}
             <input
-              disabled={workspace.steps.length > 0}
-              onChange={(e) =>
+              disabled={workspace.steps.length > 0 && !workspace?.strategyId}
+              onChange={(e) => {
                 setSteps &&
-                setSteps((oldSteps) => {
-                  const newPlan = oldSteps.map((step, i) =>
-                    i === index ? { ...step, name: e.target.value } : step,
-                  );
-                  return newPlan;
-                })
-              }
+                  setSteps((oldSteps) => {
+                    const newPlan = oldSteps.map((step, i) =>
+                      i === index ? { ...step, name: e.target.value } : step,
+                    );
+                    return newPlan;
+                  });
+              }}
               className={
                 "w-full border-none bg-transparent py-1.5 focus:outline-none focus:ring focus-visible:ring-transparent"
               }
               value={name}
             />
             <div className="flex items-center gap-1.5">
-              {workspace.steps.length < 1 && (
+              {(workspace.steps.length < 1 || workspace?.strategyId) && (
                 <Alert
                   btn={
                     <button className="hover:text-destructive-foreground invisible shrink-0 rounded-full p-1.5 text-red-500 hover:bg-red-500 group-hover:visible">
@@ -158,7 +157,7 @@ export function StepCollapsible({
                   }
                 />
               )}
-              {workspace.steps.length < 1 && (
+              {(workspace.steps.length < 1 || workspace?.strategyId) && (
                 <button
                   className="hover:bg-muted shrink-0 rounded-full p-1.5"
                   onClick={() => setOpen(!open)}
@@ -166,14 +165,21 @@ export function StepCollapsible({
                   {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                 </button>
               )}
-              {workspace.steps.length > 0 && stepId && !workspace.result && (
-                <button
-                  className="hover:bg-muted invisible shrink-0 rounded-full p-1.5 group-hover:visible"
-                  onClick={async () => await toggleStep(stepId)}
-                >
-                  {completed ? <CornerUpLeft size={16} /> : <Check size={16} />}
-                </button>
-              )}
+              {workspace.steps.length > 0 &&
+                stepId &&
+                !workspace.result &&
+                !workspace?.strategyId && (
+                  <button
+                    className="hover:bg-muted invisible shrink-0 rounded-full p-1.5 group-hover:visible"
+                    onClick={async () => await toggleStep(stepId)}
+                  >
+                    {completed ? (
+                      <CornerUpLeft size={16} />
+                    ) : (
+                      <Check size={16} />
+                    )}
+                  </button>
+                )}
             </div>
           </div>
         </div>
@@ -190,7 +196,7 @@ export function StepCollapsible({
             })
           }
           rows={4}
-          disabled={workspace.steps.length > 0}
+          disabled={workspace.steps.length > 0 && !workspace?.strategyId}
           rowLimit={20}
           value={details}
           className="focus-visible:ring-transparent"

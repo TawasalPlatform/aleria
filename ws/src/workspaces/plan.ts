@@ -99,24 +99,22 @@ export const onPlanSave =
     };
 
     if (steps) {
-      await db.transaction(async (tx) => {
-        io.in(`user-${user.id}`).socketsJoin(`chat-${workspaceId}`);
+      if (!strategy) {
+        await db.insert(stepsSchema).values(
+          steps.map(({ details, name }, i) => ({
+            details,
+            name,
+            workspaceId,
+            order: i + 1,
+          })),
+        );
+      }
 
-        if (!strategy) {
-          await tx.insert(stepsSchema).values(
-            steps.map(({ details, name }, i) => ({
-              details,
-              name,
-              workspaceId,
-              order: i + 1,
-            })),
-          );
-        }
+      io.in(`user-${user.id}`).socketsJoin(`chat-${workspaceId}`);
 
-        emit("workspace_plan_saved", {
-          workspaceId,
-          chatIds: workspaceId,
-        });
+      emit("workspace_plan_saved", {
+        workspaceId,
+        chatIds: workspaceId,
       });
     }
   };
