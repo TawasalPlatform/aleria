@@ -110,7 +110,7 @@ export const onPlanSave =
         );
       }
 
-      io.in(`user-${user.id}`).socketsJoin(`chat-${workspaceId}`);
+      io.in(`user-${user.id}`).socketsJoin(`workspace-${workspaceId}`);
 
       emit("workspace_plan_saved", {
         workspaceId,
