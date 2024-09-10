@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 
+import { getUserDocs } from "@aleria/db";
 import "@aleria/jobs/src/jobs";
 import { ingestFilesJob } from "@aleria/jobs/src/jobs/ingest";
 import { uploadObjectFile } from "@aleria/jobs/src/minio";
@@ -18,7 +19,9 @@ ingest.post("/", async (c) => {
   const defaultPath = formData.get("defaultPath") as string;
   const files = formData.getAll("files") as File[];
   const chatId = formData.get("chatId") as string;
-  const processed: string[] = [];
+
+  const allDocs = await getUserDocs(userId);
+  const processed: string[] = allDocs.map(({ filePath }) => filePath);
 
   try {
     await Promise.all(
@@ -46,32 +49,30 @@ ingest.post("/", async (c) => {
         console.log(pool.stats());
 
         const entry = { path, etag, versionId, name, kind: "file" };
-        if (!defaultPath) {
-          const segments = path.split("/").slice(1);
-          let currentPath = `${userId}/`;
+        const segments = path.split("/").slice(1);
+        let currentPath = `${userId}/`;
 
-          for (const segment of segments) {
-            currentPath += segment;
-            if (path !== currentPath && !processed.includes(currentPath)) {
-              const parentName = currentPath.split("/").slice(-1)[0];
-              processed.push(currentPath);
+        for (const segment of segments) {
+          currentPath += segment;
+          if (path !== currentPath && !processed.includes(currentPath)) {
+            const parentName = currentPath.split("/").slice(-1)[0];
+            processed.push(currentPath);
 
-              const folderEntry = {
-                path: currentPath,
-                kind: "folder",
-                name: parentName,
-                etag: "",
-                versionId: versionId,
-              };
+            const folderEntry = {
+              path: currentPath,
+              kind: "folder",
+              name: parentName,
+              etag: "",
+              versionId: versionId,
+            };
 
-              await ingestFilesJob.invoke({
-                userId,
-                chatId,
-                files: [folderEntry],
-              });
-            }
-            currentPath += "/";
+            await ingestFilesJob.invoke({
+              userId,
+              chatId,
+              files: [folderEntry],
+            });
           }
+          currentPath += "/";
         }
 
         await ingestFilesJob.invoke({
