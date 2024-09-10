@@ -58,6 +58,7 @@ export type ExtendedMessage = Message & {
 export type GeneratedStep = {
   name: string;
   details: string;
+  id?: string;
 };
 export type Step = typeof steps.$inferSelect;
 

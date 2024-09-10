@@ -43,7 +43,7 @@ export function Plan({
   const [steps, setSteps] = useState<DbOrGeneratedStep[]>(workspace.steps);
 
   const [status, setStatus] = useState<
-    "uninitialized" | "loading" | "finished"
+    "uninitialized" | "loading" | "finished" | "saved"
   >("uninitialized");
 
   const onStreamChunk = (chunk: MessageChunk) => {
@@ -68,6 +68,7 @@ export function Plan({
     chatIds: string[];
   }) => {
     const { workspaceId, chatIds } = payload;
+    setStatus("saved");
 
     if (workspaceId && chatIds.length > 0) {
       await revalidateWorkspace(workspace.id);
@@ -201,7 +202,7 @@ export function Plan({
           )}
 
           {((workspace.steps.length < 1 && status === "finished") ||
-            workspace?.strategyId) && (
+            (workspace?.strategyId && status !== "saved")) && (
             <div className="flex items-center gap-5 rounded-full px-2 py-1 backdrop-blur-sm">
               <Button
                 onClick={reload}
