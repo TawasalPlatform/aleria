@@ -172,7 +172,9 @@ export async function makeStrategy(id: string) {
   }
 
   if (workspace?.steps && workspace.prompt) {
-    const newSteps = workspace.steps.map(({ name, details }) => ({
+    const newSteps = workspace.steps
+    .sort((a, b) => a.order - b.order)
+    .map(({ name, details }) => ({
       name,
       details,
     }));
