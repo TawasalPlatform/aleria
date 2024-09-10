@@ -7,6 +7,7 @@ import { whitelist } from "@/app/auth/whitelist";
 import { auth } from "@/auth";
 import logger from "@/lib/logger";
 import {
+  Attached,
   ChatKind,
   chats,
   db,
@@ -18,6 +19,8 @@ import {
 import { and, desc, eq } from "drizzle-orm";
 import { sortBy } from "lodash";
 
+import { getObjectUrl } from "@/app/minio";
+import { uploadObjectFile } from "@aleria/jobs/src/minio";
 import { redirect } from "next/navigation";
 
 export async function getMe() {
@@ -30,22 +33,52 @@ export async function getMe() {
   }
 }
 
+export async function attachFiles(formData: FormData): Promise<Attached[]> {
+  const user = await getMe();
+  const files = formData.getAll("files") as File[];
+
+  try {
+    const attached: Attached[] = [];
+
+    await Promise.all(
+      files.map(async (file) => {
+        const filePath = `${user.id}/${file.name}`;
+
+        await uploadObjectFile({
+          bucket: "images",
+          file,
+          filePath,
+        });
+
+        attached.push({
+          name: file.name,
+          link: await getObjectUrl({ bucket: "images", name: filePath }),
+        });
+      }),
+    );
+
+    return attached;
+  } catch (error) {
+    console.error("Error: attaching files", { userId: user.id, error });
+  }
+
+  return [];
+}
+
 export async function createChat(id: string, name: string, kind?: ChatKind) {
   const user = await getMe();
-  if (user) {
-    try {
-      await db.insert(chats).values({
-        id,
-        kind,
-        name,
-        userId: user.id,
-      });
+  try {
+    await db.insert(chats).values({
+      id,
+      kind,
+      name,
+      userId: user.id,
+    });
 
-      revalidatePath("/");
-    } catch (error) {
-      logger.error("error while creating chat: ", { error });
-      throw error;
-    }
+    revalidatePath("/");
+  } catch (error) {
+    logger.error("error while creating chat: ", { error });
+    throw error;
   }
 }
 

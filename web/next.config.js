@@ -25,6 +25,10 @@ const nextConfig = {
         hostname: "*",
         port: "",
       },
+      {
+        protocol: "http",
+        hostname: "localhost",
+      },
     ],
   },
   experimental: {
