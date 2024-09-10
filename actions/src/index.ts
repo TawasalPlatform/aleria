@@ -18,7 +18,6 @@ import { retrieve } from "@aleria/actions/src/retrieve";
 import { search } from "@aleria/actions/src/search";
 import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
 import { start_recording } from "@aleria/actions/src/start_recording";
-import { vision } from "@aleria/actions/src/vision";
 import { wolfram } from "@aleria/actions/src/wolfram";
 import { mark_step_as_completed } from "@aleria/actions/src/workspaces/mark_step_as_completed";
 import { getUserDocs } from "@aleria/db";
@@ -46,7 +45,6 @@ const actions = {
   prepare_download,
   rename_file,
   generate_chart,
-  vision,
 } as const;
 
 export type Action = keyof typeof actions;
@@ -86,7 +84,6 @@ export async function getActionsSystemPrompt(userId: string) {
     get_calendar_events.definition,
     new_calendar_event.definition,
     update_calendar_event.definition,
-    vision.definition,
     rules,
   ];
 

@@ -37,7 +37,7 @@ export const AutoTextarea = forwardRef<HTMLTextAreaElement, AutoTextareaProps>(
         ref={ref} // Forward the ref to the internal Textarea component
         onChange={handleChange} // Use merged handler
         className={cn(
-          "border-border focus-visible:border-primary min-h-[48px] resize-none items-center overflow-y-auto py-3 text-base focus-visible:ring-0 focus-visible:ring-transparent focus-visible:ring-offset-0",
+          "border-border focus-visible:border-primary min-h-[50px] resize-none items-center overflow-y-auto py-3 text-base focus-visible:ring-0 focus-visible:ring-transparent focus-visible:ring-offset-0",
           className,
         )}
         style={{ resize: "none" }} // Disable manual resizing

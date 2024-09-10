@@ -5,7 +5,7 @@ import { getDataroomActionsPrompt } from "@aleria/actions/src/dataroom";
 import { getNotesActionPrompt } from "@aleria/actions/src/notes";
 import { get as getSystemPrompt } from "@aleria/actions/src/system";
 import { getWorkspaceActionPrompt } from "@aleria/actions/src/workspaces";
-import type { Attached, ChatKind } from "@aleria/db";
+import type { ChatKind } from "@aleria/db";
 
 type ChatMessage = {
   role: string;
@@ -16,7 +16,6 @@ type BaseRequest = {
   message: ChatMessage;
   messages: ChatMessage[];
   chatKind?: ChatKind | null;
-  attached?: Attached[];
   chatId: string | null;
   userId: string;
 };
@@ -43,9 +42,7 @@ async function getActionsByApp(
 }
 
 export async function getMessagesByChatKind(req: BaseRequest) {
-  const { chatKind, chatId, message, userId, attached } = req;
-
-  const { content, role } = message;
+  const { chatKind, chatId, message, userId } = req;
 
   const actions = {
     role: "system",
@@ -57,17 +54,7 @@ export async function getMessagesByChatKind(req: BaseRequest) {
     content: getSystemPrompt(),
   };
 
-  const messages = [
-    actions,
-    system,
-    ...req.messages,
-    {
-      role,
-      content:
-        content +
-        attached?.map(({ link, name }) => `image_url: ${link}`).join("; "),
-    },
-  ];
+  const messages = [actions, system, ...req.messages, message];
 
   return messages;
 }

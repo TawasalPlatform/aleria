@@ -2,10 +2,8 @@
 
 import { updateMemory } from "@/app/(main)/chats/actions";
 import { useUserEvents } from "@/app/(main)/feed/use-user";
-import { whitelist } from "@/app/auth/whitelist";
 import { Actions } from "@/components/chat/actions";
 import { Alert } from "@/components/chat/alert";
-import { Attach } from "@/components/chat/attach";
 import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { Hints } from "@/components/chat/hints";
 import { Message } from "@/components/chat/message";
@@ -30,7 +28,6 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import Image from "next/image";
 import React, {
   FormEvent,
   PropsWithChildren,
@@ -81,22 +78,13 @@ export function Chat({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const { model: selectedModel } = useModel();
-
   const model = defaultModel || selectedModel;
 
   const { isBottom, scrollToEnd } = useScroll({
     scrollToBottomOnMount: noScrollDownOnMount ? false : true,
   });
 
-  const {
-    messages,
-    handleSubmit,
-    stop,
-    isLoading,
-    setMessages,
-    attached,
-    setAttached,
-  } = useChat({
+  const { messages, handleSubmit, stop, isLoading, setMessages } = useChat({
     chatId: chat?.id || null,
     userId: user?.id,
     isActionsEnabled: true,
@@ -172,6 +160,7 @@ export function Chat({
         className={cn(
           "flex grow flex-col justify-end gap-3",
           !noContainer && "px-4 md:container",
+          !noTextarea && "pb-4",
         )}
       >
         {!messages.length ? (
@@ -264,79 +253,57 @@ export function Chat({
                   }
                 }}
                 className={cn(
-                  "relative left-1/2 flex -translate-x-1/2 transform flex-col items-center p-2",
+                  "relative left-1/2 flex -translate-x-1/2 transform items-center p-2",
                   noContainer ? "w-full px-4" : "max-w-prose",
                 )}
               >
-                <Button
-                  className={cn(
-                    "hover:text-primary text-muted-foreground/50 invisible z-10 h-8 rounded-full border-0 bg-transparent hover:bg-transparent",
-                    !isBottom && "visible",
-                  )}
-                  variant="outline"
-                  size="icon"
-                  type="button"
-                  onClick={scrollToEnd}
-                >
-                  <ChevronDown size={20} />
-                </Button>
-
-                <div className="bg-background focus-within:border-primary w-full rounded-3xl border px-1">
-                  {attached.length > 0 && (
-                    <div className="flex items-center gap-2 px-1 pt-2">
-                      {attached.map(({ link, name }) => (
-                        <div className="rounded-3xl" key={link}>
-                          <Image
-                            className="rounded-xl"
-                            src={link}
-                            key={name}
-                            alt={name}
-                            width={100}
-                            height={100}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  <div className="flex w-full items-end">
-                    {whitelist.includes(user.email) && (
-                      <Attach setAttached={setAttached} />
+                <div className="bg-background focus-within:border-primary flex w-full items-center rounded-3xl border px-1 pl-2">
+                  <Button
+                    className={cn(
+                      "hover:text-primary text-muted-foreground/50 absolute bottom-14 left-1/2 z-10 hidden -translate-x-1/2 transform rounded-full border-0 bg-transparent hover:bg-transparent",
+                      !isBottom && "flex",
                     )}
-                    <AutoTextarea
-                      placeholder="Message…"
-                      className="w-full border-none bg-transparent px-0 pl-2"
-                      rows={1}
-                      autoFocus={noAutoFocus ? false : true}
-                      name="message"
-                      ref={textareaRef}
-                    />
-                    {isLoading ? (
-                      <Button
-                        size="icon"
-                        type="button"
-                        variant="secondary"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          stop();
-                        }}
-                        className="mb-1 shrink-0 rounded-full pl-0.5"
-                      >
-                        <PauseIcon
-                          size={20}
-                          className="text-secondary-foreground fill-text-secondary-foreground"
-                        />
-                      </Button>
-                    ) : (
-                      <Button
-                        type="submit"
-                        size="icon"
-                        className="mb-1 shrink-0 rounded-full pl-0.5"
-                        disabled={isEditing}
-                      >
-                        <ChevronRight size={26} className="text-muted" />
-                      </Button>
-                    )}
-                  </div>
+                    variant="outline"
+                    size="icon"
+                    type="button"
+                    onClick={scrollToEnd}
+                  >
+                    <ChevronDown size={20} />
+                  </Button>
+                  <AutoTextarea
+                    placeholder="Message…"
+                    className="w-full border-none"
+                    rows={1}
+                    autoFocus={noAutoFocus ? false : true}
+                    name="message"
+                    ref={textareaRef}
+                  />
+                  {isLoading ? (
+                    <Button
+                      size="icon"
+                      type="button"
+                      variant="secondary"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        stop();
+                      }}
+                      className="shrink-0 rounded-full"
+                    >
+                      <PauseIcon
+                        size={20}
+                        className="text-secondary-foreground fill-text-secondary-foreground"
+                      />
+                    </Button>
+                  ) : (
+                    <Button
+                      type="submit"
+                      size="icon"
+                      className="shrink-0 rounded-full pl-0.5"
+                      disabled={isEditing}
+                    >
+                      <ChevronRight size={26} className="text-muted" />
+                    </Button>
+                  )}
                 </div>
               </form>
             )

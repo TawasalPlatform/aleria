@@ -77,8 +77,6 @@ export type MessageChunk = {
   role: string;
 };
 
-export type Attached = { name: string; link: string };
-
 export interface SocketData {
   userId: string;
   user: User;

@@ -6,7 +6,6 @@ import {
 import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { Message } from "@/types/common";
 import {
-  Attached,
   ChatKind,
   ExtendedMessage,
   MessageChunk,
@@ -60,7 +59,6 @@ export const useChat = ({
   const [messages, setMessages] =
     useState<DbOrClientMessage[]>(initialMessages);
 
-  const [attached, setAttached] = useState<Attached[]>([]);
   const { socket, isConnected } = useSocket();
 
   useEffect(() => {
@@ -169,13 +167,11 @@ export const useChat = ({
         feed,
         teamId,
         chatKind,
-        attached,
       };
-      console.log({ attached });
+
       socket?.emit("message_send", payload);
-      setAttached([]);
     },
-    [model, feed, teamId, chatKind, attached, socket],
+    [chatId, model, socket, feed, teamId],
   );
 
   const handleSubmit = useCallback(
@@ -194,7 +190,7 @@ export const useChat = ({
       setMessages(newMessages);
       send(message);
     },
-    [chatId, messages, model, send, userId],
+    [messages, send, userId],
   );
 
   const stop = useCallback(() => {
@@ -209,7 +205,5 @@ export const useChat = ({
     stop,
     isLoading,
     setMessages,
-    attached,
-    setAttached,
   };
 };

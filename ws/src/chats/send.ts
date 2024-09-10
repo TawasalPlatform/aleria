@@ -1,5 +1,4 @@
 import {
-  Attached,
   getChatMessages,
   getFeed,
   getTeamMessages,
@@ -17,7 +16,7 @@ import { SocketClient, io } from "../";
 import { extractActionCalls } from "../lib/extracts";
 import type { User } from "../socket";
 
-type Request = {
+type Props = {
   id?: string | null;
   chatId: string | null | undefined;
   content: string;
@@ -29,7 +28,6 @@ type Request = {
   chatKind?: ChatKind | null;
   user: User;
   socket: SocketClient;
-  attached?: Attached[];
 };
 
 export const onMessageSend =
@@ -58,7 +56,7 @@ export async function getMessages(
   }
 }
 
-export async function sendMessage(request: Request) {
+export async function sendMessage(request: Props) {
   const {
     chatId = null,
     content,
@@ -68,7 +66,6 @@ export async function sendMessage(request: Request) {
     chatKind,
     user,
     socket,
-    attached,
   } = request;
 
   const ulogger = wsLogger(user) as Logger;
@@ -111,7 +108,6 @@ export async function sendMessage(request: Request) {
     })),
     message: { role, content },
     chatKind,
-    attached,
     chatId,
     userId: user.id,
   });
