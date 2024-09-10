@@ -10,6 +10,7 @@ import { open_file } from "@aleria/actions/src/dataroom/open_file";
 import { prepare_download } from "@aleria/actions/src/dataroom/prepare_download";
 import { rename_file } from "@aleria/actions/src/dataroom/rename_file";
 import { draft_email } from "@aleria/actions/src/draft_email";
+import { generate_chart } from "@aleria/actions/src/generate_chart";
 import { generate_image } from "@aleria/actions/src/generate_image";
 import { generate_video } from "@aleria/actions/src/generate_video";
 import { load_url } from "@aleria/actions/src/load_url";
@@ -43,6 +44,7 @@ const actions = {
   open_file,
   prepare_download,
   rename_file,
+  generate_chart,
 } as const;
 
 export type Action = keyof typeof actions;
