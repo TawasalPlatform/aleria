@@ -46,31 +46,32 @@ ingest.post("/", async (c) => {
         console.log(pool.stats());
 
         const entry = { path, etag, versionId, name, kind: "file" };
+        if (!defaultPath) {
+          const segments = path.split("/").slice(1);
+          let currentPath = `${userId}/`;
 
-        const segments = path.split("/").slice(1);
-        let currentPath = `${userId}/`;
+          for (const segment of segments) {
+            currentPath += segment;
+            if (path !== currentPath && !processed.includes(currentPath)) {
+              const parentName = currentPath.split("/").slice(-1)[0];
+              processed.push(currentPath);
 
-        for (const segment of segments) {
-          currentPath += segment;
-          if (path !== currentPath && !processed.includes(currentPath)) {
-            const parentName = currentPath.split("/").slice(-1)[0];
-            processed.push(currentPath);
+              const folderEntry = {
+                path: currentPath,
+                kind: "folder",
+                name: parentName,
+                etag: "",
+                versionId: versionId,
+              };
 
-            const folderEntry = {
-              path: currentPath,
-              kind: "folder",
-              name: parentName,
-              etag: "",
-              versionId: versionId,
-            };
-
-            await ingestFilesJob.invoke({
-              userId,
-              chatId,
-              files: [folderEntry],
-            });
+              await ingestFilesJob.invoke({
+                userId,
+                chatId,
+                files: [folderEntry],
+              });
+            }
+            currentPath += "/";
           }
-          currentPath += "/";
         }
 
         await ingestFilesJob.invoke({
