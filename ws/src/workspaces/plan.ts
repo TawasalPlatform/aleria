@@ -99,16 +99,21 @@ export const onPlanSave =
     };
 
     if (steps) {
-      if (!strategy) {
-        await db.insert(stepsSchema).values(
-          steps.map(({ details, name }, i) => ({
-            details,
-            name,
+      steps.map(async (step, index) => {
+        await db
+          .insert(stepsSchema)
+          .values({
+            id: step?.id,
+            details: step.details,
+            name: step.name,
             workspaceId,
-            order: i + 1,
-          })),
-        );
-      }
+            order: index + 1,
+          })
+          .onConflictDoUpdate({
+            target: stepsSchema.id,
+            set: { ...step, order: index + 1 },
+          });
+      });
 
       io.in(`user-${user.id}`).socketsJoin(`workspace-${workspaceId}`);
 
