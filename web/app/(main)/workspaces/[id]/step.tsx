@@ -102,7 +102,7 @@ export function StepCollapsible({
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),
     }),
-    canDrag: () => workspace.steps.length < 1,
+    canDrag: () => workspace.steps.length < 1 || !!workspace?.strategyId,
   });
 
   drag(drop(ref));
