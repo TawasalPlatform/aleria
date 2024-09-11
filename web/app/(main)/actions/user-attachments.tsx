@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export const UserAttachments = ({ attachments }: { attachments: string[] }) => {
   return (
-    <div className="flex items-center gap-2 px-1 pt-2">
+    <div className="ml-auto flex items-center gap-2 px-1 pt-2">
       <div className="rounded-3xl">
         <Image
           className="rounded-xl"
