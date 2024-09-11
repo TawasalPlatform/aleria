@@ -16,7 +16,7 @@ import { SocketClient, io } from "../";
 import { extractActionCalls } from "../lib/extracts";
 import type { User } from "../socket";
 
-type Props = {
+type Request = {
   id?: string | null;
   chatId: string | null | undefined;
   content: string;
@@ -28,6 +28,7 @@ type Props = {
   chatKind?: ChatKind | null;
   user: User;
   socket: SocketClient;
+  attachments?: string[];
 };
 
 export const onMessageSend =
@@ -56,7 +57,7 @@ export async function getMessages(
   }
 }
 
-export async function sendMessage(request: Props) {
+export async function sendMessage(request: Request) {
   const {
     chatId = null,
     content,
@@ -66,6 +67,7 @@ export async function sendMessage(request: Props) {
     chatKind,
     user,
     socket,
+    attachments,
   } = request;
 
   const ulogger = wsLogger(user) as Logger;
@@ -101,12 +103,28 @@ export async function sendMessage(request: Props) {
     emit("message_new", message);
   }
 
+  if (attachments && attachments.length > 0) {
+    const attachMessage = {
+      id: nanoid(),
+      chatId,
+      teamId,
+      role: "user_attachments",
+      userId: user.id,
+      content: JSON.stringify({ attachments }),
+    };
+
+    const [message] = await upsertMessage(attachMessage);
+
+    emit("message_new", message);
+  }
+
   const messagesByChatKind = await getMessagesByChatKind({
     messages: messages.map(({ content, role }) => ({
       role,
       content: content!,
     })),
     message: { role, content },
+    attachments,
     chatKind,
     chatId,
     userId: user.id,

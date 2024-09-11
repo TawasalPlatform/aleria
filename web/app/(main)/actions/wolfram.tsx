@@ -27,9 +27,7 @@ export const WolframAlpha = ({
         loadingTitle={loadingTitle}
         resultTitle={resultTitle}
         error={result?.error}
-        resultIcon={
-          FunctionSquare as React.ComponentType<{ size: number }> | null
-        }
+        resultIcon={FunctionSquare}
       />
     </div>
   );

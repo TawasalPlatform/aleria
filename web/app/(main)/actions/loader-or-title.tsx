@@ -1,11 +1,13 @@
 import { cn } from "@/lib/utils";
-import { Check, ChevronRight, Loader2 } from "lucide-react";
+import { Check, ChevronRight, Loader2, LucideProps } from "lucide-react";
+import { ForwardRefExoticComponent } from "react";
 
 type Props = {
   isLoading?: boolean;
   loadingTitle: string;
   resultTitle?: string;
-  resultIcon?: React.ComponentType<{ size: number }> | null;
+  resultIcon?: ForwardRefExoticComponent<LucideProps> | null;
+  resultClassName?: string;
   error?: string;
 };
 
@@ -14,6 +16,7 @@ export function LoaderOrTitle({
   loadingTitle,
   resultTitle,
   resultIcon,
+  resultClassName,
   error,
 }: Props) {
   const className = cn(
@@ -46,7 +49,7 @@ export function LoaderOrTitle({
 
   if (!isLoading && resultTitle) {
     return (
-      <p className={className}>
+      <p className={cn(className, resultClassName)}>
         <Icon size={20} className="shrink-0" /> {resultTitle}
       </p>
     );

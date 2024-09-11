@@ -1,4 +1,5 @@
 export const whitelist = [
+  "motsar@protonmail.com",
   "mshaldzhiian@gmail.com",
   "kskirzha@edu.hse.ru",
   "kioltk@gmail.com",

@@ -11,6 +11,7 @@ import ingest from "@aleria/jobs/src/routes/ingest";
 import { summarize } from "@aleria/jobs/src/routes/summarize";
 
 import "@aleria/jobs/src/jobs";
+import images from "@aleria/jobs/src/routes/images";
 
 const app = new Hono();
 //@ts-expect-error idk
@@ -44,6 +45,7 @@ app.route("/chunks", chunks);
 app.route("/audio", audio);
 app.route("/summarize", summarize);
 app.route("/generic", generic);
+app.route("/images", images);
 
 serve(
   {

@@ -17,7 +17,9 @@ export { SearchSource as search } from "./search-source";
 export { Grid as sql_query } from "./sql-query/grid";
 export { Streaming as start_streaming } from "./stream";
 export { Summary as summary } from "./summary";
+export { UserAttachments as user_attachments } from "./user-attachments";
 export { VideoChunk as generate_video } from "./video";
+export { Vision as vision } from "./vision";
 export { WolframAlpha as wolfram } from "./wolfram";
 
 const className =
