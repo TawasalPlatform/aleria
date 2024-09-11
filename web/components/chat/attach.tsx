@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/tooltip";
 import { Attachment } from "@/lib/chat/use-chat";
 import logger from "@/lib/logger";
-import { ImageIcon } from "lucide-react";
+import useServerAction from "@/lib/useServerAction";
+import { ImageIcon, Loader2 } from "lucide-react";
 import {
   ChangeEvent,
   Dispatch,
@@ -27,6 +28,7 @@ export function Attach({
   update: Dispatch<SetStateAction<Attachment[]>>;
 }) {
   const inputRef = useRef<HTMLInputElement>();
+  const [attach, isLoading] = useServerAction<FormData, string[]>(attachFiles);
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     if (!event.target.files) {
@@ -41,7 +43,7 @@ export function Attach({
       formData.append("files", file);
     }
 
-    const attachmentsResult = await attachFiles(formData);
+    const attachmentsResult = (await attach(formData)) || [];
 
     update(
       attachmentsResult.map((name, i) => ({
@@ -63,9 +65,15 @@ export function Attach({
               type="button"
               asChild
             >
-              <Label htmlFor="dataset" className="cursor-pointer">
-                <ImageIcon size={18} />
-              </Label>
+              {isLoading ? (
+                <Label>
+                  <Loader2 className="text-primary animate-spin" size={18} />
+                </Label>
+              ) : (
+                <Label htmlFor="dataset" className="cursor-pointer">
+                  <ImageIcon size={18} />
+                </Label>
+              )}
             </Button>
           </TooltipTrigger>
           <TooltipContent>
