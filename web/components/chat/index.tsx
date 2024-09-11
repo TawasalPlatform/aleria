@@ -250,9 +250,21 @@ export function Chat({
       {user && (
         <div
           className={cn(
-            "bg-background/90 sticky bottom-0 left-0 right-0 z-50 w-full backdrop-blur-sm md:bg-inherit md:backdrop-blur-none",
+            "sticky bottom-0 z-50 flex w-full flex-col items-center",
           )}
         >
+          <Button
+            className={cn(
+              "hover:text-primary text-muted-foreground/50 invisible h-8 rounded-full border-0 bg-transparent hover:bg-transparent",
+              !isBottom && "visible",
+            )}
+            variant="outline"
+            size="icon"
+            type="button"
+            onClick={scrollToEnd}
+          >
+            <ChevronDown size={20} />
+          </Button>
           {!isSelecting ? (
             !noTextarea && (
               <form
@@ -263,24 +275,11 @@ export function Chat({
                   }
                 }}
                 className={cn(
-                  "relative left-1/2 flex -translate-x-1/2 transform flex-col items-center p-2",
+                  "bg-background relative flex w-full flex-col items-center px-2 pb-5 pt-2 sm:bg-inherit sm:pb-2 sm:pt-0",
                   noContainer ? "w-full px-4" : "max-w-prose",
                 )}
               >
-                <Button
-                  className={cn(
-                    "hover:text-primary text-muted-foreground/50 invisible z-10 h-8 rounded-full border-0 bg-transparent hover:bg-transparent",
-                    !isBottom && "visible",
-                  )}
-                  variant="outline"
-                  size="icon"
-                  type="button"
-                  onClick={scrollToEnd}
-                >
-                  <ChevronDown size={20} />
-                </Button>
-
-                <div className="bg-background focus-within:border-primary w-full rounded-3xl border px-1">
+                <div className="focus-within:border-primary bg-background w-full rounded-3xl border px-1">
                   {attachments.length > 0 && (
                     <div className="flex items-center gap-2 px-2 pt-2">
                       {attachments.map(({ name, preview }) => (
@@ -309,7 +308,7 @@ export function Chat({
 
                     <AutoTextarea
                       placeholder="what do you want to share with me?"
-                      className="w-full border-none bg-transparent px-0"
+                      className="w-full border-none px-0"
                       rows={1}
                       autoFocus={noAutoFocus ? false : true}
                       name="message"
@@ -324,7 +323,7 @@ export function Chat({
                           e.preventDefault();
                           stop();
                         }}
-                        className="mb-1 shrink-0 rounded-full pl-0.5"
+                        className="shrink-0 rounded-full pl-0.5"
                       >
                         <PauseIcon
                           size={20}
@@ -346,14 +345,14 @@ export function Chat({
               </form>
             )
           ) : (
-            <div className="bg-background border-border/50 border-t py-3">
+            <div className="border-border/50 bg-background w-full border-t p-2 pb-5 sm:pb-2">
               <div
                 className={cn(
-                  "grid grid-cols-3 items-center",
+                  "flex items-center justify-between",
                   !noContainer && "md:container",
                 )}
               >
-                <div className="-ml-4 flex items-center gap-2">
+                <div className="flex items-center gap-2">
                   <Alert
                     btn={
                       <Button
@@ -376,6 +375,7 @@ export function Chat({
                   {feed && (
                     <Button
                       variant="ghost"
+                      disabled={ids.length < 1}
                       className="group flex items-center gap-1 align-middle"
                       onClick={async () => {
                         await updateMemory(user.id, ids);
@@ -389,10 +389,8 @@ export function Chat({
                     </Button>
                   )}
                 </div>
-                <p className="text-muted-foreground text-center text-sm">
-                  {ids.length > 0 && <>{ids.length} messages selected</>}
-                </p>
-                <div className="-mr-4 flex justify-end text-right">
+
+                <div className="flex items-center gap-2">
                   <Button
                     variant="ghost"
                     className="group flex items-center gap-1 align-middle"

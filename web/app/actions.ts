@@ -40,7 +40,7 @@ export async function attachFiles(formData: FormData): Promise<string[]> {
 
     await Promise.all(
       files.map(async (file) => {
-        const filePath = `${file.name}-${nanoid(32)}`;
+        const filePath = `${nanoid(32)}-${file.name}`;
 
         await uploadObjectFile({
           bucket: "images",
