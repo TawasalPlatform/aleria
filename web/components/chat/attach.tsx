@@ -61,7 +61,7 @@ export function Attach({
             <Button
               size="icon"
               variant="ghost"
-              className="hover:text-primary text-muted-foreground shrink-0 rounded-full hover:bg-inherit"
+              className="hover:text-primary text-muted-foreground mb-1 shrink-0 rounded-full hover:bg-inherit"
               type="button"
               asChild
             >

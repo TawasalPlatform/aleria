@@ -275,7 +275,7 @@ export function Chat({
                   }
                 }}
                 className={cn(
-                  "bg-background relative flex w-full flex-col items-center px-2 pb-5 pt-2 sm:bg-inherit sm:pb-2 sm:pt-0",
+                  "bg-background relative flex w-full flex-col px-2 pb-5 pt-2 sm:bg-inherit sm:pb-2 sm:pt-0",
                   noContainer ? "w-full px-4" : "max-w-prose",
                 )}
               >
@@ -303,7 +303,7 @@ export function Chat({
                       ))}
                     </div>
                   )}
-                  <div className="flex w-full items-center">
+                  <div className="flex w-full items-end">
                     <Attach update={setAttachments} />
 
                     <AutoTextarea
@@ -323,7 +323,7 @@ export function Chat({
                           e.preventDefault();
                           stop();
                         }}
-                        className="shrink-0 rounded-full pl-0.5"
+                        className="mb-1 shrink-0 rounded-full"
                       >
                         <PauseIcon
                           size={20}
@@ -334,7 +334,7 @@ export function Chat({
                       <Button
                         type="submit"
                         size="icon"
-                        className="shrink-0 rounded-full pl-0.5"
+                        className="mb-1 shrink-0 rounded-full pl-0.5"
                         disabled={isEditing}
                       >
                         <ChevronRight size={26} className="text-muted" />

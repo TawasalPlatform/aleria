@@ -52,7 +52,8 @@ export const MessageBox = ({
         <div
           className={cn(
             "prose prose-slate dark:prose-invert bg-muted/50 rounded-3xl px-3 py-2",
-            isUser && "bg-primary text-primary-foreground whitespace-pre-wrap",
+            isUser &&
+              "bg-primary text-primary-foreground overflow-x-auto whitespace-pre-wrap",
             className,
           )}
         >
