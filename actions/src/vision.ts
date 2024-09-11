@@ -14,10 +14,10 @@ type Result = {
 export const vision = createAction<Params, Result>({
   name: "vision",
   prompt:
-    "Vision capabilites, When you encounter user_attachments role call this function with full string from array",
+    "Vision capabilites, When you encounter user_attachments role call this function with image_url, alternatively if some url contains image also call this function",
   schema: {
     query: "query",
-    image_url: "url",
+    image_url: "image_url",
   },
 
   action: async function (payload) {
@@ -43,7 +43,7 @@ export const vision = createAction<Params, Result>({
                     {
                       type: "image_url",
                       image_url: {
-                        url: `${process.env.NEXT_PUBLIC_JOBS_API_URL}/images/${encodeURIComponent(params.image_url)}`,
+                        url: params.image_url,
                       },
                     },
                     { type: "text", text: params.query },
