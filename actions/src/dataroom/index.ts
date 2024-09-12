@@ -1,3 +1,4 @@
+import { draft_email } from "@/draft_email";
 import { copy_file } from "@aleria/actions/src/dataroom/copy_file";
 import { create_folder } from "@aleria/actions/src/dataroom/create_folder";
 import { delete_file } from "@aleria/actions/src/dataroom/delete_file";
@@ -68,6 +69,7 @@ export async function getDataroomActionsPrompt(chatId: string) {
     rules,
     retrieve.definition,
     sql_query.definition,
+    draft_email.definition,
     sqlSources,
     delete_file.definition,
     list_files.definition,
