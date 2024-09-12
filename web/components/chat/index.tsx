@@ -308,7 +308,7 @@ export function Chat({
 
                     <AutoTextarea
                       placeholder="what do you want to share with me?"
-                      className="w-full border-none px-0"
+                      className="placeholder:text-muted-foreground/60 w-full border-none px-0"
                       rows={1}
                       autoFocus={noAutoFocus ? false : true}
                       name="message"

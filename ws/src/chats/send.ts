@@ -97,7 +97,6 @@ export async function sendMessage(request: Request) {
 
   if (message.role === "user" && message.userId) {
     const user = await getUserById(message.userId);
-
     emit("message_new", { ...message, user });
   } else {
     emit("message_new", message);
