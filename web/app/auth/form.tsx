@@ -67,7 +67,6 @@ export function AuthForm({
                 autoCapitalize="none"
                 autoComplete="email"
                 autoCorrect="off"
-                minLength={8}
               />
               <>
                 <Label className="sr-only" htmlFor="password">
@@ -81,7 +80,6 @@ export function AuthForm({
                     type={passwordVisible ? "text" : "password"}
                     autoCapitalize="none"
                     autoCorrect="off"
-                    minLength={8}
                   />
                   <button
                     type="button"
