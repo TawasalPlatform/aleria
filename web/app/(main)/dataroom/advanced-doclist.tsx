@@ -13,6 +13,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useSocket } from "@/lib/socket/client";
 import { cn, copyToClipboard } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
 import { sortBy } from "lodash";
@@ -22,6 +23,7 @@ import {
   ChevronRight,
   Copy,
   Pen,
+  RefreshCw,
   UserPlus2,
   X,
 } from "lucide-react";
@@ -48,6 +50,7 @@ type Props = {
 };
 
 function File({ node, chatId, userId }: Props) {
+  const socket = useSocket();
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const { doc } = node;
 
@@ -58,6 +61,10 @@ function File({ node, chatId, userId }: Props) {
       editDocumentName(name, doc.id, userId);
     }
     setIsEditing(false);
+  }
+
+  function syncDatabase() {
+    socket.socket?.emit("dataroom_sync_database", { id: doc.id });
   }
 
   const handleEdit = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
@@ -124,32 +131,44 @@ function File({ node, chatId, userId }: Props) {
                   {doc.name}
                 </button>
               </PopoverTrigger>
-              <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                  onClick={(e) => handleEdit(e)}
-                >
-                  <Pen size={14} />
-                </Button>
-
-                <Alert
-                  btn={
+              {doc.userId == userId && (
+                <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
+                  {doc.kind == "sqlconnection" && (
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
+                      className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                      onClick={() => syncDatabase()}
                     >
-                      <X size={18} />
+                      <RefreshCw size={14} />
                     </Button>
-                  }
-                  title="Do you want to delete this file?"
-                  onAccept={async () =>
-                    await deleteDocument(doc.id, chatId, userId)
-                  }
-                />
-              </div>
+                  )}
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                    onClick={(e) => handleEdit(e)}
+                  >
+                    <Pen size={14} />
+                  </Button>
+
+                  <Alert
+                    btn={
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
+                      >
+                        <X size={18} />
+                      </Button>
+                    }
+                    title="Do you want to delete this file?"
+                    onAccept={async () =>
+                      await deleteDocument(doc.id, chatId, userId)
+                    }
+                  />
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -2,6 +2,9 @@ import { Logger } from "@/logger";
 import { User } from "@/socket";
 import { db, docs, nanoid } from "@aleria/db";
 import * as clickhouse from "@aleria/db/clickhouse";
+import { getPublicConnectionString } from "@aleria/db/clickhouse";
+import invoke from "@aleria/jobs/src/invoke";
+import { and, eq } from "drizzle-orm";
 import { SocketClient } from "..";
 
 export const onDataroomCreateDatabase =
@@ -39,16 +42,15 @@ export const onDataroomCreateDatabase =
     socket.emit("revalidate", `/dataroom/${payload.chatId}`);
   };
 
-function getPublicConnectionString(
-  user: string,
-  password: string,
-  database: string,
-) {
-  const connection = new URL(process.env.CLICKHOUSE_PUBLIC_URL!);
-
-  connection.username = user;
-  connection.password = password;
-  connection.pathname = database;
-
-  return connection.toString();
-}
+export const onDataroomSyncDatabase =
+  (user: User, logger: Logger, socket: SocketClient) =>
+  async (payload: { id: string }) => {
+    const database = await db.query.docs.findFirst({
+      where: and(eq(docs.id, payload.id), eq(docs.userId, user.id)),
+    });
+    if (!database) {
+      logger.error("Connection is not found");
+      return;
+    }
+    invoke.clickhouseRefreshConnection({ docId: database.id });
+  };

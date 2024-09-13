@@ -297,6 +297,8 @@ export interface ClientToServerEvents {
     defaultPath: string | null | undefined;
   }) => void;
 
+  dataroom_sync_database: (payload: { id: string }) => void;
+
   workspace_execute_step: (payload: {
     workspaceId: string;
     chatId?: string;

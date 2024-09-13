@@ -5,7 +5,10 @@ import { onAbort } from "@/chats/abort";
 import { onBlockGenerate } from "./books/generate";
 import { onChatDeleted } from "./chats/delete";
 import { onMessageSend } from "./chats/send";
-import { onDataroomCreateDatabase } from "./dataroom/database";
+import {
+  onDataroomCreateDatabase,
+  onDataroomSyncDatabase,
+} from "./dataroom/database";
 import { wsLogger, type Logger } from "./logger";
 import { onChatCleared } from "./messages/clear";
 import { onMessageEdited } from "./messages/edit";
@@ -50,6 +53,10 @@ function onConnection(socket: SocketClient) {
   socket.on(
     "dataroom_create_database",
     onDataroomCreateDatabase(user, ulogger, socket),
+  );
+  socket.on(
+    "dataroom_sync_database",
+    onDataroomSyncDatabase(user, ulogger, socket),
   );
 
   socket.on("workspace_plan", onPlan(user, ulogger));
