@@ -52,8 +52,8 @@ export async function signUp(
   const salt = genSaltSync(10);
   const hash = hashSync(password, salt);
 
-  if (email?.length < 8 || password?.length < 8) {
-    return { status: "error", message: "Minimal credentials length is 8" };
+  if (email?.length < 1 || password?.length < 1) {
+    return { status: "error", message: "Invalid credentials" };
   }
 
   if (user) {
