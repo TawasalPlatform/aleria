@@ -41,7 +41,7 @@ export const onForwardMessages =
             await db.insert(messages).values({
               id: nanoid(),
               role: message?.role,
-              content: message?.role,
+              content: message?.content,
               chatId: null,
               userId: user.id,
               forwardedFromChatId: chatId || "feed",
@@ -52,7 +52,7 @@ export const onForwardMessages =
             await db.insert(messages).values({
               id: nanoid(),
               role: message?.role,
-              content: message?.role,
+              content: message?.content,
               chatId: forwardTo,
               userId: user.id,
               forwardedFromChatId: chatId || "feed",

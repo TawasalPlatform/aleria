@@ -3,10 +3,8 @@
 import { Alert } from "@/components/chat/alert";
 import { Button } from "@/components/ui/button";
 import {
-  Ban,
   Calendar,
   CheckCircle2,
-  ChevronRight,
   Folder,
   Forward,
   Loader2,
@@ -25,7 +23,6 @@ import { useSocket } from "@/lib/socket/client";
 import { Chat, User } from "@aleria/db";
 import { DropdownMenuSeparator } from "@radix-ui/react-dropdown-menu";
 import { useContext } from "react";
-import { pendingBadge } from "../header";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,13 +41,6 @@ type Props = {
   feed: boolean | undefined;
   messages: DbOrClientMessage[];
   chat?: Chat;
-};
-
-const IconByStatus = {
-  pending: pendingBadge,
-  completed: <ChevronRight size={14} />,
-  failed: <Ban size={14} className="text-red-500" />,
-  executing: <Loader2 size={14} className="text-primary animate-spin" />,
 };
 
 export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
@@ -148,22 +138,27 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
                   <DropdownMenuSubTrigger>workspaces</DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                      {workspaces?.map((workspace) => {
-                        const icon = workspace?.status
-                          ? IconByStatus[workspace?.status]
-                          : null;
-
-                        return (
-                          <DropdownMenuItem
-                            key={workspace?.id}
-                            className="flex max-w-[250px] items-center gap-2"
-                            onClick={() => forward(workspace?.id)}
-                          >
-                            <span className="mr-3 text-center">{icon}</span>
-                            {workspace?.name?.slice(0, 100)}
-                          </DropdownMenuItem>
-                        );
-                      })}
+                      {workspaces
+                        ?.filter(
+                          (workspace) => workspace?.status === "executing",
+                        )
+                        ?.map((workspace) => {
+                          return (
+                            <DropdownMenuItem
+                              key={workspace?.id}
+                              className="flex max-w-[250px] items-center gap-2"
+                              onClick={() => forward(workspace?.id)}
+                            >
+                              <span className="mr-3 text-center">
+                                <Loader2
+                                  size={14}
+                                  className="text-primary animate-spin"
+                                />
+                              </span>
+                              {workspace?.name?.slice(0, 100)}
+                            </DropdownMenuItem>
+                          );
+                        })}
                     </DropdownMenuSubContent>
                   </DropdownMenuPortal>
                 </DropdownMenuSub>
