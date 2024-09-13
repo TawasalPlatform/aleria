@@ -39,21 +39,23 @@ export const onForwardMessages =
         if (forwardTo === "feed") {
           forwarded.map(async (message) => {
             await db.insert(messages).values({
-              ...message,
               id: nanoid(),
+              role: message?.role,
+              content: message?.role,
               chatId: null,
               userId: user.id,
-              forwarded_from: chatId || "feed",
+              forwardedFromChatId: chatId || "feed",
             });
           });
         } else {
           forwarded.map(async (message) => {
             await db.insert(messages).values({
-              ...message,
               id: nanoid(),
+              role: message?.role,
+              content: message?.role,
               chatId: forwardTo,
               userId: user.id,
-              forwarded_from: chatId || "feed",
+              forwardedFromChatId: chatId || "feed",
             });
           });
         }

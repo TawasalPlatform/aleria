@@ -11,8 +11,9 @@ import {
   steps,
   teams,
   users,
-  workspaceStrategies,
   workspaces,
+  workspaceStatus,
+  workspaceStrategies,
 } from "./schema";
 
 export type Menu = "workspaces" | "dataroom" | "calendar" | "notes" | "books";
@@ -42,6 +43,7 @@ export type StrippedDoc = Omit<Doc, "embedding" | "rawData">;
 
 export type DocKind = (typeof docKind.enumValues)[number];
 export type ChatKind = (typeof chatKind.enumValues)[number];
+export type WorkspaceStatus = (typeof workspaceStatus.enumValues)[number];
 
 export type Model =
   | "aleria"

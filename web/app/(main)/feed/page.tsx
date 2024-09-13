@@ -1,4 +1,4 @@
-import { getMe } from "@/app/actions";
+import { getMe, getWorkspacesList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
 import { getChats, getFeed } from "@aleria/db";
@@ -7,6 +7,7 @@ export default async function Feed() {
   const user = await getMe();
   const messages = await getFeed(user.id);
   const chatList = await getChats(user.id);
+  const workspaces = await getWorkspacesList();
 
   return (
     <>
@@ -17,6 +18,7 @@ export default async function Feed() {
           feed
           initialMessages={messages}
           chatList={chatList}
+          workspaces={workspaces}
           hints={[
             {
               title: "what is aleria v8",

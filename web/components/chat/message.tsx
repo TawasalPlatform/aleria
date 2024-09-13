@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Circle,
   Copy,
+  Forward,
   Pencil,
   RefreshCcw,
   Trash,
@@ -88,7 +89,7 @@ type Props = {
   timestamp?: string;
   me?: User;
   setMessages: React.Dispatch<React.SetStateAction<DbOrClientMessage[]>>;
-  forwarded_from?: string | null;
+  forwardedFromChatId?: string | null;
 };
 
 const remarkPlugins = [
@@ -135,7 +136,7 @@ export function Message({
   timestamp,
   me,
   setMessages,
-  forwarded_from,
+  forwardedFromChatId,
 }: Props) {
   const { socket } = useSocket();
   const contentWithoutActions = extractResponseWithoutActions(content).trim();
@@ -222,7 +223,7 @@ export function Message({
           <div
             className={cn(
               "relative flex items-center gap-2",
-              forwarded_from &&
+              forwardedFromChatId &&
                 !isSelecting &&
                 "border-primary border-l-2 pl-1",
             )}
@@ -280,16 +281,16 @@ export function Message({
                   {contentWithoutActions.length > 0 && (
                     <ContextMenu>
                       <ContextMenuTrigger className="flex flex-col">
-                        {forwarded_from && (
+                        {forwardedFromChatId && (
                           <Link
                             href={
-                              forwarded_from === "feed"
+                              forwardedFromChatId === "feed"
                                 ? "/feed"
-                                : `/chats/${forwarded_from}`
+                                : `/chats/${forwardedFromChatId}`
                             }
                             className={cn("text-primary mb-1 ml-1 text-sm")}
                           >
-                            Forwarded from {forwarded_from}
+                            Forwarded from {forwardedFromChatId}
                           </Link>
                         )}
                         <MessageBox
@@ -341,15 +342,21 @@ export function Message({
                           Delete
                         </ContextMenuItem>
                         <ContextMenuSeparator />
+
                         {role !== "user" && (
                           <>
                             <ContextMenuItem onClick={() => reload()}>
                               <RefreshCcw size={14} className="mr-2" />
                               Regenerate
                             </ContextMenuItem>
-                            <ContextMenuSeparator />
                           </>
                         )}
+                        <ContextMenuItem onClick={() => onSelect(id)}>
+                          <Forward size={14} className="mr-2" />
+                          Forward
+                        </ContextMenuItem>
+                        <ContextMenuSeparator />
+
                         <ContextMenuItem onClick={() => onSelect(id)}>
                           <CheckCircle2 size={14} className="mr-2" />
                           Select

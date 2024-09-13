@@ -2,15 +2,30 @@
 
 import { Alert } from "@/components/chat/alert";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Forward, Minimize2, Trash2, X } from "lucide-react";
+import {
+  Ban,
+  Calendar,
+  CheckCircle2,
+  ChevronRight,
+  Forward,
+  Loader2,
+  Minimize2,
+  Star,
+  StarOff,
+  Folder,
+  Trash2,
+  X,
+} from "lucide-react";
 
 import { updateMemory } from "@/app/(main)/notes/actions";
 import { whitelist } from "@/app/auth/whitelist";
 import { SelectContext } from "@/lib/chat/select";
 import { DbOrClientMessage } from "@/lib/chat/use-chat";
 import { useSocket } from "@/lib/socket/client";
-import { Chat, User } from "@aleria/db";
+import { Chat, User, Workspace } from "@aleria/db";
+import { DropdownMenuSeparator } from "@radix-ui/react-dropdown-menu";
 import { useContext } from "react";
+import { pendingBadge } from "../header";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,7 +33,6 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuPortal,
-  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -31,6 +45,14 @@ type Props = {
   feed: boolean | undefined;
   chatList?: Chat[];
   messages: DbOrClientMessage[];
+  workspaces?: Workspace[];
+};
+
+const IconByStatus = {
+  pending: pendingBadge,
+  completed: <ChevronRight size={14} />,
+  failed: <Ban size={14} className="text-red-500" />,
+  executing: <Loader2 size={14} className="text-primary animate-spin" />,
 };
 
 export const SelectPanel = ({
@@ -39,6 +61,7 @@ export const SelectPanel = ({
   feed,
   chatList,
   messages,
+  workspaces,
 }: Props) => {
   const { ids, cancel, selectMsgAll } = useContext(SelectContext);
   const { socket } = useSocket();
@@ -133,18 +156,22 @@ export const SelectPanel = ({
                   <DropdownMenuSubTrigger>workspaces</DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                      <DropdownMenuSeparator />
-                      {chatList
-                        ?.filter((chat) => chat.kind === "workspace")
-                        ?.map(({ id, name }) => (
+                      {workspaces?.map((workspace) => {
+                        const icon = workspace?.status
+                          ? IconByStatus[workspace?.status]
+                          : null;
+
+                        return (
                           <DropdownMenuItem
-                            key={id}
-                            className="max-w-[300px]"
-                            onClick={() => forward(id)}
+                            key={workspace?.id}
+                            className="flex max-w-[250px] items-center gap-2"
+                            onClick={() => forward(workspace?.id)}
                           >
-                            {name?.slice(0, 100)}
+                            <span className="mr-3 text-center">{icon}</span>
+                            {workspace?.name?.slice(0, 100)}
                           </DropdownMenuItem>
-                        ))}
+                        );
+                      })}
                     </DropdownMenuSubContent>
                   </DropdownMenuPortal>
                 </DropdownMenuSub>
@@ -156,16 +183,15 @@ export const SelectPanel = ({
                   <DropdownMenuSubTrigger>data room</DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                      <DropdownMenuSeparator />
                       {chatList
                         ?.filter((chat) => chat.kind === "dataroom")
                         ?.map(({ id, name }) => (
                           <DropdownMenuItem
                             key={id}
-                            className="max-w-[300px]"
+                            className="flex max-w-[250px] items-center gap-2"
                             onClick={() => forward(id)}
                           >
-                            {name?.slice(0, 100)}
+                            <Folder size={16} /> {name?.slice(0, 100)}
                           </DropdownMenuItem>
                         ))}
                     </DropdownMenuSubContent>
@@ -178,16 +204,15 @@ export const SelectPanel = ({
                   <DropdownMenuSubTrigger>calendar</DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                      <DropdownMenuSeparator />
                       {chatList
                         ?.filter((chat) => chat.kind === "meeting")
                         ?.map(({ id, name }) => (
                           <DropdownMenuItem
                             key={id}
-                            className="max-w-[300px]"
+                            className="flex max-w-[250px] items-center gap-2"
                             onClick={() => forward(id)}
                           >
-                            {name?.slice(0, 100)}
+                            <Calendar size={16} /> {name?.slice(0, 100)}
                           </DropdownMenuItem>
                         ))}
                     </DropdownMenuSubContent>
@@ -200,16 +225,31 @@ export const SelectPanel = ({
                   <DropdownMenuSubTrigger>notes</DropdownMenuSubTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                      <DropdownMenuSeparator />
                       {chatList
-                        ?.filter((chat) => chat.kind === "notes")
+                        ?.filter(
+                          (chat) => chat.kind === "notes" && chat?.isPinned,
+                        )
                         ?.map(({ id, name }) => (
                           <DropdownMenuItem
                             key={id}
-                            className="max-w-[300px]"
+                            className="flex max-w-[250px] items-center gap-2"
                             onClick={() => forward(id)}
                           >
-                            {name?.slice(0, 100)}
+                            <Star size={16} /> {name?.slice(0, 100)}
+                          </DropdownMenuItem>
+                        ))}
+                      <DropdownMenuSeparator />
+                      {chatList
+                        ?.filter(
+                          (chat) => chat.kind === "notes" && !chat?.isPinned,
+                        )
+                        ?.map(({ id, name }) => (
+                          <DropdownMenuItem
+                            key={id}
+                            className="flex max-w-[250px] items-center gap-2"
+                            onClick={() => forward(id)}
+                          >
+                            <StarOff size={16} /> {name?.slice(0, 100)}
                           </DropdownMenuItem>
                         ))}
                     </DropdownMenuSubContent>
@@ -223,13 +263,12 @@ export const SelectPanel = ({
                     <DropdownMenuSubTrigger>books</DropdownMenuSubTrigger>
                     <DropdownMenuPortal>
                       <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
-                        <DropdownMenuSeparator />
                         {chatList
                           ?.filter((chat) => chat.kind === "books")
                           ?.map(({ id, name }) => (
                             <DropdownMenuItem
                               key={id}
-                              className="max-w-[300px]"
+                              className="flex max-w-[250px] items-center gap-2"
                               onClick={() => forward(id)}
                             >
                               {name?.slice(0, 100)}

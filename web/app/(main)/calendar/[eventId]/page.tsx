@@ -1,5 +1,5 @@
 import { DroApp } from "@/app/(main)/calendar/dro-app";
-import { getChat, getMe } from "@/app/actions";
+import { getChat, getMe, getWorkspacesList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
 import {
@@ -25,6 +25,7 @@ export default async function CalendarEvent({
   const docList = await getUserDocs(user.id);
   const chatDocs = await getChatDocs(event.chatId);
   const chatList = await getChats(user.id);
+  const workspaces = await getWorkspacesList();
 
   return (
     <main className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
@@ -49,6 +50,7 @@ export default async function CalendarEvent({
               initialMessages={initialMessages}
               noContainer
               chatList={chatList}
+              workspaces={workspaces}
             />
           </SelectProvider>
         )}
