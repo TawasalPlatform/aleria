@@ -1,6 +1,7 @@
 import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
 import { db, docs, StrippedDoc } from "@aleria/db";
+import { getPrivateConnectionString } from "@aleria/db/clickhouse";
 import { createClient } from "@clickhouse/client";
 import { format } from "date-fns";
 import { eq } from "drizzle-orm";
@@ -49,18 +50,6 @@ export const sql_query = createAction({
     }
   },
 });
-
-// replacing public clickhouse url to internal docker host
-function getPrivateConnectionString(publicURL: string) {
-  const base = new URL(process.env.CLICKHOUSE_URL!);
-  const destination = new URL(publicURL);
-
-  destination.host = base.host;
-  destination.port = base.port;
-  destination.protocol = base.protocol;
-
-  return destination.toString();
-}
 
 export function getSqlSources(docs: StrippedDoc[]) {
   const connectionsWithTables = docs

@@ -22,3 +22,5 @@ export const createDatabase = (database: string) =>
 
 export const grantAccess = (database: string, user: String) =>
   command(`GRANT ALL ON ${database}.* TO '${user}';`);
+
+export * from "./connections";

@@ -23,8 +23,8 @@
       "require": "./schema.ts"
     },
     "./clickhouse": {
-      "import": "./clickhouse.ts",
-      "require": "./clickhouse.ts"
+      "import": "./clickhouse/index.ts",
+      "require": "./clickhouse/index.ts"
     }
   },
   "types": "./index.ts",

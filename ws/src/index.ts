@@ -74,22 +74,22 @@ export const io = new WebSocketServer<
 startSocket(io);
 
 app.post("/send-event-user", async (c) => {
-  const { event, payload } = await c.req.json();
+  const { event, payload, userId } = await c.req.json();
 
   logger.debug("send-event-user", { event, payload });
 
-  io.to(`user-${payload?.userId}`).emit(event, payload);
+  io.to(`user-${userId}`).emit(event, payload);
   internalEmitter.emit(event, payload);
 
   return c.json({ status: "emitted" });
 });
 
 app.post("/send-event-chat", async (c) => {
-  const { event, payload } = await c.req.json();
+  const { event, payload, chatId } = await c.req.json();
 
   logger.debug("send-event-chat", { event, payload });
 
-  io.to(`chat-${payload?.chatId}`).emit(event, payload);
+  io.to(`chat-${chatId}`).emit(event, payload);
   internalEmitter.emit(event, payload);
 
   return c.json({ status: "emitted" });

@@ -116,7 +116,7 @@ export const useSocket = () => {
 };
 
 export const RevalidateListener = () => {
-  useSocketOn("revalidate", (path: string) => {
+  useSocketOn("revalidate", (path) => {
     revalidate(path);
   });
 

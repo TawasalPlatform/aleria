@@ -1,10 +1,16 @@
 import {
+  clickhouseRefreshConnection,
   ping,
   summarizeLoadUrl,
   transcriptAudioJob,
 } from "@aleria/jobs/src/jobs";
 
-const jobs = { transcriptAudioJob, summarizeLoadUrl, ping };
+const jobs = {
+  transcriptAudioJob,
+  summarizeLoadUrl,
+  ping,
+  clickhouseRefreshConnection,
+};
 
 type Jobs = typeof jobs;
 export type JobInvokeMap = {
