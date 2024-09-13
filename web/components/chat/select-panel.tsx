@@ -7,12 +7,12 @@ import {
   Calendar,
   CheckCircle2,
   ChevronRight,
+  Folder,
   Forward,
   Loader2,
   Minimize2,
   Star,
   StarOff,
-  Folder,
   Trash2,
   X,
 } from "lucide-react";
@@ -22,7 +22,7 @@ import { whitelist } from "@/app/auth/whitelist";
 import { SelectContext } from "@/lib/chat/select";
 import { DbOrClientMessage } from "@/lib/chat/use-chat";
 import { useSocket } from "@/lib/socket/client";
-import { Chat, User, Workspace } from "@aleria/db";
+import { Chat, User } from "@aleria/db";
 import { DropdownMenuSeparator } from "@radix-ui/react-dropdown-menu";
 import { useContext } from "react";
 import { pendingBadge } from "../header";
@@ -41,11 +41,9 @@ import {
 
 type Props = {
   user: User;
-  chat?: Chat;
   feed: boolean | undefined;
-  chatList?: Chat[];
   messages: DbOrClientMessage[];
-  workspaces?: Workspace[];
+  chat?: Chat;
 };
 
 const IconByStatus = {
@@ -55,15 +53,9 @@ const IconByStatus = {
   executing: <Loader2 size={14} className="text-primary animate-spin" />,
 };
 
-export const SelectPanel = ({
-  user,
-  chat,
-  feed,
-  chatList,
-  messages,
-  workspaces,
-}: Props) => {
-  const { ids, cancel, selectMsgAll } = useContext(SelectContext);
+export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
+  const { ids, cancel, selectMsgAll, workspaces, chatList } =
+    useContext(SelectContext);
   const { socket } = useSocket();
 
   async function onClear() {

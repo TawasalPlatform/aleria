@@ -15,13 +15,7 @@ import { checkChinese } from "@/lib/extractChinese";
 import logger from "@/lib/logger";
 import { useModel } from "@/lib/model-context";
 import { cn } from "@/lib/utils";
-import {
-  Chat as ChatType,
-  ExtendedMessage,
-  Model,
-  User,
-  Workspace,
-} from "@aleria/db";
+import { Chat as ChatType, ExtendedMessage, Model, User } from "@aleria/db";
 import { ChevronDown, ChevronRight, PauseIcon } from "lucide-react";
 import React, {
   FormEvent,
@@ -48,8 +42,6 @@ type Props = PropsWithChildren<{
   teamId?: string;
   initialMessages: ExtendedMessage[];
   hints?: { title: string; description: string }[];
-  chatList?: ChatType[];
-  workspaces?: Workspace[];
 }>;
 
 const chatRoles = ["user", "assistant", "reflection"];
@@ -72,8 +64,6 @@ export function Chat({
   noScrollDownOnMount,
   teamId,
   defaultModel,
-  chatList,
-  workspaces,
 }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -303,10 +293,8 @@ export function Chat({
                 <SelectPanel
                   user={user}
                   chat={chat}
-                  chatList={chatList}
                   feed={feed}
                   messages={messages}
-                  workspaces={workspaces}
                 />
               </div>
             </div>

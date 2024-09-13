@@ -12,13 +12,11 @@ export default async function Feed() {
   return (
     <>
       {/* {messages && messages!.length > 0 ? ( */}
-      <SelectProvider>
+      <SelectProvider workspaces={workspaces} chatList={chatList}>
         <Chat
           user={user}
           feed
           initialMessages={messages}
-          chatList={chatList}
-          workspaces={workspaces}
           hints={[
             {
               title: "what is aleria v8",

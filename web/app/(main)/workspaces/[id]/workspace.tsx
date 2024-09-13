@@ -1,13 +1,13 @@
 "use client";
 
 import { Plan } from "@/app/(main)/workspaces/[id]/plan";
-import { type Workspace } from "@/types/common";
 import {
   Chat as ChatType,
   ExtendedMessage,
   Step,
   StrippedDoc,
   User,
+  Workspace as WorkspaceType,
 } from "@aleria/db";
 
 import { deleteWorkspace, makeStrategy } from "@/app/(main)/workspaces/actions";
@@ -40,14 +40,16 @@ export function Workspace({
   chat,
   messages,
   user,
+  workspaces,
   chatList,
 }: {
-  workspace: Workspace & { steps: Step[] };
+  workspace: WorkspaceType & { steps: Step[] };
   sources: StrippedDoc[];
   user?: User;
   chat: ChatType;
   messages: ExtendedMessage[];
-  chatList: ChatType[];
+  workspaces?: WorkspaceType[];
+  chatList?: ChatType[];
 }) {
   const basePath = [
     {
@@ -139,13 +141,12 @@ export function Workspace({
         </section>
 
         {workspace.steps.length > 0 && (
-          <SelectProvider>
+          <SelectProvider workspaces={workspaces} chatList={chatList}>
             <Chat
               user={user}
               chat={chat}
               initialMessages={messages}
               noContainer
-              chatList={chatList}
               defaultModel="llama"
             />
           </SelectProvider>

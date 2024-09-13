@@ -2,7 +2,6 @@ import { getChat, getMe, getWorkspacesList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
 import { getChatMessages, getChats } from "@aleria/db";
-import { SelectPanel } from "../../../../components/chat/select-panel";
 
 export default async function ChatPage({ params }: { params: { id: string } }) {
   const user = await getMe();
@@ -13,14 +12,12 @@ export default async function ChatPage({ params }: { params: { id: string } }) {
 
   return (
     chat && (
-      <SelectProvider>
+      <SelectProvider workspaces={workspaces} chatList={chatList}>
         <Chat
           id={chat.id}
           chat={chat}
           user={user}
           initialMessages={initialMessages}
-          chatList={chatList}
-          workspaces={workspaces}
           noContainer
           hints={[
             {
@@ -37,9 +34,7 @@ export default async function ChatPage({ params }: { params: { id: string } }) {
             //   description: "and filter who have visa expiring",
             // },
           ]}
-        >
-          <SelectPanel user={user} feed={false} />
-        </Chat>
+        />
       </SelectProvider>
     )
   );

@@ -42,15 +42,13 @@ export default async function CalendarEvent({
       </div>
       <div className="flex grow flex-col md:basis-2/3">
         {chat && initialMessages && (
-          <SelectProvider>
+          <SelectProvider workspaces={workspaces} chatList={chatList}>
             <Chat
               id={chat.id}
               chat={chat}
               user={user}
               initialMessages={initialMessages}
               noContainer
-              chatList={chatList}
-              workspaces={workspaces}
             />
           </SelectProvider>
         )}

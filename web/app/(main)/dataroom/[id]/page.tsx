@@ -24,14 +24,12 @@ export default async function DataroomApp({
       </div>
       <div className="flex grow flex-col md:basis-2/3">
         {chat && (
-          <SelectProvider>
+          <SelectProvider workspaces={workspaces} chatList={chatList}>
             <Chat
               id={chat.id}
               chat={chat}
               user={user}
               initialMessages={initialMessages}
-              workspaces={workspaces}
-              chatList={chatList}
               noContainer
             />
           </SelectProvider>

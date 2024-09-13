@@ -1,7 +1,13 @@
 "use client";
 
 import { HeaderTitle } from "@/components/header-title";
-import { Book as BookType, Chat as ChatType, Message, User } from "@aleria/db";
+import {
+  Book as BookType,
+  Chat as ChatType,
+  Message,
+  User,
+  Workspace,
+} from "@aleria/db";
 import { createYooptaEditor } from "@yoopta/editor";
 import { useEffect, useMemo, useState } from "react";
 import { Editor } from "../editor";
@@ -28,10 +34,18 @@ type Props = {
   chat: ChatType;
   user: User;
   messages: Message[];
-  chatList: ChatType[];
+  chatList?: ChatType[];
+  workspaces?: Workspace[];
 };
 
-export const Book = ({ book, chat, user, messages, chatList }: Props) => {
+export const Book = ({
+  book,
+  chat,
+  user,
+  messages,
+  chatList,
+  workspaces,
+}: Props) => {
   const editor = useMemo(() => createYooptaEditor(), []);
 
   const basePath = [
@@ -111,14 +125,13 @@ export const Book = ({ book, chat, user, messages, chatList }: Props) => {
           <Sidebar editor={editor} />
           <Separator className="my-2" />
           <h1 className="text-xl font-semibold md:text-2xl">Chat</h1>
-          <SelectProvider>
+          <SelectProvider workspaces={workspaces} chatList={chatList}>
             <Chat
               id={chat.id}
               chat={chat}
               user={user}
               noScrollDownOnMount
               initialMessages={messages}
-              chatList={chatList}
               noAutoFocus
               noContainer
             />
