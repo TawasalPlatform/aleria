@@ -15,6 +15,12 @@ export async function signIn(
   formData: FormData,
 ) {
   try {
+    const email = (formData.get("email") as string).toLowerCase();
+    const password = formData.get("password") as string;
+
+    if (email?.length < 8 || password?.length < 8) {
+      return { status: "error", message: "Minimal credentials length: 8" };
+    }
     await _signIn("credentials", formData);
   } catch (error) {
     if (isRedirectError(error)) {
@@ -51,6 +57,10 @@ export async function signUp(
 
   const salt = genSaltSync(10);
   const hash = hashSync(password, salt);
+
+  if (email?.length < 8 || password?.length < 8) {
+    return { status: "error", message: "Minimal credentials length: 8" };
+  }
 
   if (user) {
     return { status: "error", message: "email already registered" };
