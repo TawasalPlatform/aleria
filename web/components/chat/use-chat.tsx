@@ -117,6 +117,6 @@ export function useChatEvents() {
   useSocketOn("messages_forwarded", async (payload: { forwardTo: string }) => {
     logger.log(`messages forwarded to: ${payload.forwardTo}, redirecting..`);
 
-    push(payload.forwardTo);
+    push(`/chats/${payload?.forwardTo}`);
   });
 }

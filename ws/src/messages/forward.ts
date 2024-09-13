@@ -32,10 +32,6 @@ export const onForwardMessages =
           where: inArray(messages.id, messageIds),
         });
 
-        const targetChat = await db.query.chats.findFirst({
-          where: eq(chats.id, forwardTo),
-        });
-
         if (forwardTo === "feed") {
           forwarded.map(async (message) => {
             await db.insert(messages).values({
@@ -60,17 +56,12 @@ export const onForwardMessages =
           });
         }
 
-        const targetLink =
-          targetChat &&
-          targetChat.kind &&
-          `/${kindToRoute[targetChat.kind]}/${targetChat?.id}`;
-
         if (chatId) {
           await sendEvent(
             {
               event: "messages_forwarded",
               payload: {
-                forwardTo: forwardTo === "feed" ? "/feed" : targetLink || "",
+                forwardTo,
                 chatId,
               },
             },
@@ -81,7 +72,7 @@ export const onForwardMessages =
             {
               event: "messages_forwarded",
               payload: {
-                forwardTo: forwardTo === "feed" ? "/feed" : targetLink || "",
+                forwardTo,
                 userId: user.id,
               },
             },

@@ -104,12 +104,11 @@ export function useUserEvents(feed: boolean | undefined) {
     useSocketOn(
       "messages_forwarded",
       async (payload: { forwardTo: string }) => {
-        console.log("messages_forwarded");
         logger.log(
           `messages forwarded to: ${payload.forwardTo}, redirecting..`,
         );
 
-        router.push(payload.forwardTo);
+        router.push(`/chats/${payload?.forwardTo}`);
       },
     );
   }
