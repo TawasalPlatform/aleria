@@ -408,9 +408,9 @@ export function Header({
 
               <MenubarItem asChild>
                 <Link
-                  href={`/chats`}
+                  href={`/notes`}
                   className={cn(
-                    pathname.startsWith(`/chats`) && "text-primary",
+                    pathname.startsWith(`/notes`) && "text-primary",
                   )}
                 >
                   notes
