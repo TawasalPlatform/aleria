@@ -24,6 +24,7 @@ import { onExpand } from "@aleria/ws/src/messages/expand";
 import { onShrink } from "@aleria/ws/src/messages/shrink";
 import { onDownload } from "@aleria/ws/src/user/download";
 import { onJoined } from "@aleria/ws/src/user/joined";
+import { onChatDeleted } from "./chats/delete";
 import { onEmail } from "./user/email";
 import { onNewMember } from "./user/new-member";
 
@@ -37,3 +38,4 @@ emitter.on("send_email", onEmail);
 emitter.on("file_download", onDownload);
 emitter.on("new_member", onNewMember);
 emitter.on("chat_repinned", onChatRepinned);
+emitter.on("delete_chat", onChatDeleted);

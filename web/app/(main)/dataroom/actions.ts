@@ -73,19 +73,19 @@ export async function setDocActive(
 ) {
   queries.setDocActive({ chatId, docId }, flag);
 
-  revalidatePath(`/chats/${chatId}/dataroom`);
+  revalidatePath(`/notes/${chatId}/dataroom`);
 }
 
 export async function clearActiveDocs(chatId: string) {
   queries.clearActiveDocs(chatId);
 
-  revalidatePath(`/chats/${chatId}/dataroom`);
+  revalidatePath(`/notes/${chatId}/dataroom`);
 }
 
 export async function updateChatDocs(chatId: string, docId: string) {
   await queries.addChatDocs(chatId, docId);
 
-  revalidatePath(`/chats/${chatId}/dataroom`);
+  revalidatePath(`/notes/${chatId}/dataroom`);
 }
 
 export async function getFileContent(userId: string, fileName: string) {

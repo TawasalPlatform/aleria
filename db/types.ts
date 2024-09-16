@@ -128,7 +128,7 @@ export interface ServerToClientEvents {
 
   chat_repinned: (payload: { userId: string; chatId: string }) => void;
 
-  chat_deleted: (payload: { chatId: string }) => void;
+  chat_deleted: (payload: { chatId: string; userId: string }) => void;
 
   "chat_actions-edited": (payload: { chatId: string }) => void;
 
@@ -298,7 +298,7 @@ export interface ClientToServerEvents {
     chatId?: string | null;
   }) => Promise<void>;
 
-  chat_deleted: (payload: { chatId: string }) => Promise<void>;
+  delete_chat: (payload: { chatId: string; userId: string }) => Promise<void>;
 
   chat_repinned: (payload: {
     chatId?: string;

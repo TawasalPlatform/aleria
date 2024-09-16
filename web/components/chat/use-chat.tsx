@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 export function useChatEvents() {
-  const { replace, push } = useRouter();
+  const { push } = useRouter();
 
   useSocketOn("chat_cleared", async (payload) => {
     if (payload?.chatId) {
       logger.log("clear history event with payload in chat: ", payload);
 
-      await revalidateChat(payload.chatId);
+      revalidateChat(payload.chatId);
       toast.info("Messages have been deleted");
     }
   });
@@ -20,13 +20,13 @@ export function useChatEvents() {
     logger.log("delete chat event with payload: ", payload);
     toast.info("Chat has been deleted");
 
-    replace("/");
+    push("/notes");
   });
 
   useSocketOn("chat_repinned", async ({ chatId }: { chatId: string }) => {
     logger.log("repinned chat with payload: ", { chatId });
 
-    await revalidateChat(chatId);
+    revalidateChat(chatId);
   });
 
   useSocketOn("chat_actions-edited", async (payload) => {
@@ -35,21 +35,21 @@ export function useChatEvents() {
 
     toast.info("Chat info has been updated");
 
-    await revalidateChat(chatId);
+    revalidateChat(chatId);
   });
 
   useSocketOn("audio_transcripted", async (payload) => {
     logger.log("audio transcripted event with payload: ", payload);
     const { chatId } = payload;
 
-    await revalidateStream(chatId);
+    revalidateStream(chatId);
   });
 
   useSocketOn("audio_summarized", async (payload) => {
     logger.log("audio summarized event with payload: ", payload);
     const { chatId } = payload;
 
-    await revalidateChat(chatId);
+    revalidateChat(chatId);
   });
 
   useSocketOn(

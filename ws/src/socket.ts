@@ -3,7 +3,6 @@ import { type SocketClient, type SocketServer } from "./index";
 
 import { onAbort } from "@/chats/abort";
 import { onBlockGenerate } from "./books/generate";
-import { onChatDeleted } from "./chats/delete";
 import { onMessageSend } from "./chats/send";
 import { onDataroomCreateDatabase } from "./dataroom/database";
 import { wsLogger, type Logger } from "./logger";
@@ -37,8 +36,6 @@ function onConnection(socket: SocketClient) {
   const ulogger = socket.data.logger as Logger;
 
   ulogger.log(`user connected`, user);
-
-  socket.on("chat_deleted", onChatDeleted(user, ulogger));
 
   socket.on("message_edited", onMessageEdited(user, ulogger, socket));
   socket.on("message_reload", onMessageReload(user, ulogger, socket));

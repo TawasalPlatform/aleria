@@ -5,7 +5,7 @@ import TryFeedBanner from "@/components/banners/try-feed";
 import { HeaderTitle } from "@/components/header-title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { revalidateChats } from "@/lib/chat/revalidate";
+import { revalidateNotes } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { cn, copyToClipboard } from "@/lib/utils";
 import { Chat, User } from "@aleria/db";
@@ -58,7 +58,11 @@ function Item({
   }
 
   useSocketOn("chat_repinned", () => {
-    revalidateChats();
+    revalidateNotes();
+  });
+
+  useSocketOn("chat_deleted", () => {
+    revalidateNotes();
   });
 
   return (
@@ -110,7 +114,7 @@ function Item({
               size="icon"
               variant="ghost"
               className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
-              onClick={() => chat.id && deleteChat(chat.id)}
+              onClick={() => chat.id && deleteChat(chat.id, userId)}
             >
               <X size={18} />
             </Button>

@@ -7,8 +7,8 @@ export async function revalidateChat(chatId?: string | null) {
   if (chatId) revalidatePath(`/chats/${chatId}`);
 }
 
-export async function revalidateChats() {
-  revalidatePath(`/chats`);
+export async function revalidateNotes() {
+  revalidatePath(`/notes`);
 }
 
 export async function revalidateDataroom() {
@@ -28,7 +28,7 @@ export async function revalidateTeamFeed(teamId: string) {
 }
 
 export async function revalidateStream(chatId: string) {
-  revalidatePath(`/chats/${chatId}/stream`);
+  revalidatePath(`/notes/${chatId}/stream`);
 }
 
 export async function revalidate(path: string, type?: "layout" | "page") {
