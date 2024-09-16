@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Circle,
   Copy,
-  Forward,
   Pencil,
   RefreshCcw,
   Trash,
@@ -351,10 +350,18 @@ export function Message({
                             </ContextMenuItem>
                           </>
                         )}
-                        <ContextMenuItem onClick={() => onSelect(id)}>
-                          <Forward size={14} className="mr-2" />
-                          Forward
-                        </ContextMenuItem>
+                        {/* <ContextMenuItem>
+                          <ForwardMenu
+                            trigger={
+                              <div className="flex items-center">
+                                <Forward size={14} className="mr-2" />
+                                Forward
+                              </div>
+                            }
+                            email={user?.email}
+                            chat={chat}
+                          />
+                        </ContextMenuItem> */}
                         <ContextMenuSeparator />
 
                         <ContextMenuItem onClick={() => onSelect(id)}>
