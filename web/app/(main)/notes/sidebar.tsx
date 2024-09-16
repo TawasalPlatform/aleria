@@ -92,7 +92,7 @@ function Item({
       ) : (
         <div className="flex w-full justify-between">
           <Link
-            href={`/chats/${chat.id}`}
+            href={`/notes/${chat.id}`}
             className={cn("block grow py-2", isActive && "font-medium")}
           >
             {chat.name}
@@ -165,7 +165,7 @@ export default function Sidebar({
 
   const basePath = [
     {
-      href: "/chats",
+      href: "/notes",
       title: "notes",
       className: !chat?.id ? "inline-block" : "",
     },
@@ -196,7 +196,7 @@ export default function Sidebar({
               chat={chat}
               key={chat.id}
               isShared={user.id !== chat.userId}
-              isActive={pathname.startsWith(`/chats/${chat.id}`)}
+              isActive={pathname.startsWith(`/notes/${chat.id}`)}
               userId={user.id}
             />
           ))}
@@ -219,7 +219,7 @@ export default function Sidebar({
                     chat={chat}
                     key={chat.id}
                     isShared={user.id !== chat.userId}
-                    isActive={pathname.startsWith(`/chats/${chat.id}`)}
+                    isActive={pathname.startsWith(`/notes/${chat.id}`)}
                     userId={user.id}
                   />
                 ),
