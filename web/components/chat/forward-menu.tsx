@@ -73,16 +73,16 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
                       return (
                         <DropdownMenuItem
                           key={workspace?.id}
-                          className="flex max-w-[250px] cursor-pointer items-center gap-2"
+                          className="flex max-w-[250px] items-center gap-2 overflow-x-hidden whitespace-nowrap"
                           onClick={() => forward(workspace?.id)}
                         >
-                          <span className="mr-3 text-center">
+                          <span className="text-center">
                             <Loader2
                               size={14}
-                              className="text-primary animate-spin"
+                              className="text-primary min-w-max animate-spin"
                             />
                           </span>
-                          {workspace?.name?.slice(0, 100)}
+                          {workspace?.name?.slice(0, 30)}
                         </DropdownMenuItem>
                       );
                     })}
@@ -101,10 +101,11 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
                     ?.map(({ id, name }) => (
                       <DropdownMenuItem
                         key={id}
-                        className="flex max-w-[250px] items-center gap-2"
+                        className="flex max-w-[250px] items-center gap-2 overflow-x-hidden whitespace-nowrap"
                         onClick={() => forward(id)}
                       >
-                        <Folder size={16} /> {name?.slice(0, 100)}
+                        <Folder size={16} className="min-w-max" />{" "}
+                        {name?.slice(0, 30)}
                       </DropdownMenuItem>
                     ))}
                 </DropdownMenuSubContent>
@@ -122,10 +123,11 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
                     ?.map(({ id, name }) => (
                       <DropdownMenuItem
                         key={id}
-                        className="flex max-w-[250px] items-center gap-2"
+                        className="flex max-w-[250px] items-center gap-2 overflow-x-hidden whitespace-nowrap"
                         onClick={() => forward(id)}
                       >
-                        <Calendar size={16} /> {name?.slice(0, 100)}
+                        <Calendar size={16} className="min-w-max" />{" "}
+                        {name?.slice(0, 30)}
                       </DropdownMenuItem>
                     ))}
                 </DropdownMenuSubContent>
@@ -137,7 +139,7 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>notes</DropdownMenuSubTrigger>
               <DropdownMenuPortal>
-                <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
+                <DropdownMenuSubContent className="max-h-screen overflow-x-hidden overflow-y-scroll whitespace-nowrap">
                   {chatList
                     ?.filter((chat) => chat.kind === "notes" && chat?.isPinned)
                     ?.map(({ id, name }) => (
@@ -146,7 +148,8 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
                         className="flex max-w-[250px] items-center gap-2"
                         onClick={() => forward(id)}
                       >
-                        <Star size={16} /> {name?.slice(0, 100)}
+                        <Star size={16} className="min-w-max" />{" "}
+                        {name?.slice(0, 30)}
                       </DropdownMenuItem>
                     ))}
                   <DropdownMenuSeparator />
@@ -158,7 +161,8 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
                         className="flex max-w-[250px] items-center gap-2"
                         onClick={() => forward(id)}
                       >
-                        <StarOff size={16} /> {name?.slice(0, 100)}
+                        <StarOff size={16} className="min-w-max" />{" "}
+                        {name?.slice(0, 30)}
                       </DropdownMenuItem>
                     ))}
                 </DropdownMenuSubContent>
@@ -172,7 +176,7 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>books</DropdownMenuSubTrigger>
                 <DropdownMenuPortal>
-                  <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
+                  <DropdownMenuSubContent className="max-h-screen overflow-x-hidden overflow-y-scroll whitespace-nowrap">
                     {chatList
                       ?.filter((chat) => chat.kind === "books")
                       ?.map(({ id, name }) => (
@@ -181,7 +185,7 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
                           className="flex max-w-[250px] items-center gap-2"
                           onClick={() => forward(id)}
                         >
-                          {name?.slice(0, 100)}
+                          {name?.slice(0, 30)}
                         </DropdownMenuItem>
                       ))}
                   </DropdownMenuSubContent>
