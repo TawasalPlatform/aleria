@@ -60,6 +60,7 @@ export async function getAppDocs(appId: string): Promise<StrippedDoc[]> {
       orderBy: desc(docs.createdAt),
       columns: {
         embedding: false,
+        link: false,
       },
     });
 
@@ -92,6 +93,8 @@ export async function getUserDocList(userId: string) {
       parentDocId: true,
       createdAt: true,
       updatedAt: true,
+      link: false,
+      filePath: false,
     },
   });
 }

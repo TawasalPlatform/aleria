@@ -1,7 +1,6 @@
 import "server-only";
 
 import { getMe } from "@/app/actions";
-import { listObjects } from "@/app/minio";
 import { generateEmbedding } from "@/lib/embedding";
 import { db, docs } from "@aleria/db";
 import { eq } from "drizzle-orm";
@@ -20,13 +19,4 @@ export async function searchDocs(query: string) {
     )
     .where(eq(docs.userId, user.id))
     .limit(5);
-}
-
-export async function getUserDocList() {
-  const user = await getMe();
-  return await listObjects({
-    bucket: "docs",
-    prefix: user.id,
-    recursive: true,
-  });
 }
