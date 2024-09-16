@@ -107,8 +107,11 @@ export function useUserEvents(feed: boolean | undefined) {
         logger.log(
           `messages forwarded to: ${payload.forwardTo}, redirecting..`,
         );
-
-        router.push(`/chats/${payload?.forwardTo}`);
+        const targetLink =
+          payload?.forwardTo === "feed"
+            ? "/feed"
+            : `/chats/${payload?.forwardTo}`;
+        router.push(targetLink);
       },
     );
   }

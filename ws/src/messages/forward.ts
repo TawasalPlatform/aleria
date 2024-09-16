@@ -1,7 +1,7 @@
 import { SocketClient } from "@/index";
-import { chats, db, messages } from "@aleria/db";
+import { db, messages } from "@aleria/db";
 import { sendEvent } from "@aleria/jobs/src/lib/event";
-import { eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { type Logger } from "../logger";
 import type { User } from "../socket";
