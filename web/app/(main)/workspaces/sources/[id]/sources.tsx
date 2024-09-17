@@ -6,13 +6,18 @@ import {
   revalidateChatDataroom,
   revalidateWsSources,
 } from "@/app/(main)/chats/actions";
+import { ingestUrls } from "@/app/(main)/dataroom/actions";
 import Search from "@/app/(main)/dataroom/search";
 import { Upload } from "@/app/(main)/dataroom/upload";
+import { Button } from "@/components/ui/button";
 import { Dropzone } from "@/components/ui/dropzone";
+import { Input, inputClassName } from "@/components/ui/input";
 import { useSocketOn } from "@/lib/socket/client";
+import { cn } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
 import { filter } from "lodash";
+import { ChevronRight, Link } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { LegacyRef } from "react";
 import { useDrop } from "react-dnd";
@@ -100,7 +105,7 @@ export function Sources({
               </div>
             )}
 
-            {/* <div className="mb-2">
+            <div className="mb-2">
               <form
                 action={ingestUrls}
                 className={cn(inputClassName, "flex items-center")}
@@ -122,7 +127,7 @@ export function Sources({
                   <ChevronRight size={16} />
                 </Button>
               </form>
-            </div> */}
+            </div>
           </div>
 
           <TriggerProvider
