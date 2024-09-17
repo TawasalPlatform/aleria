@@ -76,9 +76,9 @@ export async function setFolderActive({
   folderId: string;
   userId?: string;
 }) {
-  queries.setFolderActive(chatId, folderId, userId);
+  await queries.setFolderActive(chatId, folderId, userId);
 
-  revalidatePath(`/workspaces/${chatId}`);
+  revalidatePath(`/workspaces/sources/${chatId}`);
 }
 
 export async function clearActiveDocs(chatId: string) {
