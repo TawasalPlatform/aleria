@@ -166,7 +166,8 @@ export const useChat = ({
 
       const payload = {
         ...message,
-        withActions: model !== "deepseek",
+        // withActions: model !== "deepseek",
+        withActions: true,
         feed,
         teamId,
         chatKind,

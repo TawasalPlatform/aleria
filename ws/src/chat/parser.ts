@@ -91,7 +91,6 @@ function optionsByModel(model: Model, body: any, userId?: string) {
 
 function getContent(model: Model, json: any) {
   if (
-    model === "deepseek" ||
     model === "llama" ||
     model === "llama70b" ||
     model === "neuralmagic/Qwen2-72B-Instruct-FP8"

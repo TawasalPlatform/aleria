@@ -70,9 +70,9 @@ const UserMenu = ({ user }: { user: User }) => {
     <MenubarMenu>
       <MenubarTrigger disabled={isLoading}>
         <div className="flex items-center gap-1">
-          {model === "deepseek" && (
+          {/* {model === "deepseek" && (
             <BadgeAlert size={16} className="mr-1 text-orange-400" />
-          )}
+          )} */}
           {model === "llama" && (
             <BadgeAlert size={16} className="mr-1 text-blue-500" />
           )}
