@@ -140,7 +140,12 @@ export function Sources({
                   (doc) => filter(activeDocs, ["id", doc.doc.id]).length === 0,
                 )
                 .map((node, index) => (
-                  <DocumentList key={index} node={node} chatId={chatId} />
+                  <DocumentList
+                    key={index}
+                    node={node}
+                    chatId={chatId}
+                    userId={userId}
+                  />
                 ))}
             </div>
           </TriggerProvider>
@@ -171,12 +176,17 @@ export function Sources({
                 <Dropzone canDrop={canDrop && !viewOnly}>
                   {activeDocs?.length > 0 ? (
                     <div className="mb-2 w-full">
-                      {activeDocs.map((node, index) => (
+                      {transformToHierarchy(
+                        activeDocs.map((doc) => ({
+                          ...doc,
+                          filePath: doc.filePath.split("/").slice(1).join("/"),
+                        })),
+                      ).map((node, index) => (
                         <DocumentList
-                          active
                           key={index}
-                          node={{ doc: node }}
+                          node={node}
                           chatId={chatId}
+                          userId={userId}
                         />
                       ))}
                     </div>

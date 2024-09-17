@@ -67,7 +67,7 @@ function File({ node, chatId, userId }: Props) {
     socket.socket?.emit("dataroom_sync_database", { id: doc.id });
   }
 
-  const handleEdit = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+  const handleEdit = (e: React.MouseEvent) => {
     e.preventDefault();
     setIsEditing(true);
   };

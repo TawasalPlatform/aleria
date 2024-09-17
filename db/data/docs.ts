@@ -293,7 +293,6 @@ export async function moveFolder(docId: string, path: string, userId: string) {
 
     await Promise.all(
       childs.map(async (child) => {
-        console.log("child: ", { child });
         if (child.kind === "folder") {
           await moveChilds(child, `${targetPath}/${child.name}`);
         }
@@ -372,5 +371,62 @@ export async function getFolderDocs(folderName: string | null, userId: string) {
     }
   } catch (err) {
     console.log("error getting folder docs: ", { err });
+  }
+}
+
+export async function setFolderActive(
+  chatId: string,
+  folderId: string,
+  userId?: string,
+) {
+  try {
+    if (userId) {
+      const allDocs = await db.query.docs.findMany({
+        where: and(eq(docs.userId, userId), ne(docs.kind, "chunk")),
+        orderBy: desc(docs.createdAt),
+        columns: {
+          id: true,
+          name: true,
+          kind: true,
+          etag: true,
+          versionId: true,
+          runId: true,
+          userId: true,
+          parentDocId: true,
+          summary: true,
+          filePath: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+
+      const setChildsActive = async (parentDoc: any) => {
+        const childs = allDocs.filter(
+          (doc) => doc?.filePath === `${parentDoc?.filePath}/${doc.name}`,
+        );
+
+        await Promise.all(
+          childs.map(async (child) => {
+            if (child.kind === "folder") {
+              await setChildsActive(child);
+            }
+            await setDocActive({ chatId, docId: child.id }, true);
+          }),
+        );
+
+        await setDocActive({ chatId, docId: parentDoc.id }, true);
+      };
+
+      const parentDoc = await db.query.docs.findFirst({
+        where: eq(docs.id, folderId),
+      });
+
+      if (parentDoc) {
+        await setChildsActive(parentDoc);
+        await setDocActive({ chatId, docId: parentDoc.id }, true);
+      }
+    }
+  } catch (err) {
+    console.log("error setting folder active: ", { err });
   }
 }

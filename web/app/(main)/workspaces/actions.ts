@@ -6,6 +6,7 @@ import {
   messages,
   steps,
   usersToChats,
+  Workspace,
   workspaces,
   workspaceStrategies,
 } from "@aleria/db";
@@ -14,7 +15,6 @@ import logger from "@/lib/logger";
 
 import { getMe } from "@/app/actions";
 import { generateCompletion } from "@/lib/generate-completion";
-import { Workspace } from "@/types/common";
 import { eq, not } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -173,11 +173,11 @@ export async function makeStrategy(id: string) {
 
   if (workspace?.steps && workspace.prompt) {
     const newSteps = workspace.steps
-    .sort((a, b) => a.order - b.order)
-    .map(({ name, details }) => ({
-      name,
-      details,
-    }));
+      .sort((a, b) => a.order - b.order)
+      .map(({ name, details }) => ({
+        name,
+        details,
+      }));
 
     const [strategy] = await db
       .insert(workspaceStrategies)
