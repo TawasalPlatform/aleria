@@ -57,9 +57,8 @@ const IconByStatus = {
 
 const models = {
   aleria: "aleria",
-  deepseek: "aleria A",
-  llama: "aleria New big",
-  llama70b: "aleria New medium",
+  llama: "aleria new big",
+  llama70b: "aleria new medium",
 };
 
 const UserMenu = ({ user }: { user: User }) => {
@@ -144,8 +143,8 @@ const UserMenu = ({ user }: { user: User }) => {
                   aleria new (big)
                 </MenubarItem>
                 <MenubarItem
-                  onClick={() => setModel("llama")}
-                  className={cn(model === "llama" && "text-blue-700")}
+                  onClick={() => setModel("llama70b")}
+                  className={cn(model === "llama70b" && "text-blue-700")}
                 >
                   <BadgeAlert size={16} className="mr-1 text-blue-700" />
                   aleria new (medium)
