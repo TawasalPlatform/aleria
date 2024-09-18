@@ -8,16 +8,11 @@ import Search from "@/app/(main)/dataroom/search";
 import { Upload } from "@/app/(main)/dataroom/upload";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
-import {
-  ContextMenuContent,
-  ContextMenuItem,
-} from "@/components/ui/context-menu";
 import { Input, inputClassName } from "@/components/ui/input";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { cn, copyToClipboard } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
-import { ContextMenu, ContextMenuTrigger } from "@radix-ui/react-context-menu";
 import { TriggerProvider } from "@trigger.dev/react";
 import {
   ChevronRight,
@@ -190,31 +185,21 @@ export function Dataroom({ docList, chatId, userId }: Props) {
             </div>
           </div>
 
-          <ContextMenu>
-            <ContextMenuTrigger>
-              {transformToHierarchy(
-                filteredDocs().map((doc) => ({
-                  ...doc,
-                  filePath: doc.filePath.split("/").slice(1).join("/"),
-                })),
-              ).map((node, index) => (
-                <AdvancedDocList
-                  key={index}
-                  node={node}
-                  chatId={chatId}
-                  userId={userId}
-                />
-              ))}
-            </ContextMenuTrigger>
-            <ContextMenuContent>
-              <ContextMenuItem
-                className="flex gap-2"
-                onClick={() => createNewFolder(userId, chatId, chat?.filePath)}
-              >
-                <FolderPlus size={20} /> Create new folder
-              </ContextMenuItem>
-            </ContextMenuContent>
-          </ContextMenu>
+          <div className="flex flex-col gap-px">
+            {transformToHierarchy(
+              filteredDocs().map((doc) => ({
+                ...doc,
+                filePath: doc.filePath.split("/").slice(1).join("/"),
+              })),
+            ).map((node, index) => (
+              <AdvancedDocList
+                key={index}
+                node={node}
+                chatId={chatId}
+                userId={userId}
+              />
+            ))}
+          </div>
         </div>
       </main>
     </TriggerProvider>

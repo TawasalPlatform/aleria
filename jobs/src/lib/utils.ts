@@ -9,6 +9,15 @@ export type Document = {
   };
 };
 
+export function safeParseJson(jsonString: string) {
+  try {
+    return JSON.parse(jsonString);
+  } catch (error) {
+    console.error("Error while parsing JSON:", error);
+    return null; // or return an empty object: {}
+  }
+}
+
 export function filterDocumentsByFileName(
   data: Document[],
   fileName: string,

@@ -193,7 +193,7 @@ export interface ServerToClientEvents {
     chatIds: string[];
   }) => Promise<void>;
 
-  workspace_execute_step: (payload: {
+  workspace_execute: (payload: {
     workspaceId: string;
     chatId?: string;
   }) => Promise<void>;
@@ -254,6 +254,32 @@ export interface ServerToClientEvents {
     blockId: string;
     chatId: string;
   }) => void;
+  workspace_completed: ({
+    prompt,
+    title,
+    userId,
+    result,
+    elapsedSeconds,
+    chatId,
+    plan,
+  }: {
+    elapsedSeconds: number;
+    plan?: Step[] | undefined;
+    prompt?: string | null;
+    userId?: string | null;
+    title?: string;
+    result?: string;
+    chatId?: string;
+  }) => void;
+  workspace_plan_and_execute: ({
+    userId,
+    workspaceId,
+    prompt,
+  }: {
+    userId: string;
+    workspaceId: string;
+    prompt: string | null;
+  }) => void;
 }
 
 export interface ClientToServerEvents {
@@ -298,9 +324,19 @@ export interface ClientToServerEvents {
 
   dataroom_sync_database: (payload: { id: string }) => void;
 
-  workspace_execute_step: (payload: {
+  workspace_execute: (payload: {
     workspaceId: string;
     chatId?: string;
+  }) => void;
+
+  workspace_plan_and_execute: ({
+    userId,
+    workspaceId,
+    prompt,
+  }: {
+    userId: string;
+    workspaceId: string;
+    prompt: string | null;
   }) => void;
 
   workspace_summarize_step: (payload: {

@@ -5,7 +5,7 @@ import { ForwardRefExoticComponent } from "react";
 type Props = {
   isLoading?: boolean;
   loadingTitle: string;
-  resultTitle?: string;
+  resultTitle?: string | React.ReactNode;
   resultIcon?: ForwardRefExoticComponent<LucideProps> | null;
   resultClassName?: string;
   error?: string;
@@ -26,7 +26,7 @@ export function LoaderOrTitle({
     error && "text-red-500",
   );
 
-  const Icon = resultIcon ? resultIcon : Check;
+  const Icon = resultIcon !== undefined ? resultIcon : Check;
 
   if (error) {
     return (
@@ -50,7 +50,7 @@ export function LoaderOrTitle({
   if (!isLoading && resultTitle) {
     return (
       <p className={cn(className, resultClassName)}>
-        <Icon size={20} className="shrink-0" /> {resultTitle}
+        {Icon && <Icon size={20} className="shrink-0" />} {resultTitle}
       </p>
     );
   }

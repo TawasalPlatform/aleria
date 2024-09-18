@@ -27,13 +27,20 @@ export const workspaces = pgTable("workspaces", {
     .primaryKey()
     .notNull()
     .$defaultFn(() => nanoid(7)),
-  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+  createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+  updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .notNull()
-    .$onUpdate(() => sql`CURRENT_TIMESTAMP`),
+    .$onUpdate(() => new Date()),
+
+  executeStart: timestamp("execute_start", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  executeEnd: timestamp("execute_end", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
 
   name: text("name").notNull(),
   prompt: text("prompt"),

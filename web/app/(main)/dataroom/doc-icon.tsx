@@ -68,11 +68,7 @@ export function Icon({ runId, kind, summary, isOpen }: Props) {
     return <Database size={16} className="shrink-0" />;
   }
 
-  if (summary) {
-    return <File size={16} className="shrink-0" />;
-  }
-
-  if (!summary && runId) {
+  if (runId) {
     return <TriggerIcon runId={runId} />;
   }
 

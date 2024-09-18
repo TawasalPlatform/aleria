@@ -20,6 +20,7 @@ type Body = {
 
 const baseUrl = {
   aleria: process.env.API_URL,
+  deepseek: `https://api.deepseek.aleria.cloud`,
   llama: `https://api.w.aleria.cloud`,
   llama70b: `https://api.w.aleria.cloud`,
   "neuralmagic/Qwen2-72B-Instruct-FP8": "http://aleria-api:8888",

@@ -332,13 +332,7 @@ export function Header({
           )}
           {/* /More menu */}
           <MenubarMenu>
-            <MenubarTrigger
-              className={cn(
-                pathname.startsWith("/workspaces") && "text-primary",
-                "sm:hidden",
-              )}
-              asChild
-            >
+            <MenubarTrigger className="sm:hidden" asChild>
               <button>
                 <MoreHorizontal size={18} />
               </button>
