@@ -99,11 +99,11 @@ export function Dataroom({ docList, chatId, userId }: Props) {
 
   const addUrl = (formData: FormData) => {
     if (inputRef.current) {
-      inputRef.current.value = '';
+      inputRef.current.value = "";
       inputRef.current.focus();
     }
     ingestUrls(formData);
-  }
+  };
 
   const basePath = [
     {

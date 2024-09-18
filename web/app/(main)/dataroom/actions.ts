@@ -17,8 +17,6 @@ export async function ingestUrls(formData: FormData) {
   const chatId = formData.get("chatId") as string;
   const user = await getMe();
 
-  console.log({ chatId, workspaceId });
-
   for (const url of urls) {
     const { hostname, pathname } = new URL(url);
 
@@ -53,7 +51,6 @@ export async function ingestUrls(formData: FormData) {
   formData.set("url", "");
 
   revalidatePath(`/workspaces/sources/${workspaceId}`);
-  revalidatePath(`/chatId/sources/${chatId}`);
 }
 
 // todo: move everything to ws
@@ -181,13 +178,15 @@ export async function editDocumentName(
           updatedAt: true,
         },
       });
-      const docNames = allDocs.map(({ name }) => name);
+      const folderNames = allDocs.map(
+        ({ name, kind }) => kind === "folder" && name,
+      );
 
       const childs = allDocs.filter((doc) =>
         doc?.filePath.startsWith(`${parentDoc?.filePath}/`),
       );
 
-      if (docNames.includes(name)) {
+      if (folderNames.includes(name)) {
         return { err: "Folder already exists" };
       }
 
