@@ -181,10 +181,15 @@ export async function editDocumentName(
           updatedAt: true,
         },
       });
+      const docNames = allDocs.map(({ name }) => name);
 
       const childs = allDocs.filter((doc) =>
         doc?.filePath.startsWith(`${parentDoc?.filePath}/`),
       );
+
+      if (docNames.includes(name)) {
+        return { err: "Folder already exists" };
+      }
 
       if (parentDoc?.name) {
         const splittedPath = parentDoc?.filePath.split("/");

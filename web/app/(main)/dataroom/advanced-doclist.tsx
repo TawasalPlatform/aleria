@@ -205,11 +205,14 @@ function Folder({ node, chatId, userId }: Props) {
   const [open, setOpen] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState<boolean>(false);
 
-  function updateName(formData: FormData) {
+  async function updateName(formData: FormData) {
     const name = formData.get("name") as string;
 
     if (name) {
-      editDocumentName(name, doc.id, userId);
+      const result = await editDocumentName(name, doc.id, userId);
+      if (result?.err) {
+        toast.error(result.err);
+      }
     }
     setIsEditing(false);
   }
