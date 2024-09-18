@@ -24,16 +24,14 @@ export async function ingestUrls(formData: FormData) {
     console.log({ hostname, pathname });
 
     if (chatId) {
-      const path = defaultPath
-        ? `${defaultPath}/${hostname}${pathname}`
-        : `${user.id}/${hostname}${pathname}`;
+      const path = defaultPath ? `${defaultPath}/${url}` : `${user.id}/${url}}`;
 
       await db
         .insert(docs)
         .values({
           filePath: path,
           kind: "url",
-          name: `${hostname}${pathname}`,
+          name: url,
           userId: user.id,
         })
         .returning({ id: docs.id, name: docs.name, userId: docs.userId });
@@ -43,7 +41,7 @@ export async function ingestUrls(formData: FormData) {
         .values({
           filePath: `${user.id}/${url}`,
           kind: "url",
-          name: `${hostname}${pathname}`,
+          name: url,
           userId: user.id,
         })
         .returning({ id: docs.id, name: docs.name, userId: docs.userId });
