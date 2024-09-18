@@ -69,7 +69,6 @@ export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {
 
   docs.forEach((doc) => {
     if (!processedPaths.has(doc.filePath)) {
-      console.log({ doc });
       processedPaths.add(doc.filePath);
       const rootNode: DocNode = {
         doc,
