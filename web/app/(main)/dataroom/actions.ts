@@ -14,17 +14,19 @@ import { revalidatePath } from "next/cache";
 export async function ingestUrls(formData: FormData) {
   const urls = formData.getAll("urls") as string[];
   const workspaceId = formData.get("workspaceId") as string;
+  const defaultPath = formData.get("defaultPath") as string;
   const chatId = formData.get("chatId") as string;
+
   const user = await getMe();
 
   for (const url of urls) {
     const { hostname, pathname } = new URL(url);
+    console.log({ hostname, pathname });
 
     if (chatId) {
-      const parentDir = await db.query.docs.findFirst({
-        where: eq(docs.id, chatId),
-      });
-      const path = `${user.id}/${parentDir?.name}/${url}`;
+      const path = defaultPath
+        ? `${defaultPath}/${hostname}${pathname}`
+        : `${user.id}/${hostname}${pathname}`;
 
       await db
         .insert(docs)

@@ -106,7 +106,7 @@ function File({ node, chatId, userId }: Props) {
                 name="name"
                 type="text"
                 className="w-full rounded-md bg-transparent py-2 focus:outline-0"
-                defaultValue={withoutExt!}
+                defaultValue={doc.kind === "file" ? withoutExt! : doc.name}
                 autoFocus
               />
               <div className="text-muted-foreground/50 invisible flex items-center align-middle group-hover:visible">

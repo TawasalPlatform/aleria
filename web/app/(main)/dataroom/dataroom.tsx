@@ -102,6 +102,9 @@ export function Dataroom({ docList, chatId, userId }: Props) {
       inputRef.current.value = "";
       inputRef.current.focus();
     }
+    if (chat) {
+      formData.append("defaultPath", chat?.filePath);
+    }
     ingestUrls(formData);
   };
 
