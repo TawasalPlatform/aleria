@@ -98,7 +98,7 @@ export function Plan({
     <TriggerProvider
       publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
     >
-      <div className={cn("flex flex-col", className)}>
+      <div className={cn("bg-background z-0 flex flex-col", className)}>
         <header className="bg-background mb-1">
           <h2 className="text-xl font-medium">Plan</h2>
         </header>
