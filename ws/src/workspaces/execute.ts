@@ -50,7 +50,8 @@ export async function executePlan({
     sendMessage({
       chatId: workspaceId,
       withActions: true,
-      model: model === "llama" ? "llama" : "aleria2_5",
+      // model: model === "llama" ? "llama" : "aleria2_5",
+      model: "llama",
       chatKind: "workspace",
       user: { id: userId },
       role: "system",

@@ -136,17 +136,18 @@ export function Workspace({
           <Plan workspace={workspace} sources={sources} />
         </section>
         <section className="bg-background z-0 flex grow flex-col md:z-0 md:basis-2/3">
-          {workspace.steps.length > 0 && workspace.status !== "pending" && (
-            <SelectProvider>
-              <Chat
-                user={user}
-                chat={chat}
-                initialMessages={messages}
-                noContainer
-                defaultModel="llama"
-              />
-            </SelectProvider>
-          )}
+          {workspace.steps.length > 0 &&
+            ["executing", "completed"].includes(workspace.status || "") && (
+              <SelectProvider>
+                <Chat
+                  user={user}
+                  chat={chat}
+                  initialMessages={messages}
+                  noContainer
+                  defaultModel="llama"
+                />
+              </SelectProvider>
+            )}
         </section>
       </div>
     </main>
