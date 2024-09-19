@@ -327,6 +327,7 @@ export interface ClientToServerEvents {
   workspace_execute: (payload: {
     workspaceId: string;
     chatId?: string;
+    model: Model;
   }) => void;
 
   workspace_plan_and_execute: ({

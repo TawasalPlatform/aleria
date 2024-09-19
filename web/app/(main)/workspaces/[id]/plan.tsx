@@ -59,6 +59,7 @@ export function Plan({
     if (workspace.id && workspace.steps.length > 0) {
       socket?.emit("workspace_execute", {
         workspaceId: workspace.id,
+        model,
       });
     }
   }
