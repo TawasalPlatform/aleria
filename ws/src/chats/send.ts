@@ -127,6 +127,7 @@ export async function sendMessage(request: Request) {
     chatKind,
     chatId,
     userId: user.id,
+    model,
   });
 
   const responseMessageId = nanoid();
