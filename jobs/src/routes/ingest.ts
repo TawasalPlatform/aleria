@@ -33,7 +33,7 @@ ingest.post("/", async (c) => {
           ? file.name.slice(1)
           : file.name;
         const path = defaultPath
-          ? `${userId}/${defaultPath}/${fileName}`
+          ? `${defaultPath}/${fileName}`
           : `${userId}/${fileName}`;
 
         console.log(pool.stats());

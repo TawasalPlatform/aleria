@@ -111,8 +111,6 @@ export async function upload(
 
     const json = await response.json();
 
-    console.log(json);
-
     return json;
   } catch (err) {
     console.error(`uploading file: ${err}`);

@@ -135,7 +135,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
             >
               <Upload
                 userId={userId}
-                defaultPath={chat?.name}
+                defaultPath={chat?.filePath}
                 chatId={chatId}
               />
             </Button>
