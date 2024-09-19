@@ -140,8 +140,12 @@ export function Message({
   const { socket } = useSocket();
   const contentWithoutActions = extractResponseWithoutActions(content).trim();
 
-  const { isSelecting, ids, selectMsg, onSelect } = useContext(SelectContext);
+  const { isSelecting, ids, selectMsg, onSelect, chatList } =
+    useContext(SelectContext);
   const isSelected = ids.includes(id);
+  const forwardOrigin =
+    forwardedFromChatId &&
+    chatList?.find(({ id }) => id === forwardedFromChatId);
 
   const isUser = role === "user";
   const isAi = role === "assistant" || role === "reflection";
@@ -280,7 +284,7 @@ export function Message({
                   {contentWithoutActions.length > 0 && (
                     <ContextMenu>
                       <ContextMenuTrigger className="flex flex-col">
-                        {forwardedFromChatId && (
+                        {forwardOrigin && (
                           <Link
                             href={
                               forwardedFromChatId === "feed"
@@ -289,7 +293,7 @@ export function Message({
                             }
                             className={cn("text-primary mb-1 ml-1 text-sm")}
                           >
-                            Forwarded from {forwardedFromChatId}
+                            forwarded from /{forwardOrigin?.name}
                           </Link>
                         )}
                         <MessageBox
