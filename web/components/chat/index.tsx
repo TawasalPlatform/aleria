@@ -282,13 +282,18 @@ export function Chat({
                 <div className="focus-within:border-primary bg-background w-full rounded-3xl border px-1">
                   {attachments.length > 0 && (
                     <div className="flex items-center gap-2 px-2 pt-2">
-                      {attachments.map(({ name, preview }) => (
+                      {attachments.map(({ name, preview }, index) => (
                         <div className="group relative rounded-3xl" key={name}>
                           <Button
                             className="invisible absolute right-0 h-8 w-8 rounded-full hover:bg-transparent hover:text-red-500 group-hover:visible"
                             variant="ghost"
                             size="icon"
-                            onClick={() => setAttachments([])}
+                            onClick={() => {
+                              const newAttachments = attachments.filter(
+                                (_, i) => i !== index,
+                              );
+                              setAttachments(newAttachments);
+                            }}
                           >
                             <X size={18} className="text-red-500" />
                           </Button>
