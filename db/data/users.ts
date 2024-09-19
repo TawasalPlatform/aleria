@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db, users, usersToRoles } from "..";
+import { db, users, userSettings, usersToRoles } from "..";
 
 export function getUserByEmail(email: string) {
   return db.query.users.findFirst({
@@ -12,6 +12,15 @@ export function getUserById(id: string) {
     where: eq(users.id, id),
     columns: { createdAt: true, email: true, id: true, updatedAt: true },
   });
+}
+
+export function getUserSettings(id?: string) {
+  if (id) {
+    return db.query.userSettings.findFirst({
+      where: eq(userSettings.userId, id),
+    });
+  }
+  return null;
 }
 
 export function getUserRoles(userId: string) {

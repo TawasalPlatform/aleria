@@ -68,7 +68,12 @@ export function Plan({
   useSocketOn("workspace_updated", () => revalidateWorkspace(workspace.id));
 
   useEffect(() => {
-    if (isConnected && !isStreaming && workspace.steps.length < 1) {
+    if (
+      isConnected &&
+      !isStreaming &&
+      workspace.steps.length < 1 &&
+      workspace.status !== "planning"
+    ) {
       setIsStreaming(true);
       socket?.emit("workspace_plan", {
         prompt: workspace.prompt,

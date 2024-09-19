@@ -10,7 +10,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
-import { Menu } from "../types";
+import { Menu, Model } from "../types";
 
 import { calendars } from "./calendars";
 import { chats } from "./chats";
@@ -82,11 +82,13 @@ export const userRoles = pgTable("user_roles", {
 });
 
 export const userSettings = pgTable("user_settings", {
+  model: text("model").$type<Model>(),
   menus: jsonb("menus")
     .notNull()
     .$type<[Menu, Menu, Menu, Menu, Menu]>()
     .default(["workspaces", "dataroom", "calendar", "notes", "books"]),
   userId: uuid("user_id")
+    .primaryKey()
     .notNull()
     .references(() => users.id),
 });

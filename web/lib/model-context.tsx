@@ -1,31 +1,34 @@
 "use client";
 
+import { saveModel } from "@/app/actions";
 import { Model } from "@aleria/db";
-import {
-  createContext,
-  Dispatch,
-  PropsWithChildren,
-  SetStateAction,
-  useContext,
-  useState,
-} from "react";
+import { createContext, PropsWithChildren, useContext, useState } from "react";
 
 export const ModelContext = createContext<{
   model: Model;
-  setModel: Dispatch<SetStateAction<Model>>;
+  setModel: (model: Model) => Promise<string>;
 }>({
   model: "aleria",
-  setModel: () => null,
+  setModel: async (model: Model) => model,
 });
 
-export function ModelProvider({ children }: PropsWithChildren) {
-  const [model, setModel] = useState<Model>("aleria");
+export function ModelProvider({
+  children,
+  savedModel,
+}: PropsWithChildren<{ savedModel?: Model | null }>) {
+  const [model, setModel] = useState<Model>(savedModel || "aleria");
+
+  async function save(model: Model) {
+    setModel(model);
+    await saveModel(model);
+    return model;
+  }
 
   return (
     <ModelContext.Provider
       value={{
         model,
-        setModel,
+        setModel: save,
       }}
     >
       {children}

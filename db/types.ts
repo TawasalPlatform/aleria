@@ -44,8 +44,8 @@ export type UserRoles = (typeof chatKind.enumValues)[number];
 
 export type Model =
   | "aleria"
+  | "aleria2_5"
   | "llama"
-  | "llama70b"
   | "neuralmagic/Qwen2-72B-Instruct-FP8";
 
 export type ExtendedMessage = Message & {

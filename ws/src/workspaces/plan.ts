@@ -79,6 +79,13 @@ export async function createPlan({
     { role: "user", content: prompt },
   ];
 
+  if (workspace?.status !== "planning") {
+    await db
+      .update(workspaces)
+      .set({ status: "planning" })
+      .where(eq(workspaces.id, workspaceId));
+  }
+
   const acc = await getChat({
     body: {
       messages,
@@ -86,7 +93,7 @@ export async function createPlan({
       max_tokens: 8192,
     },
     userId,
-    model: "llama",
+    model: "aleria2_5",
     cbs: {
       onToken: (token, acc) => {
         emit("workspace_plan_stream-chunk", {
