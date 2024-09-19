@@ -59,8 +59,8 @@ const IconByStatus = {
 
 const models: Record<Partial<Model>, string> = {
   aleria: "aleria",
-  aleria2_5: "aleria D",
-  llama: "aleria W",
+  aleria2_5: "aleria d",
+  llama: "aleria w",
   "neuralmagic/Qwen2-72B-Instruct-FP8": "aleria",
 };
 
@@ -145,14 +145,14 @@ const UserMenu = ({ user }: { user: User }) => {
                   className={cn(model === "aleria2_5" && "text-green-700")}
                 >
                   <BadgeAlert size={16} className="mr-1 text-green-700" />
-                  aleria D
+                  aleria d (beta testing)
                 </MenubarItem>
                 <MenubarItem
                   onClick={() => setModel("llama")}
                   className={cn(model === "llama" && "text-blue-500")}
                 >
                   <BadgeAlert size={16} className="mr-1 text-blue-500" />
-                  aleria W
+                  aleria w (big & experimental)
                 </MenubarItem>
                 {/* <MenubarItem
                   onClick={() => setModel("deepseek")}
