@@ -14,6 +14,7 @@ import "@aleria/jobs/src/jobs";
 import images from "@aleria/jobs/src/routes/images";
 
 const app = new Hono();
+//@ts-ignore
 app.use("/api/trigger", createMiddleware(client));
 
 if (process.env.NODE_ENV === "develop") {
