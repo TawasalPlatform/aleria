@@ -32,6 +32,7 @@ import logger from "@/lib/logger";
 import { useSocket } from "@/lib/socket/client";
 import { Chat, Model, User } from "@aleria/db";
 import { format } from "date-fns";
+import Link from "next/link";
 import { PluggableList } from "react-markdown/lib";
 
 export const MessageBox = ({
@@ -48,7 +49,7 @@ export const MessageBox = ({
 
   return (
     <>
-      <div className="flex w-full flex-col">
+      <div className="flex w-max flex-col">
         <div
           className={cn(
             "prose prose-slate dark:prose-invert bg-muted/50 rounded-3xl px-3 py-2",
@@ -88,6 +89,7 @@ type Props = {
   timestamp?: string;
   me?: User;
   setMessages: React.Dispatch<React.SetStateAction<DbOrClientMessage[]>>;
+  forwardedFromChatId?: string | null;
 };
 
 export const remarkPlugins = [
@@ -134,12 +136,18 @@ export function Message({
   timestamp,
   me,
   setMessages,
+  forwardedFromChatId,
 }: Props) {
   const { socket } = useSocket();
   const contentWithoutActions = extractResponseWithoutActions(content).trim();
 
-  const { isSelecting, ids, selectMsg, onSelect } = useContext(SelectContext);
+  const { isSelecting, ids, selectMsg, onSelect, chatList } =
+    useContext(SelectContext);
   const isSelected = ids.includes(id);
+  const forwardOrigin =
+    forwardedFromChatId === "feed"
+      ? "feed"
+      : chatList?.find(({ id }) => id === forwardedFromChatId)?.name;
 
   const isUser = role === "user";
   const isAi = role === "assistant" || role === "reflection";
@@ -217,7 +225,14 @@ export function Message({
               : "mr-auto",
           )}
         >
-          <div className="relative flex items-center gap-2">
+          <div
+            className={cn(
+              "relative flex items-center gap-2",
+              forwardedFromChatId &&
+                !isSelecting &&
+                "border-primary border-l-2 pl-1",
+            )}
+          >
             <div className="relative flex w-full">
               <div
                 className={cn(
@@ -270,7 +285,19 @@ export function Message({
                 <>
                   {contentWithoutActions.length > 0 && (
                     <ContextMenu>
-                      <ContextMenuTrigger>
+                      <ContextMenuTrigger className="flex flex-col">
+                        {forwardOrigin && (
+                          <Link
+                            href={
+                              forwardedFromChatId === "feed"
+                                ? "/feed"
+                                : `/chats/${forwardedFromChatId}`
+                            }
+                            className={cn("text-primary mb-1 ml-1 text-sm")}
+                          >
+                            forwarded from /{forwardOrigin}
+                          </Link>
+                        )}
                         <MessageBox
                           role={role}
                           className={cn(
@@ -320,15 +347,29 @@ export function Message({
                           Delete
                         </ContextMenuItem>
                         <ContextMenuSeparator />
+
                         {role !== "user" && (
                           <>
                             <ContextMenuItem onClick={() => reload()}>
                               <RefreshCcw size={14} className="mr-2" />
                               Regenerate
                             </ContextMenuItem>
-                            <ContextMenuSeparator />
                           </>
                         )}
+                        {/* <ContextMenuItem>
+                          <ForwardMenu
+                            trigger={
+                              <div className="flex items-center">
+                                <Forward size={14} className="mr-2" />
+                                Forward
+                              </div>
+                            }
+                            email={user?.email}
+                            chat={chat}
+                          />
+                        </ContextMenuItem> */}
+                        <ContextMenuSeparator />
+
                         <ContextMenuItem onClick={() => onSelect(id)}>
                           <CheckCircle2 size={14} className="mr-2" />
                           Select

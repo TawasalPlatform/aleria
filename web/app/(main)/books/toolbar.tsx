@@ -84,7 +84,7 @@ export const CustomToolBar = ({ props }: { props: ToolbarRenderProps }) => {
           <span className="text-primary font-semibold">Generate</span>
         </button>
       </div>
-      <div className="mr-px flex cursor-pointer select-none items-center whitespace-nowrap p-0 transition-[background] delay-[0s] duration-[20ms] ease-[ease-in]">
+      <div className="mr-px flex cursor-pointer select-none items-center whitespace-nowrap p-0 transition-[background]">
         <button
           type="button"
           className="text-foreground hover:bg-muted-foreground/10 flex h-full cursor-pointer items-center bg-inherit px-2"

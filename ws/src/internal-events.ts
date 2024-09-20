@@ -18,6 +18,7 @@ interface Emitter {
 export const emitter = new EventEmitter() as unknown as Emitter;
 
 import { onChatRepinned } from "@/chats/repinned";
+import { onChatDeleted } from "@aleria/ws/src/chats/delete";
 import { onSummarized } from "@aleria/ws/src/dataroom/summarized";
 import { onUploaded } from "@aleria/ws/src/dataroom/uploaded";
 import { onExpand } from "@aleria/ws/src/messages/expand";
@@ -39,5 +40,6 @@ emitter.on("send_email", onEmail);
 emitter.on("file_download", onDownload);
 emitter.on("new_member", onNewMember);
 emitter.on("chat_repinned", onChatRepinned);
+emitter.on("delete_chat", onChatDeleted);
 emitter.on("workspace_completed", onCompleted);
 emitter.on("workspace_plan_and_execute", onPlanAndExecute);

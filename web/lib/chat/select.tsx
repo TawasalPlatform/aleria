@@ -1,5 +1,6 @@
 "use client";
 
+import { Chat, Workspace } from "@aleria/db";
 import { createContext, PropsWithChildren, useState } from "react";
 
 export const SelectContext = createContext<{
@@ -12,6 +13,8 @@ export const SelectContext = createContext<{
   cancel: () => void;
   onSelect: (id: string | undefined) => void;
   selectAction: (id: string | undefined, requestId: string) => void;
+  workspaces?: Workspace[];
+  chatList?: Chat[];
 }>({
   isSelecting: false,
   setSelecting: () => {},
@@ -22,9 +25,16 @@ export const SelectContext = createContext<{
   cancel: () => {},
   onSelect: () => {},
   selectAction: () => {},
+  workspaces: [],
+  chatList: [],
 });
 
-export const SelectProvider = ({ children }: PropsWithChildren) => {
+type Props = PropsWithChildren & {
+  workspaces?: Workspace[];
+  chatList?: Chat[];
+};
+
+export const SelectProvider = ({ workspaces, children, chatList }: Props) => {
   const [isSelecting, setSelecting] = useState<boolean>(false);
   const [ids, setIds] = useState<string[]>([]);
 
@@ -74,6 +84,8 @@ export const SelectProvider = ({ children }: PropsWithChildren) => {
         cancel,
         onSelect,
         selectAction,
+        workspaces,
+        chatList,
       }}
     >
       {children}

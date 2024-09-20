@@ -1,9 +1,7 @@
 "use client";
 
-import { updateMemory } from "@/app/(main)/chats/actions";
 import { useUserEvents } from "@/app/(main)/feed/use-user";
 import { Actions } from "@/components/chat/actions";
-import { Alert } from "@/components/chat/alert";
 import { Attach } from "@/components/chat/attach";
 import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { Hints } from "@/components/chat/hints";
@@ -17,18 +15,9 @@ import { useChat } from "@/lib/chat/use-chat";
 import { checkChinese } from "@/lib/extractChinese";
 import logger from "@/lib/logger";
 import { useModel } from "@/lib/model-context";
-import { useSocket } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
 import { Chat as ChatType, ExtendedMessage, Model, User } from "@aleria/db";
-import {
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  Minimize2,
-  PauseIcon,
-  Trash2,
-  X,
-} from "lucide-react";
+import { ChevronDown, ChevronRight, PauseIcon, X } from "lucide-react";
 import Image from "next/image";
 import React, {
   FormEvent,
@@ -39,6 +28,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { SelectPanel } from "./select-panel";
 
 type Props = PropsWithChildren<{
   id?: string;
@@ -115,9 +105,7 @@ export function Chat({
   const [, setEditedMessage] = useState<string>("");
   const [editedMsgIndex, setEditedIndex] = useState<number>(0);
 
-  const { isSelecting, ids, cancel, selectMsgAll } = useContext(SelectContext);
-
-  const { socket } = useSocket();
+  const { isSelecting } = useContext(SelectContext);
 
   useChatEvents();
   useUserEvents(feed);
@@ -144,21 +132,6 @@ export function Chat({
     setEditedIndex(index);
     setEditedMessage(message);
   };
-
-  async function onClear() {
-    try {
-      const payload = {
-        event: "chat_cleared",
-        chatId: chat?.id || null,
-        ids,
-      };
-      socket?.emit("chat_cleared", payload);
-      cancel();
-    } catch (err) {
-      console.log("error occured while clearing history: ", err);
-      throw err;
-    }
-  }
 
   const groupedMessages = useMemo(
     () => groupMessages(messages),
@@ -192,6 +165,7 @@ export function Chat({
                         userId,
                         user: messageOwner,
                         timestamp,
+                        forwardedFromChatId,
                       },
                       index,
                     ) => {
@@ -234,6 +208,7 @@ export function Chat({
                                   timestamp={timestamp}
                                   me={user}
                                   setMessages={setMessages}
+                                  forwardedFromChatId={forwardedFromChatId}
                                 />
                               )}
                           </React.Fragment>
@@ -357,62 +332,12 @@ export function Chat({
                   !noContainer && "md:container",
                 )}
               >
-                <div className="flex items-center gap-2">
-                  <Alert
-                    btn={
-                      <Button
-                        variant="ghost"
-                        className="group flex items-center gap-1 align-middle text-red-500 hover:text-red-700"
-                        disabled={ids.length < 1}
-                      >
-                        <Trash2
-                          size={18}
-                          className="text-red-500 group-hover:text-red-700"
-                        />
-                        <span className="hidden md:inline">
-                          Delete {ids.length}
-                        </span>
-                      </Button>
-                    }
-                    title="Do you really want to clear chat?"
-                    onAccept={onClear}
-                  />
-                  {feed && (
-                    <Button
-                      variant="ghost"
-                      disabled={ids.length < 1}
-                      className="group flex items-center gap-1 align-middle"
-                      onClick={async () => {
-                        await updateMemory(user.id, ids);
-                        cancel();
-                      }}
-                    >
-                      <Minimize2 size={18} />
-                      <span className="hidden md:inline">
-                        Summarize {ids.length}
-                      </span>
-                    </Button>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    className="group flex items-center gap-1 align-middle"
-                    onClick={() => selectMsgAll(messages.map(({ id }) => id))}
-                  >
-                    <CheckCircle2 size={18} />
-                    <span className="hidden md:inline">Select all</span>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    className="group flex items-center gap-1 align-middle"
-                    onClick={cancel}
-                  >
-                    <X size={18} />
-                    <span className="hidden md:inline">Cancel</span>
-                  </Button>
-                </div>
+                <SelectPanel
+                  user={user}
+                  chat={chat}
+                  feed={feed}
+                  messages={messages}
+                />
               </div>
             </div>
           )}

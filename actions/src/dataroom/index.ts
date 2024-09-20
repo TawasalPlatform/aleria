@@ -13,7 +13,7 @@ import { getAppDocs, type StrippedDoc } from "@aleria/db";
 import {
   parseHierarchy,
   transformToHierarchy,
-} from "@aleria/web/app/(main)/chats/[id]/dataroom/utils";
+} from "@aleria/web/app/(main)/dataroom/utils";
 import { format } from "date-fns";
 
 const currentDate = format(new Date(), "MMMM yyyy");

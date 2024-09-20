@@ -5,7 +5,7 @@ import TryFeedBanner from "@/components/banners/try-feed";
 import { HeaderTitle } from "@/components/header-title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { revalidateChats } from "@/lib/chat/revalidate";
+import { revalidateNotes } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { cn, copyToClipboard } from "@/lib/utils";
 import { Chat, User } from "@aleria/db";
@@ -58,14 +58,18 @@ function Item({
   }
 
   useSocketOn("chat_repinned", () => {
-    revalidateChats();
+    revalidateNotes();
+  });
+
+  useSocketOn("chat_deleted", () => {
+    revalidateNotes();
   });
 
   return (
     <li
       key={chat.id}
       className={cn(
-        "hover:bg-muted/50 group -mx-2 flex justify-between rounded-md px-2 text-sm",
+        "hover:bg-muted/50 group -ml-2 flex justify-between rounded-md px-2 text-sm",
         (isActive || edit) && "bg-muted/50",
       )}
     >
@@ -92,7 +96,7 @@ function Item({
       ) : (
         <div className="flex w-full justify-between">
           <Link
-            href={`/chats/${chat.id}`}
+            href={`/notes/${chat.id}`}
             className={cn("block grow py-2", isActive && "font-medium")}
           >
             {chat.name}
@@ -110,7 +114,7 @@ function Item({
               size="icon"
               variant="ghost"
               className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
-              onClick={() => chat.id && deleteChat(chat.id)}
+              onClick={() => chat.id && deleteChat(chat.id, userId)}
             >
               <X size={18} />
             </Button>
@@ -165,7 +169,7 @@ export default function Sidebar({
 
   const basePath = [
     {
-      href: "/chats",
+      href: "/notes",
       title: "notes",
       className: !chat?.id ? "inline-block" : "",
     },
@@ -173,8 +177,8 @@ export default function Sidebar({
   const paths = chat?.id ? [...basePath, { title: chat.name! }] : basePath;
 
   return (
-    <div className="md:pr-2">
-      <header className="bg-background sticky top-0 flex items-center justify-between px-4 md:px-0">
+    <>
+      <header className="bg-background -mr-2 flex items-center justify-between align-middle md:mb-2 md:pb-2">
         <HeaderTitle paths={paths} />
 
         <Button
@@ -186,68 +190,65 @@ export default function Sidebar({
           <Plus size={18} />
         </Button>
       </header>
-      <div className="px-4 md:px-2">
-        {pinned?.length > 0 && (
+      {pinned?.length > 0 && (
+        <>
+          <p
+            className={cn(
+              "text-muted-foreground mb-1 flex items-center gap-1 align-middle text-sm font-semibold text-yellow-500 md:flex",
+              hidden && "hidden",
+            )}
+          >
+            <Star size={18} /> Pinned
+          </p>
+          <ul
+            className={cn("mb-6 flex-col gap-px md:flex", hidden && "hidden")}
+          >
+            {pinned.map((chat) => (
+              <Item
+                chat={chat}
+                key={chat.id}
+                isShared={user.id !== chat.userId}
+                isActive={pathname.startsWith(`/notes/${chat.id}`)}
+                userId={user.id}
+              />
+            ))}
+          </ul>
+        </>
+      )}
+
+      {Object.entries(groupedChats).map(([date, chats]) => {
+        return (
           <>
             <p
               className={cn(
-                "text-muted-foreground mb-1 flex items-center gap-1 align-middle text-sm font-semibold text-yellow-500 md:flex",
+                "text-muted-foreground mb-1 text-sm font-semibold md:flex",
                 hidden && "hidden",
               )}
             >
-              <Star size={18} /> Pinned
+              {date}
             </p>
             <ul
+              key={date}
               className={cn("mb-6 flex-col gap-px md:flex", hidden && "hidden")}
             >
-              {pinned.map((chat) => (
-                <Item
-                  chat={chat}
-                  key={chat.id}
-                  isShared={user.id !== chat.userId}
-                  isActive={pathname.startsWith(`/chats/${chat.id}`)}
-                  userId={user.id}
-                />
-              ))}
+              {chats.map(
+                (chat: Chat) =>
+                  chat && (
+                    <Item
+                      chat={chat}
+                      key={chat.id}
+                      isShared={user.id !== chat.userId}
+                      isActive={pathname.startsWith(`/notes/${chat.id}`)}
+                      userId={user.id}
+                    />
+                  ),
+              )}
             </ul>
           </>
-        )}
-        {Object.entries(groupedChats).map(([date, chats]) => {
-          return (
-            <>
-              <p
-                className={cn(
-                  "text-muted-foreground mb-1 text-sm font-semibold md:flex",
-                  hidden && "hidden",
-                )}
-              >
-                {date}
-              </p>
-              <ul
-                key={date}
-                className={cn(
-                  "mb-6 flex-col gap-px md:flex",
-                  hidden && "hidden",
-                )}
-              >
-                {chats.map(
-                  (chat: Chat) =>
-                    chat && (
-                      <Item
-                        chat={chat}
-                        key={chat.id}
-                        isShared={user.id !== chat.userId}
-                        isActive={pathname.startsWith(`/chats/${chat.id}`)}
-                        userId={user.id}
-                      />
-                    ),
-                )}
-              </ul>
-            </>
-          );
-        })}
-        <TryFeedBanner />
-      </div>
-    </div>
+        );
+      })}
+
+      <TryFeedBanner />
+    </>
   );
 }

@@ -42,7 +42,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const pendingBadge = (
+export const pendingBadge = (
   <span className="relative ml-1 flex h-1.5 w-1.5 items-center justify-center">
     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75"></span>
     <span className="relative inline-flex h-1 w-1 rounded-full bg-blue-500"></span>
@@ -288,11 +288,11 @@ export function Header({
             <MenubarLabel
               className={cn(
                 "hidden sm:block",
-                pathname.startsWith("/chats") && "text-primary",
+                pathname.startsWith("/notes") && "text-primary",
               )}
               asChild
             >
-              <Link href="/chats">notes</Link>
+              <Link href="/notes">notes</Link>
             </MenubarLabel>
           </MenubarMenu>
           {whitelist.includes(user.email) && (
@@ -406,9 +406,9 @@ export function Header({
 
               <MenubarItem asChild>
                 <Link
-                  href={`/chats`}
+                  href={`/notes`}
                   className={cn(
-                    pathname.startsWith(`/chats`) && "text-primary",
+                    pathname.startsWith(`/notes`) && "text-primary",
                   )}
                 >
                   notes

@@ -1,7 +1,7 @@
-import { getMe } from "@/app/actions";
+import { getMe, getWorkspacesList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
-import { getTeamMessages } from "@aleria/db";
+import { getChats, getTeamMessages } from "@aleria/db";
 
 export default async function TeamFeed({
   params,
@@ -10,10 +10,12 @@ export default async function TeamFeed({
 }) {
   const user = await getMe();
   const messages = await getTeamMessages(params.teamId);
+  const chatList = await getChats(user.id);
+  const workspaces = await getWorkspacesList();
 
   return (
     <>
-      <SelectProvider>
+      <SelectProvider workspaces={workspaces} chatList={chatList}>
         <Chat
           user={user}
           feed

@@ -1,5 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import {
+  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -115,6 +116,11 @@ export const eventsToAttendeesRelations = relations(
 );
 
 // attendees
+export const attendeeStatus = pgEnum("attendee_status", [
+  "invited",
+  "accepted",
+  "declined",
+]);
 
 export const attendees = pgTable("attendees", {
   id: text("id")
@@ -132,9 +138,8 @@ export const attendees = pgTable("attendees", {
   name: varchar("name", { length: 64 }).notNull(),
   bio: text("bio"),
 
-  status: varchar("status", { enum: ["invited", "accepted", "declined"] })
-    .notNull()
-    .default("invited"),
+  status: attendeeStatus("status").default("invited"),
+
   eventId: text("event_id")
     .references(() => events.id, { onDelete: "cascade" })
     .notNull(),

@@ -20,7 +20,7 @@ export default function Search({
   const { replace } = useRouter();
 
   const debouncedHandleSearch = debounce((term: string) => {
-    replace(`${pathname}?search=${term}`);
+    replace(`${pathname}?search=${term}`, { scroll: false });
   }, 300);
 
   return (
