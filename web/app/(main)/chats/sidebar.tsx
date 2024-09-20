@@ -188,7 +188,12 @@ export default function Sidebar({
       </header>
       {pinned?.length > 0 && (
         <>
-          <p className="text-muted-foreground mb-1 flex items-center gap-1 align-middle text-sm font-semibold text-yellow-500">
+          <p
+            className={cn(
+              "text-muted-foreground mb-1 flex items-center gap-1 align-middle text-sm font-semibold text-yellow-500 md:flex",
+              hidden && "hidden",
+            )}
+          >
             <Star size={18} /> Pinned
           </p>
           <ul
@@ -208,9 +213,15 @@ export default function Sidebar({
       )}
 
       {Object.entries(groupedChats).map(([date, chats]) => {
+        console.log({ hidden });
         return (
           <>
-            <p className="text-muted-foreground mb-1 text-sm font-semibold">
+            <p
+              className={cn(
+                "text-muted-foreground mb-1 text-sm font-semibold md:flex",
+                hidden && "hidden",
+              )}
+            >
               {date}
             </p>
             <ul

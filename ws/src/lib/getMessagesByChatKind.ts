@@ -66,12 +66,7 @@ export async function getMessagesByChatKind(req: BaseRequest) {
       role,
       content:
         content +
-        attachments
-          ?.map(
-            (attachment) =>
-              `image_url: ${process.env.NEXT_PUBLIC_JOBS_API_URL}/images/${encodeURIComponent(attachment)}`,
-          )
-          .join("; "),
+        attachments?.map((attachment) => `image_url: ${attachment}`).join("; "),
     },
   ];
 
