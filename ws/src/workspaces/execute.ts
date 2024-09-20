@@ -1,38 +1,60 @@
-import { db, getWorkspace, workspaces } from "@aleria/db";
+import { db, getWorkspace, ServerToClientEvents, workspaces } from "@aleria/db";
 import { eq } from "drizzle-orm";
 import { io, SocketClient } from "../";
 import { sendMessage } from "../chats/send";
 import type { Logger } from "../logger";
 import type { User } from "../socket";
-import { getStepSystemPrompt } from "./prompts";
+import { getExecuteSystemPrompt } from "./prompts";
 
 type Payload = { workspaceId: string };
 
-export const onStepExecute =
-  (user: User, ulogger: Logger, socket: SocketClient) =>
-  async (payload: Payload) => {
-    const { workspaceId } = payload;
+export async function executePlan({
+  payload,
+  userId,
+  socket,
+  autonomus,
+}: {
+  payload: Payload;
+  userId: string;
+  socket?: SocketClient;
+  autonomus?: boolean;
+}) {
+  const { workspaceId } = payload;
 
-    io.in(`user-${user.id}`).socketsJoin(`chat-${workspaceId}`);
+  io.in(`user-${userId}`).socketsJoin(`chat-${workspaceId}`);
 
-    const workspace = await getWorkspace(workspaceId);
-
-    if (workspace) {
-      if (workspace.status !== "executing") {
-        await db
-          .update(workspaces)
-          .set({ status: "executing" })
-          .where(eq(workspaces.id, workspaceId));
-      }
-
-      sendMessage({
-        chatId: workspaceId,
-        withActions: true,
-        model: "llama",
-        user,
-        role: "system",
-        content: getStepSystemPrompt(workspace),
-        socket,
-      });
-    }
+  const emit = (eventName: keyof ServerToClientEvents, payload?: any) => {
+    io.to(`workspace-${workspaceId}`).emit(eventName, payload);
   };
+
+  const workspace = await getWorkspace(workspaceId);
+
+  if (workspace) {
+    if (workspace.status !== "executing") {
+      await db
+        .update(workspaces)
+        .set({ status: "executing", executeStart: new Date(Date.now()) })
+        .where(eq(workspaces.id, workspaceId));
+    }
+
+    emit("workspace_updated", {
+      workspaceId,
+    });
+
+    sendMessage({
+      chatId: workspaceId,
+      withActions: true,
+      model: "llama",
+      chatKind: "workspace",
+      user: { id: userId },
+      role: "system",
+      content: getExecuteSystemPrompt(workspace, autonomus),
+      socket,
+    });
+  }
+}
+
+export const onExecute =
+  (user: User, ulogger: Logger, socket: SocketClient) =>
+  async (payload: Payload) =>
+    await executePlan({ payload, userId: user.id, socket });

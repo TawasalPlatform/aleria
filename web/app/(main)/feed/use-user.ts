@@ -20,6 +20,12 @@ export function useUserEvents(feed: boolean | undefined) {
       revalidateFeed();
     });
 
+    useSocketOn("workspace_completed", async (payload) => {
+      logger.log("completed workspace event with payload: ", { payload });
+
+      revalidateFeed();
+    });
+
     useSocketOn(
       "user_joined",
       async (payload: { email: string; userId: string; chatId?: string }) => {
@@ -105,6 +111,10 @@ export function useUserEvents(feed: boolean | undefined) {
     );
 
     useSocketOn("new_reflection", async () => {
+      revalidateFeed();
+    });
+
+    useSocketOn("workspace_completed", async () => {
       await revalidateFeed();
     });
 

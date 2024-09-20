@@ -16,6 +16,7 @@ type BaseRequest = {
   message: ChatMessage;
   messages: ChatMessage[];
   chatKind?: ChatKind | null;
+  attachments?: string[];
   chatId: string | null;
   userId: string;
 };
@@ -42,7 +43,9 @@ async function getActionsByApp(
 }
 
 export async function getMessagesByChatKind(req: BaseRequest) {
-  const { chatKind, chatId, message, userId } = req;
+  const { chatKind, chatId, message, userId, attachments } = req;
+
+  const { content, role } = message;
 
   const actions = {
     role: "system",
@@ -54,7 +57,22 @@ export async function getMessagesByChatKind(req: BaseRequest) {
     content: getSystemPrompt(),
   };
 
-  const messages = [actions, system, ...req.messages, message];
+  const messages = [
+    actions,
+    system,
+    ...req.messages,
+    {
+      role,
+      content:
+        content +
+        attachments
+          ?.map(
+            (attachment) =>
+              `image_url: ${process.env.NEXT_PUBLIC_JOBS_API_URL}/images/${encodeURIComponent(attachment)}`,
+          )
+          .join("; "),
+    },
+  ];
 
   return messages;
 }

@@ -2,6 +2,8 @@
 
 import { useUserEvents } from "@/app/(main)/feed/use-user";
 import { Actions } from "@/components/chat/actions";
+import { Alert } from "@/components/chat/alert";
+import { Attach } from "@/components/chat/attach";
 import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { Hints } from "@/components/chat/hints";
 import { Message } from "@/components/chat/message";
@@ -16,7 +18,16 @@ import logger from "@/lib/logger";
 import { useModel } from "@/lib/model-context";
 import { cn } from "@/lib/utils";
 import { Chat as ChatType, ExtendedMessage, Model, User } from "@aleria/db";
-import { ChevronDown, ChevronRight, PauseIcon } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Minimize2,
+  PauseIcon,
+  Trash2,
+  X,
+} from "lucide-react";
+import Image from "next/image";
 import React, {
   FormEvent,
   PropsWithChildren,
@@ -68,13 +79,22 @@ export function Chat({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const { model: selectedModel } = useModel();
+
   const model = defaultModel || selectedModel;
 
   const { isBottom, scrollToEnd } = useScroll({
     scrollToBottomOnMount: noScrollDownOnMount ? false : true,
   });
 
-  const { messages, handleSubmit, stop, isLoading, setMessages } = useChat({
+  const {
+    messages,
+    handleSubmit,
+    stop,
+    isLoading,
+    setMessages,
+    attachments,
+    setAttachments,
+  } = useChat({
     chatId: chat?.id || null,
     userId: user?.id,
     isActionsEnabled: true,
@@ -133,7 +153,6 @@ export function Chat({
         className={cn(
           "flex grow flex-col justify-end gap-3",
           !noContainer && "px-4 md:container",
-          !noTextarea && "pb-4",
         )}
       >
         {!messages.length ? (
@@ -215,9 +234,21 @@ export function Chat({
       {user && (
         <div
           className={cn(
-            "bg-background/90 sticky bottom-0 left-0 right-0 z-50 w-full backdrop-blur-sm md:bg-inherit md:backdrop-blur-none",
+            "sticky bottom-0 z-50 flex w-full flex-col items-center",
           )}
         >
+          <Button
+            className={cn(
+              "hover:text-primary text-muted-foreground/50 invisible h-8 rounded-full border-0 bg-transparent hover:bg-transparent",
+              !isBottom && "visible",
+            )}
+            variant="outline"
+            size="icon"
+            type="button"
+            onClick={scrollToEnd}
+          >
+            <ChevronDown size={20} />
+          </Button>
           {!isSelecting ? (
             !noTextarea && (
               <form
@@ -228,65 +259,80 @@ export function Chat({
                   }
                 }}
                 className={cn(
-                  "relative left-1/2 flex -translate-x-1/2 transform items-center p-2",
+                  "bg-background relative flex w-full flex-col px-2 pb-5 pt-2 sm:bg-inherit sm:pb-2 sm:pt-0",
                   noContainer ? "w-full px-4" : "max-w-prose",
                 )}
               >
-                <div className="bg-background focus-within:border-primary flex w-full items-center rounded-3xl border px-1 pl-2">
-                  <Button
-                    className={cn(
-                      "hover:text-primary text-muted-foreground/50 absolute bottom-14 left-1/2 z-10 hidden -translate-x-1/2 transform rounded-full border-0 bg-transparent hover:bg-transparent",
-                      !isBottom && "flex",
-                    )}
-                    variant="outline"
-                    size="icon"
-                    type="button"
-                    onClick={scrollToEnd}
-                  >
-                    <ChevronDown size={20} />
-                  </Button>
-                  <AutoTextarea
-                    placeholder="Message…"
-                    className="w-full border-none"
-                    rows={1}
-                    autoFocus={noAutoFocus ? false : true}
-                    name="message"
-                    ref={textareaRef}
-                  />
-                  {isLoading ? (
-                    <Button
-                      size="icon"
-                      type="button"
-                      variant="secondary"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        stop();
-                      }}
-                      className="shrink-0 rounded-full"
-                    >
-                      <PauseIcon
-                        size={20}
-                        className="text-secondary-foreground fill-text-secondary-foreground"
-                      />
-                    </Button>
-                  ) : (
-                    <Button
-                      type="submit"
-                      size="icon"
-                      className="shrink-0 rounded-full pl-0.5"
-                      disabled={isEditing}
-                    >
-                      <ChevronRight size={26} className="text-muted" />
-                    </Button>
+                <div className="focus-within:border-primary bg-background w-full rounded-3xl border px-1">
+                  {attachments.length > 0 && (
+                    <div className="flex items-center gap-2 px-2 pt-2">
+                      {attachments.map(({ name, preview }) => (
+                        <div className="group relative rounded-3xl" key={name}>
+                          <Button
+                            className="invisible absolute right-0 h-8 w-8 rounded-full hover:bg-transparent hover:text-red-500 group-hover:visible"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setAttachments([])}
+                          >
+                            <X size={18} className="text-red-500" />
+                          </Button>
+                          <Image
+                            className="max-h-40 rounded-xl object-contain"
+                            src={preview}
+                            alt={name}
+                            width={100}
+                            height={100}
+                          />
+                        </div>
+                      ))}
+                    </div>
                   )}
+                  <div className="flex w-full items-end">
+                    <Attach update={setAttachments} />
+
+                    <AutoTextarea
+                      placeholder="what do you want to share with me?"
+                      className="placeholder:text-muted-foreground/60 w-full rounded-none border-none px-0"
+                      rows={1}
+                      autoFocus={noAutoFocus ? false : true}
+                      name="message"
+                      ref={textareaRef}
+                    />
+                    {isLoading ? (
+                      <Button
+                        size="icon"
+                        type="button"
+                        variant="secondary"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          stop();
+                        }}
+                        className="mb-1 shrink-0 rounded-full"
+                      >
+                        <PauseIcon
+                          size={20}
+                          className="text-secondary-foreground fill-text-secondary-foreground"
+                        />
+                      </Button>
+                    ) : (
+                      <Button
+                        type="submit"
+                        size="icon"
+                        className="mb-1 shrink-0 rounded-full pl-0.5"
+                        disabled={isEditing}
+                      >
+                        <ChevronRight size={26} className="text-muted" />
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </form>
             )
           ) : (
-            <div className="bg-background border-border/50 border-t py-3">
+            <div className="border-border/50 bg-background w-full border-t p-2 pb-5 sm:pb-2">
               <div
                 className={cn(
-                  "grid grid-cols-3 items-center",
+                  "flex items-center justify-between",
                   !noContainer && "md:container",
                 )}
               >

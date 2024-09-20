@@ -1,18 +1,24 @@
 "use client";
 
-import { DocumentList } from "@/app/(main)/dataroom/document-list";
-import Search from "@/app/(main)/dataroom/search";
-import { Upload } from "@/app/(main)/dataroom/upload";
-import { transformToHierarchy } from "@/app/(main)/dataroom/utils";
+import { DocumentList } from "@/app/(main)/chats/[id]/dataroom/document-list";
+import { transformToHierarchy } from "@/app/(main)/chats/[id]/dataroom/utils";
 import {
   revalidateChatDataroom,
   revalidateWsSources,
-} from "@/app/(main)/notes/actions";
+} from "@/app/(main)/chats/actions";
+import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
+import { ingestUrls } from "@/app/(main)/dataroom/actions";
+import Search from "@/app/(main)/dataroom/search";
+import { Upload } from "@/app/(main)/dataroom/upload";
+import { Button } from "@/components/ui/button";
 import { Dropzone } from "@/components/ui/dropzone";
+import { Input, inputClassName } from "@/components/ui/input";
 import { useSocketOn } from "@/lib/socket/client";
+import { cn } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
 import { filter } from "lodash";
+import { ChevronRight, Link } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { LegacyRef } from "react";
 import { useDrop } from "react-dnd";
@@ -100,7 +106,7 @@ export function Sources({
               </div>
             )}
 
-            {/* <div className="mb-2">
+            <div className="mb-2">
               <form
                 action={ingestUrls}
                 className={cn(inputClassName, "flex items-center")}
@@ -122,7 +128,7 @@ export function Sources({
                   <ChevronRight size={16} />
                 </Button>
               </form>
-            </div> */}
+            </div>
           </div>
 
           <TriggerProvider
@@ -140,7 +146,12 @@ export function Sources({
                   (doc) => filter(activeDocs, ["id", doc.doc.id]).length === 0,
                 )
                 .map((node, index) => (
-                  <DocumentList key={index} node={node} chatId={chatId} />
+                  <DocumentList
+                    key={index}
+                    node={node}
+                    chatId={chatId}
+                    userId={userId}
+                  />
                 ))}
             </div>
           </TriggerProvider>
@@ -172,8 +183,7 @@ export function Sources({
                   {activeDocs?.length > 0 ? (
                     <div className="mb-2 w-full">
                       {activeDocs.map((node, index) => (
-                        <DocumentList
-                          active
+                        <AdvancedDocList
                           key={index}
                           node={{ doc: node }}
                           chatId={chatId}

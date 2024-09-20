@@ -16,6 +16,7 @@ import { Copy, GemIcon, Link, Trash2, Undo2 } from "lucide-react";
 import { copyToClipboard } from "@/lib/utils";
 import { type Workspace } from "@/types/common";
 import { Step } from "@aleria/db";
+import { formatDuration, intervalToDuration } from "date-fns";
 
 export default function WorkspaceResult({
   workspace,
@@ -23,8 +24,8 @@ export default function WorkspaceResult({
   workspace: Workspace & { steps: Step[] };
 }) {
   return (
-    <main className="flex flex-col px-4 pb-12 pt-12 md:container md:flex-row md:gap-10">
-      <section className="mb-10 flex basis-2/3 flex-col items-center gap-2">
+    <main className="flex flex-col px-4 pb-12 pt-20 md:container md:flex-row md:gap-10">
+      <section className="mb-10 flex basis-2/3 flex-col items-center gap-2 overflow-x-auto">
         <MessageBox
           content={workspace.result || ""}
           className="prose dark:prose-invert max-w-full"
@@ -33,6 +34,19 @@ export default function WorkspaceResult({
 
       <div className="sticky top-12 h-fit basis-1/3">
         <Plan workspace={workspace} />
+
+        <p className="mb-8 pt-2 font-semibold">
+          completed in:{" "}
+          <span className="text-primary">
+            {formatDuration(
+              intervalToDuration({
+                start: workspace.executeStart,
+                end: workspace.executeEnd,
+              }),
+              { format: ["minutes", "seconds"] },
+            )}
+          </span>
+        </p>
 
         <div className="flex flex-col sm:flex-row sm:gap-2">
           <Button

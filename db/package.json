@@ -23,8 +23,8 @@
       "require": "./schema.ts"
     },
     "./clickhouse": {
-      "import": "./clickhouse.ts",
-      "require": "./clickhouse.ts"
+      "import": "./clickhouse/index.ts",
+      "require": "./clickhouse/index.ts"
     }
   },
   "types": "./index.ts",
@@ -36,7 +36,7 @@
     "@auth/drizzle-adapter": "^0.8.0",
     "@clickhouse/client": "^1.4.0",
     "@clickhouse/client-common": "^1.4.0",
-    "clickhouse-migrations": "^0.1.14",
+    "clickhouse-migrations": "^1.0.1",
     "dotenv": "^16.4.5",
     "drizzle-kit": "^0.23.2",
     "drizzle-orm": "^0.32.2",

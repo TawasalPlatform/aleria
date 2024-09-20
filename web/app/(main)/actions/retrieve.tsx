@@ -46,9 +46,7 @@ export const RetrieveDocs = ({
         isLoading={isLoading}
         loadingTitle={loadingTitle}
         resultTitle={resultTitle}
-        resultIcon={
-          ChevronRight as React.ComponentType<{ size: number }> | null
-        }
+        resultIcon={ChevronRight}
       />
 
       {result?.data && (

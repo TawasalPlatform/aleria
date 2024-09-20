@@ -9,7 +9,7 @@ type Payload = {
 
 export const onUploaded = async ({ fileName, userId }: Payload) => {
   const logger = wsLogger({ id: userId });
-  logger.debug("caught upload event");
+  logger.debug("upload event from dataroom: ", { fileName, userId });
 
   try {
     await upsertMessage({

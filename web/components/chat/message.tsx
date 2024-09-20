@@ -53,7 +53,8 @@ export const MessageBox = ({
         <div
           className={cn(
             "prose prose-slate dark:prose-invert bg-muted/50 rounded-3xl px-3 py-2",
-            isUser && "bg-primary text-primary-foreground whitespace-pre-wrap",
+            isUser &&
+              "bg-primary text-primary-foreground max-w-[90vw] overflow-x-auto whitespace-pre-wrap md:max-w-[655px]",
             className,
           )}
         >
@@ -91,13 +92,13 @@ type Props = {
   forwardedFromChatId?: string | null;
 };
 
-const remarkPlugins = [
+export const remarkPlugins = [
   remarkGfm,
   // remarkCitePlugin,
   [remarkMath, { singleDollarTextMath: false }],
 ] as PluggableList;
 
-const rehypePlugins = [
+export const rehypePlugins = [
   [rehypeKatex, { throwOnError: false, strict: "ignore" }],
 ] as PluggableList;
 
@@ -267,7 +268,7 @@ export function Message({
                   className={cn(className, isSelected && !isUser && "bg-muted")}
                   email={email}
                 >
-                  {isUser && content}
+                  {isUser && <div>{content}</div>}
 
                   {isAi && (
                     <Markdown

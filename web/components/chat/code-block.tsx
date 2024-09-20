@@ -29,7 +29,7 @@ export const Pre = ({ children }: PropsWithChildren) => {
 
   return (
     <div className="not-prose relative">
-      <div className="text-muted-foreground absolute right-2 top-2 flex items-center justify-between pl-2 pr-0 text-xs">
+      <div className="text-muted-foreground absolute right-2 top-2 flex max-w-[655px] items-center justify-between pl-2 pr-0 text-xs">
         <Button
           size="sm"
           variant="ghost"
@@ -68,7 +68,7 @@ export const CodeBlock = ({
         language={match[1]}
         showLineNumbers
         style={theme}
-        className="not-prose !bg-muted/30 span !-m-0 !-mx-3 !-mt-2 !rounded-2xl !text-sm ![text-shadow:none]"
+        className="not-prose !bg-muted/30 span !-m-0 !-mx-3 !-mt-2 max-w-[90vw] !rounded-2xl !text-sm ![text-shadow:none]"
       >
         {String(children).replace(/\n$/, "")}
       </SyntaxHighlighter>

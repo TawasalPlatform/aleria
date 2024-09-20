@@ -1,13 +1,13 @@
 "use client";
 
 import { Plan } from "@/app/(main)/workspaces/[id]/plan";
+import { type Workspace } from "@/types/common";
 import {
   Chat as ChatType,
   ExtendedMessage,
   Step,
   StrippedDoc,
   User,
-  Workspace as WorkspaceType,
 } from "@aleria/db";
 
 import { deleteWorkspace, makeStrategy } from "@/app/(main)/workspaces/actions";
@@ -40,16 +40,12 @@ export function Workspace({
   chat,
   messages,
   user,
-  workspaces,
-  chatList,
 }: {
-  workspace: WorkspaceType & { steps: Step[] };
+  workspace: Workspace & { steps: Step[] };
   sources: StrippedDoc[];
   user?: User;
   chat: ChatType;
   messages: ExtendedMessage[];
-  workspaces?: WorkspaceType[];
-  chatList?: ChatType[];
 }) {
   const basePath = [
     {
@@ -64,7 +60,7 @@ export function Workspace({
 
   return (
     <main className="flex flex-col">
-      <header className="bg-background sticky top-10 z-10 flex w-full items-center justify-between px-4 align-middle md:container md:py-2">
+      <header className="bg-background fixed left-0 right-0 top-10 z-10 flex w-full items-center justify-between px-4 align-middle md:container md:py-2">
         <HeaderTitle paths={paths} />
 
         {user && (
@@ -135,22 +131,23 @@ export function Workspace({
         )}
       </header>
 
-      <div className="flex flex-col gap-4 px-4 md:container md:flex-row">
-        <section className="h-max w-full shrink-0 flex-col pt-12 md:sticky md:top-14 md:basis-1/3">
+      <div className="flex min-h-screen flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
+        <section className="sticky top-14 h-max w-full shrink-0 basis-1/3 flex-col pt-12 md:sticky md:top-14 md:basis-1/3">
           <Plan workspace={workspace} sources={sources} />
         </section>
-
-        {workspace.steps.length > 0 && (
-          <SelectProvider workspaces={workspaces} chatList={chatList}>
-            <Chat
-              user={user}
-              chat={chat}
-              initialMessages={messages}
-              noContainer
-              defaultModel="llama"
-            />
-          </SelectProvider>
-        )}
+        <section className="flex grow flex-col md:basis-2/3">
+          {workspace.steps.length > 0 && workspace.status !== "pending" && (
+            <SelectProvider>
+              <Chat
+                user={user}
+                chat={chat}
+                initialMessages={messages}
+                noContainer
+                defaultModel="llama"
+              />
+            </SelectProvider>
+          )}
+        </section>
       </div>
     </main>
   );

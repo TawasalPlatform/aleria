@@ -47,7 +47,7 @@ export const ExecuteCode = ({
         isLoading={isLoading}
         loadingTitle={loadingTitle}
         resultTitle={resultTitle}
-        resultIcon={Code as React.ComponentType<{ size: number }> | null}
+        resultIcon={Code}
       />
 
       <CodeBlock>{params.code}</CodeBlock>

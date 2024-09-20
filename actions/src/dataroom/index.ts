@@ -4,6 +4,7 @@ import { delete_file } from "@aleria/actions/src/dataroom/delete_file";
 import { list_files } from "@aleria/actions/src/dataroom/list_files";
 import { move_file } from "@aleria/actions/src/dataroom/move_file";
 import { rename_file } from "@aleria/actions/src/dataroom/rename_file";
+import { draft_email } from "@aleria/actions/src/draft_email";
 import { generate_chart } from "@aleria/actions/src/generate_chart";
 import { getActionsRules } from "@aleria/actions/src/index";
 import { transformToHierarchy, parseHierarchy } from "@aleria/web/app/(main)/dataroom/utils";
@@ -65,6 +66,7 @@ export async function getDataroomActionsPrompt(chatId: string) {
     rules,
     retrieve.definition,
     sql_query.definition,
+    draft_email.definition,
     sqlSources,
     delete_file.definition,
     list_files.definition,

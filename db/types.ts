@@ -39,7 +39,7 @@ export type ExtendedEvent = Event & {
 };
 
 export type Doc = typeof docs.$inferSelect;
-export type StrippedDoc = Omit<Doc, "embedding" | "rawData">;
+export type StrippedDoc = Omit<Doc, "embedding" | "rawData" | "link">;
 
 export type DocKind = (typeof docKind.enumValues)[number];
 export type ChatKind = (typeof chatKind.enumValues)[number];
@@ -47,9 +47,8 @@ export type WorkspaceStatus = (typeof workspaceStatus.enumValues)[number];
 
 export type Model =
   | "aleria"
-  | "deepseek"
+  | "aleria2_5"
   | "llama"
-  | "llama70b"
   | "neuralmagic/Qwen2-72B-Instruct-FP8";
 
 export type ExtendedMessage = Message & {
@@ -61,6 +60,7 @@ export type ExtendedMessage = Message & {
 export type GeneratedStep = {
   name: string;
   details: string;
+  id?: string;
 };
 export type Step = typeof steps.$inferSelect;
 
@@ -196,7 +196,7 @@ export interface ServerToClientEvents {
     chatIds: string[];
   }) => Promise<void>;
 
-  workspace_execute_step: (payload: {
+  workspace_execute: (payload: {
     workspaceId: string;
     chatId?: string;
   }) => Promise<void>;
@@ -263,6 +263,33 @@ export interface ServerToClientEvents {
     userId?: string;
     chatId?: string;
   }) => void;
+
+  workspace_completed: ({
+    prompt,
+    title,
+    userId,
+    result,
+    elapsedSeconds,
+    chatId,
+    plan,
+  }: {
+    elapsedSeconds: number;
+    plan?: Step[] | undefined;
+    prompt?: string | null;
+    userId?: string | null;
+    title?: string;
+    result?: string;
+    chatId?: string;
+  }) => void;
+  workspace_plan_and_execute: ({
+    userId,
+    workspaceId,
+    prompt,
+  }: {
+    userId: string;
+    workspaceId: string;
+    prompt: string | null;
+  }) => void;
 }
 
 export interface ClientToServerEvents {
@@ -311,9 +338,21 @@ export interface ClientToServerEvents {
     defaultPath: string | null | undefined;
   }) => void;
 
-  workspace_execute_step: (payload: {
+  dataroom_sync_database: (payload: { id: string }) => void;
+
+  workspace_execute: (payload: {
     workspaceId: string;
     chatId?: string;
+  }) => void;
+
+  workspace_plan_and_execute: ({
+    userId,
+    workspaceId,
+    prompt,
+  }: {
+    userId: string;
+    workspaceId: string;
+    prompt: string | null;
   }) => void;
 
   workspace_summarize_step: (payload: {

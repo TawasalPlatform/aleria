@@ -10,6 +10,7 @@ import { open_file } from "@aleria/actions/src/dataroom/open_file";
 import { prepare_download } from "@aleria/actions/src/dataroom/prepare_download";
 import { rename_file } from "@aleria/actions/src/dataroom/rename_file";
 import { draft_email } from "@aleria/actions/src/draft_email";
+import { generate_chart } from "@aleria/actions/src/generate_chart";
 import { generate_image } from "@aleria/actions/src/generate_image";
 import { generate_video } from "@aleria/actions/src/generate_video";
 import { load_url } from "@aleria/actions/src/load_url";
@@ -17,8 +18,10 @@ import { retrieve } from "@aleria/actions/src/retrieve";
 import { search } from "@aleria/actions/src/search";
 import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
 import { start_recording } from "@aleria/actions/src/start_recording";
+import { vision } from "@aleria/actions/src/vision";
 import { wolfram } from "@aleria/actions/src/wolfram";
-import { mark_step_as_completed } from "@aleria/actions/src/workspaces/mark_step_as_completed";
+import { create_workspace } from "@aleria/actions/src/workspaces/create_workspace";
+import { workspace_completed } from "@aleria/actions/src/workspaces/workspace_completed";
 import { getUserDocs } from "@aleria/db";
 
 const actions = {
@@ -35,7 +38,7 @@ const actions = {
   generate_image,
   generate_video,
   draft_email,
-  mark_step_as_completed,
+  workspace_completed,
   copy_file,
   create_folder,
   delete_file,
@@ -43,6 +46,9 @@ const actions = {
   open_file,
   prepare_download,
   rename_file,
+  generate_chart,
+  vision,
+  create_workspace,
 } as const;
 
 export type Action = keyof typeof actions;
@@ -82,6 +88,8 @@ export async function getActionsSystemPrompt(userId: string) {
     get_calendar_events.definition,
     new_calendar_event.definition,
     update_calendar_event.definition,
+    vision.definition,
+    create_workspace.definition,
     rules,
   ];
 

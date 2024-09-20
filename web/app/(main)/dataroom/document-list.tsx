@@ -1,6 +1,6 @@
 "use client";
 
-import { setDocActive } from "@/app/(main)/dataroom/actions";
+import { setDocActive, setFolderActive } from "@/app/(main)/dataroom/actions";
 import { Icon } from "@/app/(main)/dataroom/doc-icon";
 
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,7 @@ type Props = {
   active?: boolean;
   node: DocNode;
   chatId?: string;
+  userId?: string;
 };
 
 function File({ node, active, chatId }: Props) {
@@ -80,16 +81,35 @@ function File({ node, active, chatId }: Props) {
   );
 }
 
-function Folder({ node, chatId }: Props) {
+function Folder({ node, active, chatId, userId }: Props) {
   const { doc } = node;
 
   const [open, setOpen] = useState(false);
+
+  const [{}, drag] = useDrag(() => ({
+    type: "doc",
+    item: node,
+    end: async (item, monitor) => {
+      const dropResult = monitor.getDropResult<DropResult>();
+
+      if (item && dropResult && chatId) {
+        if (chatId) {
+          await setFolderActive({ chatId, folderId: doc.id, userId });
+        }
+      }
+    },
+    collect: (monitor) => ({
+      isDragging: monitor.isDragging(),
+      handlerId: monitor.getHandlerId(),
+    }),
+  }));
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
       <button
         onClick={() => setOpen && setOpen(!open)}
         className={buttonClassName}
+        ref={drag as any}
       >
         <Icon
           kind={doc.kind}
@@ -118,7 +138,7 @@ function Folder({ node, chatId }: Props) {
   );
 }
 
-export function DocumentList({ node, active, chatId }: Props) {
+export function DocumentList({ node, active, chatId, userId }: Props) {
   const { doc } = node;
 
   if (
@@ -131,6 +151,6 @@ export function DocumentList({ node, active, chatId }: Props) {
   }
 
   if (doc.kind === "folder") {
-    return <Folder node={node} chatId={chatId} />;
+    return <Folder node={node} chatId={chatId} userId={userId} />;
   }
 }

@@ -52,6 +52,10 @@ export async function signUp(
   const salt = genSaltSync(10);
   const hash = hashSync(password, salt);
 
+  if (email?.length < 1 || password?.length < 1) {
+    return { status: "error", message: "Invalid credentials" };
+  }
+
   if (user) {
     return { status: "error", message: "email already registered" };
   }

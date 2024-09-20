@@ -15,10 +15,11 @@ import {
   WorkspaceWithSteps,
   type GeneratedStep,
 } from "@aleria/db";
-import { Check, ChevronDown, ChevronUp, CornerUpLeft, X } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Pen, X } from "lucide-react";
 
-import { toggleStep } from "@/app/(main)/workspaces/actions";
+import { deleteStep, editStep } from "@/app/(main)/workspaces/actions";
 import { Alert } from "@/components/chat/alert";
+import { Button } from "@/components/ui/button";
 import { useDrag, useDrop } from "react-dnd";
 
 export function StepCollapsible({
@@ -27,32 +28,34 @@ export function StepCollapsible({
   index,
   setSteps,
   workspace,
-  completed,
+  isStreaming,
   stepId,
 }: GeneratedStep & {
   completed?: boolean;
-  stepId?: string;
+  stepId: string;
   index: number;
   workspace: WorkspaceWithSteps;
-  setSteps: Dispatch<SetStateAction<DbOrGeneratedStep[]>>;
+  isStreaming: boolean;
+  setSteps?: Dispatch<SetStateAction<DbOrGeneratedStep[]>>;
 }) {
   const [open, setOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState<boolean>(false);
 
   const ref = useRef<HTMLButtonElement>(null);
 
   const moveRow = useCallback(
     (dragIndex: number, hoverIndex: number) => {
-      setSteps((oldSteps) => {
-        if (!oldSteps) return oldSteps;
+      setSteps &&
+        setSteps((oldSteps) => {
+          if (!oldSteps) return oldSteps;
 
-        const newSteps = [...oldSteps];
+          const newSteps = [...oldSteps];
 
-        const draggedItem = newSteps.splice(dragIndex, 1)[0];
+          const draggedItem = newSteps.splice(dragIndex, 1)[0];
 
-        newSteps.splice(hoverIndex, 0, draggedItem);
-        console.log({ newSteps });
-        return newSteps;
-      });
+          newSteps.splice(hoverIndex, 0, draggedItem);
+          return newSteps;
+        });
     },
     [setSteps],
   );
@@ -103,99 +106,118 @@ export function StepCollapsible({
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),
     }),
-    canDrag: () => workspace.steps.length < 1,
   });
 
   drag(drop(ref));
 
+  function updateStep(formData: FormData) {
+    editStep(stepId, formData);
+    setIsEditing(false);
+  }
+
   return (
-    <Collapsible open={open}>
-      <CollapsibleTrigger ref={ref} asChild>
-        <div
-          className={cn(
-            "group w-full rounded-xl text-left text-base",
-            collectedDragProps.isDragging && "bg-card",
-          )}
-        >
-          <div className="flex items-center gap-1">
-            {completed ? (
-              <Check className="text-primary mr-0.5" size={20} />
-            ) : (
-              index + 1 + "."
+    <Collapsible open={open} asChild>
+      <form action={updateStep}>
+        <CollapsibleTrigger ref={ref} asChild>
+          <div
+            className={cn(
+              "hover:bg-muted/50 group -ml-2 flex h-9 justify-between rounded-md px-2 text-sm",
+              isEditing && "bg-muted/50",
             )}
-            <input
-              disabled={workspace.steps.length > 0}
-              onChange={(e) =>
-                setSteps &&
-                setSteps((oldSteps) => {
-                  const newPlan = oldSteps.map((step, i) =>
-                    i === index ? { ...step, name: e.target.value } : step,
-                  );
-                  return newPlan;
-                })
-              }
-              className={
-                "w-full border-none bg-transparent py-1.5 focus:outline-none focus:ring focus-visible:ring-transparent"
-              }
-              value={name}
-            />
-            <div className="flex items-center gap-1.5">
-              {workspace.steps.length < 1 && (
-                <Alert
-                  btn={
-                    <button className="hover:text-destructive-foreground invisible shrink-0 rounded-full p-1.5 text-red-500 hover:bg-red-500 group-hover:visible">
-                      <X size={18} />
-                    </button>
+          >
+            <div className="flex grow items-center gap-1">
+              {index + 1 + "."}
+              {isEditing ? (
+                <input
+                  name="name"
+                  autoFocus
+                  className={
+                    "w-full border-none py-2 focus:outline-none focus:ring focus-visible:ring-transparent"
                   }
-                  title={`Delete ${name}?`}
-                  onAccept={async () =>
-                    setSteps &&
-                    setSteps((oldSteps) => {
-                      const newSteps = [...oldSteps];
-                      newSteps.splice(index, 1);
-                      return newSteps;
-                    })
-                  }
+                  defaultValue={name}
                 />
-              )}
-              {workspace.steps.length < 1 && (
-                <button
-                  className="hover:bg-muted shrink-0 rounded-full p-1.5"
-                  onClick={() => setOpen(!open)}
+              ) : (
+                <p
+                  className={
+                    "line-clamp-1 flex items-center truncate border-none py-2 focus:outline-none focus:ring focus-visible:ring-transparent"
+                  }
                 >
-                  {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                </button>
+                  {name}
+                </p>
               )}
-              {workspace.steps.length > 0 && stepId && !workspace.result && (
-                <button
-                  className="hover:bg-muted invisible shrink-0 rounded-full p-1.5 group-hover:visible"
-                  onClick={async () => await toggleStep(stepId)}
-                >
-                  {completed ? <CornerUpLeft size={16} /> : <Check size={16} />}
-                </button>
-              )}
+              <div className="text-muted-foreground/50 ml-auto flex items-center align-middle group-hover:visible md:invisible">
+                {isEditing ? (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                    onClick={() => {
+                      setIsEditing(true);
+                      setOpen(true);
+                    }}
+                  >
+                    <Check size={14} />
+                  </Button>
+                ) : (
+                  <>
+                    {stepId &&
+                      !isStreaming &&
+                      !workspace.result &&
+                      workspace.status !== "executing" && (
+                        <>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                            onClick={() => {
+                              setIsEditing(true);
+                              setOpen(true);
+                            }}
+                          >
+                            <Pen size={14} />
+                          </Button>
+                          <Alert
+                            btn={
+                              <button className="flex h-6 w-7 items-center justify-center rounded-full hover:bg-transparent hover:text-red-500">
+                                <X size={18} />
+                              </button>
+                            }
+                            title={`Delete ${name}?`}
+                            onAccept={async () =>
+                              deleteStep(stepId, workspace.id)
+                            }
+                          />
+                        </>
+                      )}
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-6 w-7 rounded-full hover:bg-transparent"
+                      onClick={() => setOpen(!open)}
+                    >
+                      {open ? (
+                        <ChevronUp size={20} />
+                      ) : (
+                        <ChevronDown size={20} />
+                      )}
+                    </Button>
+                  </>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </CollapsibleTrigger>
-      <CollapsibleContent className="mt-2 space-y-2 text-xs">
-        <AutoTextarea
-          onChange={(e) =>
-            setSteps &&
-            setSteps((oldSteps) => {
-              const newPlan = oldSteps.map((step, i) =>
-                i === index ? { ...step, details: e.target.value } : step,
-              );
-              return newPlan;
-            })
-          }
-          rows={4}
-          disabled={workspace.steps.length > 0}
-          rowLimit={20}
-          value={details}
-          className="focus-visible:ring-transparent"
-        />
-      </CollapsibleContent>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="mt-2 space-y-2 text-xs">
+          <AutoTextarea
+            name="details"
+            disabled={!isEditing}
+            rows={4}
+            rowLimit={20}
+            defaultValue={details}
+            className="focus-visible:ring-transparent"
+          />
+        </CollapsibleContent>
+      </form>
     </Collapsible>
   );
 }

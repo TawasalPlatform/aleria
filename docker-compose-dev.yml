@@ -52,7 +52,7 @@ services:
     env_file:
       - .env
     volumes:
-      - ./users.xml:/etc/clickhouse-server/users.d/aleria.xml
+      - clickhouse_data:/var/lib/clickhouse
     networks:
       - aleria
 
@@ -131,6 +131,7 @@ services:
 
 volumes:
   db_data:
+  clickhouse_data:
   minio_data:
   triggerdotdev_data:
 

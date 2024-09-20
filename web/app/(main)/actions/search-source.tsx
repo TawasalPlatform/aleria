@@ -82,42 +82,46 @@ export const SearchSource = memo(
       <>
         <LoaderOrTitle isLoading={isLoading} loadingTitle={loadingTitle} />
 
-        {newsResult && <TopStories news={newsResult} />}
+        {newsResult ? (
+          <TopStories news={newsResult} />
+        ) : (
+          <>
+            {sources && (
+              <div className="grid grid-cols-2 gap-2 md:max-w-[655px] md:grid-cols-3">
+                {sources?.slice(0, 6).map((source) => {
+                  const domain = new URL(source.link).hostname;
 
-        {sources && (
-          <div className="grid grid-cols-2 gap-2 md:max-w-[655px] md:grid-cols-3">
-            {sources?.slice(0, 6).map((source) => {
-              const domain = new URL(source.link).hostname;
+                  return (
+                    <a
+                      href={source.link}
+                      target="_blank"
+                      key={source.link}
+                      className="hover:text-muted-foreground bg-muted/50 hover:bg-muted/40 flex cursor-pointer flex-col justify-between gap-2 rounded-lg px-4 py-3"
+                      title={source.title}
+                    >
+                      <p className="dark:text-primary mb-1 truncate">
+                        {source.title}
+                      </p>
 
-              return (
-                <a
-                  href={source.link}
-                  target="_blank"
-                  key={source.link}
-                  className="hover:text-muted-foreground bg-muted/50 hover:bg-muted/40 flex cursor-pointer flex-col justify-between gap-2 rounded-lg px-4 py-3"
-                  title={source.title}
-                >
-                  <p className="dark:text-primary mb-1 truncate">
-                    {source.title}
-                  </p>
-
-                  <div className="text-muted-foreground flex gap-1 text-xs">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
-                      alt="source"
-                      width="18"
-                      height="18"
-                      className="rounded-sm"
-                    />
-                    <p className="overflow-x-hidden truncate">
-                      {domain.replace("www.", "")}{" "}
-                    </p>
-                  </div>
-                </a>
-              );
-            })}
-          </div>
+                      <div className="text-muted-foreground flex gap-1 text-xs">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
+                          alt="source"
+                          width="18"
+                          height="18"
+                          className="rounded-sm"
+                        />
+                        <p className="overflow-x-hidden truncate">
+                          {domain.replace("www.", "")}{" "}
+                        </p>
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+          </>
         )}
       </>
     );

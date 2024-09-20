@@ -27,6 +27,8 @@ export type DbOrClientMessage =
       chatId?: string | null;
     };
 
+export type Attachment = { preview: string; name: string };
+
 type ChatOptions = {
   chatId: string | null;
   userId?: string;
@@ -59,6 +61,7 @@ export const useChat = ({
   const [messages, setMessages] =
     useState<DbOrClientMessage[]>(initialMessages);
 
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
   const { socket, isConnected } = useSocket();
 
   useEffect(() => {
@@ -163,15 +166,18 @@ export const useChat = ({
 
       const payload = {
         ...message,
-        withActions: model !== "deepseek",
+        // withActions: model !== "deepseek",
+        withActions: true,
         feed,
         teamId,
         chatKind,
+        attachments: attachments.map(({ name }) => name),
       };
-
+      console.log({ attachments });
       socket?.emit("message_send", payload);
+      setAttachments([]);
     },
-    [chatId, model, socket, feed, teamId],
+    [model, feed, teamId, chatKind, attachments, socket],
   );
 
   const handleSubmit = useCallback(
@@ -190,7 +196,7 @@ export const useChat = ({
       setMessages(newMessages);
       send(message);
     },
-    [messages, send, userId],
+    [chatId, messages, model, send, userId],
   );
 
   const stop = useCallback(() => {
@@ -205,5 +211,7 @@ export const useChat = ({
     stop,
     isLoading,
     setMessages,
+    attachments,
+    setAttachments,
   };
 };

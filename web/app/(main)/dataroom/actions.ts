@@ -76,6 +76,20 @@ export async function setDocActive(
   revalidatePath(`/notes/${chatId}/dataroom`);
 }
 
+export async function setFolderActive({
+  chatId,
+  folderId,
+  userId,
+}: {
+  chatId: string;
+  folderId: string;
+  userId?: string;
+}) {
+  await queries.setFolderActive(chatId, folderId, userId);
+
+  revalidatePath(`/workspaces/sources/${chatId}`);
+}
+
 export async function clearActiveDocs(chatId: string) {
   queries.clearActiveDocs(chatId);
 

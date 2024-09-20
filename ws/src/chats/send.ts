@@ -16,7 +16,7 @@ import { SocketClient, io } from "../";
 import { extractActionCalls } from "../lib/extracts";
 import type { User } from "../socket";
 
-type Props = {
+type Request = {
   id?: string | null;
   chatId: string | null | undefined;
   content: string;
@@ -27,7 +27,8 @@ type Props = {
   additionalSysPrompt?: string;
   chatKind?: ChatKind | null;
   user: User;
-  socket: SocketClient;
+  socket?: SocketClient;
+  attachments?: string[];
 };
 
 export const onMessageSend =
@@ -56,7 +57,7 @@ export async function getMessages(
   }
 }
 
-export async function sendMessage(request: Props) {
+export async function sendMessage(request: Request) {
   const {
     chatId = null,
     content,
@@ -66,6 +67,7 @@ export async function sendMessage(request: Props) {
     chatKind,
     user,
     socket,
+    attachments,
   } = request;
 
   const ulogger = wsLogger(user) as Logger;
@@ -95,9 +97,23 @@ export async function sendMessage(request: Props) {
 
   if (message.role === "user" && message.userId) {
     const user = await getUserById(message.userId);
-
     emit("message_new", { ...message, user });
   } else {
+    emit("message_new", message);
+  }
+
+  if (attachments && attachments.length > 0) {
+    const attachMessage = {
+      id: nanoid(),
+      chatId,
+      teamId,
+      role: "user_attachments",
+      userId: user.id,
+      content: JSON.stringify({ attachments }),
+    };
+
+    const [message] = await upsertMessage(attachMessage);
+
     emit("message_new", message);
   }
 
@@ -107,6 +123,7 @@ export async function sendMessage(request: Props) {
       content: content!,
     })),
     message: { role, content },
+    attachments,
     chatKind,
     chatId,
     userId: user.id,
@@ -126,9 +143,11 @@ export async function sendMessage(request: Props) {
     cbs: {
       onStart: async (controller) => {
         emit("message_stream-started", { chatId, id: responseMessageId });
-        socket.data.fetchControllers[
-          `${chatId || "feed"}:${responseMessageId}`
-        ] = controller;
+        if (socket) {
+          socket.data.fetchControllers[
+            `${chatId || "feed"}:${responseMessageId}`
+          ] = controller;
+        }
       },
 
       onToken: (token, acc) => {
@@ -212,18 +231,21 @@ export async function sendMessage(request: Props) {
           },
         });
 
-        socket.data.fetchControllers[`${chatId || "feed"}:${actionMessageId}`] =
-          controller;
+        if (socket) {
+          socket.data.fetchControllers[
+            `${chatId || "feed"}:${actionMessageId}`
+          ] = controller;
+        }
 
         const json = await result.json();
         ulogger.debug("action call result: ", { json });
-
         try {
           await sendMessage({
             model,
             id: actionMessageId,
             chatId,
             teamId,
+            chatKind,
             role: name,
             content: JSON.stringify({
               params,
