@@ -37,10 +37,11 @@ export function Attach({
     }
 
     const files = Array.from(event.target.files);
+    const maxFiles = 5;
     const formData = new FormData();
 
-    for (const file of files) {
-      formData.append("files", file);
+    for (let i = 0; i < Math.min(files.length, maxFiles); i++) {
+      formData.append("files", files[i]);
     }
 
     const attachmentsResult = (await attach(formData)) || [];
@@ -89,6 +90,7 @@ export function Attach({
         accept="image/png, image/gif, image/jpeg"
         onChange={handleFileChange}
         className="hidden"
+        multiple
         ref={inputRef as LegacyRef<HTMLInputElement> | undefined}
       />
     </>

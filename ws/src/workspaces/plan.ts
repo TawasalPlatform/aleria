@@ -1,6 +1,7 @@
 import {
   db,
   getChatDocs,
+  Model,
   steps,
   workspaces,
   workspaceStrategies,
@@ -19,6 +20,7 @@ import { getPlanSystemPrompt } from "./prompts";
 type Payload = {
   workspaceId: string;
   prompt: string | null;
+  model: Model;
 };
 
 const stepsSchema = z.array(
@@ -53,7 +55,7 @@ export async function createPlan({
   payload: Payload;
   userId: string;
 }) {
-  const { workspaceId, prompt } = payload;
+  const { workspaceId, prompt, model } = payload;
 
   const workspace = await db.query.workspaces.findFirst({
     where: eq(workspaces.id, workspaceId),
@@ -93,7 +95,8 @@ export async function createPlan({
       max_tokens: 8192,
     },
     userId,
-    model: "aleria2_5",
+    model: model === "llama" ? "llama" : "aleria2_5",
+    // model: "llama",
     cbs: {
       onToken: (token, acc) => {
         emit("workspace_plan_stream-chunk", {
@@ -138,6 +141,7 @@ type ExecutePayload = {
   userId: string;
   workspaceId: string;
   prompt: string | null;
+  model: Model;
 };
 
 export const onPlanAndExecute = async (payload: ExecutePayload) => {

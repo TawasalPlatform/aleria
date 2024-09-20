@@ -135,18 +135,19 @@ export function Workspace({
         <section className="sticky top-14 h-max w-full shrink-0 basis-1/3 flex-col pt-12 md:sticky md:top-14 md:basis-1/3">
           <Plan workspace={workspace} sources={sources} />
         </section>
-        <section className="flex grow flex-col md:basis-2/3">
-          {workspace.steps.length > 0 && workspace.status !== "pending" && (
-            <SelectProvider>
-              <Chat
-                user={user}
-                chat={chat}
-                initialMessages={messages}
-                noContainer
-                defaultModel="llama"
-              />
-            </SelectProvider>
-          )}
+        <section className="bg-background z-0 flex grow flex-col md:z-0 md:basis-2/3">
+          {workspace.steps.length > 0 &&
+            ["executing", "completed"].includes(workspace.status || "") && (
+              <SelectProvider>
+                <Chat
+                  user={user}
+                  chat={chat}
+                  initialMessages={messages}
+                  noContainer
+                  defaultModel="llama"
+                />
+              </SelectProvider>
+            )}
         </section>
       </div>
     </main>
