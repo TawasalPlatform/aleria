@@ -1,5 +1,6 @@
 "use client";
 
+import { ingestUrls } from "@/app/(main)/dataroom/actions";
 import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
 import { DocumentList } from "@/app/(main)/dataroom/document-list";
 import Search from "@/app/(main)/dataroom/search";
