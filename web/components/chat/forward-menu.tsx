@@ -59,7 +59,9 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
           <DropdownMenuItem onClick={() => forward("feed")}>
             feed
           </DropdownMenuItem>
-          {!!chatList?.filter((chat) => chat.kind === "workspace").length && (
+          {!!workspaces?.filter(
+            (workspace) => workspace?.status === "executing",
+          ).length && (
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>workspaces</DropdownMenuSubTrigger>
               <DropdownMenuPortal>
