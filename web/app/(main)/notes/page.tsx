@@ -1,18 +1,17 @@
+import Sidebar from "@/app/(main)/notes/sidebar";
 import { getChatsList, getMe } from "@/app/actions";
-import Sidebar from "./sidebar";
 
-export default async function Chats() {
+export default async function Chat() {
   const user = await getMe();
+
   const chats = await getChatsList();
 
   return (
-    <main className="flex flex-col">
-      <div className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
-        <div className="bg-background sticky top-0 z-10 overflow-y-auto md:h-screen md:basis-1/3">
-          <Sidebar user={user} chats={chats} />
-        </div>
-        <section className="flex flex-col md:h-full md:basis-2/3"></section>
+    <main className="flex min-h-screen flex-col md:container md:flex-row md:gap-10">
+      <div className="bg-background sticky top-10 z-10 overflow-y-auto pt-10 md:basis-1/3">
+        <Sidebar user={user} chats={chats} />
       </div>
+      <section className="flex grow flex-col md:basis-2/3"></section>
     </main>
   );
 }
