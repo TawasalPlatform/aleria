@@ -39,7 +39,7 @@ messages.post("/attachment", async (c) => {
   });
 
   return c.json({
-    result: `${process.env.NEXT_PUBLIC_JOBS_API_URL}/images/${filePath}`,
+    result: `${process.env.NEXT_PUBLIC_JOBS_API_URL}/images/${encodeURIComponent(filePath)}`,
   });
 });
 
