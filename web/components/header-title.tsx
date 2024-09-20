@@ -24,7 +24,7 @@ export function HeaderTitle({ paths, className }: Props) {
           {href ? (
             <Link
               href={href}
-              className={cn("text-primary sm:inline-block", className)}
+              className={cn("text-primary hidden sm:inline-block", className)}
             >
               {title}
             </Link>
@@ -33,7 +33,7 @@ export function HeaderTitle({ paths, className }: Props) {
           )}
 
           {index !== paths.length - 1 && (
-            <span className="sm:inline-block">&nbsp;/&nbsp;</span>
+            <span className="hidden sm:inline-block">&nbsp;/&nbsp;</span>
           )}
         </Fragment>
       ))}
