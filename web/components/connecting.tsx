@@ -71,7 +71,7 @@ const useWindow = () => {
   return window;
 };
 
-const useLocalStorage = () => {
+export const useLocalStorage = () => {
   if (typeof localStorage === "undefined") {
     return undefined;
   }

@@ -174,7 +174,7 @@ export default function Sidebar({
 
   return (
     <>
-      <header className="flex items-center justify-between align-middle md:mb-2 md:pb-2">
+      <header className="bg-background -mr-2 flex items-center justify-between align-middle md:mb-2 md:pb-2">
         <HeaderTitle paths={paths} />
 
         <Button
@@ -213,7 +213,6 @@ export default function Sidebar({
       )}
 
       {Object.entries(groupedChats).map(([date, chats]) => {
-        console.log({ hidden });
         return (
           <>
             <p

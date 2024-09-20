@@ -369,9 +369,11 @@ export interface ClientToServerEvents {
     chatId,
     block,
     content,
+    model,
   }: {
     chatId: string;
     block: string;
     content: string;
+    model: Model;
   }) => Promise<void>;
 }

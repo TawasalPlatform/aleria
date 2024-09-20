@@ -135,7 +135,7 @@ export function Workspace({
         <section className="sticky top-14 h-max w-full shrink-0 basis-1/3 flex-col px-4 pt-12 md:sticky md:top-14 md:basis-1/3">
           <Plan workspace={workspace} sources={sources} />
         </section>
-        <section className="bg-background z-0 flex grow flex-col md:z-0 md:basis-2/3">
+        <section className="bg-background z-0 flex grow flex-col md:basis-2/3">
           {workspace.steps.length > 0 &&
             ["executing", "completed"].includes(workspace.status || "") && (
               <SelectProvider>

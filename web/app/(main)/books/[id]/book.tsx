@@ -96,8 +96,8 @@ export const Book = ({ book, chat, user, messages }: Props) => {
           </div>
         )}
       </header>
-      <div className="flex flex-col justify-between px-3 md:container md:flex-row md:gap-20">
-        <div className="bg-background h-full min-h-screen max-w-prose basis-6/12 pt-24">
+      <div className="flex flex-col justify-between md:container md:flex-row md:gap-20">
+        <div className="bg-background h-full min-h-screen max-w-prose basis-6/12 px-3 pt-24">
           {book && (
             <Editor
               book={book}
@@ -107,9 +107,11 @@ export const Book = ({ book, chat, user, messages }: Props) => {
           )}
         </div>
         <section className="bg-background flex flex-col pt-24 md:sticky md:top-0 md:h-screen md:grow md:basis-4/12 md:overflow-y-auto">
-          <Sidebar editor={editor} />
-          <Separator className="my-2" />
-          <h1 className="text-xl font-semibold md:text-2xl">Chat</h1>
+          <div className="px-4">
+            <Sidebar editor={editor} />
+            <Separator className="my-2" />
+            <h1 className="text-xl font-semibold md:text-2xl">Chat</h1>
+          </div>
           <SelectProvider>
             <Chat
               id={chat.id}
