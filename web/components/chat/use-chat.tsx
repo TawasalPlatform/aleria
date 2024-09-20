@@ -1,3 +1,4 @@
+import { revalidateDataroomApp } from "@/app/(main)/chats/actions";
 import { revalidateChat, revalidateFeed, revalidateStream } from "@/lib/chat/revalidate";
 import logger from "@/lib/logger";
 import { useSocketOn } from "@/lib/socket/client";
@@ -80,8 +81,9 @@ export function useChatEvents() {
 
   useSocketOn("dataroom_uploaded", async (payload) => {
     logger.log("uploaded file event with payload: ", { payload });
-
-    revalidateChat(payload.chatId);
+    if (payload?.chatId) {
+      revalidateDataroomApp(payload.chatId);
+    }
   });
 
   useSocketOn("workspace_completed", async (payload) => {

@@ -23,6 +23,7 @@ import {
   UserPlus2,
 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRef } from "react";
 import { toast } from "sonner";
 
 type Props = {
@@ -91,6 +92,19 @@ export function Dataroom({ docList, chatId, userId }: Props) {
     toast.success("Invite link copied!");
   };
 
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const addUrl = (formData: FormData) => {
+    if (inputRef.current) {
+      inputRef.current.value = "";
+      inputRef.current.focus();
+    }
+    if (chat) {
+      formData.append("defaultPath", chat?.filePath);
+    }
+    ingestUrls(formData);
+  };
+
   const basePath = [
     {
       href: "/dataroom",
@@ -118,7 +132,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
             >
               <Upload
                 userId={userId}
-                defaultPath={chat?.name}
+                defaultPath={chat?.filePath}
                 chatId={chatId}
               />
             </Button>
@@ -163,7 +177,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
             <div className="mb-2">{docList.length > 0 && <Search />}</div>
             <div className="mb-2 flex items-center gap-2">
               <form
-                action={ingestUrls}
+                action={addUrl}
                 className={cn(inputClassName, "flex items-center")}
               >
                 <LinkIcon size={16} className="text-muted-foreground" />
@@ -174,6 +188,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
                   placeholder="add link"
                   name="urls"
                   required
+                  ref={inputRef}
                   className="rounded-xl border-none bg-transparent text-base focus-visible:ring-0 focus-visible:ring-offset-0"
                 />
                 <Button

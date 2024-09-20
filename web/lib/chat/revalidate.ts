@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 
 export async function revalidateChat(chatId?: string | null) {
-  console.log("revalidating chat id: ", chatId);
   if (chatId) revalidatePath(`/chats/${chatId}`);
 }
 

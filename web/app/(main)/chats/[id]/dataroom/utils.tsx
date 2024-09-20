@@ -30,7 +30,7 @@ export function transformToHierarchyByParent(docs: StrippedDoc[]): DocNode[] {
 
 export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {
   const roots: DocNode[] = [];
-  const processedPaths = new Set<string>();
+  const processedPaths = new Map<string, string>();
 
   docs.sort((a, b) => {
     if (a.kind === b.kind) {
@@ -45,9 +45,10 @@ export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {
     docs.forEach((doc) => {
       if (
         doc.filePath.startsWith(`${parentPath}/`) &&
-        !processedPaths.has(doc.filePath)
+        !processedPaths.has(doc.id + doc.filePath)
       ) {
-        processedPaths.add(doc.filePath);
+        processedPaths.set(doc.id + doc.filePath, doc.filePath);
+
         if (doc.kind === "folder") {
           const folderNode: DocNode = {
             doc,
@@ -68,8 +69,8 @@ export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {
   };
 
   docs.forEach((doc) => {
-    if (!processedPaths.has(doc.filePath)) {
-      processedPaths.add(doc.filePath);
+    if (!processedPaths.has(doc.id + doc.filePath)) {
+      processedPaths.set(doc.id + doc.filePath, doc.filePath);
       const rootNode: DocNode = {
         doc,
         children: doc.kind === "folder" ? parseChildren(doc.filePath) : [],
@@ -78,17 +79,6 @@ export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {
     }
   });
 
-  docs.forEach((doc) => {
-    if (doc.kind === "url" && !processedPaths.has(doc.filePath)) {
-      console.log(doc.filePath);
-      processedPaths.add(doc.filePath);
-      const rootNode: DocNode = {
-        doc,
-        children: [],
-      };
-      roots.push(rootNode);
-    }
-  });
   return roots;
 }
 
