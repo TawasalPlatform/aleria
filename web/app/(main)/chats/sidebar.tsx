@@ -174,7 +174,7 @@ export default function Sidebar({
 
   return (
     <div className="md:pr-2">
-      <header className="bg-background flex items-center justify-between px-4 align-middle md:mb-2 md:pb-2">
+      <header className="bg-background sticky top-0 flex items-center justify-between px-4 md:px-0">
         <HeaderTitle paths={paths} />
 
         <Button
@@ -186,32 +186,32 @@ export default function Sidebar({
           <Plus size={18} />
         </Button>
       </header>
-      {pinned?.length > 0 && (
-        <>
-          <p
-            className={cn(
-              "text-muted-foreground mb-1 flex items-center gap-1 align-middle text-sm font-semibold text-yellow-500 md:flex",
-              hidden && "hidden",
-            )}
-          >
-            <Star size={18} /> Pinned
-          </p>
-          <ul
-            className={cn("mb-6 flex-col gap-px md:flex", hidden && "hidden")}
-          >
-            {pinned.map((chat) => (
-              <Item
-                chat={chat}
-                key={chat.id}
-                isShared={user.id !== chat.userId}
-                isActive={pathname.startsWith(`/chats/${chat.id}`)}
-                userId={user.id}
-              />
-            ))}
-          </ul>
-        </>
-      )}
-      <div className="px-2">
+      <div className="px-4 md:px-2">
+        {pinned?.length > 0 && (
+          <>
+            <p
+              className={cn(
+                "text-muted-foreground mb-1 flex items-center gap-1 align-middle text-sm font-semibold text-yellow-500 md:flex",
+                hidden && "hidden",
+              )}
+            >
+              <Star size={18} /> Pinned
+            </p>
+            <ul
+              className={cn("mb-6 flex-col gap-px md:flex", hidden && "hidden")}
+            >
+              {pinned.map((chat) => (
+                <Item
+                  chat={chat}
+                  key={chat.id}
+                  isShared={user.id !== chat.userId}
+                  isActive={pathname.startsWith(`/chats/${chat.id}`)}
+                  userId={user.id}
+                />
+              ))}
+            </ul>
+          </>
+        )}
         {Object.entries(groupedChats).map(([date, chats]) => {
           return (
             <>
@@ -246,7 +246,6 @@ export default function Sidebar({
             </>
           );
         })}
-
         <TryFeedBanner />
       </div>
     </div>
