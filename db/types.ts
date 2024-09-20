@@ -285,10 +285,12 @@ export interface ServerToClientEvents {
     userId,
     workspaceId,
     prompt,
+    model,
   }: {
     userId: string;
     workspaceId: string;
     prompt: string | null;
+    model: Model;
   }) => void;
 }
 
