@@ -52,9 +52,9 @@ export const MessageBox = ({
       <div className="flex w-max flex-col">
         <div
           className={cn(
-            "prose prose-slate dark:prose-invert bg-muted/50 rounded-3xl px-3 py-2",
+            "prose prose-slate dark:prose-invert bg-muted/50 max-w-[90vw] rounded-3xl px-3 py-2 md:max-w-[655px]",
             isUser &&
-              "bg-primary text-primary-foreground max-w-[90vw] overflow-x-auto whitespace-pre-wrap md:max-w-[655px]",
+              "bg-primary text-primary-foreground overflow-x-auto whitespace-pre-wrap",
             className,
           )}
         >
@@ -219,7 +219,7 @@ export function Message({
       ) : (
         <div
           className={cn(
-            "flex items-end align-top",
+            "flex max-w-[90vw] items-end align-top",
             isUser && userId === me?.id
               ? "ml-auto items-center align-middle"
               : "mr-auto",
