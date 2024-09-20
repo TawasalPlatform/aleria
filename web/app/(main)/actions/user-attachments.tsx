@@ -7,7 +7,7 @@ export const UserAttachments = ({ attachments }: { attachments: string[] }) => {
         <div className="rounded-3xl" key={attachment}>
           <Image
             className="rounded-xl"
-            src={`${process.env.NEXT_PUBLIC_JOBS_API_URL}/images/${encodeURIComponent(attachment)}`}
+            src={attachment}
             alt="requested_image"
             width={300}
             height={300}

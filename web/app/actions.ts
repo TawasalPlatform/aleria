@@ -50,7 +50,9 @@ export async function attachFiles(formData: FormData): Promise<string[]> {
           filePath,
         });
 
-        attachments.push(filePath);
+        attachments.push(
+          `${process.env.NEXT_PUBLIC_JOBS_API_URL}/images/${filePath}`,
+        );
       }),
     );
 
