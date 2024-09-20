@@ -186,7 +186,7 @@ export default function Sidebar({
           <Plus size={18} />
         </Button>
       </header>
-      <div className="px-4 md:px-2">
+      <div>
         {pinned?.length > 0 && (
           <>
             <p
@@ -217,7 +217,7 @@ export default function Sidebar({
             <>
               <p
                 className={cn(
-                  "text-muted-foreground mb-1 text-sm font-semibold md:flex",
+                  "text-muted-foreground mb-1 px-4 text-sm font-semibold md:flex md:px-0",
                   hidden && "hidden",
                 )}
               >
@@ -226,7 +226,7 @@ export default function Sidebar({
               <ul
                 key={date}
                 className={cn(
-                  "mb-6 flex-col gap-px md:flex",
+                  "mb-6 flex-col gap-px px-4 md:flex md:px-2",
                   hidden && "hidden",
                 )}
               >
@@ -246,7 +246,9 @@ export default function Sidebar({
             </>
           );
         })}
-        <TryFeedBanner />
+        <div className="px-2">
+          <TryFeedBanner />
+        </div>
       </div>
     </div>
   );
