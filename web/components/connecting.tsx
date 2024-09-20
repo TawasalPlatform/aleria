@@ -26,7 +26,7 @@ export function Connecting() {
   );
 
   const className = cn(
-    "text-xs bg-transparent",
+    "text-xs bg-transparent flex items-center justify-center",
     !isConnected && "bg-muted/50 text-muted-foreground animate-pulse",
   );
 
