@@ -25,7 +25,7 @@ messages.get("/", async (c) => {
 
 messages.post("/attachment", async (c) => {
   const body = await c.req.parseBody();
-  const file = body["attachement"] as File;
+  const file = body["attachment"] as File;
   console.log(body, typeof file); // File | string
   if (!file) {
     return c.json({ error: "file not provided" });
@@ -38,7 +38,9 @@ messages.post("/attachment", async (c) => {
     filePath,
   });
 
-  return c.json({ result: filePath });
+  return c.json({
+    result: `${process.env.NEXT_PUBLIC_JOBS_API_URL}/images/${encodeURIComponent(filePath)}`,
+  });
 });
 
 export default messages;

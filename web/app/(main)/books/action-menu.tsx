@@ -1,3 +1,4 @@
+import { useModel } from "@/lib/model-context";
 import { useSocket } from "@/lib/socket/client";
 import type { ActionMenuRenderProps } from "@yoopta/action-menu-list";
 import {
@@ -26,6 +27,7 @@ const VOID_PLUGINS = ["Video", "Image", "File", "Embed"];
 export const CustomActionList = (props: ActionMenuRenderProps) => {
   const { empty, getItemProps, actions, getRootProps } = props;
   const { socket } = useSocket();
+  const { model } = useModel();
 
   const editor = useYooptaEditor();
 
@@ -83,6 +85,7 @@ export const CustomActionList = (props: ActionMenuRenderProps) => {
                   editor,
                 ) as unknown as string,
                 content: markdown.serialize(editor, editor.getEditorValue()),
+                model,
               });
             }}
           >

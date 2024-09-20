@@ -1,3 +1,4 @@
+import { useModel } from "@/lib/model-context";
 import { useSocket } from "@/lib/socket/client";
 import {
   autoUpdate,
@@ -24,6 +25,7 @@ type ModalsState = typeof DEFAULT_MODALS;
 
 export const CustomToolBar = ({ props }: { props: ToolbarRenderProps }) => {
   const { socket } = useSocket();
+  const { model } = useModel();
 
   const [modals, setModals] = useState<ModalsState>({
     link: false,
@@ -75,6 +77,7 @@ export const CustomToolBar = ({ props }: { props: ToolbarRenderProps }) => {
                 editor,
               ) as unknown as string,
               content: markdown.serialize(editor, editor.getEditorValue()),
+              model,
             });
           }}
         >

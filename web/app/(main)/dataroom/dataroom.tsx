@@ -4,6 +4,7 @@ import { createNewFolder, ingestUrls } from "@/app/(main)/dataroom/actions";
 import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
 import Search from "@/app/(main)/dataroom/search";
 import { Upload } from "@/app/(main)/dataroom/upload";
+import { useLocalStorage } from "@/components/connecting";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { Input, inputClassName } from "@/components/ui/input";
@@ -20,6 +21,7 @@ import {
   UserPlus2,
 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRef } from "react";
 import { toast } from "sonner";
 import { transformToHierarchy } from "./utils";
 
@@ -34,13 +36,14 @@ export function Dataroom({ docList, chatId, userId }: Props) {
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
   const pathname = usePathname();
+  const localStorage = useLocalStorage();
 
   const chat = docList.find(({ id }) => id === chatId);
   const folderContent = chatId
     ? docList.filter(({ id }) => id !== chatId)
     : docList;
 
-  const baseIp = localStorage.getItem("baseIp");
+  const baseIp = localStorage?.getItem("baseIp");
 
   const triggerUrl = baseIp
     ? `http://${baseIp}:3030`
@@ -80,6 +83,19 @@ export function Dataroom({ docList, chatId, userId }: Props) {
     toast.success("Invite link copied!");
   };
 
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const addUrl = (formData: FormData) => {
+    if (inputRef.current) {
+      inputRef.current.value = "";
+      inputRef.current.focus();
+    }
+    if (chat) {
+      formData.append("defaultPath", chat?.filePath);
+    }
+    ingestUrls(formData);
+  };
+
   const basePath = [
     {
       href: "/dataroom",
@@ -97,7 +113,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
     >
       <main className="flex w-full justify-center md:h-full md:flex-row md:gap-4">
         <div className="w-full pb-4 md:h-full">
-          <header className="flex items-center justify-between align-middle md:mb-2 md:pb-2">
+          <header className="-mr-1 flex items-center justify-between align-middle md:mb-2 md:pb-2">
             <HeaderTitle paths={paths} className="w-2/3 overflow-hidden" />
 
             <Button
@@ -107,7 +123,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
             >
               <Upload
                 userId={userId}
-                defaultPath={chat?.name}
+                defaultPath={chat?.filePath}
                 chatId={chatId}
               />
             </Button>
@@ -152,7 +168,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
             <div className="mb-2">{docList.length > 0 && <Search />}</div>
             <div className="mb-2 flex items-center gap-2">
               <form
-                action={ingestUrls}
+                action={addUrl}
                 className={cn(inputClassName, "flex items-center")}
               >
                 <LinkIcon size={16} className="text-muted-foreground" />
@@ -163,6 +179,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
                   placeholder="add link"
                   name="urls"
                   required
+                  ref={inputRef}
                   className="rounded-xl border-none bg-transparent text-base focus-visible:ring-0 focus-visible:ring-offset-0"
                 />
                 <Button

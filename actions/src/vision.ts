@@ -2,7 +2,7 @@ import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
 
 type Params = {
-  image_url: string;
+  images: string[];
   query: string;
 };
 
@@ -14,14 +14,15 @@ type Result = {
 export const vision = createAction<Params, Result>({
   name: "vision",
   prompt:
-    "Vision capabilites, When you encounter user_attachments role call this function with image_url, alternatively if some url contains image also call this function",
+    "Vision capabilites, When you encounter user_attachments role call this function with images array, up to 5 images, alternatively if some url contains image also call this function",
   schema: {
     query: "query",
-    image_url: "image_url",
+    images: ["image_url"],
   },
 
   action: async function (payload) {
     const { userId, params } = payload;
+
     const logger = ulogger({ id: userId });
 
     const wolfram = async () => {
@@ -40,12 +41,12 @@ export const vision = createAction<Params, Result>({
                 {
                   role: "user",
                   content: [
-                    {
+                    ...params.images.map((image) => ({
                       type: "image_url",
                       image_url: {
-                        url: params.image_url,
+                        url: image,
                       },
-                    },
+                    })),
                     { type: "text", text: params.query },
                   ],
                 },
@@ -54,8 +55,12 @@ export const vision = createAction<Params, Result>({
           },
         );
         const data = await response.json();
-        logger.log("vision action response:", { data: JSON.stringify(data) });
-        return data;
+        const answer = data.choices[0].message.content;
+        logger.log("vision action response:", {
+          data: JSON.stringify(answer),
+        });
+
+        return answer;
       } catch (error: any) {
         console.error(error);
         return {

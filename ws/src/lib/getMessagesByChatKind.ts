@@ -5,7 +5,7 @@ import { getDataroomActionsPrompt } from "@aleria/actions/src/dataroom";
 import { getNotesActionPrompt } from "@aleria/actions/src/notes";
 import { get as getSystemPrompt } from "@aleria/actions/src/system";
 import { getWorkspaceActionPrompt } from "@aleria/actions/src/workspaces";
-import type { ChatKind } from "@aleria/db";
+import type { ChatKind, Model } from "@aleria/db";
 
 type ChatMessage = {
   role: string;
@@ -19,6 +19,7 @@ type BaseRequest = {
   attachments?: string[];
   chatId: string | null;
   userId: string;
+  model: Model;
 };
 
 const appsToGetPrompt = {
@@ -43,7 +44,7 @@ async function getActionsByApp(
 }
 
 export async function getMessagesByChatKind(req: BaseRequest) {
-  const { chatKind, chatId, message, userId, attachments } = req;
+  const { chatKind, chatId, message, userId, attachments, model } = req;
 
   const { content, role } = message;
 
@@ -65,14 +66,18 @@ export async function getMessagesByChatKind(req: BaseRequest) {
       role,
       content:
         content +
-        attachments
-          ?.map(
-            (attachment) =>
-              `image_url: ${process.env.NEXT_PUBLIC_JOBS_API_URL}/images/${encodeURIComponent(attachment)}`,
-          )
-          .join("; "),
+        attachments?.map((attachment) => `image_url: ${attachment}`).join("; "),
     },
   ];
+
+  if (model === "aleria2_5") {
+    return messages.map((message) => ({
+      ...message,
+      role: ["user", "assistant", "system"].includes(message.role)
+        ? message.role
+        : "tool",
+    }));
+  }
 
   return messages;
 }

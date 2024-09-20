@@ -23,26 +23,21 @@ import { revalidateDataroomApp } from "../notes/actions";
 export async function ingestUrls(formData: FormData) {
   const urls = formData.getAll("urls") as string[];
   const workspaceId = formData.get("workspaceId") as string;
+  const defaultPath = formData.get("defaultPath") as string;
   const chatId = formData.get("chatId") as string;
+
   const user = await getMe();
 
-  console.log({ chatId, workspaceId });
-
   for (const url of urls) {
-    const { hostname, pathname } = new URL(url);
-
     if (chatId) {
-      const parentDir = await db.query.docs.findFirst({
-        where: eq(docs.id, chatId),
-      });
-      const path = `${user.id}/${parentDir?.name}/${url}`;
+      const path = defaultPath ? `${defaultPath}/${url}` : `${user.id}/${url}}`;
 
       await db
         .insert(docs)
         .values({
           filePath: path,
           kind: "url",
-          name: `${hostname}${pathname}`,
+          name: url,
           userId: user.id,
         })
         .returning({ id: docs.id, name: docs.name, userId: docs.userId });
@@ -52,7 +47,7 @@ export async function ingestUrls(formData: FormData) {
         .values({
           filePath: `${user.id}/${url}`,
           kind: "url",
-          name: `${hostname}${pathname}`,
+          name: url,
           userId: user.id,
         })
         .returning({ id: docs.id, name: docs.name, userId: docs.userId });
@@ -62,7 +57,6 @@ export async function ingestUrls(formData: FormData) {
   formData.set("url", "");
 
   revalidatePath(`/workspaces/sources/${workspaceId}`);
-  revalidatePath(`/chatId/sources/${chatId}`);
 }
 
 // todo: move everything to ws
@@ -191,10 +185,17 @@ export async function editDocumentName(
           updatedAt: true,
         },
       });
+      const folderNames = allDocs.map(
+        ({ name, kind }) => kind === "folder" && name,
+      );
 
       const childs = allDocs.filter((doc) =>
         doc?.filePath.startsWith(`${parentDoc?.filePath}/`),
       );
+
+      if (folderNames.includes(name)) {
+        return { err: "Folder already exists" };
+      }
 
       if (parentDoc?.name) {
         const splittedPath = parentDoc?.filePath.split("/");
