@@ -89,7 +89,6 @@ export const create_workspace = createAction<Params, unknown>({
       {
         event: "workspace_plan_and_execute",
         payload: {
-          model: "aleria",
           userId,
           workspaceId: id,
           prompt,
