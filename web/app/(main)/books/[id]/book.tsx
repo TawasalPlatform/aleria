@@ -59,7 +59,7 @@ export const Book = ({ book, chat, user, messages }: Props) => {
 
   return (
     <main className="flex min-h-screen flex-col">
-      <header className="bg-background self fixed left-0 right-0 top-10 z-10 flex w-full items-center justify-between px-4 align-middle md:container md:py-2">
+      <header className="bg-background self fixed left-0 right-0 top-10 z-10 flex w-full items-center justify-between px-4 align-middle md:container">
         <HeaderTitle paths={paths} />
 
         <Badge variant="outline" className="min-w-max">

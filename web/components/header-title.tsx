@@ -29,7 +29,7 @@ export function HeaderTitle({ paths, className }: Props) {
               {title}
             </Link>
           ) : (
-            title
+            <span title={title}>{title}</span>
           )}
 
           {index !== paths.length - 1 && (

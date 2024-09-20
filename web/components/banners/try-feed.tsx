@@ -10,7 +10,7 @@ export default function TryFeedBanner() {
         </Link>{" "}
         is better than just chats
       </h1>
-      <div className="grid grid-cols-2 text-sm">
+      <div className="grid grid-cols-2 text-xs">
         <ul className="flex flex-col gap-2">
           <p className="text-muted-foreground font-semibold">Feed</p>
           <li className="flex items-center gap-1 align-middle">

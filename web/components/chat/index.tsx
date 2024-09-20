@@ -169,7 +169,7 @@ export function Chat({
     <div className={cn("relative flex h-full grow flex-col pt-10")}>
       <div
         className={cn(
-          "flex grow flex-col justify-end gap-3 px-4 md:px-0",
+          "flex grow flex-col justify-end gap-3 px-4",
           !noContainer && "md:container",
         )}
       >

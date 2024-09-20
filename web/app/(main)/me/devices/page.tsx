@@ -15,7 +15,7 @@ export default async function Devices() {
   });
 
   return (
-    <main className="px-4 pt-12 md:container">
+    <main className="px-4 pt-10 md:container">
       <h1 className="mb-4 text-4xl">Devices</h1>
 
       <div className="grid gap-4 md:grid-cols-2">

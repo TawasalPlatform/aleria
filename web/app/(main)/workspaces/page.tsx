@@ -3,7 +3,7 @@ import Image from "next/image";
 
 export default async function Workspaces() {
   return (
-    <div className="pwa:h-screen hidden h-dvh w-full sm:h-full sm:overflow-scroll md:flex">
+    <div className="pwa:h-screen hidden min-h-screen w-full sm:h-full sm:overflow-scroll md:flex">
       <Image
         src={bg}
         className="mx-auto select-none bg-center bg-no-repeat"

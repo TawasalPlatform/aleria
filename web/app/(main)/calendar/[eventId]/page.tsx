@@ -24,8 +24,8 @@ export default async function CalendarEvent({
   const chatDocs = await getChatDocs(event.chatId);
 
   return (
-    <main className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
-      <div className="bg-background sticky top-12 z-10 overflow-y-auto md:h-screen md:basis-1/3">
+    <main className="flex min-h-screen flex-col md:container md:h-full md:flex-row md:gap-10">
+      <div className="bg-background sticky top-10 z-10 overflow-y-auto px-4 md:h-max md:basis-1/3">
         {event && (
           <DroApp
             user={user}

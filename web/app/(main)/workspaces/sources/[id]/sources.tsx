@@ -6,10 +6,11 @@ import {
   revalidateChatDataroom,
   revalidateWsSources,
 } from "@/app/(main)/chats/actions";
-import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
 import { ingestUrls } from "@/app/(main)/dataroom/actions";
+import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
 import Search from "@/app/(main)/dataroom/search";
 import { Upload } from "@/app/(main)/dataroom/upload";
+import { useLocalStorage } from "@/components/connecting";
 import { Button } from "@/components/ui/button";
 import { Dropzone } from "@/components/ui/dropzone";
 import { Input, inputClassName } from "@/components/ui/input";
@@ -42,7 +43,8 @@ export function Sources({
 }: Props) {
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
-  const baseIp = localStorage.getItem("baseIp");
+  const localStorage = useLocalStorage();
+  const baseIp = localStorage?.getItem("baseIp");
 
   const triggerUrl = baseIp
     ? `http://${baseIp}:3030`

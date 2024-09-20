@@ -65,7 +65,7 @@ function Item({
     <li
       key={chat.id}
       className={cn(
-        "hover:bg-muted/50 group -ml-2 flex justify-between rounded-md px-2 text-sm",
+        "hover:bg-muted/50 group -mx-2 flex justify-between rounded-md px-2 text-sm",
         (isActive || edit) && "bg-muted/50",
       )}
     >
@@ -173,8 +173,8 @@ export default function Sidebar({
   const paths = chat?.id ? [...basePath, { title: chat.name! }] : basePath;
 
   return (
-    <>
-      <header className="bg-background -mr-2 flex items-center justify-between align-middle md:mb-2 md:pb-2">
+    <div className="md:pr-2">
+      <header className="bg-background flex items-center justify-between px-4 align-middle md:mb-2 md:pb-2">
         <HeaderTitle paths={paths} />
 
         <Button
@@ -211,40 +211,44 @@ export default function Sidebar({
           </ul>
         </>
       )}
+      <div className="px-2">
+        {Object.entries(groupedChats).map(([date, chats]) => {
+          return (
+            <>
+              <p
+                className={cn(
+                  "text-muted-foreground mb-1 text-sm font-semibold md:flex",
+                  hidden && "hidden",
+                )}
+              >
+                {date}
+              </p>
+              <ul
+                key={date}
+                className={cn(
+                  "mb-6 flex-col gap-px md:flex",
+                  hidden && "hidden",
+                )}
+              >
+                {chats.map(
+                  (chat: Chat) =>
+                    chat && (
+                      <Item
+                        chat={chat}
+                        key={chat.id}
+                        isShared={user.id !== chat.userId}
+                        isActive={pathname.startsWith(`/chats/${chat.id}`)}
+                        userId={user.id}
+                      />
+                    ),
+                )}
+              </ul>
+            </>
+          );
+        })}
 
-      {Object.entries(groupedChats).map(([date, chats]) => {
-        return (
-          <>
-            <p
-              className={cn(
-                "text-muted-foreground mb-1 text-sm font-semibold md:flex",
-                hidden && "hidden",
-              )}
-            >
-              {date}
-            </p>
-            <ul
-              key={date}
-              className={cn("mb-6 flex-col gap-px md:flex", hidden && "hidden")}
-            >
-              {chats.map(
-                (chat: Chat) =>
-                  chat && (
-                    <Item
-                      chat={chat}
-                      key={chat.id}
-                      isShared={user.id !== chat.userId}
-                      isActive={pathname.startsWith(`/chats/${chat.id}`)}
-                      userId={user.id}
-                    />
-                  ),
-              )}
-            </ul>
-          </>
-        );
-      })}
-
-      <TryFeedBanner />
-    </>
+        <TryFeedBanner />
+      </div>
+    </div>
   );
 }

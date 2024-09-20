@@ -8,7 +8,7 @@ export default async function DataroomPage() {
 
   return (
     <main className="flex flex-col">
-      <div className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
+      <div className="flex flex-col px-4 pt-10 md:container md:h-full md:flex-row md:gap-4">
         <div className="max-w-1/3 h-max basis-1/3">
           <Dataroom docList={docList} userId={user.id} />
         </div>

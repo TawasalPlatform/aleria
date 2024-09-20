@@ -154,7 +154,7 @@ export function Calendar({
         className,
       )}
     >
-      <header className="bg-background sticky z-10 flex items-center justify-between align-middle md:top-10 md:mb-2 md:pb-2">
+      <header className="bg-background fixed top-10 z-10 flex h-10 w-full items-center justify-between px-4 align-middle md:px-0">
         <HeaderTitle paths={basePath} />
 
         {/* <Button
@@ -167,7 +167,7 @@ export function Calendar({
         </Button> */}
       </header>
 
-      <div ref={container} className="isolate flex flex-auto flex-col">
+      <div ref={container} className="isolate flex flex-auto flex-col pt-10">
         <div className="flex max-w-full flex-none flex-col md:max-w-full">
           <div
             ref={containerNav}
