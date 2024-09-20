@@ -180,13 +180,41 @@ export async function deleteDoc(docId: string) {
 }
 
 export async function renameDoc(docId: string, name: string, newPath: string) {
-  const renameNested = async (nestedIds: string[]) => {
+  const originalDoc = await db.query.docs.findFirst({
+    where: eq(docs.id, docId),
+  });
+
+  if (originalDoc && originalDoc?.name && originalDoc?.kind === "file") {
+    const ext = path.parse(originalDoc.name).ext.toLowerCase();
+    await db
+      .update(docs)
+      .set({ name: `${name}${ext}`, filePath: newPath })
+      .where(eq(docs.id, docId));
+
+    const renameNested = async (nestedIds: string[]) => {
+      const nested = await db.query.docs.findMany({
+        where: inArray(docs.parentDocId, nestedIds),
+      });
+      if (nested.length > 0) {
+        const nestedIds = nested.map((child) => child.id);
+
+        await renameNested(nestedIds);
+        await db
+          .update(docs)
+          .set({
+            filePath: newPath,
+            name: sql`CONCAT(substring(${docs.name}::text from 1 for position(' of ' in ${docs.name}::text) + 3), ${name}::text, substring(${docs.name}::text from position('.' in ${docs.name}::text)))`,
+          })
+          .where(inArray(docs.id, nestedIds));
+      }
+    };
+
     const nested = await db.query.docs.findMany({
-      where: inArray(docs.parentDocId, nestedIds),
+      where: eq(docs.parentDocId, docId),
     });
+
     if (nested.length > 0) {
       const nestedIds = nested.map((child) => child.id);
-
       await renameNested(nestedIds);
       await db
         .update(docs)
@@ -196,31 +224,12 @@ export async function renameDoc(docId: string, name: string, newPath: string) {
         })
         .where(inArray(docs.id, nestedIds));
     }
-  };
-
-  const nested = await db.query.docs.findMany({
-    where: eq(docs.parentDocId, docId),
-  });
-  if (nested.length > 0) {
-    const nestedIds = nested.map((child) => child.id);
-    await renameNested(nestedIds);
-    await db
-      .update(docs)
-      .set({
-        filePath: newPath,
-        name: sql`CONCAT(substring(${docs.name}::text from 1 for position(' of ' in ${docs.name}::text) + 3), ${name}::text, substring(${docs.name}::text from position('.' in ${docs.name}::text)))`,
-      })
-      .where(inArray(docs.id, nestedIds));
   }
 
-  const originalDoc = await db.query.docs.findFirst({
-    where: eq(docs.id, docId),
-  });
-  if (originalDoc && originalDoc?.name) {
-    const ext = path.parse(originalDoc.name).ext.toLowerCase();
+  if (originalDoc && originalDoc?.name && originalDoc?.kind !== "file") {
     await db
       .update(docs)
-      .set({ name: `${name}${ext}`, filePath: newPath })
+      .set({ name: name, filePath: newPath })
       .where(eq(docs.id, docId));
   }
 }

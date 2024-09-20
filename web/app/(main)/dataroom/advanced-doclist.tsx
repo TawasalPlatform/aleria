@@ -106,7 +106,7 @@ function File({ node, chatId, userId }: Props) {
                 name="name"
                 type="text"
                 className="w-full rounded-md bg-transparent py-2 focus:outline-0"
-                defaultValue={withoutExt!}
+                defaultValue={doc.kind === "file" ? withoutExt! : doc?.name}
                 autoFocus
               />
               <div className="text-muted-foreground/50 invisible flex items-center align-middle group-hover:visible">
@@ -205,11 +205,14 @@ function Folder({ node, chatId, userId }: Props) {
   const [open, setOpen] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState<boolean>(false);
 
-  function updateName(formData: FormData) {
+  async function updateName(formData: FormData) {
     const name = formData.get("name") as string;
 
     if (name) {
-      editDocumentName(name, doc.id, userId);
+      const result = await editDocumentName(name, doc.id, userId);
+      if (result?.err) {
+        toast.error(result.err);
+      }
     }
     setIsEditing(false);
   }
