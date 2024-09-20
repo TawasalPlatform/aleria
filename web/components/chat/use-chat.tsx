@@ -1,5 +1,9 @@
-import { revalidateDataroomApp } from "@/app/(main)/chats/actions";
-import { revalidateChat, revalidateFeed, revalidateStream } from "@/lib/chat/revalidate";
+import { revalidateDataroomApp } from "@/app/(main)/notes/actions";
+import {
+  revalidateChat,
+  revalidateFeed,
+  revalidateStream,
+} from "@/lib/chat/revalidate";
 import logger from "@/lib/logger";
 import { useSocketOn } from "@/lib/socket/client";
 import { useRouter } from "next/navigation";
