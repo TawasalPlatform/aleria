@@ -95,8 +95,8 @@ export async function createPlan({
       max_tokens: 8192,
     },
     userId,
-    // model: model === "llama" ? "llama" : "aleria2_5",
-    model: "llama",
+    model: model === "llama" ? "llama" : "aleria2_5",
+    // model: "llama",
     cbs: {
       onToken: (token, acc) => {
         emit("workspace_plan_stream-chunk", {
