@@ -1,4 +1,10 @@
-import { db, getWorkspace, ServerToClientEvents, workspaces } from "@aleria/db";
+import {
+  db,
+  getWorkspace,
+  Model,
+  ServerToClientEvents,
+  workspaces,
+} from "@aleria/db";
 import { eq } from "drizzle-orm";
 import { io, SocketClient } from "../";
 import { sendMessage } from "../chats/send";
@@ -6,7 +12,7 @@ import type { Logger } from "../logger";
 import type { User } from "../socket";
 import { getExecuteSystemPrompt } from "./prompts";
 
-type Payload = { workspaceId: string };
+type Payload = { workspaceId: string; model: Model };
 
 export async function executePlan({
   payload,
@@ -19,7 +25,7 @@ export async function executePlan({
   socket?: SocketClient;
   autonomus?: boolean;
 }) {
-  const { workspaceId } = payload;
+  const { workspaceId, model } = payload;
 
   io.in(`user-${userId}`).socketsJoin(`chat-${workspaceId}`);
 
@@ -44,7 +50,8 @@ export async function executePlan({
     sendMessage({
       chatId: workspaceId,
       withActions: true,
-      model: "llama",
+      model: model === "llama" ? "llama" : "aleria2_5",
+      // model: "llama",
       chatKind: "workspace",
       user: { id: userId },
       role: "system",

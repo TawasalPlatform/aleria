@@ -121,11 +121,11 @@ export function StepCollapsible({
         <CollapsibleTrigger ref={ref} asChild>
           <div
             className={cn(
-              "hover:bg-muted/50 group -ml-2 flex h-9 justify-between rounded-md px-2 text-sm",
+              "hover:bg-muted/50 group -mx-2 flex h-9 justify-between rounded-md px-2 text-sm",
               isEditing && "bg-muted/50",
             )}
           >
-            <div className="flex grow items-center gap-1">
+            <div className="flex w-full items-center justify-between gap-1">
               {index + 1 + "."}
               {isEditing ? (
                 <input
@@ -139,8 +139,9 @@ export function StepCollapsible({
               ) : (
                 <p
                   className={
-                    "line-clamp-1 flex items-center truncate border-none py-2 focus:outline-none focus:ring focus-visible:ring-transparent"
+                    "flex items-center truncate border-none py-2 focus:outline-none focus:ring focus-visible:ring-transparent"
                   }
+                  title={name}
                 >
                   {name}
                 </p>

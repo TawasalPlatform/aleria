@@ -174,7 +174,7 @@ export default function Sidebar({
 
   return (
     <>
-      <header className="flex items-center justify-between align-middle md:mb-2 md:pb-2">
+      <header className="bg-background -mr-2 flex items-center justify-between align-middle md:mb-2 md:pb-2">
         <HeaderTitle paths={paths} />
 
         <Button
@@ -188,7 +188,12 @@ export default function Sidebar({
       </header>
       {pinned?.length > 0 && (
         <>
-          <p className="text-muted-foreground mb-1 flex items-center gap-1 align-middle text-sm font-semibold text-yellow-500">
+          <p
+            className={cn(
+              "text-muted-foreground mb-1 flex items-center gap-1 align-middle text-sm font-semibold text-yellow-500 md:flex",
+              hidden && "hidden",
+            )}
+          >
             <Star size={18} /> Pinned
           </p>
           <ul
@@ -210,7 +215,12 @@ export default function Sidebar({
       {Object.entries(groupedChats).map(([date, chats]) => {
         return (
           <>
-            <p className="text-muted-foreground mb-1 text-sm font-semibold">
+            <p
+              className={cn(
+                "text-muted-foreground mb-1 text-sm font-semibold md:flex",
+                hidden && "hidden",
+              )}
+            >
               {date}
             </p>
             <ul

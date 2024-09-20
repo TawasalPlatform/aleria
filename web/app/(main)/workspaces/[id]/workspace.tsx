@@ -64,7 +64,7 @@ export function Workspace({
         <HeaderTitle paths={paths} />
 
         {user && (
-          <div className="flex gap-1.5">
+          <div className="-mr-2 flex gap-px">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -131,22 +131,23 @@ export function Workspace({
         )}
       </header>
 
-      <div className="flex min-h-screen flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
-        <section className="sticky top-14 h-max w-full shrink-0 basis-1/3 flex-col pt-12 md:sticky md:top-14 md:basis-1/3">
+      <div className="flex min-h-screen flex-col pt-12 md:container md:h-full md:flex-row md:gap-4">
+        <section className="sticky top-14 h-max w-full shrink-0 basis-1/3 flex-col px-4 pt-12 md:sticky md:top-14 md:basis-1/3">
           <Plan workspace={workspace} sources={sources} />
         </section>
-        <section className="flex grow flex-col md:basis-2/3">
-          {workspace.steps.length > 0 && workspace.status !== "pending" && (
-            <SelectProvider>
-              <Chat
-                user={user}
-                chat={chat}
-                initialMessages={messages}
-                noContainer
-                defaultModel="llama"
-              />
-            </SelectProvider>
-          )}
+        <section className="bg-background z-0 flex grow flex-col md:basis-2/3">
+          {workspace.steps.length > 0 &&
+            ["executing", "completed"].includes(workspace.status || "") && (
+              <SelectProvider>
+                <Chat
+                  user={user}
+                  chat={chat}
+                  initialMessages={messages}
+                  noContainer
+                  defaultModel="llama"
+                />
+              </SelectProvider>
+            )}
         </section>
       </div>
     </main>

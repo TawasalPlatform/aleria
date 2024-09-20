@@ -72,7 +72,7 @@ const UserMenu = ({ user }: { user: User }) => {
   return (
     <MenubarMenu>
       <MenubarTrigger disabled={isLoading}>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 rounded-full">
           {/* {model === "deepseek" && (
             <BadgeAlert size={16} className="mr-1 text-orange-400" />
           )} */}
@@ -95,6 +95,10 @@ const UserMenu = ({ user }: { user: User }) => {
         </div>
       </MenubarTrigger>
       <MenubarContent className="bg-background" align="end">
+        <MenubarItem className="justify-center py-1 md:hidden">
+          {user.email}
+        </MenubarItem>
+        <MenubarSeparator className="md:hidden" />
         <MenubarSub>
           <MenubarSubTrigger>
             <Sun size={16} className="mr-1 block dark:hidden" />
@@ -166,6 +170,7 @@ const UserMenu = ({ user }: { user: User }) => {
             <MenubarSeparator />
           </>
         )}
+
         <MenubarItem asChild>
           <Link href="/me/devices">
             <TabletSmartphone size={16} className="mr-1" />
@@ -195,10 +200,10 @@ export function Header({
 
   return (
     <header className="bg-background fixed left-0 right-0 top-0 z-50">
-      <div className="flex w-screen items-center justify-between px-0 md:container md:px-5">
-        <Menubar className="rounded-none border-none bg-transparent">
+      <div className="flex w-screen items-center justify-between px-1 md:container md:px-5">
+        <Menubar className="space-x-0 rounded-none border-none bg-transparent">
           <MenubarMenu>
-            <MenubarLabel>
+            <MenubarLabel className="shrink-0">
               <>
                 <Link
                   className={cn(
@@ -209,7 +214,7 @@ export function Header({
                 >
                   aleria
                 </Link>
-                <Link className="flex shrink-0 md:hidden" href="/feed">
+                <Link className="md:hidden" href="/feed">
                   <Image src={aleria} height={20} width={20} alt="logo" />
                 </Link>
               </>
@@ -259,7 +264,10 @@ export function Header({
           </MenubarMenu>
           <MenubarMenu>
             <MenubarLabel
-              className={cn(pathname.startsWith("/dataroom") && "text-primary")}
+              className={cn(
+                "truncate",
+                pathname.startsWith("/dataroom") && "text-primary",
+              )}
               asChild
             >
               <Link href="/dataroom">data room</Link>

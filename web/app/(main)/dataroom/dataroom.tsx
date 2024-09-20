@@ -6,6 +6,7 @@ import { createNewFolder, ingestUrls } from "@/app/(main)/dataroom/actions";
 import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
 import Search from "@/app/(main)/dataroom/search";
 import { Upload } from "@/app/(main)/dataroom/upload";
+import { useLocalStorage } from "@/components/connecting";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { Input, inputClassName } from "@/components/ui/input";
@@ -36,13 +37,14 @@ export function Dataroom({ docList, chatId, userId }: Props) {
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
   const pathname = usePathname();
+  const localStorage = useLocalStorage();
 
   const chat = docList.find(({ id }) => id === chatId);
   const folderContent = chatId
     ? docList.filter(({ id }) => id !== chatId)
     : docList;
 
-  const baseIp = localStorage.getItem("baseIp");
+  const baseIp = localStorage?.getItem("baseIp");
 
   const triggerUrl = baseIp
     ? `http://${baseIp}:3030`
@@ -120,7 +122,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
     >
       <main className="flex w-full justify-center md:h-full md:flex-row md:gap-4">
         <div className="w-full pb-4 md:h-full">
-          <header className="flex items-center justify-between align-middle md:mb-2 md:pb-2">
+          <header className="-mr-1 flex items-center justify-between align-middle md:mb-2 md:pb-2">
             <HeaderTitle paths={paths} className="w-2/3 overflow-hidden" />
 
             <Button

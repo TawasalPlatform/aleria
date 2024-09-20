@@ -2,6 +2,7 @@ import {
   books,
   db,
   getChatDocs,
+  Model,
   User,
   type ServerToClientEvents,
 } from "@aleria/db";
@@ -15,11 +16,12 @@ type Payload = {
   chatId: string;
   block: any;
   content: string;
+  model: Model;
 };
 
 export const onBlockGenerate =
   (user: User) =>
-  async ({ chatId, block, content }: Payload) => {
+  async ({ chatId, block, content, model }: Payload) => {
     console.log("on generate block payload", { chatId, block, content });
 
     const targetBook = await db.query.books.findFirst({
@@ -57,7 +59,7 @@ export const onBlockGenerate =
         stream: true,
         max_tokens: 50000,
       },
-      model: "llama",
+      model,
       cbs: {
         onToken: (token, acc) => {
           emit("generate_book-chunk", {
