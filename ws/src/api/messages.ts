@@ -1,4 +1,5 @@
-import { getFeed } from "@aleria/db";
+import { getFeed, nanoid } from "@aleria/db";
+import { uploadObjectFile } from "@aleria/jobs/src/minio";
 import { Hono } from "hono";
 import { apiLogger } from "../logger";
 
@@ -20,6 +21,24 @@ messages.get("/", async (c) => {
     logger.error("messages list error error", { e });
     return c.json({ status: "error", e });
   }
+});
+
+messages.post("/attachment", async (c) => {
+  const body = await c.req.parseBody();
+  const file = body["attachement"] as File;
+  console.log(body, typeof file); // File | string
+  if (!file) {
+    return c.json({ error: "file not provided" });
+  }
+
+  const filePath = `${c.var.user.id}/${nanoid(32)}-${file.name}`;
+  await uploadObjectFile({
+    bucket: "images",
+    file,
+    filePath,
+  });
+
+  return c.json({ result: filePath });
 });
 
 export default messages;

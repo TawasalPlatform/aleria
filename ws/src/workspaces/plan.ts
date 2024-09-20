@@ -1,16 +1,16 @@
 import {
   db,
   getChatDocs,
-  Model,
-  steps as stepsSchema,
+  steps,
   workspaces,
   workspaceStrategies,
-  type GeneratedStep,
   type ServerToClientEvents,
 } from "@aleria/db";
 
+import { executePlan } from "@/workspaces/execute";
 import { get as getChat } from "@aleria/ws/src/chat/parser";
 import { eq } from "drizzle-orm";
+import { z } from "zod";
 import { io } from "../";
 import { type Logger } from "../logger";
 import type { User } from "../socket";
@@ -19,8 +19,24 @@ import { getPlanSystemPrompt } from "./prompts";
 type Payload = {
   workspaceId: string;
   prompt: string | null;
-  model: Model;
 };
+
+const stepsSchema = z.array(
+  z.object({
+    name: z.string(),
+    details: z.string(),
+  }),
+);
+
+function parseAndValidateSteps(
+  jsonData: string,
+): { name: string; details: string }[] {
+  try {
+    return stepsSchema.parse(JSON.parse(jsonData));
+  } catch (error: any) {
+    throw new Error(`Failed to parse and validate ${error.message}`);
+  }
+}
 
 async function getStrategy(strategyId?: string | null) {
   if (strategyId) {
@@ -30,96 +46,101 @@ async function getStrategy(strategyId?: string | null) {
   }
 }
 
-export const onPlan =
-  (user: User, ulogger: Logger) => async (payload: Payload) => {
-    const { workspaceId, prompt } = payload;
-    ulogger.log("on plan payload", payload);
+export async function createPlan({
+  payload,
+  userId,
+}: {
+  payload: Payload;
+  userId: string;
+}) {
+  const { workspaceId, prompt } = payload;
 
-    const workspace = await db.query.workspaces.findFirst({
-      where: eq(workspaces.id, workspaceId),
-    });
+  const workspace = await db.query.workspaces.findFirst({
+    where: eq(workspaces.id, workspaceId),
+    with: { steps: true },
+  });
 
-    io.in(`user-${user.id}`).socketsJoin(`workspace-${workspaceId}`);
+  io.in(`user-${userId}`).socketsJoin(`workspace-${workspaceId}`);
 
-    const emit = (eventName: keyof ServerToClientEvents, payload?: any) => {
-      io.to(`workspace-${workspaceId}`).emit(eventName, payload);
-    };
-
-    const sources = await getChatDocs(workspaceId);
-
-    const messages = [
-      {
-        role: "system",
-        content: getPlanSystemPrompt({
-          docs: sources,
-          strategy: await getStrategy(workspace?.strategyId),
-        }),
-      },
-      { role: "user", content: prompt },
-    ];
-
-    const acc = await getChat({
-      body: {
-        messages,
-        stream: true,
-        max_tokens: 8192,
-      },
-      userId: user.id,
-      model: payload.model,
-      cbs: {
-        onToken: (token) => {
-          emit("workspace_plan_stream-chunk", {
-            workspaceId,
-            token,
-          });
-        },
-      },
-    });
-
-    emit("workspace_plan_stream-finish", {
-      workspaceId,
-      acc,
-    });
+  const emit = (eventName: keyof ServerToClientEvents, payload?: any) => {
+    io.to(`workspace-${workspaceId}`).emit(eventName, payload);
   };
 
-type SavePayload = {
+  const sources = await getChatDocs(workspaceId);
+
+  const messages = [
+    {
+      role: "system",
+      content: getPlanSystemPrompt({
+        docs: sources,
+        strategy: await getStrategy(workspace?.strategyId),
+      }),
+    },
+    { role: "user", content: prompt },
+  ];
+
+  if (workspace?.status !== "planning") {
+    await db
+      .update(workspaces)
+      .set({ status: "planning" })
+      .where(eq(workspaces.id, workspaceId));
+  }
+
+  const acc = await getChat({
+    body: {
+      messages,
+      stream: true,
+      max_tokens: 8192,
+    },
+    userId,
+    model: "aleria2_5",
+    cbs: {
+      onToken: (token, acc) => {
+        emit("workspace_plan_stream-chunk", {
+          workspaceId,
+          token,
+          acc,
+        });
+      },
+    },
+  });
+
+  if (acc) {
+    try {
+      if (workspace?.steps && workspace?.steps.length > 0) {
+        await db.delete(steps).where(eq(steps.workspaceId, workspaceId));
+      }
+
+      await db.insert(steps).values(
+        parseAndValidateSteps(acc).map((step, i) => ({
+          details: step.details,
+          name: step.name,
+          workspaceId,
+          order: i + 1,
+        })),
+      );
+    } catch (err) {
+      console.debug(`Error parsing plan steps: `, { err });
+    }
+  }
+
+  emit("workspace_plan_stream-finish", {
+    workspaceId,
+    acc,
+  });
+}
+
+export const onPlan =
+  (user: User, ulogger: Logger) => async (payload: Payload) =>
+    await createPlan({ payload, userId: user.id });
+
+type ExecutePayload = {
+  userId: string;
   workspaceId: string;
-  steps: GeneratedStep[];
-  strategy: string | null;
+  prompt: string | null;
 };
 
-export const onPlanSave =
-  (user: User, ulogger: Logger) => async (payload: SavePayload) => {
-    const { workspaceId, steps, strategy } = payload;
-
-    ulogger.log("on plan save payload", payload);
-
-    const emit = (eventName: keyof ServerToClientEvents, payload?: any) => {
-      io.to(`workspace-${workspaceId}`).emit(eventName, payload);
-    };
-
-    if (steps) {
-      steps.map(async (step, index) => {
-        await db
-          .insert(stepsSchema)
-          .values({
-            id: step?.id,
-            details: step.details,
-            name: step.name,
-            workspaceId,
-            order: index + 1,
-          })
-          .onConflictDoUpdate({
-            target: stepsSchema.id,
-            set: { ...step, order: index + 1 },
-          });
-      });
-
-      io.in(`user-${user.id}`).socketsJoin(`workspace-${workspaceId}`);
-
-      emit("workspace_plan_saved", {
-        workspaceId,
-        chatIds: workspaceId,
-      });
-    }
-  };
+export const onPlanAndExecute = async (payload: ExecutePayload) => {
+  await createPlan({ payload, userId: payload.userId });
+  await executePlan({ payload, userId: payload.userId, autonomus: true });
+};

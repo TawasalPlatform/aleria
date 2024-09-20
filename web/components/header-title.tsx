@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { Fragment } from "react";
 
 type Props = {
   className?: string;
@@ -19,10 +20,9 @@ export function HeaderTitle({ paths, className }: Props) {
       )}
     >
       {paths.map(({ href, title, className }, index) => (
-        <>
+        <Fragment key={href + title}>
           {href ? (
             <Link
-              key={href}
               href={href}
               className={cn("text-primary sm:inline-block", className)}
             >
@@ -35,7 +35,7 @@ export function HeaderTitle({ paths, className }: Props) {
           {index !== paths.length - 1 && (
             <span className="sm:inline-block">&nbsp;/&nbsp;</span>
           )}
-        </>
+        </Fragment>
       ))}
     </h1>
   );

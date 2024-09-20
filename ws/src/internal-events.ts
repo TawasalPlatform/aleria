@@ -23,9 +23,11 @@ import { onUploaded } from "@aleria/ws/src/dataroom/uploaded";
 import { onExpand } from "@aleria/ws/src/messages/expand";
 import { onShrink } from "@aleria/ws/src/messages/shrink";
 import { onDownload } from "@aleria/ws/src/user/download";
+import { onEmail } from "@aleria/ws/src/user/email";
 import { onJoined } from "@aleria/ws/src/user/joined";
-import { onEmail } from "./user/email";
-import { onNewMember } from "./user/new-member";
+import { onNewMember } from "@aleria/ws/src/user/new-member";
+import { onCompleted } from "@aleria/ws/src/workspaces/completed";
+import { onPlanAndExecute } from "@aleria/ws/src/workspaces/plan";
 
 // internal listeners
 emitter.on("dataroom_uploaded", onUploaded);
@@ -37,3 +39,5 @@ emitter.on("send_email", onEmail);
 emitter.on("file_download", onDownload);
 emitter.on("new_member", onNewMember);
 emitter.on("chat_repinned", onChatRepinned);
+emitter.on("workspace_completed", onCompleted);
+emitter.on("workspace_plan_and_execute", onPlanAndExecute);

@@ -18,11 +18,12 @@ type Body = {
   max_tokens: number;
 };
 
-const baseUrl = {
-  aleria: process.env.API_URL,
+const baseUrl: Record<Model, string> = {
+  aleria: process.env.API_URL!,
+  aleria2_5: `https://api.d.aleria.cloud`,
   llama: `https://api.w.aleria.cloud`,
-  llama70b: `https://api.w.aleria.cloud`,
   "neuralmagic/Qwen2-72B-Instruct-FP8": "http://aleria-api:8888",
+  // deepseek: `https://api.deepseek.aleria.cloud`,
 };
 
 function optionsByModel(model: Model, body: any, userId?: string) {
@@ -34,6 +35,17 @@ function optionsByModel(model: Model, body: any, userId?: string) {
     body,
   };
 
+  if (model === "aleria2_5") {
+    return {
+      ...base,
+      body: JSON.stringify({
+        ...base.body,
+        model: "Qwen/Qwen2.5-72B-Instruct",
+        max_tokens: 4096,
+      }),
+    };
+  }
+
   if (model === "llama") {
     return {
       ...base,
@@ -44,22 +56,6 @@ function optionsByModel(model: Model, body: any, userId?: string) {
       body: JSON.stringify({
         ...base.body,
         model: "meta-llama/Meta-Llama-3.1-405B-Instruct",
-        max_tokens: 4096,
-        stop: '["<|eot_id|>"]',
-      }),
-    };
-  }
-
-  if (model === "llama70b") {
-    return {
-      ...base,
-      headers: {
-        ...base.headers,
-        Authorization: `Bearer 921d79222e99962240e185ebf42db6f06b68ed75df4c364fe9b5ba17200a095f`,
-      },
-      body: JSON.stringify({
-        ...base.body,
-        model: "meta-llama/Meta-Llama-3.1-70B-Instruct",
         max_tokens: 4096,
         stop: '["<|eot_id|>"]',
       }),
@@ -92,7 +88,7 @@ function optionsByModel(model: Model, body: any, userId?: string) {
 function getContent(model: Model, json: any) {
   if (
     model === "llama" ||
-    model === "llama70b" ||
+    model === "aleria2_5" ||
     model === "neuralmagic/Qwen2-72B-Instruct-FP8"
   ) {
     return json.choices[0]?.delta?.content;

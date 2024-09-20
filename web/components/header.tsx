@@ -20,12 +20,13 @@ import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
 import aleria from "@/public/aleria.svg";
 import { User, Workspace } from "@/types/common";
-import { Book, Menu } from "@aleria/db";
+import { Book, Menu, Model } from "@aleria/db";
 import {
   BadgeAlert,
   BadgeCheck,
   Ban,
   ChevronRight,
+  GanttChart,
   Loader2,
   LogOut,
   Moon,
@@ -50,15 +51,17 @@ const pendingBadge = (
 
 const IconByStatus = {
   pending: pendingBadge,
+  planning: <GanttChart size={14} className="animate-pulse" />,
   completed: <ChevronRight size={14} />,
   failed: <Ban size={14} className="text-red-500" />,
   executing: <Loader2 size={14} className="text-primary animate-spin" />,
 };
 
-const models = {
+const models: Record<Partial<Model>, string> = {
   aleria: "aleria",
-  llama: "aleria new big",
-  llama70b: "aleria new medium",
+  aleria2_5: "aleria d",
+  llama: "aleria w",
+  "neuralmagic/Qwen2-72B-Instruct-FP8": "aleria",
 };
 
 const UserMenu = ({ user }: { user: User }) => {
@@ -75,6 +78,9 @@ const UserMenu = ({ user }: { user: User }) => {
           )} */}
           {model === "llama" && (
             <BadgeAlert size={16} className="mr-1 text-blue-500" />
+          )}
+          {model === "aleria2_5" && (
+            <BadgeAlert size={16} className="mr-1 text-green-700" />
           )}
           <User2 className="md:hidden" size={18} />
           <span className="hidden md:inline-block">
@@ -118,13 +124,12 @@ const UserMenu = ({ user }: { user: User }) => {
                 {/* model === "deepseek" && (
                   <BadgeAlert size={16} className="mr-1 text-orange-400" />
                 ) */}
+                {model === "aleria2_5" && (
+                  <BadgeAlert size={16} className="mr-1 text-green-700" />
+                )}
                 {model === "llama" && (
                   <BadgeAlert size={16} className="mr-1 text-blue-500" />
                 )}
-                {model === "llama70b" && (
-                  <BadgeAlert size={16} className="mr-1 text-blue-500" />
-                )}
-                {/* @ts-expect-error whatever */}
                 {models[model]}
               </MenubarSubTrigger>
               <MenubarSubContent className="bg-background">
@@ -136,18 +141,18 @@ const UserMenu = ({ user }: { user: User }) => {
                   aleria (best & stable)
                 </MenubarItem>
                 <MenubarItem
+                  onClick={() => setModel("aleria2_5")}
+                  className={cn(model === "aleria2_5" && "text-green-700")}
+                >
+                  <BadgeAlert size={16} className="mr-1 text-green-700" />
+                  aleria d (beta testing)
+                </MenubarItem>
+                <MenubarItem
                   onClick={() => setModel("llama")}
                   className={cn(model === "llama" && "text-blue-500")}
                 >
                   <BadgeAlert size={16} className="mr-1 text-blue-500" />
-                  aleria new (big)
-                </MenubarItem>
-                <MenubarItem
-                  onClick={() => setModel("llama70b")}
-                  className={cn(model === "llama70b" && "text-blue-700")}
-                >
-                  <BadgeAlert size={16} className="mr-1 text-blue-700" />
-                  aleria new (medium)
+                  aleria w (big & experimental)
                 </MenubarItem>
                 {/* <MenubarItem
                   onClick={() => setModel("deepseek")}
@@ -161,13 +166,6 @@ const UserMenu = ({ user }: { user: User }) => {
             <MenubarSeparator />
           </>
         )}
-        {/*<MenubarItem asChild>*/}
-        {/*  <Link href="/me/teams">*/}
-        {/*    <Users size={16} className="mr-1" />*/}
-        {/*    Teams*/}
-        {/*  </Link>*/}
-        {/*</MenubarItem>*/}
-        {/*<MenubarSeparator />*/}
         <MenubarItem asChild>
           <Link href="/me/devices">
             <TabletSmartphone size={16} className="mr-1" />
@@ -187,7 +185,6 @@ export function Header({
   workspaces,
   books,
   user,
-  menus,
 }: {
   workspaces: Workspace[];
   books: Book[];
@@ -332,13 +329,7 @@ export function Header({
           )}
           {/* /More menu */}
           <MenubarMenu>
-            <MenubarTrigger
-              className={cn(
-                pathname.startsWith("/workspaces") && "text-primary",
-                "sm:hidden",
-              )}
-              asChild
-            >
+            <MenubarTrigger className="sm:hidden" asChild>
               <button>
                 <MoreHorizontal size={18} />
               </button>

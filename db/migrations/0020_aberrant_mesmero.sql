@@ -1,0 +1,2 @@
+ALTER TABLE "workspaces" ADD COLUMN "execute_start" timestamp with time zone DEFAULT now() NOT NULL;--> statement-breakpoint
+ALTER TABLE "workspaces" ADD COLUMN "execute_end" timestamp with time zone DEFAULT now() NOT NULL;

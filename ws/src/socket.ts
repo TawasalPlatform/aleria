@@ -14,13 +14,12 @@ import { onChatCleared } from "./messages/clear";
 import { onMessageEdited } from "./messages/edit";
 import { onMessageReload } from "./messages/reload";
 import { onMessageRemoved } from "./messages/remove";
-import { onStepExecute } from "./workspaces/execute";
-import { onPlan, onPlanSave } from "./workspaces/plan";
-import { onStepRevert } from "./workspaces/revert";
+import { onExecute } from "./workspaces/execute";
+import { onPlan } from "./workspaces/plan";
 
 export type User = {
   id: string;
-  email: string;
+  email?: string;
 };
 
 function onAny(event: string, ...args: any) {
@@ -60,9 +59,7 @@ function onConnection(socket: SocketClient) {
   );
 
   socket.on("workspace_plan", onPlan(user, ulogger));
-  socket.on("workspace_plan_save", onPlanSave(user, ulogger));
-  socket.on("workspace_revert", onStepRevert(user, ulogger));
-  socket.on("workspace_execute_step", onStepExecute(user, ulogger, socket));
+  socket.on("workspace_execute", onExecute(user, ulogger, socket));
 
   socket.on("generate_book_block", onBlockGenerate(user));
 

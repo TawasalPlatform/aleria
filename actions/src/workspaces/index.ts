@@ -10,7 +10,7 @@ import { retrieve } from "@aleria/actions/src/retrieve";
 import { search } from "@aleria/actions/src/search";
 import { sql_query } from "@aleria/actions/src/sql_query";
 import { wolfram } from "@aleria/actions/src/wolfram";
-import { mark_step_as_completed } from "@aleria/actions/src/workspaces/mark_step_as_completed";
+import { workspace_completed } from "@aleria/actions/src/workspaces/workspace_completed";
 
 export async function getWorkspaceActionPrompt(chatId: string) {
   const rules = getActionsRules();
@@ -27,7 +27,7 @@ export async function getWorkspaceActionPrompt(chatId: string) {
     get_calendar_events.definition,
     new_calendar_event.definition,
     update_calendar_event.definition,
-    mark_step_as_completed.definition,
+    workspace_completed.definition,
     rules,
   ];
 

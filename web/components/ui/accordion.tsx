@@ -37,7 +37,7 @@ const AccordionTrigger = React.forwardRef<
       {children}
       <ChevronDown
         className={cn(
-          "text-muted-foreground h-8 w-8 shrink-0 transition-transform duration-200",
+          "text-muted-foreground shrink-0 transition-transform duration-200",
           iconClassName,
         )}
       />

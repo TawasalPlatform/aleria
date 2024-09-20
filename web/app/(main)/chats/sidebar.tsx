@@ -187,44 +187,50 @@ export default function Sidebar({
         </Button>
       </header>
       {pinned?.length > 0 && (
-        <ul className={cn("mb-6 flex-col gap-1 md:flex", hidden && "hidden")}>
+        <>
           <p className="text-muted-foreground mb-1 flex items-center gap-1 align-middle text-sm font-semibold text-yellow-500">
             <Star size={18} /> Pinned
           </p>
-          {pinned.map((chat) => (
-            <Item
-              chat={chat}
-              key={chat.id}
-              isShared={user.id !== chat.userId}
-              isActive={pathname.startsWith(`/chats/${chat.id}`)}
-              userId={user.id}
-            />
-          ))}
-        </ul>
+          <ul
+            className={cn("mb-6 flex-col gap-px md:flex", hidden && "hidden")}
+          >
+            {pinned.map((chat) => (
+              <Item
+                chat={chat}
+                key={chat.id}
+                isShared={user.id !== chat.userId}
+                isActive={pathname.startsWith(`/chats/${chat.id}`)}
+                userId={user.id}
+              />
+            ))}
+          </ul>
+        </>
       )}
 
       {Object.entries(groupedChats).map(([date, chats]) => {
         return (
-          <ul
-            key={date}
-            className={cn("mb-6 flex-col gap-1 md:flex", hidden && "hidden")}
-          >
+          <>
             <p className="text-muted-foreground mb-1 text-sm font-semibold">
               {date}
             </p>
-            {chats.map(
-              (chat: Chat) =>
-                chat && (
-                  <Item
-                    chat={chat}
-                    key={chat.id}
-                    isShared={user.id !== chat.userId}
-                    isActive={pathname.startsWith(`/chats/${chat.id}`)}
-                    userId={user.id}
-                  />
-                ),
-            )}
-          </ul>
+            <ul
+              key={date}
+              className={cn("mb-6 flex-col gap-px md:flex", hidden && "hidden")}
+            >
+              {chats.map(
+                (chat: Chat) =>
+                  chat && (
+                    <Item
+                      chat={chat}
+                      key={chat.id}
+                      isShared={user.id !== chat.userId}
+                      isActive={pathname.startsWith(`/chats/${chat.id}`)}
+                      userId={user.id}
+                    />
+                  ),
+              )}
+            </ul>
+          </>
         );
       })}
 

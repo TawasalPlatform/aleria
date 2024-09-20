@@ -16,8 +16,6 @@ export default async function MainLayout({ children }: PropsWithChildren) {
     })
   )?.menus || ["workspaces", "dataroom", "calendar", "notes", "books"];
 
-  // const chats = await getChatsWithoutWorkspaces();
-
   return (
     <div className="bg-background flex min-h-screen flex-col justify-between px-0">
       <Header user={user} workspaces={workspaces} books={books} menus={menus} />

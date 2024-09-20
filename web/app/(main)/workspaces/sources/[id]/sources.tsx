@@ -6,6 +6,7 @@ import {
   revalidateChatDataroom,
   revalidateWsSources,
 } from "@/app/(main)/chats/actions";
+import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
 import { ingestUrls } from "@/app/(main)/dataroom/actions";
 import Search from "@/app/(main)/dataroom/search";
 import { Upload } from "@/app/(main)/dataroom/upload";
@@ -181,17 +182,11 @@ export function Sources({
                 <Dropzone canDrop={canDrop && !viewOnly}>
                   {activeDocs?.length > 0 ? (
                     <div className="mb-2 w-full">
-                      {transformToHierarchy(
-                        activeDocs.map((doc) => ({
-                          ...doc,
-                          filePath: doc.filePath.split("/").slice(1).join("/"),
-                        })),
-                      ).map((node, index) => (
-                        <DocumentList
+                      {activeDocs.map((node, index) => (
+                        <AdvancedDocList
                           key={index}
-                          node={node}
+                          node={{ doc: node }}
                           chatId={chatId}
-                          userId={userId}
                         />
                       ))}
                     </div>

@@ -1,5 +1,6 @@
 import { get as getSystem } from "@aleria/actions/src/system";
 import { db, Message, messages } from "@aleria/db";
+import { safeParseJson } from "@aleria/jobs/src/lib/utils";
 import { client } from "@aleria/jobs/src/trigger";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { invokeTrigger } from "@trigger.dev/sdk";
@@ -32,7 +33,7 @@ export const summarizeLoadUrl = client.defineJob({
     });
 
     try {
-      const parsedMessage = await JSON.parse(message?.content || "");
+      const parsedMessage = safeParseJson(message?.content || "");
 
       if (!parsedMessage.result.error) {
         const history = [message, { role: "system", content: system }];

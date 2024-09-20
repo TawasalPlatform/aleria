@@ -20,7 +20,8 @@ import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
 import { start_recording } from "@aleria/actions/src/start_recording";
 import { vision } from "@aleria/actions/src/vision";
 import { wolfram } from "@aleria/actions/src/wolfram";
-import { mark_step_as_completed } from "@aleria/actions/src/workspaces/mark_step_as_completed";
+import { create_workspace } from "@aleria/actions/src/workspaces/create_workspace";
+import { workspace_completed } from "@aleria/actions/src/workspaces/workspace_completed";
 import { getUserDocs } from "@aleria/db";
 
 const actions = {
@@ -37,7 +38,7 @@ const actions = {
   generate_image,
   generate_video,
   draft_email,
-  mark_step_as_completed,
+  workspace_completed,
   copy_file,
   create_folder,
   delete_file,
@@ -47,6 +48,7 @@ const actions = {
   rename_file,
   generate_chart,
   vision,
+  create_workspace,
 } as const;
 
 export type Action = keyof typeof actions;
@@ -87,6 +89,7 @@ export async function getActionsSystemPrompt(userId: string) {
     new_calendar_event.definition,
     update_calendar_event.definition,
     vision.definition,
+    create_workspace.definition,
     rules,
   ];
 

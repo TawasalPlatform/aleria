@@ -47,6 +47,8 @@ export const search = createAction({
         location: "Abu Dhabi",
       });
 
+      const result: Record<string, any> = {};
+
       if (response?.top_stories_serpapi_link) {
         const res = await getJson({
           engine: "google",
@@ -57,20 +59,17 @@ export const search = createAction({
           tbm: "nws",
         });
 
-        return {
-          news_results: res.news_results,
-        };
+        result["news_results"] = res.news_results;
       }
 
-      return {
-        organic: response?.organic_results?.map(
-          ({ title, link, snippet }: Source) => ({
-            title,
-            link,
-            snippet,
-          }),
-        ),
-      };
+      result["organic"] = response?.organic_results?.map(
+        ({ title, link, snippet }: Source) => ({
+          title,
+          link,
+          snippet,
+        }),
+      );
+      return result;
     } catch (err) {
       logger.debug("search online error: ", { err });
 

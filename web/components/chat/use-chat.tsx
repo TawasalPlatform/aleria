@@ -1,5 +1,5 @@
 import { revalidateDataroomApp } from "@/app/(main)/chats/actions";
-import { revalidateChat, revalidateStream } from "@/lib/chat/revalidate";
+import { revalidateChat, revalidateFeed, revalidateStream } from "@/lib/chat/revalidate";
 import logger from "@/lib/logger";
 import { useSocketOn } from "@/lib/socket/client";
 import { useRouter } from "next/navigation";
@@ -84,6 +84,12 @@ export function useChatEvents() {
     if (payload?.chatId) {
       revalidateDataroomApp(payload.chatId);
     }
+  });
+
+  useSocketOn("workspace_completed", async (payload) => {
+    logger.log("completed workspace event with payload: ", { payload });
+
+    revalidateFeed();
   });
 
   useSocketOn("file_copied", async (payload) => {

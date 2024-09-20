@@ -27,7 +27,7 @@ type Request = {
   additionalSysPrompt?: string;
   chatKind?: ChatKind | null;
   user: User;
-  socket: SocketClient;
+  socket?: SocketClient;
   attachments?: string[];
 };
 
@@ -143,9 +143,11 @@ export async function sendMessage(request: Request) {
     cbs: {
       onStart: async (controller) => {
         emit("message_stream-started", { chatId, id: responseMessageId });
-        socket.data.fetchControllers[
-          `${chatId || "feed"}:${responseMessageId}`
-        ] = controller;
+        if (socket) {
+          socket.data.fetchControllers[
+            `${chatId || "feed"}:${responseMessageId}`
+          ] = controller;
+        }
       },
 
       onToken: (token, acc) => {
@@ -229,18 +231,21 @@ export async function sendMessage(request: Request) {
           },
         });
 
-        socket.data.fetchControllers[`${chatId || "feed"}:${actionMessageId}`] =
-          controller;
+        if (socket) {
+          socket.data.fetchControllers[
+            `${chatId || "feed"}:${actionMessageId}`
+          ] = controller;
+        }
 
         const json = await result.json();
         ulogger.debug("action call result: ", { json });
-
         try {
           await sendMessage({
             model,
             id: actionMessageId,
             chatId,
             teamId,
+            chatKind,
             role: name,
             content: JSON.stringify({
               params,

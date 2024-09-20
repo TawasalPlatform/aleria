@@ -3,6 +3,7 @@ require("dotenv").config({ path: `../.env` });
 const nextConfig = {
   reactStrictMode: true, // Enable React strict mode for improved error handling
   swcMinify: true, // Enable SWC minification for improved performance
+  reactStrictMode: false,
   images: {
     remotePatterns: [
       {

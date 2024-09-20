@@ -90,13 +90,13 @@ type Props = {
   setMessages: React.Dispatch<React.SetStateAction<DbOrClientMessage[]>>;
 };
 
-const remarkPlugins = [
+export const remarkPlugins = [
   remarkGfm,
   // remarkCitePlugin,
   [remarkMath, { singleDollarTextMath: false }],
 ] as PluggableList;
 
-const rehypePlugins = [
+export const rehypePlugins = [
   [rehypeKatex, { throwOnError: false, strict: "ignore" }],
 ] as PluggableList;
 
