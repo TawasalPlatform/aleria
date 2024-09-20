@@ -186,19 +186,22 @@ export default function Sidebar({
           <Plus size={18} />
         </Button>
       </header>
-      <div>
+      <div className="pt-2">
         {pinned?.length > 0 && (
           <>
             <p
               className={cn(
-                "text-muted-foreground mb-1 flex items-center gap-1 align-middle text-sm font-semibold text-yellow-500 md:flex",
+                "text-muted-foreground mb-1 flex items-center gap-1 px-4 align-middle text-sm font-semibold text-yellow-500 md:flex md:px-0",
                 hidden && "hidden",
               )}
             >
               <Star size={18} /> Pinned
             </p>
             <ul
-              className={cn("mb-6 flex-col gap-px md:flex", hidden && "hidden")}
+              className={cn(
+                "mb-6 flex-col gap-px px-4 md:flex md:px-2",
+                hidden && "hidden",
+              )}
             >
               {pinned.map((chat) => (
                 <Item
