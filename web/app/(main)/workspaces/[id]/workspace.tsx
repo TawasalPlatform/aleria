@@ -40,6 +40,8 @@ export function Workspace({
   chat,
   messages,
   user,
+  chatList,
+  workspaces,
 }: {
   workspace: WorkspaceType & { steps: Step[] };
   sources: StrippedDoc[];
@@ -139,7 +141,7 @@ export function Workspace({
         </section>
         <section className="flex grow flex-col md:basis-2/3">
           {workspace.steps.length > 0 && workspace.status !== "pending" && (
-            <SelectProvider>
+            <SelectProvider chatList={chatList} workspaces={workspaces}>
               <Chat
                 user={user}
                 chat={chat}
