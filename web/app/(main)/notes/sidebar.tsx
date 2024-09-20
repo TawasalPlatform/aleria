@@ -5,7 +5,7 @@ import TryFeedBanner from "@/components/banners/try-feed";
 import { HeaderTitle } from "@/components/header-title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { revalidateChats } from "@/lib/chat/revalidate";
+import { revalidateNotes } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { cn, copyToClipboard } from "@/lib/utils";
 import { Chat, User } from "@aleria/db";
@@ -58,7 +58,11 @@ function Item({
   }
 
   useSocketOn("chat_repinned", () => {
-    revalidateChats();
+    revalidateNotes();
+  });
+
+  useSocketOn("chat_deleted", () => {
+    revalidateNotes();
   });
 
   return (
@@ -92,7 +96,7 @@ function Item({
       ) : (
         <div className="flex w-full justify-between">
           <Link
-            href={`/chats/${chat.id}`}
+            href={`/notes/${chat.id}`}
             className={cn("block grow py-2", isActive && "font-medium")}
           >
             {chat.name}
@@ -110,7 +114,7 @@ function Item({
               size="icon"
               variant="ghost"
               className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
-              onClick={() => chat.id && deleteChat(chat.id)}
+              onClick={() => chat.id && deleteChat(chat.id, userId)}
             >
               <X size={18} />
             </Button>
@@ -165,7 +169,7 @@ export default function Sidebar({
 
   const basePath = [
     {
-      href: "/chats",
+      href: "/notes",
       title: "notes",
       className: !chat?.id ? "inline-block" : "",
     },
@@ -204,7 +208,7 @@ export default function Sidebar({
                 chat={chat}
                 key={chat.id}
                 isShared={user.id !== chat.userId}
-                isActive={pathname.startsWith(`/chats/${chat.id}`)}
+                isActive={pathname.startsWith(`/notes/${chat.id}`)}
                 userId={user.id}
               />
             ))}
@@ -234,7 +238,7 @@ export default function Sidebar({
                       chat={chat}
                       key={chat.id}
                       isShared={user.id !== chat.userId}
-                      isActive={pathname.startsWith(`/chats/${chat.id}`)}
+                      isActive={pathname.startsWith(`/notes/${chat.id}`)}
                       userId={user.id}
                     />
                   ),

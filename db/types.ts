@@ -4,14 +4,16 @@ import {
   calendars,
   chatKind,
   chats,
+  docKind,
   docs,
   events,
   messages,
   steps,
   teams,
   users,
-  workspaceStrategies,
   workspaces,
+  workspaceStatus,
+  workspaceStrategies,
 } from "./schema";
 
 export type Menu = "workspaces" | "dataroom" | "calendar" | "notes" | "books";
@@ -39,8 +41,9 @@ export type ExtendedEvent = Event & {
 export type Doc = typeof docs.$inferSelect;
 export type StrippedDoc = Omit<Doc, "embedding" | "rawData" | "link">;
 
+export type DocKind = (typeof docKind.enumValues)[number];
 export type ChatKind = (typeof chatKind.enumValues)[number];
-export type UserRoles = (typeof chatKind.enumValues)[number];
+export type WorkspaceStatus = (typeof workspaceStatus.enumValues)[number];
 
 export type Model =
   | "aleria"
@@ -125,7 +128,7 @@ export interface ServerToClientEvents {
 
   chat_repinned: (payload: { userId: string; chatId: string }) => void;
 
-  chat_deleted: (payload: { chatId: string }) => void;
+  chat_deleted: (payload: { chatId: string; userId: string }) => void;
 
   "chat_actions-edited": (payload: { chatId: string }) => void;
 
@@ -254,6 +257,13 @@ export interface ServerToClientEvents {
     blockId: string;
     chatId: string;
   }) => void;
+
+  messages_forwarded: (payload: {
+    forwardTo: string;
+    userId?: string;
+    chatId?: string;
+  }) => void;
+
   workspace_completed: ({
     prompt,
     title,
@@ -309,7 +319,13 @@ export interface ClientToServerEvents {
     ids: string[];
   }) => Promise<void>;
 
-  chat_deleted: (payload: { chatId: string }) => Promise<void>;
+  forward_messages: (payload: {
+    messageIds: string[];
+    forwardTo: string | undefined;
+    chatId?: string | null;
+  }) => Promise<void>;
+
+  delete_chat: (payload: { chatId: string; userId: string }) => Promise<void>;
 
   chat_repinned: (payload: {
     chatId?: string;

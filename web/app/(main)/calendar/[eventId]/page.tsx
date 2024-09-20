@@ -1,14 +1,15 @@
 import { DroApp } from "@/app/(main)/calendar/dro-app";
-import { getChunks } from "@/app/(main)/chats/[id]/stream/actions";
-import { getChat, getMe } from "@/app/actions";
+import { getChat, getMe, getWorkspacesList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
 import {
   getCalendarEvent,
   getChatDocs,
   getChatMessages,
+  getChats,
   getUserDocs,
 } from "@aleria/db";
+import { getChunks } from "../actions";
 
 export default async function CalendarEvent({
   params,
@@ -19,9 +20,12 @@ export default async function CalendarEvent({
   const event = await getCalendarEvent(params.eventId);
   const chat = await getChat(event.chatId);
   const initialMessages = await getChatMessages(event.chatId);
+
   const initChunks = await getChunks(event.chatId);
   const docList = await getUserDocs(user.id);
   const chatDocs = await getChatDocs(event.chatId);
+  const chatList = await getChats(user.id);
+  const workspaces = await getWorkspacesList();
 
   return (
     <main className="flex flex-col px-4 pt-12 md:container md:h-full md:flex-row md:gap-4">
@@ -38,7 +42,7 @@ export default async function CalendarEvent({
       </div>
       <div className="flex grow flex-col md:basis-2/3">
         {chat && initialMessages && (
-          <SelectProvider>
+          <SelectProvider workspaces={workspaces} chatList={chatList}>
             <Chat
               id={chat.id}
               chat={chat}

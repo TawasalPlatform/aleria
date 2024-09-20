@@ -7,13 +7,10 @@ import { rename_file } from "@aleria/actions/src/dataroom/rename_file";
 import { draft_email } from "@aleria/actions/src/draft_email";
 import { generate_chart } from "@aleria/actions/src/generate_chart";
 import { getActionsRules } from "@aleria/actions/src/index";
+import { transformToHierarchy, parseHierarchy } from "@aleria/web/app/(main)/dataroom/utils";
 import { retrieve } from "@aleria/actions/src/retrieve";
 import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
 import { getAppDocs, type StrippedDoc } from "@aleria/db";
-import {
-  parseHierarchy,
-  transformToHierarchy,
-} from "@aleria/web/app/(main)/chats/[id]/dataroom/utils";
 import { format } from "date-fns";
 
 const currentDate = format(new Date(), "MMMM yyyy");

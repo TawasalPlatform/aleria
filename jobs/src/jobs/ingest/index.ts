@@ -53,7 +53,7 @@ export const ingestFilesJob = client.defineJob({
       if (kind === "folder") {
         await db.insert(chats).values({
           id,
-          name: "dataroom folder",
+          name,
           kind: "dataroom",
           userId,
         });

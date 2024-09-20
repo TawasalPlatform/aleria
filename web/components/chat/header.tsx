@@ -98,7 +98,7 @@
 
 //   const handleCopyClick = () => {
 //     const port = window.location.port ? `:${window.location.port}` : "";
-//     const joinLink = `${window.location.protocol}//${window.location.hostname}${port}/chats/${chat?.id}/join`;
+//     const joinLink = `${window.location.protocol}//${window.location.hostname}${port}/notes/${chat?.id}/join`;
 //     copyToClipboard(joinLink);
 //     toast.success("Invite link copied!");
 //   };
@@ -116,7 +116,7 @@
 //             <SidebarIcon size={20} />
 //           </Link>
 //         </Button>
-//         <Link href={`/chats/${id}`}>
+//         <Link href={`/notes/${id}`}>
 //           <h1 className="max-w-36 overflow-hidden text-ellipsis whitespace-nowrap text-lg font-bold md:max-w-max md:overflow-auto md:text-2xl">
 //             {name}
 //           </h1>
@@ -141,12 +141,12 @@
 //               <span className="hidden md:block">Voice</span>
 //             </Button>
 //             {/*{isWhitelisted && (*/}
-//             {/*  <HeaderLink href={`/chats/${id}/stream`}>*/}
+//             {/*  <HeaderLink href={`/notes/${id}/stream`}>*/}
 //             {/*    <Podcast size={16} className="md:mr-2" />*/}
 //             {/*    <span className="hidden md:block">Streaming</span>*/}
 //             {/*  </HeaderLink>*/}
 //             {/*)}*/}
-//             {/*<HeaderLink href={`/chats/${id}/dataroom`}>*/}
+//             {/*<HeaderLink href={`/notes/${id}/dataroom`}>*/}
 //             {/*  <Folder size={16} className="md:mr-2" />*/}
 //             {/*  <span className="hidden md:block">Data</span>*/}
 //             {/*</HeaderLink>*/}
@@ -161,7 +161,7 @@
 //           <DropdownMenuContent align="end">
 //             {model === "aleria" && (
 //               <DropdownMenuItem asChild>
-//                 <Link href={`/chats/${id}/edit`} className="flex items-center">
+//                 <Link href={`/notes/${id}/edit`} className="flex items-center">
 //                   <Wrench size={16} className="mr-2" />
 //                   Customize
 //                 </Link>

@@ -1,7 +1,7 @@
 "use client";
 
 import { Plan } from "@/app/(main)/workspaces/[id]/plan";
-import { type Workspace } from "@/types/common";
+import { type Workspace as WorkspaceType } from "@/types/common";
 import {
   Chat as ChatType,
   ExtendedMessage,
@@ -40,12 +40,16 @@ export function Workspace({
   chat,
   messages,
   user,
+  chatList,
+  workspaces,
 }: {
-  workspace: Workspace & { steps: Step[] };
+  workspace: WorkspaceType & { steps: Step[] };
   sources: StrippedDoc[];
   user?: User;
   chat: ChatType;
   messages: ExtendedMessage[];
+  workspaces?: WorkspaceType[];
+  chatList?: ChatType[];
 }) {
   const basePath = [
     {
@@ -138,7 +142,7 @@ export function Workspace({
         <section className="bg-background z-0 flex grow flex-col md:basis-2/3">
           {workspace.steps.length > 0 &&
             ["executing", "completed"].includes(workspace.status || "") && (
-              <SelectProvider>
+              <SelectProvider chatList={chatList} workspaces={workspaces}>
                 <Chat
                   user={user}
                   chat={chat}

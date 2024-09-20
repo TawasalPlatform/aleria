@@ -3,7 +3,6 @@
 import { updateChat } from "@/app/actions";
 import { Chat, chats, db, docsToChats, usersToChats } from "@aleria/db";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import logger from "@/lib/logger";
 import { sendEvent } from "@aleria/jobs/src/lib/event";
@@ -18,7 +17,7 @@ export async function remove(chatId: string) {
         await tx.delete(chats).where(eq(chats.id, chatId));
       });
 
-      revalidatePath("/chats/" + chatId);
+      revalidatePath("/notes/" + chatId);
       revalidatePath("/");
     } catch (err) {
       logger.error("error deleting chat: ", { chatId, err });
@@ -27,15 +26,16 @@ export async function remove(chatId: string) {
   }
 }
 
-export async function deleteChat(chatId: string) {
+export async function deleteChat(chatId: string, userId: string) {
   if (chatId) {
     try {
       await sendEvent(
         {
-          event: "chat_deleted",
+          event: "delete_chat",
           chatId,
           payload: {
             chatId,
+            userId,
           },
         },
         "chat",
@@ -44,8 +44,6 @@ export async function deleteChat(chatId: string) {
       logger.error("error deleting chat", { chatId, err });
     }
   }
-
-  redirect("/chats");
 }
 
 export async function repinChat(chatId: string, userId: string) {
@@ -78,7 +76,7 @@ export async function changeName(chatName: string, chat: Chat) {
         name: chatName,
       });
 
-      revalidatePath(`/chats/${id}`);
+      revalidatePath(`/notes/${id}`);
     } catch (err) {
       logger.error("error renaming chat: ", { id, err });
       throw err;
@@ -105,8 +103,32 @@ export async function updateMemory(
   }
 }
 
+export async function forwardMessages(
+  messageIds: string[],
+  userId: string,
+  forwardTo: string,
+  chatId?: string,
+) {
+  try {
+    await sendEvent(
+      {
+        event: "forward_messages",
+        payload: {
+          messageIds,
+          forwardTo,
+          chatId,
+        },
+        chatId,
+      },
+      "chat",
+    );
+  } catch (err) {
+    logger.error("error forwarding messages: ", { err });
+  }
+}
+
 export async function revalidateChatDataroom(id: string) {
-  revalidatePath(`/chats/${id}/dataroom`);
+  revalidatePath(`/notes/${id}/dataroom`);
 }
 
 export async function revalidateWsSources(id: string) {

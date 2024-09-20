@@ -3,7 +3,6 @@ import { type SocketClient, type SocketServer } from "./index";
 
 import { onAbort } from "@/chats/abort";
 import { onBlockGenerate } from "./books/generate";
-import { onChatDeleted } from "./chats/delete";
 import { onMessageSend } from "./chats/send";
 import {
   onDataroomCreateDatabase,
@@ -12,6 +11,7 @@ import {
 import { wsLogger, type Logger } from "./logger";
 import { onChatCleared } from "./messages/clear";
 import { onMessageEdited } from "./messages/edit";
+import { onForwardMessages } from "./messages/forward";
 import { onMessageReload } from "./messages/reload";
 import { onMessageRemoved } from "./messages/remove";
 import { onExecute } from "./workspaces/execute";
@@ -39,12 +39,10 @@ function onConnection(socket: SocketClient) {
 
   ulogger.log(`user connected`, user);
 
-  // external listeners
-  socket.on("chat_deleted", onChatDeleted(user, ulogger));
-
   socket.on("message_edited", onMessageEdited(user, ulogger, socket));
   socket.on("message_reload", onMessageReload(user, ulogger, socket));
   socket.on("message_removed", onMessageRemoved(user, ulogger));
+  socket.on("forward_messages", onForwardMessages(user, ulogger, socket));
   socket.on("chat_cleared", onChatCleared(user, ulogger));
   socket.on("message_send", onMessageSend(user, ulogger, socket));
   socket.on("stop_stream", onAbort(user, ulogger, socket));

@@ -28,5 +28,5 @@ export default async function Join({ params }: { params: { id: string } }) {
     .values({ userId: user.id, chatId: params.id })
     .onConflictDoNothing();
 
-  return redirect(`/chats/${params.id}`);
+  return redirect(`/notes/${params.id}`);
 }

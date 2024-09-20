@@ -1,11 +1,5 @@
 "use client";
 
-import { DocumentList } from "@/app/(main)/chats/[id]/dataroom/document-list";
-import { transformToHierarchy } from "@/app/(main)/chats/[id]/dataroom/utils";
-import {
-  revalidateChatDataroom,
-  revalidateWsSources,
-} from "@/app/(main)/chats/actions";
 import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
 import { ingestUrls } from "@/app/(main)/dataroom/actions";
 import Search from "@/app/(main)/dataroom/search";
@@ -22,6 +16,9 @@ import { ChevronRight, Link } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { LegacyRef } from "react";
 import { useDrop } from "react-dnd";
+import { revalidateChatDataroom, revalidateWsSources } from "@/app/(main)/notes/actions";
+import { transformToHierarchy } from "@/app/(main)/dataroom/utils";
+import { DocumentList } from "@/app/(main)/dataroom/document-list";
 
 type Props = {
   activeDocs: StrippedDoc[];

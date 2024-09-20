@@ -3,7 +3,6 @@
 import { useParentSize } from "@cutting/use-get-parent-size";
 import { useAudioRecorder } from "react-audio-voice-recorder";
 
-import { Chunk } from "@/app/(main)/chats/[id]/stream/actions";
 import { Button } from "@/components/ui/button";
 import {
   Collapsible,
@@ -24,6 +23,7 @@ import {
 import { useRef } from "react";
 import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
 import { toast } from "sonner";
+import { Chunk } from "../calendar/actions";
 
 function formatSecondsToMinutes(seconds: number): string {
   const minutes = Math.floor(seconds / 60);

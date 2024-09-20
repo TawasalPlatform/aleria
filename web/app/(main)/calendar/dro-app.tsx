@@ -1,6 +1,5 @@
 import { TopStories } from "@/app/(main)/actions/search-source";
 import { Streaming } from "@/app/(main)/actions/stream";
-import { Chunk } from "@/app/(main)/chats/[id]/stream/actions";
 import { Sources } from "@/app/(main)/workspaces/sources/[id]/sources";
 import {
   Accordion,
@@ -13,6 +12,7 @@ import { ExtendedEvent, StrippedDoc, User } from "@aleria/db";
 import { format, formatDistance } from "date-fns";
 import { ChevronRight, User2 } from "lucide-react";
 import Link from "next/link";
+import { Chunk } from "./actions";
 
 export const DroApp = ({
   event,

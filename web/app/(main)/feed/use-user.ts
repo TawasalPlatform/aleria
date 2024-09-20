@@ -1,4 +1,4 @@
-import { revalidateFeed } from "@/lib/chat/revalidate";
+import { revalidateFeed, revalidateNotes } from "@/lib/chat/revalidate";
 import logger from "@/lib/logger";
 import { useSocketOn } from "@/lib/socket/client";
 import { useRouter } from "next/navigation";
@@ -45,6 +45,13 @@ export function useUserEvents(feed: boolean | undefined) {
       logger.log("updates in workspace: ", {});
 
       revalidateFeed();
+    });
+
+    useSocketOn("chat_deleted", async (payload) => {
+      logger.log("delete chat event with payload: ", payload);
+      toast.info("Chat has been deleted");
+
+      revalidateNotes();
     });
 
     useSocketOn("memory_updated", async (payload) => {
@@ -110,5 +117,19 @@ export function useUserEvents(feed: boolean | undefined) {
     useSocketOn("workspace_completed", async () => {
       await revalidateFeed();
     });
+
+    useSocketOn(
+      "messages_forwarded",
+      async (payload: { forwardTo: string }) => {
+        logger.log(
+          `messages forwarded to: ${payload.forwardTo}, redirecting..`,
+        );
+        const targetLink =
+          payload?.forwardTo === "feed"
+            ? "/feed"
+            : `/chats/${payload?.forwardTo}`;
+        router.push(targetLink);
+      },
+    );
   }
 }

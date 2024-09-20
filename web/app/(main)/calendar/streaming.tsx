@@ -4,7 +4,6 @@
 
 import { useAudioRecorder } from "react-audio-voice-recorder";
 
-import { Chunk } from "@/app/(main)/chats/[id]/stream/actions";
 import { useChatEvents } from "@/components/chat/use-chat";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,6 +11,7 @@ import { Check, Circle, PauseIcon, Podcast, Send } from "lucide-react";
 import { useRef } from "react";
 import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
 import { toast } from "sonner";
+import { Chunk } from "./actions";
 
 // function secondsToTimestamp(seconds: number): string {
 //   const milliseconds = Math.round(seconds * 1000);

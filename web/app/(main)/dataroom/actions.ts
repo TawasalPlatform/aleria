@@ -1,15 +1,24 @@
 "use server";
 
-import { revalidateDataroomApp } from "@/app/(main)/chats/actions";
 import { getMe } from "@/app/actions";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
 import * as queries from "@aleria/db";
-import { chats, db, deleteDoc, docs, moveDoc, renameDoc } from "@aleria/db";
+import {
+  chats,
+  db,
+  deleteDoc,
+  DocKind,
+  docs,
+  moveDoc,
+  renameDoc,
+  updateName,
+} from "@aleria/db";
 import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { deleteObjectByName, getObjectByName } from "@aleria/jobs/src/minio";
 import { and, count, desc, eq, like, ne } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
+import { revalidateDataroomApp } from "../notes/actions";
 
 export async function ingestUrls(formData: FormData) {
   const urls = formData.getAll("urls") as string[];
@@ -58,7 +67,7 @@ export async function setDocActive(
 ) {
   queries.setDocActive({ chatId, docId }, flag);
 
-  revalidatePath(`/chats/${chatId}/dataroom`);
+  revalidatePath(`/notes/${chatId}/dataroom`);
 }
 
 export async function setFolderActive({
@@ -78,13 +87,13 @@ export async function setFolderActive({
 export async function clearActiveDocs(chatId: string) {
   queries.clearActiveDocs(chatId);
 
-  revalidatePath(`/chats/${chatId}/dataroom`);
+  revalidatePath(`/notes/${chatId}/dataroom`);
 }
 
 export async function updateChatDocs(chatId: string, docId: string) {
   await queries.addChatDocs(chatId, docId);
 
-  revalidatePath(`/chats/${chatId}/dataroom`);
+  revalidatePath(`/notes/${chatId}/dataroom`);
 }
 
 export async function getFileContent(userId: string, fileName: string) {
@@ -132,7 +141,7 @@ export async function createNewFolder(
 
     await db.insert(chats).values({
       id: id,
-      name: "Dataroom",
+      name: folderName,
       kind: "dataroom",
       userId,
     });
@@ -150,6 +159,7 @@ export async function editDocumentName(
   name: string,
   docId: string,
   userId: string | undefined,
+  docKind: DocKind | null,
 ) {
   try {
     if (userId) {
@@ -198,6 +208,10 @@ export async function editDocumentName(
             await moveDoc(id, newPath);
           }),
         );
+
+        if (docKind === "folder") {
+          await updateName(docId, name);
+        }
 
         await revalidateDataroom();
       }

@@ -58,7 +58,7 @@ function File({ node, chatId, userId }: Props) {
     const name = formData.get("name") as string;
 
     if (name) {
-      editDocumentName(name, doc.id, userId);
+      editDocumentName(name, doc.id, userId, doc?.kind);
     }
     setIsEditing(false);
   }
@@ -209,7 +209,7 @@ function Folder({ node, chatId, userId }: Props) {
     const name = formData.get("name") as string;
 
     if (name) {
-      const result = await editDocumentName(name, doc.id, userId);
+      const result = await editDocumentName(name, doc.id, userId, doc?.kind);
       if (result?.err) {
         toast.error(result.err);
       }

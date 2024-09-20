@@ -201,7 +201,7 @@ export async function updateChat(id: string, chat: typeof chats.$inferInsert) {
         },
       });
 
-    revalidatePath("/chats/" + id);
+    revalidatePath("/notes/" + id);
     revalidatePath("/");
   } catch (error) {
     logger.log("cannot update chat", { error });
@@ -213,5 +213,5 @@ export async function createNewChat() {
   const id = nanoid(7);
   await createChat(id, "new note", "notes");
 
-  redirect(`/chats/${id}`);
+  redirect(`/notes/${id}`);
 }
