@@ -162,6 +162,13 @@
       "when": 1726846990132,
       "tag": "0022_thin_newton_destine",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1726849586483,
+      "tag": "0023_flimsy_juggernaut",
+      "breakpoints": true
     }
   ]
 }
