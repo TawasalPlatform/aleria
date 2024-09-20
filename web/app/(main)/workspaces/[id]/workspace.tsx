@@ -1,7 +1,7 @@
 "use client";
 
 import { Plan } from "@/app/(main)/workspaces/[id]/plan";
-import { type Workspace } from "@/types/common";
+import { type Workspace as WorkspaceType } from "@/types/common";
 import {
   Chat as ChatType,
   ExtendedMessage,
@@ -41,11 +41,13 @@ export function Workspace({
   messages,
   user,
 }: {
-  workspace: Workspace & { steps: Step[] };
+  workspace: WorkspaceType & { steps: Step[] };
   sources: StrippedDoc[];
   user?: User;
   chat: ChatType;
   messages: ExtendedMessage[];
+  workspaces?: WorkspaceType[];
+  chatList?: ChatType[];
 }) {
   const basePath = [
     {

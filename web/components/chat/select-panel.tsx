@@ -61,6 +61,7 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
         {feed && (
           <Button
             variant="ghost"
+            disabled={ids.length < 1}
             className="group flex items-center gap-1 align-middle"
             onClick={async () => {
               await updateMemory(user.id, ids);
@@ -88,7 +89,7 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
       <p className="text-muted-foreground text-center text-sm">
         {ids.length > 0 && <>{ids.length} messages selected</>}
       </p>
-      <div className="-mr-4 flex justify-end text-right">
+      <div className="flex items-center gap-2">
         <Button
           variant="ghost"
           className="group flex items-center gap-1 align-middle"

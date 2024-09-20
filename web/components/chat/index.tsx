@@ -2,7 +2,6 @@
 
 import { useUserEvents } from "@/app/(main)/feed/use-user";
 import { Actions } from "@/components/chat/actions";
-import { Alert } from "@/components/chat/alert";
 import { Attach } from "@/components/chat/attach";
 import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { Hints } from "@/components/chat/hints";
@@ -19,12 +18,9 @@ import { useModel } from "@/lib/model-context";
 import { cn } from "@/lib/utils";
 import { Chat as ChatType, ExtendedMessage, Model, User } from "@aleria/db";
 import {
-  CheckCircle2,
   ChevronDown,
   ChevronRight,
-  Minimize2,
   PauseIcon,
-  Trash2,
   X,
 } from "lucide-react";
 import Image from "next/image";

@@ -1,7 +1,5 @@
 "use client";
 
-import { DocumentList } from "@/app/(main)/chats/[id]/dataroom/document-list";
-import { transformToHierarchyByParent } from "@/app/(main)/chats/[id]/dataroom/utils";
 import { StepCollapsible } from "@/app/(main)/workspaces/[id]/step";
 import { addStep } from "@/app/(main)/workspaces/actions";
 import {
@@ -22,6 +20,8 @@ import { TriggerProvider } from "@trigger.dev/react";
 import { Check, Loader2, Plus, RefreshCcw } from "lucide-react";
 import { parse } from "partial-json";
 import { useEffect, useState } from "react";
+import { DocumentList } from "../../dataroom/document-list";
+import { transformToHierarchyByParent } from "../../dataroom/utils";
 
 export function Plan({
   workspace,

@@ -81,7 +81,7 @@ function File({ node, active, chatId }: Props) {
   );
 }
 
-function Folder({ node, active, chatId, userId }: Props) {
+function Folder({ node, chatId, userId }: Props) {
   const { doc } = node;
 
   const [open, setOpen] = useState(false);
