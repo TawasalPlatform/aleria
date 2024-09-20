@@ -334,12 +334,10 @@ export interface ClientToServerEvents {
     userId,
     workspaceId,
     prompt,
-    model,
   }: {
     userId: string;
     workspaceId: string;
     prompt: string | null;
-    model: Model;
   }) => void;
 
   workspace_summarize_step: (payload: {
