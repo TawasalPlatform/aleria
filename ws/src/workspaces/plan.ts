@@ -1,6 +1,7 @@
 import {
   db,
   getChatDocs,
+  Model,
   steps,
   workspaces,
   workspaceStrategies,
@@ -138,6 +139,7 @@ type ExecutePayload = {
   userId: string;
   workspaceId: string;
   prompt: string | null;
+  model: Model;
 };
 
 export const onPlanAndExecute = async (payload: ExecutePayload) => {
