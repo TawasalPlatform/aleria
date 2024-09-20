@@ -31,7 +31,7 @@ export default async function Devices() {
                 <div className="flex items-center gap-4">
                   <div className="flex flex-col">
                     <span className="font-medium">
-                      {browser?.name || "Undefined device"} {browser.version}
+                      {browser?.name || "Unknown device"} {browser.version}
                     </span>
                     <span className="text-muted-foreground text-sm">
                       {os.name} {os.version}

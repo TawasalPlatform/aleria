@@ -20,9 +20,6 @@ export async function ingestUrls(formData: FormData) {
   const user = await getMe();
 
   for (const url of urls) {
-    const { hostname, pathname } = new URL(url);
-    console.log({ hostname, pathname });
-
     if (chatId) {
       const path = defaultPath ? `${defaultPath}/${url}` : `${user.id}/${url}}`;
 
