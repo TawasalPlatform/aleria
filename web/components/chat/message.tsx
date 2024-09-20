@@ -144,8 +144,9 @@ export function Message({
     useContext(SelectContext);
   const isSelected = ids.includes(id);
   const forwardOrigin =
-    forwardedFromChatId &&
-    chatList?.find(({ id }) => id === forwardedFromChatId);
+    forwardedFromChatId === "feed"
+      ? "feed"
+      : chatList?.find(({ id }) => id === forwardedFromChatId)?.name;
 
   const isUser = role === "user";
   const isAi = role === "assistant" || role === "reflection";
@@ -293,7 +294,7 @@ export function Message({
                             }
                             className={cn("text-primary mb-1 ml-1 text-sm")}
                           >
-                            forwarded from /{forwardOrigin?.name}
+                            forwarded from /{forwardOrigin}
                           </Link>
                         )}
                         <MessageBox
