@@ -6,6 +6,7 @@ import { Attach } from "@/components/chat/attach";
 import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { Hints } from "@/components/chat/hints";
 import { Message } from "@/components/chat/message";
+import { SelectPanel } from "@/components/chat/select-panel";
 import { useChatEvents } from "@/components/chat/use-chat";
 import { useScroll } from "@/components/chat/use-scroll";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { SelectPanel } from "./select-panel";
 
 type Props = PropsWithChildren<{
   id?: string;

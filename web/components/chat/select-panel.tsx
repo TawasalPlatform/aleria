@@ -40,7 +40,7 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
 
   return (
     <>
-      <div className="-ml-4 flex items-center gap-2">
+      <div className="flex basis-1/3 items-center gap-px">
         <Alert
           btn={
             <Button
@@ -75,6 +75,7 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
         <ForwardMenu
           trigger={
             <Button
+              disabled={ids.length < 1}
               variant="ghost"
               className="group flex items-center gap-1 align-middle"
             >
@@ -86,10 +87,10 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
           chat={chat}
         />
       </div>
-      <p className="text-muted-foreground text-center text-sm">
-        {ids.length > 0 && <>{ids.length} messages selected</>}
+      <p className="text-muted-foreground basis-1/3 text-center text-sm">
+        {ids.length > 0 && <>{ids.length} selected</>}
       </p>
-      <div className="flex items-center gap-2">
+      <div className="flex basis-1/3 items-center justify-end gap-px">
         <Button
           variant="ghost"
           className="group flex items-center gap-1 align-middle"

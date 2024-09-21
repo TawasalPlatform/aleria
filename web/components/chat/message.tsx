@@ -22,7 +22,6 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
-  ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { SelectContext } from "@/lib/chat/select";
@@ -205,7 +204,10 @@ export function Message({
   const email = isUser && userId !== me?.id ? user?.email : undefined;
 
   return (
-    <div className="group flex flex-col" onClick={() => selectMsg(id)}>
+    <div
+      className={cn("group flex flex-col", isSelecting && "cursor-pointer")}
+      onClick={() => selectMsg(id)}
+    >
       {showEditingMsg ? (
         <MessageEdit
           id={id}
@@ -236,25 +238,25 @@ export function Message({
             <div className="relative flex w-full">
               <div
                 className={cn(
-                  "top-3 hidden md:absolute",
-                  isSelecting && "block md:visible",
-                  isUser && !isAi && "mr-1 mt-3 md:-right-7 md:m-0",
-                  isAi && !isUser && "mr-1 mt-3 md:-left-7 md:m-0",
+                  "absolute top-3.5 hidden",
+                  isSelecting && "items-center justify-center md:flex",
+                  isUser && !isAi && "-right-7",
+                  isAi && !isUser && "-left-7",
                 )}
               >
                 {isSelected ? (
                   <CheckCircle2
-                    size={22}
-                    className="text-background fill-primary border-primary"
+                    size={20}
+                    className="stroke-primary-foreground fill-primary"
                   />
                 ) : (
-                  <Circle size={18} className="text-primary border-primary" />
+                  <Circle size={20} className="text-primary" />
                 )}
               </div>
 
               <p
                 className={cn(
-                  "text-muted-foreground/50 invisible absolute top-3 hidden text-xs md:block",
+                  "text-muted-foreground/50 invisible absolute top-3.5 hidden text-xs md:block",
                   !isSelecting && "group-hover:visible",
                   isUser && !isAi && "-right-10",
                   isAi && !isUser && "-left-10",
@@ -265,7 +267,10 @@ export function Message({
               {isSelecting ? (
                 <MessageBox
                   role={role}
-                  className={cn(className, isSelected && !isUser && "bg-muted")}
+                  className={cn(
+                    className,
+                    isSelected && (isUser ? "brightness-150" : "bg-muted"),
+                  )}
                   email={email}
                 >
                   {isUser && <div>{content}</div>}
@@ -346,7 +351,6 @@ export function Message({
                           <Trash size={14} className="mr-2" />
                           Delete
                         </ContextMenuItem>
-                        <ContextMenuSeparator />
 
                         {role !== "user" && (
                           <>
@@ -368,7 +372,6 @@ export function Message({
                             chat={chat}
                           />
                         </ContextMenuItem> */}
-                        <ContextMenuSeparator />
 
                         <ContextMenuItem onClick={() => onSelect(id)}>
                           <CheckCircle2 size={14} className="mr-2" />

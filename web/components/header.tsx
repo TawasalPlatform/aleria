@@ -95,7 +95,10 @@ const UserMenu = ({ user }: { user: User }) => {
         </div>
       </MenubarTrigger>
       <MenubarContent className="bg-background" align="end">
-        <MenubarItem className="justify-center py-1 md:hidden">
+        <MenubarItem
+          content="email=no"
+          className="justify-center py-1 md:hidden"
+        >
           {user.email}
         </MenubarItem>
         <MenubarSeparator className="md:hidden" />

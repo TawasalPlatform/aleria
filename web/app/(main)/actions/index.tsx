@@ -1,4 +1,4 @@
-import { File, Hammer, UserPlus } from "lucide-react";
+import { File, Hammer, UserCheck2, UserPlus } from "lucide-react";
 
 export {
   Calendar as get_calendar_events,
@@ -48,8 +48,8 @@ export const user_joined = ({
   chatName: string;
 }) => (
   <p className={className}>
-    <File className="text-muted-foreground/50 mr-1" size={14} /> User {email}{" "}
-    joined note {chatName}
+    <UserCheck2 className="text-muted-foreground/50 mr-1" size={14} /> User{" "}
+    <span content="email=no">{email}</span> joined {chatName}
   </p>
 );
 

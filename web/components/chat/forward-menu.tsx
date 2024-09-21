@@ -50,7 +50,7 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger onClick={(e) => e.preventDefault()}>
+      <DropdownMenuTrigger asChild onClick={(e) => e.preventDefault()}>
         {trigger}
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" side="right">
