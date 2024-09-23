@@ -1,5 +1,6 @@
 "use client";
 
+import { SourceList } from "@/app/(main)/dataroom/source-list";
 import { StepCollapsible } from "@/app/(main)/workspaces/[id]/step";
 import { addStep } from "@/app/(main)/workspaces/actions";
 import {
@@ -20,8 +21,7 @@ import { TriggerProvider } from "@trigger.dev/react";
 import { Check, Loader2, Plus, RefreshCcw } from "lucide-react";
 import { parse } from "partial-json";
 import { useEffect, useState } from "react";
-import { DocumentList } from "../../dataroom/document-list";
-import { transformToHierarchyByParent } from "../../dataroom/utils";
+import { transformToHierarchy } from "../../dataroom/utils";
 
 export function Plan({
   workspace,
@@ -187,8 +187,13 @@ export function Plan({
                   <h2 className="mb-1 text-xl font-medium">Sources</h2>
                 </AccordionTrigger>
                 <AccordionContent>
-                  {transformToHierarchyByParent(sources).map((node, index) => (
-                    <DocumentList active key={index} node={node} />
+                  {transformToHierarchy(
+                    sources.map((doc) => ({
+                      ...doc,
+                      filePath: doc.filePath.split("/").slice(1).join("/"),
+                    })),
+                  ).map((node, index) => (
+                    <SourceList key={index} node={node} preview />
                   ))}
                 </AccordionContent>
               </AccordionItem>

@@ -27,7 +27,7 @@ export default function TryFeedBanner() {
             <Check size={14} className="text-primary" /> generate image & video
           </li>
           <li className="flex items-center gap-1 align-middle">
-            <Check size={14} className="text-primary" /> retrieve from data room
+            <Check size={14} className="text-primary" /> retrieve from dataroom
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" /> calendar management

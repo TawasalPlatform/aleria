@@ -95,7 +95,7 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
 
           {!!chatList?.filter((chat) => chat.kind === "dataroom").length && (
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger>data room</DropdownMenuSubTrigger>
+              <DropdownMenuSubTrigger>dataroom</DropdownMenuSubTrigger>
               <DropdownMenuPortal>
                 <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
                   {chatList

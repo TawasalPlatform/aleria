@@ -63,9 +63,9 @@ export async function ingestUrls(formData: FormData) {
 
 export async function setDocActive(
   { chatId, docId }: { chatId: string; docId: string },
-  flag: boolean,
+  active: boolean,
 ) {
-  queries.setDocActive({ chatId, docId }, flag);
+  queries.setDocActive({ chatId, docId }, active);
 
   revalidatePath(`/notes/${chatId}/dataroom`);
 }
@@ -74,12 +74,14 @@ export async function setFolderActive({
   chatId,
   folderId,
   userId,
+  active,
 }: {
   chatId: string;
+  active: boolean;
   folderId: string;
   userId?: string;
 }) {
-  await queries.setFolderActive(chatId, folderId, userId);
+  await queries.setFolderActive(chatId, active, folderId, userId);
 
   revalidatePath(`/workspaces/sources/${chatId}`);
 }

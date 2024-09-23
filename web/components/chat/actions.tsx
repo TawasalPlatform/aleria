@@ -75,14 +75,14 @@ export function Actions(props: ActionProps) {
         >
           <div
             className={cn(
-              "top-3 hidden md:absolute",
+              "top-3.5 hidden md:absolute",
               isSelecting && "block md:visible",
               "mr-1 mt-3 md:-left-7 md:m-0",
             )}
           >
             {isSelected ? (
               <CheckCircle2
-                size={22}
+                size={18}
                 className="text-background fill-primary border-primary"
               />
             ) : (

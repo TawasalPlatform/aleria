@@ -1,9 +1,8 @@
 "use client";
 
 import { ingestUrls } from "@/app/(main)/dataroom/actions";
-import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
-import { DocumentList } from "@/app/(main)/dataroom/document-list";
 import Search from "@/app/(main)/dataroom/search";
+import { SourceList } from "@/app/(main)/dataroom/source-list";
 import { Upload } from "@/app/(main)/dataroom/upload";
 import { transformToHierarchy } from "@/app/(main)/dataroom/utils";
 import {
@@ -148,11 +147,12 @@ export function Sources({
                   (doc) => filter(activeDocs, ["id", doc.doc.id]).length === 0,
                 )
                 .map((node, index) => (
-                  <DocumentList
+                  <SourceList
                     key={index}
                     node={node}
                     chatId={chatId}
                     userId={userId}
+                    preview
                   />
                 ))}
             </div>
@@ -184,11 +184,19 @@ export function Sources({
                 <Dropzone canDrop={canDrop && !viewOnly}>
                   {activeDocs?.length > 0 ? (
                     <div className="mb-2 w-full">
-                      {activeDocs.map((node, index) => (
-                        <AdvancedDocList
+                      {transformToHierarchy(
+                        activeDocs.map((doc) => ({
+                          ...doc,
+                          filePath: doc.filePath.split("/").slice(1).join("/"),
+                        })),
+                      ).map((node, index) => (
+                        <SourceList
                           key={index}
-                          node={{ doc: node }}
+                          node={node}
                           chatId={chatId}
+                          userId={userId}
+                          preview
+                          active
                         />
                       ))}
                     </div>

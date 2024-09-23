@@ -1,6 +1,7 @@
-import { and, count, desc, eq, inArray, ne } from "drizzle-orm";
-import { sql } from "drizzle-orm/sql/sql";
 import path from "path";
+
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { sql } from "drizzle-orm/sql/sql";
 import { cosineDistance } from "pgvector/drizzle-orm";
 import { db, docs, docsToChats, type StrippedDoc } from "..";
 
@@ -26,7 +27,7 @@ export async function getChatDocs(
       })
       .from(docsToChats)
       .innerJoin(docs, eq(docsToChats.docId, docs.id))
-      .where(eq(docsToChats.chatId, chatId))
+      .where(and(eq(docsToChats.chatId, chatId), eq(docs.archived, false)))
       .orderBy(docs.name, desc(docs.createdAt));
   } else {
     return [];
@@ -38,7 +39,11 @@ export async function getUserDocs(
 ): Promise<StrippedDoc[]> {
   if (userId) {
     return await db.query.docs.findMany({
-      where: and(eq(docs.userId, userId), ne(docs.kind, "chunk")),
+      where: and(
+        eq(docs.userId, userId),
+        ne(docs.kind, "chunk"),
+        eq(docs.archived, false),
+      ),
       orderBy: desc(docs.createdAt),
       columns: {
         embedding: false,
@@ -51,12 +56,16 @@ export async function getUserDocs(
 
 export async function getAppDocs(appId: string): Promise<StrippedDoc[]> {
   const parentDoc = await db.query.docs.findFirst({
-    where: eq(docs.id, appId),
+    where: and(eq(docs.id, appId), eq(docs.archived, false)),
   });
 
   if (parentDoc?.userId) {
     const allDocs = await db.query.docs.findMany({
-      where: and(eq(docs.userId, parentDoc.userId), ne(docs.kind, "chunk")),
+      where: and(
+        eq(docs.userId, parentDoc.userId),
+        ne(docs.kind, "chunk"),
+        eq(docs.archived, false),
+      ),
       orderBy: desc(docs.createdAt),
       columns: {
         embedding: false,
@@ -79,6 +88,7 @@ export async function getUserDocList(userId: string) {
       ne(docs.kind, "chunk"),
       ne(docs.kind, "sqlconnection"),
       ne(docs.kind, "sqltable"),
+      eq(docs.archived, false),
     ),
     orderBy: desc(docs.createdAt),
     columns: {
@@ -101,12 +111,16 @@ export async function getUserDocList(userId: string) {
 
 export async function getAppDocIds(appId: string) {
   const parentDoc = await db.query.docs.findFirst({
-    where: eq(docs.id, appId),
+    where: and(eq(docs.id, appId), eq(docs.archived, false)),
   });
 
   if (parentDoc?.userId) {
     const allDocs = await db.query.docs.findMany({
-      where: and(eq(docs.userId, parentDoc.userId), ne(docs.kind, "folder")),
+      where: and(
+        eq(docs.userId, parentDoc.userId),
+        ne(docs.kind, "folder"),
+        eq(docs.archived, false),
+      ),
       orderBy: desc(docs.createdAt),
       columns: {
         id: true,
@@ -121,21 +135,11 @@ export async function getAppDocIds(appId: string) {
   } else return [];
 }
 
-export async function getActiveChatsCount(chatId: string) {
-  return await db
-    .select({
-      count: count(),
-    })
-    .from(docsToChats)
-    .innerJoin(docs, eq(docsToChats.docId, docs.id))
-    .where(and(eq(docsToChats.chatId, chatId)));
-}
-
 export async function setDocActive(
   { chatId, docId }: { chatId: string; docId: string },
-  flag: boolean,
+  active: boolean,
 ) {
-  if (flag) {
+  if (active) {
     await db
       .insert(docsToChats)
       .values({ docId, chatId })
@@ -160,7 +164,10 @@ export async function deleteDoc(docId: string) {
         await tx
           .delete(docsToChats)
           .where(inArray(docsToChats.docId, nestedIds));
-        await tx.delete(docs).where(inArray(docs.id, nestedIds));
+        await tx
+          .update(docs)
+          .set({ archived: true })
+          .where(inArray(docs.id, nestedIds));
       });
     }
   };
@@ -168,15 +175,19 @@ export async function deleteDoc(docId: string) {
   const nested = await db.query.docs.findMany({
     where: eq(docs.parentDocId, docId),
   });
+
   if (nested.length > 0) {
     const nestedIds = nested.map((child) => child.id);
     await deleteNested(nestedIds);
     await db.delete(docsToChats).where(inArray(docsToChats.docId, nestedIds));
-    await db.delete(docs).where(inArray(docs.id, nestedIds));
+    await db
+      .update(docs)
+      .set({ archived: true })
+      .where(inArray(docs.id, nestedIds));
   }
 
   await db.delete(docsToChats).where(eq(docsToChats.docId, docId));
-  await db.delete(docs).where(eq(docs.id, docId));
+  await db.update(docs).set({ archived: true }).where(eq(docs.id, docId));
 }
 
 export async function renameDoc(docId: string, name: string, newPath: string) {
@@ -328,7 +339,7 @@ export async function clearActiveDocs(chatId: string) {
 
 export function findDoc(nodeId: string) {
   return db.query.docs.findFirst({
-    where: eq(docs.id, nodeId),
+    where: and(eq(docs.id, nodeId), eq(docs.archived, false)),
   });
 }
 
@@ -347,7 +358,7 @@ export async function getDocsByVector(
       .orderBy(
         embedding ? cosineDistance(docs.embedding, embedding.data) : docs.id,
       )
-      .where(inArray(docs.id, allDocIDs!))
+      .where(and(inArray(docs.id, allDocIDs!), eq(docs.archived, false)))
       .limit(5);
   } catch (err) {
     console.log("error embedding search:", err);
@@ -370,7 +381,7 @@ export async function getFolderDocs(folderName: string | null, userId: string) {
   try {
     if (folderName) {
       const documents = await db.query.docs.findMany({
-        where: eq(docs.userId, userId),
+        where: and(eq(docs.userId, userId), eq(docs.archived, false)),
       });
       return documents.map((doc) => {
         if (doc?.name && doc?.filePath.startsWith(`${folderName}/`)) {
@@ -385,13 +396,18 @@ export async function getFolderDocs(folderName: string | null, userId: string) {
 
 export async function setFolderActive(
   chatId: string,
+  active: boolean,
   folderId: string,
   userId?: string,
 ) {
   try {
     if (userId) {
       const allDocs = await db.query.docs.findMany({
-        where: and(eq(docs.userId, userId), ne(docs.kind, "chunk")),
+        where: and(
+          eq(docs.userId, userId),
+          ne(docs.kind, "chunk"),
+          eq(docs.archived, false),
+        ),
         orderBy: desc(docs.createdAt),
         columns: {
           id: true,
@@ -419,20 +435,20 @@ export async function setFolderActive(
             if (child.kind === "folder") {
               await setChildsActive(child);
             }
-            await setDocActive({ chatId, docId: child.id }, true);
+            await setDocActive({ chatId, docId: child.id }, active);
           }),
         );
 
-        await setDocActive({ chatId, docId: parentDoc.id }, true);
+        await setDocActive({ chatId, docId: parentDoc.id }, active);
       };
 
       const parentDoc = await db.query.docs.findFirst({
-        where: eq(docs.id, folderId),
+        where: and(eq(docs.id, folderId), eq(docs.archived, false)),
       });
 
       if (parentDoc) {
         await setChildsActive(parentDoc);
-        await setDocActive({ chatId, docId: parentDoc.id }, true);
+        await setDocActive({ chatId, docId: parentDoc.id }, active);
       }
     }
   } catch (err) {

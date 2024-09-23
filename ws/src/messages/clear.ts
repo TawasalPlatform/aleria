@@ -14,7 +14,10 @@ export const onChatCleared =
     ulogger.log("on chat clear", payload);
 
     try {
-      await db.delete(messages).where(inArray(messages.id, payload.ids));
+      await db
+        .update(messages)
+        .set({ archived: true })
+        .where(inArray(messages.id, payload.ids));
 
       if (!payload.chatId) {
         io.to(`user-${user.id}`).emit("chat_cleared", payload);

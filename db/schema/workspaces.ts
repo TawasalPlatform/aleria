@@ -17,10 +17,10 @@ import { users } from "./users";
 
 export const workspaceStatus = pgEnum("status", [
   "pending",
-  "planning",
   "completed",
   "failed",
   "executing",
+  "planning",
 ]);
 
 export const workspaces = pgTable("workspaces", {

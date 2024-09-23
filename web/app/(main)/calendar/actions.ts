@@ -32,9 +32,11 @@ export const summarizeAudio = async (chatId: string, transcript: string) => {
 };
 
 export async function saveChunks(payload: Chunk[], chatId: string) {
-  await db.delete(chunks).where(eq(chunks.chatId, chatId));
+  await db.transaction(async (tx) => {
+    await tx.delete(chunks).where(eq(chunks.chatId, chatId));
 
-  await db.insert(chunks).values(payload);
+    await tx.insert(chunks).values(payload);
+  });
 
   revalidatePath(`/stream/${chatId}`);
 }
