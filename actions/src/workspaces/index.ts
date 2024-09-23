@@ -2,6 +2,7 @@ import { get_calendar_events } from "@aleria/actions/src/calendar/get_calendar_e
 import { new_calendar_event } from "@aleria/actions/src/calendar/new_calendar_event";
 import { update_calendar_event } from "@aleria/actions/src/calendar/update_calendar_event";
 import { list_files } from "@aleria/actions/src/dataroom/list_files";
+import { generate_chart } from "@aleria/actions/src/generate_chart";
 import { generate_image } from "@aleria/actions/src/generate_image";
 import { generate_video } from "@aleria/actions/src/generate_video";
 import { getActionsRules } from "@aleria/actions/src/index";
@@ -27,6 +28,7 @@ export async function getWorkspaceActionPrompt(chatId: string) {
     get_calendar_events.definition,
     new_calendar_event.definition,
     update_calendar_event.definition,
+    generate_chart.definition,
     workspace_completed.definition,
     rules,
   ];
