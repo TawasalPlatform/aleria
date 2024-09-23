@@ -1,1 +1,0 @@
-ALTER TABLE "messages" ADD COLUMN "forwarded_from_chat_id" text;

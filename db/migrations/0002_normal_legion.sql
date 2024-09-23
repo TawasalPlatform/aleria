@@ -1,1 +1,0 @@
--- ALTER TYPE "kind" ADD VALUE 'url';
