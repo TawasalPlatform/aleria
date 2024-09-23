@@ -52,7 +52,7 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
                 size={18}
                 className="text-red-500 group-hover:text-red-700"
               />
-              <span className="hidden md:inline">Delete {ids.length}</span>
+              <span className="hidden md:inline">Delete</span>
             </Button>
           }
           title="Do you really want to clear chat?"
@@ -69,7 +69,7 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
             }}
           >
             <Minimize2 size={18} />
-            <span className="hidden md:inline">Summarize {ids.length}</span>
+            <span className="hidden md:inline">Summarize</span>
           </Button>
         )}
         <ForwardMenu
@@ -80,7 +80,7 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
               className="group flex items-center gap-1 align-middle"
             >
               <Forward size={18} />
-              <span className="hidden md:inline">Forward {ids.length}</span>
+              <span className="hidden md:inline">Forward</span>
             </Button>
           }
           email={user?.email}

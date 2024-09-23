@@ -236,21 +236,27 @@ export function Message({
             )}
           >
             <div className="relative flex w-full">
-              <div
-                className={cn(
-                  "absolute top-3.5 hidden",
+              {/* "absolute top-3.5 hidden",
                   isSelecting && "items-center justify-center md:flex",
                   isUser && !isAi && "-right-7",
-                  isAi && !isUser && "-left-7",
+                  isAi && !isUser && "-left-7", */}
+
+              <div
+                className={cn(
+                  "invisible top-3.5 md:absolute",
+                  isSelecting && "visible cursor-pointer",
+                  "ml-auto mr-1 mt-3.5 md:m-0",
+                  isUser && !isAi && "md:-right-7",
+                  isAi && !isUser && "md:-left-7",
                 )}
               >
                 {isSelected ? (
                   <CheckCircle2
-                    size={20}
-                    className="stroke-primary-foreground fill-primary"
+                    size={18}
+                    className="text-background fill-primary border-primary"
                   />
                 ) : (
-                  <Circle size={20} className="text-primary" />
+                  <Circle size={18} className="text-primary border-primary" />
                 )}
               </div>
 
@@ -269,7 +275,8 @@ export function Message({
                   role={role}
                   className={cn(
                     className,
-                    isSelected && (isUser ? "bg-primary/75" : "bg-muted"),
+                    isSelected &&
+                      (isUser ? "bg-muted text-card-foreground" : "bg-muted"),
                   )}
                   email={email}
                 >

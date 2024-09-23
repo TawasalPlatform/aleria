@@ -1,6 +1,7 @@
-import { and, count, desc, eq, inArray, ne } from "drizzle-orm";
-import { sql } from "drizzle-orm/sql/sql";
 import path from "path";
+
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { sql } from "drizzle-orm/sql/sql";
 import { cosineDistance } from "pgvector/drizzle-orm";
 import { db, docs, docsToChats, type StrippedDoc } from "..";
 
@@ -55,7 +56,7 @@ export async function getUserDocs(
 
 export async function getAppDocs(appId: string): Promise<StrippedDoc[]> {
   const parentDoc = await db.query.docs.findFirst({
-    where: eq(docs.id, appId),
+    where: and(eq(docs.id, appId), eq(docs.archived, false)),
   });
 
   if (parentDoc?.userId) {
@@ -110,7 +111,7 @@ export async function getUserDocList(userId: string) {
 
 export async function getAppDocIds(appId: string) {
   const parentDoc = await db.query.docs.findFirst({
-    where: eq(docs.id, appId),
+    where: and(eq(docs.id, appId), eq(docs.archived, false)),
   });
 
   if (parentDoc?.userId) {
@@ -132,16 +133,6 @@ export async function getAppDocIds(appId: string) {
         doc.id === appId || doc?.filePath.startsWith(`${parentDoc?.filePath}/`),
     );
   } else return [];
-}
-
-export async function getActiveChatsCount(chatId: string) {
-  return await db
-    .select({
-      count: count(),
-    })
-    .from(docsToChats)
-    .innerJoin(docs, eq(docsToChats.docId, docs.id))
-    .where(and(eq(docsToChats.chatId, chatId)));
 }
 
 export async function setDocActive(
@@ -348,7 +339,7 @@ export async function clearActiveDocs(chatId: string) {
 
 export function findDoc(nodeId: string) {
   return db.query.docs.findFirst({
-    where: eq(docs.id, nodeId),
+    where: and(eq(docs.id, nodeId), eq(docs.archived, false)),
   });
 }
 
@@ -367,7 +358,7 @@ export async function getDocsByVector(
       .orderBy(
         embedding ? cosineDistance(docs.embedding, embedding.data) : docs.id,
       )
-      .where(inArray(docs.id, allDocIDs!))
+      .where(and(inArray(docs.id, allDocIDs!), eq(docs.archived, false)))
       .limit(5);
   } catch (err) {
     console.log("error embedding search:", err);
@@ -390,7 +381,7 @@ export async function getFolderDocs(folderName: string | null, userId: string) {
   try {
     if (folderName) {
       const documents = await db.query.docs.findMany({
-        where: eq(docs.userId, userId),
+        where: and(eq(docs.userId, userId), eq(docs.archived, false)),
       });
       return documents.map((doc) => {
         if (doc?.name && doc?.filePath.startsWith(`${folderName}/`)) {
@@ -412,7 +403,11 @@ export async function setFolderActive(
   try {
     if (userId) {
       const allDocs = await db.query.docs.findMany({
-        where: and(eq(docs.userId, userId), ne(docs.kind, "chunk")),
+        where: and(
+          eq(docs.userId, userId),
+          ne(docs.kind, "chunk"),
+          eq(docs.archived, false),
+        ),
         orderBy: desc(docs.createdAt),
         columns: {
           id: true,
@@ -448,7 +443,7 @@ export async function setFolderActive(
       };
 
       const parentDoc = await db.query.docs.findFirst({
-        where: eq(docs.id, folderId),
+        where: and(eq(docs.id, folderId), eq(docs.archived, false)),
       });
 
       if (parentDoc) {
