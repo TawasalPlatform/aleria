@@ -8,6 +8,13 @@
       "when": 1727082217027,
       "tag": "0000_keen_goblin_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1727093470701,
+      "tag": "0001_fresh_calypso",
+      "breakpoints": true
     }
   ]
 }
