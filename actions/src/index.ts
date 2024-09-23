@@ -78,6 +78,7 @@ export async function getActionsSystemPrompt(userId: string) {
     generate_image.definition,
     search.definition,
     generate_video.definition,
+    generate_chart.definition,
     wolfram.definition,
     draft_email.definition,
     retrieve.definition,

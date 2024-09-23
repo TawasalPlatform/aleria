@@ -131,7 +131,7 @@ export const Chart = ({ result }: { result: Result }) => {
   }
 
   return (
-    <div className="flex w-full flex-col p-3 md:w-3/5">
+    <div className="flex w-11/12 flex-col p-3">
       <div className="text-muted-foreground flex gap-3 self-center">
         <Button onClick={toggleStackedChart} size="sm" variant="outline">
           Stack data
