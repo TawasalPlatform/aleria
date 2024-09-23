@@ -33,7 +33,7 @@ function getRules() {
 
 const v8 = `v8 update:
   – aleria now os
-  – everything became apps: data room, workspaces
+  – everything became apps: dataroom, workspaces
   – chats now notes app with ability to pin messages, edit, delete
   – new calendar app for manage meetings
   – unified feed for all events in aleria

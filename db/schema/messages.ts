@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
 import { chats } from "./chats";
 import { users } from "./users";
@@ -15,6 +15,7 @@ export const messages = pgTable("messages", {
 
   role: text("role").notNull(),
   content: text("content"),
+  archived: boolean("archived").notNull().default(false),
 
   chatId: text("chat_id"),
   teamId: text("team_id"),

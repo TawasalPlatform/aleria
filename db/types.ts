@@ -39,7 +39,10 @@ export type ExtendedEvent = Event & {
 };
 
 export type Doc = typeof docs.$inferSelect;
-export type StrippedDoc = Omit<Doc, "embedding" | "rawData" | "link">;
+export type StrippedDoc = Omit<
+  Doc,
+  "embedding" | "rawData" | "link" | "archived"
+>;
 
 export type DocKind = (typeof docKind.enumValues)[number];
 export type ChatKind = (typeof chatKind.enumValues)[number];

@@ -1,7 +1,7 @@
 import { PropsWithChildren } from "react";
 
 export const metadata = {
-  title: "data room",
+  title: "dataroom",
 };
 
 export default function DataroomLayout({ children }: PropsWithChildren) {

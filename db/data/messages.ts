@@ -39,6 +39,7 @@ export async function getChatMessages(chatId: string | null | undefined) {
       where: and(
         eq(messages.chatId, chatId),
         notLike(messages.role, "%_archived%"),
+        eq(messages.archived, false),
       ),
       orderBy: asc(messages.timestamp),
       with: { user: true },
@@ -66,6 +67,7 @@ export async function getFeed(userId: string) {
       isNull(messages.chatId),
       isNull(messages.teamId),
       notLike(messages.role, "%_summarized%"),
+      eq(messages.archived, false),
     ),
     orderBy: asc(messages.timestamp),
   });
@@ -79,6 +81,7 @@ export function getFeedByIds(userId: string, ids: string[]) {
       eq(messages.userId, userId),
       isNull(messages.chatId),
       inArray(messages.id, ids),
+      eq(messages.archived, false),
     ),
     orderBy: [asc(messages.timestamp)],
   });
@@ -92,6 +95,7 @@ export async function getAllMessages() {
           isNull(messages.chatId),
           notLike(messages.role, "%_summarized%"),
           notLike(messages.role, "%summary%"),
+          eq(messages.archived, false),
         ),
         orderBy: asc(messages.timestamp),
       },
@@ -104,7 +108,11 @@ export async function getAllSummaries() {
   return await db.query.users.findMany({
     with: {
       messages: {
-        where: and(isNull(messages.chatId), eq(messages.role, "summary")),
+        where: and(
+          isNull(messages.chatId),
+          eq(messages.role, "summary"),
+          eq(messages.archived, false),
+        ),
         orderBy: asc(messages.timestamp),
       },
     },
@@ -119,6 +127,7 @@ export async function getMessagesWithSummaries() {
         where: and(
           isNull(messages.chatId),
           notLike(messages.role, "%_summarized%"),
+          eq(messages.archived, false),
         ),
         orderBy: asc(messages.timestamp),
       },
@@ -129,7 +138,7 @@ export async function getMessagesWithSummaries() {
 
 export async function getTeamMessages(teamId: string) {
   return await db.query.messages.findMany({
-    where: eq(messages.teamId, teamId),
+    where: and(eq(messages.teamId, teamId), eq(messages.archived, false)),
     orderBy: asc(messages.timestamp),
   });
 }

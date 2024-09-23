@@ -26,7 +26,7 @@ export async function getChatDocs(
       })
       .from(docsToChats)
       .innerJoin(docs, eq(docsToChats.docId, docs.id))
-      .where(eq(docsToChats.chatId, chatId))
+      .where(and(eq(docsToChats.chatId, chatId), eq(docs.archived, false)))
       .orderBy(docs.name, desc(docs.createdAt));
   } else {
     return [];
@@ -38,7 +38,11 @@ export async function getUserDocs(
 ): Promise<StrippedDoc[]> {
   if (userId) {
     return await db.query.docs.findMany({
-      where: and(eq(docs.userId, userId), ne(docs.kind, "chunk")),
+      where: and(
+        eq(docs.userId, userId),
+        ne(docs.kind, "chunk"),
+        eq(docs.archived, false),
+      ),
       orderBy: desc(docs.createdAt),
       columns: {
         embedding: false,
@@ -56,7 +60,11 @@ export async function getAppDocs(appId: string): Promise<StrippedDoc[]> {
 
   if (parentDoc?.userId) {
     const allDocs = await db.query.docs.findMany({
-      where: and(eq(docs.userId, parentDoc.userId), ne(docs.kind, "chunk")),
+      where: and(
+        eq(docs.userId, parentDoc.userId),
+        ne(docs.kind, "chunk"),
+        eq(docs.archived, false),
+      ),
       orderBy: desc(docs.createdAt),
       columns: {
         embedding: false,
@@ -79,6 +87,7 @@ export async function getUserDocList(userId: string) {
       ne(docs.kind, "chunk"),
       ne(docs.kind, "sqlconnection"),
       ne(docs.kind, "sqltable"),
+      eq(docs.archived, false),
     ),
     orderBy: desc(docs.createdAt),
     columns: {
@@ -106,7 +115,11 @@ export async function getAppDocIds(appId: string) {
 
   if (parentDoc?.userId) {
     const allDocs = await db.query.docs.findMany({
-      where: and(eq(docs.userId, parentDoc.userId), ne(docs.kind, "folder")),
+      where: and(
+        eq(docs.userId, parentDoc.userId),
+        ne(docs.kind, "folder"),
+        eq(docs.archived, false),
+      ),
       orderBy: desc(docs.createdAt),
       columns: {
         id: true,
@@ -133,9 +146,9 @@ export async function getActiveChatsCount(chatId: string) {
 
 export async function setDocActive(
   { chatId, docId }: { chatId: string; docId: string },
-  flag: boolean,
+  active: boolean,
 ) {
-  if (flag) {
+  if (active) {
     await db
       .insert(docsToChats)
       .values({ docId, chatId })
@@ -160,7 +173,10 @@ export async function deleteDoc(docId: string) {
         await tx
           .delete(docsToChats)
           .where(inArray(docsToChats.docId, nestedIds));
-        await tx.delete(docs).where(inArray(docs.id, nestedIds));
+        await tx
+          .update(docs)
+          .set({ archived: true })
+          .where(inArray(docs.id, nestedIds));
       });
     }
   };
@@ -168,15 +184,19 @@ export async function deleteDoc(docId: string) {
   const nested = await db.query.docs.findMany({
     where: eq(docs.parentDocId, docId),
   });
+
   if (nested.length > 0) {
     const nestedIds = nested.map((child) => child.id);
     await deleteNested(nestedIds);
     await db.delete(docsToChats).where(inArray(docsToChats.docId, nestedIds));
-    await db.delete(docs).where(inArray(docs.id, nestedIds));
+    await db
+      .update(docs)
+      .set({ archived: true })
+      .where(inArray(docs.id, nestedIds));
   }
 
   await db.delete(docsToChats).where(eq(docsToChats.docId, docId));
-  await db.delete(docs).where(eq(docs.id, docId));
+  await db.update(docs).set({ archived: true }).where(eq(docs.id, docId));
 }
 
 export async function renameDoc(docId: string, name: string, newPath: string) {
@@ -385,6 +405,7 @@ export async function getFolderDocs(folderName: string | null, userId: string) {
 
 export async function setFolderActive(
   chatId: string,
+  active: boolean,
   folderId: string,
   userId?: string,
 ) {
@@ -419,11 +440,11 @@ export async function setFolderActive(
             if (child.kind === "folder") {
               await setChildsActive(child);
             }
-            await setDocActive({ chatId, docId: child.id }, true);
+            await setDocActive({ chatId, docId: child.id }, active);
           }),
         );
 
-        await setDocActive({ chatId, docId: parentDoc.id }, true);
+        await setDocActive({ chatId, docId: parentDoc.id }, active);
       };
 
       const parentDoc = await db.query.docs.findFirst({
@@ -432,7 +453,7 @@ export async function setFolderActive(
 
       if (parentDoc) {
         await setChildsActive(parentDoc);
-        await setDocActive({ chatId, docId: parentDoc.id }, true);
+        await setDocActive({ chatId, docId: parentDoc.id }, active);
       }
     }
   } catch (err) {

@@ -14,7 +14,10 @@ export const onMessageRemoved =
     ulogger.log("on message remove", payload);
 
     try {
-      await db.delete(messages).where(eq(messages.id, payload.id));
+      await db
+        .update(messages)
+        .set({ archived: true })
+        .where(eq(messages.id, payload.id));
 
       io.to(`chat-${payload.chatId}`).emit("message_removed", payload);
       io.to(`user-${user.id}`).emit("message_removed", payload);

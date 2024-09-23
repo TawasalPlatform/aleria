@@ -127,7 +127,10 @@ export const summarizeHistory = client.defineJob({
       );
     } catch (err) {
       await io.logger.error("Error summarizing history: ", { err });
-      await db.delete(messages).where(eq(messages.id, id));
+      await db
+        .update(messages)
+        .set({ archived: true })
+        .where(eq(messages.id, id));
 
       await sendEvent(
         {

@@ -269,7 +269,7 @@ export function Message({
                   role={role}
                   className={cn(
                     className,
-                    isSelected && (isUser ? "brightness-150" : "bg-muted"),
+                    isSelected && (isUser ? "bg-primary/75" : "bg-muted"),
                   )}
                   email={email}
                 >

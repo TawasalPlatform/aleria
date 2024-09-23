@@ -1,8 +1,8 @@
 "use client";
 
 import { createNewFolder, ingestUrls } from "@/app/(main)/dataroom/actions";
-import { AdvancedDocList } from "@/app/(main)/dataroom/advanced-doclist";
 import Search from "@/app/(main)/dataroom/search";
+import { SourceList } from "@/app/(main)/dataroom/source-list";
 import { Upload } from "@/app/(main)/dataroom/upload";
 import { useLocalStorage } from "@/components/connecting";
 import { HeaderTitle } from "@/components/header-title";
@@ -200,7 +200,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
                 filePath: doc.filePath.split("/").slice(1).join("/"),
               })),
             ).map((node, index) => (
-              <AdvancedDocList
+              <SourceList
                 key={index}
                 node={node}
                 chatId={chatId}

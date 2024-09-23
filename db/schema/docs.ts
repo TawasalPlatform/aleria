@@ -1,5 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import {
+  boolean,
   pgEnum,
   pgTable,
   primaryKey,
@@ -19,9 +20,9 @@ export const docKind = pgEnum("kind", [
   "file",
   "folder",
   "chunk",
-  "url",
   "sqltable",
   "sqlconnection",
+  "url",
 ]);
 
 export const docs = pgTable("docs", {
@@ -47,6 +48,7 @@ export const docs = pgTable("docs", {
   filePath: text("path").notNull(),
   link: text("minio_path"),
   embedding: vector("embedding", { dimensions: 1024 }),
+  archived: boolean("archived").notNull().default(false),
 
   userId: uuid("user_id"),
   parentDocId: text("parent_doc_id").references((): AnyPgColumn => docs.id, {

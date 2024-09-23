@@ -24,7 +24,7 @@ export { WolframAlpha as wolfram } from "./wolfram";
 export { WorkspaceCompleted as workspace_completed } from "./workspace_completed";
 
 const className =
-  "text-muted-foreground/50 bg-muted/30 my-1 flex max-w-[655px] items-center rounded-3xl px-3 py-2 text-sm";
+  "text-muted-foreground/50 bg-muted/30 my-1 max-w-[655px] flex gap-1 items-center rounded-3xl px-3 py-2 text-sm";
 
 export const dataroom_uploaded = ({ fileName }: { fileName: string }) => (
   <p className={className}>
@@ -49,7 +49,7 @@ export const user_joined = ({
 }) => (
   <p className={className}>
     <UserCheck2 className="text-muted-foreground/50 mr-1" size={14} /> User{" "}
-    <span content="email=no">{email}</span> joined {chatName}
+    <span content="email=no px-1">{email}</span> joined {chatName}
   </p>
 );
 

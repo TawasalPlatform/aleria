@@ -3,10 +3,8 @@
 import {
   chats,
   db,
-  messages,
   steps,
   usersToChats,
-  Workspace,
   workspaces,
   workspaceStrategies,
 } from "@aleria/db";
@@ -15,7 +13,7 @@ import logger from "@/lib/logger";
 
 import { getMe } from "@/app/actions";
 import { generateCompletion } from "@/lib/generate-completion";
-import { count, eq, not } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -265,52 +263,4 @@ export async function publishWorkspace(id: string) {
     logger.error("error while publishing workspace: ", { error });
     throw error;
   }
-}
-
-export async function toggleStep(id: string) {
-  const [step] = await db
-    .update(steps)
-    .set({ completed: not(steps.completed) })
-    .where(eq(steps.id, id))
-    .returning();
-
-  const workspace = await getWorkspace(step.workspaceId);
-
-  if (workspace?.steps.every(({ completed }) => completed)) {
-    const wsMessages = await db.query.messages.findMany({
-      where: eq(messages.chatId, step.workspaceId),
-    });
-
-    const wsResult = await generateCompletion(
-      [
-        ...wsMessages.map(({ content }) => ({
-          content: content || "",
-          role: "user",
-        })),
-        {
-          role: "system",
-          content: `Answer to initial user query: ${workspace.prompt}
-Respond in Markdown format, presenting key points in a clear and visually appealing manner
-
-First line must start with header in tag #
-`,
-        },
-      ],
-      0.1,
-      1000,
-    );
-
-    await db
-      .update(workspaces)
-      .set({ status: "completed", result: wsResult })
-      .where(eq(workspaces.id, step.workspaceId));
-  }
-
-  revalidatePath(`/workspaces/${workspace?.id}`);
-
-  return workspace?.steps.map(({ completed, id, name }) => ({
-    completed,
-    id,
-    name,
-  }));
 }

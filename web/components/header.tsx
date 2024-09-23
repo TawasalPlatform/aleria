@@ -273,7 +273,7 @@ export function Header({
               )}
               asChild
             >
-              <Link href="/dataroom">data room</Link>
+              <Link href="/dataroom">dataroom</Link>
             </MenubarLabel>
           </MenubarMenu>
           <MenubarMenu>
@@ -393,7 +393,7 @@ export function Header({
                     pathname.startsWith(`/dataroom`) && "text-primary",
                   )}
                 >
-                  data room
+                  dataroom
                 </Link>
               </MenubarItem> */}
               <MenubarItem asChild>
