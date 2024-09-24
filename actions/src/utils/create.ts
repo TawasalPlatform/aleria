@@ -1,4 +1,5 @@
 import { getDefinition } from "@aleria/actions/src/utils/getExample";
+import { Model } from "@aleria/db";
 
 export type Shot = {
   role: "user" | "assistant";
@@ -29,6 +30,7 @@ export function createAction<Params, Result>({
     userId: string;
     chatId?: string;
     actionMessageId: string;
+    model: Model;
     params: Params;
   }) => Promise<
     | Result

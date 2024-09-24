@@ -141,15 +141,16 @@ type ExecutePayload = {
   userId: string;
   workspaceId: string;
   prompt: string | null;
+  model: Model;
 };
 
 export const onPlanAndExecute = async (payload: ExecutePayload) => {
   await createPlan({
-    payload: { ...payload, model: "aleria2_5" },
+    payload,
     userId: payload.userId,
   });
   await executePlan({
-    payload: { ...payload, model: "aleria2_5" },
+    payload,
     userId: payload.userId,
     autonomus: true,
   });

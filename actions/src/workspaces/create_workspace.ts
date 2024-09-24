@@ -17,7 +17,7 @@ export const create_workspace = createAction<Params, unknown>({
   },
 
   action: async function (payload) {
-    const { params, userId } = payload;
+    const { params, userId, model } = payload;
     const { prompt } = params;
 
     const messages = [
@@ -92,6 +92,7 @@ export const create_workspace = createAction<Params, unknown>({
           userId,
           workspaceId: id,
           prompt,
+          model,
         },
       },
       "user",

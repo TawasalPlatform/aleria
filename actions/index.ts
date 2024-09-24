@@ -60,12 +60,12 @@ app.get("/tmp/:filename", async (c) => {
 });
 
 app.post("/:action", async (c) => {
-  const params = await c.req.json();
+  const body = await c.req.json();
   const { action } = c.req.param();
 
   if (action in actions) {
     try {
-      const result = await actions[action as Action].run(params);
+      const result = await actions[action as Action].run(body);
 
       logger.debug(`get /${action} result: `, { result });
 

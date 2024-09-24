@@ -284,15 +284,6 @@ export interface ServerToClientEvents {
     result?: string;
     chatId?: string;
   }) => void;
-  workspace_plan_and_execute: ({
-    userId,
-    workspaceId,
-    prompt,
-  }: {
-    userId: string;
-    workspaceId: string;
-    prompt: string | null;
-  }) => void;
 }
 
 export interface ClientToServerEvents {
@@ -353,10 +344,12 @@ export interface ClientToServerEvents {
     userId,
     workspaceId,
     prompt,
+    model,
   }: {
     userId: string;
     workspaceId: string;
     prompt: string | null;
+    model: Model;
   }) => void;
 
   workspace_summarize_step: (payload: {

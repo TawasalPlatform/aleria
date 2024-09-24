@@ -226,6 +226,7 @@ export async function sendMessage(request: Request) {
             chatId,
             chatKind,
             actionMessageId,
+            model,
           }),
           headers: {
             Accept: "application/json",
