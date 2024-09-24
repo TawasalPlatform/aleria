@@ -154,7 +154,7 @@ export function Message({
   const showEditingMsg =
     isEditing && index === editedMsgIndex && isUser && userId === me?.id;
 
-  const showEditBtn = isUser && userId === me?.id && !isSelecting;
+  const showEditBtn = isUser && userId === me?.id && !isSelecting && !forwardedFromChatId;
 
   const remove = async () => {
     try {
