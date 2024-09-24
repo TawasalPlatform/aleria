@@ -273,11 +273,7 @@ export function Message({
               {isSelecting ? (
                 <MessageBox
                   role={role}
-                  className={cn(
-                    className,
-                    isSelected &&
-                      (isUser ? "bg-muted text-card-foreground" : "bg-muted"),
-                  )}
+                  className={cn(className, isSelected && !isUser && "bg-muted")}
                   email={email}
                 >
                   {isUser && <div>{content}</div>}
