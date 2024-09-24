@@ -9,11 +9,10 @@ type Params = {
 
 export const create_workspace = createAction<Params, unknown>({
   name: "create_workspace",
-  prompt: `This action is invoked when a user presents aleria with a complex task that requires detailed planning or extended processing time. The action is designed to handle scenarios where the task cannot be solved instantly or needs careful organization and tracking. This action is designed to facilitate the organization and management of complex, multifaceted projects that require detailed planning, structured development, and potential collaboration among team members.`,
+  prompt: `This action is invoked when a user presents aleria with a complex task that requires detailed planning or extended processing time. The action is designed to handle scenarios where the task cannot be solved instantly or needs careful organization and tracking. This action is designed to facilitate the organization and management of complex, multifaceted projects that require detailed planning.`,
 
   schema: {
-    prompt:
-      "A very detailed description of the task, providing necessary context and requirements",
+    prompt: "user message as is because workspace will plan by itself",
   },
 
   action: async function (payload) {
