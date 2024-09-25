@@ -61,7 +61,8 @@ export async function changePassword(
         await db
           .update(users)
           .set({ password: hash })
-          .where(eq(users.id, dbUser.id));
+          .where(eq(users.id, dbUser.id)); // i am shaking rn
+
         return { status: "success", message: "Password changed" };
       }
     }
