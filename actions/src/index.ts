@@ -16,13 +16,12 @@ import { generate_video } from "@aleria/actions/src/generate_video";
 import { load_url } from "@aleria/actions/src/load_url";
 import { retrieve } from "@aleria/actions/src/retrieve";
 import { search } from "@aleria/actions/src/search";
-import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
+import { sql_query } from "@aleria/actions/src/sql_query";
 import { start_recording } from "@aleria/actions/src/start_recording";
 import { vision } from "@aleria/actions/src/vision";
 import { wolfram } from "@aleria/actions/src/wolfram";
 import { create_workspace } from "@aleria/actions/src/workspaces/create_workspace";
 import { workspace_completed } from "@aleria/actions/src/workspaces/workspace_completed";
-import { getUserDocs } from "@aleria/db";
 
 const actions = {
   wolfram,
@@ -70,9 +69,6 @@ export const getActionsRules = () => {
 
 export async function getActionsSystemPrompt(userId: string) {
   const rules = getActionsRules();
-  const docs = await getUserDocs(userId);
-
-  const sqlSources = await getSqlSources(docs);
 
   const set = [
     generate_image.definition,
@@ -82,8 +78,6 @@ export async function getActionsSystemPrompt(userId: string) {
     wolfram.definition,
     draft_email.definition,
     retrieve.definition,
-    sql_query.definition,
-    sqlSources,
     load_url.definition,
     list_files.definition,
     get_calendar_events.definition,
