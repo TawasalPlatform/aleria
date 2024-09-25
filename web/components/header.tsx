@@ -42,6 +42,7 @@ import { useTheme } from "next-themes";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Warning } from "../components/chat/warning";
 
 export const pendingBadge = (
   <span className="relative ml-1 flex h-1.5 w-1.5 items-center justify-center">
@@ -209,6 +210,7 @@ export function Header({
 
   return (
     <header className="bg-background fixed left-0 right-0 top-0 z-50">
+      <Warning />
       <div className="flex w-screen items-center justify-between px-1 md:container md:px-5">
         <Menubar className="space-x-0 rounded-none border-none bg-transparent">
           <MenubarMenu>
