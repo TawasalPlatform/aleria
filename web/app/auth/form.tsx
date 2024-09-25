@@ -1,12 +1,12 @@
 "use client";
 
 import TextLogo from "@/app/text-logo";
+import { SecretInput } from "@/components/secret-input";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import logo from "@/public/aleria.svg";
-import { Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { MouseEvent, useState } from "react";
@@ -67,28 +67,20 @@ export function AuthForm({
                 autoCapitalize="none"
                 autoComplete="email"
                 autoCorrect="off"
+                required
               />
               <>
                 <Label className="sr-only" htmlFor="password">
                   Password
                 </Label>
-                <div className="relative flex items-center">
-                  <Input
-                    name="password"
-                    id="password"
-                    placeholder="password"
-                    type={passwordVisible ? "text" : "password"}
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                  />
-                  <button
-                    type="button"
-                    className="absolute right-3"
-                    onClick={(e) => handleShowPassword(e)}
-                  >
-                    {passwordVisible ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                </div>
+                <SecretInput
+                  name="password"
+                  id="password"
+                  placeholder="password"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  required
+                />
               </>
             </div>
             <SubmitButton>{actionTitle}</SubmitButton>

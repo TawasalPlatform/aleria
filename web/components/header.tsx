@@ -33,6 +33,7 @@ import {
   MoreHorizontal,
   Plus,
   Settings,
+  SettingsIcon,
   Sun,
   TabletSmartphone,
   User2,
@@ -173,7 +174,12 @@ const UserMenu = ({ user }: { user: User }) => {
             <MenubarSeparator />
           </>
         )}
-
+        <MenubarItem asChild>
+          <Link href="/settings">
+            <SettingsIcon size={16} className="mr-1" />
+            Settings
+          </Link>
+        </MenubarItem>
         <MenubarItem asChild>
           <Link href="/me/devices">
             <TabletSmartphone size={16} className="mr-1" />

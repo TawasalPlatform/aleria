@@ -1,10 +1,11 @@
 "use server";
 
+import { getMe } from "@/app/actions";
 import { domainWhitelist } from "@/app/auth/whitelist";
 import { signIn as _signIn, signOut as _signOut } from "@/auth";
 import logger from "@/lib/logger";
 import { db, getUserByEmail, userRoles, users, usersToRoles } from "@aleria/db";
-import { genSaltSync, hashSync } from "bcrypt-ts";
+import { compare, genSaltSync, hashSync } from "bcrypt-ts";
 import { AuthError } from "next-auth";
 import { isRedirectError } from "next/dist/client/components/redirect";
 import { cookies, headers } from "next/headers";
@@ -35,6 +36,33 @@ export async function signIn(
       }
     }
 
+    throw error;
+  }
+}
+
+export async function changePassword(
+  previousState: { status: string; message: string },
+  formData: FormData,
+) {
+  const user = await getMe();
+  const password = formData.get("password") as string;
+  const newPassword = formData.get("new-password") as string;
+  try {
+    const dbUser = await getUserByEmail(user.email);
+
+    if (dbUser) {
+      const passwordsMatch = await compare(password, dbUser.password);
+
+      if (passwordsMatch) {
+        const salt = genSaltSync(10);
+        const hash = hashSync(newPassword, salt);
+
+        await db.update(users).set({ password: hash });
+        return { status: "success", message: "Password changed" };
+      }
+    }
+    return { status: "error", message: "Invalid credentials" };
+  } catch (error) {
     throw error;
   }
 }
