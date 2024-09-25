@@ -8,35 +8,15 @@ export interface DocNode {
   children?: DocNode[];
 }
 
-export function transformToHierarchyByParent(docs: StrippedDoc[]): DocNode[] {
-  const map: { [key: string]: DocNode } = {};
-  const roots: DocNode[] = [];
-
-  docs.forEach((doc) => {
-    const node: DocNode = { doc: { ...doc }, children: [] };
-    map[doc.id] = node;
-  });
-
-  docs.forEach((doc) => {
-    if (doc.parentDocId) {
-      const parentNode = map[doc.parentDocId];
-      if (parentNode) {
-        parentNode.children?.push(map[doc.id]);
-      }
-    } else {
-      roots.push(map[doc.id]);
-    }
-  });
-
-  return roots;
-}
-
 export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {
   const roots: DocNode[] = [];
   const processedPaths = new Set<string>();
 
   docs.sort((a, b) => {
-    if (a.kind === b.kind) {
+    if (a.kind === b.kind && a.name && b.name) {
+      if (a.filePath.length === b.filePath.length) {
+        return a.name.localeCompare(b.name);
+      }
       return a.filePath.length - b.filePath.length;
     }
     return a.kind === "folder" ? -1 : 1;
