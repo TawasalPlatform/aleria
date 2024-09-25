@@ -6,6 +6,7 @@ import { signIn as _signIn, signOut as _signOut } from "@/auth";
 import logger from "@/lib/logger";
 import { db, getUserByEmail, userRoles, users, usersToRoles } from "@aleria/db";
 import { compare, genSaltSync, hashSync } from "bcrypt-ts";
+import { eq } from "drizzle-orm";
 import { AuthError } from "next-auth";
 import { isRedirectError } from "next/dist/client/components/redirect";
 import { cookies, headers } from "next/headers";
@@ -57,7 +58,10 @@ export async function changePassword(
         const salt = genSaltSync(10);
         const hash = hashSync(newPassword, salt);
 
-        await db.update(users).set({ password: hash });
+        await db
+          .update(users)
+          .set({ password: hash })
+          .where(eq(users.id, dbUser.id));
         return { status: "success", message: "Password changed" };
       }
     }
