@@ -43,10 +43,6 @@ export async function executePlan({
         .where(eq(workspaces.id, workspaceId));
     }
 
-    emit("workspace_updated", {
-      workspaceId,
-    });
-
     sendMessage({
       chatId: workspaceId,
       withActions: true,
@@ -57,6 +53,10 @@ export async function executePlan({
       role: "system",
       content: getExecuteSystemPrompt(workspace, autonomus),
       socket,
+    });
+
+    emit("workspace_updated", {
+      workspaceId,
     });
   }
 }

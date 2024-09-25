@@ -144,8 +144,7 @@ export function Plan({
                 <Plus size={16} /> add step
               </button>
             )}
-          {workspace.steps.length > 1 &&
-            !isStreaming &&
+          {!isStreaming &&
             workspace.status !== "executing" &&
             !workspace.result && (
               <div className="flex w-full items-center justify-center py-2 text-center">
@@ -164,18 +163,20 @@ export function Plan({
                     )}
                   </Button>
 
-                  <Button
-                    onClick={execute}
-                    size="icon"
-                    className="rounded-full"
-                    disabled={isStreaming}
-                  >
-                    {isStreaming ? (
-                      <Loader2 size={20} className="animate-spin" />
-                    ) : (
-                      <Check size={20} />
-                    )}
-                  </Button>
+                  {workspace.steps.length > 1 && (
+                    <Button
+                      onClick={execute}
+                      size="icon"
+                      className="rounded-full"
+                      disabled={isStreaming}
+                    >
+                      {isStreaming ? (
+                        <Loader2 size={20} className="animate-spin" />
+                      ) : (
+                        <Check size={20} />
+                      )}
+                    </Button>
+                  )}
                 </div>
               </div>
             )}
