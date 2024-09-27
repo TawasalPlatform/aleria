@@ -12,12 +12,12 @@ export async function approveUser(target: User) {
     .onConflictDoNothing();
 
   await sendReport(`✅ approved ${target.email}`);
-  revalidatePath(`/approve/${target.email}`);
+  revalidatePath(`/manage/${target.email}`);
 }
 
 export async function revokeUser(target: User) {
   await db.delete(usersToRoles).where(eq(usersToRoles.userId, target.id));
 
   await sendReport(`🅱️ revoked ${target.email}`);
-  revalidatePath(`/approve/${target.email}`);
+  revalidatePath(`/manage/${target.email}`);
 }
