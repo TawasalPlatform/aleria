@@ -18,7 +18,7 @@ import {
 
 export type Menu = "workspaces" | "dataroom" | "calendar" | "notes" | "books";
 
-export type User = typeof users.$inferSelect;
+export type User = Omit<typeof users.$inferSelect, "password">;
 export type Chat = typeof chats.$inferInsert;
 
 export type Message = typeof messages.$inferSelect;

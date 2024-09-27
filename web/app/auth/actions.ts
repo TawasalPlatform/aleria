@@ -4,7 +4,14 @@ import { getMe } from "@/app/actions";
 import { domainWhitelist } from "@/app/auth/whitelist";
 import { signIn as _signIn, signOut as _signOut } from "@/auth";
 import logger from "@/lib/logger";
-import { db, getUserByEmail, userRoles, users, usersToRoles } from "@aleria/db";
+import {
+  db,
+  getUserByEmail,
+  User,
+  userRoles,
+  users,
+  usersToRoles,
+} from "@aleria/db";
 import { compare, genSaltSync, hashSync } from "bcrypt-ts";
 import { eq } from "drizzle-orm";
 import { AuthError } from "next-auth";
@@ -94,9 +101,12 @@ export async function signUp(
   }
 
   if (!domainWhitelist.includes(domain)) {
-    await db.insert(users).values({ email, password: hash });
+    const [user] = await db
+      .insert(users)
+      .values({ email, password: hash })
+      .returning();
 
-    await sendReport(`❓ new waitlist request: ${email}`);
+    await sendReport(`❓ new waitlist request: ${email}`, user);
     redirect("/auth/waitlist");
   }
 
@@ -132,13 +142,31 @@ export async function signOut() {
   await _signOut({ redirectTo: "/auth/sign-in" });
 }
 
-export async function sendReport(message: string) {
+export async function sendReport(message: string, user?: User) {
   const headersList = headers();
+  const host = headersList.get("host");
 
   const formData = new FormData();
   formData.append("parse_mode", "Markdown");
   formData.append("chat_id", "-63758");
-  formData.append("text", message + " from " + headersList.get("host"));
+  formData.append("text", message + " from " + host);
+
+  if (user) {
+    formData.append(
+      "reply_markup",
+      JSON.stringify({
+        inline_keyboard: [
+          [
+            {
+              text: "approve",
+              url: `https://${host}/manage/${user.id}`,
+            },
+          ],
+        ],
+      }),
+    );
+  }
+
   try {
     const response = await fetch(
       `https://api.twl.ae/${process.env.TAWASAL_BOT_KEY}/sendMessage`,

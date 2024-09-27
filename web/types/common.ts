@@ -1,4 +1,4 @@
-import { chats, users, workspaces, type Message } from "@aleria/db";
+import { chats, workspaces, type Message } from "@aleria/db";
 import {
   type AgCartesianChartOptions,
   type AgHierarchyChartOptions,
@@ -10,8 +10,6 @@ export type { Message } from "@aleria/db";
 
 export type Chat = typeof chats.$inferSelect;
 export type Workspace = typeof workspaces.$inferSelect;
-
-export type User = typeof users.$inferSelect;
 
 export type Log = {
   id: string;
