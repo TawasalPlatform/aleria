@@ -154,7 +154,8 @@ export function Message({
   const showEditingMsg =
     isEditing && index === editedMsgIndex && isUser && userId === me?.id;
 
-  const showEditBtn = isUser && userId === me?.id && !isSelecting && !forwardedFromChatId;
+  const showEditBtn =
+    isUser && userId === me?.id && !isSelecting && !forwardedFromChatId;
 
   const remove = async () => {
     try {
@@ -243,11 +244,11 @@ export function Message({
 
               <div
                 className={cn(
-                  "invisible top-3.5 md:absolute",
-                  isSelecting && "visible cursor-pointer",
-                  "ml-auto mr-1 mt-3.5 md:m-0",
-                  isUser && !isAi && "md:-right-7",
-                  isAi && !isUser && "md:-left-7",
+                  "top-3.5 hidden md:absolute",
+                  "mr-1 mt-3.5 md:m-0",
+                  isSelecting && "block cursor-pointer",
+                  isUser && !isAi && "-right-7",
+                  isAi && !isUser && "-left-7",
                 )}
               >
                 {isSelected ? (
