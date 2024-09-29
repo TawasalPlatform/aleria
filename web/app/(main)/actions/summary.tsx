@@ -49,7 +49,7 @@ export function Summary({
         !noContainer && "md:w-8/12",
       )}
     >
-      <h4 className="text-muted-foreground dark:text-muted-foreground/50 font-cinzel min-w-full md:text-lg">
+      <h4 className="text-muted-foreground dark:text-muted-foreground/50 font-cinzel min-w-full md:text-xl">
         <MessageBox content={content} />
       </h4>
       {isExpanded ? (
