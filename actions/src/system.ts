@@ -90,7 +90,7 @@ export function getSystemPrompt(model?: Model) {
   const separator = "\n\n";
 
   if (model?.startsWith("aleria_t")) {
-    return iqTestGenius;
+    return "";
   }
 
   return set.join(separator);

@@ -3,10 +3,10 @@ import { getBooksActionPrompt } from "@aleria/actions/src/books";
 import { getCalendarActionsPrompt } from "@aleria/actions/src/calendar";
 import { getDataroomActionsPrompt } from "@aleria/actions/src/dataroom";
 import { getNotesActionPrompt } from "@aleria/actions/src/notes";
-import { getResolveTaskActionsPrompt } from "@aleria/actions/src/resolve_task";
+import { thinkingMessagesByModel } from "@aleria/actions/src/resolve_task/resolve_task";
 import { getSystemPrompt } from "@aleria/actions/src/system";
 import { getWorkspaceActionPrompt } from "@aleria/actions/src/workspaces";
-import type { ChatKind, Model } from "@aleria/db";
+import type { ChatKind, Model, ThinkingModel } from "@aleria/db";
 
 type ChatMessage = {
   role: string;
@@ -44,7 +44,7 @@ async function getActionsByAppOrModel({
   model?: Model;
 }) {
   if (model?.startsWith("aleria_t")) {
-    return getResolveTaskActionsPrompt();
+    return "";
   }
 
   if (chatId && chatKind) {
@@ -72,6 +72,9 @@ export async function getMessagesByChatKind(req: BaseRequest) {
   const messages = [
     actions,
     system,
+    ...(model.startsWith("aleria_t")
+      ? thinkingMessagesByModel[model as ThinkingModel]
+      : []),
     ...req.messages,
     {
       role,

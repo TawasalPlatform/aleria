@@ -56,7 +56,7 @@ function optionsByModel(model: Model, body: any, userId?: string) {
     };
   }
 
-  if (model === "llama") {
+  if (model === "llama" || model?.includes("_l")) {
     return {
       ...base,
       headers: {

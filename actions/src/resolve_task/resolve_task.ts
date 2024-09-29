@@ -16,7 +16,10 @@ type Result = {
   error?: string;
 };
 
-const messagesByModel: Record<ThinkingModel, readonly ChatMessage[]> = {
+export const thinkingMessagesByModel: Record<
+  ThinkingModel,
+  readonly ChatMessage[]
+> = {
   aleria_t_2_5: system_t,
   aleria_t_l: system_t,
   aleria_t_mega_2_5: system_t_mega,
@@ -43,7 +46,7 @@ export const resolve_task = createAction<Params, Result>({
       const result = await generateCompletion({
         model: "aleria2_5",
         messages: [
-          ...messagesByModel[model as ThinkingModel],
+          ...thinkingMessagesByModel[model as ThinkingModel],
           { content: params.query, role: "user" },
         ],
       });
