@@ -15,6 +15,13 @@
       "when": 1727093470701,
       "tag": "0001_fresh_calypso",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1727644264541,
+      "tag": "0002_clammy_hellion",
+      "breakpoints": true
     }
   ]
 }
