@@ -1,4 +1,4 @@
-import { get as getSystem } from "@aleria/actions/src/system";
+import { getSystemPrompt as getSystem } from "@aleria/actions/src/system";
 import { db, Message, messages } from "@aleria/db";
 import { safeParseJson } from "@aleria/jobs/src/lib/utils";
 import { client } from "@aleria/jobs/src/trigger";

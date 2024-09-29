@@ -20,9 +20,9 @@ export const docKind = pgEnum("kind", [
   "file",
   "folder",
   "chunk",
+  "url",
   "sqltable",
   "sqlconnection",
-  "url",
 ]);
 
 export const docs = pgTable("docs", {

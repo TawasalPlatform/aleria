@@ -1,4 +1,4 @@
-import { get as getSystem } from "@aleria/actions/src/system";
+import { getSystemPrompt as getSystem } from "@aleria/actions/src/system";
 import { db, getMessagesWithSummaries, Message, messages } from "@aleria/db";
 import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { client } from "@aleria/jobs/src/trigger";

@@ -26,7 +26,7 @@ export function createAction<Params, Result>({
   schema,
   shots,
 }: {
-  action: (params: {
+  action: (body: {
     userId: string;
     chatId?: string;
     actionMessageId: string;

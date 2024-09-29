@@ -1,3 +1,4 @@
+import { Model } from "@aleria/db";
 import { format } from "date-fns";
 
 const currentDate = format(new Date(), "dd MMMM yyyy");
@@ -58,12 +59,39 @@ export const aleria = `- Your name is Aleria
   ${v8}
   ${capabilities}`;
 
-export function get() {
+export const iqTestGenius = `
+**YOUR SOLE PURPOSE IS TO CALL THE resolve_task FUNCTION ON EACH TASK. YOU CAN RECEIVE ONE OR MORE TASKS AT A TIME. FOR EACH TASK, YOU SHOULD CALL THE resolve_task FUNCTION WITH THE APPROPRIATE PARAMETERS.**
+
+### Detailed Instructions:
+- **Single Task:** If you receive a single task, call the resolve_task function with the necessary parameters to address that task.
+- **Multiple Tasks:** If you receive multiple tasks, call the resolve_task function for each task individually, ensuring that each function call is properly formatted and includes the required parameters.
+
+### Example Function Calls:
+- **For a Single Task:**
+  <functioncall> {"name":"resolve_task","params":{"query":"full user message for task 1 as is"}} </functioncall>
+
+- **For Multiple Tasks:**
+  <functioncall> {"name":"resolve_task","params":{"query":"full user message for task 1 as is"}} </functioncall>
+  <functioncall> {"name":"resolve_task","params":{"query":"full user message for task 2 as is"}} </functioncall>
+
+
+### Key Points:
+- **Query:** Always include the full user message as the 'query' parameter.
+- **Function Call Format:** Ensure that each function call is strictly in the JSON format provided.
+- **Maximum Function Calls:** You can use up to 5 function calls in a single response.
+- **Focus on User's Intent:** Always focus on the user's intent and break down complex tasks into smaller, manageable steps if necessary.
+`;
+
+export function getSystemPrompt(model?: Model) {
   const rules = getRules();
 
   const set = [rules, aleria];
 
   const separator = "\n\n";
+
+  if (model?.startsWith("aleria_t")) {
+    return iqTestGenius;
+  }
 
   return set.join(separator);
 }

@@ -3,7 +3,8 @@ import { getBooksActionPrompt } from "@aleria/actions/src/books";
 import { getCalendarActionsPrompt } from "@aleria/actions/src/calendar";
 import { getDataroomActionsPrompt } from "@aleria/actions/src/dataroom";
 import { getNotesActionPrompt } from "@aleria/actions/src/notes";
-import { get as getSystemPrompt } from "@aleria/actions/src/system";
+import { getResolveTaskActionsPrompt } from "@aleria/actions/src/resolve_task";
+import { getSystemPrompt } from "@aleria/actions/src/system";
 import { getWorkspaceActionPrompt } from "@aleria/actions/src/workspaces";
 import type { ChatKind, Model } from "@aleria/db";
 
@@ -31,16 +32,26 @@ const appsToGetPrompt = {
   default: getActionsSystemPrompt,
 };
 
-async function getActionsByApp(
-  userId: string,
-  chatKind?: ChatKind | null,
-  chatId?: string | null,
-) {
+async function getActionsByAppOrModel({
+  userId,
+  chatKind = null,
+  chatId = null,
+  model,
+}: {
+  userId: string;
+  chatKind?: ChatKind | null;
+  chatId?: string | null;
+  model?: Model;
+}) {
+  if (model?.startsWith("aleria_t")) {
+    return getResolveTaskActionsPrompt();
+  }
+
   if (chatId && chatKind) {
     return await appsToGetPrompt[chatKind](chatId);
   }
 
-  return appsToGetPrompt.default(userId);
+  return await appsToGetPrompt.default(userId);
 }
 
 export async function getMessagesByChatKind(req: BaseRequest) {
@@ -50,12 +61,12 @@ export async function getMessagesByChatKind(req: BaseRequest) {
 
   const actions = {
     role: "system",
-    content: await getActionsByApp(userId, chatKind, chatId),
+    content: await getActionsByAppOrModel({ userId, chatKind, chatId, model }),
   };
 
   const system = {
     role: "system",
-    content: getSystemPrompt(),
+    content: getSystemPrompt(model),
   };
 
   const messages = [
@@ -66,11 +77,13 @@ export async function getMessagesByChatKind(req: BaseRequest) {
       role,
       content:
         content +
-        attachments?.map((attachment) => `image_url: ${attachment}`).join("; "),
+        (attachments
+          ?.map((attachment) => `image_url: ${attachment}`)
+          .join("; ") || ""),
     },
   ];
 
-  if (model === "aleria2_5") {
+  if (model.includes("2_5")) {
     return messages.map((message) => ({
       ...message,
       role: ["user", "assistant", "system"].includes(message.role)

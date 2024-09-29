@@ -25,6 +25,10 @@
     "./clickhouse": {
       "import": "./clickhouse/index.ts",
       "require": "./clickhouse/index.ts"
+    },
+    "./lib": {
+      "import": "./lib.ts",
+      "require": "./lib.ts"
     }
   },
   "types": "./index.ts",

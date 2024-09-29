@@ -1,0 +1,62 @@
+// this should be a separate npm package named "common" - we have a lot of ts functions we reuse across repo, for now its here
+
+import { RealModel } from "./types";
+
+const models: Record<RealModel, { url: string; name: string }> = {
+  aleria: { url: process.env.API_URL!, name: "" },
+  aleria2_5: {
+    url: `https://api.d.aleria.cloud`,
+    name: "Qwen/Qwen2.5-72B-Instruct",
+  },
+  llama: {
+    url: `https://api.w.aleria.cloud`,
+    name: "meta-llama/Meta-Llama-3.1-405B-Instruct",
+  },
+};
+
+type Role = "system" | "user" | "assistant" | "tool";
+
+interface Message {
+  role: Role;
+  content: string | null;
+}
+
+interface CompletionRequest {
+  messages: Message[];
+  model: RealModel;
+  max_tokens?: number;
+  temperature?: number;
+  top_p?: number;
+  n?: number;
+  stream?: boolean;
+  stop?: string | string[];
+  presence_penalty?: number;
+  frequency_penalty?: number;
+  logit_bias?: { [token: string]: number };
+}
+
+export async function generateCompletion(request: CompletionRequest) {
+  const model = request.model || "aleria2_5";
+
+  try {
+    const res = await fetch(`${models[model].url}/v1/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        ...request,
+        stream: request.stream ?? false,
+        model: models[model].name,
+      }),
+    });
+
+    const json = await res.json();
+
+    console.log({ completionResult: JSON.stringify(json) });
+
+    return json.choices[0].message.content as string;
+  } catch (err) {
+    console.error("Error generating completion: ", err);
+  }
+}

@@ -93,6 +93,7 @@ export async function sendMessage(request: Request) {
     role,
     content,
     teamId,
+    model,
   });
 
   if (message.role === "user" && message.userId) {
@@ -110,6 +111,7 @@ export async function sendMessage(request: Request) {
       role: "user_attachments",
       userId: user.id,
       content: JSON.stringify({ attachments }),
+      model,
     };
 
     const [message] = await upsertMessage(attachMessage);
@@ -174,6 +176,7 @@ export async function sendMessage(request: Request) {
         teamId,
         role: "assistant",
         userId: user.id,
+        model,
       };
 
       const message = await upsertMessage(responseMessage);
@@ -208,6 +211,7 @@ export async function sendMessage(request: Request) {
           chatId,
           role: name,
           userId: user.id,
+          model,
         };
 
         const [message] = await upsertMessage(actionMessage);

@@ -17,6 +17,8 @@ export const messages = pgTable("messages", {
   content: text("content"),
   archived: boolean("archived").notNull().default(false),
 
+  model: text("model"),
+
   chatId: text("chat_id"),
   teamId: text("team_id"),
   userId: uuid("user_id"),
