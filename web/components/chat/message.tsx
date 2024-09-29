@@ -236,16 +236,11 @@ export function Message({
                 "border-primary border-l-2 pl-1",
             )}
           >
-            <div className="relative flex w-full">
-              {/* "absolute top-3.5 hidden",
-                  isSelecting && "items-center justify-center md:flex",
-                  isUser && !isAi && "-right-7",
-                  isAi && !isUser && "-left-7", */}
-
+            <div className="relative flex w-full gap-1">
               <div
                 className={cn(
                   "top-3.5 hidden md:absolute",
-                  "mr-1 mt-3.5 md:m-0",
+                  "mt-3.5 md:m-0",
                   isSelecting && "block cursor-pointer",
                   isUser && !isAi && "-right-7",
                   isAi && !isUser && "-left-7",

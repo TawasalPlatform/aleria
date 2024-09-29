@@ -44,9 +44,12 @@ export function Summary({
 
   return (
     <div
-      className={cn("mx-auto mb-4 text-center", !noContainer && "md:w-8/12")}
+      className={cn(
+        "mx-auto mb-4 text-balance text-center",
+        !noContainer && "md:w-8/12",
+      )}
     >
-      <h4 className="font-cinzel text-muted-foreground dark:text-muted-foreground/50 min-w-full font-serif text-xl">
+      <h4 className="text-muted-foreground dark:text-muted-foreground/50 font-cinzel min-w-full md:text-lg">
         <MessageBox content={content} />
       </h4>
       {isExpanded ? (
