@@ -23,7 +23,6 @@ export function useChatEvents() {
 
   useSocketOn("chat_deleted", async (payload) => {
     logger.log("delete chat event with payload: ", payload);
-    toast.info("Chat has been deleted");
 
     push("/notes");
   });

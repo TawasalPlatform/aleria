@@ -61,6 +61,10 @@ function Item({
     revalidateNotes();
   });
 
+  useSocketOn("chat_deleted", async () => {
+    revalidateNotes();
+  });
+
   return (
     <li
       key={chat.id}

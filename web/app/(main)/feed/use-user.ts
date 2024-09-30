@@ -1,4 +1,4 @@
-import { revalidateFeed, revalidateNotes } from "@/lib/chat/revalidate";
+import { revalidateFeed } from "@/lib/chat/revalidate";
 import logger from "@/lib/logger";
 import { useSocketOn } from "@/lib/socket/client";
 import { useRouter } from "next/navigation";
@@ -45,13 +45,6 @@ export function useUserEvents(feed: boolean | undefined) {
       logger.log("updates in workspace: ", {});
 
       revalidateFeed();
-    });
-
-    useSocketOn("chat_deleted", async (payload) => {
-      logger.log("delete chat event with payload: ", payload);
-      toast.info("Chat has been deleted");
-
-      revalidateNotes();
     });
 
     useSocketOn("memory_updated", async (payload) => {

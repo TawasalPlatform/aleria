@@ -24,6 +24,7 @@ export const onChatDeleted = async (payload: Payload) => {
 
     logger.debug("chat deleted", payload);
 
+    io.in(`user-${payload.userId}`).socketsJoin(`chat-${payload.chatId}`);
     io.to(`chat-${payload.chatId}`).emit("chat_deleted", payload);
   } catch (e) {
     logger.error("on chat delete error", { e });

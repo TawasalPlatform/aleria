@@ -14,18 +14,17 @@ export const onChatRepinned = async (payload: Payload) => {
   logger.log("on chat repinned", payload);
 
   try {
-    if (payload?.chatId) {
-      await db
-        .update(chats)
-        .set({
-          isPinned: not(chats.isPinned),
-        })
-        .where(eq(chats.id, payload.chatId));
+    await db
+      .update(chats)
+      .set({
+        isPinned: not(chats.isPinned),
+      })
+      .where(eq(chats.id, payload.chatId));
 
-      logger.debug("chat repinned", payload);
+    logger.debug("chat repinned", payload);
 
-      io.to(`chat-${payload.chatId}`).emit("chat_repinned", payload);
-    }
+    io.in(`user-${payload.userId}`).socketsJoin(`chat-${payload.chatId}`);
+    io.to(`chat-${payload.chatId}`).emit("chat_repinned", payload);
   } catch (e) {
     logger.error("on chat repinned error", { e });
   }
