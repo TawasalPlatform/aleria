@@ -14,7 +14,7 @@ export async function generateCompletion(
         max_tokens: maxTokens,
         temperature,
         stream: false,
-        actions: false,
+        model: "Qwen/Qwen2-72B-Instruct",
       }),
     });
 
