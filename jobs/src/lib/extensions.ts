@@ -1,7 +1,7 @@
 export const parseable = [
   ".msg",
-  ".xlsx",
-  ".xls",
+  // ".xlsx",
+  // ".xls",
   ".pptx",
   ".pdf",
   // ".csv",

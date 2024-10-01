@@ -118,7 +118,11 @@ export const useChat = ({
   });
 
   useSocketOn("message_stream-chunk", (chunk: MessageChunk) => {
-    if ((chatId && chunk.chatId === chatId) || feed || teamId) {
+    if (
+      (chatId && chunk.chatId === chatId) ||
+      (feed && chunk.chatId === null) ||
+      teamId
+    ) {
       onToken?.(chunk.token);
       setLoading(true);
 
@@ -166,14 +170,12 @@ export const useChat = ({
 
       const payload = {
         ...message,
-        // withActions: model !== "deepseek",
         withActions: true,
         feed,
         teamId,
         chatKind,
         attachments: attachments.map(({ name }) => name),
       };
-      console.log({ attachments });
       socket?.emit("message_send", payload);
       setAttachments([]);
     },

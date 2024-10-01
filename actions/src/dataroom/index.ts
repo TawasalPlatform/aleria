@@ -7,6 +7,7 @@ import { rename_file } from "@aleria/actions/src/dataroom/rename_file";
 import { draft_email } from "@aleria/actions/src/draft_email";
 import { generate_chart } from "@aleria/actions/src/generate_chart";
 import { getActionsRules } from "@aleria/actions/src/index";
+import { load_url } from "@aleria/actions/src/load_url";
 import { retrieve } from "@aleria/actions/src/retrieve";
 import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
 import { getAppDocs, type StrippedDoc } from "@aleria/db";
@@ -77,6 +78,7 @@ export async function getDataroomActionsPrompt(chatId: string) {
     move_file.definition,
     copy_file.definition,
     rename_file.definition,
+    load_url.definition,
     generate_chart.definition,
   ];
 

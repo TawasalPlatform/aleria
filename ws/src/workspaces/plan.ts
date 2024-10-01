@@ -96,7 +96,6 @@ export async function createPlan({
     },
     userId,
     model,
-    // model: "llama",
     cbs: {
       onToken: (token, acc) => {
         emit("workspace_plan_stream-chunk", {

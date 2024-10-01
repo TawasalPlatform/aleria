@@ -1,27 +1,20 @@
 "use client";
 
-import { createNewFolder, ingestUrls } from "@/app/(main)/dataroom/actions";
+import { createNewFolder } from "@/app/(main)/dataroom/actions";
+import { AddLink } from "@/app/(main)/dataroom/add-link";
 import Search from "@/app/(main)/dataroom/search";
 import { SourceList } from "@/app/(main)/dataroom/source-list";
 import { Upload } from "@/app/(main)/dataroom/upload";
 import { useLocalStorage } from "@/components/connecting";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
-import { Input, inputClassName } from "@/components/ui/input";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
-import { cn, copyToClipboard } from "@/lib/utils";
+import { copyToClipboard } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
-import {
-  ChevronRight,
-  Database,
-  FolderPlus,
-  LinkIcon,
-  UserPlus2,
-} from "lucide-react";
+import { Database, FolderPlus, UserPlus2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useRef } from "react";
 import { toast } from "sonner";
 import { transformToHierarchy } from "./utils";
 
@@ -81,19 +74,6 @@ export function Dataroom({ docList, chatId, userId }: Props) {
     const joinLink = `${window.location.protocol}//${window.location.hostname}${port}/dataroom/${chatId}/join`;
     copyToClipboard(joinLink);
     toast.success("Invite link copied!");
-  };
-
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const addUrl = (formData: FormData) => {
-    if (inputRef.current) {
-      inputRef.current.value = "";
-      inputRef.current.focus();
-    }
-    if (chat) {
-      formData.append("defaultPath", chat?.filePath);
-    }
-    ingestUrls(formData);
   };
 
   const basePath = [
@@ -166,31 +146,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
 
           <div className="bg-background top-0 z-10">
             <div className="mb-2">{docList.length > 0 && <Search />}</div>
-            <div className="mb-2 flex items-center gap-2">
-              <form
-                action={addUrl}
-                className={cn(inputClassName, "flex items-center")}
-              >
-                <LinkIcon size={16} className="text-muted-foreground" />
-
-                {chatId && <input type="hidden" name="chatId" value={chatId} />}
-                <Input
-                  type="url"
-                  placeholder="add link"
-                  name="urls"
-                  required
-                  ref={inputRef}
-                  className="rounded-xl border-none bg-transparent text-base focus-visible:ring-0 focus-visible:ring-offset-0"
-                />
-                <Button
-                  type="submit"
-                  variant="ghost"
-                  className="hover:text-primary pl-1 pr-0 hover:bg-transparent"
-                >
-                  <ChevronRight size={16} />
-                </Button>
-              </form>
-            </div>
+            <AddLink chatId={chatId} folder={chat} />
           </div>
 
           <div className="flex flex-col gap-px">

@@ -305,10 +305,7 @@ export function Chat({
                         }}
                         className="mb-1 shrink-0 rounded-full"
                       >
-                        <PauseIcon
-                          size={20}
-                          className="text-secondary-foreground fill-text-secondary-foreground"
-                        />
+                        <PauseIcon size={20} className="fill-card-foreground" />
                       </Button>
                     ) : (
                       <Button

@@ -10,8 +10,8 @@ import path from "path";
 import z from "zod";
 
 const parseJobExts = [
-  ".xlsx",
-  ".xls",
+  // ".xlsx",
+  // ".xls",
   ".pptx",
   ".pdf",
   ".docx",

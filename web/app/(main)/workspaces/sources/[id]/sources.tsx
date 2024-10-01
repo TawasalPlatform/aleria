@@ -1,6 +1,6 @@
 "use client";
 
-import { ingestUrls } from "@/app/(main)/dataroom/actions";
+import { AddLink } from "@/app/(main)/dataroom/add-link";
 import Search from "@/app/(main)/dataroom/search";
 import { SourceList } from "@/app/(main)/dataroom/source-list";
 import { Upload } from "@/app/(main)/dataroom/upload";
@@ -10,15 +10,11 @@ import {
   revalidateWsSources,
 } from "@/app/(main)/notes/actions";
 import { useLocalStorage } from "@/components/connecting";
-import { Button } from "@/components/ui/button";
 import { Dropzone } from "@/components/ui/dropzone";
-import { Input, inputClassName } from "@/components/ui/input";
 import { useSocketOn } from "@/lib/socket/client";
-import { cn } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
 import { filter } from "lodash";
-import { ChevronRight, Link } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { LegacyRef } from "react";
 import { useDrop } from "react-dnd";
@@ -100,36 +96,26 @@ export function Sources({
               </p>
             </header>
 
-            {!viewOnly && (
-              <div className="mb-2 flex items-center gap-2 pt-1">
-                {docList.length > 0 && <Search />}
-                <Upload withTitle={docList.length === 0} userId={userId} />
+            {docList.length > 0 && (
+              <div className="mb-2">
+                <Search />
               </div>
             )}
 
-            <div className="mb-2">
-              <form
-                action={ingestUrls}
-                className={cn(inputClassName, "flex items-center")}
-              >
-                <Link size={16} className="text-muted-foreground" />
+            {!viewOnly && (
+              <section className="mb-2 flex items-center justify-center gap-1">
+                <div className="flex basis-1/2 items-center gap-2">
+                  <Upload
+                    className="border-muted/50 border"
+                    size="default"
+                    withTitle
+                    userId={userId}
+                  />
+                </div>
 
-                <Input
-                  type="url"
-                  placeholder="add link"
-                  name="urls"
-                  required
-                  className="rounded-xl border-none bg-transparent text-base focus-visible:ring-0 focus-visible:ring-offset-0"
-                />
-                <Button
-                  type="submit"
-                  variant="ghost"
-                  className="hover:text-primary pl-1 pr-0 hover:bg-transparent"
-                >
-                  <ChevronRight size={16} />
-                </Button>
-              </form>
-            </div>
+                <AddLink />
+              </section>
+            )}
           </div>
 
           <TriggerProvider

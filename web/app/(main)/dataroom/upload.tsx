@@ -1,5 +1,6 @@
 "use client";
 
+import { Button, ButtonProps } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import logger from "@/lib/logger";
@@ -15,7 +16,9 @@ export function Upload({
   userId,
   defaultPath,
   chatId,
-}: {
+  className,
+  ...props
+}: ButtonProps & {
   withTitle?: boolean;
   userId: string;
   chatId?: string | undefined;
@@ -82,7 +85,6 @@ export function Upload({
     return Object.values(queue).length;
   }
 
-  const className = cn("flex items-center", withTitle && "w-full");
   const uploaded = getCounter("uploaded");
   const uploading = getCounter("uploading");
   const errored = getCounter("errored");
@@ -90,19 +92,31 @@ export function Upload({
 
   return (
     <>
-      <Label htmlFor="dataset">
+      <Button
+        variant="ghost"
+        size="sm"
+        asChild
+        {...props}
+        className={cn("hover:text-primary w-full hover:bg-inherit", className)}
+      >
         {uploading > 0 ? (
-          <>
+          <div className="flex items-center gap-2">
             <Loader2 className="text-primary mr-1 animate-spin" size={20} /> (
             {uploaded}&nbsp;ok,
             {errored}
             &nbsp;err)&nbsp;of&nbsp;
             {total}
-          </>
+          </div>
         ) : (
-          <UploadIcon size={18} />
+          <Label
+            htmlFor="dataset"
+            className="flex cursor-pointer items-center gap-2"
+          >
+            <UploadIcon size={18} />
+            {withTitle && <p>Upload </p>}
+          </Label>
         )}
-      </Label>
+      </Button>
       <Input
         id="dataset"
         type="file"

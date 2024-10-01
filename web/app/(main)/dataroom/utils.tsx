@@ -92,8 +92,8 @@ export function parseHierarchy(hierarchy: DocNode[]) {
 
 export const allowedFiles = [
   ".zip",
-  ".xlsx",
-  ".xls",
+  // ".xlsx",
+  // ".xls",
   // ".csv",
   // ".sql",
   ".ppt",

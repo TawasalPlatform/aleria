@@ -158,7 +158,7 @@ export async function sendReport(message: string, user?: User) {
         inline_keyboard: [
           [
             {
-              text: "approve",
+              text: "manage",
               url: `https://${host}/manage/${user.id}`,
             },
           ],
