@@ -25,7 +25,12 @@ export async function generateCompletionWorker(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        messages,
+        messages: messages.map((message) => ({
+          content: message.content,
+          role: ["user", "assistant", "system"].includes(message.role)
+            ? message.role
+            : "tool",
+        })),
         max_tokens: maxTokens,
         temperature,
         stream: false,

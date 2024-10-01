@@ -11,7 +11,7 @@ export async function generateCompletion(
       },
       body: JSON.stringify({
         messages: messages.map((message) => ({
-          ...message,
+          content: message.content,
           role: ["user", "assistant", "system"].includes(message.role)
             ? message.role
             : "tool",
