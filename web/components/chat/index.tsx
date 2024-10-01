@@ -303,18 +303,18 @@ export function Chat({
                           e.preventDefault();
                           stop();
                         }}
-                        className="mb-1 shrink-0 rounded-full"
+                        className="text-muted-foreground/60 hover:text-primary mb-1 shrink-0 rounded-full bg-transparent hover:bg-inherit"
                       >
-                        <PauseIcon size={20} className="fill-card-foreground" />
+                        <PauseIcon size={20} />
                       </Button>
                     ) : (
                       <Button
                         type="submit"
                         size="icon"
-                        className="mb-1 shrink-0 rounded-full pl-0.5"
+                        className="text-primary-foreground mb-1 shrink-0 rounded-full pl-0.5"
                         disabled={isEditing}
                       >
-                        <ChevronRight size={26} className="text-muted" />
+                        <ChevronRight size={26} />
                       </Button>
                     )}
                   </div>
