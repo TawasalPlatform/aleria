@@ -21,13 +21,13 @@ const baseUrl: Record<Model, string> = {
   aleria: process.env.API_URL!,
   llama: `https://api.w.aleria.cloud`,
 
-  aleria_t_2_5: "https://api.d.aleria.cloud",
+  aleria_t_2_5: "https://api.r.aleria.cloud",
   aleria_t_l: "https://api.w.aleria.cloud",
-  aleria_t_mega_2_5: "https://api.d.aleria.cloud",
+  aleria_t_mega_2_5: "https://api.r.aleria.cloud",
   aleria_t_mega_l: "https://api.w.aleria.cloud",
-  aleria_t_comp_2_5: "https://api.d.aleria.cloud",
+  aleria_t_comp_2_5: "https://api.r.aleria.cloud",
   aleria_t_comp_l: "https://api.w.aleria.cloud",
-  aleria_t_comp2_2_5: "https://api.d.aleria.cloud",
+  aleria_t_comp2_2_5: "https://api.r.aleria.cloud",
   aleria_t_comp2_l: "https://api.w.aleria.cloud",
 };
 
