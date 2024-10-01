@@ -10,7 +10,12 @@ export async function generateCompletion(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        messages,
+        messages: messages.map((message) => ({
+          ...message,
+          role: ["user", "assistant", "system"].includes(message.role)
+            ? message.role
+            : "tool",
+        })),
         max_tokens: maxTokens,
         temperature,
         stream: false,
@@ -19,7 +24,6 @@ export async function generateCompletion(
     });
 
     const json = await res.json();
-
     return json.choices[0].message.content as string;
   } catch (err) {
     console.log("error generating completion: ", err);
