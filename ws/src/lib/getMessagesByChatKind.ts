@@ -86,7 +86,7 @@ export async function getMessagesByChatKind(req: BaseRequest) {
     },
   ];
 
-  if (model.includes("2_5")) {
+  if (model !== "llama") {
     return messages.map((message) => ({
       ...message,
       role: ["user", "assistant", "system"].includes(message.role)

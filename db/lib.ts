@@ -6,7 +6,7 @@ const models: Record<RealModel, { url: string; name: string }> = {
   aleria: { url: process.env.API_URL!, name: "Qwen/Qwen2-72B-Instruct" },
   llama: {
     url: `https://api.w.aleria.cloud`,
-    name: "meta-llama/Meta-Llama-3.1-405B-Instruct",
+    name: "meta-llama/Llama-3.1-405B-Instruct-FP8",
   },
 };
 
