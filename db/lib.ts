@@ -36,7 +36,7 @@ interface CompletionRequest {
 }
 
 export async function generateCompletion(request: CompletionRequest) {
-  const model = request.model || "aleria2_5";
+  const model = request.model || "aleria";
 
   try {
     const res = await fetch(`${models[model].url}/v1/chat/completions`, {

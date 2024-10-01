@@ -44,7 +44,7 @@ export const resolve_task = createAction<Params, Result>({
 
     try {
       const result = await generateCompletion({
-        model: "aleria2_5",
+        model: "aleria",
         messages: [
           ...thinkingMessagesByModel[model as ThinkingModel],
           { content: params.query, role: "user" },
