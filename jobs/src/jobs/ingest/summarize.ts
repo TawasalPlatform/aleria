@@ -12,27 +12,33 @@ const pool = workerpool.pool({
   minWorkers: "max",
 });
 
+// TO-DO USE ONE FUNCTION FROM LIB
 export async function generateCompletionWorker(
-  messages: any[],
+  messages: { role: string; content: string | null }[],
   temperature: number = 0.1,
   maxTokens: number = 4000,
 ) {
-  const res = await fetch("https://api.aleria.cloud/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      messages,
-      max_tokens: maxTokens,
-      temperature,
-      stream: false,
-    }),
-  });
+  try {
+    const res = await fetch(`${process.env.API_URL}/v1/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        messages,
+        max_tokens: maxTokens,
+        temperature,
+        stream: false,
+        model: "Qwen/Qwen2.5-72B-Instruct-AWQ",
+      }),
+    });
 
-  const json = await res.json();
+    const json = await res.json();
 
-  return json.message;
+    return json.choices[0].message.content as string;
+  } catch (err) {
+    console.log("error generating completion: ", err);
+  }
 }
 
 const systemPromptByExt = {
