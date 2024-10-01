@@ -14,13 +14,13 @@ export async function generateCompletion(
         max_tokens: maxTokens,
         temperature,
         stream: false,
-        model: "Qwen/Qwen2-72B-Instruct",
+        model: "Qwen/Qwen2.5-72B-Instruct-AWQ",
       }),
     });
 
     const json = await res.json();
 
-    return json.message as string;
+    return json.choices[0].message.content as string;
   } catch (err) {
     console.log("error generating completion: ", err);
   }

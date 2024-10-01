@@ -1,7 +1,6 @@
 // don't touch
 import { type Model } from "@aleria/db";
 import { wsLogger } from "@aleria/ws/src/logger";
-import { nanoid } from "nanoid";
 
 const logger = wsLogger();
 
@@ -20,7 +19,6 @@ type Body = {
 
 const baseUrl: Record<Model, string> = {
   aleria: process.env.API_URL!,
-  aleria2_5: `https://api.d.aleria.cloud`,
   llama: `https://api.w.aleria.cloud`,
 
   aleria_t_2_5: "https://api.d.aleria.cloud",
@@ -42,12 +40,12 @@ function optionsByModel(model: Model, body: any, userId?: string) {
     body,
   };
 
-  if (model?.includes("2_5")) {
+  if (model === "aleria") {
     return {
       ...base,
       body: JSON.stringify({
         ...base.body,
-        model: "Qwen/Qwen2.5-72B-Instruct",
+        model: "Qwen/Qwen2.5-72B-Instruct-AWQ",
         temperature: 0.7,
         top_p: 0.8,
         repetition_penalty: 1.05,
@@ -64,31 +62,16 @@ function optionsByModel(model: Model, body: any, userId?: string) {
       },
       body: JSON.stringify({
         ...base.body,
-        model: "meta-llama/Meta-Llama-3.1-405B-Instruct",
+        model: "meta-llama/Llama-3.1-405B-Instruct-FP8",
         max_tokens: 4096,
         stop: '["<|eot_id|>"]',
       }),
     };
   }
-
-  return {
-    ...base,
-    headers: {
-      ...base.headers,
-      "X-USER-ID": userId!,
-      "X-REQUEST-ID": nanoid(),
-      "X-CHAT-ID": body.chatId!,
-    },
-    body: JSON.stringify(body),
-  };
 }
 
 function getContent(model: Model, json: any) {
-  if (model !== "aleria") {
-    return json.choices[0]?.delta?.content;
-  }
-
-  return json.delta?.content;
+  return json.choices[0]?.delta?.content;
 }
 
 export async function get({

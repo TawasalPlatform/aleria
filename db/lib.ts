@@ -4,10 +4,6 @@ import { RealModel } from "./types";
 
 const models: Record<RealModel, { url: string; name: string }> = {
   aleria: { url: process.env.API_URL!, name: "Qwen/Qwen2-72B-Instruct" },
-  aleria2_5: {
-    url: `https://api.d.aleria.cloud`,
-    name: "Qwen/Qwen2.5-72B-Instruct",
-  },
   llama: {
     url: `https://api.w.aleria.cloud`,
     name: "meta-llama/Meta-Llama-3.1-405B-Instruct",

@@ -60,7 +60,6 @@ const IconByStatus = {
 
 const models: Record<Partial<Model>, string> = {
   aleria: "aleria (best & stable)",
-  aleria2_5: "aleria d (beta testing)",
   llama: "aleria w (big & experimental)",
   aleria_t_2_5: "aleria t0.0.1-alpha-not-production-ready-base",
   aleria_t_l: "aleria t0.0.1-alpha-not-production-ready-medium",
@@ -86,9 +85,6 @@ const UserMenu = ({ user }: { user: User }) => {
           )} */}
           {model === "llama" && (
             <BadgeAlert size={16} className="mr-1 text-blue-500" />
-          )}
-          {model === "aleria2_5" && (
-            <BadgeAlert size={16} className="mr-1 text-green-700" />
           )}
           {model.startsWith("aleria_t") && (
             <BadgeAlert size={16} className="mr-1 text-pink-400" />
@@ -139,9 +135,6 @@ const UserMenu = ({ user }: { user: User }) => {
                 {model === "aleria" && (
                   <BadgeCheck size={16} className="text-primary mr-1" />
                 )}
-                {model === "aleria2_5" && (
-                  <BadgeAlert size={16} className="mr-1 text-green-700" />
-                )}
                 {model === "llama" && (
                   <BadgeAlert size={16} className="mr-1 text-blue-500" />
                 )}
@@ -157,13 +150,6 @@ const UserMenu = ({ user }: { user: User }) => {
                 >
                   <BadgeCheck size={16} className="text-primary mr-1" />
                   {models.aleria}
-                </MenubarItem>
-                <MenubarItem
-                  onClick={() => setModel("aleria2_5")}
-                  className={cn(model === "aleria2_5" && "text-green-700")}
-                >
-                  <BadgeAlert size={16} className="mr-1 text-green-700" />
-                  {models.aleria2_5}
                 </MenubarItem>
                 <MenubarItem
                   onClick={() => setModel("llama")}
