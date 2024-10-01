@@ -24,6 +24,8 @@ export const whitelist = [
 export const domainWhitelist = [
   "tawasal.ae",
   "ihcuae.com",
+  "uaeaa.gov.ae",
+  "adaa.gov.ae",
   // "aleria.cloud",
   // "resetmena.com",
   // "diqa.ae",

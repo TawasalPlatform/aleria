@@ -116,17 +116,17 @@ export async function signUp(
       .values({ role: "whitelisted" })
       .onConflictDoNothing({ target: userRoles.role });
 
-    const [{ id: userId }] = await db
+    const [user] = await db
       .insert(users)
       .values({ email, password: hash })
-      .returning({ id: users.id });
+      .returning();
 
     await db.insert(usersToRoles).values({
-      userId,
+      userId: user.id,
       role: "whitelisted",
     });
 
-    await sendReport(`✅ whitelisted sign up: ${email}`);
+    await sendReport(`✅ whitelisted sign up: ${email}`, user);
   } catch (error) {
     logger.log("cannot signup", { error });
 

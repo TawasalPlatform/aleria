@@ -59,8 +59,9 @@ const IconByStatus = {
 };
 
 const models: Record<Partial<Model>, string> = {
-  aleria: "aleria (best & stable)",
-  llama: "aleria w (big & experimental)",
+  aleria: "aleria",
+  qwen2_5: "aleria medium",
+  llama: "aleria big (experimental)",
   aleria_t_2_5: "aleria t0.0.1-alpha-not-production-ready-base",
   aleria_t_l: "aleria t0.0.1-alpha-not-production-ready-medium",
   aleria_t_mega_2_5: "aleria t0.0.1-alpha-not-production-ready-1-base",
@@ -80,9 +81,9 @@ const UserMenu = ({ user }: { user: User }) => {
     <MenubarMenu>
       <MenubarTrigger disabled={isLoading}>
         <div className="flex items-center gap-1 rounded-full">
-          {/* {model === "deepseek" && (
-            <BadgeAlert size={16} className="mr-1 text-orange-400" />
-          )} */}
+          {model === "qwen2_5" && (
+            <BadgeCheck size={16} className="mr-1 text-green-700" />
+          )}
           {model === "llama" && (
             <BadgeAlert size={16} className="mr-1 text-blue-500" />
           )}
@@ -135,6 +136,9 @@ const UserMenu = ({ user }: { user: User }) => {
                 {model === "aleria" && (
                   <BadgeCheck size={16} className="text-primary mr-1" />
                 )}
+                {model === "qwen2_5" && (
+                  <BadgeCheck size={16} className="mr-1 text-green-700" />
+                )}
                 {model === "llama" && (
                   <BadgeAlert size={16} className="mr-1 text-blue-500" />
                 )}
@@ -150,6 +154,13 @@ const UserMenu = ({ user }: { user: User }) => {
                 >
                   <BadgeCheck size={16} className="text-primary mr-1" />
                   {models.aleria}
+                </MenubarItem>
+                <MenubarItem
+                  onClick={() => setModel("qwen2_5")}
+                  className={cn(model === "qwen2_5" && "text-green-700")}
+                >
+                  <BadgeCheck size={16} className="mr-1 text-green-700" />
+                  {models.qwen2_5}
                 </MenubarItem>
                 <MenubarItem
                   onClick={() => setModel("llama")}

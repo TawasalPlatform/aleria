@@ -19,6 +19,7 @@ type Body = {
 
 const baseUrl: Record<Model, string> = {
   aleria: process.env.API_URL!,
+  qwen2_5: `https://api.r.aleria.cloud`,
   llama: `https://api.w.aleria.cloud`,
 
   aleria_t_2_5: "https://api.r.aleria.cloud",

@@ -55,7 +55,7 @@ export type DocKind = (typeof docKind.enumValues)[number];
 export type ChatKind = (typeof chatKind.enumValues)[number];
 export type WorkspaceStatus = (typeof workspaceStatus.enumValues)[number];
 
-export type RealModel = "aleria" | "llama";
+export type RealModel = "aleria" | "llama" | "qwen2_5";
 
 export type ThinkingModel =
   | "aleria_t_2_5"
