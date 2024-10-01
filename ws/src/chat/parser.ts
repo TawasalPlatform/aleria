@@ -60,7 +60,7 @@ function optionsByModel(model: Model, body: any, userId?: string) {
       ...base,
       body: JSON.stringify({
         ...base.body,
-        model: "Qwen/Qwen2.5-72B-Instruct-AWQ",
+        model: "aleria",
         temperature: 0.7,
         top_p: 0.8,
         repetition_penalty: 1.05,

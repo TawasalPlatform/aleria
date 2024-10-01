@@ -34,7 +34,7 @@ export async function generateCompletionWorker(
         max_tokens: maxTokens,
         temperature,
         stream: false,
-        model: "Qwen/Qwen2.5-72B-Instruct-AWQ",
+        model: "aleria",
       }),
     });
 
