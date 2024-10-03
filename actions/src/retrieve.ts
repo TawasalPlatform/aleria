@@ -5,7 +5,7 @@ import {
   chats,
   db,
   docs,
-  docsToChats,
+  getAllChatDocs,
   getAppDocIds,
   getDocsByVector,
 } from "@aleria/db";
@@ -39,11 +39,8 @@ async function getDocIds(userId: string, chatId: string | undefined | null) {
       return documents.map(({ id }) => id);
     }
 
-    return (
-      await db.query.docsToChats.findMany({
-        where: eq(docsToChats.chatId, chatId),
-      })
-    ).map(({ docId }) => docId);
+    const docs = await getAllChatDocs(chatId);
+    return docs.map(({ id: docId }) => docId);
   }
 
   if (!chatId) {

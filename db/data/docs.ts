@@ -1,6 +1,6 @@
 import path from "path";
 
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, ne, or } from "drizzle-orm";
 import { sql } from "drizzle-orm/sql/sql";
 import { cosineDistance } from "pgvector/drizzle-orm";
 import { db, docs, docsToChats, type StrippedDoc } from "..";
@@ -27,6 +27,41 @@ export async function getChatDocs(
       })
       .from(docsToChats)
       .innerJoin(docs, eq(docsToChats.docId, docs.id))
+      .where(and(eq(docsToChats.chatId, chatId), eq(docs.archived, false)))
+      .orderBy(docs.name, desc(docs.createdAt));
+  } else {
+    return [];
+  }
+}
+
+export async function getAllChatDocs(
+  chatId: string | undefined | null,
+): Promise<StrippedDoc[]> {
+  if (chatId) {
+    return await db
+      .select({
+        id: docs.id,
+        name: docs.name,
+        kind: docs.kind,
+        etag: docs.etag,
+        versionId: docs.versionId,
+        runId: docs.runId,
+        userId: docs.userId,
+        parentDocId: docs.parentDocId,
+        summary: docs.summary,
+        filePath: docs.filePath,
+        createdAt: docs.createdAt,
+        updatedAt: docs.updatedAt,
+        link: docs.link,
+      })
+      .from(docsToChats)
+      .innerJoin(
+        docs,
+        or(
+          eq(docsToChats.docId, docs.id),
+          and(eq(docsToChats.docId, docs.parentDocId), eq(docs.kind, "chunk")),
+        ),
+      )
       .where(and(eq(docsToChats.chatId, chatId), eq(docs.archived, false)))
       .orderBy(docs.name, desc(docs.createdAt));
   } else {
