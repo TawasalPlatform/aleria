@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/accordion";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ExtendedEvent, StrippedDoc, User } from "@aleria/db";
-import { format, formatDistance } from "date-fns";
+import { format, formatDistanceToNowStrict } from "date-fns";
 import { ChevronRight, User2 } from "lucide-react";
 import Link from "next/link";
 import { Chunk } from "./actions";
@@ -50,8 +50,8 @@ export const DroApp = ({
             </h1>
             <div className="text-muted-foreground text-sm font-normal">
               from <time>{format(event.startAt, "MMM d, HH:mm")}</time> to{" "}
-              <time>{format(event.endAt, "MMM d, HH:mm")}</time> (in{" "}
-              {formatDistance(new Date(), event.startAt)})
+              <time>{format(event.endAt, "MMM d, HH:mm")}</time> (
+              {formatDistanceToNowStrict(event.startAt, { addSuffix: true })})
             </div>
           </header>
         </AccordionTrigger>
