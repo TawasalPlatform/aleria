@@ -1,5 +1,5 @@
 import { chunks, db } from "@aleria/db";
-import { summarizeContent } from "@aleria/jobs/src/jobs";
+import { summarizeAudioTrascript } from "@aleria/jobs/src/jobs";
 import { sendEvent } from "@aleria/jobs/src/lib/event";
 import { getObjectByName } from "@aleria/jobs/src/minio";
 import { client } from "@aleria/jobs/src/trigger";
@@ -119,7 +119,7 @@ export const transcriptAudioJob = client.defineJob({
         .map(({ text, speaker }) => `${speaker}: ${text}`)
         .join(" ");
 
-      await summarizeContent.invokeAndWaitForCompletion(
+      await summarizeAudioTrascript.invokeAndWaitForCompletion(
         `summarize transcript of ${fileName}`,
         {
           transcript: content,

@@ -43,11 +43,9 @@ export function CalendarEvent({
           className="hover:border-primary border-input inset-1 flex w-full items-center justify-between gap-1 overflow-y-auto rounded-lg border px-3 py-3 align-middle"
         >
           <p>{params.title}</p>
-          <time
-            className="text-muted-foreground text-xs"
-            dateTime="2022-01-12T07:30"
-          >
-            in {formatDistanceToNowStrict(params.startAt)} at&nbsp;
+          <time className="text-muted-foreground text-xs">
+            {formatDistanceToNowStrict(params.startAt, { addSuffix: true })}{" "}
+            at&nbsp;
             {format(params.startAt, "HH:mm")}
           </time>
         </Link>

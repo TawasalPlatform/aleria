@@ -7,13 +7,13 @@ type Result = Event;
 
 export const new_calendar_event = createAction<Params, Result>({
   name: "new_calendar_event",
-  prompt: `new event in calendar`,
+  prompt: `new event in calendar. at first you SEPARATELY get current time and only after answer from action you make second call with creating event`,
 
   schema: {
     title: "name of event",
-    purpose: "agenda of event",
-    startAt: "2024-07-11T14:00:00.000Z",
-    endAt: "2024-07-11T16:00:00.000Z",
+    purpose: "purpose of event",
+    startAt: "2024-07-11 14:00:00.000Z+00",
+    endAt: "2024-07-11 16:00:00.000Z+00",
   },
 
   action: async function (payload) {

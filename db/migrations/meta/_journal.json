@@ -22,6 +22,13 @@
       "when": 1727644264541,
       "tag": "0002_clammy_hellion",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1727948347127,
+      "tag": "0003_wakeful_metal_master",
+      "breakpoints": true
     }
   ]
 }
