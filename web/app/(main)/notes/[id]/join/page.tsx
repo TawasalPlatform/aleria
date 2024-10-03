@@ -11,6 +11,21 @@ export default async function Join({ params }: { params: { id: string } }) {
     where: eq(chats.id, params.id),
   });
 
+  await db
+    .insert(usersToChats)
+    .values({ userId: user.id, chatId: params.id })
+    .onConflictDoNothing();
+
+  await sendEvent({
+    event: "user_joined",
+    payload: {
+      userId: user?.id,
+      email: user?.email,
+      chatName: chat?.name,
+      chatId: chat?.id,
+    },
+  });
+
   await sendEvent(
     {
       event: "user_joined",
@@ -18,15 +33,11 @@ export default async function Join({ params }: { params: { id: string } }) {
         userId: user?.id,
         email: user?.email,
         chatName: chat?.name,
+        chatId: chat?.id,
       },
     },
-    "user",
+    "chat",
   );
-
-  await db
-    .insert(usersToChats)
-    .values({ userId: user.id, chatId: params.id })
-    .onConflictDoNothing();
 
   return redirect(`/notes/${params.id}`);
 }

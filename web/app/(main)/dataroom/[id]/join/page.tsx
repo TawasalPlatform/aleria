@@ -11,17 +11,15 @@ export default async function Join({ params }: { params: { id: string } }) {
     where: eq(chats.id, params.id),
   });
 
-  await sendEvent(
-    {
-      event: "user_joined",
-      payload: {
-        userId: chat?.userId || user.id,
-        email: user?.email,
-        chatName: chat?.name,
-      },
+  await sendEvent({
+    event: "user_joined",
+    payload: {
+      userId: chat?.userId || user.id,
+      email: user?.email,
+      chatName: chat?.name,
+      chatId: chat?.id,
     },
-    "user",
-  );
+  });
 
   await db
     .insert(usersToChats)

@@ -91,11 +91,11 @@ export function Actions(props: ActionProps) {
           </div>
 
           <Render
+            chatId={chatId}
             {...json}
             id={id}
             userId={userId}
             isSelected={isSelected}
-            chatId={chatId}
             noContainer={noContainer}
             feed={feed}
             chatKind={chatKind}

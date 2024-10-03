@@ -1,4 +1,5 @@
-import { File, Hammer, UserCheck2, UserPlus } from "lucide-react";
+import { ChevronRight, File, Hammer, UserCheck2, UserPlus } from "lucide-react";
+import Link from "next/link";
 
 export {
   Calendar as get_calendar_events,
@@ -23,18 +24,18 @@ export { Vision as vision } from "./vision";
 export { WolframAlpha as wolfram } from "./wolfram";
 export { WorkspaceCompleted as workspace_completed } from "./workspace_completed";
 
-const className =
-  "text-muted-foreground/50 bg-muted/30 my-1 max-w-[655px] flex gap-1 items-center rounded-3xl px-3 py-2 text-sm";
+const eventClassName =
+  "text-muted-foreground/50 bg-muted/30 group max-w-[655px] flex gap-1 items-center align-middle rounded-3xl px-3 py-2 text-sm";
 
 export const dataroom_uploaded = ({ fileName }: { fileName: string }) => (
-  <p className={className}>
+  <p className={eventClassName}>
     <File className="text-muted-foreground/50 mr-1" size={14} /> File {fileName}{" "}
     has been uploaded
   </p>
 );
 
 export const dataroom_summarized = ({ fileName }: { fileName: string }) => (
-  <p className={className}>
+  <p className={eventClassName}>
     <File className="text-muted-foreground/50 mr-1" size={14} /> File {fileName}{" "}
     has been summarized
   </p>
@@ -43,14 +44,17 @@ export const dataroom_summarized = ({ fileName }: { fileName: string }) => (
 export const user_joined = ({
   email,
   chatName,
+  chatId,
 }: {
   email: string;
   chatName: string;
+  chatId?: string;
 }) => (
-  <p className={className}>
+  <Link href={`/chats/${chatId}`} className={eventClassName}>
     <UserCheck2 className="text-muted-foreground/50 mr-1" size={14} /> User{" "}
     <span content="email=no px-1">{email}</span> joined {chatName}
-  </p>
+    <ChevronRight className="text-primary hidden group-hover:block" size={20} />
+  </Link>
 );
 
 export const new_member = ({
@@ -60,7 +64,7 @@ export const new_member = ({
   email: string;
   team: string;
 }) => (
-  <p className={className}>
+  <p className={eventClassName}>
     <UserPlus className="text-muted-foreground/50 mr-1" size={14} /> User{" "}
     {email} joined team {team}
   </p>

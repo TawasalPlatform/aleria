@@ -6,9 +6,10 @@ type Payload = {
   userId: string;
   email: string;
   chatName?: string | null;
+  chatId?: string;
 };
 
-export const onJoined = async ({ userId, email, chatName }: Payload) => {
+export const onJoined = async ({ userId, ...payload }: Payload) => {
   const logger = wsLogger({ id: userId });
 
   try {
@@ -16,7 +17,7 @@ export const onJoined = async ({ userId, email, chatName }: Payload) => {
       id: nanoid(),
       chatId: null,
       role: "user_joined",
-      content: JSON.stringify({ email, chatName }),
+      content: JSON.stringify(payload),
       userId,
     });
   } catch (e) {

@@ -7,7 +7,7 @@ export const sendEvent = async <Event extends keyof SocketEvents>(
     userId?: string | null;
     chatId?: string | null;
   },
-  scope: "user" | "chat",
+  scope: "user" | "chat" = "user",
 ) => {
   try {
     const response = await fetch(
