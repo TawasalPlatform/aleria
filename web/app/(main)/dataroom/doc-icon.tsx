@@ -72,5 +72,9 @@ export function Icon({ runId, kind, summary, isOpen }: Props) {
     return <TriggerIcon runId={runId} />;
   }
 
+  if (kind === "file" && !runId) {
+    return <File size={16} className="shrink-0" />;
+  }
+
   return <Cloud size={16} className="shrink-0 animate-pulse text-blue-500" />;
 }
