@@ -92,7 +92,7 @@ export function Sources({
             <header className="mb-4">
               <h2 className="mb-1 text-xl font-medium">Sources</h2>
               <p className="text-muted-foreground/50 text-xs">
-                Add Sources by drag and drop
+                Add sources by drag and drop
               </p>
             </header>
 

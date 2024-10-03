@@ -29,7 +29,7 @@ export function AddLink({
   };
 
   return (
-    <div className="mb-2 flex items-center gap-2">
+    <div className="flex items-center gap-2">
       <form action={addUrl} className={cn(inputClassName, "flex items-center")}>
         <LinkIcon size={16} className="text-muted-foreground" />
 

@@ -145,8 +145,10 @@ export function Dataroom({ docList, chatId, userId }: Props) {
           </header>
 
           <div className="bg-background top-0 z-10">
-            <div className="mb-2">{docList.length > 0 && <Search />}</div>
-            <AddLink chatId={chatId} folder={chat} />
+            <div className="mb-2 flex flex-col gap-2">
+              {docList.length > 0 && <Search />}
+              <AddLink chatId={chatId} folder={chat} />
+            </div>
           </div>
 
           <div className="flex flex-col gap-px">
