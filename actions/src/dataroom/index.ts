@@ -1,3 +1,4 @@
+import { get_current_precise_time } from "@aleria/actions/src/calendar/get_current_time";
 import { copy_file } from "@aleria/actions/src/dataroom/copy_file";
 import { create_folder } from "@aleria/actions/src/dataroom/create_folder";
 import { delete_file } from "@aleria/actions/src/dataroom/delete_file";
@@ -68,6 +69,7 @@ export async function getDataroomActionsPrompt(chatId: string) {
   const set = [
     system,
     rules,
+    get_current_precise_time.definition,
     retrieve.definition,
     sql_query.definition,
     draft_email.definition,
