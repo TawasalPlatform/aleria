@@ -21,18 +21,10 @@ const baseUrl: Record<Model, string> = {
   aleria: process.env.API_URL!,
   qwen2_5: `https://api.r.aleria.cloud`,
   llama: `https://api.w.aleria.cloud`,
-
-  aleria_t_2_5: "https://api.r.aleria.cloud",
-  aleria_t_l: "https://api.w.aleria.cloud",
-  aleria_t_mega_2_5: "https://api.r.aleria.cloud",
-  aleria_t_mega_l: "https://api.w.aleria.cloud",
-  aleria_t_comp_2_5: "https://api.r.aleria.cloud",
-  aleria_t_comp_l: "https://api.w.aleria.cloud",
-  aleria_t_comp2_2_5: "https://api.r.aleria.cloud",
-  aleria_t_comp2_l: "https://api.w.aleria.cloud",
+  aleria_th: "https://api.th.aleria.cloud",
 };
 
-function optionsByModel(model: Model, body: any, userId?: string) {
+function getOptionsByModel(model: Model, body: any, userId?: string) {
   const base = {
     method: "POST",
     headers: {
@@ -41,7 +33,7 @@ function optionsByModel(model: Model, body: any, userId?: string) {
     body,
   };
 
-  if (model?.includes("2_5")) {
+  if (model === "qwen2_5") {
     return {
       ...base,
       body: JSON.stringify({
@@ -64,12 +56,12 @@ function optionsByModel(model: Model, body: any, userId?: string) {
         temperature: 0.7,
         top_p: 0.8,
         repetition_penalty: 1.05,
-        max_tokens: 4096,
+        max_tokens: 8192,
       }),
     };
   }
 
-  if (model === "llama" || model?.includes("_l")) {
+  if (model === "llama") {
     return {
       ...base,
       headers: {
@@ -80,6 +72,20 @@ function optionsByModel(model: Model, body: any, userId?: string) {
         model: "meta-llama/Llama-3.1-405B-Instruct-FP8",
         max_tokens: 4096,
         stop: '["<|eot_id|>"]',
+      }),
+    };
+  }
+
+  if (model === "aleria_th") {
+    return {
+      ...base,
+      body: JSON.stringify({
+        ...base.body,
+        model: "aleria_th",
+        temperature: 0.7,
+        top_p: 0.8,
+        repetition_penalty: 1.05,
+        max_tokens: 8192,
       }),
     };
   }
@@ -106,8 +112,7 @@ export async function get({
     logger.debug(`fetching ${url} with body `, body);
 
     const controller = new AbortController();
-
-    const options = optionsByModel(model, body, userId);
+    const options = getOptionsByModel(model, body, userId);
     const response = await fetch(url, {
       signal: controller.signal,
       ...options,

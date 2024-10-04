@@ -55,19 +55,7 @@ export type DocKind = (typeof docKind.enumValues)[number];
 export type ChatKind = (typeof chatKind.enumValues)[number];
 export type WorkspaceStatus = (typeof workspaceStatus.enumValues)[number];
 
-export type RealModel = "aleria" | "llama" | "qwen2_5";
-
-export type ThinkingModel =
-  | "aleria_t_2_5"
-  | "aleria_t_l"
-  | "aleria_t_mega_2_5"
-  | "aleria_t_mega_l"
-  | "aleria_t_comp_2_5"
-  | "aleria_t_comp_l"
-  | "aleria_t_comp2_2_5"
-  | "aleria_t_comp2_l";
-
-export type Model = RealModel | ThinkingModel;
+export type Model = "aleria" | "llama" | "qwen2_5" | "aleria_th";
 
 export type ExtendedMessage = Message & {
   user?: {

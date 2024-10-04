@@ -34,6 +34,8 @@ export default async function RootLayout({
       <head>
         <meta name="application-name" content="aleria" />
 
+        <meta name="robots" content="noindex" />
+
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:url" content="https://aleria.cloud" />
         <meta name="twitter:title" content="aleria" />

@@ -4,6 +4,8 @@ export async function generateCompletion(
   maxTokens: number = 4000,
 ) {
   try {
+    const chatRoles = ["user", "assistant", "system"];
+
     const res = await fetch(`${process.env.API_URL}/v1/chat/completions`, {
       method: "POST",
       headers: {
@@ -12,9 +14,7 @@ export async function generateCompletion(
       body: JSON.stringify({
         messages: messages.map((message) => ({
           content: message.content,
-          role: ["user", "assistant", "system"].includes(message.role)
-            ? message.role
-            : "tool",
+          role: chatRoles.includes(message.role) ? message.role : "tool",
         })),
         max_tokens: maxTokens,
         temperature,

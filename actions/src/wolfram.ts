@@ -12,7 +12,8 @@ type Result = {
 
 export const wolfram = createAction<Params, Result>({
   name: "wolfram",
-  prompt: "For any and every math, science or chemistry questions",
+  prompt:
+    "For any and every math, science or chemistry questions. Use when you encounter any numbers or equations",
 
   schema: {
     query: "query",

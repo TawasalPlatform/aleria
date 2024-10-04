@@ -62,14 +62,7 @@ const models: Record<Partial<Model>, string> = {
   aleria: "aleria",
   qwen2_5: "aleria medium",
   llama: "aleria big (experimental)",
-  aleria_t_2_5: "aleria t0.0.1-alpha-not-production-ready-base",
-  aleria_t_l: "aleria t0.0.1-alpha-not-production-ready-medium",
-  aleria_t_mega_2_5: "aleria t0.0.1-alpha-not-production-ready-1-base",
-  aleria_t_mega_l: "aleria t0.0.1-alpha-not-production-ready-1-medium",
-  aleria_t_comp_2_5: "aleria t0.0.1-alpha-not-production-ready-2-base",
-  aleria_t_comp_l: "aleria t0.0.1-alpha-not-production-ready-2-medium",
-  aleria_t_comp2_2_5: "aleria t0.0.1-alpha-not-production-ready-3-base",
-  aleria_t_comp2_l: "aleria t0.0.1-alpha-not-production-ready-3-medium",
+  aleria_th: "aleria th (experimental)",
 };
 
 const UserMenu = ({ user }: { user: User }) => {
@@ -173,77 +166,11 @@ const UserMenu = ({ user }: { user: User }) => {
                 <MenubarSeparator />
 
                 <MenubarItem
-                  onClick={() => setModel("aleria_t_2_5")}
-                  className={cn(model === "aleria_t_2_5" && "text-pink-400")}
+                  onClick={() => setModel("aleria_th")}
+                  className={cn(model === "aleria_th" && "text-pink-400")}
                 >
                   <BadgeAlert size={16} className="mr-1 text-pink-400" />
-                  {models.aleria_t_2_5}
-                </MenubarItem>
-                <MenubarItem
-                  onClick={() => setModel("aleria_t_l")}
-                  className={cn(model === "aleria_t_l" && "text-pink-400")}
-                >
-                  <BadgeAlert size={16} className="mr-1 text-pink-400" />
-                  {models.aleria_t_l}
-                </MenubarItem>
-
-                <MenubarSeparator />
-
-                <MenubarItem
-                  onClick={() => setModel("aleria_t_mega_2_5")}
-                  className={cn(
-                    model === "aleria_t_mega_2_5" && "text-pink-400",
-                  )}
-                >
-                  <BadgeAlert size={16} className="mr-1 text-pink-400" />
-                  {models.aleria_t_mega_2_5}
-                </MenubarItem>
-                <MenubarItem
-                  onClick={() => setModel("aleria_t_mega_l")}
-                  className={cn(model === "aleria_t_mega_l" && "text-pink-400")}
-                >
-                  <BadgeAlert size={16} className="mr-1 text-pink-400" />
-                  {models.aleria_t_mega_l}
-                </MenubarItem>
-
-                <MenubarSeparator />
-
-                <MenubarItem
-                  onClick={() => setModel("aleria_t_comp_2_5")}
-                  className={cn(
-                    model === "aleria_t_comp_2_5" && "text-pink-400",
-                  )}
-                >
-                  <BadgeAlert size={16} className="mr-1 text-pink-400" />
-                  {models.aleria_t_comp_2_5}
-                </MenubarItem>
-                <MenubarItem
-                  onClick={() => setModel("aleria_t_comp_l")}
-                  className={cn(model === "aleria_t_comp_l" && "text-pink-400")}
-                >
-                  <BadgeAlert size={16} className="mr-1 text-pink-400" />
-                  {models.aleria_t_comp_l}
-                </MenubarItem>
-
-                <MenubarSeparator />
-
-                <MenubarItem
-                  onClick={() => setModel("aleria_t_comp2_2_5")}
-                  className={cn(
-                    model === "aleria_t_comp2_2_5" && "text-pink-400",
-                  )}
-                >
-                  <BadgeAlert size={16} className="mr-1 text-pink-400" />
-                  {models.aleria_t_comp2_2_5}
-                </MenubarItem>
-                <MenubarItem
-                  onClick={() => setModel("aleria_t_comp2_l")}
-                  className={cn(
-                    model === "aleria_t_comp2_l" && "text-pink-400",
-                  )}
-                >
-                  <BadgeAlert size={16} className="mr-1 text-pink-400" />
-                  {models.aleria_t_comp2_l}
+                  {models.aleria_th}
                 </MenubarItem>
               </MenubarSubContent>
             </MenubarSub>
