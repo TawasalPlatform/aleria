@@ -17,12 +17,14 @@ export function Upload({
   defaultPath,
   chatId,
   className,
+  labelClassName,
   ...props
 }: ButtonProps & {
   withTitle?: boolean;
   userId: string;
   chatId?: string | undefined;
   defaultPath?: string | undefined | null;
+  labelClassName?: string;
 }) {
   // @ts-expect-error idk how to fix
   const [queue, setQueue] = useState<{ [name]: "uploading" | "uploaded" }>({});
@@ -110,10 +112,13 @@ export function Upload({
         ) : (
           <Label
             htmlFor="dataset"
-            className="flex cursor-pointer items-center gap-2"
+            className={cn(
+              "flex cursor-pointer items-center gap-2",
+              labelClassName,
+            )}
           >
             <UploadIcon size={18} />
-            {withTitle && <p>Upload </p>}
+            {withTitle && <p>upload</p>}
           </Label>
         )}
       </Button>

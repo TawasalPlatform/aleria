@@ -88,6 +88,10 @@ export async function createPlan({
       .where(eq(workspaces.id, workspaceId));
   }
 
+  emit("workspace_updated", {
+    workspaceId,
+  });
+
   const acc = await getChat({
     body: {
       messages,

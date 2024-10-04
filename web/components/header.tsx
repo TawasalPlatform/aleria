@@ -212,7 +212,6 @@ export function Header({
 
   return (
     <header className="bg-background fixed left-0 right-0 top-0 z-50">
-      {/* <Warning /> */}
       <div className="flex w-screen items-center justify-between px-1 md:container md:px-5">
         <Menubar className="space-x-0 rounded-none border-none bg-transparent">
           <MenubarMenu>
@@ -261,7 +260,7 @@ export function Header({
                 return (
                   <MenubarItem key={workspace.id} asChild>
                     <Link
-                      href={`/workspaces/${workspace.id}`}
+                      href={`/workspaces/${workspace.status === "pending" ? "sources/" : ""}${workspace.id}`}
                       className={cn(
                         pathname.startsWith(`/workspaces/${workspace.id}`) &&
                           "text-primary",

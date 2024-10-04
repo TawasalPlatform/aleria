@@ -96,6 +96,14 @@ export function Sources({
               </p>
             </header>
 
+            <Upload
+              size="sm"
+              className="hover:bg-secondary/40 mb-2"
+              labelClassName="justify-start"
+              withTitle
+              userId={userId}
+            />
+
             {docList.length > 0 && (
               <div className="mb-2">
                 <Search />
@@ -103,16 +111,7 @@ export function Sources({
             )}
 
             {!viewOnly && (
-              <section className="mb-2 flex items-center justify-center gap-1">
-                <div className="flex basis-1/2 items-center gap-2">
-                  <Upload
-                    className="border-muted/50 border"
-                    size="default"
-                    withTitle
-                    userId={userId}
-                  />
-                </div>
-
+              <section className="mb-2 items-center justify-center gap-1">
                 <AddLink />
               </section>
             )}

@@ -18,6 +18,7 @@ export default async function WorkspacePage({
   if (workspace?.result) {
     return <WorkspaceResult workspace={workspace} />;
   }
+
   const sources = await getChatDocs(workspaceId);
   const chat = await getChat(workspaceId);
   const messages = await getChatMessages(workspaceId);

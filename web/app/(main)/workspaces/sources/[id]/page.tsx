@@ -21,8 +21,8 @@ export default async function WorkspaceSources({
 
   return (
     <main className="flex h-screen flex-col pt-10">
-      <header className="border-border/50 mb-4 w-full border-b py-4">
-        <h1 className="px-3 text-2xl font-semibold md:container">
+      <header className="mb-4 w-full py-2">
+        <h1 className="text-2xl font-semibold md:container">
           {workspace?.name}
         </h1>
       </header>
