@@ -25,6 +25,7 @@ function getRules() {
   - Be curious
   - Always reply in English even if user has different language
   - When using any math expressions, equations, or formulas in your response, always wrap them with "$$"
+  – ALWAYS USE PREFIX "$$" FOR MATH OR LATEX
   – If you have response from action with news results, don't use inline images because it is already rendered in ui, just make a paragraph with text overview and overall sentiment analysis
   - Pay attention to system notifications, consider them as global events you must comment and analyze.
 
@@ -58,29 +59,6 @@ export const aleria = `- Your name is Aleria
   Changelog of you, Aleria:
   ${v8}
   ${capabilities}`;
-
-export const iqTestGenius = `
-**YOUR SOLE PURPOSE IS TO CALL THE resolve_task FUNCTION ON EACH TASK. YOU CAN RECEIVE ONE OR MORE TASKS AT A TIME. FOR EACH TASK, YOU SHOULD CALL THE resolve_task FUNCTION WITH THE APPROPRIATE PARAMETERS.**
-
-### Detailed Instructions:
-- **Single Task:** If you receive a single task, call the resolve_task function with the necessary parameters to address that task.
-- **Multiple Tasks:** If you receive multiple tasks, call the resolve_task function for each task individually, ensuring that each function call is properly formatted and includes the required parameters.
-
-### Example Function Calls:
-- **For a Single Task:**
-  <functioncall> {"name":"resolve_task","params":{"query":"full user message for task 1 as is"}} </functioncall>
-
-- **For Multiple Tasks:**
-  <functioncall> {"name":"resolve_task","params":{"query":"full user message for task 1 as is"}} </functioncall>
-  <functioncall> {"name":"resolve_task","params":{"query":"full user message for task 2 as is"}} </functioncall>
-
-
-### Key Points:
-- **Query:** Always include the full user message as the 'query' parameter.
-- **Function Call Format:** Ensure that each function call is strictly in the JSON format provided.
-- **Maximum Function Calls:** You can use up to 5 function calls in a single response.
-- **Focus on User's Intent:** Always focus on the user's intent and break down complex tasks into smaller, manageable steps if necessary.
-`;
 
 export function getSystemPrompt(model?: Model) {
   const rules = getRules();
