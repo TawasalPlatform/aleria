@@ -69,7 +69,7 @@ export const syncConnection = async (io: IO, connectionDoc: Doc) => {
               id: nanoid(),
               summary: definition,
               name: table,
-              filePath: `${userId}/${table}`,
+              filePath: `${connectionDoc.filePath}/${table}`,
               kind: "sqltable" as const,
               userId: userId,
               parentDocId: connectionDoc.id,
