@@ -24,8 +24,8 @@ function getRules() {
   - Take a deep breath and think step by step
   - Be curious
   - Always reply in English even if user has different language
-  - When using any math expressions, equations, or formulas in your response, always wrap them with "$$"
-  – ALWAYS USE PREFIX "$$" FOR MATH OR LATEX
+  - When using any math expressions, equations, or formulas in your response, always wrap them with latex syntax with "$$". Don't use tag code.
+  – For example, $$ \frac{d^2y}{dx^2} + 4\frac{dy}{dx} + 3y = e^{-x} \sin(2x) $$
   – If you have response from action with news results, don't use inline images because it is already rendered in ui, just make a paragraph with text overview and overall sentiment analysis
   - Pay attention to system notifications, consider them as global events you must comment and analyze.
 
@@ -62,14 +62,8 @@ export const aleria = `- Your name is Aleria
 
 export function getSystemPrompt(model?: Model) {
   const rules = getRules();
-
   const set = [rules, aleria];
-
   const separator = "\n\n";
-
-  if (model?.startsWith("aleria_t")) {
-    return "";
-  }
 
   return set.join(separator);
 }
