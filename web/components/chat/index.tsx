@@ -118,12 +118,13 @@ export function Chat({
     e.preventDefault();
     if (textareaRef.current) {
       const message = textareaRef.current.value;
+      if (message) {
+        scrollToEnd();
 
-      scrollToEnd();
-
-      handleSubmit(message);
-      textareaRef.current.value = "";
-      textareaRef.current.style.height = "auto";
+        handleSubmit(message);
+        textareaRef.current.value = "";
+        textareaRef.current.style.height = "auto";
+      }
     }
   }
 
@@ -283,7 +284,7 @@ export function Chat({
                       ))}
                     </div>
                   )}
-                  <div className="flex w-full items-end">
+                  <div className="flex w-full items-end pr-0.5">
                     <Attach update={setAttachments} />
 
                     <AutoTextarea
@@ -311,10 +312,10 @@ export function Chat({
                       <Button
                         type="submit"
                         size="icon"
-                        className="text-primary-foreground mb-1 shrink-0 rounded-full pl-0.5"
+                        className="text-primary-foreground mb-1.5 h-9 w-9 shrink-0 rounded-full pl-0.5"
                         disabled={isEditing}
                       >
-                        <ChevronRight size={26} />
+                        <ChevronRight size={24} />
                       </Button>
                     )}
                   </div>

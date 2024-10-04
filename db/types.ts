@@ -19,6 +19,11 @@ import {
 export type Menu = "workspaces" | "dataroom" | "calendar" | "notes" | "books";
 
 export type User = Omit<typeof users.$inferSelect, "password">;
+
+export type UserWithRoles = User & {
+  roles: string[];
+};
+
 export type Chat = typeof chats.$inferInsert;
 
 export type Role = "system" | "user" | "assistant" | "tool";

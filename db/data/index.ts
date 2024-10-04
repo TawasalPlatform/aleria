@@ -3,6 +3,7 @@ export * from "./books";
 export * from "./calendars";
 export * from "./chats";
 export * from "./docs";
+export * from "./domains";
 export * from "./messages";
 export * from "./teams";
 export * from "./users";

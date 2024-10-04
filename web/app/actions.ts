@@ -11,11 +11,13 @@ import {
   chats,
   db,
   findChats,
+  getUserRoles,
   getWorkspaces,
   Model,
   nanoid,
   userSettings,
   usersToChats,
+  UserWithRoles,
 } from "@aleria/db";
 import { and, desc, eq } from "drizzle-orm";
 import { sortBy } from "lodash";
@@ -23,11 +25,12 @@ import { sortBy } from "lodash";
 import { uploadObjectFile } from "@aleria/jobs/src/minio";
 import { redirect } from "next/navigation";
 
-export async function getMe() {
+export async function getMe(): Promise<UserWithRoles> {
   const user = (await auth())?.user;
 
   if (user) {
-    return user;
+    const roles = await getUserRoles(user.id);
+    return { ...user, roles: roles?.map((role) => role.role) };
   } else {
     redirect("/auth/sign-in");
   }

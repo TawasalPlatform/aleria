@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS "domains" (
+	"name" text PRIMARY KEY NOT NULL
+);

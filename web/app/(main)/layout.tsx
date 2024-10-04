@@ -10,6 +10,7 @@ export default async function MainLayout({ children }: PropsWithChildren) {
   const user = await getMe();
   const workspaces = await getWorkspacesList();
   const books = await getBooksList();
+
   const menus = (
     await db.query.userSettings.findFirst({
       where: eq(userSettings.userId, user.id),

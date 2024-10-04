@@ -19,7 +19,7 @@ import { useModel } from "@/lib/model-context";
 import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
 import aleria from "@/public/aleria.svg";
-import { Book, Menu, Model, User, Workspace } from "@aleria/db";
+import { Book, Menu, Model, UserWithRoles, Workspace } from "@aleria/db";
 import {
   BadgeAlert,
   BadgeCheck,
@@ -65,7 +65,7 @@ const models: Record<Partial<Model>, string> = {
   aleria_th: "aleria th (experimental)",
 };
 
-const UserMenu = ({ user }: { user: User }) => {
+const UserMenu = ({ user }: { user: UserWithRoles }) => {
   const { setTheme } = useTheme();
   const { model, setModel } = useModel();
   const [logout, isLoading] = useServerAction<void, void>(signOut);
@@ -122,7 +122,8 @@ const UserMenu = ({ user }: { user: User }) => {
           </MenubarSubContent>
         </MenubarSub>
         <MenubarSeparator />
-        {whitelist.includes(user.email) && (
+        {(whitelist.includes(user.email) ||
+          user.roles.includes("model_selector")) && (
           <>
             <MenubarSub>
               <MenubarSubTrigger>
@@ -205,7 +206,7 @@ export function Header({
 }: {
   workspaces: Workspace[];
   books: Book[];
-  user: User;
+  user: UserWithRoles;
   menus: Menu[];
 }) {
   const pathname = usePathname();
@@ -307,7 +308,7 @@ export function Header({
               <Link href="/notes">notes</Link>
             </MenubarLabel>
           </MenubarMenu>
-          {whitelist.includes(user.email) && (
+          {(whitelist.includes(user.email) || user.roles.includes("books")) && (
             <MenubarMenu>
               <MenubarTrigger
                 className={cn(

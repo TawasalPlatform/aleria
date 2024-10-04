@@ -6,6 +6,7 @@ import { signIn as _signIn, signOut as _signOut } from "@/auth";
 import logger from "@/lib/logger";
 import {
   db,
+  getDomains,
   getUserByEmail,
   User,
   userRoles,
@@ -100,7 +101,9 @@ export async function signUp(
     return { status: "error", message: "email already registered" };
   }
 
-  if (!domainWhitelist.includes(domain)) {
+  const domains = (await getDomains()).concat(domainWhitelist);
+
+  if (!domains.includes(domain)) {
     const [user] = await db
       .insert(users)
       .values({ email, password: hash })
