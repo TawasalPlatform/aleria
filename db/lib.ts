@@ -1,8 +1,8 @@
 // this should be a separate npm package named "common" - we have a lot of ts functions we reuse across repo, for now its here
 
-import { RealModel } from "./types";
+import { Model } from "./types";
 
-const models: Record<RealModel, { url: string; name: string }> = {
+const models: Record<Model, { url: string; name: string }> = {
   aleria: { url: process.env.API_URL!, name: "aleria" },
   qwen2_5: {
     url: `https://api.r.aleria.cloud`,
@@ -11,6 +11,10 @@ const models: Record<RealModel, { url: string; name: string }> = {
   llama: {
     url: `https://api.w.aleria.cloud`,
     name: "meta-llama/Llama-3.1-405B-Instruct-FP8",
+  },
+  aleria_th: {
+    url: `https://api.th.aleria.cloud`,
+    name: "aleria_th",
   },
 };
 
@@ -23,7 +27,7 @@ interface Message {
 
 interface CompletionRequest {
   messages: Message[];
-  model: RealModel;
+  model: Model;
   max_tokens?: number;
   temperature?: number;
   top_p?: number;
