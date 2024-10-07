@@ -11,6 +11,7 @@ services:
       - POSTGRES_PASSWORD=${DB_PASS}
       - POSTGRES_DB=${DB_NAME}
       - max_connections=1000
+    shm_size: '2gb'
     volumes:
       - db_data:/var/lib/postgresql/data
     networks:
@@ -152,6 +153,7 @@ services:
       - POSTGRES_USER=${TRIGGER_POSTGRES_USER}
       - POSTGRES_PASSWORD=${TRIGGER_POSTGRES_PASSWORD}
       - POSTGRES_DB=${TRIGGER_POSTGRES_DB}
+    shm_size: '2gb'
     volumes:
       - triggerdotdev_data:/var/lib/postgresql/data
     networks:
@@ -167,6 +169,7 @@ services:
       - 127.0.0.1:8123:8123
     env_file:
       - .env
+    shm_size: '2gb'
     volumes:
       - clickhouse_data:/var/lib/clickhouse
       - ./users.xml:/etc/clickhouse-server/users.d/default.xml
@@ -182,6 +185,7 @@ services:
       - .env
     ports:
       - 127.0.0.1:9001:9001
+    shm_size: '2gb'
     volumes:
       - minio_data:/data
     networks:
