@@ -60,6 +60,7 @@ export type DocKind = (typeof docKind.enumValues)[number];
 export type ChatKind = (typeof chatKind.enumValues)[number];
 export type WorkspaceStatus = (typeof workspaceStatus.enumValues)[number];
 
+// fix: remove last shit
 export type Model = "aleria" | "llama" | "qwen2_5" | "aleria_th";
 
 export type ExtendedMessage = Message & {

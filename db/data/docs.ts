@@ -400,6 +400,26 @@ export async function getDocsByVector(
   }
 }
 
+export async function getDocsByVectorWithoutMetadata(
+  embedding: any,
+  allDocIDs: string[] | undefined,
+) {
+  try {
+    return await db
+      .select({
+        rawData: docs.rawData,
+      })
+      .from(docs)
+      .orderBy(
+        embedding ? cosineDistance(docs.embedding, embedding.data) : docs.id,
+      )
+      .where(and(inArray(docs.id, allDocIDs!), eq(docs.archived, false)))
+      .limit(5);
+  } catch (err) {
+    console.log("error embedding search:", err);
+  }
+}
+
 export async function addChatDocs(chatId: string, docId: string) {
   try {
     await db.insert(docsToChats).values({

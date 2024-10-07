@@ -21,6 +21,7 @@ const baseUrl: Record<Model, string> = {
   aleria: process.env.API_URL!,
   qwen2_5: `https://api.r.aleria.cloud`,
   llama: `https://api.w.aleria.cloud`,
+  // fix: remove this shit
   aleria_th: "https://api.th.aleria.cloud",
 };
 
@@ -76,6 +77,7 @@ function getOptionsByModel(model: Model, body: any, userId?: string) {
     };
   }
 
+  // fix: remove this shit
   if (model === "aleria_th") {
     return {
       ...base,

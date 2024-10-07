@@ -1,3 +1,4 @@
+import { aleriaThSystemPrompt } from "@aleria/actions/src/th";
 import { Model } from "@aleria/db";
 import { format } from "date-fns";
 
@@ -66,6 +67,11 @@ export function getSystemPrompt(model?: Model) {
   const rules = getRules();
   const set = [rules, aleria];
   const separator = "\n\n";
+
+  // fix: remove this shit
+  if (model === "aleria_th") {
+    return [aleriaThSystemPrompt].join(separator);
+  }
 
   return set.join(separator);
 }

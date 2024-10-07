@@ -62,6 +62,7 @@ const models: Record<Partial<Model>, string> = {
   aleria: "aleria",
   qwen2_5: "aleria medium",
   llama: "aleria big (experimental)",
+  // fix: remove this shit
   aleria_th: "aleria th (experimental)",
 };
 

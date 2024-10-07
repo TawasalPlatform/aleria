@@ -19,6 +19,7 @@ import { retrieve } from "@aleria/actions/src/retrieve";
 import { search } from "@aleria/actions/src/search";
 import { sql_query } from "@aleria/actions/src/sql_query";
 import { start_recording } from "@aleria/actions/src/start_recording";
+import { retrieve_answer_from_dataset } from "@aleria/actions/src/th/retrieve_answer_from_dataset";
 import { vision } from "@aleria/actions/src/vision";
 import { wolfram } from "@aleria/actions/src/wolfram";
 import { create_workspace } from "@aleria/actions/src/workspaces/create_workspace";
@@ -50,6 +51,7 @@ const actions = {
   generate_chart,
   vision,
   create_workspace,
+  retrieve_answer_from_dataset,
 } as const;
 
 export type Action = keyof typeof actions;

@@ -12,6 +12,7 @@ const models: Record<Model, { url: string; name: string }> = {
     url: `https://api.w.aleria.cloud`,
     name: "meta-llama/Llama-3.1-405B-Instruct-FP8",
   },
+  // fix: remove this shit
   aleria_th: {
     url: `https://api.th.aleria.cloud`,
     name: "aleria_th",

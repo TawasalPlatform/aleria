@@ -4,6 +4,7 @@ import { getCalendarActionsPrompt } from "@aleria/actions/src/calendar";
 import { getDataroomActionsPrompt } from "@aleria/actions/src/dataroom";
 import { getNotesActionPrompt } from "@aleria/actions/src/notes";
 import { getSystemPrompt } from "@aleria/actions/src/system";
+import { getThActionsPrompt } from "@aleria/actions/src/th";
 import { getWorkspaceActionPrompt } from "@aleria/actions/src/workspaces";
 import type { ChatKind, Model } from "@aleria/db";
 
@@ -31,15 +32,22 @@ const appsActionsPrompts = {
   default: getActionsSystemPrompt,
 };
 
-async function getActionsByApp({
+async function getActionsByAppOrModel({
   userId,
   chatKind = null,
   chatId = null,
+  model,
 }: {
   userId: string;
   chatKind?: ChatKind | null;
   chatId?: string | null;
+  model: Model;
 }) {
+  // fix: remove this shit
+  if (model === "aleria_th") {
+    return getThActionsPrompt();
+  }
+
   if (chatId && chatKind) {
     return await appsActionsPrompts[chatKind](chatId);
   }
@@ -69,7 +77,7 @@ export async function getMessagesByChatKind(req: BaseRequest) {
 
   const actions = {
     role: "system",
-    content: await getActionsByApp({ userId, chatKind, chatId }),
+    content: await getActionsByAppOrModel({ userId, chatKind, chatId, model }),
   };
 
   const system = {
