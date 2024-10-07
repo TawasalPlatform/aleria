@@ -22,7 +22,7 @@ const models: Record<Model, { url: string; name: string }> = {
 type Role = "system" | "user" | "assistant" | "tool";
 
 interface Message {
-  role: Role;
+  role: string;
   content: string | null;
 }
 

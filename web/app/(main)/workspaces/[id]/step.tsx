@@ -1,6 +1,6 @@
 "use client";
 
-import { Dispatch, SetStateAction, useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import {
   Collapsible,
@@ -10,14 +10,15 @@ import {
 
 import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { cn } from "@/lib/utils";
-import {
-  DbOrGeneratedStep,
-  WorkspaceWithSteps,
-  type GeneratedStep,
-} from "@aleria/db";
+import { WorkspaceWithSteps, type GeneratedStep } from "@aleria/db";
 import { Check, ChevronDown, ChevronUp, Pen, X } from "lucide-react";
 
-import { deleteStep, editStep } from "@/app/(main)/workspaces/actions";
+import {
+  deleteStep,
+  editStep,
+  setSteps,
+} from "@/app/(main)/workspaces/actions";
+
 import { Alert } from "@/components/chat/alert";
 import { Button } from "@/components/ui/button";
 import { useDrag, useDrop } from "react-dnd";
@@ -26,7 +27,6 @@ export function StepCollapsible({
   details,
   name,
   index,
-  setSteps,
   workspace,
   isStreaming,
   stepId,
@@ -36,7 +36,6 @@ export function StepCollapsible({
   index: number;
   workspace: WorkspaceWithSteps;
   isStreaming: boolean;
-  setSteps?: Dispatch<SetStateAction<DbOrGeneratedStep[]>>;
 }) {
   const [open, setOpen] = useState(false);
   const [isEditing, setIsEditing] = useState<boolean>(false);
@@ -44,20 +43,20 @@ export function StepCollapsible({
   const ref = useRef<HTMLButtonElement>(null);
 
   const moveRow = useCallback(
-    (dragIndex: number, hoverIndex: number) => {
-      setSteps &&
-        setSteps((oldSteps) => {
-          if (!oldSteps) return oldSteps;
+    async (dragIndex: number, hoverIndex: number) => {
+      const oldSteps = workspace.steps;
+      if (!oldSteps) return oldSteps;
 
-          const newSteps = [...oldSteps];
+      const newSteps = [...oldSteps];
 
-          const draggedItem = newSteps.splice(dragIndex, 1)[0];
+      const draggedItem = newSteps.splice(dragIndex, 1)[0];
 
-          newSteps.splice(hoverIndex, 0, draggedItem);
-          return newSteps;
-        });
+      newSteps.splice(hoverIndex, 0, draggedItem);
+      const newOrder = newSteps.map((step, i) => ({ ...step, order: i + 1 }));
+
+      await setSteps(workspace.id, newOrder);
     },
-    [setSteps],
+    [workspace.id, workspace.steps],
   );
 
   const [, drop] = useDrop<{ index: number }>({
@@ -69,7 +68,7 @@ export function StepCollapsible({
       };
     },
 
-    hover(item, monitor) {
+    drop(item, monitor) {
       if (!ref.current) {
         return;
       }

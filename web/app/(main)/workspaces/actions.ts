@@ -3,6 +3,8 @@
 import {
   chats,
   db,
+  generateCompletion,
+  Step,
   steps,
   usersToChats,
   workspaces,
@@ -12,7 +14,6 @@ import {
 import logger from "@/lib/logger";
 
 import { getMe } from "@/app/actions";
-import { generateCompletion } from "@/lib/generate-completion";
 import { count, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -86,7 +87,7 @@ export async function createWorkspace(formData: FormData) {
         },
       ];
 
-      const title = await generateCompletion(messages, 0.1, 1000);
+      const title = await generateCompletion({ messages, model: "qwen2_5" });
 
       const [workspace] = await tx
         .insert(workspaces)
@@ -151,6 +152,21 @@ export async function addStep(workspaceId: string) {
     revalidatePath(`/workspaces/${workspaceId}`);
   } catch (error) {
     logger.error("error while adding step: ", { error });
+    throw error;
+  }
+}
+
+export async function setSteps(workspaceId: string, newSteps: Step[]) {
+  try {
+    await db.transaction(async (tx) => {
+      await tx.delete(steps).where(eq(steps.workspaceId, workspaceId));
+
+      await tx.insert(steps).values(newSteps);
+    });
+
+    revalidatePath(`/workspaces/${workspaceId}`);
+  } catch (error) {
+    logger.error("error while moving step: ", { error });
     throw error;
   }
 }
