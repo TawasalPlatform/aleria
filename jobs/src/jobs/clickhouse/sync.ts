@@ -47,6 +47,7 @@ export const syncConnection = async (io: IO, connectionDoc: Doc) => {
               eq(docs.kind, "sqltable"),
               eq(docs.userId, userId!),
               eq(docs.parentDocId, connectionDoc.id),
+              eq(docs.archived, false),
             ),
           }),
       );
