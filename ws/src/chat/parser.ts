@@ -29,7 +29,7 @@ function getOptionsByModel(
   model: Model,
   body: Body,
   userId: string,
-  chatId?: string,
+  chatId: string | null,
 ) {
   const base = {
     method: "POST",
@@ -113,7 +113,7 @@ export async function get({
   body: Body;
   model: Model;
   userId?: string;
-  chatId?: string;
+  chatId: string | null;
   cbs?: Callbacks;
 }) {
   const url = `${baseUrl[model] || process.env.API_URL!}/v1/chat/completions`;
