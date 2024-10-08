@@ -30,6 +30,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import path from "path";
 import { useState } from "react";
 import { useDrag, useDrop } from "react-dnd";
@@ -234,6 +235,7 @@ function File({ node, chatId, userId, preview, active }: Props) {
 
 function Folder({ node, chatId, userId, preview, active }: Props) {
   const { doc } = node;
+  const params = useParams();
 
   const [open, setOpen] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState<boolean>(false);
@@ -293,10 +295,15 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
   );
 
   function invite() {
-    copyToClipboard(window.location.href + "/" + doc.id + "/join");
+    const inviteLink = params?.id
+      ? window.location.href + "/join"
+      : window.location.href + "/" + doc.id + "/join";
+    copyToClipboard(inviteLink);
 
     toast.success("link copied");
   }
+
+  const isShared = userId !== doc.userId;
 
   return (
     doc.name && (

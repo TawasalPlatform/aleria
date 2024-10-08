@@ -12,7 +12,7 @@ import { Chat, User } from "@aleria/db";
 import { groupBy } from "lodash";
 import { Check, Pen, Plus, Star, StarOff, UserPlus2, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { changeName, deleteChat, repinChat } from "./actions";
@@ -43,6 +43,7 @@ function Item({
   userId: string;
 }) {
   const [edit, setEdit] = useState(false);
+  const params = useParams();
 
   function updateName(formData: FormData) {
     const name = formData.get("name") as string;
@@ -52,7 +53,10 @@ function Item({
   }
 
   function invite() {
-    copyToClipboard(window.location.href + "/join");
+    const inviteLink = params?.id
+      ? window.location.href + "/join"
+      : window.location.href + "/" + chat.id + "/join";
+    copyToClipboard(inviteLink);
 
     toast.success("link copied");
   }
