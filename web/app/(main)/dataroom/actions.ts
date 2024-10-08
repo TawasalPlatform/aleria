@@ -106,7 +106,7 @@ export async function getFileContent(userId: string, fileName: string) {
 }
 
 export async function createNewFolder(
-  userId: string, 
+  userId: string,
   chatId: string | undefined,
   path?: string | null,
 ) {
@@ -273,7 +273,7 @@ export async function moveDirectory(
 ) {
   try {
     if (userId) {
-      await queries.moveFolder(docId, `${userId}/${filePath}`, userId);
+      await queries.moveFolder(docId, filePath, userId);
     }
     if (chatId) {
       await revalidateDataroomApp(chatId);

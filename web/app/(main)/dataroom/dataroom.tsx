@@ -154,7 +154,6 @@ export function Dataroom({ docList, chatId, userId }: Props) {
             {transformToHierarchy(
               filteredDocs().map((doc) => ({
                 ...doc,
-                filePath: doc.filePath.split("/").slice(1).join("/"),
               })),
             ).map((node, index) => (
               <SourceList

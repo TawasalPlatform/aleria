@@ -1,7 +1,8 @@
 import path from "path";
 
-import { and, desc, eq, inArray, ne, or } from "drizzle-orm";
+import { and, desc, eq, inArray, like, ne, or } from "drizzle-orm";
 import { sql } from "drizzle-orm/sql/sql";
+import { flatten } from "lodash";
 import { cosineDistance } from "pgvector/drizzle-orm";
 import { db, docs, docsToChats, usersToChats, type StrippedDoc } from "..";
 
@@ -93,7 +94,16 @@ export async function getUserDocs(
         .where(eq(usersToChats.userId, userId))
     ).map(({ docs }) => docs);
 
-    return [...userDocs, ...joinedDocs];
+    if (joinedDocs.length > 0) {
+      const allSharedDocs = await Promise.all(
+        joinedDocs.map(async ({ id }) => {
+          return getAppDocs(id);
+        }),
+      );
+      return [...userDocs, ...(flatten(allSharedDocs) || [])];
+    }
+
+    return [...userDocs];
   } else {
     return [];
   }
@@ -105,11 +115,15 @@ export async function getAppDocs(appId: string): Promise<StrippedDoc[]> {
   });
 
   if (parentDoc?.userId) {
-    const allDocs = await db.query.docs.findMany({
+    return await db.query.docs.findMany({
       where: and(
         eq(docs.userId, parentDoc.userId),
         ne(docs.kind, "chunk"),
         eq(docs.archived, false),
+        or(
+          like(docs.filePath, `${parentDoc?.filePath}/%`),
+          eq(docs.id, parentDoc.id),
+        ),
       ),
       orderBy: desc(docs.createdAt),
       columns: {
@@ -117,11 +131,6 @@ export async function getAppDocs(appId: string): Promise<StrippedDoc[]> {
         link: false,
       },
     });
-
-    return allDocs.filter(
-      (doc) =>
-        doc.id === appId || doc?.filePath.startsWith(`${parentDoc?.filePath}/`),
-    );
   } else return [];
 }
 
