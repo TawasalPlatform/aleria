@@ -85,7 +85,6 @@ export function Dataroom({ docList, chatId, userId }: Props) {
   ];
 
   const paths = chat?.id ? [...basePath, { title: chat.name! }] : basePath;
-
   return (
     <TriggerProvider
       publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}

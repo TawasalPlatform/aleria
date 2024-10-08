@@ -8,6 +8,7 @@ import {
 } from "@/app/(main)/dataroom/actions";
 import { Icon } from "@/app/(main)/dataroom/doc-icon";
 import { Alert } from "@/components/chat/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import {
@@ -364,7 +365,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                 </Link>
 
                 <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
-                  {!preview && (
+                  {!preview && !isShared && (
                     <Button
                       size="icon"
                       variant="ghost"
@@ -399,6 +400,12 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                         await deleteDocument(doc.id, chatId, userId)
                       }
                     />
+                  )}
+
+                  {!preview && isShared && (
+                    <Badge className="ml-1 font-normal" variant="outline">
+                      shared
+                    </Badge>
                   )}
 
                   {active && chatId && (

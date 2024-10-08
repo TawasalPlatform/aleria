@@ -3,7 +3,7 @@ import path from "path";
 import { and, desc, eq, inArray, ne, or } from "drizzle-orm";
 import { sql } from "drizzle-orm/sql/sql";
 import { cosineDistance } from "pgvector/drizzle-orm";
-import { db, docs, docsToChats, type StrippedDoc } from "..";
+import { db, docs, docsToChats, usersToChats, type StrippedDoc } from "..";
 
 export async function getChatDocs(
   chatId: string | undefined | null,
@@ -73,7 +73,7 @@ export async function getUserDocs(
   userId: string | undefined,
 ): Promise<StrippedDoc[]> {
   if (userId) {
-    return await db.query.docs.findMany({
+    const userDocs = await db.query.docs.findMany({
       where: and(
         eq(docs.userId, userId),
         ne(docs.kind, "chunk"),
@@ -84,6 +84,16 @@ export async function getUserDocs(
         embedding: false,
       },
     });
+
+    const joinedDocs = (
+      await db
+        .select({ docs })
+        .from(usersToChats)
+        .innerJoin(docs, eq(docs.id, usersToChats.chatId))
+        .where(eq(usersToChats.userId, userId))
+    ).map(({ docs }) => docs);
+
+    return [...userDocs, ...joinedDocs];
   } else {
     return [];
   }
