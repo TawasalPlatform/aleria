@@ -169,11 +169,15 @@ export async function getAppDocIds(appId: string) {
   });
 
   if (parentDoc?.userId) {
-    const allDocs = await db.query.docs.findMany({
+    return await db.query.docs.findMany({
       where: and(
         eq(docs.userId, parentDoc.userId),
         ne(docs.kind, "folder"),
         eq(docs.archived, false),
+        or(
+          like(docs.filePath, `${parentDoc?.filePath}/%`),
+          eq(docs.id, parentDoc.id),
+        ),
       ),
       orderBy: desc(docs.createdAt),
       columns: {
@@ -181,11 +185,6 @@ export async function getAppDocIds(appId: string) {
         filePath: true,
       },
     });
-
-    return allDocs.filter(
-      (doc) =>
-        doc.id === appId || doc?.filePath.startsWith(`${parentDoc?.filePath}/`),
-    );
   } else return [];
 }
 
