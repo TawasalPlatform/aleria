@@ -106,28 +106,29 @@ export async function getFileContent(userId: string, fileName: string) {
 }
 
 export async function createNewFolder(
-  userId: string,
+  userId: string, 
   chatId: string | undefined,
   path?: string | null,
 ) {
   try {
     const id = nanoid(7);
 
-    const foldersCount = await db
+    const [foldersCount] = await db
       .select({ count: count() })
       .from(docs)
       .where(
         and(
           eq(docs.userId, userId),
           eq(docs.kind, "folder"),
+          ne(docs.archived, true),
           like(docs.name, "new folder%"),
         ),
       );
 
     const folderName =
-      foldersCount[0].count === 0
+      foldersCount.count === 0
         ? "new folder"
-        : `new folder ${foldersCount[0].count}`;
+        : `new folder ${foldersCount.count}`;
 
     const folderPath = path
       ? `${path}/${folderName}`
