@@ -37,7 +37,7 @@ function onConnection(socket: SocketClient) {
   const user = socket.data.user;
   const ulogger = socket.data.logger as Logger;
 
-  ulogger.log(`user connected`, user);
+  ulogger.log(`user connected`, { ...user, password: null });
 
   socket.on("message_edited", onMessageEdited(user, ulogger, socket));
   socket.on("message_reload", onMessageReload(user, ulogger, socket));
