@@ -25,11 +25,17 @@ const baseUrl: Record<Model, string> = {
   aleria_th: "https://api.th.aleria.cloud",
 };
 
-function getOptionsByModel(model: Model, body: any, userId?: string) {
+function getOptionsByModel(
+  model: Model,
+  body: Body,
+  userId: string,
+  chatId?: string,
+) {
   const base = {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "x-aleria-cache-id": userId + (chatId ? `_${chatId}` : ""),
     },
     body,
   };
@@ -102,11 +108,13 @@ export async function get({
   cbs,
   model,
   userId,
+  chatId,
 }: {
   body: Body;
-  userId?: string;
-  cbs?: Callbacks;
   model: Model;
+  userId?: string;
+  chatId?: string;
+  cbs?: Callbacks;
 }) {
   const url = `${baseUrl[model] || process.env.API_URL!}/v1/chat/completions`;
 
@@ -114,7 +122,10 @@ export async function get({
     logger.debug(`fetching ${url} with body `, body);
 
     const controller = new AbortController();
-    const options = getOptionsByModel(model, body, userId);
+    const options = getOptionsByModel(model, body, userId!, chatId);
+
+    console.log({ options });
+
     const response = await fetch(url, {
       signal: controller.signal,
       ...options,

@@ -152,6 +152,7 @@ export async function sendMessage(request: Request) {
       max_tokens: 8192,
       stream: true,
     },
+    chatId,
     userId: user.id,
     model,
     cbs: {
