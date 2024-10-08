@@ -20,10 +20,10 @@ export const replaceHistory = async (
   }
 
   for (const message of history) {
-    const { role, content, userId, teamId, forwardedFromChatId } = message;
+    const { role, content, userId, teamId, forwardedFromChatId, id } = message;
 
     await db.insert(messages).values({
-      id: nanoid(),
+      id,
       chatId,
       userId,
       teamId,
