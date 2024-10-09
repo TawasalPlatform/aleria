@@ -367,6 +367,15 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                 </Link>
 
                 <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
+                  {isShared && (
+                    <Badge
+                      className="mx-1 font-normal md:visible"
+                      variant="outline"
+                    >
+                      shared
+                    </Badge>
+                  )}
+
                   {!preview && !isShared && (
                     <Button
                       size="icon"
@@ -377,16 +386,18 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                       <UserPlus2 size={16} />
                     </Button>
                   )}
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                    onClick={() => setIsEditing(true)}
-                  >
-                    <Pen size={14} />
-                  </Button>
+                  {!isShared && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                      onClick={() => setIsEditing(true)}
+                    >
+                      <Pen size={14} />
+                    </Button>
+                  )}
 
-                  {!preview && (
+                  {!preview && !isShared && (
                     <Alert
                       btn={
                         <Button
@@ -402,12 +413,6 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                         await deleteDocument(doc.id, chatId, userId)
                       }
                     />
-                  )}
-
-                  {!preview && isShared && (
-                    <Badge className="ml-1 font-normal" variant="outline">
-                      shared
-                    </Badge>
                   )}
 
                   {active && chatId && (

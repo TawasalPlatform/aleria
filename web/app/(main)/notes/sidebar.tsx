@@ -106,22 +106,31 @@ function Item({
             {chat.name}
           </Link>
           <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
-            <Button
-              size="icon"
-              variant="ghost"
-              className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-              onClick={() => setEdit(true)}
-            >
-              <Pen size={14} />
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
-              onClick={() => chat.id && deleteChat(chat.id, userId)}
-            >
-              <X size={18} />
-            </Button>
+            {isShared && (
+              <Badge className="ml-1 font-normal md:visible" variant="outline">
+                shared
+              </Badge>
+            )}
+            {!isShared && (
+              <Button
+                size="icon"
+                variant="ghost"
+                className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                onClick={() => setEdit(true)}
+              >
+                <Pen size={14} />
+              </Button>
+            )}
+            {!isShared && (
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
+                onClick={() => chat.id && deleteChat(chat.id, userId)}
+              >
+                <X size={18} />
+              </Button>
+            )}
             {!isShared && (
               <Button
                 size="icon"
@@ -141,11 +150,6 @@ function Item({
               >
                 <UserPlus2 size={16} />
               </Button>
-            )}
-            {isShared && (
-              <Badge className="ml-1 font-normal" variant="outline">
-                shared
-              </Badge>
             )}
           </div>
         </div>
