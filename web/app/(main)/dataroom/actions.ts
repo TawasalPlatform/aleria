@@ -252,10 +252,9 @@ export async function moveDocument(
   docId: string,
   filePath: string,
   chatId: string | undefined,
-  userId: string | undefined,
 ) {
   try {
-    await moveDoc(docId, `${userId}/${filePath}`);
+    await moveDoc(docId, filePath);
     if (chatId) {
       await revalidateDataroomApp(chatId);
     }

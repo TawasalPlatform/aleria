@@ -284,7 +284,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
         if (item.doc.kind === "folder") {
           moveDirectory(item.doc.id, doc.filePath, chatId, userId);
         } else {
-          moveDocument(item.doc.id, doc.filePath, chatId, userId);
+          moveDocument(item.doc.id, doc.filePath, chatId);
         }
         setOpen(true);
       },
