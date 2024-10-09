@@ -160,11 +160,11 @@ export async function getChatsList(limit?: number) {
   }
 }
 
-export async function getWorkspacesList(limit?: number) {
+export async function getWorkspacesList() {
   const user = await getMe();
 
   try {
-    const workspaceList = await getWorkspaces(user.id, limit);
+    const workspaceList = await getWorkspaces(user.id);
 
     return workspaceList;
   } catch (error) {
