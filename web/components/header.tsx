@@ -19,7 +19,13 @@ import { useModel } from "@/lib/model-context";
 import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
 import aleria from "@/public/aleria.svg";
-import { Book, Menu, Model, UserWithRoles, Workspace } from "@aleria/db";
+import {
+  Book,
+  ExtendedWorkspace,
+  Menu,
+  Model,
+  UserWithRoles,
+} from "@aleria/db";
 import {
   BadgeAlert,
   BadgeCheck,
@@ -41,6 +47,7 @@ import { useTheme } from "next-themes";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Badge } from "./ui/badge";
 // import { Warning } from "../components/chat/warning";
 
 export const pendingBadge = (
@@ -205,7 +212,7 @@ export function Header({
   books,
   user,
 }: {
-  workspaces: Workspace[];
+  workspaces: ExtendedWorkspace[];
   books: Book[];
   user: UserWithRoles;
   menus: Menu[];
@@ -258,6 +265,7 @@ export function Header({
                 const icon = workspace.status
                   ? IconByStatus[workspace.status]
                   : null;
+                const isShared = user.id !== workspace?.userId;
 
                 return (
                   <MenubarItem key={workspace.id} asChild>
@@ -266,10 +274,21 @@ export function Header({
                       className={cn(
                         pathname.startsWith(`/workspaces/${workspace.id}`) &&
                           "text-primary",
+                        "flex items-center justify-between",
                       )}
                     >
-                      <span className="mr-3 text-center">{icon}</span>
-                      {workspace.name}
+                      <div className="flex items-center">
+                        <span className="mr-3 text-center">{icon}</span>
+                        {workspace.name}
+                      </div>
+                      {isShared && (
+                        <Badge
+                          className="mx-1 flex justify-end font-normal md:visible"
+                          variant="outline"
+                        >
+                          shared
+                        </Badge>
+                      )}
                     </Link>
                   </MenubarItem>
                 );

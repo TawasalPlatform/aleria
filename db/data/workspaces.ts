@@ -1,19 +1,20 @@
 import { desc, eq } from "drizzle-orm";
-import { db, steps, usersToChats, workspaces } from "..";
+import { chats, db, steps, usersToChats, workspaces } from "..";
 
-export const getWorkspaces = async (userId: string, limit?: number) => {
-  const query = db
-    .select({ workspaces })
-    .from(usersToChats)
-    .where(eq(usersToChats.userId, userId))
-    .innerJoin(workspaces, eq(workspaces.id, usersToChats.chatId))
-    .orderBy(desc(workspaces.createdAt));
+export const getWorkspaces = async (userId: string) => {
+  const userWorkspaces = (
+    await db
+      .select({ workspaces, userId: chats.userId })
+      .from(usersToChats)
+      .where(eq(usersToChats.userId, userId))
+      .innerJoin(workspaces, eq(workspaces.id, usersToChats.chatId))
+      .innerJoin(chats, eq(chats.id, usersToChats.chatId))
+      .orderBy(desc(workspaces.createdAt))
+  ).map(({ workspaces, userId }) => {
+    return { ...workspaces, userId };
+  });
 
-  if (limit) {
-    query.limit(limit);
-  }
-
-  return (await query).map(({ workspaces }) => workspaces);
+  return [...userWorkspaces];
 };
 
 export const getWorkspace = async (id: string) => {

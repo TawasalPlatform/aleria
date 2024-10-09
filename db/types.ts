@@ -46,6 +46,10 @@ export type ExtendedTeam = Team & {
   members: User[] | undefined;
 };
 
+export type ExtendedWorkspace = Workspace & {
+  userId: string | null;
+};
+
 export type ExtendedEvent = Event & {
   attendees: { attendee: Attendee }[];
 };

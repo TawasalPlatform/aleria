@@ -10,7 +10,6 @@ import {
   ChatKind,
   chats,
   db,
-  findChats,
   getUserRoles,
   getWorkspaces,
   Model,
@@ -155,17 +154,6 @@ export async function getChatsList(limit?: number) {
     ).map(({ chats }) => chats);
 
     return sortBy([...chatList, ...joinedChatsList], "created_at");
-  } catch (error) {
-    logger.log("cannot get chats list", { error });
-    throw error;
-  }
-}
-
-export async function getChatsWithoutWorkspaces(limit?: number) {
-  const user = await getMe();
-
-  try {
-    return await findChats(user.id, limit);
   } catch (error) {
     logger.log("cannot get chats list", { error });
     throw error;
