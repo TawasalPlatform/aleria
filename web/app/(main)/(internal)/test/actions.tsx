@@ -15,6 +15,7 @@ export async function getCompletion(
 
     return { status: "success", message: resJson.result };
   } catch (error: any) {
+    console.log(error);
     return { status: "error", message: error.message };
   }
 }
