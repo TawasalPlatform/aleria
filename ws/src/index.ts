@@ -8,6 +8,7 @@ import {
   type SocketData,
 } from "@aleria/db";
 
+import chat from "@/routes/chat";
 import { wsLogger } from "@aleria/ws/src/logger";
 import { Server as HttpServer } from "http";
 import { Socket, Server as WebSocketServer } from "socket.io";
@@ -37,6 +38,7 @@ app.get("/", (c) => {
 });
 
 app.route("/api", api);
+app.route("/chat", chat);
 
 app.notFound((c) => {
   return c.text("not found", 404);

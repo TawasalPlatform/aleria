@@ -52,7 +52,7 @@ async function getActionsByAppOrModel({
     return await appsActionsPrompts[chatKind](chatId);
   }
 
-  return await appsActionsPrompts.default(userId);
+  return await appsActionsPrompts.default();
 }
 
 function getUserContent({

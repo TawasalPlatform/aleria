@@ -71,7 +71,7 @@ export const getActionsRules = () => {
   Your response is:`;
 };
 
-export async function getActionsSystemPrompt(userId: string) {
+export async function getActionsSystemPrompt() {
   const rules = getActionsRules();
 
   const set = [
