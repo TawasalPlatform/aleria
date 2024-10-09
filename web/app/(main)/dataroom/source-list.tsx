@@ -281,9 +281,11 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
     () => ({
       accept: "doc",
       drop: (item: DocNode) => {
-        if (item.doc.kind === "folder") {
+        const canDrop = !isShared && item.doc.userId === userId;
+        if (item.doc.kind === "folder" && canDrop) {
           moveDirectory(item.doc.id, doc.filePath, chatId, userId);
-        } else {
+        }
+        if (item.doc.kind !== "folder") {
           moveDocument(item.doc.id, doc.filePath, chatId);
         }
         setOpen(true);
