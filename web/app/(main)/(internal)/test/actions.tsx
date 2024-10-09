@@ -7,7 +7,7 @@ export async function getCompletion(
   const content = formData.get("content");
 
   try {
-    const res = await fetch("http://localhost:4445/chat", {
+    const res = await fetch(`${process.env.WS_API_URL}/chat`, {
       method: "POST",
       body: JSON.stringify({ content }),
     });
