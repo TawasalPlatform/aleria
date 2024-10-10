@@ -9,6 +9,7 @@ import { QueryStatusPanel } from "@/app/(main)/actions/sql-query/status-bar";
 
 import { AgGridReact } from "ag-grid-react";
 
+import { cn } from "@/lib/utils";
 import { ChevronRight } from "lucide-react";
 import { LoaderOrTitle } from "../loader-or-title";
 
@@ -19,6 +20,7 @@ LicenseManager.setLicenseKey(
 type Result = {
   data: unknown[];
   error?: string;
+  errorId?: "too_broad";
 };
 
 type Params = {
@@ -65,11 +67,23 @@ export const Grid = ({
   };
 
   if (result?.error) {
+    const title =
+      result?.errorId === "too_broad"
+        ? "SQL query too broad, narrow request"
+        : "SQL query returned error";
+
     return (
-      <p className="flex items-center text-lg font-semibold text-red-700">
-        <ChevronRight size={20} className="mr-1" /> Sql query action returned
-        error
-      </p>
+      <div>
+        <p
+          className={cn(
+            "flex items-center text-lg font-semibold text-red-700",
+            result?.errorId === "too_broad" && "text-orange-500",
+          )}
+        >
+          <ChevronRight size={20} className="mr-1" /> {title}
+        </p>
+        <p className="text-muted-foreground/50 pl-6 text-xs">{params.query}</p>
+      </div>
     );
   }
 
@@ -80,12 +94,12 @@ export const Grid = ({
   return (
     <div className="flex w-full flex-col gap-3">
       {(result?.data[0] || isLoading) && (
-          <LoaderOrTitle
-            isLoading={isLoading}
-            loadingTitle={loadingTitle}
-            resultTitle={resultTitle}
-          />
-        )}
+        <LoaderOrTitle
+          isLoading={isLoading}
+          loadingTitle={loadingTitle}
+          resultTitle={resultTitle}
+        />
+      )}
 
       {result?.data && result.data[0]! && (
         <div style={{ height: containerHeight, width: "100%" }}>

@@ -8,6 +8,23 @@ import { eq } from "drizzle-orm";
 
 const currentDate = format(new Date(), "MMMM yyyy");
 
+const requiredClauses = [
+  "where",
+  "order by",
+  "group by",
+  "limit",
+  "join",
+  "distinct",
+  "having",
+  "count",
+];
+
+function isWithAgregate(query: string): boolean {
+  return !requiredClauses.some((clause) =>
+    query.toLowerCase().includes(clause),
+  );
+}
+
 export const sql_query = createAction({
   name: "sql_query",
   prompt: `Use this action when you have sql table. If user asks something relative dates, you must reason based on current date: ${currentDate}. If not asked about dates – don't use it. The query must be in clickhouse acceptable format`,
@@ -20,31 +37,42 @@ export const sql_query = createAction({
   action: async function (payload) {
     const { userId, params } = payload;
     const logger = ulogger({ id: userId });
+    const decodedQuery = decodeURIComponent(params.query as string);
 
-    const database = await db.query.docs.findFirst({
-      where: eq(docs.id, params.connectionId),
-    });
-    if (database && database.summary) {
-      const connection = getPrivateConnectionString(database.summary);
-      const clickhouse = createClient({
-        url: connection,
+    if (isWithAgregate(decodedQuery)) {
+      const database = await db.query.docs.findFirst({
+        where: eq(docs.id, params.connectionId),
       });
 
-      try {
-        const result = await clickhouse.query({
-          query: decodeURIComponent(params.query as string),
+      if (database && database.summary) {
+        const connection = getPrivateConnectionString(database.summary);
+        const clickhouse = createClient({
+          url: connection,
         });
 
-        const json = await result.json();
+        try {
+          const result = await clickhouse.query({
+            query: decodedQuery,
+          });
 
-        logger.debug("sql-query → json", { json });
+          const json = await result.json();
 
-        return { data: json.data };
-      } catch (err: any) {
-        logger.error("Error performing sql query: ", { err });
+          logger.debug("sql-query → json", { json });
 
-        return { error: "Error performing sql query", message: err.message };
+          return { data: json.data };
+        } catch (err: any) {
+          logger.error("Error performing sql query: ", { err });
+
+          return { error: "Error performing sql query", message: err.message };
+        }
       }
+
+      return {
+        error: `overbroadly select without any aggregate, required to use one of ${requiredClauses.join(", ")}`,
+        errorId: "too_broad",
+        instructions:
+          "ask user to give more specific request. don't give him techincal required clauses, ask in natural language. explain that data presented, but needs to be more specific.",
+      };
     } else {
       return { error: "Database not found" };
     }
