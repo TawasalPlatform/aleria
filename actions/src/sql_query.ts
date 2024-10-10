@@ -39,6 +39,8 @@ export const sql_query = createAction({
     const logger = ulogger({ id: userId });
     const decodedQuery = decodeURIComponent(params.query as string);
 
+    logger.debug("payload", { payload });
+
     if (isWithAgregate(decodedQuery)) {
       const database = await db.query.docs.findFirst({
         where: eq(docs.id, params.connectionId),
@@ -61,21 +63,21 @@ export const sql_query = createAction({
 
           return { data: json.data };
         } catch (err: any) {
-          logger.error("Error performing sql query: ", { err });
+          logger.error("error performing sql query: ", { err });
 
-          return { error: "Error performing sql query", message: err.message };
+          return { error: "error performing sql query", message: err.message };
         }
+      } else {
+        return { error: "database not found" };
       }
-
-      return {
-        error: `overbroadly select without any aggregate, required to use one of ${requiredClauses.join(", ")}`,
-        errorId: "too_broad",
-        instructions:
-          "ask user to give more specific request. don't give him techincal required clauses, ask in natural language. explain that data presented, but needs to be more specific.",
-      };
-    } else {
-      return { error: "Database not found" };
     }
+
+    return {
+      error: `overbroadly select without any aggregate, required to use one of ${requiredClauses.join(", ")}`,
+      errorId: "too_broad",
+      instructions:
+        "ask user to give more specific request. don't give him techincal required clauses, ask in natural language. explain that data presented, but needs to be more specific.",
+    };
   },
 });
 
