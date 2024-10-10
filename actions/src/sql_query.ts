@@ -20,9 +20,7 @@ const requiredClauses = [
 ];
 
 function isWithAgregate(query: string): boolean {
-  return !requiredClauses.some((clause) =>
-    query.toLowerCase().includes(clause),
-  );
+  return requiredClauses.some((clause) => query.toLowerCase().includes(clause));
 }
 
 export const sql_query = createAction({
