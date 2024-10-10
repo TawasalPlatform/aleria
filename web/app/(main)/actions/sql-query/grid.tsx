@@ -150,12 +150,12 @@ export const Grid = ({
       )}
 
       {!result?.data[0] && !isLoading && (
-        <>
-          <p className="mb-1 flex items-center align-middle text-lg text-red-700">
-            <ChevronRight size={20} className="mr-.5" /> No data returned
+        <div>
+          <p className="flex items-center text-lg font-semibold text-red-700">
+            <ChevronRight size={20} className="mr-1" /> No data returned
           </p>
-          <p className="text-muted-foreground/50 text-xs">{query}</p>
-        </>
+          <p className="text-muted-foreground/50 pl-6 text-xs">{query}</p>
+        </div>
       )}
     </div>
   );
