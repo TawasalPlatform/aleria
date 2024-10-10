@@ -67,7 +67,7 @@ chat.post("/", async (c) => {
               content: JSON.stringify({
                 params,
                 result: json.data,
-                requestId: `responseMessageId`,
+                // requestId: responseMessageId,
               }),
               role: "tool",
             });

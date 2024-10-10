@@ -264,7 +264,7 @@ export async function sendMessage(request: Request) {
               content: JSON.stringify({
                 params,
                 result: json.data,
-                requestId: `responseMessageId`,
+                requestId: responseMessageId,
               }),
               role: name,
             });
