@@ -12,7 +12,6 @@ const requiredClauses = [
   "where",
   "order by",
   "group by",
-  "limit",
   "join",
   "distinct",
   "having",
