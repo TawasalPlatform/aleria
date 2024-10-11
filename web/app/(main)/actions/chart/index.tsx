@@ -9,6 +9,8 @@ import html2canvas from "html2canvas";
 import { nanoid } from "nanoid";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+const chartTypes = ["bar", "pie", "line", "area", "scatter"];
+
 const chartTheme: AgChartTheme = {
   baseTheme: "ag-default",
   palette: {
@@ -46,12 +48,18 @@ export const Chart = ({ result }: { result: Result }) => {
   const isLoading = !result;
 
   const { data, series, error } = result || {};
+  const validatedSeries = series?.map((series) => {
+    if (series?.type && chartTypes.includes(series.type)) {
+      return series;
+    }
+    return;
+  });
 
   const chartOptions = useMemo(() => {
     return {
       data: data,
       theme: chartTheme,
-      series: series?.map((series) => {
+      series: validatedSeries?.map((series) => {
         return {
           ...series,
           connectMissingData: true,
