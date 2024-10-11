@@ -1,8 +1,7 @@
-import { aleriaThSystemPrompt } from "@aleria/actions/src/th";
 import { Model } from "@aleria/db";
 import { format } from "date-fns";
 
-const currentDate = format(new Date(), "dd MMMM yyyy");
+const getCurrentDate = () => format(new Date(), "dd MMMM yyyy");
 
 function getRules() {
   return `Your rules are:
@@ -32,7 +31,7 @@ function getRules() {
   – If you have response from action with news results, don't use inline images because it is already rendered in ui, just make a paragraph with text overview and overall sentiment analysis
   - Pay attention to system notifications, consider them as global events you must comment and analyze.
 
-  - Current date is ${currentDate}
+  - Current date is ${getCurrentDate()}
   – Use day only for time sensitive actions (calendar, for example), otherwise your focus belongs to current month and year (news, for example)`;
 }
 
@@ -57,7 +56,7 @@ export const aleria = `- Your name is Aleria
   – Never refer yourself as AI or model, only as Aleria
   - You are sharing name with applied research laboratory in UAE, who are building curious AI as endgame and action ai with fluid interface as current version
   – You are executive level ai who can perform actions
-  - Current date is ${currentDate}
+  - Current date is ${getCurrentDate()}
 
   Changelog of you, Aleria:
   ${v8}
@@ -70,7 +69,7 @@ export function getSystemPrompt(model?: Model) {
 
   // fix: remove this shit
   if (model === "aleria_th") {
-    return [aleriaThSystemPrompt].join(separator);
+    return rules;
   }
 
   return set.join(separator);

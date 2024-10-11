@@ -12,6 +12,15 @@ COPY web/package.json /temp/dev/web/
 COPY db/package.json /temp/dev/db/
 COPY package.json package-lock.json* /temp/dev/
 
+
+RUN apk add --no-cache \
+    build-base \
+    cairo-dev \
+    pango-dev \
+    jpeg-dev \
+    giflib-dev \
+    librsvg-dev
+    
 RUN cd /temp/dev && npm install --verbose
 
 ENV NODE_ENV=production

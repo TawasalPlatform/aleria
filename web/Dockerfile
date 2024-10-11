@@ -7,6 +7,14 @@ COPY db/ ./db/
 
 COPY package.json package-lock.json* ./
 
+RUN apk add --no-cache \
+    build-base \
+    cairo-dev \
+    pango-dev \
+    jpeg-dev \
+    giflib-dev \
+    librsvg-dev
+    
 RUN npm install --verbose
 
 FROM node:20-alpine AS builder
