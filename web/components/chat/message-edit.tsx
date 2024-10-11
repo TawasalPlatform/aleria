@@ -70,7 +70,7 @@ export const MessageEdit = ({
     <>
       <div className="mr-4 flex items-center gap-1">
         <AutoTextarea
-          className="text-md bg-primary dark:text-primary-foreground ml-auto flex basis-2/3 flex-col rounded-3xl px-3 py-2 focus-visible:ring-transparent"
+          className="text-md bg-primary dark:text-primary-foreground ms-auto flex basis-2/3 flex-col rounded-3xl px-3 py-2 focus-visible:ring-transparent"
           key={content}
           rows={2}
           onChange={(e) => onEdit(e)}
