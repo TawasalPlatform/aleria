@@ -3,7 +3,7 @@ import { getObjectByName } from "@aleria/jobs/src/minio";
 import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import z from "zod";
-import { scanFileJob } from "./scan";
+import { scanPageJob } from "./scan";
 
 export const parseFileJob = client.defineJob({
   id: "parse-file",
@@ -12,12 +12,13 @@ export const parseFileJob = client.defineJob({
   trigger: invokeTrigger({
     schema: z.object({
       filePath: z.string(),
+      fileName: z.string(),
       id: z.string(),
       ext: z.string(),
     }),
   }),
   run: async (payload, io) => {
-    const { filePath, id, ext } = payload;
+    const { filePath, id, ext, fileName } = payload;
 
     await io.logger.debug("getting file from minio: ", { filePath });
 
@@ -30,16 +31,24 @@ export const parseFileJob = client.defineJob({
       return await getParserByExt(ext, file);
     });
 
-    if (parsedData.length === 0) {
-      const scan = await scanFileJob.invokeAndWaitForCompletion(
-        `scan content of file ${id}`,
-        { filePath },
-      );
+    await io.logger.debug(`parsed data by pages: `, parsedData);
 
-      if (!scan.ok) {
-        throw Error("scan errored", scan.error);
-      }
-      parsedData = scan.output;
+    if (ext === ".pdf") {
+      await Promise.all(
+        Object.keys(parsedData).map(async (pageNumber) => {
+          if (parsedData[pageNumber].replace("\n", "").length < 30) {
+            const scan = await scanPageJob.invokeAndWaitForCompletion(
+              `scan content of file ${id} page ${pageNumber}`,
+              { filePath, fileName, pageNumber },
+            );
+
+            if (!scan.ok) {
+              throw Error("scan errored", scan.error);
+            }
+            parsedData[pageNumber] = scan.output;
+          }
+        }),
+      );
     }
 
     return parsedData;

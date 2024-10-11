@@ -51,17 +51,19 @@ export async function scanPageWorker(image_url: string) {
   }
 }
 
-export const scanFileJob = client.defineJob({
-  id: "scan-file",
-  name: "scan file",
+export const scanPageJob = client.defineJob({
+  id: "scan-page",
+  name: "scan page",
   version: "0.1.0",
   trigger: invokeTrigger({
     schema: z.object({
       filePath: z.string(),
+      pageNumber: z.string(),
+      fileName: z.string(),
     }),
   }),
   run: async (payload, io) => {
-    const { filePath } = payload;
+    const { filePath, pageNumber, fileName } = payload;
 
     try {
       const file = await getObjectByName({
@@ -69,18 +71,12 @@ export const scanFileJob = client.defineJob({
         objectName: filePath,
       });
 
-      const image_urls = await parseScan(file);
-      const data = await io.runTask(`scan content of pages`, async () => {
-        return await Promise.all(
-          image_urls.map(async (image_url) => {
-            const pageContent = await pool.exec(scanPageWorker, [image_url]);
-            console.log(pool.stats());
-            return pageContent;
-          }),
-        );
-      });
-
-      return data;
+      const image_url = await parseScan(file, fileName, Number(pageNumber));
+      if (image_url) {
+        return await io.runTask(`scan content of pages`, async () => {
+          return await pool.exec(scanPageWorker, [image_url]);
+        });
+      }
     } catch (error: any) {
       console.error(error);
       throw new Error("Error performing scan by pages");

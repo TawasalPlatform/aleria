@@ -1,13 +1,39 @@
 export const parsePdfFile = async (file: Blob) => {
-  const { PDFLoader } = await import("langchain/document_loaders/fs/pdf"); // Lord, forgive me
+  const { PDFLoader } = await import("langchain/document_loaders/fs/pdf");
+  const pdfjsLib = await import("pdfjs-dist");
 
   const loader = new PDFLoader(file, {
     splitPages: true,
   });
+  //parse contents
+  const arrayBuffer = await file.arrayBuffer();
+  const buffer = Buffer.from(arrayBuffer);
+  const loaded = await loader.parse(buffer, {});
 
-  const loaded = await loader.load();
+  //get pages count
+  const unintArr = new Uint8Array(buffer);
+  const loadingTask = pdfjsLib.getDocument(unintArr);
+  const pdf = await loadingTask.promise;
+  const pageCount = pdf.numPages;
 
-  return loaded.map(({ pageContent }) => pageContent);
+  // Create an object to store the page content
+  const pageContentMap: Record<string, string> = {};
+
+  // Populate the page content map with parsed content
+  for (const page of loaded) {
+    if (page.metadata.loc && page.metadata.loc.pageNumber) {
+      pageContentMap[page.metadata.loc.pageNumber] = page.pageContent;
+    }
+  }
+
+  // Ensure all pages are represented, including empty ones
+  for (let i = 1; i <= pageCount; i++) {
+    if (!pageContentMap[i]) {
+      pageContentMap[i] = "empty";
+    }
+  }
+
+  return pageContentMap;
 };
 
 export interface ParsedPdf {

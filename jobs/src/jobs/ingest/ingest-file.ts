@@ -48,6 +48,7 @@ export const ingestFileJob = client.defineJob({
     }
 
     const parsePayload = {
+      fileName,
       filePath,
       id,
     };

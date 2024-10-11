@@ -18,7 +18,7 @@ export const getParserByExt = async (ext: string, file: Buffer) => {
 
   switch (ext) {
     case ".pdf":
-      return await pool.exec(parsePdfFile, [blob]);
+      return await parsePdfFile(blob);
     case ".xls":
       return await pool.exec(parseExcel, [file]);
     case ".xlsx":

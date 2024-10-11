@@ -1,24 +1,26 @@
 import { uploadObjectBuffer } from "@aleria/jobs/src/minio";
 import { nanoid } from "nanoid";
 
-export async function parseScan(buffer: Buffer) {
-  const { pdf } = await import("pdf-to-img");
-  let counter = 1;
-  const urls = [];
+export async function parseScan(
+  buffer: Buffer,
+  fileName: string,
+  page: number,
+) {
+  try {
+    const { pdf } = await import("pdf-to-img");
+    const document = await pdf(buffer, { scale: 3 });
 
-  const document = await pdf(buffer, { scale: 3 });
-
-  for await (const image of document) {
-    const page1buffer = await document.getPage(counter);
-    const url = `${nanoid(12)}-scannedImage.png`;
+    const pageBuffer = await document.getPage(page);
+    const url = `${nanoid(12)}-page-${page}-of-${fileName}.png`;
 
     await uploadObjectBuffer({
       bucket: "images",
       filePath: url,
-      buffer: page1buffer,
+      buffer: pageBuffer,
     });
-    urls.push(url);
-  }
 
-  return urls;
+    return url;
+  } catch (err) {
+    console.error(`error converting page ${page} of ${fileName} to png`, err);
+  }
 }
