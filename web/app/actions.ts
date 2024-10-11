@@ -14,6 +14,7 @@ import {
   getWorkspaces,
   Model,
   nanoid,
+  UserSettings,
   userSettings,
   usersToChats,
   UserWithRoles,
@@ -84,19 +85,23 @@ export async function createChat(id: string, name: string, kind?: ChatKind) {
 }
 
 export async function saveModel(model: Model) {
+  await updateSettings({ model });
+}
+
+export async function updateSettings(settings: Partial<UserSettings>) {
   const user = await getMe();
   try {
     await db
       .insert(userSettings)
       .values({
         userId: user.id,
-        model,
+        ...settings,
       })
       .onConflictDoUpdate({
         target: userSettings.userId,
         targetWhere: eq(userSettings.userId, user.id),
         set: {
-          model,
+          ...settings,
         },
       });
   } catch (error) {
