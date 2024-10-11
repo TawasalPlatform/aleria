@@ -5,8 +5,9 @@ import { getPrivateConnectionString } from "@aleria/db/clickhouse";
 import { createClient } from "@clickhouse/client";
 import { format } from "date-fns";
 import { eq } from "drizzle-orm";
+import { Parser, Select } from "node-sql-parser";
 
-const currentDate = format(new Date(), "MMMM yyyy");
+const getCurrentDate = () => format(new Date(), "MMMM yyyy");
 
 const requiredClauses = [
   "where",
@@ -18,13 +19,31 @@ const requiredClauses = [
   "count",
 ];
 
+const parser = new Parser();
+const availableFunctionsTypes = ["function", "aggr_func"];
+
 function isWithAgregate(query: string): boolean {
-  return requiredClauses.some((clause) => query.toLowerCase().includes(clause));
+  const ast = parser.astify(query, {
+    parseOptions: { includeLocations: true },
+  }) as Select;
+
+  const isFunctions = ast.columns.some(({ expr }) =>
+    availableFunctionsTypes.includes(expr.type),
+  );
+
+  return (
+    isFunctions ||
+    !!ast.where ||
+    !!ast.groupby ||
+    !!ast.having ||
+    !!ast.orderby ||
+    !!ast.distinct
+  );
 }
 
 export const sql_query = createAction({
   name: "sql_query",
-  prompt: `Use this action when you have sql table. If user asks something relative dates, you must reason based on current date: ${currentDate}. If not asked about dates – don't use it. The query must be in clickhouse acceptable format`,
+  prompt: `Use this action when you have sql table. If user asks something relative dates, you must reason based on current date: ${getCurrentDate()}. If not asked about dates – don't use it. The query must be in clickhouse acceptable format`,
 
   schema: {
     connectionId: "id of database connection",
@@ -70,7 +89,7 @@ export const sql_query = createAction({
     }
 
     return {
-      error: `overbroadly select without any aggregate, required to use one of ${requiredClauses.join(", ")}`,
+      error: `overbroadly select without any aggregate, required to use one of ${requiredClauses.join(", ")} or be with function or agregate function`,
       errorId: "too_broad",
       instructions:
         "ask user to give more specific request. don't give him techincal required clauses, ask in natural language. explain that data presented, but needs to be more specific.",
