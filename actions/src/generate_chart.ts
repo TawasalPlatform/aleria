@@ -4,6 +4,8 @@ import { ulogger } from "@aleria/actions/src/utils/logger";
 import { Message } from "@aleria/db";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 
+const chartTypes = ["bar", "pie", "line", "area", "scatter"];
+
 export const example = {
   name: "chart",
   params: {
@@ -195,35 +197,51 @@ export const generate_chart = createAction({
 
     logger.debug("payload", payload);
 
-    const history = [
-      ...shots,
-      {
-        role: "user",
-        content: `generate a chart based on these instructions: ${params.request} for data: ${params.data}`,
-      },
-      {
-        role: "system",
-        content: system,
-      },
-    ];
+    async function generateChart(err?: string) {
+      const history = [
+        ...shots,
+        {
+          role: "user",
+          content: `generate a chart based on these instructions: ${params.request} for data: ${params.data}`,
+        },
+        {
+          role: "system",
+          content: system,
+        },
+        err && {
+          role: "system",
+          content: `Previously generated chart raised an error: ${err}`,
+        },
+      ];
 
-    try {
-      const chart =
-        (await generateCompletion(history as Message[], 0.1, 1000)) || "";
+      try {
+        const chart =
+          (await generateCompletion(history as Message[], 0.1, 1000)) || "";
 
-      const json = await JSON.parse(chart);
-      const { data, series } = json;
+        const json = await JSON.parse(chart);
+        const { data, series } = json;
 
-      logger.debug(`generated chart: ${chart}`);
+        const validatedSeries = series?.map((series: any) => {
+          if (series?.type && chartTypes.includes(series.type)) {
+            return series;
+          }
+          throw new Error(
+            `${chart} Invalid chart series type, series type must be one of these: bar, pie, line, area, scatter`,
+          );
+        });
 
-      return {
-        data,
-        series,
-      };
-    } catch (error) {
-      logger.log("error generating chart: ", { error });
+        logger.debug(`generated chart: ${chart}`);
 
-      return { message: "Error generating chart", error };
+        return {
+          data,
+          series: validatedSeries,
+        };
+      } catch (error) {
+        logger.log("error generating chart, regenerating...: ", { error });
+
+        return await generateChart(error as string);
+      }
     }
+    return await generateChart();
   },
 });
