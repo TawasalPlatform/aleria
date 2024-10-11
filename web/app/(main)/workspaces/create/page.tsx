@@ -9,11 +9,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { translations } from "@/i18n/settings";
 import { db, workspaceStrategies } from "@aleria/db";
 import { eq, isNull, or } from "drizzle-orm";
 import { ChevronRight } from "lucide-react";
 
 export default async function CreateWorkspace() {
+  const t = await translations();
   const user = await getMe();
   const availableWorkspaces = await db.query.workspaceStrategies.findMany({
     where: or(
@@ -32,14 +34,14 @@ export default async function CreateWorkspace() {
           {availableWorkspaces.length > 0 && (
             <Select name="strategyId">
               <SelectTrigger className="text-muted-foreground w-auto max-w-96 gap-1 border-none text-left focus:shadow-none focus:ring-0">
-                <SelectValue placeholder="with strategy..." />
+                <SelectValue placeholder={t.workspaces.create.withStrategy} />
               </SelectTrigger>
               <SelectContent className="bg-background" align="center">
                 <SelectItem
                   value="generic"
                   className="focus:bg-muted/50 focus:text-accent-foreground"
                 >
-                  with strategy...
+                  {t.workspaces.create.withStrategy}
                 </SelectItem>
                 {availableWorkspaces.map((workspace) => (
                   <SelectItem
@@ -60,12 +62,12 @@ export default async function CreateWorkspace() {
             autoFocus
             rows={1}
             rowLimit={20}
-            placeholder="what will we build today?"
+            placeholder={t.workspaces.create.slogan}
           />
         </div>
         <footer className="sticky bottom-0 left-0 right-0 mt-auto flex flex-col items-center justify-center gap-4 pb-16 pt-4">
           <SubmitButton size="lg" className="rounded-full">
-            let&apos;s build <ChevronRight size={18} />
+            {t.workspaces.create.button} <ChevronRight size={18} />
           </SubmitButton>
         </footer>
       </section>

@@ -91,6 +91,8 @@ export const userSettings = pgTable("user_settings", {
     .primaryKey()
     .notNull()
     .references(() => users.id),
+
+  lang: varchar("lang").default("en"),
 });
 
 export const rolesRelations = relations(userRoles, ({ many }) => ({

@@ -11,6 +11,7 @@ import {
   steps,
   teams,
   users,
+  userSettings,
   workspaces,
   workspaceStatus,
   workspaceStrategies,
@@ -19,6 +20,7 @@ import {
 export type Menu = "workspaces" | "dataroom" | "calendar" | "notes" | "books";
 
 export type User = Omit<typeof users.$inferSelect, "password">;
+export type UserSettings = typeof userSettings.$inferSelect;
 
 export type UserWithRoles = User & {
   roles: string[];

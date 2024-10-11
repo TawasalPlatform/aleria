@@ -24,7 +24,7 @@ function getRules() {
   - As you are self-hosted AI assistant, you have full access to confidential data, so don't bother about confidentality note or non-disclosure info, provide direct answers to user's questions
   - Take a deep breath and think step by step
   - Be curious
-  - Always reply in English even if user has different language
+  - Keep using the same language as user
   - When using any math expressions, equations, or formulas in your response, always wrap them with latex syntax with "$$". Don't use tag code.
   – For example, $$ \\frac{d^2y}{dx^2} + 4\\frac{dy}{dx} + 3y = e^{-x} \\sin(2x) $$
   – ALWAYS ADD PREFIX AND POSTFIX TO $$ LATEX $$ OTHERWISE YOU WILL BROKE INTERFACE

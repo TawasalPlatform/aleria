@@ -3,6 +3,7 @@
 import { Button, ButtonProps } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useTranslations } from "@/i18n/provider";
 import logger from "@/lib/logger";
 import { cn } from "@/lib/utils";
 import { chunk, flatten } from "lodash";
@@ -26,6 +27,7 @@ export function Upload({
   defaultPath?: string | undefined | null;
   labelClassName?: string;
 }) {
+  const t = useTranslations();
   // @ts-expect-error idk how to fix
   const [queue, setQueue] = useState<{ [name]: "uploading" | "uploaded" }>({});
 
@@ -118,7 +120,7 @@ export function Upload({
             )}
           >
             <UploadIcon size={18} />
-            {withTitle && <p>upload</p>}
+            {withTitle && <p>{t.dataroom.upload}</p>}
           </Label>
         )}
       </Button>

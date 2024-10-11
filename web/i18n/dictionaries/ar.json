@@ -1,0 +1,39 @@
+{
+  "aleria": "أليريا",
+  "chat": { "sendPlaceholder": "ماذا تريد أن تشارك معي؟" },
+  "menu": {
+    "toggleTheme": "تبديل الثيم",
+    "themeLight": "مضيء",
+    "themeDark": "داكن",
+    "themeSystem": "نظام",
+    "calendar": "تقويم",
+    "dataroom": "غرفة البيانات",
+    "workspaces": "أماكن العمل",
+    "addNewWorkspace": "إضافة مكان عمل جديد",
+    "notes": "ملاحظات",
+    "books": "كتب",
+    "shared": "مشترك",
+    "createBook": "إنشاء كتاب",
+    "connecting": "جاري الاتصال...",
+    "settings": "الإعدادات",
+    "devices": "الأجهزة",
+    "logout": "تسجيل الخروج"
+  },
+  "workspaces": {
+    "create": {
+      "slogan": "ماذا سنبني اليوم؟",
+      "withStrategy": "باستخدام استراتيجية...",
+      "button": "هيا بنا",
+      "goToPlan": " الذهاب إلى الخطة",
+      "sourcesMessage": "إضافة المصادر عن طريق السحب والإفلات",
+      "sourcesTitle": "مصادر"
+    },
+    "sources": {
+      "dragTitle": "اسحب المصادر هنا لإضافتها إلى السياق",
+      "selectedTitle": "المصادر المحددة التي يمكن استخدامها في السياق",
+      "selected": "محدد",
+      "sources": "مصادر"
+    }
+  },
+  "dataroom": { "upload": "تحميل", "search": "بحث", "addLink": "إضافة رابط" }
+}

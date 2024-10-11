@@ -107,3 +107,14 @@ code {
 .font-cinzel {
   font-family: var(--font-cinzel);
 }
+
+[dir="rtl"]
+  svg.lucide:not(
+    .sensitive-icon,
+    .lucide-check,
+    .lucide-badge-check,
+    .lucide-check-circle2,
+    .lucide-loader2
+  ) {
+  transform: scaleX(-1);
+}

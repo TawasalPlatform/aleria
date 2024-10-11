@@ -11,6 +11,7 @@ import {
 } from "@/app/(main)/notes/actions";
 import { useLocalStorage } from "@/components/connecting";
 import { Dropzone } from "@/components/ui/dropzone";
+import { useTranslations } from "@/i18n/provider";
 import { useSocketOn } from "@/lib/socket/client";
 import { StrippedDoc } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
@@ -36,6 +37,7 @@ export function Sources({
   userId,
   viewOnly,
 }: Props) {
+  const t = useTranslations();
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
   const localStorage = useLocalStorage();
@@ -90,9 +92,11 @@ export function Sources({
         <div className="overflow-y-auto pb-4 md:basis-1/3">
           <div className="top-0 z-10 pb-1">
             <header className="mb-4">
-              <h2 className="mb-1 text-xl font-medium">Sources</h2>
+              <h2 className="mb-1 text-xl font-medium">
+                {t.workspaces.create.sourcesTitle}
+              </h2>
               <p className="text-muted-foreground/50 text-xs">
-                Add sources by drag and drop
+                {t.workspaces.create.sourcesMessage}
               </p>
             </header>
 
@@ -154,11 +158,13 @@ export function Sources({
             >
               <header className="mb-4">
                 <h2 className="mb-1 text-xl font-medium">
-                  {viewOnly ? "Sources" : "Selected"}
+                  {viewOnly
+                    ? t.workspaces.sources.sources
+                    : t.workspaces.sources.selected}
                 </h2>
                 {!viewOnly && (
                   <p className="text-muted-foreground/50 text-xs">
-                    Selected sources that can be used in context
+                    {t.workspaces.sources.selectedTitle}
                   </p>
                 )}
               </header>
@@ -188,7 +194,7 @@ export function Sources({
                   ) : (
                     !viewOnly && (
                       <h1 className="my-auto w-full px-2 text-center text-xl font-semibold">
-                        Drag sources here to add to context
+                        {t.workspaces.sources.dragTitle}
                       </h1>
                     )
                   )}

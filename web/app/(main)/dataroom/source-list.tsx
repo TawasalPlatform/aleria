@@ -115,7 +115,7 @@ function File({ node, chatId, userId, preview, active }: Props) {
           <div className="flex w-full items-center gap-1">
             {isEditing ? (
               <form
-                className="flex w-full items-center justify-between gap-1 pl-1"
+                className="flex w-full items-center justify-between gap-1 ltr:pl-1 rtl:pr-1"
                 action={updateName}
               >
                 <Icon kind={doc.kind} runId={doc.runId} summary={doc.summary} />
@@ -321,7 +321,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
           <div className="flex w-full justify-between">
             {isEditing ? (
               <form
-                className="flex w-full items-center justify-between gap-1 pl-1"
+                className="flex w-full items-center justify-between gap-1 ltr:pl-1 rtl:pr-1"
                 action={updateName}
               >
                 <Icon

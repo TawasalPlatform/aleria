@@ -1,0 +1,45 @@
+{
+  "aleria": "aleria",
+  "chat": {
+    "sendPlaceholder": "what do you want to share with me?"
+  },
+  "menu": {
+    "toggleTheme": "Toggle theme",
+    "themeLight": "light",
+    "themeDark": "dark",
+    "themeSystem": "system",
+    "calendar": "calendar",
+    "dataroom": "dataroom",
+    "workspaces": "workspaces",
+    "addNewWorkspace": "add new workspace",
+    "notes": "notes",
+    "books": "books",
+    "shared": "shared",
+    "createBook": "create book",
+    "connecting": "Connecting...",
+    "settings": "Settings",
+    "devices": "Devices",
+    "logout": "Logout"
+  },
+  "workspaces": {
+    "create": {
+      "slogan": "what will we build today?",
+      "withStrategy": "with strategy...",
+      "button": "let&apos;s build",
+      "goToPlan": "go to plan",
+      "sourcesMessage": "Add sources by drag and drop",
+      "sourcesTitle": "Sources"
+    },
+    "sources": {
+      "dragTitle": "Drag sources here to add to context",
+      "selectedTitle": "Selected sources that can be used in context",
+      "selected": "Selected",
+      "sources": "Sources"
+    }
+  },
+  "dataroom": {
+    "upload": "upload",
+    "search": "search",
+    "addLink": "add link"
+  }
+}

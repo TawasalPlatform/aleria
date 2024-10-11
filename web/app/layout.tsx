@@ -5,6 +5,9 @@ import "katex/dist/katex.min.css";
 import "./ag-theme.css";
 import "./globals.css";
 
+import { auth } from "@/auth";
+import { getTranslation } from "@/i18n";
+import { getUserSettings } from "@aleria/db";
 import { Cinzel } from "next/font/google";
 
 LicenseManager.setLicenseKey(
@@ -29,8 +32,16 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const session = await auth();
+  const settings = await getUserSettings(session?.user.id);
+  const translations = await getTranslation(settings?.lang ?? "en");
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang={settings?.lang ?? "en"}
+      dir={settings?.lang == "ar" ? "rtl" : "ltr"}
+      suppressHydrationWarning
+    >
       <head>
         <meta name="application-name" content="aleria" />
 
@@ -48,7 +59,13 @@ export default async function RootLayout({
         <meta property="og:url" content="https://aleria.cloud" />
       </head>
       <body className={`${cinzel.variable}`}>
-        <Providers>{children}</Providers>
+        <Providers
+          session={session}
+          settings={settings}
+          translations={translations}
+        >
+          {children}
+        </Providers>
       </body>
     </html>
   );

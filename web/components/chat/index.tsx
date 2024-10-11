@@ -10,6 +10,7 @@ import { SelectPanel } from "@/components/chat/select-panel";
 import { useChatEvents } from "@/components/chat/use-chat";
 import { useScroll } from "@/components/chat/use-scroll";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "@/i18n/provider";
 import { groupMessages } from "@/lib/chat/group-messages";
 import { SelectContext } from "@/lib/chat/select";
 import { useChat } from "@/lib/chat/use-chat";
@@ -138,6 +139,8 @@ export function Chat({
     () => groupMessages(messages),
     [messages],
   ) as Record<string, ExtendedMessage[]>;
+
+  const t = useTranslations();
 
   return (
     <div className={cn("relative flex h-full grow flex-col pt-10")}>
@@ -288,7 +291,7 @@ export function Chat({
                     <Attach update={setAttachments} />
 
                     <AutoTextarea
-                      placeholder="what do you want to share with me?"
+                      placeholder={t.chat.sendPlaceholder}
                       className="placeholder:text-muted-foreground/60 w-full rounded-none border-none px-0"
                       rows={1}
                       autoFocus={noAutoFocus ? false : true}
@@ -312,7 +315,7 @@ export function Chat({
                       <Button
                         type="submit"
                         size="icon"
-                        className="text-primary-foreground mb-1.5 h-9 w-9 shrink-0 rounded-full pl-0.5"
+                        className="text-primary-foreground mb-1.5 h-9 w-9 shrink-0 rounded-full ltr:pl-0.5 rtl:pr-0.5"
                         disabled={isEditing}
                       >
                         <ChevronRight size={24} />

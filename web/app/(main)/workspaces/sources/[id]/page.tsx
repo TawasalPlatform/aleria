@@ -1,6 +1,7 @@
 import { Sources } from "@/app/(main)/workspaces/sources/[id]/sources";
 import { getMe } from "@/app/actions";
 import { Button } from "@/components/ui/button";
+import { translations } from "@/i18n/settings";
 import { db, getChatDocs, getUserDocs, workspaces } from "@aleria/db";
 import { eq } from "drizzle-orm";
 import { ChevronRight } from "lucide-react";
@@ -11,6 +12,7 @@ export default async function WorkspaceSources({
 }: {
   params: { id: string };
 }) {
+  const t = await translations();
   const workspace = await db.query.workspaces.findFirst({
     where: eq(workspaces.id, params.id),
   });
@@ -37,7 +39,7 @@ export default async function WorkspaceSources({
       <form className="fixed bottom-0 left-0 right-0 mt-auto bg-gradient-to-b from-[#f9f9f90f] to-[#f9f9f9] py-10 text-center dark:from-[#04061200] dark:to-[#040612E6]">
         <Button className="mx-auto rounded-full" size="lg" asChild>
           <Link href={`/workspaces/${params.id}`}>
-            go to plan <ChevronRight size={18} />
+            {t.workspaces.create.goToPlan} <ChevronRight size={18} />
           </Link>
         </Button>
       </form>

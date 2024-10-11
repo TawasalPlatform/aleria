@@ -1,6 +1,7 @@
 "use client";
 
 import { Input, inputClassName, InputProps } from "@/components/ui/input";
+import { useTranslations } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import { debounce } from "lodash";
 import { SearchIcon } from "lucide-react";
@@ -8,13 +9,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PropsWithChildren } from "react";
 
 export default function Search({
-  placeholder = "search",
+  placeholder,
   ...inputProps
 }: PropsWithChildren<
   {
     placeholder?: string;
   } & InputProps
 >) {
+  const t = useTranslations();
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { replace } = useRouter();
@@ -31,7 +33,7 @@ export default function Search({
           debouncedHandleSearch(e.target.value);
         }}
         defaultValue={searchParams.get("search")?.toString()}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t.dataroom.search}
         className="rounded-xl border-none bg-transparent text-base focus-visible:ring-0 focus-visible:ring-offset-0"
         {...inputProps}
       />

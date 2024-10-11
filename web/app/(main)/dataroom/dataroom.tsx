@@ -128,7 +128,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
               onClick={() => createNewFolder(userId, chatId, chat?.filePath)}
               className="hover:bg-background hover:text-primary"
             >
-              <FolderPlus size={18} />
+              <FolderPlus size={18} className="sensitive-icon" />
             </Button>
 
             {chat?.id && (

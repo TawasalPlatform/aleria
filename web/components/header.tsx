@@ -15,6 +15,8 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from "@/components/ui/menubar";
+import { useTranslations } from "@/i18n/provider";
+import { setLanguage } from "@/i18n/settings";
 import { useModel } from "@/lib/model-context";
 import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
@@ -32,6 +34,7 @@ import {
   Ban,
   ChevronRight,
   GanttChart,
+  LanguagesIcon,
   Loader2,
   LogOut,
   Moon,
@@ -74,6 +77,9 @@ const models: Record<Partial<Model>, string> = {
 };
 
 const UserMenu = ({ user }: { user: UserWithRoles }) => {
+  const t = useTranslations();
+  const pathname = usePathname();
+
   const { setTheme } = useTheme();
   const { model, setModel } = useModel();
   const [logout, isLoading] = useServerAction<void, void>(signOut);
@@ -113,19 +119,22 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
         <MenubarSeparator className="md:hidden" />
         <MenubarSub>
           <MenubarSubTrigger>
-            <Sun size={16} className="mr-1 block dark:hidden" />
-            <Moon size={16} className="mr-1 hidden dark:block" />
-            Toggle theme
+            <Sun size={16} className="sensitive-icon mr-1 block dark:hidden" />
+            <Moon size={16} className="sensitive-icon mr-1 hidden dark:block" />
+            {t.menu.toggleTheme}
           </MenubarSubTrigger>
           <MenubarSubContent className="bg-background">
             <MenubarItem onClick={() => setTheme("light")}>
-              <Sun size={16} className="mr-1" /> light
+              <Sun size={16} className="sensitive-icon mr-1" />{" "}
+              {t.menu.themeLight}
             </MenubarItem>
             <MenubarItem onClick={() => setTheme("dark")}>
-              <Moon size={16} className="mr-1" /> dark
+              <Moon size={16} className="sensitive-icon mr-1" />{" "}
+              {t.menu.themeDark}
             </MenubarItem>
             <MenubarItem onClick={() => setTheme("system")}>
-              <Settings size={16} className="mr-1" /> system
+              <Settings size={16} className="sensitive-icon mr-1" />{" "}
+              {t.menu.themeSystem}
             </MenubarItem>
           </MenubarSubContent>
         </MenubarSub>
@@ -189,18 +198,33 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
         <MenubarItem asChild>
           <Link href="/settings">
             <SettingsIcon size={16} className="mr-1" />
-            Settings
+            {t.menu.settings}
           </Link>
         </MenubarItem>
         <MenubarItem asChild>
           <Link href="/me/devices">
             <TabletSmartphone size={16} className="mr-1" />
-            Devices
+            {t.menu.devices}
           </Link>
         </MenubarItem>
         <MenubarSeparator />
+        <MenubarSub>
+          <MenubarSubTrigger>
+            <LanguagesIcon size={16} className="sensitive-icon mr-1" />
+            Language
+          </MenubarSubTrigger>
+          <MenubarSubContent className="bg-background">
+            <MenubarItem onClick={() => setLanguage("en", pathname)}>
+              English
+            </MenubarItem>
+            <MenubarItem onClick={() => setLanguage("ar", pathname)}>
+              العربية
+            </MenubarItem>
+          </MenubarSubContent>
+        </MenubarSub>
+        <MenubarSeparator />
         <MenubarItem onClick={async () => await logout()}>
-          <LogOut size={16} className="mr-1" /> Logout
+          <LogOut size={16} className="mr-1" /> {t.menu.logout}
         </MenubarItem>
       </MenubarContent>
     </MenubarMenu>
@@ -217,6 +241,7 @@ export function Header({
   user: UserWithRoles;
   menus: Menu[];
 }) {
+  const t = useTranslations();
   const pathname = usePathname();
 
   return (
@@ -233,7 +258,7 @@ export function Header({
                   )}
                   href="/feed"
                 >
-                  aleria
+                  {t.aleria}
                 </Link>
                 <Link className="md:hidden" href="/feed">
                   <Image src={aleria} height={20} width={20} alt="logo" />
@@ -247,15 +272,15 @@ export function Header({
                 pathname.startsWith("/workspaces") && "text-primary",
               )}
             >
-              workspaces
+              {t.menu.workspaces}
             </MenubarTrigger>
             <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-96">
               <MenubarItem asChild>
                 <Link href="/workspaces/create">
-                  <span className="mr-3 text-center">
+                  <span className="me-3 text-center">
                     <Plus size={16} />
                   </span>
-                  add new workspace
+                  {t.menu.addNewWorkspace}
                 </Link>
               </MenubarItem>
 
@@ -286,7 +311,7 @@ export function Header({
                           className="mx-1 flex justify-end font-normal md:visible"
                           variant="outline"
                         >
-                          shared
+                          {t.menu.shared}
                         </Badge>
                       )}
                     </Link>
@@ -303,7 +328,7 @@ export function Header({
               )}
               asChild
             >
-              <Link href="/dataroom">dataroom</Link>
+              <Link href="/dataroom">{t.menu.dataroom}</Link>
             </MenubarLabel>
           </MenubarMenu>
           <MenubarMenu>
@@ -314,7 +339,7 @@ export function Header({
               )}
               asChild
             >
-              <Link href="/calendar">calendar</Link>
+              <Link href="/calendar">{t.menu.calendar}</Link>
             </MenubarLabel>
           </MenubarMenu>
           <MenubarMenu>
@@ -325,7 +350,7 @@ export function Header({
               )}
               asChild
             >
-              <Link href="/notes">notes</Link>
+              <Link href="/notes">{t.menu.notes}</Link>
             </MenubarLabel>
           </MenubarMenu>
           {(whitelist.includes(user.email) || user.roles.includes("books")) && (
@@ -336,7 +361,7 @@ export function Header({
                   pathname.startsWith("/books") && "text-primary",
                 )}
               >
-                books
+                {t.menu.books}
               </MenubarTrigger>
               <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-96">
                 <MenubarItem asChild>
@@ -344,7 +369,7 @@ export function Header({
                     <span className="mr-3 text-center">
                       <Plus size={16} />
                     </span>
-                    create book
+                    {t.menu.createBook}
                   </Link>
                 </MenubarItem>
 
@@ -433,7 +458,7 @@ export function Header({
                     pathname.startsWith(`/calendar`) && "text-primary",
                   )}
                 >
-                  calendar
+                  {t.menu.calendar}
                 </Link>
               </MenubarItem>
 
@@ -444,13 +469,13 @@ export function Header({
                     pathname.startsWith(`/notes`) && "text-primary",
                   )}
                 >
-                  notes
+                  {t.menu.notes}
                 </Link>
               </MenubarItem>
 
               {whitelist.includes(user.email) && (
                 <MenubarSub>
-                  <MenubarSubTrigger>books</MenubarSubTrigger>
+                  <MenubarSubTrigger>{t.menu.books}</MenubarSubTrigger>
                   <MenubarSubContent
                     className="bg-background"
                     sideOffset={-150}
@@ -461,7 +486,7 @@ export function Header({
                         <span className="mr-3 text-center">
                           <Plus size={16} />
                         </span>
-                        create book
+                        {t.menu.createBook}
                       </Link>
                     </MenubarItem>
 

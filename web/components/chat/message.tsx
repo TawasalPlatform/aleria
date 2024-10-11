@@ -50,6 +50,7 @@ export const MessageBox = ({
     <>
       <div className="flex w-max flex-col">
         <div
+          dir="auto"
           className={cn(
             "prose prose-slate dark:prose-invert bg-muted/50 max-w-[90vw] overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
             isUser &&
@@ -222,10 +223,10 @@ export function Message({
       ) : (
         <div
           className={cn(
-            "flex max-w-[90vw] items-end align-top",
+            "flex max-w-[90vw]",
             isUser && userId === me?.id
-              ? "ml-auto items-center align-middle"
-              : "mr-auto",
+              ? "justify-end align-middle"
+              : "justify-start align-top",
           )}
         >
           <div
@@ -242,8 +243,8 @@ export function Message({
                   "top-3.5 hidden md:absolute",
                   "mt-3.5 md:m-0",
                   isSelecting && "block cursor-pointer",
-                  isUser && !isAi && "-right-7",
-                  isAi && !isUser && "-left-7",
+                  isUser && !isAi && "ltr:-right-7 rtl:-left-7",
+                  isAi && !isUser && "ltr:-left-7 rtl:-right-7",
                 )}
               >
                 {isSelected ? (
@@ -260,8 +261,8 @@ export function Message({
                 className={cn(
                   "text-muted-foreground/50 invisible absolute top-3.5 hidden text-xs md:block",
                   !isSelecting && "group-hover:visible",
-                  isUser && !isAi && "-right-10",
-                  isAi && !isUser && "-left-10",
+                  isUser && !isAi && "ltr:-right-10 rtl:-left-10",
+                  isAi && !isUser && "ltr:-left-10 rtl:-right-10",
                 )}
               >
                 {timestamp && format(new Date(timestamp), "HH:mm")}

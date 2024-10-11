@@ -3,6 +3,7 @@
 import { ingestUrls } from "@/app/(main)/dataroom/actions";
 import { Button } from "@/components/ui/button";
 import { Input, inputClassName } from "@/components/ui/input";
+import { useTranslations } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
 import { ChevronRight, LinkIcon } from "lucide-react";
@@ -15,6 +16,7 @@ export function AddLink({
   chatId?: string;
   folder?: StrippedDoc;
 }) {
+  const t = useTranslations();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const addUrl = (formData: FormData) => {
@@ -36,7 +38,7 @@ export function AddLink({
         {chatId && <input type="hidden" name="chatId" value={chatId} />}
         <Input
           type="url"
-          placeholder="add link"
+          placeholder={t.dataroom.addLink}
           name="urls"
           required
           ref={inputRef}
