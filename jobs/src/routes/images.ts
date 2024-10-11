@@ -14,7 +14,6 @@ function toArrayBuffer(buffer: Buffer) {
 
 images.get("/:imageName", async (c) => {
   const imageName = c.req.param("imageName");
-
   try {
     // Get object info from Minio
     const stat = await minio.statObject("images", imageName);

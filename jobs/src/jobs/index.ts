@@ -2,6 +2,7 @@ export * from "@aleria/jobs/src/jobs/audio/transcript";
 export * from "@aleria/jobs/src/jobs/clickhouse/syncConnectionJob";
 export * from "@aleria/jobs/src/jobs/clickhouse/syncEmailJob";
 export * from "@aleria/jobs/src/jobs/ingest/parse-file";
+export * from "@aleria/jobs/src/jobs/ingest/scan";
 export * from "@aleria/jobs/src/jobs/ingest/summarize";
 export * from "@aleria/jobs/src/jobs/load-url/job";
 export * from "@aleria/jobs/src/jobs/ping/job";

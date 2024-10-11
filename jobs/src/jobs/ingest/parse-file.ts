@@ -3,6 +3,7 @@ import { getObjectByName } from "@aleria/jobs/src/minio";
 import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import z from "zod";
+import { scanFileJob } from "./scan";
 
 export const parseFileJob = client.defineJob({
   id: "parse-file",
@@ -11,18 +12,12 @@ export const parseFileJob = client.defineJob({
   trigger: invokeTrigger({
     schema: z.object({
       filePath: z.string(),
-      fileName: z.string(),
-      parentId: z.string(),
       id: z.string(),
-      userId: z.string(),
       ext: z.string(),
-      chatId: z.string().nullable(),
-      link: z.string(),
     }),
   }),
   run: async (payload, io) => {
-    const { filePath, fileName, parentId, id, ext, userId, chatId, link } =
-      payload;
+    const { filePath, id, ext } = payload;
 
     await io.logger.debug("getting file from minio: ", { filePath });
 
@@ -31,14 +26,22 @@ export const parseFileJob = client.defineJob({
       objectName: filePath,
     });
 
-    const parsedData = await io.runTask("parse data by ext", async () => {
+    let parsedData = await io.runTask("parse data by ext", async () => {
       return await getParserByExt(ext, file);
     });
 
-    if (parsedData?.length) {
-      return parsedData;
+    if (parsedData.length === 0) {
+      const scan = await scanFileJob.invokeAndWaitForCompletion(
+        `scan content of file ${id}`,
+        { filePath },
+      );
+
+      if (!scan.ok) {
+        throw Error("scan errored", scan.error);
+      }
+      parsedData = scan.output;
     }
 
-    throw Error("no parsed data", parsedData);
+    return parsedData;
   },
 });

@@ -49,18 +49,13 @@ export const ingestFileJob = client.defineJob({
 
     const parsePayload = {
       filePath,
-      userId,
-      fileName,
-      parentId,
-      chatId,
       id,
-      link,
     };
 
     if (parseJobExts.includes(ext)) {
       const run = await parseFileJob.invokeAndWaitForCompletion(
         `parsing ${fileName}`,
-        { ...parsePayload, ext, chatId },
+        { ...parsePayload, ext },
       );
 
       if (!run.ok) {
@@ -68,6 +63,7 @@ export const ingestFileJob = client.defineJob({
       }
 
       const parsedData = run.output;
+      await io.logger.debug("parsed: ", parsedData);
 
       const idsFromDatabase = await io.runTask(
         `insert in database pages of ${fileName}`,
