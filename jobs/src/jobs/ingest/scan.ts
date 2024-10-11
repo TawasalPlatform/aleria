@@ -72,7 +72,7 @@ export const scanFileJob = client.defineJob({
       const image_urls = await parseScan(file);
       const data = await io.runTask(`scan content of pages`, async () => {
         return await Promise.all(
-          image_urls.map(async (image_url, index) => {
+          image_urls.map(async (image_url) => {
             const pageContent = await pool.exec(scanPageWorker, [image_url]);
             console.log(pool.stats());
             return pageContent;
@@ -83,10 +83,7 @@ export const scanFileJob = client.defineJob({
       return data;
     } catch (error: any) {
       console.error(error);
-      return {
-        error: "Error performing vision action",
-        message: error.message,
-      };
+      throw new Error("Error performing scan by pages");
     }
   },
 });
