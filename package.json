@@ -38,6 +38,7 @@
     "@aleria/upload": "*",
     "@aleria/web": "*",
     "@aleria/ws": "*",
+    "@floating-ui/react": "^0.26.24",
     "tsx": "^4.7.2"
   }
 }
