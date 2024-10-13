@@ -86,6 +86,11 @@ export const createEmbeddings = client.defineJob({
       },
       {
         name: "save to db",
+        retry: {
+          limit: 3,
+          minTimeoutInMs: 1 * 60 * 1000,
+          maxTimeoutInMs: 5 * 60 * 1000,
+        },
       },
     );
   },
