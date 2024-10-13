@@ -21,6 +21,7 @@ import { useModel } from "@/lib/model-context";
 import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
 import aleria from "@/public/aleria.svg";
+import adaa_gov_ae from "@/public/domains/adaa.gov.ae/logotype.svg";
 import {
   Book,
   ExtendedWorkspace,
@@ -243,6 +244,7 @@ export function Header({
 }) {
   const t = useTranslations();
   const pathname = usePathname();
+  const [, domain] = user.email.split("@");
 
   return (
     <header className="bg-background fixed left-0 right-0 top-0 z-50">
@@ -466,7 +468,15 @@ export function Header({
           </MenubarMenu>
         </Menubar>
 
-        {/* <Image src={adaa_gov_ae} height={0} width={156} alt="adaa.gov.ae" /> */}
+        {domain === "adaa.gov.ae" && (
+          <Image
+            src={adaa_gov_ae}
+            height={0}
+            width={156}
+            alt="adaa.gov.ae"
+            className="dark:invert"
+          />
+        )}
 
         <div className="flex w-full basis-1/3 justify-end">
           <Connecting />
