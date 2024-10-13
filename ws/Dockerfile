@@ -6,6 +6,7 @@ WORKDIR /app
 FROM base AS install
 RUN mkdir -p /temp/dev
 
+COPY ws/package.json /temp/dev/ws/
 COPY package.json package-lock.json* /temp/dev/
 # since we have shared node_modules so canvas from jobs
 # must be installed in every service
@@ -27,6 +28,7 @@ FROM base AS release
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 hono
 
+COPY --from=install /temp/dev/ws/node_modules ws/node_modules
 COPY --from=install /temp/dev/node_modules node_modules
 COPY . .
 

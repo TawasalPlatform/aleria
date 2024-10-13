@@ -6,6 +6,8 @@ WORKDIR /app
 FROM base AS install
 RUN mkdir -p /temp/dev
 
+COPY actions/package.json /temp/dev/actions/
+COPY db/package.json /temp/dev/db/
 COPY package.json package-lock.json* /temp/dev/
 # since we have shared node_modules so canvas from jobs
 # must be installed in every service
@@ -25,6 +27,7 @@ RUN cd /temp/dev && npm install --verbose
 FROM zenika/alpine-chrome:with-playwright AS release
 WORKDIR /app
 
+COPY --from=install /temp/dev/actions/node_modules actions/node_modules
 COPY --from=install /temp/dev/node_modules node_modules
 COPY . .
 
