@@ -2,11 +2,11 @@ import {
   clickhouseRefreshConnection,
   ping,
   summarizeLoadUrl,
-  transcriptAudioJob,
+  transcriptAudio,
 } from "@aleria/jobs/src/jobs";
 
 const jobs = {
-  transcriptAudioJob,
+  transcriptAudio,
   summarizeLoadUrl,
   ping,
   clickhouseRefreshConnection,

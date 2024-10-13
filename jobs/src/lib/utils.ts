@@ -68,18 +68,6 @@ export function createTree(paths: string[]): TreeNode {
   return root;
 }
 
-export const removeKeys = (obj: any, keys: string[]): any =>
-  obj !== Object(obj)
-    ? obj
-    : Array.isArray(obj)
-      ? obj.map((item) => removeKeys(item, keys))
-      : Object.keys(obj)
-          .filter((k) => !keys.includes(k))
-          .reduce(
-            (acc, x) => Object.assign(acc, { [x]: removeKeys(obj[x], keys) }),
-            {},
-          );
-
 export function bufferToStream(buffer: Buffer) {
   let offset = 0;
 

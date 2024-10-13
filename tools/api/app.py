@@ -1,4 +1,5 @@
 import logging
+import sys
 from fastapi.staticfiles import StaticFiles
 import numpy as np
 
@@ -19,7 +20,8 @@ from api.voice import router as voice_router
 
 
 logger = logging.getLogger("api.embedding")
-# create_logger("api.embedding")
+logger.setLevel(logging.DEBUG) 
+logger.addHandler(logging.StreamHandler(sys.stdout))
 
 app = FastAPI()
 
@@ -34,7 +36,7 @@ if get_config().cors_enabled:
 
 
 class EmbeddingRequest(BaseModel):
-    content: str
+    content: str | list
 
 
 class SynthesizePayload(BaseModel):
@@ -46,6 +48,7 @@ class SynthesizePayload(BaseModel):
 
 embedding_model = SentenceTransformer("intfloat/multilingual-e5-large")
 
+pool = embedding_model.start_multi_process_pool(["cuda:0", "cuda:1", "cuda:2", "cuda:3", "cuda:4","cuda:5","cuda:6","cuda:7"])
 # tts_model = TTS(language="EN", device="auto")
 
 
@@ -53,7 +56,7 @@ embedding_model = SentenceTransformer("intfloat/multilingual-e5-large")
 def generate_embedding(request: EmbeddingRequest):
     try:
         logger.info(request)
-        data = embedding_model.encode(request.content).tolist()
+        data = embedding_model.encode_multi_process(request.content, pool, batch_size=32).tolist()
 
         return {"data": data}
     except Exception as e:

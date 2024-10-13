@@ -1,23 +1,21 @@
+import "@aleria/jobs/src/jobs";
+import generic from "@aleria/jobs/src/routes";
+import audio from "@aleria/jobs/src/routes/audio";
+import images from "@aleria/jobs/src/routes/images";
+import { summarize } from "@aleria/jobs/src/routes/summarize";
 import { client } from "@aleria/jobs/src/trigger";
+import { createLogger } from "@aleria/ws/logger";
 import { serve } from "@hono/node-server";
 import { createMiddleware } from "@trigger.dev/hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 
-import generic from "@aleria/jobs/src/routes";
-import audio from "@aleria/jobs/src/routes/audio";
-import chunks from "@aleria/jobs/src/routes/chunks";
-import ingest from "@aleria/jobs/src/routes/ingest";
-import { summarize } from "@aleria/jobs/src/routes/summarize";
-
-import "@aleria/jobs/src/jobs";
-import images from "@aleria/jobs/src/routes/images";
-
+const logger = createLogger("jobs");
 const app = new Hono();
 //@ts-ignore
 app.use("/api/trigger", createMiddleware(client));
 
-if (process.env.NODE_ENV === "develop") {
+if (process.env.NODE_ENV !== "production") {
   app.use(
     "*",
     cors({
@@ -40,8 +38,6 @@ app.onError((err, c) => {
   return c.text("internal error", 500);
 });
 
-app.route("/ingest", ingest);
-app.route("/chunks", chunks);
 app.route("/audio", audio);
 app.route("/summarize", summarize);
 app.route("/generic", generic);
@@ -53,6 +49,6 @@ serve(
     fetch: app.fetch,
   },
   (info) => {
-    console.info("started", { info });
+    logger.info("started", { info });
   },
 );

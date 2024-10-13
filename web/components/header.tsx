@@ -247,7 +247,7 @@ export function Header({
   return (
     <header className="bg-background fixed left-0 right-0 top-0 z-50">
       <div className="flex w-screen items-center justify-between px-1 md:container md:px-5">
-        <Menubar className="space-x-0 rounded-none border-none bg-transparent">
+        <Menubar className="basis-1/3 space-x-0 rounded-none border-none bg-transparent">
           <MenubarMenu>
             <MenubarLabel className="shrink-0">
               <>
@@ -393,6 +393,7 @@ export function Header({
               </MenubarContent>
             </MenubarMenu>
           )}
+
           {/* /More menu */}
           <MenubarMenu>
             <MenubarTrigger className="sm:hidden" asChild>
@@ -402,55 +403,6 @@ export function Header({
             </MenubarTrigger>
 
             <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-44">
-              {/* <MenubarSub>
-                <MenubarSubTrigger>workspaces</MenubarSubTrigger>
-                <MenubarSubContent className="bg-background">
-                  <MenubarItem asChild>
-                    <Link href="/workspaces/create">
-                      <span className="mr-3 text-center">
-                        <Plus size={16} />
-                      </span>
-                      add new workspace
-                    </Link>
-                  </MenubarItem>
-
-                  {workspaces.length > 0 && <MenubarSeparator />}
-
-                  {workspaces.map((workspace) => {
-                    const icon = workspace.status
-                      ? IconByStatus[workspace.status]
-                      : null;
-
-                    return (
-                      <MenubarItem key={workspace.id} asChild>
-                        <Link
-                          href={`/workspaces/${workspace.id}`}
-                          className={cn(
-                            pathname.startsWith(
-                              `/workspaces/${workspace.id}`,
-                            ) && "text-primary",
-                          )}
-                        >
-                          <span className="mr-3 text-center">{icon}</span>
-                          {workspace.name}
-                        </Link>
-                      </MenubarItem>
-                    );
-                  })}
-                </MenubarSubContent>
-              </MenubarSub>
-              <MenubarItem asChild></MenubarItem>
-
-              <MenubarItem asChild>
-                <Link
-                  href={`/dataroom`}
-                  className={cn(
-                    pathname.startsWith(`/dataroom`) && "text-primary",
-                  )}
-                >
-                  dataroom
-                </Link>
-              </MenubarItem> */}
               <MenubarItem asChild>
                 <Link
                   href={`/calendar`}
@@ -513,10 +465,15 @@ export function Header({
             </MenubarContent>
           </MenubarMenu>
         </Menubar>
-        <Menubar className="rounded-none border-none bg-transparent">
+
+        {/* <Image src={adaa_gov_ae} height={0} width={156} alt="adaa.gov.ae" /> */}
+
+        <div className="flex w-full basis-1/3 justify-end">
           <Connecting />
-          <UserMenu user={user} />
-        </Menubar>
+          <Menubar className="items-end rounded-none border-none bg-transparent">
+            <UserMenu user={user} />
+          </Menubar>
+        </div>
       </div>
     </header>
   );

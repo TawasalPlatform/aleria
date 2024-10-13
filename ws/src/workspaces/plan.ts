@@ -8,8 +8,8 @@ import {
   type ServerToClientEvents,
 } from "@aleria/db";
 
-import { executePlan } from "@/workspaces/execute";
 import { get as getChat } from "@aleria/ws/src/chat/parser";
+import { executePlan } from "@aleria/ws/src/workspaces/execute";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { io } from "../";

@@ -1,5 +1,5 @@
 import { getFeed, nanoid } from "@aleria/db";
-import { uploadObjectFile } from "@aleria/jobs/src/minio";
+import { uploadObjectFile } from "@aleria/upload/src/minio";
 import { Hono } from "hono";
 import { apiLogger } from "../logger";
 

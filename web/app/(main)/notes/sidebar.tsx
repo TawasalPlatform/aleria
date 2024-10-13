@@ -182,7 +182,7 @@ export default function Sidebar({
       className: !chat?.id ? "inline-block" : "",
     },
   ];
-  const paths = chat?.id ? [...basePath, { title: chat.name! }] : basePath;
+  const paths = chat?.id ? [{ title: chat.name! }] : basePath;
 
   return (
     <div className="md:pr-2">

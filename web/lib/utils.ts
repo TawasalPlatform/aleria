@@ -41,21 +41,6 @@ export function createTree(paths: string[]): TreeNode {
   return root;
 }
 
-export const removeKeys = (obj: unknown, keys: string[]): unknown =>
-  obj !== Object(obj)
-    ? obj
-    : Array.isArray(obj)
-      ? obj.map((item) => removeKeys(item, keys))
-      : Object.keys(obj as object)
-          .filter((k) => !keys.includes(k))
-          .reduce(
-            (acc, x) =>
-              Object.assign(acc, {
-                [x]: removeKeys((obj as Record<string, unknown>)[x], keys),
-              }),
-            {},
-          );
-
 export function formatFileSize(bytes: number, si = false) {
   let u,
     b = bytes;

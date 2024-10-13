@@ -11,7 +11,7 @@ services:
       - POSTGRES_PASSWORD=${DB_PASS}
       - POSTGRES_DB=${DB_NAME}
       - max_connections=1000
-    shm_size: '2gb'
+    shm_size: "2gb"
     volumes:
       - db_data:/var/lib/postgresql/data
     networks:
@@ -73,6 +73,7 @@ services:
     volumes:
       - ~/.cache/huggingface:/root/.cache/huggingface
       - ./logs:/app/logs
+    shm_size: "8gb"
     deploy:
       resources:
         reservations:
@@ -129,6 +130,24 @@ services:
     volumes:
       - ./data:/app/public
 
+  ###
+  ### UPLOAD
+  ###
+  upload:
+    restart: always
+    build:
+      context: .
+      dockerfile: ./upload/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - 127.0.0.1:1111-1161:1111
+    networks:
+      - aleria
+    deploy:
+      mode: replicated
+      replicas: 50
+
   triggerdotdev:
     image: ghcr.io/triggerdotdev/trigger.dev:latest
     container_name: triggerdotdev
@@ -153,7 +172,7 @@ services:
       - POSTGRES_USER=${TRIGGER_POSTGRES_USER}
       - POSTGRES_PASSWORD=${TRIGGER_POSTGRES_PASSWORD}
       - POSTGRES_DB=${TRIGGER_POSTGRES_DB}
-    shm_size: '2gb'
+    shm_size: "2gb"
     volumes:
       - triggerdotdev_data:/var/lib/postgresql/data
     networks:
@@ -169,7 +188,7 @@ services:
       - 127.0.0.1:8123:8123
     env_file:
       - .env
-    shm_size: '2gb'
+    shm_size: "2gb"
     volumes:
       - clickhouse_data:/var/lib/clickhouse
       - ./users.xml:/etc/clickhouse-server/users.d/default.xml
@@ -185,7 +204,7 @@ services:
       - .env
     ports:
       - 127.0.0.1:9001:9001
-    shm_size: '2gb'
+    shm_size: "2gb"
     volumes:
       - minio_data:/data
     networks:

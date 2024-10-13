@@ -4,7 +4,7 @@ import { Alert } from "@/components/chat/alert";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Forward, Minimize2, Trash2, X } from "lucide-react";
 
-import { updateMemory } from "@/app/(main)/notes/actions";
+import { summarizeHistoryManually } from "@/app/(main)/notes/actions";
 import { ForwardMenu } from "@/components/chat/forward-menu";
 import { SelectContext } from "@/lib/chat/select";
 import { DbOrClientMessage } from "@/lib/chat/use-chat";
@@ -64,7 +64,7 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
             disabled={ids.length < 1}
             className="group flex items-center gap-1 align-middle"
             onClick={async () => {
-              await updateMemory(user.id, ids);
+              await summarizeHistoryManually(user.id, ids);
               cancel();
             }}
           >

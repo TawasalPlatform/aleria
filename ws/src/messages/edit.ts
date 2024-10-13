@@ -1,6 +1,6 @@
-import { SocketClient } from "@/index";
 import { ChatKind, replaceHistory, type Message, type Model } from "@aleria/db";
 import { getMessages, sendMessage } from "@aleria/ws/src/chats/send";
+import { SocketClient } from "@aleria/ws/src/index";
 import { type Logger } from "../logger";
 import type { User } from "../socket";
 

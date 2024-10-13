@@ -1,13 +1,14 @@
 import { Hono } from "hono";
 
-import { logger } from "@aleria/actions/src/utils/logger";
 import { serve } from "@hono/node-server";
 import * as fs from "fs";
 import { cors } from "hono/cors";
 
+import { createLogger } from "@aleria/ws/logger";
 import { Data } from "hono/dist/types/context";
 import actions, { Action } from "./src";
 
+const logger = createLogger("actions");
 const app = new Hono();
 
 app.use(

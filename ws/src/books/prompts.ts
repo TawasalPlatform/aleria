@@ -1,5 +1,5 @@
-import { getDocs } from "@/workspaces/prompts";
 import type { StrippedDoc } from "@aleria/db";
+import { getDocs } from "@aleria/ws/src/workspaces/prompts";
 
 type Props = {
   prompt: string | null;

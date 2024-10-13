@@ -5,41 +5,18 @@
     "start": "tsx --env-file=../.env ./src/index.ts"
   },
   "dependencies": {
-    "@aleria/actions": "*",
-    "@aleria/db": "*",
-    "@aleria/jobs": "*",
-    "@aleria/web": "*",
     "@hono/node-server": "^1.11.1",
-    "@hono/zod-validator": "^0.4.1",
-    "bcrypt-ts": "^5.0.2",
-    "date-fns": "^3.0.6",
-    "dotenv": "^16.4.5",
-    "eventsource-parser": "^1.1.2",
     "hono": "^4.6.3",
-    "jsonwebtoken": "^9.0.2",
-    "lodash": "^4.17.21",
+    "marked": "^14.1.2",
     "nanoid": "^5.0.4",
     "pg": "8.10.0",
-    "pgvector": "^0.1.8",
     "postgres": "^3.4.3",
+    "resend": "^4.0.0",
     "socket.io": "^4.7.5",
-    "tsx": "^4.11.0"
+    "tsx": "^4.11.0",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@types/dagre": "^0.7.52",
-    "@types/jsonwebtoken": "^9.0.6",
-    "@types/lodash": "^4.14.202",
-    "@types/uuid": "^9.0.7",
-    "@typescript-eslint/eslint-plugin": "^7.1.0",
-    "@typescript-eslint/parser": "^7.1.0",
-    "autoprefixer": "^10.4.14",
-    "eslint": "^8.57.0",
-    "eslint-config-prettier": "^9.1.0",
-    "postcss": "^8.4.23",
-    "typescript": "^5.5.4",
-    "typescript-eslint": "^7.1.0"
-  },
-  "trigger.dev": {
-    "endpointId": "aleria-uCup"
+    "typescript": "^5.5.4"
   }
 }

@@ -1,8 +1,8 @@
 import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
 import { db, deleteDoc, docs } from "@aleria/db";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
-import { deleteObjectByName } from "@aleria/jobs/src/minio";
+import { sendEvent } from "@aleria/db/send-ws-event";
+import { deleteObjectByName } from "@aleria/upload/src/minio";
 import { inArray } from "drizzle-orm";
 
 export const delete_file = createAction({

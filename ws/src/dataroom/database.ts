@@ -1,9 +1,9 @@
-import { Logger } from "@/logger";
-import { User } from "@/socket";
 import { db, docs, nanoid } from "@aleria/db";
 import * as clickhouse from "@aleria/db/clickhouse";
 import { getPublicConnectionString } from "@aleria/db/clickhouse";
 import invoke from "@aleria/jobs/src/invoke";
+import { Logger } from "@aleria/ws/src/logger";
+import { User } from "@aleria/ws/src/socket";
 import { and, eq } from "drizzle-orm";
 import { SocketClient } from "..";
 

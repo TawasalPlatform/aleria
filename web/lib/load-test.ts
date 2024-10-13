@@ -9,7 +9,7 @@ export const options = {
       executor: "constant-arrival-rate",
       rate: rps,
       timeUnit: "1s", //
-      duration: "1s",
+      duration: "100s",
       preAllocatedVUs: 100, // how large the initial pool of VUs would be
       maxVUs: 1000, // if the preAllocatedVUs are not enough, we can initialize more
     },
@@ -17,10 +17,8 @@ export const options = {
 };
 
 export default function test() {
-  const url = `http://localhost:4442`;
+  const url = `http://127.0.0.1:4444`;
   const res = http.get(url);
-
-  console.log({ url });
 
   check(res, {
     "has status 200": (r) => r.status === 200,

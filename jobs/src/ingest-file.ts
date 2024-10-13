@@ -1,0 +1,206 @@
+import { chats, db, docs } from "@aleria/db";
+import { sendEvent } from "@aleria/db/send-ws-event";
+import { createEmbeddings } from "@aleria/jobs/src/create-embeddings";
+import { parseableExtensions } from "@aleria/jobs/src/lib/parseable-extensions";
+import { parseFile } from "@aleria/jobs/src/parse-file-by-ext";
+import { client } from "@aleria/jobs/src/trigger";
+import { invokeTrigger } from "@trigger.dev/sdk";
+import { eq } from "drizzle-orm";
+import { chunk } from "lodash";
+import { nanoid } from "nanoid";
+import path from "path";
+import z from "zod";
+
+export const ingestFile = client.defineJob({
+  id: "ingest-file",
+  name: "ingest file",
+  version: "4.0.0",
+  trigger: invokeTrigger({
+    schema: z.object({
+      userId: z.string(),
+      chatId: z.string().nullable(),
+
+      name: z.string(),
+      filePath: z.string(),
+      etag: z.string(),
+      versionId: z.string().nullable(),
+      kind: z.string(),
+    }),
+  }),
+  run: async (payload, io, ctx) => {
+    const { userId, chatId, name, filePath, etag, versionId, kind } = payload;
+
+    const ext = path.parse(payload.filePath).ext.toLowerCase();
+    await io.logger.debug("payload & ext", { payload, ext });
+
+    await io.runTask(`create all nested folders and chats`, async () => {
+      const segments = filePath.split("/").slice(1, -1);
+
+      await io.logger.info("segments", { filePath, segments });
+      let basePath = `${userId}/`;
+
+      for (const segment of segments) {
+        basePath += segment;
+
+        const [{ id: folderId, name: folderName }] = await io.runTask(
+          `insert in db ${name} folder ${basePath}`,
+          async () =>
+            await db
+              .insert(docs)
+              .values({
+                id: nanoid(8),
+                filePath: basePath,
+                kind: "folder",
+                versionId,
+                etag,
+                name: segment,
+                userId,
+                link: basePath,
+              })
+              .onConflictDoNothing()
+              .returning({ id: docs.id, name: docs.name }),
+        );
+
+        await db.insert(chats).values({
+          id: folderId,
+          name: folderName,
+          kind: "dataroom",
+          userId,
+        });
+
+        basePath += "/";
+      }
+    });
+
+    const { id } = await io.runTask(`insert in db ${name}`, async () => {
+      const [{ id }] = await db
+        .insert(docs)
+        .values({
+          id: nanoid(),
+          filePath,
+          kind: kind as any,
+          versionId,
+          etag,
+          name,
+          userId,
+          link: filePath,
+        })
+        .returning({ id: docs.id });
+
+      return { id };
+    });
+
+    if (kind === "file") {
+      await io.runTask(
+        `set runId to ${name}`,
+        async () =>
+          await db
+            .update(docs)
+            .set({ runId: ctx.run.id })
+            .where(eq(docs.id, id))
+            .returning({ runId: docs.runId }),
+      );
+    }
+
+    if (!parseableExtensions.includes(ext)) {
+      throw Error("we can process only " + parseableExtensions.join(", "));
+    }
+
+    await io.runTask(
+      `send event about upload finished, starting ingesting`,
+      async () => {
+        await sendEvent({
+          event: "dataroom_uploaded",
+          payload: {
+            fileName: name,
+            files: [id],
+            userId,
+          },
+        });
+
+        if (chatId) {
+          await sendEvent(
+            {
+              event: "dataroom_uploaded",
+              payload: {
+                fileName: name,
+                chatId,
+                files: [id],
+              },
+            },
+            "chat",
+          );
+        }
+      },
+    );
+
+    const parentId = id;
+
+    if (parseableExtensions.includes(ext)) {
+      const run = await parseFile.invokeAndWaitForCompletion(
+        `parsing ${name}`,
+        { filePath, fileName: name, id, ext },
+      );
+
+      if (!run.ok) {
+        throw Error("run errored", run.error);
+      }
+
+      const pages = run.output;
+
+      await io.logger.debug("pages: ", pages);
+
+      const mappedPages = await io.runTask(
+        `map pages of ${name} for db`,
+        async () =>
+          Object.values(
+            pages as Record<string, { pageContent: string }>, // bad ts
+          )
+            .filter((val) => !!val)
+            .map((page, i) => ({
+              id: nanoid(8),
+              name: `${i + 1} page of ${name}`,
+              rawData: JSON.stringify(page),
+              kind: "chunk" as "chunk",
+              parentDocId: parentId,
+              userId,
+              filePath,
+              link: filePath,
+            })),
+      );
+
+      const pagesFromDb = await io.runTask(
+        `insert in db pages of ${name}`,
+        async () => {
+          const inserted = await db.insert(docs).values(mappedPages).returning({
+            id: docs.id,
+            content: docs.rawData!,
+          });
+
+          return await Promise.all(inserted);
+        },
+      );
+
+      const embeddingBatch = chunk(
+        pagesFromDb.map((doc) => ({
+          id: doc.id,
+          content: doc.content ?? "",
+        })),
+        100,
+      ).map((batch) => ({
+        payload: batch,
+      }));
+
+      const triggerBatch = chunk(embeddingBatch, 25); // triggerdev's limitations
+
+      await Promise.all(
+        triggerBatch.map(async (batch, index) => {
+          await createEmbeddings.batchInvokeAndWaitForCompletion(
+            `batch #${index} of file ${name} create embedding`,
+            batch,
+          );
+        }),
+      );
+    }
+  },
+});

@@ -6,19 +6,19 @@ type Events = SocketEvents;
 interface Emitter {
   on: <Event extends keyof Events>(
     event: Event,
-    callback: (payload: Parameters<Events[Event]>[0]) => void,
+    callback: (payload: Parameters[0]) => void,
   ) => void;
 
   emit: <Event extends keyof Events>(
     event: Event,
-    payload: Parameters<Events[Event]>[0],
+    payload: Parameters[0],
   ) => void;
 }
 
 export const emitter = new EventEmitter() as unknown as Emitter;
 
-import { onChatRepinned } from "@/chats/repinned";
 import { onChatDeleted } from "@aleria/ws/src/chats/delete";
+import { onChatRepinned } from "@aleria/ws/src/chats/repinned";
 import { onSummarized } from "@aleria/ws/src/dataroom/summarized";
 import { onUploaded } from "@aleria/ws/src/dataroom/uploaded";
 import { onExpand } from "@aleria/ws/src/messages/expand";

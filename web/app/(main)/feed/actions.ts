@@ -1,23 +1,20 @@
 "use server";
 
-import { sendEvent } from "@aleria/jobs/src/lib/event";
+import { sendEvent } from "@aleria/db/send-ws-event";
 
 export const expandHistory = async (
   userId: string,
   messageIds: string[],
   id: string,
 ) => {
-  await sendEvent(
-    {
-      event: "expand_history",
-      payload: {
-        messageIds: messageIds,
-        id,
-        userId,
-      },
+  await sendEvent({
+    event: "expand_history",
+    payload: {
+      messageIds: messageIds,
+      id,
+      userId,
     },
-    "user",
-  );
+  });
 };
 
 export const shrinkHistory = async (
@@ -25,17 +22,14 @@ export const shrinkHistory = async (
   messageIds: string[],
   id: string,
 ) => {
-  await sendEvent(
-    {
-      event: "shrink_history",
-      payload: {
-        messageIds,
-        id,
-        userId,
-      },
+  await sendEvent({
+    event: "shrink_history",
+    payload: {
+      messageIds,
+      id,
+      userId,
     },
-    "user",
-  );
+  });
 };
 
 export const sendEmail = async (
@@ -49,20 +43,17 @@ export const sendEmail = async (
   },
 ) => {
   try {
-    await sendEvent(
-      {
-        event: "send_email",
-        payload: {
-          messageId,
-          userId,
-          to_email: params.to_email,
-          subject: params.subject,
-          body_markdown: params.body_markdown,
-          chatId,
-        },
+    await sendEvent({
+      event: "send_email",
+      payload: {
+        messageId,
+        userId,
+        to_email: params.to_email,
+        subject: params.subject,
+        body_markdown: params.body_markdown,
+        chatId,
       },
-      "user",
-    );
+    });
   } catch (err) {
     console.log("error sending email: ", { err });
   }

@@ -1,7 +1,7 @@
 import "@aleria/jobs/src/jobs";
 
-import { transcriptAudioJob } from "@aleria/jobs/src/jobs/audio/transcript";
-import { uploadObjectBuffer } from "@aleria/jobs/src/minio";
+import { transcriptAudio } from "@aleria/jobs/src/transcript-audio-file";
+import { uploadObjectBuffer } from "@aleria/upload/src/minio";
 import { Hono } from "hono";
 import { nanoid } from "nanoid";
 
@@ -23,7 +23,7 @@ audio.post("/", async (c) => {
     filePath: filePath,
   });
 
-  const jobRun = await transcriptAudioJob.invoke({
+  const jobRun = await transcriptAudio.invoke({
     filePath,
     fileName,
     chatId,

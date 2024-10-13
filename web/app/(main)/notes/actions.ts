@@ -5,7 +5,7 @@ import { Chat, chats, db, docsToChats, usersToChats } from "@aleria/db";
 import { revalidatePath } from "next/cache";
 
 import logger from "@/lib/logger";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
+import { sendEvent } from "@aleria/db/send-ws-event";
 import { eq } from "drizzle-orm";
 
 export async function remove(chatId: string) {
@@ -84,7 +84,7 @@ export async function changeName(chatName: string, chat: Chat) {
   }
 }
 
-export async function updateMemory(
+export async function summarizeHistoryManually(
   userId: string | null | undefined,
   messageIds: string[],
 ) {

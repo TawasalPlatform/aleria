@@ -55,7 +55,7 @@ export const Book = ({
       className: !book?.id ? "inline-block" : "",
     },
   ];
-  const paths = book?.id ? [...basePath, { title: book.title! }] : basePath;
+  const paths = book?.id ? [{ title: book.title! }] : basePath;
 
   const [wordCount, setWordCount] = useState(0);
 

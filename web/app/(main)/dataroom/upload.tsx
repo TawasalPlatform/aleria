@@ -3,6 +3,12 @@
 import { Button, ButtonProps } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useTranslations } from "@/i18n/provider";
 import logger from "@/lib/logger";
 import { cn } from "@/lib/utils";
@@ -15,7 +21,7 @@ import { allowedFiles, entryToFile, unzip, upload } from "./utils";
 export function Upload({
   withTitle,
   userId,
-  defaultPath,
+  basePath,
   chatId,
   className,
   labelClassName,
@@ -24,7 +30,7 @@ export function Upload({
   withTitle?: boolean;
   userId: string;
   chatId?: string | undefined;
-  defaultPath?: string | undefined | null;
+  basePath?: string | undefined | null;
   labelClassName?: string;
 }) {
   const t = useTranslations();
@@ -45,7 +51,7 @@ export function Upload({
     event: ChangeEvent<HTMLInputElement>,
   ) => {
     if (!event.target.files) {
-      logger.error("No files selected");
+      logger.error("no files selected");
       return;
     }
 
@@ -73,7 +79,7 @@ export function Upload({
       chunk.forEach((entry) => updateQueue(entry.name, "uploading"));
 
       //userId this is totally unsafe
-      await upload(chunk, userId, defaultPath, chatId);
+      await upload(chunk, userId, basePath, chatId);
 
       chunk.forEach((entry) => updateQueue(entry.name, "uploaded"));
 
@@ -94,35 +100,42 @@ export function Upload({
   const errored = getCounter("errored");
   const total = getCounter();
 
+  if (uploading > 0) {
+    return (
+      <TooltipProvider>
+        <Tooltip defaultOpen>
+          <TooltipTrigger>
+            <Loader2 className="text-primary mr-1 animate-spin" size={20} />
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <p>
+              {uploaded} uploaded, {errored} errors of {total} total
+            </p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  }
+
   return (
     <>
       <Button
         variant="ghost"
-        size="sm"
+        size="icon"
         asChild
         {...props}
         className={cn("hover:text-primary w-full hover:bg-inherit", className)}
       >
-        {uploading > 0 ? (
-          <div className="flex items-center gap-2">
-            <Loader2 className="text-primary mr-1 animate-spin" size={20} /> (
-            {uploaded}&nbsp;ok,
-            {errored}
-            &nbsp;err)&nbsp;of&nbsp;
-            {total}
-          </div>
-        ) : (
-          <Label
-            htmlFor="dataset"
-            className={cn(
-              "flex cursor-pointer items-center gap-2",
-              labelClassName,
-            )}
-          >
-            <UploadIcon size={18} />
-            {withTitle && <p>{t.dataroom.upload}</p>}
-          </Label>
-        )}
+        <Label
+          htmlFor="dataset"
+          className={cn(
+            "flex cursor-pointer items-center gap-2",
+            labelClassName,
+          )}
+        >
+          <UploadIcon size={18} />
+          {withTitle && <p>{t.dataroom.upload}</p>}
+        </Label>
       </Button>
       <Input
         id="dataset"

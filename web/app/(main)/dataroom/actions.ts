@@ -13,8 +13,8 @@ import {
   renameDoc,
   updateName,
 } from "@aleria/db";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
-import { deleteObjectByName, getObjectByName } from "@aleria/jobs/src/minio";
+import { sendEvent } from "@aleria/db/send-ws-event";
+import { deleteObjectByName, getObjectByName } from "@aleria/upload/src/minio";
 import { and, count, desc, eq, like, ne } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
@@ -231,17 +231,14 @@ export async function disableDownloadLink(
 ) {
   try {
     if (url) {
-      await sendEvent(
-        {
-          event: "file_download",
-          payload: {
-            userId,
-            url,
-            messageId,
-          },
+      await sendEvent({
+        event: "file_download",
+        payload: {
+          userId,
+          url,
+          messageId,
         },
-        "user",
-      );
+      });
     }
   } catch (err) {
     console.log("error disabling download link: ", { err });

@@ -35,7 +35,7 @@ export const vision = createAction<Params, Result>({
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              model: "Qwen2-VL-72B-Instruct",
+              model: "Qwen/Qwen2-VL-72B-Instruct-AWQ",
               messages: [
                 { role: "system", content: "You are a helpful assistant." },
                 {

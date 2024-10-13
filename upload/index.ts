@@ -1,0 +1,109 @@
+import { ingestFile } from "@aleria/jobs/src/ingest-file";
+import { uploadObjectFile } from "@aleria/upload/src/minio";
+import { createLogger } from "@aleria/ws/logger";
+import { serve } from "@hono/node-server";
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import workerpool from "workerpool";
+
+const logger = createLogger("upload");
+const app = new Hono();
+const pool = workerpool.pool({
+  minWorkers: "max",
+});
+
+logger.log("pool", pool.stats());
+
+if (process.env.NODE_ENV !== "production") {
+  app.use(
+    "*",
+    cors({
+      origin: "*",
+    }),
+  );
+}
+
+app.get("/", (c) => c.text("upload ok"));
+app.notFound((c) => c.text("not found", 404));
+
+app.onError((err, c) => {
+  console.error("global error", err);
+
+  return c.text("internal error", 500);
+});
+
+app.post("/", async (c) => {
+  const formData = await c.req.formData();
+
+  const userId = formData.get("userId") as string;
+  const basePath = formData.get("basePath") as string;
+  const files = formData.getAll("files") as File[];
+  const chatId = formData.get("chatId") as string;
+
+  try {
+    await Promise.all(
+      files.map(async (file) => {
+        const splittedName = file.name.split("/");
+        const name = splittedName.slice(-1)[0];
+
+        const fileName = file.name.startsWith("/")
+          ? file.name.slice(1)
+          : file.name;
+
+        const path = basePath
+          ? `${basePath}/${fileName}`
+          : `${userId}/${fileName}`;
+
+        const { etag, versionId } = await pool.exec(uploadObjectFile, [
+          {
+            bucket: "docs",
+            file,
+            filePath: path,
+          },
+        ]);
+        logger.debug("pool", pool.stats());
+
+        const entry = { path, etag, versionId, name, kind: "file" };
+
+        logger.info("file ready to ingest via minio", {
+          userId,
+          file,
+          entry,
+        });
+
+        await ingestFile.invoke({
+          userId,
+          chatId,
+
+          name: entry.name,
+          filePath: entry.path,
+          etag: entry.etag,
+          versionId: entry.versionId,
+          kind: entry.kind,
+        });
+      }),
+    );
+
+    return c.json({
+      files: Array.from(files).map(({ name }) => name),
+      ok: true,
+    });
+  } catch (error) {
+    console.error("error sending files to ingest", { userId, error });
+
+    return c.json({
+      message: JSON.stringify(error),
+      status: 500,
+    });
+  }
+});
+
+serve(
+  {
+    port: 1111,
+    fetch: app.fetch,
+  },
+  (info) => {
+    logger.info("started", { info });
+  },
+);

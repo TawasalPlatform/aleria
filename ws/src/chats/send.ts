@@ -9,11 +9,11 @@ import {
   type ServerToClientEvents,
 } from "@aleria/db";
 import { get as getChat } from "@aleria/ws/src/chat/parser";
+import { extractActionCalls } from "@aleria/ws/src/lib/extracts";
 import { getMessagesByChatKind } from "@aleria/ws/src/lib/getMessagesByChatKind";
 import { wsLogger, type Logger } from "@aleria/ws/src/logger";
 import { nanoid } from "nanoid";
 import { SocketClient, io } from "../";
-import { extractActionCalls } from "../lib/extracts";
 import type { User } from "../socket";
 
 type Request = {

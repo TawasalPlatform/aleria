@@ -1,7 +1,7 @@
 import { getChats, getToken, getUserTeams, getWorkspaces } from "@aleria/db";
 import { type SocketClient, type SocketServer } from "./index";
 
-import { onAbort } from "@/chats/abort";
+import { onAbort } from "@aleria/ws/src/chats/abort";
 import { onBlockGenerate } from "./books/generate";
 import { onMessageSend } from "./chats/send";
 import {

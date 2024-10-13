@@ -84,7 +84,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
     },
   ];
 
-  const paths = chat?.id ? [...basePath, { title: chat.name! }] : basePath;
+  const paths = chat?.id ? [{ title: chat.name! }] : basePath;
   return (
     <TriggerProvider
       publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
@@ -99,10 +99,11 @@ export function Dataroom({ docList, chatId, userId }: Props) {
               variant="ghost"
               size="icon"
               className="hover:bg-background hover:text-primary"
+              asChild
             >
               <Upload
                 userId={userId}
-                defaultPath={chat?.filePath}
+                basePath={chat?.filePath}
                 chatId={chatId}
               />
             </Button>

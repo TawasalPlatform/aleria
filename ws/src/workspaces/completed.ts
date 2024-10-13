@@ -1,5 +1,5 @@
-import { sendMessage } from "@/chats/send";
 import { Step } from "@aleria/db";
+import { sendMessage } from "@aleria/ws/src/chats/send";
 import { nanoid } from "nanoid";
 import { wsLogger } from "../logger";
 

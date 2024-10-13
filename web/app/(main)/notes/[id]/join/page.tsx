@@ -1,6 +1,6 @@
 import { getMe } from "@/app/actions";
 import { chats, db, usersToChats } from "@aleria/db";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
+import { sendEvent } from "@aleria/db/send-ws-event";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 

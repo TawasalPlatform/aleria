@@ -1,7 +1,7 @@
-import { extractActionCalls } from "@/lib/extracts";
 import { getActionsSystemPrompt } from "@aleria/actions/src";
 import { getSystemPrompt } from "@aleria/actions/src/system";
 import { ChatMessage, generateCompletion } from "@aleria/db";
+import { extractActionCalls } from "@aleria/ws/src/lib/extracts";
 import { Hono } from "hono";
 import { Logger, wsLogger } from "../logger";
 

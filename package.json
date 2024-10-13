@@ -11,6 +11,7 @@
     "eslint-config-prettier": "^9.1.0",
     "prettier": "^3.2.5",
     "prettier-plugin-organize-imports": "^3.2.4",
+    "prettier-plugin-tailwindcss": "^0.6.8",
     "pretty-quick": "^4.0.0",
     "simple-git-hooks": "^2.11.1",
     "typescript": "^5.3.3",
@@ -24,12 +25,19 @@
     "jobs",
     "web",
     "ws",
-    "actions"
+    "actions",
+    "upload"
   ],
   "simple-git-hooks": {
     "pre-commit": "npx pretty-quick --staged"
   },
   "dependencies": {
-    "@yoopta/exports": "^4.7.0"
+    "@aleria/actions": "*",
+    "@aleria/db": "*",
+    "@aleria/jobs": "*",
+    "@aleria/upload": "*",
+    "@aleria/web": "*",
+    "@aleria/ws": "*",
+    "tsx": "^4.7.2"
   }
 }

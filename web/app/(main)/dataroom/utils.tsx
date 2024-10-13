@@ -1,4 +1,5 @@
 import { type StrippedDoc } from "@aleria/db";
+import { parseableExtensions } from "@aleria/jobs/src/lib/parseable-extensions";
 import { BlobReader, BlobWriter, ZipReader, type Entry } from "@zip.js/zip.js";
 import flatten from "lodash/flatten";
 import path from "path";
@@ -7,6 +8,8 @@ export interface DocNode {
   doc: StrippedDoc;
   children?: DocNode[];
 }
+
+export const allowedFiles = [...parseableExtensions, ".zip"];
 
 export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {
   const roots: DocNode[] = [];
@@ -90,25 +93,6 @@ export function parseHierarchy(hierarchy: DocNode[]) {
   return hierarchy.map(parseNode).join("\n");
 }
 
-export const allowedFiles = [
-  ".zip",
-  // ".xlsx",
-  // ".xls",
-  // ".csv",
-  // ".sql",
-  ".ppt",
-  ".pptx",
-  ".ppsx",
-  ".docx",
-  ".doc",
-  ".pdf",
-  ".txt",
-  ".json",
-  ".xml",
-  ".html",
-  ".msg",
-];
-
 export async function entryToFile(entry: Entry): Promise<File> {
   const blob = await entry.getData!(new BlobWriter());
 
@@ -164,19 +148,15 @@ export async function unzip(file: File, prefix?: string): Promise<Entry[]> {
 export async function upload(
   files: File[],
   userId: string,
-  defaultPath?: string | undefined | null,
+  basePath?: string | undefined | null,
   chatId?: string | undefined,
 ) {
   const formData = new FormData();
 
   formData.append("userId", userId);
-  if (defaultPath) {
-    formData.append("defaultPath", defaultPath);
-  }
 
-  if (chatId) {
-    formData.append("chatId", chatId);
-  }
+  if (basePath) formData.append("basePath", basePath);
+  if (chatId) formData.append("chatId", chatId);
 
   for (const file of files) {
     formData.append("files", file);
@@ -187,9 +167,9 @@ export async function upload(
 
     const baseUrl = localStorage.getItem("baseIp")
       ? `http://${localStorage.getItem("baseIp")}:4444`
-      : process.env.NEXT_PUBLIC_JOBS_API_URL;
+      : process.env.NEXT_PUBLIC_UPLOAD_URL;
 
-    const response = await fetch(`${baseUrl}/ingest`, {
+    const response = await fetch(baseUrl!, {
       method: "POST",
       body: formData,
       headers: {

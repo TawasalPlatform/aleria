@@ -1,6 +1,6 @@
 import { createAction } from "@aleria/actions/src/utils/create";
 import { chats, db, usersToChats, workspaces } from "@aleria/db";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
+import { sendEvent } from "@aleria/db/send-ws-event";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 
 type Params = {
@@ -84,18 +84,15 @@ export const create_workspace = createAction<Params, unknown>({
       return workspace;
     });
 
-    await sendEvent(
-      {
-        event: "workspace_plan_and_execute",
-        payload: {
-          userId,
-          workspaceId: id,
-          prompt,
-          model,
-        },
+    await sendEvent({
+      event: "workspace_plan_and_execute",
+      payload: {
+        userId,
+        workspaceId: id,
+        prompt,
+        model,
       },
-      "user",
-    );
+    });
 
     return {
       message: "workspace created succesfully",

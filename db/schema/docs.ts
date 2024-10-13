@@ -45,7 +45,7 @@ export const docs = pgTable("docs", {
   runId: text("run_id"),
   summary: text("summary"),
   rawData: text("raw_data"),
-  filePath: text("path").notNull(),
+  filePath: text("path").notNull().unique(),
   link: text("minio_path"),
   embedding: vector("embedding", { dimensions: 1024 }),
   archived: boolean("archived").notNull().default(false),

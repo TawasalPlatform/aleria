@@ -1,6 +1,6 @@
-import { SocketClient } from "@/index";
 import { db, messages } from "@aleria/db";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
+import { sendEvent } from "@aleria/db/send-ws-event";
+import { SocketClient } from "@aleria/ws/src/index";
 import { inArray } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { type Logger } from "../logger";
@@ -68,16 +68,13 @@ export const onForwardMessages =
             "chat",
           );
         } else {
-          await sendEvent(
-            {
-              event: "messages_forwarded",
-              payload: {
-                forwardTo,
-                userId: user.id,
-              },
+          await sendEvent({
+            event: "messages_forwarded",
+            payload: {
+              forwardTo,
+              userId: user.id,
             },
-            "user",
-          );
+          });
         }
       }
     } catch (e) {

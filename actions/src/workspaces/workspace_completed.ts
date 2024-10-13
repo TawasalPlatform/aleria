@@ -1,6 +1,6 @@
 import { createAction } from "@aleria/actions/src/utils/create";
 import { db, getChat, getWorkspace, messages, workspaces } from "@aleria/db";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
+import { sendEvent } from "@aleria/db/send-ws-event";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { differenceInSeconds } from "date-fns";
 import { eq } from "drizzle-orm";
@@ -63,24 +63,21 @@ export const workspace_completed = createAction<Params, unknown>({
         .where(eq(workspaces.id, chatId))
         .returning();
 
-      await sendEvent(
-        {
-          event: "workspace_completed",
-          payload: {
-            prompt: workspace?.prompt,
-            title: workspace?.name,
-            userId: workspaceChat?.userId,
-            chatId: workspace?.id,
-            result,
-            plan: workspace?.steps,
-            elapsedSeconds: differenceInSeconds(
-              updatedWs.executeEnd,
-              updatedWs.executeStart,
-            ),
-          },
+      await sendEvent({
+        event: "workspace_completed",
+        payload: {
+          prompt: workspace?.prompt,
+          title: workspace?.name,
+          userId: workspaceChat?.userId,
+          chatId: workspace?.id,
+          result,
+          plan: workspace?.steps,
+          elapsedSeconds: differenceInSeconds(
+            updatedWs.executeEnd,
+            updatedWs.executeStart,
+          ),
         },
-        "user",
-      );
+      });
 
       return {
         message: "workspace completed succesfully",

@@ -1,6 +1,6 @@
 import { getMe } from "@/app/actions";
 import { db, teams, usersToTeams } from "@aleria/db";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
+import { sendEvent } from "@aleria/db/send-ws-event";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 
@@ -11,18 +11,15 @@ export default async function Join({ params }: { params: { teamId: string } }) {
     where: eq(teams.id, params.teamId),
   });
 
-  await sendEvent(
-    {
-      event: "new_member",
-      payload: {
-        userId: user?.id,
-        email: user?.email,
-        team: team?.name,
-        teamId: params.teamId,
-      },
+  await sendEvent({
+    event: "new_member",
+    payload: {
+      userId: user?.id,
+      email: user?.email,
+      team: team?.name,
+      teamId: params.teamId,
     },
-    "user",
-  );
+  });
 
   await db
     .insert(usersToTeams)

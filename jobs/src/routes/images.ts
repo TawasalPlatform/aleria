@@ -1,4 +1,4 @@
-import { minio } from "@aleria/jobs/src/minio";
+import { minio } from "@aleria/upload/src/minio";
 import { Hono } from "hono";
 
 const images = new Hono();

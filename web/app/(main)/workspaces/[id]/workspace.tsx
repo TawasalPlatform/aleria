@@ -58,9 +58,7 @@ export function Workspace({
       className: !workspace?.id ? "inline-block" : "",
     },
   ];
-  const paths = workspace?.id
-    ? [...basePath, { title: workspace.name! }]
-    : basePath;
+  const paths = workspace?.id ? [{ title: workspace.name! }] : basePath;
 
   return (
     <main className="flex flex-col">

@@ -1,4 +1,4 @@
-import { updateMemoryJob } from "@aleria/jobs/src/jobs/summarize/job";
+import { summarizeHistoryManually } from "@aleria/jobs/src/summarize-history";
 
 import { Hono } from "hono";
 
@@ -8,7 +8,7 @@ summarize.post("/:userId", async (c) => {
   const userId = c.req.param("userId");
   const { messageIds } = await c.req.json();
 
-  const jobRun = await updateMemoryJob.invoke({
+  const jobRun = await summarizeHistoryManually.invoke({
     userId,
     messageIds,
   });

@@ -8,7 +8,7 @@ const log = (
   args: object = {},
   user?: User,
 ) => {
-  console[level](`[${level}] ${domain}: ${message}`, args);
+  console[level](`[${domain}] [${level}]: ${message}`, args);
 
   insert(
     {

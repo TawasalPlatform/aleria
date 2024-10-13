@@ -7,7 +7,6 @@ export {
 } from "./calendar";
 export { Chart as generate_chart } from "./chart";
 export { CreateWorkspace as create_workspace } from "./create_workspace";
-export { DownloadFile as prepare_download } from "./download";
 export { Email as draft_email } from "./email";
 export { ExecuteCode as execute_code } from "./execute-code";
 export { ImageChunk as generate_image } from "./image";

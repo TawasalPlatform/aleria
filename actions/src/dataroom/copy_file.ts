@@ -1,8 +1,8 @@
 import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
 import { db, docs } from "@aleria/db";
-import { sendEvent } from "@aleria/jobs/src/lib/event";
-import { copyObjectByName } from "@aleria/jobs/src/minio";
+import { sendEvent } from "@aleria/db/send-ws-event";
+import { copyObjectByName } from "@aleria/upload/src/minio";
 import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 

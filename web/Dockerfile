@@ -1,26 +1,24 @@
 FROM node:20-alpine AS deps
 WORKDIR /app
 
-COPY jobs/package.json ./jobs/
-COPY web/package.json ./web/
 COPY db/ ./db/
-
 COPY package.json package-lock.json* ./
-
+# since we have shared node_modules so canvas from jobs
+# must be installed in every service
+# cyka
 RUN apk add --no-cache \
-    build-base \
-    cairo-dev \
-    pango-dev \
-    jpeg-dev \
-    giflib-dev \
-    librsvg-dev
-    
+  build-base \
+  cairo-dev \
+  pango-dev \
+  jpeg-dev \
+  giflib-dev \
+  librsvg-dev
+
 RUN npm install --verbose
 
 FROM node:20-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/web/node_modules ./web/node_modules
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED 1

@@ -8,27 +8,17 @@ import {
   type SocketData,
 } from "@aleria/db";
 
-import chat from "@/routes/chat";
 import { wsLogger } from "@aleria/ws/src/logger";
+import chat from "@aleria/ws/src/routes/chat";
 import { Server as HttpServer } from "http";
 import { Socket, Server as WebSocketServer } from "socket.io";
 import api from "./api";
 import { emitter as internalEmitter } from "./internal-events";
 import { startSocket } from "./socket";
 
-export type SocketServer = WebSocketServer<
-  ClientToServerEvents,
-  ServerToClientEvents,
-  InterServerEvents,
-  SocketData
->;
+export type SocketServer = WebSocketServer;
 
-export type SocketClient = Socket<
-  ClientToServerEvents,
-  ServerToClientEvents,
-  InterServerEvents,
-  SocketData
->;
+export type SocketClient = Socket;
 
 const app = new Hono();
 const logger = wsLogger();

@@ -1,5 +1,5 @@
 import "@aleria/jobs/src/jobs";
-import { summarizeLoadUrl } from "@aleria/jobs/src/jobs/load-url/job";
+import { summarizeLoadUrl } from "@aleria/jobs/src/load-url-summarize";
 
 import { Hono } from "hono";
 

@@ -22,7 +22,7 @@ import {
 import { and, desc, eq } from "drizzle-orm";
 import { sortBy } from "lodash";
 
-import { uploadObjectFile } from "@aleria/jobs/src/minio";
+import { uploadObjectFile } from "@aleria/upload/src/minio";
 import { redirect } from "next/navigation";
 
 export async function getMe(): Promise<UserWithRoles> {

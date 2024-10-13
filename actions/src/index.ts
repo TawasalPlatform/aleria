@@ -1,5 +1,5 @@
 import { get_calendar_events } from "@aleria/actions/src/calendar/get_calendar_events";
-import { get_current_precise_time } from "@aleria/actions/src/calendar/get_current_time";
+import { get_current_precise_time } from "@aleria/actions/src/calendar/get_current_precise_time";
 import { new_calendar_event } from "@aleria/actions/src/calendar/new_calendar_event";
 import { update_calendar_event } from "@aleria/actions/src/calendar/update_calendar_event";
 import { copy_file } from "@aleria/actions/src/dataroom/copy_file";
@@ -7,8 +7,6 @@ import { create_folder } from "@aleria/actions/src/dataroom/create_folder";
 import { delete_file } from "@aleria/actions/src/dataroom/delete_file";
 import { list_files } from "@aleria/actions/src/dataroom/list_files";
 import { move_file } from "@aleria/actions/src/dataroom/move_file";
-import { open_file } from "@aleria/actions/src/dataroom/open_file";
-import { prepare_download } from "@aleria/actions/src/dataroom/prepare_download";
 import { rename_file } from "@aleria/actions/src/dataroom/rename_file";
 import { draft_email } from "@aleria/actions/src/draft_email";
 import { generate_chart } from "@aleria/actions/src/generate_chart";
@@ -45,8 +43,6 @@ const actions = {
   create_folder,
   delete_file,
   move_file,
-  open_file,
-  prepare_download,
   rename_file,
   generate_chart,
   vision,
