@@ -2,6 +2,7 @@ FROM node:20-alpine AS deps
 WORKDIR /app
 
 COPY db/ ./db/
+COPY web/package.json ./web/
 COPY package.json package-lock.json* ./
 # since we have shared node_modules so canvas from jobs
 # must be installed in every service
