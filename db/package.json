@@ -29,6 +29,10 @@
     "./lib": {
       "import": "./lib.ts",
       "require": "./lib.ts"
+    },
+    "./send-ws-event": {
+      "import": "./send-ws-event.ts",
+      "require": "./send-ws-event.ts"
     }
   },
   "types": "./index.ts",
