@@ -20,6 +20,7 @@ RUN npm install --verbose
 FROM node:20-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/web/node_modules ./web/node_modules
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED 1
