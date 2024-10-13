@@ -16,9 +16,19 @@ import api from "./api";
 import { emitter as internalEmitter } from "./internal-events";
 import { startSocket } from "./socket";
 
-export type SocketServer = WebSocketServer;
+export type SocketServer = WebSocketServer<
+  ClientToServerEvents,
+  ServerToClientEvents,
+  InterServerEvents,
+  SocketData
+>;
 
-export type SocketClient = Socket;
+export type SocketClient = Socket<
+  ClientToServerEvents,
+  ServerToClientEvents,
+  InterServerEvents,
+  SocketData
+>;
 
 const app = new Hono();
 const logger = wsLogger();

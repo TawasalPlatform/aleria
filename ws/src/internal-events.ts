@@ -6,12 +6,12 @@ type Events = SocketEvents;
 interface Emitter {
   on: <Event extends keyof Events>(
     event: Event,
-    callback: (payload: Parameters[0]) => void,
+    callback: (payload: Parameters<Events[Event]>[0]) => void,
   ) => void;
 
   emit: <Event extends keyof Events>(
     event: Event,
-    payload: Parameters[0],
+    payload: Parameters<Events[Event]>[0],
   ) => void;
 }
 
