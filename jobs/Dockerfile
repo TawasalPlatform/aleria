@@ -36,7 +36,6 @@ RUN apk add --no-cache \
   giflib-dev \
   librsvg-dev
 
-COPY --from=install /temp/dev/jobs/node_modules jobs/node_modules
 COPY --from=install /temp/dev/node_modules node_modules
 COPY . .
 
