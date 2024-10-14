@@ -91,7 +91,7 @@ export const ocrPdfPage = client.defineJob({
         },
         {
           retry: {
-            limit: 3,
+            limit: 10,
             minTimeoutInMs: 1 * 60 * 1000,
             maxTimeoutInMs: 5 * 60 * 1000,
           },
