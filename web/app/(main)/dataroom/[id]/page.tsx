@@ -19,7 +19,7 @@ export default async function DataroomApp({
 
   return (
     <main className="flex min-h-screen flex-col md:container md:h-full md:flex-row md:gap-4">
-      <div className="max-w-1/3 sticky top-10 h-max basis-1/3 px-4 pb-10 md:px-0">
+      <div className="max-w-1/3 sticky top-10 h-max basis-1/3 px-4 py-10 md:px-0">
         <Dataroom docList={docList} userId={user.id} chatId={params.id} />
       </div>
       <div className="bg-background z-0 flex grow flex-col md:basis-2/3">
