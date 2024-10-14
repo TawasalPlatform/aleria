@@ -42,10 +42,10 @@ export const ingestFile = client.defineJob({
       for (const segment of segments) {
         basePath += segment;
 
-        const [{ id: folderId, name: folderName }] = await io.runTask(
+        await io.runTask(
           `insert in db ${name} folder ${basePath}`,
-          async () =>
-            await db
+          async () => {
+            const result = await db
               .insert(docs)
               .values({
                 id: nanoid(8),
@@ -58,15 +58,20 @@ export const ingestFile = client.defineJob({
                 link: basePath,
               })
               .onConflictDoNothing()
-              .returning({ id: docs.id, name: docs.name }),
-        );
+              .returning({ id: docs.id, name: docs.name });
 
-        await db.insert(chats).values({
-          id: folderId,
-          name: folderName,
-          kind: "dataroom",
-          userId,
-        });
+            if (result[0]?.id && result[0]?.name) {
+              const { id: folderId, name: folderName } = result[0];
+
+              await db.insert(chats).values({
+                id: folderId,
+                name: folderName,
+                kind: "dataroom",
+                userId,
+              });
+            }
+          },
+        );
 
         basePath += "/";
       }
