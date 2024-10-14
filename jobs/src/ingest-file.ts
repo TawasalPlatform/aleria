@@ -85,7 +85,6 @@ export const ingestFile = client.defineJob({
           userId,
           link: filePath,
         })
-        .onConflictDoNothing()
         .returning({ id: docs.id });
 
       return { id };
