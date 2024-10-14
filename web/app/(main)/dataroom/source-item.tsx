@@ -347,12 +347,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                   className={cn(buttonClassName, isOver && "bg-secondary")}
                   ref={drop as any}
                 >
-                  <Icon
-                    kind={doc.kind}
-                    runId={doc.runId}
-                    summary={doc.summary}
-                    isOpen={open}
-                  />
+                  <Icon kind={doc.kind} runId={doc.runId} isOpen={open} />
                   <span className="line-clamp-1" title={doc.name}>
                     {doc.name}
                   </span>
