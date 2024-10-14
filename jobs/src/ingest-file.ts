@@ -85,6 +85,7 @@ export const ingestFile = client.defineJob({
           userId,
           link: filePath,
         })
+        .onConflictDoNothing()
         .returning({ id: docs.id });
 
       return { id };
@@ -164,7 +165,7 @@ export const ingestFile = client.defineJob({
               kind: "chunk" as "chunk",
               parentDocId: parentId,
               userId,
-              filePath,
+              filePath: `${filePath}/${i + 1} page`,
               link: filePath,
             })),
       );
