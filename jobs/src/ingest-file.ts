@@ -70,6 +70,8 @@ export const ingestFile = client.defineJob({
                 userId,
               });
             }
+
+            return result;
           },
         );
 
@@ -77,8 +79,8 @@ export const ingestFile = client.defineJob({
       }
     });
 
-    const { id } = await io.runTask(`insert in db ${name}`, async () => {
-      const [{ id }] = await db
+    const result = await io.runTask(`insert in db ${name}`, async () => {
+      const result = await db
         .insert(docs)
         .values({
           id: nanoid(),
@@ -90,10 +92,17 @@ export const ingestFile = client.defineJob({
           userId,
           link: filePath,
         })
+        .onConflictDoNothing()
         .returning({ id: docs.id });
 
-      return { id };
+      return result;
     });
+
+    if (!result[0]) {
+      throw Error("already uploaded " + filePath);
+    }
+
+    const { id } = result[0];
 
     if (kind === "file") {
       await io.runTask(
