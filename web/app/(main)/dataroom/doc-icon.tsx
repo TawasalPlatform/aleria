@@ -45,11 +45,10 @@ function TriggerIcon({ runId }: { runId: string }) {
 type Props = {
   runId: string | null;
   kind: StrippedDoc["kind"];
-  summary: string | null;
   isOpen?: boolean;
 };
 
-export function Icon({ runId, kind, summary, isOpen }: Props) {
+export function Icon({ runId, kind, isOpen }: Props) {
   if (kind === "folder") {
     if (isOpen)
       return <FolderOpen size={16} className="text-primary shrink-0" />;

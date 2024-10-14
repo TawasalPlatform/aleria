@@ -2,7 +2,7 @@
 
 import { AddLink } from "@/app/(main)/dataroom/add-link";
 import Search from "@/app/(main)/dataroom/search";
-import { SourceList } from "@/app/(main)/dataroom/source-list";
+import { SourceItem } from "@/app/(main)/dataroom/source-item";
 import { Upload } from "@/app/(main)/dataroom/upload";
 import { transformToHierarchy } from "@/app/(main)/dataroom/utils";
 import {
@@ -136,7 +136,7 @@ export function Sources({
                   (doc) => filter(activeDocs, ["id", doc.doc.id]).length === 0,
                 )
                 .map((node, index) => (
-                  <SourceList
+                  <SourceItem
                     key={index}
                     node={node}
                     chatId={chatId}
@@ -181,7 +181,7 @@ export function Sources({
                           filePath: doc.filePath.split("/").slice(1).join("/"),
                         })),
                       ).map((node, index) => (
-                        <SourceList
+                        <SourceItem
                           key={index}
                           node={node}
                           chatId={chatId}

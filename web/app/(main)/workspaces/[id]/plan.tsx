@@ -1,6 +1,6 @@
 "use client";
 
-import { SourceList } from "@/app/(main)/dataroom/source-list";
+import { SourceItem } from "@/app/(main)/dataroom/source-item";
 import { StepCollapsible } from "@/app/(main)/workspaces/[id]/step";
 import { addStep } from "@/app/(main)/workspaces/actions";
 import {
@@ -194,7 +194,7 @@ export function Plan({
                       filePath: doc.filePath.split("/").slice(1).join("/"),
                     })),
                   ).map((node, index) => (
-                    <SourceList key={index} node={node} preview />
+                    <SourceItem key={index} node={node} preview />
                   ))}
                 </AccordionContent>
               </AccordionItem>

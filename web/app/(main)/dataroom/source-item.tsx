@@ -118,7 +118,7 @@ function File({ node, chatId, userId, preview, active }: Props) {
                 className="flex w-full items-center justify-between gap-1 ltr:pl-1 rtl:pr-1"
                 action={updateName}
               >
-                <Icon kind={doc.kind} runId={doc.runId} summary={doc.summary} />
+                <Icon kind={doc.kind} runId={doc.runId} />
                 <input
                   id="name"
                   name="name"
@@ -141,11 +141,7 @@ function File({ node, chatId, userId, preview, active }: Props) {
               <div className="flex w-full justify-between">
                 <PopoverTrigger asChild>
                   <button className={buttonClassName} ref={drag as any}>
-                    <Icon
-                      kind={doc.kind}
-                      runId={doc.runId}
-                      summary={doc.summary}
-                    />
+                    <Icon kind={doc.kind} runId={doc.runId} />
                     <span title={doc.name} className="line-clamp-1">
                       {doc.name}
                     </span>
@@ -325,12 +321,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                 className="flex w-full items-center justify-between gap-1 ltr:pl-1 rtl:pr-1"
                 action={updateName}
               >
-                <Icon
-                  kind={doc.kind}
-                  runId={doc.runId}
-                  summary={doc.summary}
-                  isOpen={open}
-                />
+                <Icon kind={doc.kind} runId={doc.runId} isOpen={open} />
                 <input
                   id="name"
                   name="name"
@@ -455,7 +446,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                 return Number(name.split(" ")[0]);
               },
             ]).map((childNode, index) => (
-              <SourceList
+              <SourceItem
                 key={index}
                 node={childNode}
                 chatId={chatId}
@@ -470,7 +461,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
   );
 }
 
-export function SourceList({ node, chatId, userId, preview, active }: Props) {
+export function SourceItem({ node, chatId, userId, preview, active }: Props) {
   const { doc } = node;
 
   switch (doc.kind) {

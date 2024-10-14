@@ -3,7 +3,7 @@
 import { createNewFolder } from "@/app/(main)/dataroom/actions";
 import { AddLink } from "@/app/(main)/dataroom/add-link";
 import Search from "@/app/(main)/dataroom/search";
-import { SourceList } from "@/app/(main)/dataroom/source-list";
+import { SourceItem } from "@/app/(main)/dataroom/source-item";
 import { Upload } from "@/app/(main)/dataroom/upload";
 import { useLocalStorage } from "@/components/connecting";
 import { HeaderTitle } from "@/components/header-title";
@@ -157,7 +157,7 @@ export function Dataroom({ docList, chatId, userId }: Props) {
                 ...doc,
               })),
             ).map((node, index) => (
-              <SourceList
+              <SourceItem
                 key={index}
                 node={node}
                 chatId={chatId}
