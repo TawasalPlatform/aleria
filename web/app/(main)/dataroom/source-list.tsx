@@ -250,6 +250,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
         toast.error(result.err);
       }
     }
+
     setIsEditing(false);
   }
 
@@ -408,7 +409,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                           <X size={18} />
                         </Button>
                       }
-                      title="Do you want to delete this folder and app?"
+                      title="delete this folder and all history?"
                       onAccept={async () =>
                         await deleteDocument(doc.id, chatId, userId)
                       }
