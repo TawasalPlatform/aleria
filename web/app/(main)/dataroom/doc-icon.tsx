@@ -51,9 +51,10 @@ type Props = {
 
 export function Icon({ runId, kind, summary, isOpen }: Props) {
   if (kind === "folder") {
-    if (isOpen) return <FolderOpen size={16} className="shrink-0" />;
+    if (isOpen)
+      return <FolderOpen size={16} className="text-primary shrink-0" />;
 
-    return <Folder size={16} className="shrink-0" />;
+    return <Folder size={16} className="text-primary shrink-0" />;
   }
 
   if (kind === "url") {
