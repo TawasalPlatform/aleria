@@ -73,7 +73,7 @@ export function Upload({
       ),
     );
 
-    const chunks = chunk(list, 50);
+    const chunks = chunk(list, 20);
 
     chunks.forEach(async (chunk) => {
       chunk.forEach((entry) => updateQueue(entry.name, "uploading"));
