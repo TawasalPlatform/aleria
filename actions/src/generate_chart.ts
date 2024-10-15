@@ -194,10 +194,16 @@ export const generate_chart = createAction({
   action: async function (payload) {
     const { userId, params } = payload;
     const logger = ulogger({ id: userId });
+    const maxRetries = 3;
 
     logger.debug("payload", payload);
 
-    async function generateChart(err?: string) {
+    async function generateChart(retryCount = 0, err?: string) {
+      if (retryCount >= maxRetries) {
+        logger.error("Maximum number of retries reached");
+        throw new Error("Failed to generate chart after multiple attempts");
+      }
+
       const history = [
         ...shots,
         {
@@ -239,9 +245,10 @@ export const generate_chart = createAction({
       } catch (error) {
         logger.log("error generating chart, regenerating...: ", { error });
 
-        return await generateChart(error as string);
+        return await generateChart(retryCount + 1, error as string);
       }
     }
+
     return await generateChart();
   },
 });
