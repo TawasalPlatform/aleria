@@ -187,7 +187,7 @@ export const generate_chart = createAction({
   prompt: `Generate chart`,
 
   schema: {
-    data: "data (string in free form)",
+    data: "String with the exact data from the context. No sql queries, no action requests, correct clear data",
     request: "user's request",
   },
 
