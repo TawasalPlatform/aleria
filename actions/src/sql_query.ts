@@ -27,7 +27,9 @@ function isWithAgregate(query: string): boolean {
     parseOptions: { includeLocations: true },
   }) as Select;
 
-  const isFunctions = ast.columns.some(({ expr }) =>
+  const { columns = [] } = ast;
+
+  const isFunctions = columns.some(({ expr }) =>
     availableFunctionsTypes.includes(expr.type),
   );
 

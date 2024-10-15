@@ -100,6 +100,9 @@ export const Grid = ({
           resultTitle={resultTitle}
         />
       )}
+      {isLoading && (
+        <p className="text-muted-foreground/50 pl-6 text-xs">{query}</p>
+      )}
 
       {result?.data && result.data[0]! && (
         <div style={{ height: containerHeight, width: "100%" }}>
