@@ -1,5 +1,5 @@
 // don't touch
-import { type Model } from "@aleria/db";
+import { extractChinese, type Model } from "@aleria/db";
 import { wsLogger } from "@aleria/ws/src/logger";
 
 const logger = wsLogger();
@@ -100,7 +100,13 @@ function getOptionsByModel(
 }
 
 function getContent(model: Model, json: any) {
-  return json.choices[0]?.delta?.content;
+  const content = json.choices[0]?.delta?.content;
+
+  if (process.env.NEXT_PUBLIC_EXTRACT_CHINESE) {
+    return extractChinese(content);
+  }
+
+  return content;
 }
 
 export async function get({
@@ -123,8 +129,6 @@ export async function get({
 
     const controller = new AbortController();
     const options = getOptionsByModel(model, body, userId!, chatId);
-
-    console.log({ options });
 
     const response = await fetch(url, {
       signal: controller.signal,

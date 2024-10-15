@@ -288,7 +288,11 @@ export function Chat({
                     </div>
                   )}
                   <div className="flex w-full items-end pr-0.5">
-                    <Attach update={setAttachments} />
+                    {!process.env.NEXT_PUBLIC_FEATURE_NO_VL ? (
+                      <Attach update={setAttachments} />
+                    ) : (
+                      <div className="w-5" />
+                    )}
 
                     <AutoTextarea
                       placeholder={t.chat.sendPlaceholder}

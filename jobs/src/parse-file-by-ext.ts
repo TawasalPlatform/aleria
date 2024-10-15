@@ -34,23 +34,25 @@ export const parseFile = client.defineJob({
     await io.logger.debug(`parsed data by pages: `, parsedData);
 
     // todo move this to pdf parser
-    if (ext === ".pdf") {
-      await Promise.all(
-        Object.keys(parsedData).map(async (pageNumber) => {
-          if (parsedData[pageNumber].replace("\n", "").length < 30) {
-            const ocr = await ocrPdfPage.invokeAndWaitForCompletion(
-              `ocr content of file ${id} page ${pageNumber}`,
-              { filePath, fileName, pageNumber },
-            );
+    if (!process.env.NEXT_PUBLIC_FEATURE_NO_VL) {
+      if (ext === ".pdf") {
+        await Promise.all(
+          Object.keys(parsedData).map(async (pageNumber) => {
+            if (parsedData[pageNumber].replace("\n", "").length < 30) {
+              const ocr = await ocrPdfPage.invokeAndWaitForCompletion(
+                `ocr content of file ${id} page ${pageNumber}`,
+                { filePath, fileName, pageNumber },
+              );
 
-            if (!ocr.ok) {
-              throw Error(ocr.error);
+              if (!ocr.ok) {
+                throw Error(ocr.error);
+              }
+
+              parsedData[pageNumber] = ocr.output;
             }
-
-            parsedData[pageNumber] = ocr.output;
-          }
-        }),
-      );
+          }),
+        );
+      }
     }
 
     return parsedData;

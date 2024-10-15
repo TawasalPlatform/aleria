@@ -101,16 +101,18 @@ export async function signUp(
     return { status: "error", message: "email already registered" };
   }
 
-  const domains = (await getDomains()).concat(domainWhitelist);
+  if (!process.env.NEXT_PUBLIC_FEATURE_NO_WHITELIST) {
+    const domains = (await getDomains()).concat(domainWhitelist);
 
-  if (!domains.includes(domain)) {
-    const [user] = await db
-      .insert(users)
-      .values({ email, password: hash })
-      .returning();
+    if (!domains.includes(domain)) {
+      const [user] = await db
+        .insert(users)
+        .values({ email, password: hash })
+        .returning();
 
-    await sendReport(`❓ new waitlist request: ${email}`, user);
-    redirect("/auth/waitlist");
+      await sendReport(`❓ new waitlist request: ${email}`, user);
+      redirect("/auth/waitlist");
+    }
   }
 
   try {

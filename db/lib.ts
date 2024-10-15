@@ -19,8 +19,6 @@ const models: Record<Model, { url: string; name: string }> = {
   },
 };
 
-type Role = "system" | "user" | "assistant" | "tool";
-
 interface Message {
   role: string;
   content: string | null;
@@ -64,4 +62,14 @@ export async function generateCompletion(request: CompletionRequest) {
   } catch (err) {
     console.error("Error generating completion: ", err);
   }
+}
+
+export function extractChinese(input: string) {
+  const chineseCharactersRegex = /[\u4e00-\u9fff\u3000-\u303f]/g;
+  return input.replace(chineseCharactersRegex, "");
+}
+
+export function checkChinese(input: string): boolean {
+  const chineseCharactersRegex = /[\u4e00-\u9fff\u3000-\u303f]/g;
+  return !!input.match(chineseCharactersRegex);
 }
