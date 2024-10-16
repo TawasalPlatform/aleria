@@ -59,6 +59,7 @@ export const onBlockGenerate =
         stream: true,
         max_tokens: 50000,
       },
+      chatId,
       model,
       cbs: {
         onToken: (token, acc) => {

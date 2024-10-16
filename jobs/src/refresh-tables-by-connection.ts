@@ -21,7 +21,8 @@ export const clickhouseRefreshConnection = client.defineJob({
       where: eq(docs.id, payload.docId),
     });
 
-    const { userId, summary: databaseURL } = connectionDoc;
+    const databaseURL = connectionDoc?.summary;
+    const userId = connectionDoc?.userId;
 
     if (!connectionDoc) {
       io.logger.error(`Connection ${payload.docId} not found`);

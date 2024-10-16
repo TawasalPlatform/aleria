@@ -99,6 +99,7 @@ export async function createPlan({
       max_tokens: 8192,
     },
     userId,
+    chatId: workspaceId,
     model,
     cbs: {
       onToken: (token, acc) => {
