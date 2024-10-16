@@ -3,7 +3,9 @@
 import { HeaderTitle } from "@/components/header-title";
 import {
   Book as BookType,
+  ChatRoleKind,
   Chat as ChatType,
+  ChatUser,
   Message,
   User,
   Workspace,
@@ -31,7 +33,7 @@ import { MoreVertical, Trash2 } from "lucide-react";
 
 type Props = {
   book: BookType;
-  chat: ChatType;
+  chat: ChatType & { rights: ChatRoleKind; usersToChats: ChatUser[] };
   user: User;
   messages: Message[];
   chatList?: ChatType[];
@@ -129,6 +131,7 @@ export const Book = ({
           </div>
           <SelectProvider workspaces={workspaces} chatList={chatList}>
             <Chat
+              rights={chat.rights}
               id={chat.id}
               chat={chat}
               user={user}

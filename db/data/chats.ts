@@ -62,3 +62,9 @@ export function updateName(chatId: string, name: string) {
     name: chats.name,
   });
 }
+
+export const getChat = async (chatId: string) => {
+  return await db.query.chats.findFirst({
+    where: eq(chats.id, chatId),
+  });
+};
