@@ -1,4 +1,5 @@
 import { LoaderOrTitle } from "@/app/(main)/actions/loader-or-title";
+import { useTranslations } from "@/i18n/provider";
 import { Source } from "@/types/common";
 import { ChevronRight } from "lucide-react";
 import Image from "next/image";
@@ -25,7 +26,7 @@ type Result = {
 
 export function TopStories({ news }: { news: NewsResult[] }) {
   return (
-    <div className="scrollbar-hide -mr-4 flex gap-2 overflow-x-scroll rounded-xl pr-4 md:mr-0 md:max-w-[655px] md:pr-0">
+    <div className="scrollbar-hide -me-4 flex gap-2 overflow-x-scroll rounded-xl pe-4 md:me-0 md:max-w-[655px] md:pe-0">
       {news?.map((story) => {
         return (
           <a
@@ -44,7 +45,7 @@ export function TopStories({ news }: { news: NewsResult[] }) {
                 className="h-24 w-24 grow-0 rounded-sm"
               />
             )}
-            <div className="flex flex-col justify-between py-2 pr-2">
+            <div className="flex flex-col justify-between py-2 pe-2">
               <p className="dark:text-primary mb-1">
                 {story?.title.slice(0, 70)}
                 {story?.title.length > 70 ? "..." : ""}
@@ -63,20 +64,20 @@ export function TopStories({ news }: { news: NewsResult[] }) {
 
 export const SearchSource = memo(
   ({ params = {}, result }: { result: Result; params: Params }) => {
+    const t = useTranslations();
     const { query } = params;
     const { error, organic: sources, news_results: newsResult } = result || {};
 
     if (error) {
       return (
         <p className="flex items-center font-semibold text-red-700">
-          <ChevronRight size={20} className="mr-1" /> Search action returned
-          error
+          <ChevronRight size={20} className="me-1" /> {t.actions.search.error}
         </p>
       );
     }
 
     const isLoading = !(sources || newsResult);
-    const loadingTitle = `Searching "${query ?? ""}" online...`;
+    const loadingTitle = t.format(t.actions.search.loadingTitle, { query });
 
     return (
       <>

@@ -6,6 +6,7 @@ import { CheckCircle2, Forward, Minimize2, Trash2, X } from "lucide-react";
 
 import { summarizeHistoryManually } from "@/app/(main)/notes/actions";
 import { ForwardMenu } from "@/components/chat/forward-menu";
+import { useTranslations } from "@/i18n/provider";
 import { SelectContext } from "@/lib/chat/select";
 import { DbOrClientMessage } from "@/lib/chat/use-chat";
 import { useSocket } from "@/lib/socket/client";
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
+  const t = useTranslations();
   const { ids, cancel, selectMsgAll } = useContext(SelectContext);
   const { socket } = useSocket();
 
@@ -52,7 +54,9 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
                 size={18}
                 className="text-red-500 group-hover:text-red-700"
               />
-              <span className="hidden md:inline">Delete</span>
+              <span className="hidden md:inline">
+                {t.chat.selection.delete}
+              </span>
             </Button>
           }
           title="Do you really want to clear chat?"
@@ -69,7 +73,9 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
             }}
           >
             <Minimize2 size={18} />
-            <span className="hidden md:inline">Summarize</span>
+            <span className="hidden md:inline">
+              {t.chat.selection.summarize}
+            </span>
           </Button>
         )}
         <ForwardMenu
@@ -80,7 +86,9 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
               className="group flex items-center gap-1 align-middle"
             >
               <Forward size={18} />
-              <span className="hidden md:inline">Forward</span>
+              <span className="hidden md:inline">
+                {t.chat.selection.forward}
+              </span>
             </Button>
           }
           email={user?.email}
@@ -88,7 +96,9 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
         />
       </div>
       <p className="text-muted-foreground basis-1/3 text-center text-sm">
-        {ids.length > 0 && <>{ids.length} selected</>}
+        {ids.length > 0 && (
+          <>{t.format(t.chat.selection.selected, { count: ids.length })}</>
+        )}
       </p>
       <div className="flex basis-1/3 items-center justify-end gap-px">
         <Button
@@ -97,7 +107,7 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
           onClick={() => selectMsgAll(messages.map(({ id }) => id))}
         >
           <CheckCircle2 size={18} />
-          <span className="hidden md:inline">Select all</span>
+          <span className="hidden md:inline">{t.chat.selection.selectAll}</span>
         </Button>
         <Button
           variant="ghost"
@@ -105,7 +115,7 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
           onClick={cancel}
         >
           <X size={18} />
-          <span className="hidden md:inline">Cancel</span>
+          <span className="hidden md:inline">{t.chat.selection.cancel}</span>
         </Button>
       </div>
     </>

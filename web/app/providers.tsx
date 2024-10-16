@@ -2,7 +2,7 @@
 
 import CustomDndProvider from "@/components/dnd-provider";
 import { ThemeProvider } from "@/components/theme-provider";
-import { Translations } from "@/i18n";
+import { Translations, UserLanguage } from "@/i18n";
 import { LangProvider } from "@/i18n/provider";
 import { ModelProvider } from "@/lib/model-context";
 import { SocketProvider } from "@/lib/socket/client";
@@ -20,7 +20,10 @@ export default function Providers(props: {
   settings: UserSettings | null | undefined;
 }) {
   return (
-    <LangProvider translations={props.translations}>
+    <LangProvider
+      translations={props.translations}
+      language={(props.settings?.lang as UserLanguage) ?? "en"}
+    >
       <ThemeProvider
         attribute="class"
         defaultTheme="system"

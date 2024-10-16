@@ -1,7 +1,26 @@
 {
   "aleria": "aleria",
   "chat": {
-    "sendPlaceholder": "what do you want to share with me?"
+    "sendPlaceholder": "what do you want to share with me?",
+    "hint": {
+      "title": "what is aleria v8",
+      "description": "and why aleria is executive level ai"
+    },
+    "context": {
+      "edit": "Edit",
+      "copyText": "Copy Text",
+      "delete": "Delete",
+      "regenerate": "Regenerate",
+      "select": "Select"
+    },
+    "selection": {
+      "selected": "{count} selected",
+      "delete": "Delete",
+      "summarize": "Summarize",
+      "forward": "Forward",
+      "selectAll": "Select all",
+      "cancel": "Cancel"
+    }
   },
   "menu": {
     "toggleTheme": "Toggle theme",
@@ -40,6 +59,71 @@
   "dataroom": {
     "upload": "upload",
     "search": "search",
-    "addLink": "add link"
+    "addLink": "add link",
+    "canChat": "can chat",
+    "readOnly": "read only"
+  },
+  "notes": {
+    "title": "notes",
+    "newNote": "new note",
+    "pinned": "pinned",
+    "share": {
+      "title": "invite new people",
+      "linkCopied": "link copied",
+      "shared": "shared",
+      "canChat": "can chat",
+      "readOnly": "read only",
+      "owner": "owner"
+    },
+    "tryFeed": {
+      "title": "{link} is better than just chats",
+      "titleLink": "Feed",
+      "feed": "Feed",
+      "notes": "Notes",
+      "justChat": "just chat",
+      "searchOnline": "search online",
+      "fluidInterfaceForAllActions": "fluid interface for all actions",
+      "generateImageVideo": " generate image & video",
+      "retrieveFromDataroom": "retrieve from dataroom",
+      "calendarManagement": "calendar management",
+      "tablesViewerAndEditor": "tables viewer and editor",
+      "richAndInteractiveCharts": "rich and interactive charts",
+      "eventsFromAllAleria": "events from all aleria",
+      "unifiedFeedForAllApps": "unified feed for all apps",
+      "learnsCaresAboutYou": "learns & cares about you",
+      "fluidInterfaceOnlyForSearch": "fluid interface only for search",
+      "generateImage": "generate image",
+      "pinnedNotes": "pinned notes"
+    }
+  },
+  "actions": {
+    "search": {
+      "loadingTitle": "Searching {query} online...",
+      "error": "Search action returned error"
+    },
+    "email": {
+      "sendButton": "Send email",
+      "error": "Error: {error}",
+      "to": "To:"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "changePassword": "change password",
+    "currentPassword": "current password",
+    "newPassword": "new password",
+    "save": "save"
+  },
+  "books": {
+    "createTitle": "what will we write today?",
+    "createButton": "let's write new story",
+    "createBookButton": "create book",
+    "chapters": {
+      "title": "Chapters",
+      "subtitle": "Create header to add a chapter"
+    },
+    "words": "{count} words",
+    "deleteBook": "delete book",
+    "deleteBookConfirm": "Do you really want to delete this book?"
   }
 }

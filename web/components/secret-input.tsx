@@ -16,7 +16,7 @@ export function SecretInput(props: InputProps) {
       <Input {...props} type={passwordVisible ? "text" : "password"} />
       <button
         type="button"
-        className="absolute right-3"
+        className="absolute end-3"
         onClick={(e) => handleShowPassword(e)}
       >
         {passwordVisible ? <EyeOff size={20} /> : <Eye size={20} />}

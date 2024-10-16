@@ -1,5 +1,6 @@
 import { getMe, getWorkspacesList } from "@/app/actions";
 import { Chat } from "@/components/chat";
+import { translations } from "@/i18n/settings";
 import { SelectProvider } from "@/lib/chat/select";
 import { getChats, getFeed } from "@aleria/db";
 
@@ -8,6 +9,7 @@ export default async function Feed() {
   const messages = await getFeed(user.id);
   const chatList = await getChats(user.id);
   const workspaces = await getWorkspacesList();
+  const t = await translations();
 
   return (
     <>
@@ -17,12 +19,7 @@ export default async function Feed() {
           rights="chat"
           feed
           initialMessages={messages}
-          hints={[
-            {
-              title: "what is aleria v8",
-              description: "and why aleria is executive level ai",
-            },
-          ]}
+          hints={[t.chat.hint]}
         />
       </SelectProvider>
       {/* ) : (

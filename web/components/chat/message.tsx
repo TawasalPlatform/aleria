@@ -24,6 +24,7 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import { useTranslations } from "@/i18n/provider";
 import { SelectContext } from "@/lib/chat/select";
 import { DbOrClientMessage } from "@/lib/chat/use-chat";
 import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
@@ -140,6 +141,7 @@ export function Message({
   setMessages,
   forwardedFromChatId,
 }: Props) {
+  const t = useTranslations();
   const { socket } = useSocket();
   const contentWithoutActions = extractResponseWithoutActions(content).trim();
 
@@ -329,36 +331,36 @@ export function Message({
                       </ContextMenuTrigger>
                       <ContextMenuContent className="bg-background w-40">
                         {/* <ContextMenuItem>
-                                <Reply size={14} className="mr-2" />
+                                <Reply size={14} className="me-2" />
                                 Reply
                               </ContextMenuItem> */}
                         {showEditBtn && (
                           <ContextMenuItem
                             onClick={() => startEdit(content, index)}
                           >
-                            <Pencil size={14} className="mr-2" />
-                            Edit
+                            <Pencil size={14} className="me-2" />
+                            {t.chat.context.edit}
                           </ContextMenuItem>
                         )}
                         <ContextMenuItem
                           onClick={() => navigator.clipboard.writeText(content)}
                         >
-                          <Copy size={14} className="mr-2" />
-                          Copy Text
+                          <Copy size={14} className="me-2" />
+                          {t.chat.context.copyText}
                         </ContextMenuItem>
                         <ContextMenuItem
                           onClick={() => remove()}
                           className="text-red-500 hover:text-red-500 focus:text-red-500"
                         >
-                          <Trash size={14} className="mr-2" />
-                          Delete
+                          <Trash size={14} className="me-2" />
+                          {t.chat.context.delete}
                         </ContextMenuItem>
 
                         {role !== "user" && (
                           <>
                             <ContextMenuItem onClick={() => reload()}>
-                              <RefreshCcw size={14} className="mr-2" />
-                              Regenerate
+                              <RefreshCcw size={14} className="me-2" />
+                              {t.chat.context.regenerate}
                             </ContextMenuItem>
                           </>
                         )}
@@ -366,7 +368,7 @@ export function Message({
                           <ForwardMenu
                             trigger={
                               <div className="flex items-center">
-                                <Forward size={14} className="mr-2" />
+                                <Forward size={14} className="me-2" />
                                 Forward
                               </div>
                             }
@@ -376,8 +378,8 @@ export function Message({
                         </ContextMenuItem> */}
 
                         <ContextMenuItem onClick={() => onSelect(id)}>
-                          <CheckCircle2 size={14} className="mr-2" />
-                          Select
+                          <CheckCircle2 size={14} className="me-2" />
+                          {t.chat.context.select}
                         </ContextMenuItem>
                       </ContextMenuContent>
                     </ContextMenu>

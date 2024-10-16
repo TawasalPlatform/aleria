@@ -7,6 +7,7 @@ import { sendEmail } from "@/app/(main)/feed/actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { useTranslations } from "@/i18n/provider";
 
 type Result = {
   error?: string;
@@ -32,6 +33,7 @@ export const Email = ({
   id: string;
   chatId: string | null;
 }) => {
+  const t = useTranslations();
   return (
     <div className="flex max-w-[655px] flex-1 flex-col rounded-lg border">
       <div className="flex items-start p-4">
@@ -50,11 +52,12 @@ export const Email = ({
               {params?.subject}
             </p>
             <p className="line-clamp-1 text-xs">
-              <span className="font-medium">To:</span> {params?.to_email}
+              <span className="font-medium">{t.actions.email.to}</span>{" "}
+              {params?.to_email}
             </p>
           </div>
         </div>
-        <div className="text-muted-foreground ml-auto text-right">
+        <div className="text-muted-foreground ms-auto text-right">
           <span suppressHydrationWarning className="text-xs">
             {!result && <Loader2 size={16} className="animate-spin" />}
             {!result?.isSent ? (
@@ -62,7 +65,7 @@ export const Email = ({
                 size="sm"
                 onClick={() => sendEmail(userId, id, chatId, params)}
               >
-                Send email
+                {t.actions.email.sendButton}
               </Button>
             ) : (
               <Check size={20} className="text-primary" />
@@ -79,7 +82,8 @@ export const Email = ({
 
       {result?.error && (
         <p className="flex items-center font-semibold text-red-700">
-          <ChevronRight size={20} /> Error: {result?.error}
+          <ChevronRight size={20} />{" "}
+          {t.format(t.actions.email.error, { error: result?.error })}
         </p>
       )}
     </div>
