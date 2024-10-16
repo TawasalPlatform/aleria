@@ -10,7 +10,7 @@ export default auth((req: NextAuthRequest) => {
   const { nextUrl } = req;
   const isApiAuthRoute = nextUrl.pathname.startsWith("/api/auth");
   const isLogsRoute = nextUrl.pathname.startsWith("/logs");
-  const isLendingRoute = nextUrl.pathname === "/";
+  const isLanding = nextUrl.pathname === "/";
 
   const hasAccess = req.auth?.user?.roles?.includes("whitelisted");
 
@@ -31,7 +31,7 @@ export default auth((req: NextAuthRequest) => {
     return;
   }
 
-  if (!hasAccess && !isLendingRoute) {
+  if (!hasAccess && !isLanding) {
     let callbackUrl = nextUrl.pathname;
     if (nextUrl.search) {
       callbackUrl += nextUrl.search;
