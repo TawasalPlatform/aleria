@@ -26,7 +26,7 @@ export function CalendarEvent({
   result: Result;
   size?: "condensed";
 }) {
-  if (result.startAt) {
+  if (result?.startAt) {
     const className = cn(
       "hover:border-primary border-input inset-1 flex w-full items-center justify-between gap-1 overflow-y-auto rounded-lg border px-3 py-3 align-middle",
       size === "condensed" && "py-1 border-0 px-0 hover:text-primary",
