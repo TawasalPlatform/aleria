@@ -2,7 +2,6 @@ import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
 import { db, deleteDoc, docs } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
-import { deleteObjectByName } from "@aleria/upload/src/minio";
 import { inArray } from "drizzle-orm";
 
 export const delete_file = createAction({
@@ -29,11 +28,8 @@ export const delete_file = createAction({
       logger.debug("docs: ", docIds);
 
       await Promise.all(
-        docIds.map(async ({ id, filePath, kind }) => {
+        docIds.map(async ({ id }) => {
           await deleteDoc(id);
-          if (filePath && kind === "file") {
-            await deleteObjectByName("docs", filePath);
-          }
         }),
       );
 
