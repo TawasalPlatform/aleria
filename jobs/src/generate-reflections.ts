@@ -56,30 +56,37 @@ export const generateReflection = client.defineJob({
     const reflection = await io.runTask(
       `generating reflection`,
       async () => await generateCompletion(history as Message[]),
+      {
+        retry: {
+          limit: 3,
+          minTimeoutInMs: 1 * 60 * 1000,
+          maxTimeoutInMs: 5 * 60 * 1000,
+        },
+      },
     );
 
     if (!reflection || reflection === "") {
-      throw new Error("Couldn't generate reflection history");
+      throw new Error("zero reflection even after 3 retries");
     }
 
     const delay = 60 * Math.floor(Math.random() * 180);
     await io.wait(`wait`, delay);
 
     await io.runTask(`update db`, async () => {
-      const result = await db.insert(messages).values({
+      return await db.insert(messages).values({
         role: "reflection",
         content: reflection,
         chatId: null,
         userId,
       });
+    });
 
+    await io.runTask(`send event`, async () => {
       await sendEvent({
         event: "new_reflection",
         userId,
         payload: undefined,
       });
-
-      return result;
     });
   },
 });
