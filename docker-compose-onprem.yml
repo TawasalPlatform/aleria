@@ -12,13 +12,13 @@ services:
       - POSTGRES_PASSWORD=${DB_PASS}
       - POSTGRES_DB=${DB_NAME}
       - max_connections=1000
+    shm_size: "2gb"
     volumes:
       - db_data:/var/lib/postgresql/data
     networks:
       - aleria
 
   aleria-web:
-    platform: linux/amd64
     restart: always
     build:
       context: .
@@ -41,8 +41,7 @@ services:
     ipc: host
     environment:
       - HUGGING_FACE_HUB_TOKEN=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
-    # command: --served-model-name aleria-onprem --model /root/.cache/huggingface/hub/models--Qwen--Qwen2.5-72B-Instruct-GPTQ-Int8/snapshots/24768a6df2e4694b960ea84d2f304ad1ae46804d --max_model_len 32000 --tensor_parallel_size 2 --gpu_memory_utilization 0.95 --port 8888
-    command: --served-model-name aleria-onprem --model /root/.cache/huggingface/hub/models--Qwen--Qwen2.5-72B-Instruct-AWQ/snapshots/24768a6df2e4694b960ea84d2f304ad1ae46804d --max_model_len 32000 --tensor_parallel_size 2 --gpu_memory_utilization 0.95 --port 8888
+    command: --served-model-name aleria --model /root/.cache/huggingface/hub/models--Qwen--Qwen2.5-72B-Instruct-AWQ/snapshots/24768a6df2e4694b960ea84d2f304ad1ae46804d --max_model_len 32000 --tensor_parallel_size 2 --gpu_memory_utilization 0.95 --port 8888
     env_file:
       - .env
     ports:
@@ -64,7 +63,6 @@ services:
 
   aleria-tools:
     restart: always
-    platform: linux/amd64
     build:
       context: ./tools
       # target: runner
@@ -79,6 +77,7 @@ services:
     volumes:
       - ~/.cache/huggingface:/root/.cache/huggingface
       - ./logs:/app/logs
+    shm_size: "8gb"
     deploy:
       resources:
         reservations:
@@ -88,8 +87,6 @@ services:
               capabilities: [gpu]
 
   aleria-ws:
-    platform: linux/amd64
-
     restart: always
     build:
       context: .
@@ -107,8 +104,6 @@ services:
   ### ACTIONS
   ###
   aleria-actions:
-    platform: linux/amd64
-
     restart: always
     build:
       context: .
@@ -124,7 +119,6 @@ services:
   ### JOBS
   ###
   aleria-jobs:
-    platform: linux/amd64
     restart: always
     build:
       context: .
@@ -140,10 +134,27 @@ services:
     volumes:
       - ./data:/app/public
 
-  triggerdotdev:
-    platform: linux/amd64
+  ###
+  ### UPLOAD
+  ###
+  upload:
+    restart: always
+    build:
+      context: .
+      dockerfile: ./upload/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - 1111-1161:1111
+    networks:
+      - aleria
+    deploy:
+      mode: replicated
+      replicas: 50
 
+  triggerdotdev:
     image: ghcr.io/triggerdotdev/trigger.dev:latest
+    platform: linux/amd64
     container_name: triggerdotdev
     restart: always
     env_file:
@@ -159,15 +170,15 @@ services:
       - aleria
 
   triggerdotdev-db:
-    platform: linux/amd64
-
     image: pgvector/pgvector:pg16
+    platform: linux/amd64
     restart: always
     command: -c 'max_connections=15000' -c 'shared_buffers=1GB'
     environment:
       - POSTGRES_USER=${TRIGGER_POSTGRES_USER}
       - POSTGRES_PASSWORD=${TRIGGER_POSTGRES_PASSWORD}
       - POSTGRES_DB=${TRIGGER_POSTGRES_DB}
+    shm_size: "2gb"
     volumes:
       - triggerdotdev_data:/var/lib/postgresql/data
     networks:
@@ -177,14 +188,14 @@ services:
   ### CLICKHOUSE AND MINIO
   ###
   clickhouse:
-    platform: linux/amd64
-
     image: clickhouse/clickhouse-server
+    platform: linux/amd64
     restart: always
     ports:
       - 8123:8123
     env_file:
       - .env
+    shm_size: "2gb"
     volumes:
       - clickhouse_data:/var/lib/clickhouse
       - ./users.xml:/etc/clickhouse-server/users.d/default.xml
@@ -195,13 +206,13 @@ services:
   minio:
     image: quay.io/minio/minio
     platform: linux/amd64
-
     container_name: minio
     restart: always
     env_file:
       - .env
     ports:
       - 9001:9001
+    shm_size: "2gb"
     volumes:
       - minio_data:/data
     networks:
@@ -210,6 +221,7 @@ services:
 
   metabase:
     image: metabase/metabase:latest
+    platform: linux/amd64
     volumes:
       - /dev/urandom:/dev/random:ro
     ports:
@@ -227,6 +239,7 @@ services:
 
   metabase-db:
     image: postgres:latest
+    platform: linux/amd64
     environment:
       - POSTGRES_USER=${MB_DB_USER}
       - POSTGRES_PASSWORD=${MB_DB_PASS}
