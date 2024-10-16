@@ -29,8 +29,8 @@ export default async function Home() {
         <br />
         <span className="text-primary">aleria</span> is operational system
         designed to be whole layer of your organisation, take all data (really
-        big data) and events and make actions or even planning and executing
-        them
+        big data) and events and make actions or even plan and execute by
+        herself
         <br />
         <br />
         <span className="text-primary">aleria</span> is not limited to one user
@@ -39,7 +39,8 @@ export default async function Home() {
         <br />
         if you have an orb in mind — you got{" "}
         <span className="text-primary">aleria</span> <br /> <br />
-        more to come, building, will explain later
+        more to come, we are building, will be detailed later
+        <br />
         <br />
         <Link
           href={"/auth/sign-up"}
@@ -48,6 +49,16 @@ export default async function Home() {
           sign&nbsp;up&nbsp;today
         </Link>
         , will approve in a few days, depends on&nbsp;your domain
+        <br />
+        <br />
+        or{" "}
+        <Link
+          href={"/auth/sign-in"}
+          className="text-primary border-primary border-b"
+        >
+          login
+        </Link>{" "}
+        if you already have access
       </h2>
     </main>
   );

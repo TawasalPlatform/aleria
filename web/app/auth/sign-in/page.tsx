@@ -5,10 +5,10 @@ export default function Login() {
   return (
     <AuthForm
       authAction={signIn}
-      title={"Login into Aleria"}
-      actionTitle={"Sign In with Email"}
-      secondaryAction={"Don't have an account? Sign up"}
-      secondaryLink={"sign-up"}
+      title="login into aleria"
+      actionTitle="sign in with email"
+      secondaryAction="don't have an account? sign up"
+      secondaryLink="sign-up"
     />
   );
 }
