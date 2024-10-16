@@ -1,6 +1,27 @@
 {
   "aleria": "aleria",
-  "chat": { "sendPlaceholder": "ماذا تريد أن تشارك معي؟" },
+  "chat": {
+    "sendPlaceholder": "ماذا تريد أن تشارك معي؟",
+    "hint": {
+      "title": "ما هو أليريا v8",
+      "description": "لماذا أليريا هي الذكاء الاصطناعي على مستوى التنفيذية"
+    },
+    "context": {
+      "edit": "تعديل",
+      "copyText": "نسخ النص",
+      "delete": "حذف",
+      "regenerate": "إعادة توليد",
+      "select": "تحديد"
+    },
+    "selection": {
+      "selected": "{count} محدد",
+      "delete": "حذف",
+      "summarize": "ملخص",
+      "forward": "الإمام",
+      "selectAll": "تحديد الكل",
+      "cancel": "إلغاء"
+    }
+  },
   "menu": {
     "toggleTheme": "تبديل الثيم",
     "themeLight": "مضيء",
@@ -35,5 +56,68 @@
       "sources": "مصادر"
     }
   },
-  "dataroom": { "upload": "تحميل", "search": "بحث", "addLink": "إضافة رابط" }
+  "dataroom": { "upload": "تحميل", "search": "بحث", "addLink": "إضافة رابط" },
+  "notes": {
+    "title": "ملاحظات",
+    "newNote": "ملاحظة جديدة",
+    "pinned": "مثبت",
+    "share": {
+      "title": "دعوة أشخاص جدد",
+      "linkCopied": "تم نسخ الرابط",
+      "shared": "تمت المشاركة",
+      "canChat": "يمكن الدردشة",
+      "readOnly": "للقراءة فقط",
+      "owner": "المالك"
+    },
+    "tryFeed": {
+      "title": "{link} أفضل من مجرد الدردشات",
+      "titleLink": "التدفق",
+      "feed": "التدفق",
+      "notes": "الملاحظات",
+      "justChat": "مجرد دردشة",
+      "searchOnline": "بحث عبر الإنترنت",
+      "fluidInterfaceForAllActions": "واجهة سائلة لجميع الإجراءات",
+      "generateImageVideo": "إنشاء صورة وفيديو",
+      "retrieveFromDataroom": "استرجاع من غرفة البيانات",
+      "calendarManagement": "إدارة التقويم",
+      "tablesViewerAndEditor": "عرض وتحرير الجداول",
+      "richAndInteractiveCharts": "رسومات بيانية غنية وتفاعلية",
+      "eventsFromAllAleria": "الأحداث من جميع أليريا",
+      "unifiedFeedForAllApps": "تدفق موحد لجميع التطبيقات",
+      "learnsCaresAboutYou": "يتعلم ويهتم بك",
+      "fluidInterfaceOnlyForSearch": "واجهة سائلة فقط للبحث",
+      "generateImage": "إنشاء صورة",
+      "pinnedNotes": "الملاحظات المثبتة"
+    }
+  },
+  "actions": {
+    "search": {
+      "loadingTitle": "يبحث على الانترنت عن {query}...",
+      "error": "عادت عملية البحث بخطأ"
+    },
+    "email": {
+      "sendButton": "إرسال البريد الإلكتروني",
+      "error": "خطأ: {error}",
+      "to": "الى"
+    }
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "changePassword": "تغيير كلمة المرور",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "save": "حفظ"
+  },
+  "books": {
+    "createTitle": "ماذا سنكتب اليوم؟",
+    "createButton": "هيا لنكتب قصة جديدة",
+    "createBookButton": "إنشاء كتاب",
+    "chapters": {
+      "title": "الفصول",
+      "subtitle": "إنشاء عنوان لإنشاء فصل"
+    },
+    "words": "{count} كلمة",
+    "deleteBook": "حذف الكتاب",
+    "deleteBookConfirm": "هل تريد حقًا حذف هذا الكتاب؟"
+  }
 }

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/i18n/provider";
 import { Block } from "@/types/common";
 import { YooEditor } from "@yoopta/editor";
 import Link from "next/link";
@@ -34,6 +35,7 @@ const extractHeaders = (blocks: any) => {
 };
 
 export default function Sidebar({ editor }: { editor: YooEditor }) {
+  const t = useTranslations();
   const [blocks, setBlocks] = useState<any>(editor.getEditorValue());
   editor.on("change", () => {
     setBlocks(editor.getEditorValue());
@@ -45,11 +47,11 @@ export default function Sidebar({ editor }: { editor: YooEditor }) {
     <>
       <div className="mb-6">
         <h1 className="line-clamp-1 grow text-xl font-semibold md:text-2xl">
-          Chapters
+          {t.books.chapters.title}
         </h1>
         <div className="flex flex-col gap-2">
           <h4 className="text-muted-foreground/70 text-xs">
-            Create header to add a chapter
+            {t.books.chapters.subtitle}
           </h4>
           {headers?.map((header) => (
             <Link

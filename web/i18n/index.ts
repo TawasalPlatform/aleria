@@ -13,3 +13,5 @@ export const getTranslation = async (lang: string) => {
 };
 
 export type Translations = Awaited<ReturnType<typeof getTranslation>>;
+
+export type UserLanguage = keyof typeof translations;

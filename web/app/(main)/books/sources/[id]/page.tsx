@@ -1,16 +1,18 @@
 import { Sources } from "@/app/(main)/workspaces/sources/[id]/sources";
 import { getMe } from "@/app/actions";
 import { Button } from "@/components/ui/button";
+import { translations } from "@/i18n/settings";
 import { chats, db, getChatDocs, getUserDocs } from "@aleria/db";
 import { eq } from "drizzle-orm";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
-export default async function WorkspaceSources({
+export default async function BookSources({
   params,
 }: {
   params: { id: string };
 }) {
+  const t = await translations();
   const chat = await db.query.chats.findFirst({
     where: eq(chats.id, params.id),
   });
@@ -37,7 +39,7 @@ export default async function WorkspaceSources({
       <form className="fixed bottom-0 left-0 right-0 mt-auto bg-gradient-to-b from-[#f9f9f90f] to-[#f9f9f9] py-10 text-center dark:from-[#04061200] dark:to-[#040612E6]">
         <Button className="mx-auto rounded-full" size="lg" asChild>
           <Link href={`/books/${params.id}`}>
-            create book <ChevronRight size={18} />
+            {t.books.createBookButton} <ChevronRight size={18} />
           </Link>
         </Button>
       </form>

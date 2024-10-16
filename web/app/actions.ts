@@ -226,9 +226,9 @@ export async function updateChat(id: string, chat: typeof chats.$inferInsert) {
   }
 }
 
-export async function createNewChat() {
+export async function createNewChat(name: string) {
   const id = nanoid(7);
-  await createChat(id, "new note", "notes");
+  await createChat(id, name, "notes");
 
   redirect(`/notes/${id}`);
 }

@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
+import { useTranslations } from "@/i18n/provider";
 import { SelectProvider } from "@/lib/chat/select";
 import { throttle } from "lodash";
 import { MoreVertical, Trash2 } from "lucide-react";
@@ -48,6 +49,7 @@ export const Book = ({
   chatList,
   workspaces,
 }: Props) => {
+  const t = useTranslations();
   const editor = useMemo(() => createYooptaEditor(), []);
 
   const basePath = [
@@ -80,7 +82,7 @@ export const Book = ({
         <HeaderTitle paths={paths} />
 
         <Badge variant="outline" className="min-w-max">
-          {wordCount} words
+          {t.format(t.books.words, { count: wordCount })}
         </Badge>
 
         {user && (
@@ -101,10 +103,10 @@ export const Book = ({
                     btn={
                       <button className="flex items-center">
                         <Trash2 size={16} className="mr-2" />
-                        delete book
+                        {t.books.deleteBook}
                       </button>
                     }
-                    title="Do you really want to delete this book?"
+                    title={t.books.deleteBookConfirm}
                     onAccept={async () => await deleteBook(book.id)}
                   />
                 </DropdownMenuItem>

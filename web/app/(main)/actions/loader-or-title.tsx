@@ -1,11 +1,11 @@
 import { cn } from "@/lib/utils";
 import { Check, ChevronRight, Loader2, LucideProps } from "lucide-react";
-import { ForwardRefExoticComponent } from "react";
+import { ForwardRefExoticComponent, ReactNode } from "react";
 
 type Props = {
   isLoading?: boolean;
-  loadingTitle: string;
-  resultTitle?: string | React.ReactNode;
+  loadingTitle: ReactNode;
+  resultTitle?: ReactNode;
   resultIcon?: ForwardRefExoticComponent<LucideProps> | null;
   resultClassName?: string;
   error?: string;

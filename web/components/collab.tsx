@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { useTranslations } from "@/i18n/provider";
 import { revalidate } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { copyToClipboard } from "@/lib/utils";
@@ -48,13 +49,14 @@ export function Collab({
   users,
   owner,
 }: PropsWithChildren<Props>) {
+  const t = useTranslations();
   const port = window.location.port ? `:${window.location.port}` : "";
   const joinLink = `${window.location.protocol}//${window.location.hostname}${port}/i/${chat.inviteToken}`;
   const displayLink = `${window.location.hostname}${port}/i/${chat.inviteToken}`;
 
   const handleCopyClick = () => {
     copyToClipboard(joinLink);
-    toast.success("Invite link copied!");
+    toast.success(t.notes.share.linkCopied);
   };
 
   useEffect(() => {
@@ -78,7 +80,7 @@ export function Collab({
         align={align}
         className="bg-background w-[32rem] ring-2 ring-blue-500"
       >
-        <h2 className="text-lg font-semibold">invite new people</h2>
+        <h2 className="text-lg font-semibold">{t.notes.share.title}</h2>
 
         <div className="flex items-center">
           <p className="truncate font-mono text-blue-500">{displayLink}</p>
@@ -95,8 +97,8 @@ export function Collab({
               <SelectValue className="w-full" placeholder="Select" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="chat">can chat</SelectItem>
-              <SelectItem value="read">read only</SelectItem>
+              <SelectItem value="chat">{t.notes.share.canChat}</SelectItem>
+              <SelectItem value="read">{t.notes.share.readOnly}</SelectItem>
             </SelectContent>
           </Select>
           <Button
@@ -118,8 +120,8 @@ export function Collab({
         <Separator className="my-3" />
         <div className="space-y-2">
           <div className="grid gap-4">
-            <div className="flex items-center justify-between space-x-1">
-              <div className="flex items-center space-x-2">
+            <div className="flex items-center justify-between space-x-1 rtl:space-x-reverse">
+              <div className="flex items-center space-x-2 rtl:space-x-reverse">
                 <Avatar className="h-9 w-9">
                   <AvatarFallback>
                     {getEmailAbbreviation(owner.email || "")}
@@ -129,14 +131,14 @@ export function Collab({
                   <p className="text-muted-foreground text-sm">{owner.email}</p>
                 </div>
               </div>
-              <p className="text-sm font-semibold">owner</p>
+              <p className="text-sm font-semibold">{t.notes.share.owner}</p>
             </div>
             {users.map(({ user, userId, role }) => (
               <div
                 key={userId}
-                className="flex items-center justify-between space-x-1"
+                className="flex items-center justify-between space-x-1 rtl:space-x-reverse"
               >
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-2 rtl:space-x-reverse">
                   <Avatar className="h-9 w-9">
                     <AvatarFallback>
                       {getEmailAbbreviation(user.email)}
@@ -162,8 +164,12 @@ export function Collab({
                     <SelectValue placeholder="Select" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="chat">can chat</SelectItem>
-                    <SelectItem value="read">read only</SelectItem>
+                    <SelectItem value="chat">
+                      {t.notes.share.canChat}
+                    </SelectItem>
+                    <SelectItem value="read">
+                      {t.notes.share.readOnly}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>

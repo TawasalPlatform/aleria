@@ -5,6 +5,7 @@ import { Collab } from "@/components/collab";
 import { HeaderTitle } from "@/components/header-title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "@/i18n/provider";
 import { revalidateNotes } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
@@ -16,17 +17,10 @@ import { usePathname } from "next/navigation";
 import { Fragment, useState } from "react";
 import { changeName, deleteChat, repinChat } from "./actions";
 
-function createTitle(chat: Chat | null): string {
-  return new Date(chat?.createdAt ?? "").toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    weekday: "short",
-  });
-}
-
-function groupByDateTitle(chats: Chat[]) {
+function useGroupByDateTitle(chats: Chat[]) {
+  const t = useTranslations();
   return groupBy(chats, (chat) => {
-    return createTitle(chat);
+    return t.formatDate(chat.createdAt ?? "", "EEEE, MMMM d");
   });
 }
 
@@ -41,6 +35,7 @@ function Item({
   isActive: boolean;
   user: User;
 }) {
+  const t = useTranslations();
   const [edit, setEdit] = useState(false);
 
   function updateName(formData: FormData) {
@@ -142,7 +137,7 @@ function Item({
 
             {isShared && (
               <Badge className="visible ml-1 font-normal" variant="outline">
-                shared
+                {t.notes.share.shared}
               </Badge>
             )}
           </div>
@@ -163,7 +158,8 @@ export default function Sidebar({
   user: User;
   hidden?: boolean;
 }) {
-  const groupedChats = groupByDateTitle(
+  const t = useTranslations();
+  const groupedChats = useGroupByDateTitle(
     chats.filter(({ isPinned }) => !isPinned),
   );
   const pathname = usePathname();
@@ -172,7 +168,7 @@ export default function Sidebar({
   const basePath = [
     {
       href: "/notes",
-      title: "notes",
+      title: t.notes.title,
       className: !chat?.id ? "inline-block" : "",
     },
   ];
@@ -186,7 +182,7 @@ export default function Sidebar({
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => createNewChat()}
+          onClick={() => createNewChat(t.notes.newNote)}
           className="hover:bg-background hover:text-primary"
         >
           <Plus size={18} />
@@ -201,7 +197,7 @@ export default function Sidebar({
                 hidden && "hidden",
               )}
             >
-              <Star size={18} /> Pinned
+              <Star size={18} /> {t.notes.pinned}
             </p>
             <ul
               className={cn(

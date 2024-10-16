@@ -1,9 +1,11 @@
 import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { SubmitButton } from "@/components/submit-button";
+import { translations } from "@/i18n/settings";
 import { ChevronRight } from "lucide-react";
 import { createNewBook } from "../actions";
 
 export default async function CreateBook() {
+  const t = await translations();
   return (
     <form
       action={createNewBook}
@@ -18,12 +20,13 @@ export default async function CreateBook() {
             autoFocus
             rows={1}
             rowLimit={20}
-            placeholder="what will we write today?"
+            placeholder={t.books.createTitle}
           />
         </div>
         <footer className="sticky bottom-0 left-0 right-0 mt-auto flex flex-col items-center justify-center gap-4 pb-16 pt-4">
           <SubmitButton size="lg" className="rounded-full">
-            let&apos;s write new story <ChevronRight size={18} />
+            {t.books.createButton}
+            <ChevronRight size={18} />
           </SubmitButton>
         </footer>
       </section>

@@ -55,7 +55,7 @@ import { Badge } from "./ui/badge";
 // import { Warning } from "../components/chat/warning";
 
 export const pendingBadge = (
-  <span className="relative ml-1 flex h-1.5 w-1.5 items-center justify-center">
+  <span className="relative ms-1 flex h-1.5 w-1.5 items-center justify-center">
     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75"></span>
     <span className="relative inline-flex h-1 w-1 rounded-full bg-blue-500"></span>
   </span>
@@ -90,13 +90,13 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
       <MenubarTrigger disabled={isLoading}>
         <div className="flex items-center gap-1 rounded-full">
           {model === "qwen2_5" && (
-            <BadgeCheck size={16} className="mr-1 text-green-700" />
+            <BadgeCheck size={16} className="me-1 text-green-700" />
           )}
           {model === "llama" && (
-            <BadgeAlert size={16} className="mr-1 text-blue-500" />
+            <BadgeAlert size={16} className="me-1 text-blue-500" />
           )}
           {model.startsWith("aleria_t") && (
-            <BadgeAlert size={16} className="mr-1 text-pink-400" />
+            <BadgeAlert size={16} className="me-1 text-pink-400" />
           )}
           <User2 className="md:hidden" size={18} />
           <span className="hidden md:inline-block">
@@ -120,21 +120,21 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
         <MenubarSeparator className="md:hidden" />
         <MenubarSub>
           <MenubarSubTrigger>
-            <Sun size={16} className="sensitive-icon mr-1 block dark:hidden" />
-            <Moon size={16} className="sensitive-icon mr-1 hidden dark:block" />
+            <Sun size={16} className="sensitive-icon me-1 block dark:hidden" />
+            <Moon size={16} className="sensitive-icon me-1 hidden dark:block" />
             {t.menu.toggleTheme}
           </MenubarSubTrigger>
           <MenubarSubContent className="bg-background">
             <MenubarItem onClick={() => setTheme("light")}>
-              <Sun size={16} className="sensitive-icon mr-1" />{" "}
+              <Sun size={16} className="sensitive-icon me-1" />{" "}
               {t.menu.themeLight}
             </MenubarItem>
             <MenubarItem onClick={() => setTheme("dark")}>
-              <Moon size={16} className="sensitive-icon mr-1" />{" "}
+              <Moon size={16} className="sensitive-icon me-1" />{" "}
               {t.menu.themeDark}
             </MenubarItem>
             <MenubarItem onClick={() => setTheme("system")}>
-              <Settings size={16} className="sensitive-icon mr-1" />{" "}
+              <Settings size={16} className="sensitive-icon me-1" />{" "}
               {t.menu.themeSystem}
             </MenubarItem>
           </MenubarSubContent>
@@ -146,16 +146,16 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
             <MenubarSub>
               <MenubarSubTrigger>
                 {model === "aleria" && (
-                  <BadgeCheck size={16} className="text-primary mr-1" />
+                  <BadgeCheck size={16} className="text-primary me-1" />
                 )}
                 {model === "qwen2_5" && (
-                  <BadgeCheck size={16} className="mr-1 text-green-700" />
+                  <BadgeCheck size={16} className="me-1 text-green-700" />
                 )}
                 {model === "llama" && (
-                  <BadgeAlert size={16} className="mr-1 text-blue-500" />
+                  <BadgeAlert size={16} className="me-1 text-blue-500" />
                 )}
                 {model.startsWith("aleria_t") && (
-                  <BadgeAlert size={16} className="mr-1 text-pink-400" />
+                  <BadgeAlert size={16} className="me-1 text-pink-400" />
                 )}
                 {models[model]}
               </MenubarSubTrigger>
@@ -164,21 +164,21 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
                   onClick={() => setModel("aleria")}
                   className={cn(model === "aleria" && "text-primary")}
                 >
-                  <BadgeCheck size={16} className="text-primary mr-1" />
+                  <BadgeCheck size={16} className="text-primary me-1" />
                   {models.aleria}
                 </MenubarItem>
                 <MenubarItem
                   onClick={() => setModel("qwen2_5")}
                   className={cn(model === "qwen2_5" && "text-green-700")}
                 >
-                  <BadgeCheck size={16} className="mr-1 text-green-700" />
+                  <BadgeCheck size={16} className="me-1 text-green-700" />
                   {models.qwen2_5}
                 </MenubarItem>
                 <MenubarItem
                   onClick={() => setModel("llama")}
                   className={cn(model === "llama" && "text-blue-500")}
                 >
-                  <BadgeAlert size={16} className="mr-1 text-blue-500" />
+                  <BadgeAlert size={16} className="me-1 text-blue-500" />
                   {models.llama}
                 </MenubarItem>
 
@@ -188,7 +188,7 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
                   onClick={() => setModel("aleria_th")}
                   className={cn(model === "aleria_th" && "text-pink-400")}
                 >
-                  <BadgeAlert size={16} className="mr-1 text-pink-400" />
+                  <BadgeAlert size={16} className="me-1 text-pink-400" />
                   {models.aleria_th}
                 </MenubarItem>
               </MenubarSubContent>
@@ -198,20 +198,20 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
         )}
         <MenubarItem asChild>
           <Link href="/settings">
-            <SettingsIcon size={16} className="mr-1" />
+            <SettingsIcon size={16} className="me-1" />
             {t.menu.settings}
           </Link>
         </MenubarItem>
         <MenubarItem asChild>
           <Link href="/me/devices">
-            <TabletSmartphone size={16} className="mr-1" />
+            <TabletSmartphone size={16} className="me-1" />
             {t.menu.devices}
           </Link>
         </MenubarItem>
         <MenubarSeparator />
         <MenubarSub>
           <MenubarSubTrigger>
-            <LanguagesIcon size={16} className="sensitive-icon mr-1" />
+            <LanguagesIcon size={16} className="sensitive-icon me-1" />
             Language
           </MenubarSubTrigger>
           <MenubarSubContent className="bg-background">
@@ -225,7 +225,7 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
         </MenubarSub>
         <MenubarSeparator />
         <MenubarItem onClick={async () => await logout()}>
-          <LogOut size={16} className="mr-1" /> {t.menu.logout}
+          <LogOut size={16} className="me-1" /> {t.menu.logout}
         </MenubarItem>
       </MenubarContent>
     </MenubarMenu>
@@ -305,7 +305,7 @@ export function Header({
                       )}
                     >
                       <div className="flex items-center">
-                        <span className="mr-3 text-center">{icon}</span>
+                        <span className="me-3 text-center">{icon}</span>
                         {workspace.name}
                       </div>
                       {isShared && (
@@ -368,7 +368,7 @@ export function Header({
               <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-96">
                 <MenubarItem asChild>
                   <Link href="/books/create">
-                    <span className="mr-3 text-center">
+                    <span className="me-3 text-center">
                       <Plus size={16} />
                     </span>
                     {t.menu.createBook}
@@ -437,7 +437,7 @@ export function Header({
                   >
                     <MenubarItem asChild>
                       <Link href="/books/create">
-                        <span className="mr-3 text-center">
+                        <span className="me-3 text-center">
                           <Plus size={16} />
                         </span>
                         {t.menu.createBook}
