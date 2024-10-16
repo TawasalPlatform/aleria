@@ -1,22 +1,53 @@
-import { Button } from "@/components/ui/button";
+import { auth } from "@/auth";
 import aleria from "@/public/aleria-bg.svg";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export default async function Home() {
+  const user = (await auth())?.user;
+
+  if (user) {
+    redirect("/feed");
+  }
+
   return (
-    <main>
-      <Button className="absolute right-5 top-5 z-[10] ml-auto">
-        <Link href={"/auth/sign-up"}>Join waitlist</Link>
-      </Button>
+    <main className="bg-[#000] pb-20 flex flex-col items-center overflow-x-hidden">
       <Image
         src={aleria}
         alt="background"
         quality={100}
-        fill={true}
-        className="min-w-screen max-w-screen max-h-screen min-h-screen"
-        style={{ objectFit: "contain" }}
+        style={{
+          width: "120vw",
+          height: "auto",
+          minWidth: "140vw"
+        }}
       />
+      <h2 className="mx-4 my-7 text-4xl md:mx-auto md:my-4 md:max-w-[44rem] md:text-3xl">
+        <span className="text-primary">aleria</span> is built to be executive c
+        level ai <br />
+        <br />
+        <span className="text-primary">aleria</span> is operational system
+        designed to be whole layer of your organisation, take all data (really
+        big data) and events and make actions or even plan&execute
+        <br />
+        <br />
+        <span className="text-primary">aleria</span> not limited to one user or
+        chat but embracing sharing and collaborative working in your team
+        <br />
+        <br />
+        if you have orb in mind — you got{" "}
+        <span className="text-primary">aleria</span> <br /> <br />
+        more to come, building, will explain later
+        <br />
+        <Link
+          href={"/auth/sign-up"}
+          className="text-primary border-primary border-b"
+        >
+          sign&nbsp;up&nbsp;today
+        </Link>
+        , will approve in few days, depends on&nbsp;your domain
+      </h2>
     </main>
   );
 }
