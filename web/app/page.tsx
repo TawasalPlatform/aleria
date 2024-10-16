@@ -12,7 +12,7 @@ export default async function Home() {
   }
 
   return (
-    <main className="bg-[#000] pb-20 flex flex-col items-center overflow-x-hidden">
+    <main className="flex flex-col items-center overflow-x-hidden bg-[#000] pb-20">
       <Image
         src={aleria}
         alt="background"
@@ -20,23 +20,24 @@ export default async function Home() {
         style={{
           width: "120vw",
           height: "auto",
-          minWidth: "140vw"
+          minWidth: "140vw",
         }}
       />
       <h2 className="mx-4 my-7 text-4xl md:mx-auto md:my-4 md:max-w-[44rem] md:text-3xl">
-        <span className="text-primary">aleria</span> is built to be executive c
-        level ai <br />
+        <span className="text-primary">aleria</span> is built to be executive
+        c-level ai <br />
         <br />
         <span className="text-primary">aleria</span> is operational system
         designed to be whole layer of your organisation, take all data (really
-        big data) and events and make actions or even plan&execute
+        big data) and events and make actions or even planning and executing
+        them
         <br />
         <br />
-        <span className="text-primary">aleria</span> not limited to one user or
-        chat but embracing sharing and collaborative working in your team
+        <span className="text-primary">aleria</span> is not limited to one user
+        or chat but embraces sharing and collaborative working in your team
         <br />
         <br />
-        if you have orb in mind — you got{" "}
+        if you have an orb in mind — you got{" "}
         <span className="text-primary">aleria</span> <br /> <br />
         more to come, building, will explain later
         <br />
@@ -46,7 +47,7 @@ export default async function Home() {
         >
           sign&nbsp;up&nbsp;today
         </Link>
-        , will approve in few days, depends on&nbsp;your domain
+        , will approve in a few days, depends on&nbsp;your domain
       </h2>
     </main>
   );
