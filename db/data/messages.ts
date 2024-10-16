@@ -1,5 +1,4 @@
 import { and, asc, eq, inArray, isNull, notLike } from "drizzle-orm";
-import { nanoid } from "nanoid";
 import { db, messages, type ExtendedMessage } from "..";
 
 export const replaceHistory = async (

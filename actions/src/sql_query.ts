@@ -1,13 +1,11 @@
+import { getCurrentDate } from "@aleria/actions/src/system";
 import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
 import { db, docs, StrippedDoc } from "@aleria/db";
 import { getPrivateConnectionString } from "@aleria/db/clickhouse";
 import { createClient } from "@clickhouse/client";
-import { format } from "date-fns";
 import { eq } from "drizzle-orm";
 import { Parser, Select } from "node-sql-parser";
-
-const getCurrentDate = () => format(new Date(), "MMMM yyyy");
 
 const requiredClauses = [
   "where",

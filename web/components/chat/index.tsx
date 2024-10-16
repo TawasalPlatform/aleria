@@ -18,7 +18,13 @@ import { checkChinese } from "@/lib/extractChinese";
 import logger from "@/lib/logger";
 import { useModel } from "@/lib/model-context";
 import { cn } from "@/lib/utils";
-import { Chat as ChatType, ExtendedMessage, Model, User } from "@aleria/db";
+import {
+  ChatRoleKind,
+  Chat as ChatType,
+  ExtendedMessage,
+  Model,
+  User,
+} from "@aleria/db";
 import { ChevronDown, ChevronRight, PauseIcon, X } from "lucide-react";
 import Image from "next/image";
 import React, {
@@ -43,8 +49,10 @@ type Props = PropsWithChildren<{
   noScrollDownOnMount?: boolean;
   defaultModel?: Model;
   teamId?: string;
-  initialMessages: ExtendedMessage[];
   hints?: { title: string; description: string }[];
+  preview?: ReactNode;
+  initialMessages: ExtendedMessage[];
+  rights: ChatRoleKind;
 }>;
 
 const chatRoles = ["user", "assistant", "reflection"];
@@ -67,6 +75,8 @@ export function Chat({
   noScrollDownOnMount,
   teamId,
   defaultModel,
+  rights,
+  preview,
 }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -151,7 +161,9 @@ export function Chat({
         )}
       >
         {!messages.length ? (
-          <>{hints && <Hints hints={hints} textareaRef={textareaRef} />}</>
+          <>
+            <Hints preview={preview} hints={hints} textareaRef={textareaRef} />
+          </>
         ) : (
           <>
             {Object.entries(groupedMessages).map(([date, messages], i) => {
@@ -245,7 +257,8 @@ export function Chat({
             <ChevronDown size={20} />
           </Button>
           {!isSelecting ? (
-            !noTextarea && (
+            !noTextarea &&
+            rights !== "read" && (
               <form
                 onSubmit={onSubmit}
                 onKeyDown={(e) => {

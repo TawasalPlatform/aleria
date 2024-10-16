@@ -1,7 +1,9 @@
 import { Model } from "@aleria/db";
-import { format } from "date-fns";
+import * as date from "date-fns";
 
-const getCurrentDate = () => format(new Date(), "dd MMMM yyyy");
+export function getCurrentDate() {
+  return date?.format(new Date(), "dd MMMM yyyy");
+}
 
 function getRules() {
   return `Your rules are:

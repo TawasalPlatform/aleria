@@ -30,9 +30,9 @@
   .dark {
     --background: 0 0% 0%;
     --foreground: 0 0% 95%;
-    --card: 0 0% 7%;
+    --card: 0 0% 0%;
     --card-foreground: 0 0% 95%;
-    --popover: 0 0% 9%;
+    --popover: 0 0% 0%;
     --popover-foreground: 0 0% 95%;
     --primary: 120 100% 50%;
     --primary-foreground: 144.9 80.4% 10%;

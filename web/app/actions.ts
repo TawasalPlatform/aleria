@@ -1,14 +1,14 @@
 "use server";
 
-import { Chat } from "@/types/common";
-import { revalidatePath } from "next/cache";
-
 import { whitelist } from "@/app/auth/whitelist";
 import { auth } from "@/auth";
 import logger from "@/lib/logger";
 import {
+  Chat,
   ChatKind,
+  ChatRoleKind,
   chats,
+  ChatUser,
   db,
   getUserRoles,
   getWorkspaces,
@@ -20,8 +20,11 @@ import {
   UserWithRoles,
 } from "@aleria/db";
 import { and, desc, eq } from "drizzle-orm";
+import { sign } from "hono/jwt";
 import { sortBy } from "lodash";
+import { revalidatePath } from "next/cache";
 
+import { kindToRoute } from "@/app/(main)/chats/[id]/page";
 import { uploadObjectFile } from "@aleria/upload/src/minio";
 import { redirect } from "next/navigation";
 
@@ -110,7 +113,9 @@ export async function updateSettings(settings: Partial<UserSettings>) {
   }
 }
 
-export async function getChat(id: string): Promise<Chat | null> {
+export async function getChat(
+  id: string,
+): Promise<Chat & { rights: ChatRoleKind; usersToChats: ChatUser[] }> {
   const user = await getMe();
 
   try {
@@ -118,22 +123,32 @@ export async function getChat(id: string): Promise<Chat | null> {
 
     const chat = await db.query.chats.findFirst({
       where: eq(chats.id, id),
+      with: {
+        usersToChats: {
+          orderBy: desc(usersToChats.userId),
+          with: { user: { columns: { email: true } } },
+        },
+      },
     });
 
-    const access = (
-      await db
+    if (chat) {
+      const [access] = await db
         .select()
         .from(usersToChats)
-        .where(eq(usersToChats.userId, user.id))
-    )
-      ?.map(({ chatId }) => chatId)
-      ?.includes(id);
+        .where(
+          and(eq(usersToChats.userId, user.id), eq(usersToChats.chatId, id)),
+        );
 
-    if (chat?.userId === user.id || access || whitelist.includes(user.email)) {
-      return chat as Chat;
+      if (chat.userId === user.id || whitelist.includes(user.email)) {
+        return { ...chat, rights: "chat" };
+      }
+
+      if (access) {
+        return { ...chat, rights: access.role };
+      }
     }
 
-    return null;
+    redirect("/");
   } catch (error) {
     logger.error("cannot get chat", { error });
     throw error;
@@ -147,7 +162,13 @@ export async function getChatsList(limit?: number) {
     const chatList = await db.query.chats.findMany({
       where: and(eq(chats.userId, user.id), eq(chats.kind, "notes")),
       orderBy: [desc(chats.createdAt)],
-      limit: limit,
+      limit,
+      with: {
+        usersToChats: {
+          orderBy: desc(usersToChats.userId),
+          with: { user: { columns: { email: true } } },
+        },
+      },
     });
 
     const joinedChatsList = (
@@ -210,4 +231,52 @@ export async function createNewChat() {
   await createChat(id, "new note", "notes");
 
   redirect(`/notes/${id}`);
+}
+
+export async function setChatUserRole({
+  userId,
+  chatId,
+  role,
+}: {
+  userId: string;
+  chatId: string;
+  role: ChatRoleKind;
+}) {
+  const chat = await getChat(chatId);
+
+  await db
+    .update(usersToChats)
+    .set({ role })
+    .where(
+      and(eq(usersToChats.chatId, chatId), eq(usersToChats.userId, userId)),
+    );
+
+  revalidatePath(`/${chat.kind}/${chatId}`);
+}
+
+export async function generateInviteToken({
+  chatId,
+  role,
+}: {
+  chatId: string;
+  role: ChatRoleKind;
+}) {
+  const user = await getMe();
+
+  const payload = {
+    sub: chatId,
+    role,
+    exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 30, // Token expires in 30 days
+  };
+
+  const secret = process.env.AUTH_SECRET!;
+  const token = await sign(payload, secret);
+
+  const [chat] = await db
+    .update(chats)
+    .set({ inviteToken: token })
+    .where(and(eq(chats.id, chatId), eq(chats.userId, user.id)))
+    .returning();
+
+  revalidatePath(`/${kindToRoute[chat?.kind as ChatKind]}/${chatId}`);
 }

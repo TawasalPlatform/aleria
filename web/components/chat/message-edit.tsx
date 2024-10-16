@@ -68,11 +68,11 @@ export const MessageEdit = ({
 
   return (
     <>
-      <div className="mr-4 flex items-center gap-1">
+      <div className="flex flex-row-reverse items-center gap-1">
         <AutoTextarea
-          className="text-md bg-primary dark:text-primary-foreground ms-auto flex basis-2/3 flex-col rounded-3xl px-3 py-2 focus-visible:ring-transparent"
+          className="text-md text-md bg-primary dark:text-primary-foreground ms-auto flex basis-2/3 flex-col rounded-3xl px-3 py-2 focus-visible:ring-transparent md:basis-[655px]"
           key={content}
-          rows={2}
+          rows={5}
           onChange={(e) => onEdit(e)}
           onFocus={(e) => onFocus(e)}
           onKeyDown={(e) => {

@@ -38,6 +38,7 @@ export const chats = pgTable("chats", {
   name: text("name"),
   kind: chatKind("chat_kind"),
   isPinned: boolean("is_pinned").default(false),
+  inviteToken: text("invite_token"),
 
   userId: uuid("user_id"),
 });

@@ -1,4 +1,7 @@
-import { getSystemPrompt as getSystem } from "@aleria/actions/src/system";
+import {
+  getCurrentDate,
+  getSystemPrompt as getSystem,
+} from "@aleria/actions/src/system";
 import {
   db,
   getAllMessages,
@@ -11,14 +14,12 @@ import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
-import { format } from "date-fns";
 import { eq, inArray, sql } from "drizzle-orm";
 import { chunk } from "lodash";
 import { nanoid } from "nanoid";
 import z from "zod";
 
 const getSystemPrompt = () => {
-  const currentDate = format(new Date(), "dd MMMM yyyy");
   return `${getSystem()}
 You are an expert in summarizing messages. Please summarize the following conversation history in a way that captures the key points and context. The summary should provide enough information for you and user to understand the main topics discussed and any important details, so that it can be easily referenced later.
 You prefer to use clauses instead of complete sentences. Do not answer any question from the messages. Please keep your summary of the input within a 10 word limit. Keep all key points such as dates or numbers. You must keep to this role unless told otherwise, if you don't, it will not be helpful.
@@ -32,7 +33,7 @@ You prefer to use clauses instead of complete sentences. Do not answer any quest
 – If you see other roles, it is actions called or events happened
 – Reflectia as we, don't distinct as user, ai, assistant and etc, only we, us, etc
 – This reflectia will be used in feed with your companion to keep dialogue
-- Current date is ${currentDate};
+- Current date is ${getCurrentDate()};
 `;
 };
 

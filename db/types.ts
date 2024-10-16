@@ -3,6 +3,7 @@ import {
   books,
   calendars,
   chatKind,
+  chatRoles,
   chats,
   docKind,
   docs,
@@ -12,6 +13,7 @@ import {
   teams,
   users,
   userSettings,
+  usersToChats,
   workspaces,
   workspaceStatus,
   workspaceStrategies,
@@ -26,7 +28,13 @@ export type UserWithRoles = User & {
   roles: string[];
 };
 
-export type Chat = typeof chats.$inferInsert;
+export type ChatUser = typeof usersToChats.$inferSelect & {
+  user: Pick<User, "email">;
+};
+export type Chat = typeof chats.$inferSelect & {
+  usersToChats?: ChatUser[];
+  rights?: ChatRoleKind;
+};
 
 export type Role = "system" | "user" | "assistant" | "tool";
 
@@ -62,6 +70,7 @@ export type StrippedDoc = Omit<
   "embedding" | "rawData" | "link" | "archived"
 >;
 
+export type ChatRoleKind = (typeof chatRoles.enumValues)[number];
 export type DocKind = (typeof docKind.enumValues)[number];
 export type ChatKind = (typeof chatKind.enumValues)[number];
 export type WorkspaceStatus = (typeof workspaceStatus.enumValues)[number];

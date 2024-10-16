@@ -3,10 +3,10 @@ import Link from "next/link";
 
 export default function TryFeedBanner() {
   return (
-    <section className="-ml-2 mb-6 hidden rounded-sm border px-3 py-2 md:block">
+    <section className="-ml-2 mb-6 rounded-sm px-3 py-2">
       <h1 className="mb-2 text-2xl font-semibold">
         <Link href="/feed" className="text-primary">
-          Feed
+          feed
         </Link>{" "}
         is better than just chats
       </h1>

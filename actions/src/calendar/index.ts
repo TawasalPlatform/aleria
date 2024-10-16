@@ -9,11 +9,9 @@ import { getActionsRules } from "@aleria/actions/src/index";
 import { load_url } from "@aleria/actions/src/load_url";
 import { retrieve } from "@aleria/actions/src/retrieve";
 import { search } from "@aleria/actions/src/search";
+import { getCurrentDate } from "@aleria/actions/src/system";
 import { wolfram } from "@aleria/actions/src/wolfram";
 import { getCalendarEvent, type Event } from "@aleria/db";
-import { format } from "date-fns";
-
-const currentDate = format(new Date(), "dd MMMM yyyy");
 
 const getSystem = (event: Event) => {
   return `You are an event observer, tasked with analyzing and summarizing conversations with direct interaction. Your role is to deduce insights and conclusions from the exchanges of others, relying on the information provided within the dialogues.
@@ -39,7 +37,7 @@ const getSystem = (event: Event) => {
      - Your goal is to understand and interpret the conversations accurately, providing a concise summary that captures the essence of the exchanges.
      - Your analysis should be insightful, revealing the underlying themes, intentions, and outcomes of the conversations.
 
-  Current date is ${currentDate};
+  Current date is ${getCurrentDate()};
   `;
 };
 

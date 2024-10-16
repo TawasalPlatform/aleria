@@ -1,5 +1,7 @@
 import bg from "@/public/aleria.svg";
+import { Slot } from "@radix-ui/react-slot";
 import Image from "next/image";
+import { ReactNode } from "react";
 
 const hintsContent = [
   {
@@ -20,21 +22,27 @@ const hintsContent = [
 export const Hints = ({
   textareaRef,
   hints,
+  preview,
 }: {
+  preview?: ReactNode;
   textareaRef: React.RefObject<HTMLTextAreaElement>;
-  hints: { title: string; description: string }[];
+  hints?: { title: string; description: string }[];
 }) => {
   return (
-    <div className="m-auto md:w-1/4">
-      <Image
-        src={bg}
-        className="animate-fadeIn mx-auto mb-8 select-none bg-center bg-no-repeat"
-        width={220}
-        height={220}
-        alt="bg"
-      />
+    <div className="m-auto">
+      <Slot className="animate-fadeIn">
+        {preview || (
+          <Image
+            src={bg}
+            className="mx-auto mb-8 select-none bg-center bg-no-repeat"
+            width={200}
+            height={200}
+            alt="bg"
+          />
+        )}
+      </Slot>
       <div className="grid grid-cols-1 gap-2 md:grid-cols-1 md:gap-4">
-        {hints.map((hint, index) => (
+        {hints?.map((hint, index) => (
           <button
             key={index}
             className="hover:text-primary duration-400 animate-fadeIn transform cursor-pointer rounded-lg p-3 text-center opacity-0 transition md:p-4"

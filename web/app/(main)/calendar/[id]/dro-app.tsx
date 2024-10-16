@@ -1,5 +1,6 @@
 import { TopStories } from "@/app/(main)/actions/search-source";
 import { Streaming } from "@/app/(main)/actions/stream";
+import type { Chunk } from "@/app/(main)/calendar/actions";
 import { Sources } from "@/app/(main)/workspaces/sources/[id]/sources";
 import {
   Accordion,
@@ -12,7 +13,6 @@ import { ExtendedEvent, StrippedDoc, User } from "@aleria/db";
 import { format, formatDistanceToNowStrict } from "date-fns";
 import { ChevronRight, User2 } from "lucide-react";
 import Link from "next/link";
-import { Chunk } from "./actions";
 
 export const DroApp = ({
   event,
@@ -80,20 +80,18 @@ export const DroApp = ({
               initChunks={initChunks}
             />
           </section>
-          {event?.news && (
-            <section className="mb-6 flex flex-col gap-2">
-              <h2 className="mb-1 text-xl font-medium">News</h2>
-
-              <TopStories news={JSON.parse(event.news)} />
-            </section>
-          )}
           <section className="mb-6 flex flex-col gap-2">
-            <h2 className="mb-1 text-xl font-medium">Agenda</h2>
+            <h2 className="mb-1 text-xl font-medium">related news</h2>
+
+            {event?.news && <TopStories news={JSON.parse(event.news)} />}
+          </section>
+          <section className="mb-6 flex flex-col gap-2">
+            <h2 className="mb-1 text-xl font-medium">agenda</h2>
             <ul>
               {event?.agenda &&
-                event?.agenda.split(",").map((item) => (
+                event?.agenda.split("/").map((item) => (
                   <li className="flex items-center gap-1 py-0.5" key={item}>
-                    <ChevronRight size={16} /> {item}
+                    <ChevronRight size={16} className="shrink-0" /> {item}
                   </li>
                 ))}
             </ul>

@@ -25,7 +25,7 @@ chat.post("/", async (c) => {
     model: "qwen2_5",
   });
 
-  if (completion) {
+  async function actionCalls(completion: string) {
     try {
       const calls = extractActionCalls(completion, ulogger);
 
@@ -85,10 +85,16 @@ chat.post("/", async (c) => {
         model: "qwen2_5",
       });
 
-      return c.json({ result: completionAfterActions });
+      if (completionAfterActions) {
+        return await actionCalls(completionAfterActions);
+      }
     } catch (error) {
       ulogger.error("error trying to extract action params", { error });
     }
+  }
+
+  if (completion) {
+    return await actionCalls(completion);
   }
 });
 

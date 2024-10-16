@@ -1,4 +1,6 @@
 import { get_current_precise_time } from "@aleria/actions/src/calendar/get_current_precise_time";
+import { new_calendar_event } from "@aleria/actions/src/calendar/new_calendar_event";
+import { update_calendar_event } from "@aleria/actions/src/calendar/update_calendar_event";
 import { copy_file } from "@aleria/actions/src/dataroom/copy_file";
 import { create_folder } from "@aleria/actions/src/dataroom/create_folder";
 import { delete_file } from "@aleria/actions/src/dataroom/delete_file";
@@ -16,21 +18,6 @@ import {
   parseHierarchy,
   transformToHierarchy,
 } from "@aleria/web/app/(main)/dataroom/utils";
-import { format } from "date-fns";
-
-const currentDate = format(new Date(), "MMMM yyyy");
-
-export function getFileDescription({ name, kind, summary }: StrippedDoc) {
-  if (kind === "sqltable") {
-    return `\n – sql table \`aleria.${name}\`, schema: ${summary}`;
-  }
-
-  if (kind === "file") {
-    return `\n – ${name}`;
-  }
-
-  return null;
-}
 
 function getSystem(
   docs: StrippedDoc[],
@@ -43,20 +30,19 @@ function getSystem(
 
   const hierarchy = transformToHierarchy(withoutConnections);
 
-  return `Your rules are:
-  Important App instructions:
+  return `Instructions for dataroom app where you are operator:
+  - You are integrated into app designed for working with files.
+  - Your role is to assist users in efficiently managing their files and folders.
   - NEVER PROVIDE LINKS TO FILES IN YOUR RESPONSE IT IS SECURITY CONCERN.
   - Files download links are presenting in user's interface, you don't need to respond with them directly.
-  - You are integrated into app designed for working with files.
+
   - App is divided by directories containing files, you are located in one of them, so only files in this root directory are in your scope.
-  - Your role is to assist users in efficiently managing their files and folders.
-  - You have access to these files: ${withoutConnections.map(getFileDescription)}
-  - The root folder is ${rootFolder}, use it when creating new folders, moving or copying files.
-  - Here is docs hierarchy:
-  ${JSON.stringify(parseHierarchy(hierarchy))};
+  - The root folder is \`${rootFolder}\`, use it when creating new folders, moving or copying files.
+
+  - Here is folder hierarchy:
+  ${JSON.stringify(parseHierarchy(hierarchy), null, 2)};
   - If you are not sure what file to use in action - always ask user
-  - Use these ids to access databases with sql_query action. If you're unsure about what connection id to use: ask user
-  - Current date is ${currentDate}`;
+  - Use these ids to access databases with sql_query action. If you're unsure about what connection id to use: ask user`;
 }
 
 export async function getDataroomActionsPrompt(chatId: string) {
@@ -69,11 +55,13 @@ export async function getDataroomActionsPrompt(chatId: string) {
   const set = [
     system,
     rules,
+    sqlSources,
     get_current_precise_time.definition,
+    new_calendar_event.definition,
+    update_calendar_event.definition,
     retrieve.definition,
     sql_query.definition,
     draft_email.definition,
-    sqlSources,
     delete_file.definition,
     list_files.definition,
     create_folder.definition,

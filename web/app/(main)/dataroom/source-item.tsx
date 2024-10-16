@@ -27,7 +27,6 @@ import {
   Copy,
   Pen,
   RefreshCw,
-  UserPlus2,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -363,16 +362,6 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                     </Badge>
                   )}
 
-                  {!preview && !isShared && (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-6 w-7 rounded-full hover:bg-transparent hover:text-blue-500"
-                      onClick={invite}
-                    >
-                      <UserPlus2 size={16} />
-                    </Button>
-                  )}
                   {!isShared && (
                     <Button
                       size="icon"

@@ -52,12 +52,14 @@ export const events = pgTable("events", {
     .$defaultFn(() => nanoid(7)),
   title: varchar("title", { length: 255 }).notNull(),
   purpose: varchar("purpose", { length: 255 }).notNull(),
+
   startAt: timestamp("start_time", {
     withTimezone: true,
   }).notNull(),
   endAt: timestamp("end_time", {
     withTimezone: true,
   }).notNull(),
+
   createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
     .defaultNow()
     .notNull(),

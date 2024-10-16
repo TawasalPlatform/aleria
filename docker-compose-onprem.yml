@@ -1,0 +1,283 @@
+services:
+  ###
+  ### ALERIA
+  ###
+  aleria-db:
+    image: pgvector/pgvector:pg16
+    platform: linux/amd64
+    restart: always
+    command: -c 'max_connections=100000' -c 'shared_buffers=200GB'
+    environment:
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASS}
+      - POSTGRES_DB=${DB_NAME}
+      - max_connections=1000
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - aleria
+
+  aleria-web:
+    platform: linux/amd64
+    restart: always
+    build:
+      context: .
+      dockerfile: ./web/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - 3000:3000
+    depends_on:
+      - aleria-db
+    networks:
+      - aleria
+    volumes:
+      - ./data:/app/public
+
+  aleria-api:
+    image: vllm/vllm-openai
+    platform: linux/amd64
+    restart: always
+    ipc: host
+    environment:
+      - HUGGING_FACE_HUB_TOKEN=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
+    # command: --served-model-name aleria-onprem --model /root/.cache/huggingface/hub/models--Qwen--Qwen2.5-72B-Instruct-GPTQ-Int8/snapshots/24768a6df2e4694b960ea84d2f304ad1ae46804d --max_model_len 32000 --tensor_parallel_size 2 --gpu_memory_utilization 0.95 --port 8888
+    command: --served-model-name aleria-onprem --model /root/.cache/huggingface/hub/models--Qwen--Qwen2.5-72B-Instruct-AWQ/snapshots/24768a6df2e4694b960ea84d2f304ad1ae46804d --max_model_len 32000 --tensor_parallel_size 2 --gpu_memory_utilization 0.95 --port 8888
+    env_file:
+      - .env
+    ports:
+      - 8888:8888
+    depends_on:
+      - aleria-db
+    networks:
+      - aleria
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+      - ./logs:/app/logs
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  aleria-tools:
+    restart: always
+    platform: linux/amd64
+    build:
+      context: ./tools
+      # target: runner
+    env_file:
+      - .env
+    ports:
+      - 9999:9999
+    depends_on:
+      - aleria-db
+    networks:
+      - aleria
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+      - ./logs:/app/logs
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  aleria-ws:
+    platform: linux/amd64
+
+    restart: always
+    build:
+      context: .
+      dockerfile: ./ws/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - 4445:4445
+    networks:
+      - aleria
+    depends_on:
+      - aleria-db
+
+  ###
+  ### ACTIONS
+  ###
+  aleria-actions:
+    platform: linux/amd64
+
+    restart: always
+    build:
+      context: .
+      dockerfile: ./actions/Dockerfile
+    env_file:
+      - .env
+    networks:
+      - aleria
+    depends_on:
+      - aleria-db
+
+  ###
+  ### JOBS
+  ###
+  aleria-jobs:
+    platform: linux/amd64
+    restart: always
+    build:
+      context: .
+      dockerfile: ./jobs/Dockerfile
+    env_file:
+      - .env
+    ports:
+      - 4444:4444
+    depends_on:
+      - aleria-db
+    networks:
+      - aleria
+    volumes:
+      - ./data:/app/public
+
+  triggerdotdev:
+    platform: linux/amd64
+
+    image: ghcr.io/triggerdotdev/trigger.dev:latest
+    container_name: triggerdotdev
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - PORT=${TRIGGER_PORT}
+      - REMIX_APP_PORT=${TRIGGER_REMIX_APP_PORT}
+    ports:
+      - 3030:3030
+    depends_on:
+      - triggerdotdev-db
+    networks:
+      - aleria
+
+  triggerdotdev-db:
+    platform: linux/amd64
+
+    image: pgvector/pgvector:pg16
+    restart: always
+    command: -c 'max_connections=15000' -c 'shared_buffers=1GB'
+    environment:
+      - POSTGRES_USER=${TRIGGER_POSTGRES_USER}
+      - POSTGRES_PASSWORD=${TRIGGER_POSTGRES_PASSWORD}
+      - POSTGRES_DB=${TRIGGER_POSTGRES_DB}
+    volumes:
+      - triggerdotdev_data:/var/lib/postgresql/data
+    networks:
+      - aleria
+
+  ###
+  ### CLICKHOUSE AND MINIO
+  ###
+  clickhouse:
+    platform: linux/amd64
+
+    image: clickhouse/clickhouse-server
+    restart: always
+    ports:
+      - 8123:8123
+    env_file:
+      - .env
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./users.xml:/etc/clickhouse-server/users.d/default.xml
+      - /tmp/ch-logs:/var/log/clickhouse-server
+    networks:
+      - aleria
+
+  minio:
+    image: quay.io/minio/minio
+    platform: linux/amd64
+
+    container_name: minio
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - 9001:9001
+    volumes:
+      - minio_data:/data
+    networks:
+      - aleria
+    command: server --console-address ":9001" /data
+
+  metabase:
+    image: metabase/metabase:latest
+    volumes:
+      - /dev/urandom:/dev/random:ro
+    ports:
+      - 7777:3000
+    env_file:
+      - .env
+    networks:
+      - metabase
+      - aleria
+    healthcheck:
+      test: curl --fail -I http://localhost:3000/api/health || exit 1
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  metabase-db:
+    image: postgres:latest
+    environment:
+      - POSTGRES_USER=${MB_DB_USER}
+      - POSTGRES_PASSWORD=${MB_DB_PASS}
+      - POSTGRES_DB=${MB_DB_NAME}
+    networks:
+      - metabase
+
+      ###
+      ### ALERIA ID
+      ###
+
+      # zitadel:
+      #   restart: "always"
+      #   networks:
+      #     - "zitadel"
+      #   image: "ghcr.io/zitadel/zitadel:latest"
+      #   command: 'start-from-init --masterkey "${ZITADEL_MASTERKEY}" --tlsMode disabled'
+      #   env_file:
+      #      - .env
+  #   depends_on:
+  #     zitadel-db:
+  #       condition: "service_healthy"
+  #   ports:
+  #     - "8080:8080"
+
+  # zitadel-db:
+  #   restart: "always"
+  #   image: postgres:16-alpine
+  #   environment:
+  #     - POSTGRES_USER=${ZITADEL_DATABASE_POSTGRES_ADMIN_USERNAME}
+  #     - POSTGRES_PASSWORD=${ZITADEL_DATABASE_POSTGRES_ADMIN_PASSWORD}
+  #     - POSTGRES_DB=${ZITADEL_DATABASE_POSTGRES_DATABASE}
+  #   networks:
+  #     - "zitadel"
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready", "-d", "zitadel", "-U", "postgres"]
+  #     interval: "10s"
+  #     timeout: "30s"
+  #     retries: 5
+  #     start_period: "20s"
+
+volumes:
+  db_data:
+  clickhouse_data:
+  minio_data:
+  triggerdotdev_data:
+
+networks:
+  aleria:
+    driver: bridge
+  metabase:
+    driver: bridge
+  zitadel:
+    driver: bridge

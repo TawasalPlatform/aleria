@@ -7,6 +7,8 @@
     "@aleria/upload": "*",
     "@aleria/web": "*",
     "@aleria/ws": "*",
+    "date-fns": "^4.1.0",
+    "date-fns-tz": "^3.2.0",
     "drizzle-orm": "^0.34.1",
     "tsx": "^4.7.2"
   },
@@ -14,7 +16,7 @@
     "@typescript-eslint/eslint-plugin": "^7.1.0",
     "@typescript-eslint/parser": "^7.1.0",
     "autoprefixer": "^10.4.14",
-    "drizzle-kit": "^0.24.2",
+    "drizzle-kit": "^0.25.0",
     "eslint": "^8.57.0",
     "eslint-config-next": "13.4.12",
     "eslint-config-prettier": "^9.1.0",

@@ -1,15 +1,16 @@
-import { getSystemPrompt as getSystem } from "@aleria/actions/src/system";
+import {
+  getCurrentDate,
+  getSystemPrompt as getSystem,
+} from "@aleria/actions/src/system";
 import { db, getMessagesWithSummaries, Message, messages } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
-import { format } from "date-fns";
 import { chunk } from "lodash";
 import z from "zod";
 
 const getSystemPrompt = () => {
-  const currentDate = format(new Date(), "dd MMMM yyyy");
   return `${getSystem()};
 
 You are an empathetic and insightful conversational partner engaged in a dialogue with a user.
@@ -22,7 +23,7 @@ Do not start question with "Reflecting, based on our chat" and etc., be more mun
 Your question should be relevant to the topics discussed. Ask user about discussed topics, planned or future events.
 Take into account dates and other time context from dialog, comparing with current date and try to guess what's happening now based on the previous conversation.
 
-Current date is ${currentDate};
+Current date is ${getCurrentDate()};
 Here is the context of your conversation so far:`;
 };
 

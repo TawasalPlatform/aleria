@@ -2,7 +2,7 @@ import { ChevronRight, File, Hammer, UserCheck2, UserPlus } from "lucide-react";
 import Link from "next/link";
 
 export {
-  Calendar as get_calendar_events,
+  GetCalendarEvents as get_calendar_events,
   CalendarEvent as new_calendar_event,
 } from "./calendar";
 export { Chart as generate_chart } from "./chart";

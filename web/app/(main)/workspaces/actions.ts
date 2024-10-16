@@ -6,7 +6,6 @@ import {
   generateCompletion,
   Step,
   steps,
-  usersToChats,
   workspaces,
   workspaceStrategies,
 } from "@aleria/db";
@@ -117,11 +116,6 @@ export async function createWorkspace(formData: FormData) {
           userId: user.id,
           kind: "workspace",
         })
-        .returning();
-
-      await tx
-        .insert(usersToChats)
-        .values({ chatId: chat.id, userId: user.id })
         .returning();
 
       return workspace;

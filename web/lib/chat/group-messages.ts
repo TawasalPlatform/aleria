@@ -13,7 +13,7 @@ export function groupMessages(messages: DbOrClientMessage[]) {
         messageDate.getDate() === today.getDate();
 
       if (isToday) {
-        return "Today";
+        return "today";
       }
 
       return messageDate.toLocaleDateString("en-US", {
@@ -22,7 +22,7 @@ export function groupMessages(messages: DbOrClientMessage[]) {
         weekday: "long",
       });
     } else {
-      return "Today";
+      return "today";
     }
   }
 

@@ -39,12 +39,13 @@ authorized.use(
 );
 
 authorized.route("/messages", messages);
+authorized.route("/collab", messages);
 
 api.route("/", authorized);
 
 api.onError((e, c) => {
   logger.error("api error", { e });
-  return c.json({ status: "error", error: e.message },  500);
+  return c.json({ status: "error", error: e.message }, 500);
 });
 
 export default api;

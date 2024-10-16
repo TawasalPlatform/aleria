@@ -1,4 +1,5 @@
 import { getChat, getMe, getWorkspacesList } from "@/app/actions";
+import TryFeedBanner from "@/components/banners/try-feed";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
 import { getChatMessages, getChats } from "@aleria/db";
@@ -14,26 +15,13 @@ export default async function ChatPage({ params }: { params: { id: string } }) {
     chat && (
       <SelectProvider workspaces={workspaces} chatList={chatList}>
         <Chat
+          rights={chat.rights}
           id={chat.id}
           chat={chat}
           user={user}
           initialMessages={initialMessages}
           noContainer
-          hints={[
-            {
-              title: "what is aleria v8",
-              description: "and why aleria is executive level ai",
-            },
-            // {
-            //   title: "search online",
-            //   description: "for news from uae",
-            // },
-            // { title: "retrieve from my docs", description: "info about deal price" },
-            // {
-            //   title: "list all my employees",
-            //   description: "and filter who have visa expiring",
-            // },
-          ]}
+          preview={<TryFeedBanner />}
         />
       </SelectProvider>
     )

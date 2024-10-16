@@ -24,6 +24,8 @@ export const usersRoles = pgEnum("user_role", [
   "member",
 ]);
 
+export const chatRoles = pgEnum("chat_role", ["read", "chat"]);
+
 export const users = pgTable("users", {
   id: uuid("id")
     .default(sql`gen_random_uuid()`)
@@ -60,6 +62,7 @@ export const usersToChats = pgTable(
     chatId: text("chat_id")
       .notNull()
       .references(() => chats.id),
+    role: chatRoles("role").default("read").notNull(),
   },
   (t) => ({
     pk: primaryKey({ columns: [t.userId, t.chatId] }),

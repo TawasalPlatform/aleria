@@ -1,5 +1,5 @@
-import { getMe, getWorkspacesList } from "@/app/actions";
-import { findBook, getChat, getChatMessages, getChats } from "@aleria/db";
+import { getChat, getMe, getWorkspacesList } from "@/app/actions";
+import { findBook, getChatMessages, getChats } from "@aleria/db";
 import { Book } from "./book";
 
 export default async function BookPage({ params }: { params: { id: string } }) {

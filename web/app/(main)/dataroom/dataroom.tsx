@@ -5,35 +5,34 @@ import { AddLink } from "@/app/(main)/dataroom/add-link";
 import Search from "@/app/(main)/dataroom/search";
 import { SourceItem } from "@/app/(main)/dataroom/source-item";
 import { Upload } from "@/app/(main)/dataroom/upload";
+import { Collab } from "@/components/collab";
 import { useLocalStorage } from "@/components/connecting";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
-import { copyToClipboard } from "@/lib/utils";
-import { StrippedDoc } from "@aleria/db";
+import { Chat, StrippedDoc, User } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
 import { Database, FolderPlus, UserPlus2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { toast } from "sonner";
 import { transformToHierarchy } from "./utils";
 
 type Props = {
   docList: StrippedDoc[];
-  chatId?: string;
-  userId: string;
+  chat?: Chat;
+  user: User;
 };
 
-export function Dataroom({ docList, chatId, userId }: Props) {
+export function Dataroom({ docList, chat, user }: Props) {
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
   const pathname = usePathname();
   const localStorage = useLocalStorage();
 
-  const chat = docList.find(({ id }) => id === chatId);
-  const folderContent = chatId
-    ? docList.filter(({ id }) => id !== chatId)
+  const chatDoc = docList.find(({ id }) => id === chat?.id);
+  const folderContent = chat?.id
+    ? docList.filter(({ id }) => id !== chat?.id)
     : docList;
 
   const baseIp = localStorage?.getItem("baseIp");
@@ -69,22 +68,15 @@ export function Dataroom({ docList, chatId, userId }: Props) {
     }
   };
 
-  const handleCopyClick = () => {
-    const port = window.location.port ? `:${window.location.port}` : "";
-    const joinLink = `${window.location.protocol}//${window.location.hostname}${port}/dataroom/${chatId}/join`;
-    copyToClipboard(joinLink);
-    toast.success("Invite link copied!");
-  };
-
   const basePath = [
     {
       href: "/dataroom",
       title: "dataroom",
-      className: !chat?.id ? "inline-block" : "",
+      className: !chatDoc?.id ? "inline-block" : "",
     },
   ];
 
-  const paths = chat?.id ? [{ title: chat.name! }] : basePath;
+  const paths = chatDoc?.id ? [{ title: chatDoc.name! }] : basePath;
   return (
     <TriggerProvider
       publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
@@ -102,9 +94,9 @@ export function Dataroom({ docList, chatId, userId }: Props) {
               asChild
             >
               <Upload
-                userId={userId}
-                basePath={chat?.filePath}
-                chatId={chatId}
+                userId={user.id}
+                basePath={chatDoc?.filePath}
+                chatId={chat?.id}
               />
             </Button>
 
@@ -114,9 +106,9 @@ export function Dataroom({ docList, chatId, userId }: Props) {
               className="hover:bg-background hover:text-primary"
               onClick={() =>
                 socket?.emit("dataroom_create_database", {
-                  userId,
-                  chatId,
-                  defaultPath: chat?.filePath,
+                  userId: user.id,
+                  chatId: chat?.id,
+                  defaultPath: chatDoc?.filePath,
                 })
               }
             >
@@ -126,28 +118,36 @@ export function Dataroom({ docList, chatId, userId }: Props) {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => createNewFolder(userId, chatId, chat?.filePath)}
+              onClick={() =>
+                createNewFolder(user.id, chat?.id, chatDoc?.filePath)
+              }
               className="hover:bg-background hover:text-primary"
             >
               <FolderPlus size={18} className="sensitive-icon" />
             </Button>
 
-            {chat?.id && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => handleCopyClick()}
-                className="hover:bg-background hover:text-blue-500"
+            {chatDoc?.id && chat?.usersToChats && user.id === chat.userId && (
+              <Collab
+                owner={user}
+                users={chat.usersToChats}
+                chat={chat}
+                asChild
               >
-                <UserPlus2 size={18} />
-              </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-6 w-7 rounded-full hover:bg-transparent hover:text-blue-500"
+                >
+                  <UserPlus2 size={16} />
+                </Button>
+              </Collab>
             )}
           </header>
 
           <div className="bg-background top-0 z-10">
             <div className="mb-2 flex flex-col gap-2">
               {docList.length > 0 && <Search />}
-              <AddLink chatId={chatId} folder={chat} />
+              <AddLink chatId={chat?.id} folder={chatDoc} />
             </div>
           </div>
 
@@ -160,8 +160,8 @@ export function Dataroom({ docList, chatId, userId }: Props) {
               <SourceItem
                 key={index}
                 node={node}
-                chatId={chatId}
-                userId={userId}
+                chatId={chat?.id}
+                userId={user.id}
               />
             ))}
           </div>

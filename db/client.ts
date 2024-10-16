@@ -11,7 +11,9 @@ declare global {
 }
 
 let dbInstance: PostgresJsDatabase<typeof schema>;
-const client = postgres(connectionString, { prepare: false });
+const client = postgres(connectionString, {
+  prepare: false,
+});
 
 (async () => {
   try {

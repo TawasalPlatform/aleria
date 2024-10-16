@@ -3,6 +3,7 @@
 import { Plan } from "@/app/(main)/workspaces/[id]/plan";
 import { type Workspace as WorkspaceType } from "@/types/common";
 import {
+  ChatRoleKind,
   Chat as ChatType,
   ExtendedMessage,
   Step,
@@ -27,11 +28,11 @@ import {
   LinkIcon,
   MoreVertical,
   Trash2,
-  UserCog2,
   UserPlus2,
 } from "lucide-react";
 
 import { handleCopyClick } from "@/app/(main)/workspaces/copy-link";
+import { Collab } from "@/components/collab";
 import { HeaderTitle } from "@/components/header-title";
 
 export function Workspace({
@@ -45,8 +46,8 @@ export function Workspace({
 }: {
   workspace: WorkspaceType & { steps: Step[] };
   sources: StrippedDoc[];
-  user?: User;
-  chat: ChatType;
+  user: User;
+  chat: ChatType & { rights: ChatRoleKind };
   messages: ExtendedMessage[];
   workspaces?: WorkspaceType[];
   chatList?: ChatType[];
@@ -64,33 +65,25 @@ export function Workspace({
     <main className="flex flex-col">
       <header className="bg-background fixed left-0 right-0 top-10 z-10 flex w-full items-center justify-between px-4 align-middle md:container">
         <HeaderTitle paths={paths} />
-
-        {user && (
+        {user && chat.userId === user.id && (
           <div className="-mr-2 flex gap-px">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+            {chat.usersToChats && (
+              <Collab
+                owner={user}
+                users={chat.usersToChats}
+                chat={chat}
+                asChild
+              >
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="hover:bg-background hover:text-blue-500"
+                  className="rounded-full hover:bg-transparent hover:text-blue-500"
                 >
                   <UserPlus2 size={18} />
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onClick={() => handleCopyClick("join", workspace.id)}
-                >
-                  <UserCog2 size={16} className="mr-2" />
-                  invite collaborator
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => handleCopyClick("public", workspace.id)}
-                >
-                  <LinkIcon size={16} className="mr-2" /> copy public link
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </Collab>
+            )}
+
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -102,6 +95,11 @@ export function Workspace({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onClick={() => handleCopyClick("public", workspace.id)}
+                >
+                  <LinkIcon size={16} className="mr-2" /> copy public link
+                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                   <Alert
                     btn={
@@ -142,11 +140,11 @@ export function Workspace({
             ["executing", "completed"].includes(workspace.status || "") && (
               <SelectProvider chatList={chatList} workspaces={workspaces}>
                 <Chat
+                  rights={chat.rights}
                   user={user}
                   chat={chat}
                   initialMessages={messages}
                   noContainer
-                  defaultModel="llama"
                 />
               </SelectProvider>
             )}

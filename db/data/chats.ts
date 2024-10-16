@@ -49,13 +49,16 @@ export const getChats = async (userId: string) => {
   return _.uniqBy([...chatList, ...joinedChatsList], "id");
 };
 
+export const getChatUsers = async (chatId: string) => {
+  return await db.query.usersToChats.findMany({
+    where: eq(usersToChats.chatId, chatId),
+    with: { user: { columns: { email: true } } },
+  });
+};
+
 export function updateName(chatId: string, name: string) {
   return db.update(chats).set({ name }).where(eq(chats.id, chatId)).returning({
     id: chats.id,
     name: chats.name,
   });
-}
-
-export function getChat(chatId: string) {
-  return db.query.chats.findFirst({ where: eq(chats.id, chatId) });
 }

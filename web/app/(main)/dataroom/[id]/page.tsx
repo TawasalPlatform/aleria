@@ -20,12 +20,13 @@ export default async function DataroomApp({
   return (
     <main className="flex min-h-screen flex-col md:container md:h-full md:flex-row md:gap-4">
       <div className="max-w-1/3 sticky top-0 h-max basis-1/3 px-4 py-10 md:px-0">
-        <Dataroom docList={docList} userId={user.id} chatId={params.id} />
+        <Dataroom docList={docList} user={user} chat={chat} />
       </div>
       <div className="bg-background z-0 flex grow flex-col md:basis-2/3">
         {chat && (
           <SelectProvider workspaces={workspaces} chatList={chatList}>
             <Chat
+              rights={chat.rights}
               id={chat.id}
               chat={chat}
               user={user}

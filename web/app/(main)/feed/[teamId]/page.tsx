@@ -17,6 +17,7 @@ export default async function TeamFeed({
     <>
       <SelectProvider workspaces={workspaces} chatList={chatList}>
         <Chat
+          rights="chat"
           user={user}
           feed
           initialMessages={messages}

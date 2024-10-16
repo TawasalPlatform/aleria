@@ -1,20 +1,28 @@
 "use client";
 
+import { createEvent } from "@/app/(main)/calendar/actions";
+import { DatePicker } from "@/app/(main)/calendar/date-picker";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Event } from "@aleria/db";
 import {
   addDays,
+  addHours,
+  addWeeks,
   differenceInMinutes,
+  endOfDay,
   format,
   formatDistanceToNowStrict,
+  isSameDay,
   isToday,
+  startOfDay,
   startOfHour,
   startOfWeek,
 } from "date-fns";
-import { CalendarDays, ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 type EventParams = {
@@ -46,7 +54,7 @@ export function CalendarEvent({
           <p>{params.title}</p>
           <time
             className="text-muted-foreground text-xs"
-            dateTime="2022-01-12T07:30"
+            dateTime={format(params.startAt, "yyyy-MM-dd'T'HH:mm:ss")}
           >
             in {formatDistanceToNowStrict(params.startAt)} at&nbsp;
             {format(params.startAt, "HH:mm")}
@@ -80,22 +88,37 @@ const stepsInHour = 6;
 
 function minutesToSpan(minutes: number) {
   // 1 hour
-  return minutes / (60 / stepsInHour);
+  return Math.ceil(minutes / (60 / stepsInHour));
+}
+
+function getDateFormattedUrl(date: Date) {
+  return format(date, "yyyy-MM-dd");
 }
 
 export function Calendar({
-  result,
+  events,
   className,
+  date,
 }: {
-  result: EventParams[];
+  events: EventParams[];
   className?: string;
+  date: Date;
 }) {
+  const pathname = usePathname();
+  const { replace } = useRouter();
+
+  const setDate = (date: Date) => {
+    replace(`${pathname}?date=${format(date, "yyyy-MM-dd")}`);
+  };
+
   const [offset, setOffset] = useState<number>(0);
   const [now, setNow] = useState<Date>(new Date());
+
   const container = useRef<HTMLDivElement>(null);
   const containerNav = useRef<HTMLDivElement>(null);
   const containerOffset = useRef<HTMLDivElement>(null);
-  const firstDay = startOfWeek(now, { weekStartsOn: 1 });
+
+  const firstDay = startOfWeek(date, { weekStartsOn: 1 });
 
   useEffect(() => {
     const calculateOffset = () => {
@@ -134,7 +157,7 @@ export function Calendar({
 
     const timer = setInterval(updateOffset, 60000);
     return () => clearInterval(timer);
-  }, []);
+  }, [date]);
 
   const nowHours = now.getHours();
   const nowMinutes = now.getMinutes();
@@ -142,10 +165,30 @@ export function Calendar({
   const basePath = [
     {
       href: "/calendar",
-      title: "october 2024",
+      title: format(date, "MMMM yyyy").toLocaleLowerCase(),
       className: "inline-block",
     },
   ];
+
+  const handleCellClick = async (
+    event: React.MouseEvent<HTMLDivElement>,
+    day: Date,
+    hour: number,
+  ) => {
+    const newDate = new Date(day);
+    newDate.setHours(hour);
+    newDate.setMinutes(0);
+    newDate.setSeconds(0);
+
+    const newEvent = {
+      title: "new event",
+      purpose: "",
+      startAt: newDate,
+      endAt: addHours(newDate, 1),
+    };
+
+    await createEvent(newEvent);
+  };
 
   return (
     <div
@@ -154,20 +197,68 @@ export function Calendar({
         className,
       )}
     >
-      <header className="bg-background fixed top-10 z-10 flex h-10 w-full items-center justify-between px-4 align-middle md:px-0">
-        <HeaderTitle paths={basePath} />
+      <header className="bg-background fixed left-0 right-0 top-10 z-10 flex h-10 w-full items-center justify-between px-4 align-middle md:container">
+        <HeaderTitle className="basis-1/3" paths={basePath} />
+        <div className="flex items-center">
+          <DatePicker
+            mode="single"
+            weekStartsOn={1}
+            selected={date}
+            onSelect={(day) => day && setDate(day)}
+          >
+            <Button
+              variant="ghost"
+              size="icon"
+              className={cn(
+                "hover:bg-background hover:text-primary relative",
+                !isToday(date) && "text-primary",
+              )}
+            >
+              <CalendarDays size={18} />
+            </Button>
+          </DatePicker>
 
-        {/* <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => createNewChat()}
-          className="hover:bg-background hover:text-primary"
-        >
-          <Plus size={18} />
-        </Button> */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="hover:bg-background hover:text-primary"
+            asChild
+          >
+            <Link
+              href={`/calendar?date=${getDateFormattedUrl(addWeeks(date, -1))}`}
+            >
+              <ChevronLeft size={18} />
+            </Link>
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="hover:bg-background hover:text-primary"
+            asChild
+          >
+            <Link
+              href={`/calendar`}
+              className={cn(isToday(date) && "text-primary")}
+            >
+              today
+            </Link>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="hover:bg-background hover:text-primary"
+            asChild
+          >
+            <Link
+              href={`/calendar?date=${getDateFormattedUrl(addWeeks(date, 1))}`}
+            >
+              <ChevronRight size={18} />
+            </Link>
+          </Button>
+        </div>
       </header>
 
-      <div ref={container} className="isolate flex flex-auto flex-col pt-10">
+      <div ref={container} className="isolate mt-10 flex flex-auto flex-col">
         <div className="flex max-w-full flex-none flex-col md:max-w-full">
           <div
             ref={containerNav}
@@ -187,7 +278,7 @@ export function Calendar({
                     <span
                       className={cn(
                         "text-muted-foreground mt-1 flex h-8 w-8 items-center justify-center font-semibold",
-                        isToday(day) &&
+                        (isToday(day) || isSameDay(day, date)) &&
                           "border-primary text-primary mt-1 flex h-8 w-8 items-center justify-center rounded-full border font-semibold",
                       )}
                     >
@@ -198,27 +289,32 @@ export function Calendar({
               })}
             </div>
 
-            <div className="border-border/50 divide-muted/50 -mr-px hidden grid-cols-7 divide-x border-r text-sm leading-6 text-gray-500 md:grid">
+            <div className="border-border/50 divide-muted/50 left-0 right-0 top-20 -mr-px hidden grid-cols-7 divide-x border-r text-sm leading-6 text-gray-500 md:grid">
               <div className="col-end-1 w-12" />
               {[...Array(7)].map((_, i) => {
                 const day = addDays(firstDay, i);
 
                 return (
                   <div
-                    className="flex items-center justify-center py-2"
+                    className={cn(
+                      "flex items-center justify-center py-2",
+                      isToday(day) && "bg-primary/5",
+                    )}
                     key={String(day)}
                   >
                     <span
                       className={cn(
                         "text-muted-foreground/50 flex items-baseline gap-1",
-                        isToday(day) && "text-primary",
+                        (isToday(day) || isSameDay(day, date)) &&
+                          "text-primary",
                       )}
                     >
                       {format(day, "EE")}{" "}
                       <span
                         className={cn(
                           "text-muted-foreground items-center justify-center font-semibold",
-                          isToday(day) && "text-primary",
+                          (isToday(day) || isSameDay(day, date)) &&
+                            "text-primary",
                         )}
                       >
                         {format(day, "d")}
@@ -231,7 +327,7 @@ export function Calendar({
           </div>
 
           <div className="flex flex-auto">
-            <div className="ring-muted/50 sticky left-0 z-10 w-12 flex-none ring-1" />
+            <div className="grid-muted/50 grid-1 sticky left-0 z-10 w-12 flex-none" />
             <div className="grid flex-auto grid-cols-1 grid-rows-1">
               <div
                 className="divide-muted/50 relative col-start-1 col-end-2 row-start-1 grid divide-y"
@@ -247,7 +343,7 @@ export function Calendar({
                       top: offset + 28,
                     }}
                   >
-                    <div className="absolute -top-[0.65rem] left-0 -ml-[2.47rem] flex items-center text-right align-middle text-xs leading-5 text-red-500/90">
+                    <div className="absolute -top-[0.65rem] left-0 -ml-[2.9rem] flex items-center text-right align-middle text-xs leading-5 text-red-500/90">
                       {format(now, "HH:mm")}
                     </div>
                     <hr className="ml-px h-px border-red-500/90" />
@@ -287,31 +383,77 @@ export function Calendar({
                   gridTemplateRows: `1.75rem repeat(${24 * stepsInHour}, minmax(0, 1fr)) auto`,
                 }}
               >
-                {result?.map((event) => {
-                  const hour = startOfHour(event.startAt).getUTCHours();
-                  const duration = differenceInMinutes(
-                    event.endAt,
-                    event.startAt,
-                  );
-                  const day = new Date(event.startAt).getDay();
+                {events
+                  ?.filter((event) => {
+                    const eventDate = new Date(event.startAt);
+                    const firstDayOfWeek = startOfWeek(date, {
+                      weekStartsOn: 1,
+                    });
+                    const lastDayOfWeek = addDays(firstDayOfWeek, 6);
 
-                  return (
-                    <li
-                      className="relative z-20 mt-px flex"
-                      style={{
-                        gridRow: `${hour * stepsInHour + 2} / span ${minutesToSpan(duration)}`,
-                        gridColumnStart: day,
-                      }}
-                      key={event.id}
-                    >
-                      <Link
-                        href={`/calendar/${event.id}`}
-                        className="bg-background text-primary hover:border-primary/50 border-primary hover:text-primary/50 leading-2 group absolute inset-1 flex flex-col overflow-y-scroll rounded border px-2 py-1 text-xs md:flex-col"
+                    return (
+                      eventDate >= startOfDay(firstDayOfWeek) &&
+                      eventDate <= endOfDay(lastDayOfWeek)
+                    );
+                  })
+                  .map((event) => {
+                    const hour = startOfHour(event.startAt).getHours();
+                    const duration = differenceInMinutes(
+                      event.endAt,
+                      event.startAt,
+                    );
+                    const day = new Date(event.startAt).getDay();
+
+                    // Adjust the gridColumnStart calculation to account for the extra column
+                    const gridColumnStart = day === 0 ? 7 : day;
+
+                    return (
+                      <li
+                        className="relative z-20 mt-px flex"
+                        style={{
+                          gridRow: `${hour * stepsInHour + 2} / span ${minutesToSpan(duration)}`,
+                          gridColumnStart: gridColumnStart,
+                        }}
+                        key={event.id}
                       >
-                        <p className="font-semibold">{event.title}</p>
-                      </Link>
-                    </li>
-                  );
+                        <Link
+                          href={`/calendar/${event.id}`}
+                          className="bg-background text-primary hover:border-primary/50 border-primary hover:text-primary/50 leading-2 group absolute inset-1 flex flex-col overflow-y-scroll rounded border px-2 py-1 text-xs md:flex-col"
+                        >
+                          <p className="font-semibold">{event.title}</p>
+                        </Link>
+                      </li>
+                    );
+                  })}
+              </ol>
+              <ol
+                className="col-start-1 col-end-2 row-start-1 grid grid-cols-1 md:grid-cols-7 md:pr-8"
+                style={{
+                  gridTemplateRows: `1.75rem repeat(${24 * stepsInHour}, minmax(0, 1fr)) auto`,
+                }}
+              >
+                {[...Array(7)].map((_, dayIndex) => {
+                  const day = addDays(firstDay, dayIndex);
+
+                  return [...Array(24)].map((_, hourIndex) => {
+                    return (
+                      <li
+                        className="z-10 mt-px flex"
+                        style={{
+                          gridRow: `${hourIndex * stepsInHour + 2} / span ${stepsInHour}`,
+                          gridColumnStart: dayIndex + 1,
+                        }}
+                        key={`${dayIndex}-${hourIndex}`}
+                      >
+                        <div
+                          className="h-full w-full"
+                          onDoubleClick={(event) =>
+                            handleCellClick(event, day, hourIndex)
+                          }
+                        />
+                      </li>
+                    );
+                  });
                 })}
               </ol>
             </div>

@@ -1,20 +1,19 @@
 "use client";
 
 import { createNewChat } from "@/app/actions";
-import TryFeedBanner from "@/components/banners/try-feed";
+import { Collab } from "@/components/collab";
 import { HeaderTitle } from "@/components/header-title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { revalidateNotes } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
-import { cn, copyToClipboard } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { Chat, User } from "@aleria/db";
 import { groupBy } from "lodash";
 import { Check, Pen, Plus, Star, StarOff, UserPlus2, X } from "lucide-react";
 import Link from "next/link";
-import { useParams, usePathname } from "next/navigation";
-import { useState } from "react";
-import { toast } from "sonner";
+import { usePathname } from "next/navigation";
+import { Fragment, useState } from "react";
 import { changeName, deleteChat, repinChat } from "./actions";
 
 function createTitle(chat: Chat | null): string {
@@ -35,30 +34,20 @@ function Item({
   chat,
   isShared,
   isActive,
-  userId,
+  user,
 }: {
   chat: Chat;
   isShared: boolean;
   isActive: boolean;
-  userId: string;
+  user: User;
 }) {
   const [edit, setEdit] = useState(false);
-  const params = useParams();
 
   function updateName(formData: FormData) {
     const name = formData.get("name") as string;
 
     changeName(name, chat);
     setEdit(false);
-  }
-
-  function invite() {
-    const inviteLink = params?.id
-      ? window.location.href + "/join"
-      : window.location.href + "/" + chat.id + "/join";
-    copyToClipboard(inviteLink);
-
-    toast.success("link copied");
   }
 
   useSocketOn("chat_repinned", () => {
@@ -106,50 +95,55 @@ function Item({
             {chat.name}
           </Link>
           <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
+            {!isShared && (
+              <>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                  onClick={() => setEdit(true)}
+                >
+                  <Pen size={14} />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
+                  onClick={() => chat.id && deleteChat(chat.id, user.id)}
+                >
+                  <X size={18} />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-6 w-7 rounded-full hover:bg-transparent hover:text-yellow-500"
+                  onClick={() => chat.id && repinChat(chat.id, user.id)}
+                >
+                  {chat.isPinned ? <StarOff size={18} /> : <Star size={18} />}
+                </Button>
+                {!isShared && chat.usersToChats && (
+                  <Collab
+                    owner={user}
+                    users={chat.usersToChats}
+                    chat={chat}
+                    asChild
+                  >
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-6 w-7 rounded-full hover:bg-transparent hover:text-blue-500"
+                    >
+                      <UserPlus2 size={16} />
+                    </Button>
+                  </Collab>
+                )}
+              </>
+            )}
+
             {isShared && (
-              <Badge className="ml-1 font-normal md:visible" variant="outline">
+              <Badge className="visible ml-1 font-normal" variant="outline">
                 shared
               </Badge>
-            )}
-            {!isShared && (
-              <Button
-                size="icon"
-                variant="ghost"
-                className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                onClick={() => setEdit(true)}
-              >
-                <Pen size={14} />
-              </Button>
-            )}
-            {!isShared && (
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
-                onClick={() => chat.id && deleteChat(chat.id, userId)}
-              >
-                <X size={18} />
-              </Button>
-            )}
-            {!isShared && (
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-6 w-7 rounded-full hover:bg-transparent hover:text-yellow-500"
-                onClick={() => chat.id && repinChat(chat.id, userId)}
-              >
-                {chat.isPinned ? <StarOff size={18} /> : <Star size={18} />}
-              </Button>
-            )}
-            {!isShared && (
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-6 w-7 rounded-full hover:bg-transparent hover:text-blue-500"
-                onClick={invite}
-              >
-                <UserPlus2 size={16} />
-              </Button>
             )}
           </div>
         </div>
@@ -221,7 +215,7 @@ export default function Sidebar({
                   key={chat.id}
                   isShared={user.id !== chat.userId}
                   isActive={pathname.startsWith(`/notes/${chat.id}`)}
-                  userId={user.id}
+                  user={user}
                 />
               ))}
             </ul>
@@ -229,7 +223,7 @@ export default function Sidebar({
         )}
         {Object.entries(groupedChats).map(([date, chats]) => {
           return (
-            <>
+            <Fragment key={date}>
               <p
                 className={cn(
                   "text-muted-foreground mb-1 px-4 text-sm font-semibold md:flex md:px-0",
@@ -239,7 +233,6 @@ export default function Sidebar({
                 {date}
               </p>
               <ul
-                key={date}
                 className={cn(
                   "mb-6 flex-col gap-px px-4 md:flex md:px-2",
                   hidden && "hidden",
@@ -253,17 +246,14 @@ export default function Sidebar({
                         key={chat.id}
                         isShared={user.id !== chat.userId}
                         isActive={pathname.startsWith(`/notes/${chat.id}`)}
-                        userId={user.id}
+                        user={user}
                       />
                     ),
                 )}
               </ul>
-            </>
+            </Fragment>
           );
         })}
-        <div className="px-2">
-          <TryFeedBanner />
-        </div>
       </div>
     </div>
   );

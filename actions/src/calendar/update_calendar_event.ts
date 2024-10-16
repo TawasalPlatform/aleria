@@ -54,7 +54,7 @@ export const update_calendar_event = createAction<Params, unknown>({
         status: "new attendee status",
       },
     ],
-    agenda: "agenda item",
+    agenda: "agenda items separated by /",
     docIds: ["document id for event"],
     eventId: "Event id",
   },

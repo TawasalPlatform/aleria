@@ -45,27 +45,28 @@ export const MessageBox = ({
   email?: string | undefined;
 }>) => {
   const isUser = role === "user";
+  const isOwn = isUser && !email;
 
   return (
     <>
+      {email && (
+        <p className="mb-1 rounded-full px-3 text-xs text-blue-500">
+          {email.split("@")[0]}
+        </p>
+      )}
       <div className="flex w-max flex-col">
         <div
           dir="auto"
           className={cn(
             "prose prose-slate dark:prose-invert bg-muted/50 max-w-[90vw] overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
-            isUser &&
-              "bg-primary text-primary-foreground overflow-x-auto whitespace-pre-wrap",
+            isOwn && "bg-primary text-primary-foreground",
+            isUser && email && "whitespace-pre-wrap bg-blue-400 text-blue-900",
             className,
           )}
         >
           {children}
         </div>
       </div>
-      {email && (
-        <p className="text-muted-foreground/50 rounded-full px-3 pt-1 text-xs">
-          {email}
-        </p>
-      )}
     </>
   );
 };

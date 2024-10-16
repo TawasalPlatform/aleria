@@ -166,7 +166,7 @@ export async function upload(
     console.log(localStorage.getItem("baseIp"));
 
     const baseUrl = localStorage.getItem("baseIp")
-      ? `http://${localStorage.getItem("baseIp")}:4444`
+      ? `http://${localStorage.getItem("baseIp")}:1111`
       : process.env.NEXT_PUBLIC_UPLOAD_URL;
 
     const response = await fetch(baseUrl!, {

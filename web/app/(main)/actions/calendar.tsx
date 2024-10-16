@@ -1,20 +1,11 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Event } from "@aleria/db";
-import {
-  addDays,
-  differenceInMinutes,
-  format,
-  formatDistanceToNowStrict,
-  isToday,
-  startOfHour,
-  startOfWeek,
-} from "date-fns";
-import { CalendarDays, ChevronRight } from "lucide-react";
+import { format, formatDistanceToNowStrict } from "date-fns";
+import { groupBy } from "lodash";
+import { Calendar, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { LoaderOrTitle } from "./loader-or-title";
 
 type EventParams = {
   id: string;
@@ -24,41 +15,33 @@ type EventParams = {
   endAt: Date;
 };
 
-type Result = Event & {
+type Result = EventParams & {
   error?: string;
 };
 
 export function CalendarEvent({
-  params,
   result,
+  size,
 }: {
-  params: EventParams;
   result: Result;
+  size?: "condensed";
 }) {
-  if (params.title && params.startAt && params.endAt && result) {
+  if (result.startAt) {
+    const className = cn(
+      "hover:border-primary border-input inset-1 flex w-full items-center justify-between gap-1 overflow-y-auto rounded-lg border px-3 py-3 align-middle",
+      size === "condensed" && "py-1 border-0 px-0 hover:text-primary",
+    );
+
     return (
       <div className="flex w-full max-w-[655px] items-center gap-2 align-middle">
-        <Link
-          href={`/calendar/${result?.id}`}
-          className="hover:border-primary border-input inset-1 flex w-full items-center justify-between gap-1 overflow-y-auto rounded-lg border px-3 py-3 align-middle"
-        >
-          <p>{params.title}</p>
+        <Link href={`/calendar/${result?.id}`} className={className}>
+          <p>{result.title}</p>
           <time className="text-muted-foreground text-xs">
-            {formatDistanceToNowStrict(params.startAt, { addSuffix: true })}{" "}
+            {formatDistanceToNowStrict(result.startAt, { addSuffix: true })}{" "}
             at&nbsp;
-            {format(params.startAt, "HH:mm")}
+            {format(result.startAt, "HH:mm")}
           </time>
         </Link>
-        <Button
-          size="icon"
-          variant="outline"
-          className="hover:bg-background text-muted-foreground hover:border-primary min-h-10 min-w-10 rounded-full"
-          asChild
-        >
-          <Link href={`/calendar`}>
-            <CalendarDays size={18} />
-          </Link>
-        </Button>
       </div>
     );
   }
@@ -73,233 +56,49 @@ export function CalendarEvent({
   }
 }
 
-const stepsInHour = 6;
-
-function minutesToSpan(minutes: number) {
-  // 1 hour
-  return minutes / (60 / stepsInHour);
+function groupByDateTitle(events: EventParams[]) {
+  return groupBy(events, (event) => {
+    return new Date(event?.startAt ?? "").toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      weekday: "short",
+    });
+  });
 }
 
-export function Calendar({
-  result,
-  className,
-}: {
-  result: EventParams[];
-  className?: string;
-}) {
-  const [offset, setOffset] = useState<number>(0);
-  const [now, setNow] = useState<Date>(new Date());
-  const container = useRef<HTMLDivElement>(null);
-  const containerNav = useRef<HTMLDivElement>(null);
-  const containerOffset = useRef<HTMLDivElement>(null);
-  const firstDay = startOfWeek(now, { weekStartsOn: 1 });
-
-  useEffect(() => {
-    const calculateOffset = () => {
-      const now = new Date();
-      const currentMinute = now.getHours() * 60 + now.getMinutes();
-
-      if (
-        container.current &&
-        containerNav.current &&
-        containerOffset.current
-      ) {
-        const totalHeight = container.current.scrollHeight;
-        const navHeight = containerNav.current.offsetHeight;
-        const offsetHeight = containerOffset.current.offsetHeight;
-
-        const calculatedOffset =
-          ((totalHeight - navHeight - offsetHeight) * currentMinute) / 1440;
-
-        return calculatedOffset;
-      }
-
-      return 0;
-    };
-
-    function updateOffset() {
-      const newOffset = calculateOffset();
-
-      setOffset(newOffset);
-
-      if (container.current) {
-        container.current.scrollTo({ top: newOffset });
-      }
-    }
-
-    updateOffset();
-
-    const timer = setInterval(updateOffset, 60000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const nowHours = now.getHours();
-  const nowMinutes = now.getMinutes();
+export function GetCalendarEvents({ result }: { result: EventParams[] }) {
+  const groupedEvents = groupByDateTitle(result);
+  const noEvents = result.length === 0;
+  const resultTitle = noEvents
+    ? "no events yet in calendar. ask to create new!"
+    : "our events";
+  const resultClassName = noEvents && "text-orange-500";
 
   return (
-    <div
-      className={cn(
-        "flex max-h-96 w-full flex-col md:max-h-[30rem]",
-        className,
-      )}
-    >
-      <header className="border-border/50 bg-background sticky top-8 z-40 flex flex-none items-center justify-between border-b py-2">
-        <h1 className="text-2xl font-semibold">august 2024</h1>
-      </header>
-      <div
-        ref={container}
-        className="isolate flex flex-auto flex-col overflow-auto"
-      >
-        <div className="flex max-w-full flex-none flex-col md:max-w-full">
-          <div
-            ref={containerNav}
-            className="bg-background border-border/50 sticky top-0 z-30 flex-none border-b ring-1 ring-black ring-opacity-5 md:pr-8"
-          >
-            <div className="text-muted-foreground grid grid-cols-7 text-sm leading-6 md:hidden">
-              {[...Array(7)].map((_, i) => {
-                const day = addDays(firstDay, i);
+    <section className="flex w-full max-w-[655px] flex-col gap-1">
+      <LoaderOrTitle
+        loadingTitle="Loading events"
+        resultTitle={resultTitle}
+        resultIcon={Calendar}
+        resultClassName={cn("mb-1", resultClassName)}
+      />
 
-                return (
-                  <button
-                    type="button"
-                    className="flex flex-col items-center pb-3 pt-2"
-                    key={String(day)}
-                  >
-                    {format(day, "E")}{" "}
-                    <span
-                      className={cn(
-                        "text-muted-foreground mt-1 flex h-8 w-8 items-center justify-center font-semibold",
-                        isToday(day) &&
-                          "border-primary text-primary mt-1 flex h-8 w-8 items-center justify-center rounded-full border font-semibold",
-                      )}
-                    >
-                      {format(day, "d")}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="border-border/50 divide-muted/50 -mr-px hidden grid-cols-7 divide-x border-r text-sm leading-6 text-gray-500 md:grid">
-              <div className="col-end-1 w-12" />
-              {[...Array(7)].map((_, i) => {
-                const day = addDays(firstDay, i);
-
-                return (
-                  <div
-                    className="flex items-center justify-center py-2"
-                    key={String(day)}
-                  >
-                    <span
-                      className={cn(
-                        "text-muted-foreground/50 flex items-baseline gap-1",
-                        isToday(day) && "text-primary",
-                      )}
-                    >
-                      {format(day, "EE")}{" "}
-                      <span
-                        className={cn(
-                          "text-muted-foreground items-center justify-center font-semibold",
-                          isToday(day) && "text-primary",
-                        )}
-                      >
-                        {format(day, "d")}
-                      </span>
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="flex flex-auto">
-            <div className="ring-muted/50 sticky left-0 z-10 w-12 flex-none ring-1" />
-            <div className="grid flex-auto grid-cols-1 grid-rows-1">
-              <div
-                className="divide-muted/50 relative col-start-1 col-end-2 row-start-1 grid divide-y"
-                style={{ gridTemplateRows: "repeat(24, minmax(3.5rem, 1fr))" }}
-              >
-                <div ref={containerOffset} className="row-end-1 h-7"></div>
-                {offset > 0 && (
-                  <div
-                    className="absolute z-20 !border-transparent"
-                    style={{
-                      left: 0,
-                      right: 0,
-                      top: offset + 28,
-                    }}
-                  >
-                    <div className="absolute -top-[0.65rem] left-0 -ml-[2.47rem] flex items-center text-right align-middle text-xs leading-5 text-red-500/90">
-                      {format(now, "HH:mm")}
-                    </div>
-                    <hr className="ml-px h-px border-red-500/90" />
-                  </div>
-                )}
-                {[...Array(24)].map((val, index) => (
-                  <div key={index}>
-                    <div
-                      className={cn(
-                        "text-muted-foreground sticky left-0 z-10 -ml-14 -mt-2.5 w-12 pr-2 text-right text-xs leading-5",
-                        ((index === nowHours + 1 && nowMinutes > 47) ||
-                          (index === nowHours && nowMinutes < 13)) &&
-                          "invisible",
-                      )}
-                    >
-                      {index}:00
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Vertical lines */}
-              <div className="divide-muted/50 col-start-1 col-end-2 row-start-1 hidden grid-cols-7 grid-rows-1 divide-x md:grid md:grid-cols-7">
-                <div className="col-start-1 row-span-full" />
-                <div className="col-start-2 row-span-full" />
-                <div className="col-start-3 row-span-full" />
-                <div className="col-start-4 row-span-full" />
-                <div className="col-start-5 row-span-full" />
-                <div className="col-start-6 row-span-full" />
-                <div className="col-start-7 row-span-full" />
-                <div className="col-start-8 row-span-full w-8" />
-              </div>
-
-              <ol
-                className="col-start-1 col-end-2 row-start-1 grid grid-cols-1 md:grid-cols-7 md:pr-8"
-                style={{
-                  gridTemplateRows: `1.75rem repeat(${24 * stepsInHour}, minmax(0, 1fr)) auto`,
-                }}
-              >
-                {result?.map((event) => {
-                  const hour = startOfHour(event.startAt).getUTCHours();
-                  const duration = differenceInMinutes(
-                    event.endAt,
-                    event.startAt,
-                  );
-                  const day = new Date(event.startAt).getDay();
-
-                  return (
-                    <li
-                      className="relative z-20 mt-px flex"
-                      style={{
-                        gridRow: `${hour * stepsInHour + 2} / span ${minutesToSpan(duration)}`,
-                        gridColumnStart: day,
-                      }}
-                      key={event.id}
-                    >
-                      <Link
-                        href={`/calendar/${event.id}`}
-                        className="bg-background text-primary hover:border-primary/50 border-primary hover:text-primary/50 leading-2 group absolute inset-1 flex flex-col overflow-y-scroll rounded border px-2 py-1 text-xs md:flex-col"
-                      >
-                        <p className="font-semibold">{event.title}</p>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+      {Object.entries(groupedEvents).map(([date, events]) => {
+        return (
+          <>
+            <p className={cn("text-muted-foreground text-sm font-semibold")}>
+              {date}
+            </p>
+            <ul key={date} className={cn("mb-4")}>
+              {events.map((event) => (
+                <li key={event.id}>
+                  <CalendarEvent result={event} size="condensed" />
+                </li>
+              ))}
+            </ul>
+          </>
+        );
+      })}
+    </section>
   );
 }
