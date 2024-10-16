@@ -57,43 +57,43 @@ export const sql_query = createAction({
 
     logger.debug("payload", { payload });
 
-    if (isWithAgregate(decodedQuery)) {
-      const database = await db.query.docs.findFirst({
-        where: eq(docs.id, params.connectionId),
+    const database = await db.query.docs.findFirst({
+      where: eq(docs.id, params.connectionId),
+    });
+
+    if (database && database.summary) {
+      const connection = getPrivateConnectionString(database.summary);
+      const clickhouse = createClient({
+        url: connection,
       });
 
-      if (database && database.summary) {
-        const connection = getPrivateConnectionString(database.summary);
-        const clickhouse = createClient({
-          url: connection,
+      try {
+        const result = await clickhouse.query({
+          query: decodedQuery,
         });
 
-        try {
-          const result = await clickhouse.query({
-            query: decodedQuery,
-          });
+        const json = await result.json();
 
-          const json = await result.json();
-
-          logger.debug("sql-query → json", { json });
-
-          return { data: json.data };
-        } catch (err: any) {
-          logger.error("error performing sql query: ", { err });
-
-          return { error: "error performing sql query", message: err.message };
+        if (json.data.length > 300) {
+          return {
+            error: `overbroadly select without any aggregate, required to use one of ${requiredClauses.join(", ")} or be with function or agregate function`,
+            errorId: "too_broad",
+            instructions:
+              "ask user to give more specific request. don't give him techincal required clauses, ask in natural language. explain that data presented, but needs to be more specific.",
+          };
         }
-      } else {
-        return { error: "database not found" };
-      }
-    }
 
-    return {
-      error: `overbroadly select without any aggregate, required to use one of ${requiredClauses.join(", ")} or be with function or agregate function`,
-      errorId: "too_broad",
-      instructions:
-        "ask user to give more specific request. don't give him techincal required clauses, ask in natural language. explain that data presented, but needs to be more specific.",
-    };
+        logger.debug("sql-query → json", { json });
+
+        return { data: json.data };
+      } catch (err: any) {
+        logger.error("error performing sql query: ", { err });
+
+        return { error: "error performing sql query", message: err.message };
+      }
+    } else {
+      return { error: "database not found" };
+    }
   },
 });
 
