@@ -207,6 +207,7 @@ export function Chat({
                             {chatRoles.includes(role) &&
                               cleanedContent.length > 0 && (
                                 <Message
+                                  rights={rights}
                                   id={id}
                                   role={role}
                                   content={cleanedContent}

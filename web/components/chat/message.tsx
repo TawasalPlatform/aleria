@@ -30,7 +30,7 @@ import { DbOrClientMessage } from "@/lib/chat/use-chat";
 import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 import logger from "@/lib/logger";
 import { useSocket } from "@/lib/socket/client";
-import { Chat, Model, User } from "@aleria/db";
+import { Chat, ChatRoleKind, Model, User } from "@aleria/db";
 import { format } from "date-fns";
 import Link from "next/link";
 import { PluggableList } from "react-markdown/lib";
@@ -93,6 +93,7 @@ type Props = {
   me?: User;
   setMessages: React.Dispatch<React.SetStateAction<DbOrClientMessage[]>>;
   forwardedFromChatId?: string | null;
+  rights: ChatRoleKind;
 };
 
 export const remarkPlugins = [
@@ -140,6 +141,7 @@ export function Message({
   me,
   setMessages,
   forwardedFromChatId,
+  rights,
 }: Props) {
   const t = useTranslations();
   const { socket } = useSocket();
@@ -334,33 +336,42 @@ export function Message({
                                 <Reply size={14} className="me-2" />
                                 Reply
                               </ContextMenuItem> */}
-                        {showEditBtn && (
-                          <ContextMenuItem
-                            onClick={() => startEdit(content, index)}
-                          >
-                            <Pencil size={14} className="me-2" />
-                            {t.chat.context.edit}
-                          </ContextMenuItem>
-                        )}
                         <ContextMenuItem
                           onClick={() => navigator.clipboard.writeText(content)}
                         >
                           <Copy size={14} className="me-2" />
                           {t.chat.context.copyText}
                         </ContextMenuItem>
-                        <ContextMenuItem
-                          onClick={() => remove()}
-                          className="text-red-500 hover:text-red-500 focus:text-red-500"
-                        >
-                          <Trash size={14} className="me-2" />
-                          {t.chat.context.delete}
-                        </ContextMenuItem>
-
-                        {role !== "user" && (
+                        {rights === "chat" && (
                           <>
-                            <ContextMenuItem onClick={() => reload()}>
-                              <RefreshCcw size={14} className="me-2" />
-                              {t.chat.context.regenerate}
+                            {showEditBtn && (
+                              <ContextMenuItem
+                                onClick={() => startEdit(content, index)}
+                              >
+                                <Pencil size={14} className="me-2" />
+                                {t.chat.context.edit}
+                              </ContextMenuItem>
+                            )}
+                            <ContextMenuItem
+                              onClick={() => remove()}
+                              className="text-red-500 hover:text-red-500 focus:text-red-500"
+                            >
+                              <Trash size={14} className="me-2" />
+                              {t.chat.context.delete}
+                            </ContextMenuItem>
+
+                            {role !== "user" && (
+                              <>
+                                <ContextMenuItem onClick={() => reload()}>
+                                  <RefreshCcw size={14} className="me-2" />
+                                  {t.chat.context.regenerate}
+                                </ContextMenuItem>
+                              </>
+                            )}
+
+                            <ContextMenuItem onClick={() => onSelect(id)}>
+                              <CheckCircle2 size={14} className="me-2" />
+                              {t.chat.context.select}
                             </ContextMenuItem>
                           </>
                         )}
@@ -376,11 +387,6 @@ export function Message({
                             chat={chat}
                           />
                         </ContextMenuItem> */}
-
-                        <ContextMenuItem onClick={() => onSelect(id)}>
-                          <CheckCircle2 size={14} className="me-2" />
-                          {t.chat.context.select}
-                        </ContextMenuItem>
                       </ContextMenuContent>
                     </ContextMenu>
                   )}
