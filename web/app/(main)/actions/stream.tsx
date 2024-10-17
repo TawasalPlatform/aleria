@@ -9,6 +9,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { useTranslations } from "@/i18n/provider";
 import { revalidate } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import {
@@ -40,6 +41,7 @@ export const Streaming = ({
   initChunks: Chunk[];
   userId: string;
 }) => {
+  const t = useTranslations();
   const ref = useRef<HTMLDivElement>(null);
   const { width } = useParentSize(ref);
 
@@ -59,7 +61,7 @@ export const Streaming = ({
   } = recorder;
 
   const handleAudioSave = async (blob: Blob) => {
-    toast.success("sending to transcript...");
+    toast.success(t.calendar.record.sending);
     const formData = new FormData();
 
     formData.append("audio", blob);
@@ -85,12 +87,14 @@ export const Streaming = ({
       const res = await response.json();
 
       if (res?.result === "ok") {
-        toast.success("successfully sent to transcript, processing");
+        toast.success(t.calendar.record.sendingSuccess);
       }
 
       return res;
     } catch (err) {
-      console.error(`uploading file: ${err}`);
+      console.error(
+        t.format(t.calendar.record.sendingError, { error: `${err}` }),
+      );
 
       throw err;
     }
@@ -115,22 +119,28 @@ export const Streaming = ({
             >
               {!recordingBlob && (
                 <>
-                  <Podcast size={20} /> Start recording
+                  <Podcast size={20} /> {t.calendar.record.start}
                 </>
               )}
             </Button>
             <p className="text-muted-foreground/50 text-xs">
-              start recording to have transcript and reflectia after
+              {t.calendar.record.startHint}
             </p>
           </div>
         )}
 
         <div className="mb-2 flex items-center justify-between text-xl">
           {isRecording && !isPaused && (
-            <h2 className="animate-pulse font-medium">Recording...</h2>
+            <h2 className="animate-pulse font-medium">
+              {t.calendar.record.recording}
+            </h2>
           )}
-          {isRecording && isPaused && <h2 className="font-medium">Paused</h2>}
-          {recordingBlob && <h2 className="font-medium">Recording saved</h2>}
+          {isRecording && isPaused && (
+            <h2 className="font-medium">{t.calendar.record.paused}</h2>
+          )}
+          {recordingBlob && (
+            <h2 className="font-medium">{t.calendar.record.recordingSaved}</h2>
+          )}
           {recordingTime > 0 && (
             <h2 className="animate-pulse ordinal slashed-zero tabular-nums">
               {formatSecondsToMinutes(recordingTime)}
@@ -170,7 +180,7 @@ export const Streaming = ({
               variant="outline"
             >
               <X className="mr-1" size={20} />
-              Cancel
+              {t.calendar.record.cancel}
             </Button>
 
             <Button
@@ -180,17 +190,20 @@ export const Streaming = ({
             >
               {isPaused ? (
                 <>
-                  <Play size={20} className="mr-1" /> Continue
+                  <Play size={20} className="mr-1" />{" "}
+                  {t.calendar.record.continue}
                 </>
               ) : (
                 <>
-                  <PauseIcon size={20} className="mr-1" /> Pause
+                  <PauseIcon size={20} className="mr-1" />{" "}
+                  {t.calendar.record.pause}
                 </>
               )}
             </Button>
 
             <Button className="w-full" onClick={async () => stopRecording()}>
-              <Check size={20} className="mr-1 shrink-0" /> Save
+              <Check size={20} className="mr-1 shrink-0" />{" "}
+              {t.calendar.record.save}
             </Button>
           </div>
         )}
@@ -202,7 +215,8 @@ export const Streaming = ({
             }}
             className="w-full"
           >
-            Send <Send size={18} className="ml-1 shrink-0" />
+            {t.calendar.record.send}{" "}
+            <Send size={18} className="ml-1 shrink-0" />
           </Button>
         )}
       </div>
@@ -211,7 +225,8 @@ export const Streaming = ({
         <Collapsible className="mt-4">
           <CollapsibleTrigger asChild>
             <h2 className="mb-2 flex items-center align-middle text-xl font-medium hover:cursor-pointer">
-              Transcript of recording <ChevronDown className="mt-1" />
+              {t.calendar.record.transcriptOfRecording}{" "}
+              <ChevronDown className="mt-1" />
             </h2>
           </CollapsibleTrigger>
           <CollapsibleContent>

@@ -4,6 +4,7 @@ import { createEvent } from "@/app/(main)/calendar/actions";
 import { DatePicker } from "@/app/(main)/calendar/date-picker";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 import { Event } from "@aleria/db";
 import {
@@ -12,7 +13,6 @@ import {
   addWeeks,
   differenceInMinutes,
   endOfDay,
-  format,
   formatDistanceToNowStrict,
   isSameDay,
   isToday,
@@ -44,6 +44,7 @@ export function CalendarEvent({
   params: EventParams;
   result: Result;
 }) {
+  const t = useTranslations();
   if (params.title && params.startAt && params.endAt && result) {
     return (
       <div className="flex w-full max-w-[655px] items-center gap-2 align-middle">
@@ -54,10 +55,10 @@ export function CalendarEvent({
           <p>{params.title}</p>
           <time
             className="text-muted-foreground text-xs"
-            dateTime={format(params.startAt, "yyyy-MM-dd'T'HH:mm:ss")}
+            dateTime={t.formatDate(params.startAt, "yyyy-MM-dd'T'HH:mm:ss")}
           >
             in {formatDistanceToNowStrict(params.startAt)} at&nbsp;
-            {format(params.startAt, "HH:mm")}
+            {t.formatDate(params.startAt, "HH:mm")}
           </time>
         </Link>
         <Button
@@ -77,8 +78,8 @@ export function CalendarEvent({
   if (result?.error) {
     return (
       <p className="flex items-center font-semibold text-red-700">
-        <ChevronRight size={20} className="mr-1" /> create event action returned
-        error
+        <ChevronRight size={20} className="me-1" />{" "}
+        {t.calendar.createEventError}
       </p>
     );
   }
@@ -91,9 +92,7 @@ function minutesToSpan(minutes: number) {
   return Math.ceil(minutes / (60 / stepsInHour));
 }
 
-function getDateFormattedUrl(date: Date) {
-  return format(date, "yyyy-MM-dd");
-}
+const dateUrlFormat = "yyyy-MM-dd";
 
 export function Calendar({
   events,
@@ -104,11 +103,12 @@ export function Calendar({
   className?: string;
   date: Date;
 }) {
+  const t = useTranslations();
   const pathname = usePathname();
   const { replace } = useRouter();
 
   const setDate = (date: Date) => {
-    replace(`${pathname}?date=${format(date, "yyyy-MM-dd")}`);
+    replace(`${pathname}?date=${t.formatDate(date, dateUrlFormat)}`);
   };
 
   const [offset, setOffset] = useState<number>(0);
@@ -165,7 +165,7 @@ export function Calendar({
   const basePath = [
     {
       href: "/calendar",
-      title: format(date, "MMMM yyyy").toLocaleLowerCase(),
+      title: t.formatDate(date, "MMMM yyyy").toLocaleLowerCase(),
       className: "inline-block",
     },
   ];
@@ -181,7 +181,7 @@ export function Calendar({
     newDate.setSeconds(0);
 
     const newEvent = {
-      title: "new event",
+      title: t.calendar.newEvent,
       purpose: "",
       startAt: newDate,
       endAt: addHours(newDate, 1),
@@ -225,7 +225,7 @@ export function Calendar({
             asChild
           >
             <Link
-              href={`/calendar?date=${getDateFormattedUrl(addWeeks(date, -1))}`}
+              href={`/calendar?date=${t.formatDate(addWeeks(date, -1), dateUrlFormat)}`}
             >
               <ChevronLeft size={18} />
             </Link>
@@ -240,7 +240,7 @@ export function Calendar({
               href={`/calendar`}
               className={cn(isToday(date) && "text-primary")}
             >
-              today
+              {t.calendar.today}
             </Link>
           </Button>
           <Button
@@ -250,7 +250,7 @@ export function Calendar({
             asChild
           >
             <Link
-              href={`/calendar?date=${getDateFormattedUrl(addWeeks(date, 1))}`}
+              href={`/calendar?date=${t.formatDate(addWeeks(date, 1), dateUrlFormat)}`}
             >
               <ChevronRight size={18} />
             </Link>
@@ -262,7 +262,7 @@ export function Calendar({
         <div className="flex max-w-full flex-none flex-col md:max-w-full">
           <div
             ref={containerNav}
-            className="bg-background border-border/50 sticky top-0 z-30 flex-none border-b ring-1 ring-black ring-opacity-5 md:pr-8"
+            className="bg-background border-border/50 sticky top-0 z-30 flex-none border-b ring-1 ring-black ring-opacity-5 md:pe-8"
           >
             <div className="text-muted-foreground grid grid-cols-7 text-sm leading-6 md:hidden">
               {[...Array(7)].map((_, i) => {
@@ -274,7 +274,7 @@ export function Calendar({
                     className="flex flex-col items-center pb-3 pt-2"
                     key={String(day)}
                   >
-                    {format(day, "E")}{" "}
+                    {t.formatDate(day, "E")}{" "}
                     <span
                       className={cn(
                         "text-muted-foreground mt-1 flex h-8 w-8 items-center justify-center font-semibold",
@@ -282,14 +282,14 @@ export function Calendar({
                           "border-primary text-primary mt-1 flex h-8 w-8 items-center justify-center rounded-full border font-semibold",
                       )}
                     >
-                      {format(day, "d")}
+                      {t.formatDate(day, "d")}
                     </span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="border-border/50 divide-muted/50 left-0 right-0 top-20 -mr-px hidden grid-cols-7 divide-x border-r text-sm leading-6 text-gray-500 md:grid">
+            <div className="border-border/50 divide-muted/50 left-0 right-0 top-20 -me-px hidden grid-cols-7 divide-x border-r text-sm leading-6 text-gray-500 md:grid">
               <div className="col-end-1 w-12" />
               {[...Array(7)].map((_, i) => {
                 const day = addDays(firstDay, i);
@@ -309,7 +309,7 @@ export function Calendar({
                           "text-primary",
                       )}
                     >
-                      {format(day, "EE")}{" "}
+                      {t.formatDate(day, "EE")}{" "}
                       <span
                         className={cn(
                           "text-muted-foreground items-center justify-center font-semibold",
@@ -317,7 +317,7 @@ export function Calendar({
                             "text-primary",
                         )}
                       >
-                        {format(day, "d")}
+                        {t.formatDate(day, "d")}
                       </span>
                     </span>
                   </div>
@@ -343,17 +343,17 @@ export function Calendar({
                       top: offset + 28,
                     }}
                   >
-                    <div className="absolute -top-[0.65rem] left-0 -ml-[2.9rem] flex items-center text-right align-middle text-xs leading-5 text-red-500/90">
-                      {format(now, "HH:mm")}
+                    <div className="absolute -top-[0.65rem] left-0 -ms-[2.9rem] flex items-center text-right align-middle text-xs leading-5 text-red-500/90">
+                      {t.formatDate(now, "HH:mm")}
                     </div>
-                    <hr className="ml-px h-px border-red-500/90" />
+                    <hr className="ms-px h-px border-red-500/90" />
                   </div>
                 )}
                 {[...Array(24)].map((val, index) => (
                   <div key={index}>
                     <div
                       className={cn(
-                        "text-muted-foreground sticky left-0 z-10 -ml-14 -mt-2.5 w-12 pr-2 text-right text-xs leading-5",
+                        "text-muted-foreground sticky left-0 z-10 -ms-14 -mt-2.5 w-12 pe-2 text-right text-xs leading-5",
                         ((index === nowHours + 1 && nowMinutes > 47) ||
                           (index === nowHours && nowMinutes < 13)) &&
                           "invisible",
@@ -378,7 +378,7 @@ export function Calendar({
               </div>
 
               <ol
-                className="col-start-1 col-end-2 row-start-1 grid grid-cols-1 md:grid-cols-7 md:pr-8"
+                className="col-start-1 col-end-2 row-start-1 grid grid-cols-1 md:grid-cols-7 md:pe-8"
                 style={{
                   gridTemplateRows: `1.75rem repeat(${24 * stepsInHour}, minmax(0, 1fr)) auto`,
                 }}
@@ -427,7 +427,7 @@ export function Calendar({
                   })}
               </ol>
               <ol
-                className="col-start-1 col-end-2 row-start-1 grid grid-cols-1 md:grid-cols-7 md:pr-8"
+                className="col-start-1 col-end-2 row-start-1 grid grid-cols-1 md:grid-cols-7 md:pe-8"
                 style={{
                   gridTemplateRows: `1.75rem repeat(${24 * stepsInHour}, minmax(0, 1fr)) auto`,
                 }}

@@ -119,5 +119,30 @@
     "words": "{count} كلمة",
     "deleteBook": "حذف الكتاب",
     "deleteBookConfirm": "هل تريد حقًا حذف هذا الكتاب؟"
+  },
+  "calendar": {
+    "title": "التقويم",
+    "newEvent": "حدث جديد",
+    "createEventError": "returned خطأ في إنشاء الحدث",
+    "today": "اليوم",
+    "fromTo": "من {start} إلى {end} ({diff})",
+    "record": {
+      "start": "ابدأ التسجيل",
+      "startHint": "ابدأ التسجيل للحصول على النص والتفكير بعدها",
+      "recording": "يجري التسجيل",
+      "paused": "متوقف",
+      "recordingSaved": "تم حفظ التسجيل",
+      "cancel": "إلغاء",
+      "continue": "استمرار",
+      "pause": "إيقاف مؤقت",
+      "save": "حفظ",
+      "send": "إرسال",
+      "transcriptOfRecording": "نص التسجيل",
+      "sending": "جارٍ الإرسال إلى النص ...",
+      "sendingSuccess": "تم الإرسال بنجاح إلى النص ، جارٍ المعالجة",
+      "sendingError": "رفع الملف: {error}"
+    },
+    "relatedNews": "أخبار ذات صلة",
+    "agenda": "جدول الأعمال"
   }
 }

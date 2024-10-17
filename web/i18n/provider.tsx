@@ -1,8 +1,9 @@
 "use client";
+import { FormatDistanceToNowStrictOptions } from "date-fns";
 import { isObject } from "lodash";
 import React, { createContext, ReactNode, useContext } from "react";
 import { Translations, UserLanguage } from ".";
-import { formatDate } from "./dates";
+import { formatDate, formatDistanceToNowStrict } from "./dates";
 
 type Context = {
   language: UserLanguage;
@@ -35,6 +36,12 @@ export const useTranslations = () => {
     },
     formatDate: (date: string | Date, format: string) => {
       return formatDate(date, format, language);
+    },
+    formatDistanceToNowStrict: (
+      date: string | Date,
+      options: FormatDistanceToNowStrictOptions,
+    ) => {
+      return formatDistanceToNowStrict(date, { ...options }, language);
     },
   } as const;
 };

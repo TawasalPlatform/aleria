@@ -125,5 +125,31 @@
     "words": "{count} words",
     "deleteBook": "delete book",
     "deleteBookConfirm": "Do you really want to delete this book?"
+  },
+
+  "calendar": {
+    "title": "calendar",
+    "newEvent": "new event",
+    "createEventError": "create event action returned error",
+    "today": "today",
+    "fromTo": "from {start} to {end} ({diff})",
+    "record": {
+      "start": "Start recording",
+      "startHint": "start recording to have transcript and reflectia after",
+      "recording": "Recording...",
+      "paused": "Paused",
+      "recordingSaved": "Recording saved",
+      "cancel": "Cancel",
+      "continue": "Continue",
+      "pause": "Pause",
+      "save": "Save",
+      "send": "Send",
+      "transcriptOfRecording": "Transcript of recording",
+      "sending": "sending to transcript...",
+      "sendingSuccess": "successfully sent to transcript, processing",
+      "sendingError": "uploading file: {error}"
+    },
+    "relatedNews": "related news",
+    "agenda": "agenda"
   }
 }

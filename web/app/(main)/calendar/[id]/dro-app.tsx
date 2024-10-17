@@ -1,3 +1,4 @@
+"use client";
 import { TopStories } from "@/app/(main)/actions/search-source";
 import { Streaming } from "@/app/(main)/actions/stream";
 import type { Chunk } from "@/app/(main)/calendar/actions";
@@ -9,8 +10,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useTranslations } from "@/i18n/provider";
 import { ExtendedEvent, StrippedDoc, User } from "@aleria/db";
-import { format, formatDistanceToNowStrict } from "date-fns";
 import { ChevronRight, User2 } from "lucide-react";
 import Link from "next/link";
 
@@ -27,6 +28,7 @@ export const DroApp = ({
   activeDocs: StrippedDoc[];
   docList: StrippedDoc[];
 }) => {
+  const t = useTranslations();
   return (
     <Accordion
       type="single"
@@ -36,22 +38,28 @@ export const DroApp = ({
     >
       <AccordionItem value="dro-app" className="border-0">
         <AccordionTrigger
-          className="border-0 py-3 text-left hover:no-underline md:mb-2"
+          className="border-0 py-3 text-start hover:no-underline md:mb-2"
           // @ts-expect-error dunno how to fix that + dont care
           iconClassName="sm:hidden"
         >
           <header>
             <h1 className="line-clamp-1 text-2xl font-semibold">
               <Link href="/calendar" className="text-primary">
-                calendar
+                {t.calendar.title}
               </Link>
               {event && " / "}
               {event?.title}
             </h1>
             <div className="text-muted-foreground text-sm font-normal">
-              from <time>{format(event.startAt, "MMM d, HH:mm")}</time> to{" "}
-              <time>{format(event.endAt, "MMM d, HH:mm")}</time> (
-              {formatDistanceToNowStrict(event.startAt, { addSuffix: true })})
+              {t.format(t.calendar.fromTo, {
+                start: (
+                  <time>{t.formatDate(event.startAt, "MMM d, HH:mm")}</time>
+                ),
+                end: <time>{t.formatDate(event.endAt, "MMM d, HH:mm")}</time>,
+                diff: t.formatDistanceToNowStrict(event.startAt, {
+                  addSuffix: true,
+                }),
+              })}
             </div>
           </header>
         </AccordionTrigger>
@@ -81,12 +89,14 @@ export const DroApp = ({
             />
           </section>
           <section className="mb-6 flex flex-col gap-2">
-            <h2 className="mb-1 text-xl font-medium">related news</h2>
+            <h2 className="mb-1 text-xl font-medium">
+              {t.calendar.relatedNews}
+            </h2>
 
             {event?.news && <TopStories news={JSON.parse(event.news)} />}
           </section>
           <section className="mb-6 flex flex-col gap-2">
-            <h2 className="mb-1 text-xl font-medium">agenda</h2>
+            <h2 className="mb-1 text-xl font-medium">{t.calendar.agenda}</h2>
             <ul>
               {event?.agenda &&
                 event?.agenda.split("/").map((item) => (
