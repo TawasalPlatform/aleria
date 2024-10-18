@@ -25,51 +25,49 @@ export const vision = createAction<Params, Result>({
 
     const logger = ulogger({ id: userId });
 
-    const wolfram = async () => {
-      try {
-        const response = await fetch(
-          "https://api.vl.aleria.cloud/v1/chat/completions",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              model: "Qwen/Qwen2-VL-72B-Instruct-AWQ",
-              messages: [
-                { role: "system", content: "You are a helpful assistant." },
-                {
-                  role: "user",
-                  content: [
-                    ...params.images.map((image) => ({
-                      type: "image_url",
-                      image_url: {
-                        url: image,
-                      },
-                    })),
-                    { type: "text", text: params.query },
-                  ],
-                },
+    const response = await fetch(
+      "https://api.vl.aleria.cloud/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "Qwen/Qwen2-VL-72B-Instruct-AWQ",
+          messages: [
+            { role: "system", content: "You are a helpful assistant." },
+            {
+              role: "user",
+              content: [
+                ...params.images.map((image) => ({
+                  type: "image_url",
+                  image_url: {
+                    url: image,
+                  },
+                })),
+                { type: "text", text: params.query },
               ],
-            }),
-          },
-        );
-        const data = await response.json();
-        const answer = data.choices[0].message.content;
-        logger.log("vision action response:", {
-          data: JSON.stringify(answer),
-        });
+            },
+          ],
+        }),
+      },
+    );
 
-        return answer;
-      } catch (error: any) {
-        console.error(error);
-        return {
-          error: "Error performing vision action",
-          message: error.message,
-        };
-      }
-    };
+    try {
+      const data = await response.json();
+      const answer = data.choices[0].message.content;
+      logger.log("vision action response:", {
+        data: JSON.stringify(answer),
+      });
 
-    return await wolfram();
+      return answer;
+    } catch (error: any) {
+      console.error(error, await response.text());
+
+      return {
+        error: "error performing vision action",
+        message: error.message,
+      };
+    }
   },
 });
