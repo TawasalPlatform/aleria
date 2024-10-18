@@ -25,6 +25,16 @@ export const vision = createAction<Params, Result>({
 
     const logger = ulogger({ id: userId });
 
+    if (!params.query) {
+      return {
+        error: "error performing vision action",
+        message:
+          "add query to your request so vision action can understand what to provide",
+        instructions:
+          "try again this action call but add query based on history",
+      };
+    }
+
     const response = await fetch(
       "https://api.vl.aleria.cloud/v1/chat/completions",
       {
