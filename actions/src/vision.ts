@@ -62,7 +62,7 @@ export const vision = createAction<Params, Result>({
 
       return answer;
     } catch (error: any) {
-      console.error(error, await response.text());
+      console.error({ error, response });
 
       return {
         error: "error performing vision action",
