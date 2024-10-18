@@ -62,22 +62,18 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
           title="Do you really want to clear chat?"
           onAccept={onClear}
         />
-        {feed && (
-          <Button
-            variant="ghost"
-            disabled={ids.length < 1}
-            className="group flex items-center gap-1 align-middle"
-            onClick={async () => {
-              await summarizeHistoryManually(user.id, ids);
-              cancel();
-            }}
-          >
-            <Minimize2 size={18} />
-            <span className="hidden md:inline">
-              {t.chat.selection.summarize}
-            </span>
-          </Button>
-        )}
+        <Button
+          variant="ghost"
+          disabled={ids.length < 1}
+          className="group flex items-center gap-1 align-middle"
+          onClick={async () => {
+            await summarizeHistoryManually(user.id, ids);
+            cancel();
+          }}
+        >
+          <Minimize2 size={18} />
+          <span className="hidden md:inline">{t.chat.selection.summarize}</span>
+        </Button>
         <ForwardMenu
           trigger={
             <Button
