@@ -122,6 +122,66 @@
       "title": "Chapters",
       "subtitle": "Create header to add a chapter"
     },
+    "editor": {
+      "commandsPlaceholder": "Type '/' for commands",
+      "generate": "Generate",
+      "generateContentWithAleria": "Generate content with Aleria",
+      "media": "Media",
+      "notFound": "Not found",
+      "textNodes": "Text nodes",
+      "Paragraph": {
+        "title": "Paragraph",
+        "description": "Paragraph"
+      },
+      "Text": {
+        "title": "Text",
+        "description": "Start with plain text."
+      },
+      "Accordion": {
+        "title": "Accordion",
+        "description": "Create collapses"
+      },
+      "HeadingOne": {
+        "title": "Heading 1",
+        "description": "Big section heading"
+      },
+      "HeadingTwo": {
+        "title": "Heading 2",
+        "description": "Medium section heading"
+      },
+      "HeadingThree": {
+        "title": "Heading 3",
+        "description": "Small section heading"
+      },
+      "Blockquote": {
+        "title": "Blockquote",
+        "description": "Capture quote"
+      },
+      "Callout": {
+        "title": "Callout",
+        "description": "Make writing stand out"
+      },
+      "NumberedList": {
+        "title": "Numbered List",
+        "description": "Create list with numbering"
+      },
+      "BulletedList": {
+        "title": "Bulleted List",
+        "description": "Create bullet list"
+      },
+      "TodoList": {
+        "title": "Todo List",
+        "description": "Track tasks"
+      },
+      "Link": {
+        "title": "Link",
+        "description": "Link"
+      },
+      "Image": {
+        "title": "Image",
+        "description": "Image"
+      }
+    },
     "words": "{count} words",
     "deleteBook": "delete book",
     "deleteBookConfirm": "Do you really want to delete this book?"

@@ -21,6 +21,9 @@ import {
 import Paragraph from "@yoopta/paragraph";
 import Toolbar from "@yoopta/toolbar";
 
+import styles from "./editor.module.css";
+
+import { useTranslations } from "@/i18n/provider";
 import { useSocketOn } from "@/lib/socket/client";
 import { Block } from "@/types/common";
 import { Book } from "@aleria/db";
@@ -144,6 +147,7 @@ export const Editor = ({
   editor: YooEditor;
   countWords: () => void;
 }) => {
+  const t = useTranslations();
   const [isLoading, setLoading] = useState<boolean>(false);
   const [editorId, setEditorId] = useState<string>(nanoid(7));
 
@@ -259,6 +263,8 @@ export const Editor = ({
         autoFocus
         width={1200}
         value={blocks}
+        placeholder={t.books.editor.commandsPlaceholder}
+        className={styles.yoopta}
       />
     </div>
   );

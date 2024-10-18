@@ -118,7 +118,69 @@
     },
     "words": "{count} كلمة",
     "deleteBook": "حذف الكتاب",
-    "deleteBookConfirm": "هل تريد حقًا حذف هذا الكتاب؟"
+    "deleteBookConfirm": "هل تريد حقًا حذف هذا الكتاب؟",
+    "editor": {
+      "commandsPlaceholder": "اكتب '/' للأوامر",
+
+      "generate": "توليد",
+      "generateContentWithAleria": "إنشاء محتوى مع أليريا",
+      "media": "وسائط",
+      "notFound": "غير موجود",
+      "textNodes": "عقد النص",
+
+      "Paragraph": {
+        "title": "فقرة",
+        "description": "فقرة"
+      },
+      "Text": {
+        "title": "نص",
+        "description": "ابدأ بالنص العادي."
+      },
+      "Accordion": {
+        "title": "الأكور ديون",
+        "description": "إنشاء انهيار"
+      },
+      "HeadingOne": {
+        "title": "عنوان 1",
+        "description": "عنوان قسم كبير"
+      },
+      "HeadingTwo": {
+        "title": "عنوان 2",
+        "description": "عنوان قسم متوسط"
+      },
+      "HeadingThree": {
+        "title": "عنوان 3",
+        "description": "عنوان قسم صغير"
+      },
+      "Blockquote": {
+        "title": "اقتباس",
+        "description": "التقاط الاقتباس"
+      },
+      "Callout": {
+        "title": "نداء",
+        "description": "اجعل الكتابة تبرز"
+      },
+      "NumberedList": {
+        "title": "قائمة مرقمة",
+        "description": "إنشاء قائمة برقم"
+      },
+      "BulletedList": {
+        "title": "قائمة بالنقاط",
+        "description": "إنشاء قائمة بالنقاط"
+      },
+      "TodoList": {
+        "title": "قائمة المهام",
+        "description": "تتبع المهام"
+      },
+      "Link": {
+        "title": "رابط",
+        "description": "رابط"
+      },
+      "Image": {
+        "title": "صورة",
+        "description": "صورة"
+      }
+    }
   },
   "calendar": {
     "title": "التقويم",
