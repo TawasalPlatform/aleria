@@ -39,6 +39,7 @@ export async function getChatMessages(chatId: string | null | undefined) {
       where: and(
         eq(messages.chatId, chatId),
         notLike(messages.role, "%_archived%"),
+        notLike(messages.role, "%_summarized%"),
         eq(messages.archived, false),
       ),
       orderBy: asc(messages.timestamp),
