@@ -6,11 +6,12 @@ export const summarize = new Hono();
 
 summarize.post("/:userId", async (c) => {
   const userId = c.req.param("userId");
-  const { messageIds } = await c.req.json();
+  const { messageIds, chatId } = await c.req.json();
 
   const jobRun = await summarizeHistoryManually.invoke({
-    userId,
     messageIds,
+    userId,
+    chatId,
   });
 
   return c.json({ result: "ok", data: jobRun });

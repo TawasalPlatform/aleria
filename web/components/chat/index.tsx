@@ -351,12 +351,7 @@ export function Chat({
                   !noContainer && "md:container",
                 )}
               >
-                <SelectPanel
-                  user={user}
-                  chat={chat}
-                  feed={feed}
-                  messages={messages}
-                />
+                <SelectPanel user={user} chat={chat} messages={messages} />
               </div>
             </div>
           )}

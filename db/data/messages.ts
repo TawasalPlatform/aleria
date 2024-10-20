@@ -75,14 +75,9 @@ export async function getFeed(userId: string) {
   return history.filter(({ role }) => !role.endsWith("_summarized"));
 }
 
-export function getFeedByIds(userId: string, ids: string[]) {
+export function getMessagesByIds(ids: string[]) {
   return db.query.messages.findMany({
-    where: and(
-      eq(messages.userId, userId),
-      isNull(messages.chatId),
-      inArray(messages.id, ids),
-      eq(messages.archived, false),
-    ),
+    where: and(inArray(messages.id, ids), eq(messages.archived, false)),
     orderBy: [asc(messages.timestamp)],
   });
 }

@@ -15,12 +15,11 @@ import { useContext } from "react";
 
 type Props = {
   user: User;
-  feed: boolean | undefined;
   messages: DbOrClientMessage[];
   chat?: Chat;
 };
 
-export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
+export const SelectPanel = ({ user, chat, messages }: Props) => {
   const t = useTranslations();
   const { ids, cancel, selectMsgAll } = useContext(SelectContext);
   const { socket } = useSocket();
@@ -67,7 +66,7 @@ export const SelectPanel = ({ user, chat, feed, messages }: Props) => {
           disabled={ids.length < 1}
           className="group flex items-center gap-1 align-middle"
           onClick={async () => {
-            await summarizeHistoryManually(user.id, ids);
+            await summarizeHistoryManually(user.id, ids, chat!.id);
             cancel();
           }}
         >

@@ -87,12 +87,13 @@ export async function changeName(chatName: string, chat: Chat) {
 export async function summarizeHistoryManually(
   userId: string | null | undefined,
   messageIds: string[],
+  chatId: string | null,
 ) {
   try {
     if (userId) {
       await fetch(`${process.env.JOBS_API_URL}/summarize/${userId}`, {
         method: "POST",
-        body: JSON.stringify({ messageIds }),
+        body: JSON.stringify({ messageIds, chatId }),
         headers: {
           Accept: "application/json",
         },

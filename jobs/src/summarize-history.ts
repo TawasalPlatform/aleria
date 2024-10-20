@@ -6,7 +6,7 @@ import {
   db,
   getAllMessages,
   getAllSummaries,
-  getFeedByIds,
+  getMessagesByIds,
   Message,
   messages,
 } from "@aleria/db";
@@ -54,13 +54,14 @@ export const summarizeHistory = client.defineJob({
         })
         .array(),
       userId: z.string(),
+      chatId: z.string().nullable(),
     }),
   }),
   run: async (payload, io) => {
     await io.logger.debug("payload", payload);
     const system = getSystemPrompt();
 
-    const { messages: previousMessages, userId } = payload;
+    const { messages: previousMessages, userId, chatId } = payload;
     const id = nanoid();
     const history = [...previousMessages, { role: "system", content: system }];
     const messageIds = previousMessages.map(({ id }) => id);
@@ -68,7 +69,7 @@ export const summarizeHistory = client.defineJob({
     await db.insert(messages).values({
       id,
       role: "summary",
-      chatId: null,
+      chatId,
       userId,
       content: JSON.stringify({ content: null, messageIds: messageIds }),
     });
@@ -81,7 +82,7 @@ export const summarizeHistory = client.defineJob({
     });
 
     const summary = await io.runTask(
-      `summarizing feed history`,
+      `summarizing chat history`,
       async () => await generateCompletion(history as Message[]),
       {
         retry: {
@@ -111,7 +112,7 @@ export const summarizeHistory = client.defineJob({
             messageIds: messageIds,
             isExpanded: false,
           }),
-          chatId: null,
+          chatId,
           userId,
         })
         .where(eq(messages.id, id));
@@ -129,23 +130,24 @@ export const summarizeHistory = client.defineJob({
 
 export const summarizeHistoryManually = client.defineJob({
   id: "summarize-history-manually",
-  name: "summarize history from feed manually",
+  name: "summarize history of chat manually",
   version: "4.0.0",
   trigger: invokeTrigger({
     schema: z.object({
       userId: z.string(),
+      chatId: z.string().nullable(),
       messageIds: z.string().array(),
     }),
   }),
   run: async (payload, io) => {
     await io.logger.debug("payload", payload);
 
-    const { userId, messageIds } = payload;
-    const messages = (await getFeedByIds(userId, messageIds)) || [];
+    const { userId, chatId, messageIds } = payload;
+    const messages = (await getMessagesByIds(messageIds)) || [];
 
     await summarizeHistory.invoke(
       `manually summarizing selected messages for user ${userId}`,
-      { userId, messages },
+      { userId, messages, chatId },
     );
   },
 });
@@ -163,7 +165,7 @@ export const scheduledMemoryUpdate = client.defineJob({
     const usersHistories = allMessages
       .filter(({ messages }) => messages.length > 5)
       .map(({ messages, id }) => ({
-        payload: { messages, userId: id },
+        payload: { messages, userId: id, chatId: null },
       }));
 
     const batches = chunk(usersHistories, 25);
@@ -172,7 +174,7 @@ export const scheduledMemoryUpdate = client.defineJob({
       await Promise.all(
         batches.map(async (batch, index) => {
           await summarizeHistory.batchInvokeAndWaitForCompletion(
-            `summarizing #${index} batch os users histories`,
+            `summarizing #${index} batch of feed histories`,
             batch,
           );
         }),
@@ -194,7 +196,7 @@ export const weeklyMemoryUpdate = client.defineJob({
     const usersHistories = summaries
       .filter(({ messages }) => messages.length > 2)
       .map(({ messages, id }) => ({
-        payload: { messages, userId: id },
+        payload: { messages, userId: id, chatId: null },
       }));
 
     const batches = chunk(usersHistories, 25);
@@ -203,7 +205,7 @@ export const weeklyMemoryUpdate = client.defineJob({
       await Promise.all(
         batches.map(async (batch, index) => {
           await summarizeHistory.batchInvokeAndWaitForCompletion(
-            `summarizing #${index} batch os users summaries`,
+            `summarizing #${index} batch of feed summaries`,
             batch,
           );
         }),
