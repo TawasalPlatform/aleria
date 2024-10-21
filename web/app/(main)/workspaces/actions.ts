@@ -6,6 +6,7 @@ import {
   generateCompletion,
   Step,
   steps,
+  usersToChats,
   workspaces,
   workspaceStrategies,
 } from "@aleria/db";
@@ -118,6 +119,10 @@ export async function createWorkspace(formData: FormData) {
         })
         .returning();
 
+      await tx
+        .insert(usersToChats)
+        .values({ userId: user.id, chatId: workspace.id });
+        
       return workspace;
     } catch (error) {
       logger.error("error while creating workspace: ", { error });
