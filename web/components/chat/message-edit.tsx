@@ -68,7 +68,7 @@ export const MessageEdit = ({
 
   return (
     <>
-      <div className="flex flex-row-reverse items-center gap-1">
+      <div className="flex flex-row-reverse items-end gap-1">
         <AutoTextarea
           dir="auto"
           className="text-md text-md bg-primary dark:text-primary-foreground flex basis-2/3 flex-col rounded-3xl px-3 py-2 focus-visible:ring-transparent md:basis-[655px]"
