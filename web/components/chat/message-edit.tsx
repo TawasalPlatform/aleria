@@ -70,7 +70,8 @@ export const MessageEdit = ({
     <>
       <div className="flex flex-row-reverse items-center gap-1">
         <AutoTextarea
-          className="text-md text-md bg-primary dark:text-primary-foreground ms-auto flex basis-2/3 flex-col rounded-3xl px-3 py-2 focus-visible:ring-transparent md:basis-[655px]"
+          dir="auto"
+          className="text-md text-md bg-primary dark:text-primary-foreground flex basis-2/3 flex-col rounded-3xl px-3 py-2 focus-visible:ring-transparent md:basis-[655px]"
           key={content}
           rows={5}
           onChange={(e) => onEdit(e)}
@@ -89,15 +90,15 @@ export const MessageEdit = ({
         >
           {editedContent}
         </AutoTextarea>
-        <div className="flex flex-col gap-2">
+        <div className="ms-auto flex flex-col gap-2">
           <button
-            className="text-muted-foreground hover:text-card-foreground mr-2 transition-colors"
+            className="text-muted-foreground hover:text-card-foreground me-2 transition-colors"
             onClick={() => setIsEditing(false)}
           >
             <X size={20} />
           </button>
           <button
-            className="text-muted-foreground hover:text-card-foreground mr-2 transition-colors"
+            className="text-muted-foreground hover:text-card-foreground me-2 transition-colors"
             onClick={handleSaveEdited}
           >
             <Check size={20} />
