@@ -121,8 +121,8 @@ export async function createWorkspace(formData: FormData) {
 
       await tx
         .insert(usersToChats)
-        .values({ userId: user.id, chatId: workspace.id });
-        
+        .values({ userId: user.id, chatId: workspace.id, role: "chat" });
+
       return workspace;
     } catch (error) {
       logger.error("error while creating workspace: ", { error });
