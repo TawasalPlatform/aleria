@@ -1,4 +1,12 @@
-import { and, asc, eq, inArray, isNull, notLike } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  inArray,
+  isNull,
+  notInArray,
+  notLike,
+} from "drizzle-orm";
 import { db, messages, type ExtendedMessage } from "..";
 
 export const replaceHistory = async (history: ExtendedMessage[]) => {
@@ -6,7 +14,7 @@ export const replaceHistory = async (history: ExtendedMessage[]) => {
   await db
     .update(messages)
     .set({ archived: true })
-    .where(inArray(messages.id, messageIds));
+    .where(notInArray(messages.id, messageIds));
 };
 
 export async function getChatMessages(chatId: string | null | undefined) {
