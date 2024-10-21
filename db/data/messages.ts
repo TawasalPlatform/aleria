@@ -1,20 +1,36 @@
-import {
-  and,
-  asc,
-  eq,
-  inArray,
-  isNull,
-  notInArray,
-  notLike,
-} from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, notLike } from "drizzle-orm";
 import { db, messages, type ExtendedMessage } from "..";
 
-export const replaceHistory = async (history: ExtendedMessage[]) => {
-  const messageIds = history.map(({ id }) => id);
-  await db
-    .update(messages)
-    .set({ archived: true })
-    .where(notInArray(messages.id, messageIds));
+export const replaceHistory = async (
+  chatId: string | null | undefined,
+  teamId: string | undefined,
+  history: ExtendedMessage[],
+  userId: string,
+) => {
+  if (teamId) {
+    await db.delete(messages).where(eq(messages.teamId, teamId));
+  }
+  if (chatId) {
+    await db.delete(messages).where(eq(messages.chatId, chatId));
+  } else {
+    await db
+      .delete(messages)
+      .where(and(eq(messages.userId, userId), isNull(messages.chatId)));
+  }
+
+  for (const message of history) {
+    const { role, content, userId, teamId, forwardedFromChatId, id } = message;
+
+    await db.insert(messages).values({
+      id,
+      chatId,
+      userId,
+      teamId,
+      role,
+      content,
+      forwardedFromChatId,
+    });
+  }
 };
 
 export async function getChatMessages(chatId: string | null | undefined) {

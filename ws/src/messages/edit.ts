@@ -25,9 +25,9 @@ export const onMessageEdited =
       const oldMessageIndex = messages?.findIndex(
         (message) => message.id === messageId,
       );
-      const newMessages = messages?.slice(0, oldMessageIndex + 1);
+      const newMessages = messages?.slice(0, oldMessageIndex);
 
-      await replaceHistory(newMessages as Message[]);
+      await replaceHistory(chatId, teamId, newMessages as Message[], user.id);
 
       await sendMessage({
         chatId,
