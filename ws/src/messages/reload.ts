@@ -30,12 +30,7 @@ export const onMessageReload =
           (m) => m.role === "user",
         );
 
-        await replaceHistory(
-          chatId,
-          teamId,
-          messages?.slice(0, lastUserMessageIndex),
-          user.id,
-        );
+        await replaceHistory(messages?.slice(lastUserMessageIndex + 1));
 
         sendMessage({
           chatId,

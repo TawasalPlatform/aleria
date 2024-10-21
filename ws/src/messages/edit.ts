@@ -1,4 +1,4 @@
-import { ChatKind, replaceHistory, type Message, type Model } from "@aleria/db";
+import { ChatKind, replaceHistory, type Model } from "@aleria/db";
 import { getMessages, sendMessage } from "@aleria/ws/src/chats/send";
 import { SocketClient } from "@aleria/ws/src/index";
 import { type Logger } from "../logger";
@@ -25,9 +25,9 @@ export const onMessageEdited =
       const oldMessageIndex = messages?.findIndex(
         (message) => message.id === messageId,
       );
-      const newMessages = messages?.slice(0, oldMessageIndex);
+      const sliced = messages?.slice(oldMessageIndex + 1);
 
-      await replaceHistory(chatId, teamId, newMessages as Message[], user.id);
+      await replaceHistory(sliced);
 
       await sendMessage({
         chatId,
