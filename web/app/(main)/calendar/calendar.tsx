@@ -37,6 +37,24 @@ type Result = Event & {
   error?: string;
 };
 
+const useBreakpoint = () => {
+  const [isMd, setIsMd] = useState(false);
+
+  useEffect(() => {
+    const checkBreakpoint = () => {
+      setIsMd(window.innerWidth >= 768);
+    };
+
+    checkBreakpoint();
+
+    window.addEventListener("resize", checkBreakpoint);
+
+    return () => window.removeEventListener("resize", checkBreakpoint);
+  }, []);
+
+  return isMd;
+};
+
 export function CalendarEvent({
   params,
   result,
@@ -112,6 +130,7 @@ export function Calendar({
   };
 
   const [offset, setOffset] = useState<number>(0);
+  const isMd = useBreakpoint();
   const [now, setNow] = useState<Date>(new Date());
 
   const container = useRef<HTMLDivElement>(null);
@@ -278,7 +297,9 @@ export function Calendar({
                     <span
                       className={cn(
                         "text-muted-foreground mt-1 flex h-8 w-8 items-center justify-center font-semibold",
-                        (isToday(day) || isSameDay(day, date)) &&
+                        isToday(day) &&
+                          "border-muted-foreground mt-1 flex h-8 w-8 items-center justify-center rounded-full border",
+                        isSameDay(day, date) &&
                           "border-primary text-primary mt-1 flex h-8 w-8 items-center justify-center rounded-full border font-semibold",
                       )}
                     >
@@ -391,6 +412,10 @@ export function Calendar({
                     });
                     const lastDayOfWeek = addDays(firstDayOfWeek, 6);
 
+                    if (!isMd) {
+                      return isSameDay(eventDate, date);
+                    }
+
                     return (
                       eventDate >= startOfDay(firstDayOfWeek) &&
                       eventDate <= endOfDay(lastDayOfWeek)
@@ -412,7 +437,7 @@ export function Calendar({
                         className="relative z-20 mt-px flex"
                         style={{
                           gridRow: `${hour * stepsInHour + 2} / span ${minutesToSpan(duration)}`,
-                          gridColumnStart: gridColumnStart,
+                          gridColumnStart: isMd ? gridColumnStart : 1,
                         }}
                         key={event.id}
                       >
@@ -432,7 +457,7 @@ export function Calendar({
                   gridTemplateRows: `1.75rem repeat(${24 * stepsInHour}, minmax(0, 1fr)) auto`,
                 }}
               >
-                {[...Array(7)].map((_, dayIndex) => {
+                {[...Array(isMd ? 7 : 1)].map((_, dayIndex) => {
                   const day = addDays(firstDay, dayIndex);
 
                   return [...Array(24)].map((_, hourIndex) => {
