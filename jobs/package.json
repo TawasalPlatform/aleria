@@ -3,7 +3,7 @@
   "scripts": {
     "dev": "run-p dev:node dev:trigger",
     "dev:node": "cross-env NODE_ENV=develop tsx watch --env-file=../.env ./src/index.ts",
-    "dev:trigger": "npx @trigger.dev/cli@latest dev -p 4444 --client-id=$(cat .env | grep TRIGGER_PROJECT_ID | cut -d'=' -f2)",
+    "dev:trigger": "npx @trigger.dev/cli@2.3.18 dev -p 4444 --client-id=$(cat .env | grep TRIGGER_PROJECT_ID | cut -d'=' -f2)",
     "start": "tsx --env-file=../.env ./src/index.ts"
   },
   "dependencies": {
