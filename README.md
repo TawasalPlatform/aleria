@@ -20,10 +20,10 @@ npm run dev
 
 ## shit we can't control
 
-– auth on ngrok.com
-– https://dashboard.ngrok.com/get-started/setup
-– install by setup
-– ngrok config add-authtoken ...
+- auth on ngrok.com
+  - https://dashboard.ngrok.com/get-started/setup
+- install by setup
+- ngrok config add-authtoken ...
 
 after that you can use trigger 👍
 
