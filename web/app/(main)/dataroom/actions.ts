@@ -120,15 +120,14 @@ export async function createNewFolder(
         and(
           eq(docs.userId, userId),
           eq(docs.kind, "folder"),
-          ne(docs.archived, true),
           like(docs.name, "new folder%"),
         ),
       );
 
     const folderName =
-      foldersCount.count === 0
+      foldersCount?.count === 0
         ? "new folder"
-        : `new folder ${foldersCount.count}`;
+        : `new folder ${foldersCount?.count}`;
 
     const folderPath = path
       ? `${path}/${folderName}`
