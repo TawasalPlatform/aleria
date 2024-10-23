@@ -66,9 +66,9 @@ function groupByDateTitle(events: EventParams[]) {
   });
 }
 
-export function GetCalendarEvents({ result }: { result: EventParams[] }) {
-  const groupedEvents = groupByDateTitle(result);
-  const noEvents = result.length === 0;
+export function GetCalendarEvents({ result }: { result?: EventParams[] }) {
+  const groupedEvents = groupByDateTitle(result ?? []);
+  const noEvents = result?.length === 0;
   const resultTitle = noEvents
     ? "no events yet in calendar. ask to create new!"
     : "our events";
