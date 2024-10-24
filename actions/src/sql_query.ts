@@ -86,8 +86,6 @@ export const sql_query = createAction({
         logger.debug("sql-query → json", { json });
 
         return {
-          instructions:
-            "before answering user's question provide an overview in human language of the sql query you have performed, describe what filters you have used, what edge cases of including/not including data may be presented and etc.",
           data: json.data,
         };
       } catch (err: any) {
