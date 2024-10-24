@@ -4,6 +4,10 @@
 cp env.local.example .env
 ```
 
+## orbstack > docker desktop
+
+[orbstack.dev](https://orbstack.dev/)
+
 ## trigger, postgres, clickhouse, minio
 
 ```bash
@@ -13,44 +17,35 @@ docker compose -f docker-compose-dev.yml up -d
 
 ## launch services
 
-```bash
-cd web
-npm run dev
-```
+### open [local trigger](http://localhost:3030)
 
-## shit we can't control
+- login by email (magic link in `docker logs -f triggerdotdev -n 100`)
+- create org, project, keys, update `.env` for 2keys1projectid
 
-- auth on ngrok.com
-  - https://dashboard.ngrok.com/get-started/setup
-- install by setup
-- ngrok config add-authtoken ...
+### open [minio](http://localhost:9001)
 
-after that you can use trigger 👍
+- login/pass in .env
+- create bucket `docs`
+- create access keys, update .env
 
-```bash
-cd jobs
-npm run dev:node
-npm run dev:trigger
-```
+### ```npm install```
+### ```cd db && npm run migrate```
+### ```cd web && npm run dev```
+### ```cd actions && npm run dev```
+### ```cd ws && npm run dev```
+### ```cd upload && npm run dev```
 
-```bash
-cd actions
-npm run dev
-```
+### jobs
+#### shit we can't control
 
-```bash
-cd ws
-npm run dev
-```
+- [https://dashboard.ngrok.com/get-started/setup](https://dashboard.ngrok.com/get-started/setup)
+- from this page
+  - install by setup
+  - `ngrok config add-authtoken ...`
 
-```bash
-cd upload
-npm run dev
-```
+after that you can use jobs and trigger 👍
 
-```bash
-cd upload
-npm run dev
-```
+### ```cd jobs && npm run dev:node```
+### ```cd jobs && npm run dev:trigger```
 
-ok, v8 go
+ok, aleria go
