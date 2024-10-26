@@ -5,7 +5,6 @@ import { db, docs, StrippedDoc } from "@aleria/db";
 import { getPrivateConnectionString } from "@aleria/db/clickhouse";
 import { createClient } from "@clickhouse/client";
 import { eq } from "drizzle-orm";
-import { Parser, Select } from "node-sql-parser";
 
 const requiredClauses = [
   "where",
@@ -17,31 +16,43 @@ const requiredClauses = [
   "count",
 ];
 
-const parser = new Parser();
-const availableFunctionsTypes = ["function", "aggr_func"];
+type Params = {
+  connectionId: string;
+  query: string;
+};
 
-function isWithAgregate(query: string): boolean {
-  const ast = parser.astify(query, {
-    parseOptions: { includeLocations: true },
-  }) as Select;
+type Result = {
+  data?: any[];
+  instructions?: string;
+  error?: string;
+  message?: string;
+  errorId?: string;
+};
 
-  const { columns = [] } = ast;
+export function getSqlSources(docs: StrippedDoc[]) {
+  const connectionsWithTables = docs
+    .map((doc) => {
+      if (doc.kind === "sqlconnection") {
+        const tables = docs
+          .filter(
+            (table) =>
+              table.kind === "sqltable" && table.parentDocId === doc.id,
+          )
+          .map((table) => `Table ${table.name} with schema:\n${table.summary}`)
+          .join(", ");
 
-  const isFunctions = columns.some(({ expr }) =>
-    availableFunctionsTypes.includes(expr.type),
-  );
+        return `Database with connection id ${doc.id} with tables:\n\n${tables}`;
+      }
+      return null;
+    })
+    .filter(Boolean);
 
-  return (
-    isFunctions ||
-    !!ast.where ||
-    !!ast.groupby ||
-    !!ast.having ||
-    !!ast.orderby ||
-    !!ast.distinct
-  );
+  return connectionsWithTables.length > 0
+    ? `You have access to these databases and tables:\n${connectionsWithTables.join("\n")}`
+    : "";
 }
 
-export const sql_query = createAction({
+export const sql_query = createAction<Params, Result>({
   name: "sql_query",
   prompt: `Use this action when you have sql table. If user asks something relative dates, you must reason based on current date: ${getCurrentDate()}. If not asked about dates – don't use it. The query must be in clickhouse acceptable format`,
 
@@ -98,26 +109,3 @@ export const sql_query = createAction({
     }
   },
 });
-
-export function getSqlSources(docs: StrippedDoc[]) {
-  const connectionsWithTables = docs
-    .map((doc) => {
-      if (doc.kind === "sqlconnection") {
-        const tables = docs
-          .filter(
-            (table) =>
-              table.kind === "sqltable" && table.parentDocId === doc.id,
-          )
-          .map((table) => `Table ${table.name} with schema ${table.summary}`)
-          .join(", ");
-
-        return `Database ${doc.name} with id ${doc.id} with tables: ${tables}`;
-      }
-      return null;
-    })
-    .filter(Boolean);
-
-  return connectionsWithTables.length > 0
-    ? `You have access to these databases and tables:\n${connectionsWithTables.join("\n")}`
-    : "";
-}
