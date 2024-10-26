@@ -13,12 +13,14 @@ import { search } from "@aleria/actions/src/search";
 import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
 import { wolfram } from "@aleria/actions/src/wolfram";
 import { workspace_completed } from "@aleria/actions/src/workspaces/workspace_completed";
-import { getAppDocs } from "@aleria/db";
+import { getChatDocs } from "@aleria/db";
 
 export async function getWorkspaceActionPrompt(chatId: string) {
   const rules = getActionsRules();
-  const docs = await getAppDocs(chatId);
+  const docs = await getChatDocs(chatId);
   const sqlSources = getSqlSources(docs);
+
+  console.log({ docs, sqlSources });
 
   const set = [
     generate_image.definition,
