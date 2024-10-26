@@ -20,8 +20,6 @@ export async function getWorkspaceActionPrompt(chatId: string) {
   const docs = await getChatDocs(chatId);
   const sqlSources = getSqlSources(docs);
 
-  console.log({ docs, sqlSources });
-
   const set = [
     generate_image.definition,
     search.definition,
