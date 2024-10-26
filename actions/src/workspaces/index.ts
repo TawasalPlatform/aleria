@@ -10,12 +10,15 @@ import { getActionsRules } from "@aleria/actions/src/index";
 import { load_url } from "@aleria/actions/src/load_url";
 import { retrieve } from "@aleria/actions/src/retrieve";
 import { search } from "@aleria/actions/src/search";
-import { sql_query } from "@aleria/actions/src/sql_query";
+import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
 import { wolfram } from "@aleria/actions/src/wolfram";
 import { workspace_completed } from "@aleria/actions/src/workspaces/workspace_completed";
+import { getAppDocs } from "@aleria/db";
 
 export async function getWorkspaceActionPrompt(chatId: string) {
   const rules = getActionsRules();
+  const docs = await getAppDocs(chatId);
+  const sqlSources = getSqlSources(docs);
 
   const set = [
     generate_image.definition,
@@ -32,6 +35,7 @@ export async function getWorkspaceActionPrompt(chatId: string) {
     update_calendar_event.definition,
     generate_chart.definition,
     workspace_completed.definition,
+    sqlSources,
     rules,
   ];
 
