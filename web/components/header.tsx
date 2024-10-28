@@ -22,6 +22,7 @@ import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
 import aleria from "@/public/aleria.svg";
 import adaa_gov_ae from "@/public/domains/adaa.gov.ae/logotype.svg";
+import irh_ae from "@/public/domains/irh.ae/logotype.svg";
 import {
   Book,
   ExtendedWorkspace,
@@ -474,6 +475,16 @@ export function Header({
             height={0}
             width={156}
             alt="adaa.gov.ae"
+            className="dark:invert"
+          />
+        )}
+
+        {user.email === "irh_demo@aleria.cloud" && (
+          <Image
+            src={irh_ae}
+            height={0}
+            width={120}
+            alt="irh.ae"
             className="dark:invert"
           />
         )}

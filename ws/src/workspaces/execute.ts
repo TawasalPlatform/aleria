@@ -27,7 +27,7 @@ export async function executePlan({
 }) {
   const { workspaceId, model } = payload;
 
-  io.in(`user-${userId}`).socketsJoin(`chat-${workspaceId}`);
+  io.in(`user-${userId}`).socketsJoin(`workspace-${workspaceId}`);
 
   const emit = (eventName: keyof ServerToClientEvents, payload?: any) => {
     io.to(`workspace-${workspaceId}`).emit(eventName, payload);
