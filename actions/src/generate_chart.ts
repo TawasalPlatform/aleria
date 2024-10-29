@@ -241,6 +241,8 @@ export const generate_chart = createAction({
         return {
           data,
           series: validatedSeries,
+          instructions:
+            "dont present chart as image, it is already rendered in interface. also don't repeat yourself in presenting data if it is already in history",
         };
       } catch (error) {
         logger.log("error generating chart, regenerating...: ", { error });
