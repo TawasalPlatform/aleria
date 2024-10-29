@@ -4,7 +4,7 @@ import { ChevronRight, FileIcon } from "lucide-react";
 
 type Result = {
   error?: string;
-  data: { name: string; path: string }[];
+  data: { name: string; path: string };
 };
 
 type Params = {
@@ -14,7 +14,6 @@ type Params = {
 export const retrieve_by_page = ({
   result,
   params,
-  ...props
 }: {
   result: Result;
   params: Params;
