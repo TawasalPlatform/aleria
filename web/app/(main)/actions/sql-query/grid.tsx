@@ -68,20 +68,20 @@ export const Grid = ({
 
   if (result?.error) {
     const title =
-      result?.errorId === "too_broad"
-        ? "SQL query too broad, narrow request"
-        : "SQL query returned error";
+      result?.errorId === "too_broad" && "SQL query too broad, narrow request";
 
     return (
       <div>
-        <p
-          className={cn(
-            "flex items-center text-lg font-semibold text-red-700",
-            result?.errorId === "too_broad" && "text-orange-500",
-          )}
-        >
-          <ChevronRight size={20} className="mr-1" /> {title}
-        </p>
+        {title && (
+          <p
+            className={cn(
+              "flex items-center text-lg font-semibold",
+              result?.errorId === "too_broad" && "text-orange-500",
+            )}
+          >
+            <ChevronRight size={20} className="mr-1" /> {title}
+          </p>
+        )}
         <p className="text-muted-foreground/50 pl-6 text-xs">{params.query}</p>
       </div>
     );
