@@ -13,6 +13,7 @@ export { ImageChunk as generate_image } from "./image";
 export { ListFiles as list_files } from "./list-files";
 export { LoadUrl as load_url } from "./load-url";
 export { RetrieveDocs as retrieve } from "./retrieve";
+export { retrieve_by_page } from "./retrieve_by_page";
 export { SearchSource as search } from "./search-source";
 export { Grid as sql_query } from "./sql-query/grid";
 export { Streaming as start_streaming } from "./stream";

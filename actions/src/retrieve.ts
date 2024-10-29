@@ -28,7 +28,10 @@ const shots = [
   },
 ] as Shot[];
 
-async function getDocIds(userId: string, chatId: string | undefined | null) {
+export async function getDocIds(
+  userId: string,
+  chatId: string | undefined | null,
+) {
   if (chatId) {
     const chat = await db.query.chats.findFirst({
       where: eq(chats.id, chatId),
@@ -72,7 +75,7 @@ export const retrieve = createAction({
     try {
       const docIds = await getDocIds(userId, chatId);
 
-      logger.debug("retrieve → docs", {
+      logger.debug("retrieve → docids", {
         query: params.query,
         docIds,
       });
