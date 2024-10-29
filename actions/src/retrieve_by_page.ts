@@ -26,6 +26,32 @@ const shots = [
   },
 ] as Shot[];
 
+function getQueryParams({
+  docId,
+  pageNumber,
+  docName,
+}: {
+  docId?: string;
+  pageNumber: number | string;
+  docName?: string;
+}) {
+  if (docId) {
+    return and(
+      eq(docs.parentDocId, docId),
+      like(docs.name, `${pageNumber} page of%`),
+      eq(docs.kind, "chunk"),
+    );
+  }
+
+  if (docName) {
+    return and(
+      eq(docs.name, docName),
+      like(docs.name, `${pageNumber} page of%`),
+      eq(docs.kind, "chunk"),
+    );
+  }
+}
+
 export const retrieve_by_page = createAction({
   name: "retrieve_by_page",
   prompt:
@@ -33,6 +59,7 @@ export const retrieve_by_page = createAction({
 
   schema: {
     docId: "string (remember: it is doc id, not doc name)",
+    docName: "string (you can pass either doc exact id or doc name)",
     pageNumber: "number",
   },
 
@@ -43,31 +70,30 @@ export const retrieve_by_page = createAction({
     const logger = ulogger({ id: userId });
 
     try {
-      logger.debug("retrieve_by_page → docids", {
-        pageNumber: params.pageNumber,
-        docId: params.docId,
-      });
+      logger.debug("retrieve_by_page → params", params);
 
-      const result = await db.query.docs.findFirst({
-        where: and(
-          eq(docs.parentDocId, params.docId),
-          like(docs.name, `${params.pageNumber} page of%`),
-          eq(docs.kind, "chunk"),
-        ),
-        columns: {
-          id: true,
-          name: true,
-          kind: true,
-          rawData: true,
-          filePath: true,
-        },
-      });
+      if (params.docName || params.docId) {
+        const queryParams = getQueryParams(params);
 
-      if (!result) {
-        return { error: "page not found" };
+        const result = await db.query.docs.findFirst({
+          where: queryParams,
+          columns: {
+            id: true,
+            name: true,
+            kind: true,
+            rawData: true,
+            filePath: true,
+          },
+        });
+
+        if (!result) {
+          return { error: "page not found" };
+        }
+
+        return { data: result };
       }
 
-      return { data: result };
+      return { error: "missing doc name" };
     } catch (err) {
       logger.error("Error retrieving docs: ", { err });
       return { error: "Error retrieving docs" };
