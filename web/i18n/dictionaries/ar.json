@@ -201,7 +201,8 @@
       "send": "إرسال",
       "transcriptOfRecording": "نص التسجيل",
       "sending": "جارٍ الإرسال إلى النص ...",
-      "sendingSuccess": "تم الإرسال بنجاح إلى النص ، جارٍ المعالجة",
+      "sendingSuccess": "معالجة النص",
+      "transcribed": "نسخت",
       "sendingError": "رفع الملف: {error}"
     },
     "relatedNews": "أخبار ذات صلة",

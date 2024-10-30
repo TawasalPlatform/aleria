@@ -64,6 +64,13 @@ export type ExtendedEvent = Event & {
   attendees: { attendee: Attendee }[];
 };
 
+export type EventInsert = {
+  title: string;
+  purpose: string;
+  startAt: Date;
+  endAt: Date;
+};
+
 export type Doc = typeof docs.$inferSelect;
 export type StrippedDoc = Omit<
   Doc,
@@ -160,7 +167,13 @@ export interface ServerToClientEvents {
   "chat_actions-edited": (payload: { chatId: string }) => void;
 
   audio_transcripted: (payload: { chatId: string }) => void;
-  audio_summarized: (payload: { chatId: string }) => void;
+  meeting_summarized: (payload: {
+    id: string;
+    userId: string;
+    title: string;
+    summary: string;
+    chatId: string;
+  }) => void;
   dataroom_open: (payload: {
     actionParams: string;
     userId: string;

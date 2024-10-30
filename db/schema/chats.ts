@@ -9,7 +9,6 @@ import {
 } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
 
-import { chunks } from "./chunks";
 import { docsToChats } from "./docs";
 import { messages } from "./messages";
 import { users, usersToChats } from "./users";
@@ -48,5 +47,4 @@ export const chatsRelations = relations(chats, ({ many, one }) => ({
   usersToChats: many(usersToChats),
   messages: many(messages),
   users: one(users),
-  chunks: many(chunks),
 }));

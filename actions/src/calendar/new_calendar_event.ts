@@ -1,8 +1,8 @@
 import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
-import { createCalendarEvent, Event, events } from "@aleria/db";
+import { createCalendarEvent, Event } from "@aleria/db";
 
-type Params = typeof events.$inferInsert;
+type Params = Event;
 type Result = Event;
 
 export const new_calendar_event = createAction<Params, Result>({

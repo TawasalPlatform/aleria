@@ -49,7 +49,7 @@ export function useChatEvents() {
     revalidateStream(chatId);
   });
 
-  useSocketOn("audio_summarized", async (payload) => {
+  useSocketOn("meeting_summarized", async (payload) => {
     logger.log("audio summarized event with payload: ", payload);
     const { chatId } = payload;
 

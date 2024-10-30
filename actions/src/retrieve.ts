@@ -9,7 +9,7 @@ import {
   getAppDocIds,
   getDocsByVector,
 } from "@aleria/db";
-import { generateEmbedding } from "@aleria/web/lib/embedding";
+import { generateEmbedding } from "@aleria/web/lib/generate-embedding";
 import { eq } from "drizzle-orm";
 
 const shots = [
@@ -68,11 +68,15 @@ export const retrieve = createAction({
     const { chatId, userId, params } = payload;
     const logger = ulogger({ id: userId });
 
-    const embedding = params.query
-      ? await generateEmbedding(params.query)
-      : undefined;
-
     try {
+      const embedding = params.query
+        ? await generateEmbedding(params.query)
+        : undefined;
+
+      if (!embedding) {
+        return { error: "Error retrieving docs" };
+      }
+
       const docIds = await getDocIds(userId, chatId);
 
       logger.debug("retrieve → docids", {
@@ -80,7 +84,7 @@ export const retrieve = createAction({
         docIds,
       });
 
-      const result = await getDocsByVector(embedding, docIds);
+      const result = await getDocsByVector(embedding.data[0], docIds);
 
       return { data: result };
     } catch (err) {

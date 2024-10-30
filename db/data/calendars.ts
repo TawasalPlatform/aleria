@@ -1,12 +1,13 @@
 import {
   addChatDocs,
   attendees,
+  docsToChats,
   eventsToAttendees,
   type Event,
 } from "@aleria/db";
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
-import { calendars, chats, db, events, type ExtendedEvent } from "..";
+import { calendars, chats, db, docs, events, type ExtendedEvent } from "..";
 
 export async function getCalendarWithEvents(userId: string) {
   const calendar = await db.query.calendars.findFirst({
@@ -40,10 +41,7 @@ export async function getCalendarEvent(eventId: string) {
   })) as ExtendedEvent;
 }
 
-export async function createCalendarEvent(
-  userId: string,
-  params: typeof events.$inferInsert,
-) {
+export async function createCalendarEvent(userId: string, params: Event) {
   const calendar = await getCalendarWithEvents(userId);
 
   const id = nanoid(7);
@@ -78,15 +76,7 @@ export async function updateCalendarEvent(
   eventId: string | undefined,
   event: Partial<Event>,
 ) {
-  if (
-    eventId &&
-    (event?.title ||
-      event?.purpose ||
-      event?.startAt ||
-      event?.endAt ||
-      event?.news ||
-      event?.agenda)
-  ) {
+  if (eventId) {
     await db
       .update(events)
       .set({
@@ -121,4 +111,17 @@ export async function addEventAttendee(
   await db.insert(eventsToAttendees).values({ eventId, attendeeId: result.id });
 
   return result;
+}
+
+export async function getChunks(chatId: string) {
+  const chunks = (
+    await db
+      .select({ docs })
+      .from(docsToChats)
+      .where(eq(docsToChats.chatId, chatId))
+      .innerJoin(docs, eq(docsToChats.docId, docs.id))
+      .orderBy(asc(docs.createdAt))
+  ).map(({ docs }) => docs);
+
+  return chunks;
 }

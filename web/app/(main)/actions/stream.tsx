@@ -1,8 +1,5 @@
 "use client";
 
-import { useParentSize } from "@cutting/use-get-parent-size";
-import { useAudioRecorder } from "react-audio-voice-recorder";
-
 import { Button } from "@/components/ui/button";
 import {
   Collapsible,
@@ -12,40 +9,125 @@ import {
 import { useTranslations } from "@/i18n/provider";
 import { revalidate } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
+import { Doc, ExtendedEvent } from "@aleria/db";
+import { useParentSize } from "@cutting/use-get-parent-size";
+import { flatten } from "lodash";
 import {
   Check,
   ChevronDown,
+  Loader2,
   PauseIcon,
   Play,
   Podcast,
   Send,
   X,
 } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
-import { toast } from "sonner";
-import { Chunk } from "../calendar/actions";
+import { useAudioRecorder } from "react-audio-voice-recorder";
+
+type RecordingStatus =
+  | "idle"
+  | "paused"
+  | "saved"
+  | "sending"
+  | "sendingSuccess"
+  | "transcribed";
 
 function formatSecondsToMinutes(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = seconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
+  return `${String(minutes).padStart(2, "0")}:${String(
+    remainingSeconds,
+  ).padStart(2, "0")}`;
 }
+
+const TranscriptMessage = ({
+  content,
+  start,
+  end,
+  speaker,
+}: {
+  content: string;
+  start: number;
+  end: number;
+  speaker: string;
+}) => {
+  // const messageTimeStamp = timestamp
+  //   ? format(new Date(timestamp), "HH:mm")
+  //   : null;
+
+  return (
+    <div className="bg-muted/50 group rounded-lg p-3 transition-all">
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between gap-1">
+          <span className="text-muted-foreground text-xs font-medium">
+            {speaker}
+          </span>
+          {/* <span className="text-muted-foreground/50 invisible text-xs transition-opacity group-hover:visible">
+            {messageTimeStamp}
+          </span> */}
+        </div>
+        {/* {messageTimeStamp && ( */}
+        <p className="text-foreground text-sm">{content}</p>
+        {/* )} */}
+      </div>
+    </div>
+  );
+};
+
+const useCustomAudioRecorder = (config?: {
+  noiseSuppression?: boolean;
+  echoCancellation?: boolean;
+}) => {
+  const [isRecordCanceled, setIsRecordCanceled] = useState(false);
+
+  const recorder = useAudioRecorder(config);
+
+  const cancelRecording = () => {
+    recorder.stopRecording();
+    setIsRecordCanceled(true);
+  };
+
+  if (recorder.isRecording && isRecordCanceled) {
+    setIsRecordCanceled(false);
+  }
+
+  return {
+    ...recorder,
+    cancelRecording,
+    recordingBlob: isRecordCanceled ? undefined : recorder.recordingBlob,
+  };
+};
 
 export const Streaming = ({
   chatId,
   initChunks,
   userId,
+  event,
 }: {
   chatId: string;
-  initChunks: Chunk[];
+  initChunks: Doc[];
   userId: string;
+  event: ExtendedEvent;
 }) => {
   const t = useTranslations();
   const ref = useRef<HTMLDivElement>(null);
-  const { width } = useParentSize(ref);
 
-  const recorder = useAudioRecorder({
+  const chunks = flatten(
+    initChunks.map(({ rawData }) => {
+      if (rawData) {
+        const json = JSON.parse(rawData);
+        return json.segments;
+      }
+    }),
+  );
+
+  const { width } = useParentSize(ref);
+  const [open, setOpen] = useState(chunks.length > 0 ? true : false);
+  const [status, setStatus] = useState<RecordingStatus>("idle");
+
+  const recorder = useCustomAudioRecorder({
     noiseSuppression: true,
     echoCancellation: true,
   });
@@ -58,19 +140,18 @@ export const Streaming = ({
     stopRecording,
     togglePauseResume,
     recordingBlob,
+    cancelRecording,
   } = recorder;
 
   const handleAudioSave = async (blob: Blob) => {
-    toast.success(t.calendar.record.sending);
+    setStatus("sending");
     const formData = new FormData();
 
     formData.append("audio", blob);
     formData.append("chatId", chatId);
     formData.append("userId", userId);
-    if (contextRef?.current?.value) {
-      formData.append("context", contextRef?.current?.value);
-    }
-    console.log(contextRef?.current?.value);
+    const eventContext = `${event?.title} event. Purpose ${event?.purpose}; Agenda: ${event?.agenda}; Attendees: ${event?.attendees}; News ${event?.news}; Related sources: ${event?.related};`;
+    formData.append("context", eventContext);
 
     try {
       const response = await fetch(
@@ -87,24 +168,45 @@ export const Streaming = ({
       const res = await response.json();
 
       if (res?.result === "ok") {
-        toast.success(t.calendar.record.sendingSuccess);
+        setStatus("sendingSuccess");
       }
-
-      return res;
     } catch (err) {
-      console.error(
-        t.format(t.calendar.record.sendingError, { error: `${err}` }),
-      );
-
+      console.error(err);
       throw err;
     }
   };
 
-  const contextRef = useRef<HTMLTextAreaElement>(null);
-
-  useSocketOn("audio_transcripted", () => {
-    revalidate(`/calendar/[eventId]`);
+  useSocketOn("audio_transcripted", async (data: { chatId: string }) => {
+    if (data.chatId === chatId) {
+      setStatus("transcribed");
+      try {
+        await revalidate(`/calendar/[eventId]`);
+      } catch (error) {
+        console.error("Failed to revalidate:", error);
+      }
+    }
   });
+
+  const handleCancel = () => {
+    cancelRecording();
+  };
+
+  const handleSave = () => {
+    stopRecording();
+    setStatus("saved");
+  };
+
+  const getStatusText = () => {
+    if (isRecording && !isPaused) return t.calendar.record.recording;
+    if (isRecording && isPaused) return t.calendar.record.paused;
+    if (status === "sending") return t.calendar.record.sending;
+    if (status === "sendingSuccess") return t.calendar.record.sendingSuccess;
+    if (status === "transcribed") return t.calendar.record.transcribed;
+    if (recordingBlob) return t.calendar.record.recordingSaved;
+    return "";
+  };
+
+  console.log("chunks", chunks);
 
   return (
     <div>
@@ -117,11 +219,7 @@ export const Streaming = ({
               variant="outline"
               className="w-full gap-1"
             >
-              {!recordingBlob && (
-                <>
-                  <Podcast size={20} /> {t.calendar.record.start}
-                </>
-              )}
+              <Podcast size={20} /> {t.calendar.record.start}
             </Button>
             <p className="text-muted-foreground/50 text-xs">
               {t.calendar.record.startHint}
@@ -130,16 +228,12 @@ export const Streaming = ({
         )}
 
         <div className="mb-2 flex items-center justify-between text-xl">
-          {isRecording && !isPaused && (
-            <h2 className="animate-pulse font-medium">
-              {t.calendar.record.recording}
+          {getStatusText() && (
+            <h2
+              className={`font-medium ${status === "sendingSuccess" ? "animate-pulse" : ""}`}
+            >
+              {getStatusText()}
             </h2>
-          )}
-          {isRecording && isPaused && (
-            <h2 className="font-medium">{t.calendar.record.paused}</h2>
-          )}
-          {recordingBlob && (
-            <h2 className="font-medium">{t.calendar.record.recordingSaved}</h2>
           )}
           {recordingTime > 0 && (
             <h2 className="animate-pulse ordinal slashed-zero tabular-nums">
@@ -176,7 +270,7 @@ export const Streaming = ({
           <div className="flex justify-between gap-2">
             <Button
               className="w-full border-red-400 text-red-500"
-              onClick={togglePauseResume}
+              onClick={handleCancel}
               variant="outline"
             >
               <X className="mr-1" size={20} />
@@ -201,14 +295,14 @@ export const Streaming = ({
               )}
             </Button>
 
-            <Button className="w-full" onClick={async () => stopRecording()}>
+            <Button className="w-full" onClick={handleSave}>
               <Check size={20} className="mr-1 shrink-0" />{" "}
               {t.calendar.record.save}
             </Button>
           </div>
         )}
 
-        {recordingBlob && (
+        {recordingBlob && status === "saved" && (
           <Button
             onClick={async () => {
               await handleAudioSave(recordingBlob);
@@ -219,20 +313,37 @@ export const Streaming = ({
             <Send size={18} className="ml-1 shrink-0" />
           </Button>
         )}
+        {status === "sending" && (
+          <Button disabled className="w-full">
+            {t.calendar.record.sending}
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          </Button>
+        )}
       </div>
 
-      {initChunks?.length > 0 && (
-        <Collapsible className="mt-4">
+      {chunks?.length > 0 && (
+        <Collapsible open={open} onOpenChange={setOpen} className="mt-4">
           <CollapsibleTrigger asChild>
             <h2 className="mb-2 flex items-center align-middle text-xl font-medium hover:cursor-pointer">
-              {t.calendar.record.transcriptOfRecording}{" "}
-              <ChevronDown className="mt-1" />
+              {t.calendar.record.transcriptOfRecording}
+              <ChevronDown
+                size={20}
+                className={`ml-2 mt-1 transition-transform duration-200 ease-in-out ${
+                  open ? "rotate-180" : ""
+                }`}
+              />
             </h2>
           </CollapsibleTrigger>
           <CollapsibleContent>
             <div className="flex max-h-full flex-col gap-1 text-sm">
-              {initChunks?.map(({ content }, i) => (
-                <p key={content + i}>{content}</p>
+              {chunks?.map(({ text, start, end, speaker }, i) => (
+                <TranscriptMessage
+                  key={i}
+                  speaker={speaker}
+                  content={text}
+                  start={start}
+                  end={end}
+                />
               ))}
             </div>
           </CollapsibleContent>

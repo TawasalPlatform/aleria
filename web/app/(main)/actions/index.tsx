@@ -1,4 +1,11 @@
-import { ChevronRight, File, Hammer, UserCheck2, UserPlus } from "lucide-react";
+import {
+  CalendarCheck,
+  ChevronRight,
+  File,
+  Hammer,
+  UserCheck2,
+  UserPlus,
+} from "lucide-react";
 import Link from "next/link";
 
 export {
@@ -16,7 +23,6 @@ export { RetrieveDocs as retrieve } from "./retrieve";
 export { retrieve_by_page } from "./retrieve_by_page";
 export { SearchSource as search } from "./search-source";
 export { Grid as sql_query } from "./sql-query/grid";
-export { Streaming as start_streaming } from "./stream";
 export { Summary as summary } from "./summary";
 export { UserAttachments as user_attachments } from "./user-attachments";
 export { VideoChunk as generate_video } from "./video";
@@ -40,6 +46,25 @@ export const dataroom_summarized = ({ fileName }: { fileName: string }) => (
     has been summarized
   </p>
 );
+
+export const meeting_summary = ({
+  title,
+  id,
+}: {
+  title: string;
+  id: string;
+}) => {
+  return (
+    <Link href={`/calendar/${id}`} className={eventClassName}>
+      <CalendarCheck className="text-muted-foreground/50 mr-1" size={14} />{" "}
+      Meeting {title} has been summarized
+      <ChevronRight
+        className="text-primary hidden group-hover:block"
+        size={20}
+      />
+    </Link>
+  );
+};
 
 export const user_joined = ({
   email,

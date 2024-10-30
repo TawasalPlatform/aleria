@@ -56,7 +56,6 @@ export function Actions(props: ActionProps) {
   if (!name || name === "system") return null;
   if (name.includes("_summarized")) return null;
   if (name.includes("_archived")) return null;
-
   try {
     const json = JSON.parse(content);
 
@@ -92,9 +91,9 @@ export function Actions(props: ActionProps) {
 
           <Render
             chatId={chatId}
-            {...json}
             id={id}
             userId={userId}
+            {...json}
             isSelected={isSelected}
             noContainer={noContainer}
             feed={feed}

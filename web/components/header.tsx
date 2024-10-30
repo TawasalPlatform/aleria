@@ -325,10 +325,7 @@ export function Header({
           </MenubarMenu>
           <MenubarMenu>
             <MenubarLabel
-              className={cn(
-                "truncate",
-                pathname.startsWith("/dataroom") && "text-primary",
-              )}
+              className={cn(pathname.startsWith("/dataroom") && "text-primary")}
               asChild
             >
               <Link href="/dataroom">{t.menu.dataroom}</Link>
@@ -336,10 +333,7 @@ export function Header({
           </MenubarMenu>
           <MenubarMenu>
             <MenubarLabel
-              className={cn(
-                "hidden md:block",
-                pathname.startsWith("/calendar") && "text-primary",
-              )}
+              className={cn(pathname.startsWith("/calendar") && "text-primary")}
               asChild
             >
               <Link href="/calendar">{t.menu.calendar}</Link>
@@ -356,6 +350,7 @@ export function Header({
               <Link href="/notes">{t.menu.notes}</Link>
             </MenubarLabel>
           </MenubarMenu>
+
           {(whitelist.includes(user.email) || user.roles.includes("books")) && (
             <MenubarMenu>
               <MenubarTrigger
@@ -406,17 +401,6 @@ export function Header({
             </MenubarTrigger>
 
             <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-44">
-              <MenubarItem asChild>
-                <Link
-                  href={`/calendar`}
-                  className={cn(
-                    pathname.startsWith(`/calendar`) && "text-primary",
-                  )}
-                >
-                  {t.menu.calendar}
-                </Link>
-              </MenubarItem>
-
               <MenubarItem asChild>
                 <Link
                   href={`/notes`}

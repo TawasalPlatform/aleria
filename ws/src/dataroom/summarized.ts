@@ -9,7 +9,6 @@ type Payload = {
 
 export const onSummarized = async ({ userId, fileName }: Payload) => {
   const logger = wsLogger({ id: userId });
-  logger.debug("caught summarized event");
 
   try {
     await upsertMessage({

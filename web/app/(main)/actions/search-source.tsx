@@ -33,7 +33,7 @@ export function TopStories({ news }: { news: NewsResult[] }) {
             href={story?.link}
             key={story?.link}
             target="_blank"
-            className="bg-muted/50 hover:bg-muted/40 hover:text-muted-foreground flex shrink-0 basis-11/12 cursor-pointer items-center gap-2 rounded-lg p-2 align-middle md:basis-8/12"
+            className="bg-muted/50 hover:bg-muted/40 hover:text-muted-foreground flex w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg p-2 align-middle"
             title={story?.title}
           >
             {story?.thumbnail && story?.title && (

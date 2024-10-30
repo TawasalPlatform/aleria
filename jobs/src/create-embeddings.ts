@@ -1,5 +1,6 @@
 import { db, docs } from "@aleria/db";
 import { client } from "@aleria/jobs/src/trigger";
+import { generateEmbedding } from "@aleria/web/lib/generate-embedding";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { eq } from "drizzle-orm";
 import workerpool from "workerpool";
@@ -9,23 +10,6 @@ const pool = workerpool.pool({
   workerType: "thread",
   minWorkers: "max",
 });
-
-export async function generateEmbeddingWorker(content: string | string[]) {
-  const res = await fetch(
-    `${process.env.TOOLS_API_URL!}/api/v1/generate-embedding`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ content }),
-    },
-  );
-
-  const json: { data: number[][] } = await res.json();
-
-  return json;
-}
 
 export const createEmbeddings = client.defineJob({
   id: "create-embeddings",
@@ -47,7 +31,7 @@ export const createEmbeddings = client.defineJob({
     const embedding = await io.runTask(
       `generate embeddings`,
       async () => {
-        const embedding = await pool.exec(generateEmbeddingWorker, [contents]);
+        const embedding = await pool.exec(generateEmbedding, [contents]);
 
         console.log(pool.stats());
 

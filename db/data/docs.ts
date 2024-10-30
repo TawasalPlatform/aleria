@@ -397,7 +397,7 @@ export function findDoc(nodeId: string) {
 }
 
 export async function getDocsByVector(
-  embedding: any,
+  embedding: number[],
   allDocIDs: string[] | undefined,
 ) {
   try {
@@ -408,18 +408,16 @@ export async function getDocsByVector(
         path: docs.filePath,
       })
       .from(docs)
-      .orderBy(
-        embedding ? cosineDistance(docs.embedding, embedding.data) : docs.id,
-      )
+      .orderBy(embedding ? cosineDistance(docs.embedding, embedding) : docs.id)
       .where(and(inArray(docs.id, allDocIDs!), eq(docs.archived, false)))
       .limit(5);
   } catch (err) {
-    console.log("error embedding search:", err);
+    console.log(`error embedding search:`, err);
   }
 }
 
 export async function getDocsByVectorWithoutMetadata(
-  embedding: any,
+  embedding: number[],
   allDocIDs: string[] | undefined,
 ) {
   try {
@@ -428,9 +426,7 @@ export async function getDocsByVectorWithoutMetadata(
         rawData: docs.rawData,
       })
       .from(docs)
-      .orderBy(
-        embedding ? cosineDistance(docs.embedding, embedding.data) : docs.id,
-      )
+      .orderBy(embedding ? cosineDistance(docs.embedding, embedding) : docs.id)
       .where(and(inArray(docs.id, allDocIDs!), eq(docs.archived, false)))
       .limit(5);
   } catch (err) {

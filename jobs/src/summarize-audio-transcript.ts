@@ -78,7 +78,7 @@ Discussed: <Discussed-items>
 Follow-up actions: <a-list-of-follow-up-actions-with-owner-names>
 If the context isn't useful, return the original summary. Highlight agreements and follow-up actions and owners.`;
 
-export const summarizeAudioTrascript = client.defineJob({
+export const summarizeAudioTranscript = client.defineJob({
   id: "summarize-audio-transcript",
   name: "summarize audio transcript",
   version: "4.0.0",
@@ -87,12 +87,14 @@ export const summarizeAudioTrascript = client.defineJob({
       transcript: z.string(),
       chatId: z.string(),
       userId: z.string(),
+      title: z.string(),
+      id: z.string(),
     }),
   }),
   run: async (payload, io) => {
     await io.logger.debug("payload", payload);
 
-    const { transcript, userId, chatId } = payload;
+    const { transcript, userId, chatId, title, id } = payload;
 
     const historyMessages = [
       { role: "system", content: summarizeAudioTranscriptSystemPrompt },
@@ -100,7 +102,7 @@ export const summarizeAudioTrascript = client.defineJob({
     ];
 
     const summary = await io.runTask(
-      `updating chunks summaries`,
+      `summarizing transcript`,
       async () => await generateCompletionWorker(historyMessages),
       {
         retry: {
@@ -123,9 +125,9 @@ export const summarizeAudioTrascript = client.defineJob({
 
     await sendEvent(
       {
-        event: "audio_summarized",
+        event: "meeting_summarized",
         chatId: chatId,
-        payload: { chatId },
+        payload: { id, userId, summary, title, chatId },
       },
       "chat",
     );

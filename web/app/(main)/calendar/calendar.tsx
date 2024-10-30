@@ -1,6 +1,5 @@
 "use client";
 
-import { createEvent } from "@/app/(main)/calendar/actions";
 import { DatePicker } from "@/app/(main)/calendar/date-picker";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
@@ -24,6 +23,7 @@ import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { createEvent } from "./actions";
 
 type EventParams = {
   id: string;
@@ -206,7 +206,7 @@ export function Calendar({
       endAt: addHours(newDate, 1),
     };
 
-    await createEvent(newEvent);
+    await createEvent(newEvent as Event);
   };
 
   return (
@@ -244,7 +244,7 @@ export function Calendar({
             asChild
           >
             <Link
-              href={`/calendar?date=${t.formatDate(addWeeks(date, -1), dateUrlFormat)}`}
+              href={`/calendar?date=${t.formatDate(isMd ? addWeeks(date, -1) : addDays(date, -1), dateUrlFormat)}`}
             >
               <ChevronLeft size={18} />
             </Link>
@@ -269,7 +269,7 @@ export function Calendar({
             asChild
           >
             <Link
-              href={`/calendar?date=${t.formatDate(addWeeks(date, 1), dateUrlFormat)}`}
+              href={`/calendar?date=${t.formatDate(isMd ? addWeeks(date, 1) : addDays(date, 1), dateUrlFormat)}`}
             >
               <ChevronRight size={18} />
             </Link>
@@ -283,29 +283,37 @@ export function Calendar({
             ref={containerNav}
             className="bg-background border-border/50 sticky top-0 z-30 flex-none border-b ring-1 ring-black ring-opacity-5 md:pe-8"
           >
-            <div className="text-muted-foreground grid grid-cols-7 text-sm leading-6 md:hidden">
-              {[...Array(7)].map((_, i) => {
-                const day = addDays(firstDay, i);
-
+            <div className="text-muted-foreground grid grid-cols-1 text-sm leading-6 md:hidden md:grid-cols-7">
+              <div className="col-end-1 w-12" />
+              {[...Array(isMd ? 7 : 1)].map((_, i) => {
+                const day = isMd ? addDays(firstDay, i) : date;
                 return (
-                  <button
-                    type="button"
-                    className="flex flex-col items-center pb-3 pt-2"
+                  <div
+                    className={cn(
+                      "flex items-center justify-start py-2",
+                      isToday(day) && "bg-primary/5",
+                    )}
                     key={String(day)}
                   >
-                    {t.formatDate(day, "E")}{" "}
                     <span
                       className={cn(
-                        "text-muted-foreground mt-1 flex h-8 w-8 items-center justify-center font-semibold",
-                        isToday(day) &&
-                          "border-muted-foreground mt-1 flex h-8 w-8 items-center justify-center rounded-full border",
-                        isSameDay(day, date) &&
-                          "border-primary text-primary mt-1 flex h-8 w-8 items-center justify-center rounded-full border font-semibold",
+                        "text-muted-foreground/50 flex items-baseline gap-1",
+                        (isToday(day) || (isMd && isSameDay(day, date))) &&
+                          "text-primary",
                       )}
                     >
-                      {t.formatDate(day, "d")}
+                      {t.formatDate(day, "EEEE")}{" "}
+                      <span
+                        className={cn(
+                          "text-muted-foreground items-center justify-center font-semibold",
+                          (isToday(day) || (isMd && isSameDay(day, date))) &&
+                            "text-primary",
+                        )}
+                      >
+                        {t.formatDate(day, "d")}
+                      </span>
                     </span>
-                  </button>
+                  </div>
                 );
               })}
             </div>

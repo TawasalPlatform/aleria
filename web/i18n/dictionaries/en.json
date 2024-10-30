@@ -47,13 +47,13 @@
       "button": "let's build",
       "goToPlan": "go to plan",
       "sourcesMessage": "Add sources by drag and drop",
-      "sourcesTitle": "Sources"
+      "sourcesTitle": "sources"
     },
     "sources": {
       "dragTitle": "Drag sources here to add to context",
       "selectedTitle": "Selected sources that can be used in context",
       "selected": "Selected",
-      "sources": "Sources"
+      "sources": "sources"
     }
   },
   "dataroom": {
@@ -194,19 +194,20 @@
     "today": "today",
     "fromTo": "from {start} to {end} ({diff})",
     "record": {
-      "start": "Start recording",
+      "start": "start recording",
       "startHint": "start recording to have transcript and reflectia after",
-      "recording": "Recording...",
-      "paused": "Paused",
-      "recordingSaved": "Recording saved",
-      "cancel": "Cancel",
-      "continue": "Continue",
-      "pause": "Pause",
-      "save": "Save",
-      "send": "Send",
-      "transcriptOfRecording": "Transcript of recording",
+      "recording": "recording...",
+      "paused": "paused",
+      "recordingSaved": "recording saved",
+      "cancel": "cancel",
+      "continue": "continue",
+      "pause": "pause",
+      "save": "save",
+      "send": "send",
+      "transcriptOfRecording": "transcript of recording",
       "sending": "sending to transcript...",
-      "sendingSuccess": "successfully sent to transcript, processing",
+      "sendingSuccess": "processing transcript",
+      "transcribed": "transcribed",
       "sendingError": "uploading file: {error}"
     },
     "relatedNews": "related news",

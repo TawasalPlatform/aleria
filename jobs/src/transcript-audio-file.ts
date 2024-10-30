@@ -1,10 +1,22 @@
-import { chunks, db } from "@aleria/db";
+import { db, docs, docsToChats, getCalendarEvent } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
-import { summarizeAudioTrascript } from "@aleria/jobs/src/jobs";
+import { summarizeAudioTranscript } from "@aleria/jobs/src/jobs";
 import { client } from "@aleria/jobs/src/trigger";
 import { getObjectByName } from "@aleria/upload/src/minio";
 import { invokeTrigger } from "@trigger.dev/sdk";
+import { chunk } from "lodash";
 import z from "zod";
+import { createEmbeddings } from "./create-embeddings";
+import { combineSegments, formatSeconds } from "./utils";
+
+export interface CombinedSegment {
+  id: string;
+  start: number;
+  end: number;
+  text: string;
+  speaker: string;
+  segments: Segment[];
+}
 
 export interface Transcript {
   segments: Segment[];
@@ -73,6 +85,8 @@ export const transcriptAudio = client.defineJob({
 
     const { filePath, fileName, chatId, userId } = payload;
 
+    const event = await getCalendarEvent(chatId);
+
     const buffer = await getObjectByName({
       bucket: "docs",
       objectName: filePath,
@@ -90,22 +104,30 @@ export const transcriptAudio = client.defineJob({
       },
     )) as Transcript;
 
+    const combinedChunks = combineSegments(transcript?.segments);
+
     await io.runTask(`insert chunks in db`, async () => {
-      const audioChunks = transcript?.segments;
-      audioChunks?.map(async (chunk) => {
-        await db.insert(chunks).values({
-          //@ts-expect-error idk
-          content: `${chunk.speaker}: ${chunk.text}`,
-          chatId,
-          start: chunk?.start,
-          end: chunk?.end,
+      combinedChunks.sort((a, b) => a.start - b.start);
+
+      combinedChunks?.map(async (chunk) => {
+        await db.insert(docs).values({
+          id: chunk.id,
+          name: `> ${formatSeconds(chunk?.start)}..${formatSeconds(chunk?.end)} of meeting ${event?.title}`,
+          kind: "chunk",
+          filePath: `${filePath}/chunk ${chunk.id}`,
+          userId,
+          rawData: JSON.stringify({ segments: chunk.segments }),
+        });
+
+        await db.insert(docsToChats).values({
+          chatId: event.id,
+          docId: chunk.id,
         });
       });
 
       await sendEvent(
         {
           event: "audio_transcripted",
-          chatId: chatId,
           payload: {
             chatId,
           },
@@ -114,17 +136,42 @@ export const transcriptAudio = client.defineJob({
       );
     });
 
+    const embeddingBatch = chunk(
+      combinedChunks?.map((chunk) => ({
+        id: chunk.id,
+        content: `${chunk.speaker}: ${chunk.text}`,
+      })),
+      100,
+    ).map((batch) => ({
+      payload: batch,
+    }));
+
+    const triggerBatch = chunk(embeddingBatch, 25); // triggerdev's limitations
+
+    await io.runTask(`generate embedding`, async () => {
+      await Promise.all(
+        triggerBatch.map(async (batch, index) => {
+          await createEmbeddings.batchInvokeAndWaitForCompletion(
+            `batch #${index} of chunks ${event?.title} create embedding`,
+            batch,
+          );
+        }),
+      );
+    });
+
     await io.runTask(`sending ${fileName} transcript for summary`, async () => {
       const content = transcript?.segments
         .map(({ text, speaker }) => `${speaker}: ${text}`)
         .join(" ");
 
-      await summarizeAudioTrascript.invokeAndWaitForCompletion(
+      await summarizeAudioTranscript.invokeAndWaitForCompletion(
         `summarize transcript of ${fileName}`,
         {
           transcript: content,
           userId,
           chatId,
+          id: event.id,
+          title: event?.title,
         },
       );
     });

@@ -1,5 +1,4 @@
-import { DroApp } from "@/app/(main)/calendar/[id]/dro-app";
-import { getChunks } from "@/app/(main)/calendar/actions";
+import { Meeting } from "@/app/(main)/calendar/[id]/meeting";
 import { getChat, getMe, getWorkspacesList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
@@ -8,6 +7,7 @@ import {
   getChatDocs,
   getChatMessages,
   getChats,
+  getChunks,
   getUserDocs,
 } from "@aleria/db";
 
@@ -28,19 +28,21 @@ export default async function CalendarEvent({
   const workspaces = await getWorkspacesList();
 
   return (
-    <main className="flex min-h-screen flex-col md:container md:h-full md:flex-row md:gap-10">
-      <div className="bg-background sticky top-10 z-10 overflow-y-auto px-4 md:h-max md:basis-1/3">
-        {event && (
-          <DroApp
-            user={user}
-            event={event}
-            initChunks={initChunks}
-            activeDocs={chatDocs}
-            docList={docList}
-          />
-        )}
+    <main className="flex min-h-screen flex-col md:container md:flex-row md:gap-10">
+      <div className="sticky top-0 h-max w-full md:relative md:h-auto md:basis-1/3">
+        <div className="scrollbar-hide relative top-0 h-[100vh] overflow-y-auto px-4 pt-10 md:sticky md:px-0">
+          {event && (
+            <Meeting
+              user={user}
+              event={event}
+              initChunks={initChunks}
+              activeDocs={chatDocs}
+              docList={docList}
+            />
+          )}
+        </div>
       </div>
-      <div className="flex grow flex-col md:basis-2/3">
+      <div className="bg-background relative w-full md:basis-2/3">
         {chat && initialMessages && (
           <SelectProvider workspaces={workspaces} chatList={chatList}>
             <Chat
