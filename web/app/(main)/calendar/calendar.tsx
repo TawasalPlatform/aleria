@@ -168,7 +168,9 @@ export function Calendar({
       setOffset(newOffset);
 
       if (container.current) {
-        container.current.scrollTo({ top: newOffset });
+        window.scrollTo({
+          top: newOffset,
+        });
       }
     }
 
