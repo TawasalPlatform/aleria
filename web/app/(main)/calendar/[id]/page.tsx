@@ -18,7 +18,7 @@ export default async function CalendarEvent({
 }) {
   const user = await getMe();
   const event = await getCalendarEvent(params.id);
-  const chat = await getChat(event.chatId);
+  const chat = await getChat(params.id);
   const initialMessages = await getChatMessages(event.chatId);
 
   const initChunks = await getChunks(event.chatId);
@@ -35,6 +35,7 @@ export default async function CalendarEvent({
             <Meeting
               user={user}
               event={event}
+              chat={chat}
               initChunks={initChunks}
               activeDocs={chatDocs}
               docList={docList}

@@ -2,21 +2,25 @@
 import { TopStories } from "@/app/(main)/actions/search-source";
 import { Streaming } from "@/app/(main)/actions/stream";
 import { Sources } from "@/app/(main)/workspaces/sources/[id]/sources";
+import { Collab } from "@/components/collab";
 import { HeaderTitle } from "@/components/header-title";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/provider";
-import { Doc, ExtendedEvent, StrippedDoc, User } from "@aleria/db";
-import { ChevronRight, User2 } from "lucide-react";
+import { Chat, Doc, ExtendedEvent, StrippedDoc, User } from "@aleria/db";
+import { ChevronRight, User2, UserPlus2 } from "lucide-react";
 
 export const Meeting = ({
   event,
+  chat,
   user,
   initChunks,
   activeDocs,
   docList,
 }: {
-  user: User;
   event: ExtendedEvent;
+  chat: Chat;
+  user: User;
   initChunks: Doc[];
   activeDocs: StrippedDoc[];
   docList: StrippedDoc[];
@@ -29,19 +33,32 @@ export const Meeting = ({
   ];
 
   return (
-    <div className="w-full">
-      <header>
+    <div className="w-full pb-4 md:h-full">
+      <header className="-mr-1 flex items-center justify-between align-middle">
         <HeaderTitle className="basis-1/3" paths={paths} />
-        <div className="text-muted-foreground text-sm font-normal">
-          {t.format(t.calendar.fromTo, {
-            start: <time>{t.formatDate(event.startAt, "MMM d, HH:mm")}</time>,
-            end: <time>{t.formatDate(event.endAt, "MMM d, HH:mm")}</time>,
-            diff: t.formatDistanceToNowStrict(event.startAt, {
-              addSuffix: true,
-            }),
-          })}
-        </div>
+        {chat?.id && chat?.usersToChats && user.id === chat.userId && (
+          <Collab owner={user} users={chat.usersToChats} chat={chat} asChild>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-6 w-7 rounded-full hover:bg-transparent hover:text-blue-500"
+            >
+              <UserPlus2 size={16} />
+            </Button>
+          </Collab>
+        )}
       </header>
+
+      <p className="text-muted-foreground text-sm font-normal">
+        {t.format(t.calendar.fromTo, {
+          start: <time>{t.formatDate(event.startAt, "MMM d, HH:mm")}</time>,
+          end: <time>{t.formatDate(event.endAt, "MMM d, HH:mm")}</time>,
+          diff: t.formatDistanceToNowStrict(event.startAt, {
+            addSuffix: true,
+          }),
+        })}
+      </p>
+
       <div>
         <section className="mb-6 space-y-2">
           {event?.attendees.map(({ attendee }) => (
