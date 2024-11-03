@@ -2,11 +2,11 @@ import { and, asc, eq, inArray, isNotNull, isNull, notLike } from "drizzle-orm";
 import {
   db,
   embeddings,
+  generateEmbedding,
   messages,
   messagesToEmbeddings,
   type ExtendedMessage,
 } from "..";
-import { generateEmbedding } from "../../web/lib/generate-embedding";
 export const replaceHistory = async (history: ExtendedMessage[]) => {
   const messageIds = history.map(({ id }) => id);
   await db
