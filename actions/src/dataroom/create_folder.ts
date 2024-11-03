@@ -5,7 +5,17 @@ import { sendEvent } from "@aleria/db/send-ws-event";
 import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
-export const create_folder = createAction({
+type Params = {
+  folderName: string;
+  target: string;
+};
+
+type Result = {
+  message: string;
+  id?: string;
+};
+
+export const create_folder = createAction<Params, Result>({
   name: "create_folder",
   prompt: `Use this function to create folder in dataroom`,
 
@@ -26,7 +36,10 @@ export const create_folder = createAction({
       });
 
       if (!targetDir) {
-        return { result: "Couldn't find target directory" };
+        return {
+          error: "target directory not found",
+          instructions: "verify the target directory name and try again",
+        };
       }
 
       const path = `${targetDir.filePath}/${params.folderName}`;
@@ -49,11 +62,17 @@ export const create_folder = createAction({
       );
 
       return {
-        result: "Success",
+        result: {
+          message: "Success",
+          id,
+        },
       };
-    } catch (err) {
-      logger.debug("error creating folder: ", { err });
-      return { error: "Error creating folder" };
+    } catch (error: any) {
+      logger.debug("error creating folder: ", { error });
+      return {
+        error,
+        instructions: `try to fix this error ${error?.message} and create folder again`,
+      };
     }
   },
 });

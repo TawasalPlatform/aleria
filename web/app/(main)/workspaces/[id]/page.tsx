@@ -19,11 +19,11 @@ export default async function WorkspacePage({
     return <WorkspaceResult workspace={workspace} />;
   }
 
+  const user = await getMe();
   const sources = await getChatDocs(workspaceId);
   const chat = await getChat(workspaceId);
   const messages = await getChatMessages(workspaceId);
 
-  const user = await getMe();
   const chatList = await getChats(user.id);
   const workspaces = await getWorkspacesList();
 

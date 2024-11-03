@@ -1,7 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import {
   jsonb,
-  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -10,21 +9,14 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
-import { Menu, Model } from "../types";
+import { ChatRoles, Menu, Model } from "../types";
 
 import { calendars } from "./calendars";
 import { chats } from "./chats";
 import { docs } from "./docs";
+import { emailIntegrations } from "./email-integrations";
 import { messages } from "./messages";
 import { teams } from "./teams";
-
-export const usersRoles = pgEnum("user_role", [
-  "whitelisted",
-  "owner",
-  "member",
-]);
-
-export const chatRoles = pgEnum("chat_role", ["read", "chat"]);
 
 export const users = pgTable("users", {
   id: uuid("id")
@@ -51,6 +43,7 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   messages: many(messages),
   calendars: many(usersToCalendars),
   settings: one(userSettings),
+  emailIntegrations: many(emailIntegrations),
 }));
 
 export const usersToChats = pgTable(
@@ -62,7 +55,7 @@ export const usersToChats = pgTable(
     chatId: text("chat_id")
       .notNull()
       .references(() => chats.id),
-    role: chatRoles("role").default("read").notNull(),
+    role: text("role").$type<ChatRoles>().default("read").notNull(),
   },
   (t) => ({
     pk: primaryKey({ columns: [t.userId, t.chatId] }),
@@ -88,8 +81,8 @@ export const userSettings = pgTable("user_settings", {
   model: text("model").$type<Model>(),
   menus: jsonb("menus")
     .notNull()
-    .$type<[Menu, Menu, Menu, Menu, Menu]>()
-    .default(["workspaces", "dataroom", "calendar", "notes", "books"]),
+    .$type<[Menu, Menu, Menu, Menu, Menu, Menu]>()
+    .default(["workspaces", "dataroom", "calendar", "notes", "books", "mail"]),
   userId: uuid("user_id")
     .primaryKey()
     .notNull()

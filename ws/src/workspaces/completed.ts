@@ -13,25 +13,9 @@ type Payload = {
   plan?: Step[] | undefined;
 };
 
-export const onCompleted = async ({
-  elapsedSeconds,
-  prompt,
-  title,
-  result,
-  userId,
-  chatId,
-  plan,
-}: Payload) => {
-  const logger = wsLogger({ id: userId });
-  logger.debug("workspace completed event: ", {
-    elapsedSeconds,
-    prompt,
-    title,
-    result,
-    userId,
-    chatId,
-    plan,
-  });
+export const onCompleted = async (result: Payload) => {
+  const logger = wsLogger({ id: result.userId });
+  logger.debug("workspace completed event: ", result);
 
   try {
     await sendMessage({
@@ -39,19 +23,10 @@ export const onCompleted = async ({
       role: "workspace_completed",
       chatId: null,
       content: JSON.stringify({
-        params: {
-          prompt,
-          chatId,
-          plan,
-        },
-        result: {
-          title,
-          content: result,
-          elapsedSeconds,
-        },
+        result,
       }),
       withActions: true,
-      user: { id: userId || "", email: "" },
+      user: { id: result.userId || "", email: "" },
     });
   } catch (e) {
     logger.error(`on workspace completed event error:`, { e });

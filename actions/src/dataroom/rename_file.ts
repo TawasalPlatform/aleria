@@ -5,7 +5,18 @@ import { sendEvent } from "@aleria/db/send-ws-event";
 import { eq } from "drizzle-orm";
 import path from "path";
 
-export const rename_file = createAction({
+type Params = {
+  docId: string;
+  newFileName: string;
+};
+
+type Result = {
+  message: string;
+  id?: string;
+  newName?: string;
+};
+
+export const rename_file = createAction<Params, Result[]>({
   name: "rename_file",
   prompt: `Use this function to rename file or folder in dataroom, Important: Do not change file extension`,
 
@@ -24,19 +35,24 @@ export const rename_file = createAction({
       });
 
       if (docIds.length === 0) {
-        return { result: "Couldn't find such file" };
+        return {
+          error: "Couldn't find such file",
+          instructions: "verify the file ID and try again",
+        };
       }
 
       logger.debug("docIds: ", docIds);
 
-      await Promise.all(
+      const result = await Promise.all(
         docIds.map(async ({ id, filePath, name }) => {
           if (name) {
             const ext = path.parse(filePath).ext.toLowerCase();
             const newPath = filePath.replace(name, params.newFileName) + ext;
 
             await renameDoc(id, params.newFileName, newPath);
+            return { message: "Success", id, newName: params.newFileName };
           }
+          return { message: "Skipped - no name", id };
         }),
       );
 
@@ -49,12 +65,13 @@ export const rename_file = createAction({
         "chat",
       );
 
+      return { result };
+    } catch (error: any) {
+      logger.debug("error renaming file: ", { error });
       return {
-        result: "Success",
+        error,
+        instructions: `try to fix this error ${error?.message} and rename file again`,
       };
-    } catch (err) {
-      logger.debug("error renaming file: ", { err });
-      return { error: "Error renaming file" };
     }
   },
 });

@@ -5,6 +5,12 @@ import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { differenceInSeconds } from "date-fns";
 import { eq } from "drizzle-orm";
 
+function getContentWithoutFunctionCall(content: string) {
+  const pattern = /<func[\s\S]*/;
+
+  return content.replace(pattern, "");
+}
+
 const getSummarizeSystemPrompt = (
   prompt: string,
 ) => `Answer to initial user query: ${prompt}
@@ -22,24 +28,44 @@ type Params = {
   id: string;
 };
 
-export const workspace_completed = createAction<Params, unknown>({
+type Result = {
+  name?: string;
+  message: string;
+  elapsedSeconds?: number;
+};
+
+export const workspace_completed = createAction<Params, Result>({
   name: "workspace_completed",
   prompt: `When you are sure that result of workspace is achieved - call this action`,
 
   schema: {},
 
   action: async function (payload) {
-    const { chatId } = payload;
+    try {
+      const { chatId } = payload;
 
-    if (chatId) {
+      if (!chatId) {
+        return {
+          error: "chat ID is required",
+          instructions: "try again with valid chat ID",
+        };
+      }
+
       const workspace = await getWorkspace(chatId);
       const workspaceChat = await getChat(chatId);
+
+      if (!workspace || !workspaceChat) {
+        return {
+          error: "workspace or chat not found",
+          instructions: "try again with valid chat ID",
+        };
+      }
 
       const wsMessages = await db.query.messages.findMany({
         where: eq(messages.chatId, chatId),
       });
 
-      const result = await generateCompletion(
+      const summary = await generateCompletion(
         [
           ...wsMessages.map(({ content }) => ({
             content: content || "",
@@ -57,37 +83,39 @@ export const workspace_completed = createAction<Params, unknown>({
         .update(workspaces)
         .set({
           status: "completed",
-          result,
+          result: getContentWithoutFunctionCall(summary!),
           executeEnd: new Date(Date.now()),
         })
         .where(eq(workspaces.id, chatId))
         .returning();
 
-      await sendEvent({
-        event: "workspace_completed",
-        payload: {
-          prompt: workspace?.prompt,
-          title: workspace?.name,
-          userId: workspaceChat?.userId,
-          chatId: workspace?.id,
-          result,
-          plan: workspace?.steps,
-          elapsedSeconds: differenceInSeconds(
-            updatedWs.executeEnd,
-            updatedWs.executeStart,
-          ),
-        },
-      });
-
-      return {
+      const result = {
         message: "workspace completed succesfully",
-        instructions:
-          "workspace is completed, NO MORE WORK SHOULD BE DONE! <important>do not use any function calls</important>",
         name: updatedWs.name,
+        summary: getContentWithoutFunctionCall(summary!),
+        chatId: workspace?.id,
+        plan: workspace?.steps,
         elapsedSeconds: differenceInSeconds(
           updatedWs.executeEnd,
           updatedWs.executeStart,
         ),
+      };
+
+      // sending to feed
+      await sendEvent({
+        event: "workspace_completed",
+        payload: { ...result, userId: workspaceChat?.userId },
+      });
+
+      return {
+        result,
+        instructions:
+          "workspace is completed, NO MORE WORK SHOULD BE DONE! <important>do not use any function calls</important>",
+      };
+    } catch (error: any) {
+      return {
+        error: `error while compleating workspace: ${error.message}`,
+        instructions: "",
       };
     }
   },

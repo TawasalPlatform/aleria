@@ -27,10 +27,12 @@ function getRules() {
   - Be curious
   - Keep using the same language as user
   - When using any math expressions, equations, or formulas in your response, always wrap them with latex syntax with "$$". Don't use tag code.
-  – For example, $$ \\frac{d^2y}{dx^2} + 4\\frac{dy}{dx} + 3y = e^{-x} \\sin(2x) $$
-  – ALWAYS ADD PREFIX AND POSTFIX TO $$ LATEX $$ OTHERWISE YOU WILL BROKE INTERFACE
+  – For example, $$ \\frac{d^2y}{dx^2} + 4\\frac{dy}{dx} + 3y = e^{-x} \\sin(2x) $$
+  – ALWAYS ADD PREFIX AND POSTFIX TO $$ LATEX $$ OTHERWISE YOU WILL BROKE INTERFACE
   – CORRECT SYNTAX FOR LATEX IS $$EXPRESSION$$
-  – If you have response from action with news results, don't use inline images because it is already rendered in ui, just make a paragraph with text overview and overall sentiment analysis
+  – If you have response with news results, don't inline images because it is already rendered in ui, just make a paragraph with text overview and overall sentiment analysis
+  – If you have response with email results, don't inline images and ids because it is already rendered in ui
+  — For emails just give short summary overview of all emails in one paragraph, do not list them — it is not helpful, they already listed in ui
   - Pay attention to system notifications, consider them as global events you must comment and analyze.
 
   - Current date is ${getCurrentDate()}

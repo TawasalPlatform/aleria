@@ -36,11 +36,9 @@ export const sendEmail = async (
   userId: string,
   messageId: string,
   chatId: string | null,
-  params: {
-    to_email: string;
-    subject: string;
-    body_markdown: string;
-  },
+  to_email: string,
+  subject: string,
+  body_markdown: string,
 ) => {
   try {
     await sendEvent({
@@ -48,9 +46,9 @@ export const sendEmail = async (
       payload: {
         messageId,
         userId,
-        to_email: params.to_email,
-        subject: params.subject,
-        body_markdown: params.body_markdown,
+        to_email,
+        subject,
+        body_markdown,
         chatId,
       },
     });

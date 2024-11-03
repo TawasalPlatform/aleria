@@ -1,8 +1,7 @@
-import path from "path";
-
 import { and, desc, eq, inArray, like, ne, or } from "drizzle-orm";
 import { sql } from "drizzle-orm/sql/sql";
 import { flatten } from "lodash";
+import path from "path";
 import { cosineDistance } from "pgvector/drizzle-orm";
 import { db, docs, docsToChats, usersToChats, type StrippedDoc } from "..";
 
@@ -79,6 +78,7 @@ export async function getUserDocs(
         eq(docs.userId, userId),
         ne(docs.kind, "chunk"),
         eq(docs.archived, false),
+        // ne(docs.kind, "folder"),
       ),
       orderBy: desc(docs.createdAt),
       columns: {

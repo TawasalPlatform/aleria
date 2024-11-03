@@ -15,7 +15,7 @@ export default async function MainLayout({ children }: PropsWithChildren) {
     await db.query.userSettings.findFirst({
       where: eq(userSettings.userId, user.id),
     })
-  )?.menus || ["workspaces", "dataroom", "calendar", "notes", "books"];
+  )?.menus || ["workspaces", "dataroom", "calendar", "notes", "books", "mail"];
 
   return (
     <div className="bg-background flex min-h-screen flex-col justify-between px-0">

@@ -28,24 +28,32 @@ docker compose -f docker-compose-dev.yml up -d
 - create bucket `docs`
 - create access keys, update .env
 
-### ```npm install```
-### ```cd db && npm run migrate```
-### ```cd web && npm run dev```
-### ```cd actions && npm run dev```
-### ```cd ws && npm run dev```
-### ```cd upload && npm run dev```
+### `npm install`
+
+### `cd db && npm run migrate`
+
+### `cd web && npm run dev`
+
+### `cd actions && npm run dev`
+
+### `cd ws && npm run dev`
+
+### `cd upload && npm run dev`
 
 ### jobs
+
 #### shit we can't control
 
 - [https://dashboard.ngrok.com/get-started/setup](https://dashboard.ngrok.com/get-started/setup)
+
 - from this page
   - install by setup
   - `ngrok config add-authtoken ...`
 
 after that you can use jobs and trigger 👍
 
-### ```cd jobs && npm run dev:node```
-### ```cd jobs && npm run dev:trigger```
+### `cd jobs && npm run dev:node`
+
+### `cd jobs && npm run dev:trigger`
 
 ok, aleria go

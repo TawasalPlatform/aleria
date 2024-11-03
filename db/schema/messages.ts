@@ -1,8 +1,39 @@
 import { relations } from "drizzle-orm";
-import { boolean, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
 import { chats } from "./chats";
 import { users } from "./users";
+
+export const embeddings = pgTable("embeddings", {
+  id: text("id")
+    .primaryKey()
+    .notNull()
+    .$defaultFn(() => nanoid()),
+  embedding: jsonb("embedding").$type<number[]>().notNull(),
+});
+
+export const messagesToEmbeddings = pgTable(
+  "messages_to_embeddings",
+  {
+    messageId: text("message_id")
+      .notNull()
+      .references(() => messages.id),
+    embeddingId: text("embedding_id")
+      .notNull()
+      .references(() => embeddings.id),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.messageId, t.embeddingId] }),
+  }),
+);
 
 export const messages = pgTable("messages", {
   id: text("id")
@@ -25,7 +56,7 @@ export const messages = pgTable("messages", {
   forwardedFromChatId: text("forwarded_from_chat_id"),
 });
 
-export const messagesRelations = relations(messages, ({ one }) => ({
+export const messagesRelations = relations(messages, ({ one, many }) => ({
   chat: one(chats, {
     fields: [messages.chatId],
     references: [chats.id],
@@ -34,4 +65,23 @@ export const messagesRelations = relations(messages, ({ one }) => ({
     fields: [messages.userId],
     references: [users.id],
   }),
+  embeddings: many(messagesToEmbeddings),
+}));
+
+export const messagesToEmbeddingsRelations = relations(
+  messagesToEmbeddings,
+  ({ one }) => ({
+    message: one(messages, {
+      fields: [messagesToEmbeddings.messageId],
+      references: [messages.id],
+    }),
+    embedding: one(embeddings, {
+      fields: [messagesToEmbeddings.embeddingId],
+      references: [embeddings.id],
+    }),
+  }),
+);
+
+export const embeddingsRelations = relations(embeddings, ({ many }) => ({
+  messages: many(messagesToEmbeddings),
 }));

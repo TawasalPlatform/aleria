@@ -4,7 +4,16 @@ import { db, deleteDoc, docs } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { inArray } from "drizzle-orm";
 
-export const delete_file = createAction({
+type Params = {
+  docIds: string[];
+};
+
+type Result = {
+  message: string;
+  deletedIds?: string[];
+};
+
+export const delete_file = createAction<Params, Result>({
   name: "delete_file",
   prompt: `Use this function to delete file from dataroom`,
 
@@ -22,7 +31,10 @@ export const delete_file = createAction({
       });
 
       if (docIds.length === 0) {
-        return { result: "Couldn't find such file" };
+        return {
+          error: "Couldn't find such file",
+          instructions: "verify the document IDs and try again",
+        };
       }
 
       logger.debug("docs: ", docIds);
@@ -43,11 +55,17 @@ export const delete_file = createAction({
       );
 
       return {
-        result: "Success",
+        result: {
+          message: "Success",
+          deletedIds: docIds.map((doc) => doc.id),
+        },
       };
-    } catch (err) {
-      logger.debug("error deleting file: ", { err });
-      return { error: "Error deleting file" };
+    } catch (error: any) {
+      logger.debug("error deleting file: ", { error });
+      return {
+        error,
+        instructions: `try to fix this error ${error?.message} and delete file again`,
+      };
     }
   },
 });

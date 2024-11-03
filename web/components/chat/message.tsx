@@ -30,7 +30,7 @@ import { DbOrClientMessage } from "@/lib/chat/use-chat";
 import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 import logger from "@/lib/logger";
 import { useSocket } from "@/lib/socket/client";
-import { Chat, ChatRoleKind, Model, User } from "@aleria/db";
+import { Chat, ChatRoles, Model, User } from "@aleria/db";
 import { format } from "date-fns";
 import Link from "next/link";
 import { PluggableList } from "react-markdown/lib";
@@ -93,7 +93,7 @@ type Props = {
   me?: User;
   setMessages: React.Dispatch<React.SetStateAction<DbOrClientMessage[]>>;
   forwardedFromChatId?: string | null;
-  rights: ChatRoleKind;
+  rights: ChatRoles;
 };
 
 export const remarkPlugins = [

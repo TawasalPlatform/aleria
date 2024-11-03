@@ -1,5 +1,5 @@
 import { getMe } from "@/app/actions";
-import { ChatRoleKind, chats, db, usersToChats } from "@aleria/db";
+import { ChatRoles, chats, db, usersToChats } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { eq } from "drizzle-orm";
 import { verify } from "hono/jwt";
@@ -22,7 +22,7 @@ export default async function Join({ params }: { params: { token: string } }) {
 
     await db
       .insert(usersToChats)
-      .values({ userId: user.id, chatId, role: payload.role as ChatRoleKind })
+      .values({ userId: user.id, chatId, role: payload.role as ChatRoles })
       .onConflictDoNothing();
 
     await sendEvent(

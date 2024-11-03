@@ -8,11 +8,13 @@ import { delete_file } from "@aleria/actions/src/dataroom/delete_file";
 import { list_files } from "@aleria/actions/src/dataroom/list_files";
 import { move_file } from "@aleria/actions/src/dataroom/move_file";
 import { rename_file } from "@aleria/actions/src/dataroom/rename_file";
-import { draft_email } from "@aleria/actions/src/draft_email";
 import { generate_chart } from "@aleria/actions/src/generate_chart";
 import { generate_image } from "@aleria/actions/src/generate_image";
 import { generate_video } from "@aleria/actions/src/generate_video";
 import { load_url } from "@aleria/actions/src/load_url";
+import { draft_email } from "@aleria/actions/src/mail/draft_email";
+import { get_emails } from "@aleria/actions/src/mail/get_emails";
+import { send_email } from "@aleria/actions/src/mail/send_email";
 import { retrieve } from "@aleria/actions/src/retrieve";
 import { retrieve_by_page } from "@aleria/actions/src/retrieve_by_page";
 import { search } from "@aleria/actions/src/search";
@@ -41,12 +43,14 @@ const actions = {
   generate_video,
   draft_email,
   workspace_completed,
+  generate_chart,
+  get_emails,
+  send_email,
   copy_file,
   create_folder,
   delete_file,
   move_file,
   rename_file,
-  generate_chart,
   vision,
   create_workspace,
   retrieve_answer_from_dataset,
@@ -79,6 +83,9 @@ export async function getActionsSystemPrompt() {
     generate_chart.definition,
     wolfram.definition,
     draft_email.definition,
+    // todo: release mail
+    // get_emails.definition,
+    generate_chart.definition,
     retrieve.definition,
     retrieve_by_page.definition,
     load_url.definition,

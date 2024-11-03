@@ -4,6 +4,29 @@ import { ulogger } from "@aleria/actions/src/utils/logger";
 import { db, docs } from "@aleria/db";
 import { and, eq, like } from "drizzle-orm";
 
+type Params = {
+  docId: string;
+  docName: string;
+  pageNumber: string;
+};
+
+type Result = {
+  id: string;
+  name: string | null;
+  kind:
+    | "file"
+    | "folder"
+    | "chunk"
+    | "url"
+    | "email"
+    | "email_attachment"
+    | "sqltable"
+    | "sqlconnection"
+    | null;
+  rawData: string | null;
+  filePath: string;
+};
+
 const shots = [
   {
     role: "system",
@@ -52,7 +75,7 @@ function getQueryParams({
   }
 }
 
-export const retrieve_by_page = createAction({
+export const retrieve_by_page = createAction<Params, Result>({
   name: "retrieve_by_page",
   prompt:
     "Use this function if user asks you retrieve exact page (only one will be returned)",
@@ -87,16 +110,30 @@ export const retrieve_by_page = createAction({
         });
 
         if (!result) {
-          return { error: "page not found" };
+          return {
+            error: "page not found",
+            instructions:
+              "Please check the document ID/name and page number and try again.",
+          };
         }
 
-        return { data: result };
+        return {
+          result,
+          instructions: "Successfully retrieved the requested page.",
+        };
       }
 
-      return { error: "missing doc name" };
+      return {
+        error: "missing doc name",
+        instructions: "Please provide either a document ID or document name.",
+      };
     } catch (err) {
       logger.error("Error retrieving docs: ", { err });
-      return { error: "Error retrieving docs" };
+      return {
+        error: "Error retrieving docs",
+        instructions:
+          "An internal error occurred while retrieving the document. Please try again later.",
+      };
     }
   },
 });

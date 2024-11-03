@@ -12,25 +12,39 @@ export const new_calendar_event = createAction<Params, Result>({
   schema: {
     title: "name of event",
     purpose: "purpose of event",
-    startAt: "2024-07-11 14:00:00.000Z+00",
-    endAt: "2024-07-11 16:00:00.000Z+00",
+    startAt: "2024-07-11T14:00:00.000Z",
+    endAt: "2024-07-11T16:00:00.000Z",
   },
 
-  action: async function (payload) {
+  action: async function (
+    payload,
+  ): Promise<
+    | { result: Result; instructions?: string }
+    | { error: string; instructions: string }
+  > {
     const { params, userId } = payload;
-
     const logger = ulogger({ id: userId });
-
     logger.debug("create event params: ", { params });
 
     try {
-      return await createCalendarEvent(userId, params);
-    } catch (err) {
-      logger.error("error performing create_calendar request: ", { err });
+      const event = await createCalendarEvent(userId, params);
+
+      if (!event) {
+        return {
+          error: "Event creation failed",
+          instructions:
+            "Please try creating the event again with valid parameters",
+        };
+      }
+
+      return { result: event };
+    } catch (error: any) {
+      logger.error("error performing create_calendar request: ", { error });
 
       return {
-        data: { error: "error performing update_event request" },
-        err,
+        error: error?.message,
+        instructions:
+          "try to fix by yourself or ask user if you need input from here",
       };
     }
   },

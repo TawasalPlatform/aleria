@@ -339,6 +339,18 @@ export function Header({
               <Link href="/calendar">{t.menu.calendar}</Link>
             </MenubarLabel>
           </MenubarMenu>
+          {/* todo: release mail */}
+          {/* <MenubarMenu>
+            <MenubarLabel
+              className={cn(
+                "hidden md:block",
+                pathname.startsWith("/mail") && "text-primary",
+              )}
+              asChild
+            >
+              <Link href="/mail">{t.menu.mail}</Link>
+            </MenubarLabel>
+          </MenubarMenu> */}
           <MenubarMenu>
             <MenubarLabel
               className={cn(
@@ -401,6 +413,27 @@ export function Header({
             </MenubarTrigger>
 
             <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-44">
+              <MenubarItem asChild>
+                <Link
+                  href={`/calendar`}
+                  className={cn(
+                    pathname.startsWith(`/calendar`) && "text-primary",
+                  )}
+                >
+                  {t.menu.calendar}
+                </Link>
+              </MenubarItem>
+
+              {/* todo: release mail */}
+              {/* <MenubarItem asChild>
+                <Link
+                  href={`/mail`}
+                  className={cn(pathname.startsWith(`/mail`) && "text-primary")}
+                >
+                  {t.menu.mail}
+                </Link>
+              </MenubarItem> */}
+
               <MenubarItem asChild>
                 <Link
                   href={`/notes`}

@@ -7,23 +7,23 @@
       "description": "and why aleria is executive level ai"
     },
     "context": {
-      "edit": "Edit",
-      "copyText": "Copy Text",
-      "delete": "Delete",
-      "regenerate": "Regenerate",
-      "select": "Select"
+      "edit": "edit",
+      "copyText": "copy text",
+      "delete": "delete",
+      "regenerate": "regenerate",
+      "select": "select"
     },
     "selection": {
       "selected": "{count} selected",
-      "delete": "Delete",
-      "summarize": "Summarize",
-      "forward": "Forward",
-      "selectAll": "Select all",
-      "cancel": "Cancel"
+      "delete": "delete",
+      "summarize": "summarize",
+      "forward": "forward",
+      "selectAll": "select all",
+      "cancel": "cancel"
     }
   },
   "menu": {
-    "toggleTheme": "Toggle theme",
+    "toggleTheme": "toggle theme",
     "themeLight": "light",
     "themeDark": "dark",
     "themeSystem": "system",
@@ -32,13 +32,14 @@
     "workspaces": "workspaces",
     "addNewWorkspace": "add new workspace",
     "notes": "notes",
+    "mail": "mail",
     "books": "books",
     "shared": "shared",
     "createBook": "create book",
-    "connecting": "Connecting...",
-    "settings": "Settings",
-    "devices": "Devices",
-    "logout": "Logout"
+    "connecting": "connecting...",
+    "settings": "settings",
+    "devices": "devices",
+    "logout": "logout"
   },
   "workspaces": {
     "create": {
@@ -46,13 +47,13 @@
       "withStrategy": "with strategy...",
       "button": "let's build",
       "goToPlan": "go to plan",
-      "sourcesMessage": "Add sources by drag and drop",
+      "sourcesMessage": "add sources by drag and drop",
       "sourcesTitle": "sources"
     },
     "sources": {
-      "dragTitle": "Drag sources here to add to context",
-      "selectedTitle": "Selected sources that can be used in context",
-      "selected": "Selected",
+      "dragTitle": "drag sources here to add to context",
+      "selectedTitle": "selected sources that can be used in context",
+      "selected": "selected",
       "sources": "sources"
     }
   },
@@ -77,13 +78,13 @@
     },
     "tryFeed": {
       "title": "{link} is better than just chats",
-      "titleLink": "Feed",
-      "feed": "Feed",
-      "notes": "Notes",
+      "titleLink": "feed",
+      "feed": "feed",
+      "notes": "notes",
       "justChat": "just chat",
       "searchOnline": "search online",
       "fluidInterfaceForAllActions": "fluid interface for all actions",
-      "generateImageVideo": " generate image & video",
+      "generateImageVideo": "generate image & video",
       "retrieveFromDataroom": "retrieve from dataroom",
       "calendarManagement": "calendar management",
       "tablesViewerAndEditor": "tables viewer and editor",
@@ -98,17 +99,17 @@
   },
   "actions": {
     "search": {
-      "loadingTitle": "Searching {query} online...",
-      "error": "Search action returned error"
+      "loadingTitle": "searching {query} online...",
+      "error": "search action returned error"
     },
     "email": {
-      "sendButton": "Send email",
-      "error": "Error: {error}",
-      "to": "To:"
+      "sendButton": "send email",
+      "error": "error: {error}",
+      "to": "to:"
     }
   },
   "settings": {
-    "title": "Settings",
+    "title": "settings",
     "changePassword": "change password",
     "currentPassword": "current password",
     "newPassword": "new password",
@@ -119,74 +120,73 @@
     "createButton": "let's write new story",
     "createBookButton": "create book",
     "chapters": {
-      "title": "Chapters",
-      "subtitle": "Create header to add a chapter"
+      "title": "chapters",
+      "subtitle": "create header to add a chapter"
     },
     "editor": {
-      "commandsPlaceholder": "Type '/' for commands",
-      "generate": "Generate",
-      "generateContentWithAleria": "Generate content with Aleria",
-      "media": "Media",
-      "notFound": "Not found",
-      "textNodes": "Text nodes",
+      "commandsPlaceholder": "type '/' for commands",
+      "generate": "generate",
+      "generateContentWithAleria": "generate content with aleria",
+      "media": "media",
+      "notFound": "not found",
+      "textNodes": "text nodes",
       "Paragraph": {
-        "title": "Paragraph",
-        "description": "Paragraph"
+        "title": "paragraph",
+        "description": "paragraph"
       },
       "Text": {
-        "title": "Text",
-        "description": "Start with plain text."
+        "title": "text",
+        "description": "start with plain text."
       },
       "Accordion": {
-        "title": "Accordion",
-        "description": "Create collapses"
+        "title": "accordion",
+        "description": "create collapses"
       },
       "HeadingOne": {
-        "title": "Heading 1",
-        "description": "Big section heading"
+        "title": "heading 1",
+        "description": "big section heading"
       },
       "HeadingTwo": {
-        "title": "Heading 2",
-        "description": "Medium section heading"
+        "title": "heading 2",
+        "description": "medium section heading"
       },
       "HeadingThree": {
-        "title": "Heading 3",
-        "description": "Small section heading"
+        "title": "heading 3",
+        "description": "small section heading"
       },
       "Blockquote": {
-        "title": "Blockquote",
-        "description": "Capture quote"
+        "title": "blockquote",
+        "description": "capture quote"
       },
       "Callout": {
-        "title": "Callout",
-        "description": "Make writing stand out"
+        "title": "callout",
+        "description": "make writing stand out"
       },
       "NumberedList": {
-        "title": "Numbered List",
-        "description": "Create list with numbering"
+        "title": "numbered list",
+        "description": "create list with numbering"
       },
       "BulletedList": {
-        "title": "Bulleted List",
-        "description": "Create bullet list"
+        "title": "bulleted list",
+        "description": "create bullet list"
       },
       "TodoList": {
-        "title": "Todo List",
-        "description": "Track tasks"
+        "title": "todo list",
+        "description": "track tasks"
       },
       "Link": {
-        "title": "Link",
-        "description": "Link"
+        "title": "link",
+        "description": "link"
       },
       "Image": {
-        "title": "Image",
-        "description": "Image"
+        "title": "image",
+        "description": "image"
       }
     },
     "words": "{count} words",
     "deleteBook": "delete book",
-    "deleteBookConfirm": "Do you really want to delete this book?"
+    "deleteBookConfirm": "do you really want to delete this book?"
   },
-
   "calendar": {
     "title": "calendar",
     "newEvent": "new event",

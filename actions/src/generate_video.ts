@@ -1,6 +1,12 @@
 import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
 
+type Params = {
+  prompt: string;
+};
+
+type Result = string;
+
 const useapiToken = process.env.USEAPI_TOKEN;
 const headers = { Authorization: `Bearer ${useapiToken}` };
 
@@ -8,7 +14,7 @@ const inProgress = ["created", "started", "progress"];
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export const generate_video = createAction({
+export const generate_video = createAction<Params, Result>({
   name: "generate_video",
   prompt: `Video generation. Don't use if not explicitly asked`,
 
@@ -18,16 +24,14 @@ export const generate_video = createAction({
     const { userId, params } = payload;
     const logger = ulogger({ id: userId });
 
-    async function generateVideoFromPrompt(
-      prompt: string,
-    ): Promise<{ videoURL?: string; error?: string }> {
-      async function checkJobStatus(jobid: string): Promise<{
-        videoURL?: string;
-        error?: string;
-        status?: string;
-        content?: unknown;
-        success: boolean;
-      }> {
+    async function generateVideoFromPrompt(prompt: string): Promise<{
+      videoURL?: string;
+      error?: string;
+      status?: string;
+      success?: boolean;
+      instructions?: string;
+    }> {
+      async function checkJobStatus(jobid: string) {
         const apiUrl = `https://api.useapi.net/v1/pika/jobs/?jobid=${jobid}`;
 
         try {
@@ -41,7 +45,11 @@ export const generate_video = createAction({
               const { attachments = [] } = json;
               const videoURL = attachments[0]?.url;
 
-              return { videoURL: videoURL || "URL not found", success: true };
+              return {
+                videoURL: videoURL || "URL not found",
+                success: true,
+                instructions: "",
+              };
             } else if (inProgress.includes(status)) {
               await sleep(1000);
 
@@ -51,6 +59,8 @@ export const generate_video = createAction({
               return {
                 success: false,
                 error: "Unknown status or error occurred",
+                instructions:
+                  "write a brief error message for the user, without exposing technical details",
               };
             }
           } else {
@@ -60,11 +70,17 @@ export const generate_video = createAction({
             return {
               success: false,
               error: `Failed to check job status, HTTP status: ${res.status}`,
+              instructions: "try again",
             };
           }
-        } catch (e) {
-          logger.debug(`failed to check job status: ${e}`);
-          return { success: false, error: `error checking job status: ${e}` };
+        } catch (err: any) {
+          logger.debug(`Failed to check job status: ${err}`);
+          return {
+            success: false,
+            error: `Error checking job status: ${err}`,
+            instructions:
+              "write a brief error message for the user, without exposing technical details",
+          };
         }
       }
 
@@ -81,9 +97,15 @@ export const generate_video = createAction({
         if (res.ok) {
           const { jobid } = await res.json();
 
+          logger.debug(`Job ID: ${jobid}`);
+
           if (!jobid) {
-            logger.debug("no jobId received");
-            return { error: `no jobId received` };
+            logger.debug("No job ID received");
+            return {
+              error: "No job ID received",
+              instructions:
+                "if no jobId is received, try to retry the request or provide a fallback solution, DO NOT EXPOSE technical details",
+            };
           }
 
           return checkJobStatus(jobid);
@@ -95,19 +117,36 @@ export const generate_video = createAction({
           });
 
           return {
-            error: `Failed to start video generation task. Response: ${JSON.stringify(text)}`,
+            error: `Failed to start video generation task. Response: ${JSON.stringify(
+              text,
+            )}`,
+            instructions: "try again",
           };
         }
-      } catch (e) {
-        logger.debug(`error occurred generating video: ${e}`);
-        return { error: `error occurred generating video: ${e}` };
+      } catch (err: any) {
+        logger.debug(`Error occurred generating video: ${err}`);
+        return {
+          error: `Error occurred generating video: ${err}`,
+          instructions:
+            "write a helpful message to the user suggesting a possible solution when video generation fails",
+        };
       }
     }
 
-    const { videoURL, error } = await generateVideoFromPrompt(params.prompt);
+    const { videoURL, success, error, instructions } =
+      await generateVideoFromPrompt(params.prompt);
 
-    logger.debug("video generation result: ", { videoURL, error });
+    logger.debug("Video generation result: ", { videoURL, error });
 
-    return { videoURL, error };
+    if (!success || !videoURL) {
+      return {
+        error: error || "Failed to generate video",
+        instructions: instructions || "try a different prompt",
+      };
+    } else {
+      return {
+        result: videoURL,
+      };
+    }
   },
 });

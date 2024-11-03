@@ -12,14 +12,6 @@ type Payload = {
   chatId?: string | null;
 };
 
-const kindToRoute = {
-  meeting: "calendar",
-  workspace: "workspaces",
-  dataroom: "dataroom",
-  notes: "notes",
-  books: "books",
-};
-
 export const onForwardMessages =
   (user: User, ulogger: Logger, socket: SocketClient) =>
   async (payload: Payload) => {

@@ -6,10 +6,7 @@ type Params = {
   query: string;
 };
 
-type Result = {
-  result?: string;
-  error?: string;
-};
+type Result = string;
 
 export const vision = createAction<Params, Result>({
   name: "vision",
@@ -27,11 +24,16 @@ export const vision = createAction<Params, Result>({
 
     if (!params.query) {
       return {
-        error: "error performing vision action",
-        message:
-          "add query to your request so vision action can understand what to provide",
+        error: "can't proceed without query",
         instructions:
-          "try again this action call but add query based on history",
+          "add query to your request so vision action can understand what to provide",
+      };
+    }
+
+    if (!params.images || params.images.length > 5) {
+      return {
+        error: "invalid number of images",
+        instructions: "please provide 1-5 images",
       };
     }
 
@@ -67,16 +69,17 @@ export const vision = createAction<Params, Result>({
       const data = await response.json();
       const answer = data.choices[0].message.content;
       logger.log("vision action response:", {
-        data: JSON.stringify(answer),
+        error: `${JSON.stringify(answer)}`,
       });
 
-      return answer;
+      return { result: answer };
     } catch (error: any) {
       console.error({ error, response, json: await response.json() });
 
       return {
-        error: "error performing vision action",
-        message: error.message,
+        error: error?.message,
+        instructions:
+          "write a brief error message for the user when vision action fails, DO NOT EXPOSE technical details",
       };
     }
   },

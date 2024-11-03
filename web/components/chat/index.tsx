@@ -1,9 +1,9 @@
 "use client";
 
 import { useUserEvents } from "@/app/(main)/feed/use-user";
-import { Actions } from "@/components/chat/actions";
 import { Attach } from "@/components/chat/attach";
 import { AutoTextarea } from "@/components/chat/auto-textarea";
+import { Fluid } from "@/components/chat/fluid";
 import { Hints } from "@/components/chat/hints";
 import { Message } from "@/components/chat/message";
 import { SelectPanel } from "@/components/chat/select-panel";
@@ -19,7 +19,7 @@ import logger from "@/lib/logger";
 import { useModel } from "@/lib/model-context";
 import { cn } from "@/lib/utils";
 import {
-  ChatRoleKind,
+  ChatRoles,
   Chat as ChatType,
   ExtendedMessage,
   Model,
@@ -52,7 +52,7 @@ type Props = PropsWithChildren<{
   hints?: { title: string; description: string }[];
   preview?: ReactNode;
   initialMessages: ExtendedMessage[];
-  rights: ChatRoleKind;
+  rights: ChatRoles;
 }>;
 
 const chatRoles = ["user", "assistant", "reflection"];
@@ -192,7 +192,7 @@ export function Chat({
                         return (
                           <React.Fragment key={id}>
                             {!chatRoles.includes(role) && (
-                              <Actions
+                              <Fluid
                                 content={content}
                                 name={role}
                                 id={id}

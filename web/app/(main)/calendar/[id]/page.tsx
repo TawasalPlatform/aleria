@@ -29,7 +29,7 @@ export default async function CalendarEvent({
 
   return (
     <main className="flex min-h-screen flex-col md:container md:flex-row md:gap-10">
-      <div className="sticky top-0 h-max w-full md:relative md:h-auto md:basis-1/3">
+      <div className="sticky top-0 h-max md:relative md:h-auto md:w-1/3">
         <div className="scrollbar-hide relative top-0 h-[100vh] overflow-y-auto px-4 pt-10 md:sticky md:px-0">
           {event && (
             <Meeting
@@ -43,7 +43,7 @@ export default async function CalendarEvent({
           )}
         </div>
       </div>
-      <div className="bg-background relative w-full md:basis-2/3">
+      <div className="bg-background relative md:w-2/3">
         {chat && initialMessages && (
           <SelectProvider workspaces={workspaces} chatList={chatList}>
             <Chat

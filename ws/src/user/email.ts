@@ -14,6 +14,7 @@ type Payload = {
   subject: string;
   messageId: string;
   chatId: string | null;
+  from_email?: string;
 };
 
 export const onEmail = async ({
@@ -23,6 +24,7 @@ export const onEmail = async ({
   subject,
   messageId,
   chatId,
+  from_email,
 }: Payload) => {
   const ulogger = wsLogger({ id: userId });
 

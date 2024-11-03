@@ -3,6 +3,16 @@ import invoke from "@aleria/jobs/src/invoke";
 import { chromium, devices } from "playwright-chromium";
 import TurndownService from "turndown";
 
+type Params = {
+  url: string;
+};
+
+type Result = {
+  title: string;
+  description: string;
+  content: string;
+};
+
 const turndownService = new TurndownService();
 turndownService.remove("script");
 turndownService.remove("img");
@@ -12,7 +22,7 @@ function cleanup(input: string): string {
   return input.replaceAll(/\n\s+/g, "\n").replaceAll(/\n+/g, "\n");
 }
 
-export const load_url = createAction({
+export const load_url = createAction<Params, Result>({
   name: "load_url",
   prompt: "Load page content by url",
 
@@ -60,11 +70,15 @@ export const load_url = createAction({
 
       const markdown = cleanup(turndownService.turndown(content));
 
-      return { title, description, content: markdown };
-    } catch (err) {
-      console.debug("Error loading url: ", { err });
+      return { result: { title, description, content: markdown } };
+    } catch (error: any) {
+      console.debug("Error loading url: ", { error });
 
-      return { error: "Error loading url" };
+      return {
+        error: error?.message,
+        instructions:
+          "write a brief error message for the user, DO NOT EXPOSE technical details",
+      };
     } finally {
       const response = invoke.summarizeLoadUrl({ messageId: actionMessageId });
       console.debug("summarize load url result: ", response);

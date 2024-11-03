@@ -58,7 +58,6 @@ export function Dataroom({ docList, chat, user }: Props) {
 
   const filteredDocs = () => {
     const search = params.get("search")?.toLowerCase();
-
     if (search) {
       return folderContent.filter(({ name }) =>
         name?.toLowerCase()?.includes(search),

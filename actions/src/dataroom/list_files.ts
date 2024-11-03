@@ -1,8 +1,17 @@
 import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
-import { getAppDocs, getUserDocList } from "@aleria/db";
+import {
+  getAppDocs,
+  getUserDocList,
+  StrippedDoc,
+  StrippedDocWithoutPath,
+} from "@aleria/db";
 
-export const list_files = createAction({
+type Params = {};
+
+type Result = StrippedDoc[] | StrippedDocWithoutPath[];
+
+export const list_files = createAction<Params, Result>({
   name: "list_files",
   prompt: `Use this function to list all files of user`,
 
@@ -15,14 +24,17 @@ export const list_files = createAction({
     logger.debug(`list files payload:`, { payload });
 
     try {
-      const data = chatId
+      const result = chatId
         ? await getAppDocs(chatId)
         : await getUserDocList(userId);
 
-      return { data };
-    } catch (err) {
-      logger.debug("list files error: ", { err });
-      return { error: "List files errored" };
+      return { result };
+    } catch (error: any) {
+      logger.debug("list files error: ", { error });
+      return {
+        error,
+        instructions: `try to fix this error ${error?.message} and retrieve file list again`,
+      };
     }
   },
 });

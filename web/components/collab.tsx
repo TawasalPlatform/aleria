@@ -21,7 +21,7 @@ import { useTranslations } from "@/i18n/provider";
 import { revalidate } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { copyToClipboard } from "@/lib/utils";
-import { Chat, ChatKind, ChatRoleKind, ChatUser } from "@aleria/db";
+import { Chat, ChatKind, ChatRoles, ChatUser } from "@aleria/db";
 import { Copy, RefreshCw } from "lucide-react";
 import { User } from "next-auth";
 import { PropsWithChildren, useEffect } from "react";
@@ -88,7 +88,7 @@ export function Collab({
             onValueChange={async (value) =>
               await generateInviteToken({
                 chatId: chat.id,
-                role: value as ChatRoleKind,
+                role: value as ChatRoles,
               })
             }
             defaultValue="chat"
@@ -151,7 +151,7 @@ export function Collab({
                   </div>
                 </div>
                 <Select
-                  onValueChange={async (value: ChatRoleKind) =>
+                  onValueChange={async (value: ChatRoles) =>
                     await setChatUserRole({
                       chatId: chat.id,
                       role: value,

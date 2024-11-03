@@ -21,7 +21,9 @@
     ],
     "paths": {
       "@/*": ["./*"]
-    }
+    },
+    "disableSourceOfProjectReferenceRedirect": true,
+    "disableReferencedProjectLoad": true
   },
   "include": [
     "next-env.d.ts",

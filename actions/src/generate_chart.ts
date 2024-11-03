@@ -4,6 +4,16 @@ import { ulogger } from "@aleria/actions/src/utils/logger";
 import { Message } from "@aleria/db";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 
+type Params = {
+  data: string;
+  request: string;
+};
+
+type Result = {
+  data?: any;
+  series?: any[];
+};
+
 const chartTypes = ["bar", "pie", "line", "area", "scatter"];
 
 export const example = {
@@ -182,7 +192,7 @@ const system = `Instructions:
   }
 `;
 
-export const generate_chart = createAction({
+export const generate_chart = createAction<Params, Result>({
   name: "generate_chart",
   prompt: `Generate chart`,
 
@@ -201,7 +211,11 @@ export const generate_chart = createAction({
     async function generateChart(retryCount = 0, err?: string) {
       if (retryCount >= maxRetries) {
         logger.error("Maximum number of retries reached");
-        return { error: "Failed to generate chart after multiple attempts" };
+
+        return {
+          error: "Failed to generate chart after multiple attempts",
+          instructions: "say to user to try later or with different data",
+        };
       }
 
       const history = [
@@ -239,8 +253,10 @@ export const generate_chart = createAction({
         logger.debug(`generated chart: ${chart}`);
 
         return {
-          data,
-          series: validatedSeries,
+          result: {
+            data,
+            series: validatedSeries,
+          },
           instructions:
             "dont present chart as image, it is already rendered in interface. also don't repeat yourself in presenting data if it is already in history",
         };

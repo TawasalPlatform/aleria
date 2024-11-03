@@ -1,6 +1,6 @@
 import { chats, db, docs } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
-import { createEmbeddings } from "@aleria/jobs/src/create-embeddings";
+import { createDocsEmbeddings } from "@aleria/jobs/src/create-docs-embeddings";
 import { parseableExtensions } from "@aleria/jobs/src/lib/parseable-extensions";
 import { parseFile } from "@aleria/jobs/src/parse-file-by-ext";
 import { client } from "@aleria/jobs/src/trigger";
@@ -19,16 +19,25 @@ export const ingestFile = client.defineJob({
     schema: z.object({
       userId: z.string(),
       chatId: z.string().nullable(),
-
       name: z.string(),
       filePath: z.string(),
       etag: z.string(),
       versionId: z.string().nullable(),
       kind: z.string(),
+      parentDocId: z.string().nullable().optional(),
     }),
   }),
   run: async (payload, io, ctx) => {
-    const { userId, chatId, name, filePath, etag, versionId, kind } = payload;
+    const {
+      userId,
+      chatId,
+      name,
+      filePath,
+      etag,
+      versionId,
+      kind,
+      parentDocId,
+    } = payload;
 
     const ext = path.parse(payload.filePath).ext.toLowerCase();
     await io.logger.debug("payload & ext", { payload, ext });
@@ -91,6 +100,7 @@ export const ingestFile = client.defineJob({
           name,
           userId,
           link: filePath,
+          parentDocId: parentDocId || null,
         })
         .onConflictDoNothing()
         .returning({ id: docs.id });
@@ -209,7 +219,7 @@ export const ingestFile = client.defineJob({
 
       await Promise.all(
         triggerBatch.map(async (batch, index) => {
-          await createEmbeddings.batchInvokeAndWaitForCompletion(
+          await createDocsEmbeddings.batchInvokeAndWaitForCompletion(
             `batch #${index} of file ${name} create embedding`,
             batch,
           );

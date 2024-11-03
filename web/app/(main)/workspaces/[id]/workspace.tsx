@@ -3,7 +3,7 @@
 import { Plan } from "@/app/(main)/workspaces/[id]/plan";
 import { type Workspace as WorkspaceType } from "@/types/common";
 import {
-  ChatRoleKind,
+  ChatRoles,
   Chat as ChatType,
   ExtendedMessage,
   Step,
@@ -47,7 +47,7 @@ export function Workspace({
   workspace: WorkspaceType & { steps: Step[] };
   sources: StrippedDoc[];
   user: User;
-  chat: ChatType & { rights: ChatRoleKind };
+  chat: ChatType & { rights: ChatRoles };
   messages: ExtendedMessage[];
   workspaces?: WorkspaceType[];
   chatList?: ChatType[];

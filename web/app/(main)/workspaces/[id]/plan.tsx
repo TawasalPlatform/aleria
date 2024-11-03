@@ -16,12 +16,13 @@ import { useModel } from "@/lib/model-context";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
 import { Workspace } from "@/types/common";
-import { GeneratedStep, Step, StrippedDoc } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
-import { Check, Loader2, Plus, RefreshCcw } from "lucide-react";
 import { parse } from "partial-json";
 import { useEffect, useState } from "react";
 import { transformToHierarchy } from "../../dataroom/utils";
+
+import { Step, StrippedDoc, type GeneratedStep } from "@aleria/db";
+import { Check, Loader2, Plus, RefreshCcw } from "lucide-react";
 
 export function Plan({
   workspace,

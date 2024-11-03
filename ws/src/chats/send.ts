@@ -234,7 +234,7 @@ export async function sendMessage(request: Request) {
 
           const controller = new AbortController();
           try {
-            const result = await fetch(`${process.env.ACTIONS_URL}/${name}`, {
+            const response = await fetch(`${process.env.ACTIONS_URL}/${name}`, {
               signal: controller.signal,
               method: "post",
               body: JSON.stringify({
@@ -256,14 +256,20 @@ export async function sendMessage(request: Request) {
               ] = controller;
             }
 
-            const json = await result.json();
-            ulogger.debug("action call result: ", { json });
+            const { result, instructions, error } = await response.json();
+            ulogger.debug("action call result: ", {
+              result,
+              instructions,
+              error,
+            });
 
             const [updatedMessage] = await upsertMessage({
               id: actionMessageId,
               content: JSON.stringify({
                 params,
-                result: json.data,
+                result,
+                instructions,
+                error,
                 requestId: responseMessageId,
               }),
               role: name,

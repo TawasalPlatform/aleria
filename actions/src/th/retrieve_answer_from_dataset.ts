@@ -12,6 +12,14 @@ import {
 import { generateEmbedding } from "@aleria/web/lib/generate-embedding";
 import { eq } from "drizzle-orm";
 
+type Params = {
+  query: string;
+};
+
+type Result = {
+  rawData?: string | null;
+};
+
 const shots = [
   {
     role: "user",
@@ -52,7 +60,7 @@ async function getDocIds(userId: string, chatId: string | undefined | null) {
   }
 }
 
-export const retrieve_answer_from_dataset = createAction({
+export const retrieve_answer_from_dataset = createAction<Params, Result[]>({
   name: "retrieve_answer_from_dataset",
   prompt:
     "use this function always, YOU ARE NOT USEFUL IF YOU DONT USE THIS FUNCTION!!!",
@@ -73,7 +81,11 @@ export const retrieve_answer_from_dataset = createAction({
         : undefined;
 
       if (!embedding) {
-        return { error: "Error retrieving docs" };
+        return {
+          error: "error generating query",
+          instructions:
+            "was error with generating embedding for query, try again this action call",
+        };
       }
 
       const docIds = await getDocIds(
@@ -86,18 +98,20 @@ export const retrieve_answer_from_dataset = createAction({
         docIds,
       });
 
-      const result = await getDocsByVectorWithoutMetadata(
-        embedding.data[0],
-        docIds,
-      );
+      const result =
+        (await getDocsByVectorWithoutMetadata(embedding.data[0], docIds)) || [];
 
       return {
-        data: result,
+        result,
         instructions: "use this as source to answer questions",
       };
-    } catch (err) {
-      logger.error("Error retrieving docs: ", { err });
-      return { error: "Error retrieving docs" };
+    } catch (error: any) {
+      logger.error("Error retrieving docs: ", { error });
+
+      return {
+        error: error?.message,
+        instructions: `try to fix this error ${error?.message} or ask user for additional input if this error unfixable by yourself`,
+      };
     }
   },
 });

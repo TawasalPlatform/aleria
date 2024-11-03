@@ -4,6 +4,19 @@ import { ulogger } from "@aleria/actions/src/utils/logger";
 import { Source } from "@aleria/web/types/common";
 import { getJson } from "serpapi";
 
+type Params = {
+  query: string;
+};
+
+type Result = {
+  news_results?: any[];
+  organic?: {
+    title: string;
+    link: string;
+    snippet: string;
+  }[];
+};
+
 const shots = [
   {
     role: "user",
@@ -18,7 +31,7 @@ const shots = [
   },
 ] as Shot[];
 
-export const search = createAction({
+export const search = createAction<Params, Result>({
   name: "search",
   prompt: "Online search",
 
@@ -59,21 +72,26 @@ export const search = createAction({
           tbm: "nws",
         });
 
-        result["news_results"] = res.news_results;
+        result.news_results = res.news_results;
       }
 
-      result["organic"] = response?.organic_results?.map(
+      result.organic = response?.organic_results?.map(
         ({ title, link, snippet }: Source) => ({
           title,
           link,
           snippet,
         }),
       );
-      return result;
-    } catch (err) {
-      logger.debug("search online error: ", { err });
 
-      return { error: "Search online errored" };
+      return { result };
+    } catch (error: any) {
+      logger.debug("search online error: ", { error });
+
+      return {
+        error: error?.message,
+        instructions:
+          "write a brief error message for the user when online search fails, DO NOT EXPOSE technical details",
+      };
     }
   },
 });

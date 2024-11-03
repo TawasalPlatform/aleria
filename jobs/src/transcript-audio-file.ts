@@ -6,7 +6,7 @@ import { getObjectByName } from "@aleria/upload/src/minio";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { chunk } from "lodash";
 import z from "zod";
-import { createEmbeddings } from "./create-embeddings";
+import { createDocsEmbeddings } from "./create-docs-embeddings";
 import { combineSegments, formatSeconds } from "./utils";
 
 export interface CombinedSegment {
@@ -151,7 +151,7 @@ export const transcriptAudio = client.defineJob({
     await io.runTask(`generate embedding`, async () => {
       await Promise.all(
         triggerBatch.map(async (batch, index) => {
-          await createEmbeddings.batchInvokeAndWaitForCompletion(
+          await createDocsEmbeddings.batchInvokeAndWaitForCompletion(
             `batch #${index} of chunks ${event?.title} create embedding`,
             batch,
           );

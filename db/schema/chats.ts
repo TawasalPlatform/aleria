@@ -1,25 +1,11 @@
 import { relations, sql } from "drizzle-orm";
-import {
-  boolean,
-  pgEnum,
-  pgTable,
-  text,
-  timestamp,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { boolean, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
 
+import { ChatKind } from "../types";
 import { docsToChats } from "./docs";
 import { messages } from "./messages";
 import { users, usersToChats } from "./users";
-
-export const chatKind = pgEnum("chat_kind", [
-  "dataroom",
-  "meeting",
-  "workspace",
-  "notes",
-  "books",
-]);
 
 export const chats = pgTable("chats", {
   id: text("id")
@@ -35,7 +21,7 @@ export const chats = pgTable("chats", {
     .$onUpdate(() => sql`CURRENT_TIMESTAMP`),
 
   name: text("name"),
-  kind: chatKind("chat_kind"),
+  kind: text("chat_kind").$type<ChatKind>(),
   isPinned: boolean("is_pinned").default(false),
   inviteToken: text("invite_token"),
 

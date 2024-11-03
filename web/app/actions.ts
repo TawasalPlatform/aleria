@@ -6,7 +6,7 @@ import logger from "@/lib/logger";
 import {
   Chat,
   ChatKind,
-  ChatRoleKind,
+  ChatRoles,
   chats,
   ChatUser,
   db,
@@ -19,6 +19,7 @@ import {
   usersToChats,
   UserWithRoles,
 } from "@aleria/db";
+
 import { and, desc, eq } from "drizzle-orm";
 import { sign } from "hono/jwt";
 import { sortBy } from "lodash";
@@ -112,10 +113,11 @@ export async function updateSettings(settings: Partial<UserSettings>) {
     throw error;
   }
 }
+export type boba = Chat & { rights: ChatRoles; usersToChats: ChatUser[] };
 
 export async function getChat(
   id: string,
-): Promise<Chat & { rights: ChatRoleKind; usersToChats: ChatUser[] }> {
+): Promise<Chat & { rights: ChatRoles; usersToChats: ChatUser[] }> {
   const user = await getMe();
 
   try {
@@ -240,7 +242,7 @@ export async function setChatUserRole({
 }: {
   userId: string;
   chatId: string;
-  role: ChatRoleKind;
+  role: ChatRoles;
 }) {
   const chat = await getChat(chatId);
 
@@ -259,7 +261,7 @@ export async function generateInviteToken({
   role,
 }: {
   chatId: string;
-  role: ChatRoleKind;
+  role: ChatRoles;
 }) {
   const user = await getMe();
 

@@ -1,6 +1,6 @@
 "use client";
-import { TopStories } from "@/app/(main)/actions/search-source";
-import { Streaming } from "@/app/(main)/actions/stream";
+import { TopStories } from "@/app/(main)/fluid/search";
+import { Streaming } from "@/app/(main)/fluid/stream";
 import { Sources } from "@/app/(main)/workspaces/sources/[id]/sources";
 import { Collab } from "@/components/collab";
 import { HeaderTitle } from "@/components/header-title";

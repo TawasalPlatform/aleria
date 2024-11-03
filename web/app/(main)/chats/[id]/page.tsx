@@ -7,6 +7,7 @@ export const kindToRoute = {
   dataroom: "dataroom",
   notes: "notes",
   books: "books",
+  mail: "mail",
 };
 
 export default async function ChatPage({ params }: { params: { id: string } }) {

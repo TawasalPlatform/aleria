@@ -5,16 +5,12 @@ type Params = {
   query: string;
 };
 
-type Result = {
-  result?: string;
-  error?: string;
-};
+type Result = string;
 
 export const wolfram = createAction<Params, Result>({
   name: "wolfram",
   prompt:
     "For any and every math, science or chemistry questions. Use when you encounter any numbers or equations",
-
   schema: {
     query: "query",
   },
@@ -35,10 +31,14 @@ export const wolfram = createAction<Params, Result>({
         logger.debug(`wolfram result: `, { text });
 
         return { result: text };
-      } catch (err) {
-        logger.error("Error performing wolfram alpha request: ", { err });
+      } catch (error: any) {
+        logger.error("Error performing wolfram alpha request: ", { error });
 
-        return { error: "Error performing wolfram alpha request" };
+        return {
+          error: error?.message,
+          instructions:
+            "write a brief error message for the user when wolfram alpha request fails, DO NOT EXPOSE technical details",
+        };
       }
     };
 

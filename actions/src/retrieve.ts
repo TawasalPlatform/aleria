@@ -12,6 +12,19 @@ import {
 import { generateEmbedding } from "@aleria/web/lib/generate-embedding";
 import { eq } from "drizzle-orm";
 
+type Params = {
+  query: string;
+};
+
+type Result = {
+  message: string;
+  files: {
+    name: string | null;
+    rawData: string | null;
+    path: string;
+  }[];
+};
+
 const shots = [
   {
     role: "user",
@@ -53,7 +66,7 @@ export async function getDocIds(
   }
 }
 
-export const retrieve = createAction({
+export const retrieve = createAction<Params, Result>({
   name: "retrieve",
   prompt:
     "Use this function if user asks anything about contents in files or documents, this is function of search in them",
@@ -74,7 +87,7 @@ export const retrieve = createAction({
         : undefined;
 
       if (!embedding) {
-        return { error: "Error retrieving docs" };
+        return { error: "Error retrieving docs", instructions: "" };
       }
 
       const docIds = await getDocIds(userId, chatId);
@@ -84,12 +97,26 @@ export const retrieve = createAction({
         docIds,
       });
 
-      const result = await getDocsByVector(embedding.data[0], docIds);
+      const documents =
+        (await getDocsByVector(embedding.data[0], docIds)) || [];
 
-      return { data: result };
-    } catch (err) {
-      logger.error("Error retrieving docs: ", { err });
-      return { error: "Error retrieving docs" };
+      return {
+        result: {
+          message: `Retrieved ${documents.length} files matching "${params.query}"`,
+          files: documents.map((doc) => ({
+            name: doc.name,
+            path: doc.path,
+            rawData: doc.rawData,
+          })),
+        },
+      };
+    } catch (error: any) {
+      logger.error("Error retrieving docs: ", { error });
+
+      return {
+        error: error?.message,
+        instructions: `try modifying your search query "${params.query}" to find relevant documents`,
+      };
     }
   },
 });

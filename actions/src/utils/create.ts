@@ -6,6 +6,20 @@ export type Shot = {
   content: string;
 };
 
+export type Action<Params = never, Result = never> = (payload: {
+  userId: string;
+  chatId?: string;
+  actionMessageId: string;
+  model: Model;
+  params: Params;
+}) => Promise<
+  | { result: Result; instructions?: string }
+  | {
+      error: string;
+      instructions: string;
+    }
+>;
+
 type Serialized<T> = {
   [P in keyof T]: T[P] extends Date
     ? string
@@ -19,26 +33,14 @@ type Serialized<T> = {
 type SerializedArray<T extends Array<any>> =
   T extends Array<infer U> ? Serialized<U>[] : never;
 
-export function createAction<Params, Result>({
+export function createAction<Params = never, Result = never>({
   name,
   prompt,
   action,
   schema,
   shots,
 }: {
-  action: (body: {
-    userId: string;
-    chatId?: string;
-    actionMessageId: string;
-    model: Model;
-    params: Params;
-  }) => Promise<
-    | Result
-    | {
-        data: { error: string };
-        err: any;
-      }
-  >;
+  action: Action<Params, Result>;
   name: string;
   prompt: string;
   shots?: Shot[];

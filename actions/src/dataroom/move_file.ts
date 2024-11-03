@@ -4,7 +4,17 @@ import { db, docs, moveDoc } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { eq } from "drizzle-orm";
 
-export const move_file = createAction({
+type Params = {
+  fileName: string;
+  target: string;
+};
+
+type Result = {
+  message: string;
+  movedIds?: string[];
+};
+
+export const move_file = createAction<Params, Result>({
   name: "move_file",
   prompt: `Use this function to move file inside dataroom`,
 
@@ -25,7 +35,10 @@ export const move_file = createAction({
       logger.debug("docs: ", docIds);
 
       if (docIds.length === 0) {
-        return { result: "Couldn't find such file" };
+        return {
+          error: "Couldn't find such file",
+          instructions: "verify the file name and try again",
+        };
       }
 
       const targetDir = await db.query.docs.findFirst({
@@ -33,7 +46,10 @@ export const move_file = createAction({
       });
 
       if (!targetDir) {
-        return { result: "Couldn't find target directory" };
+        return {
+          error: "Couldn't find target directory",
+          instructions: "verify the target directory name and try again",
+        };
       }
 
       logger.debug("target directory: ", { targetDir });
@@ -54,11 +70,17 @@ export const move_file = createAction({
       );
 
       return {
-        result: "Success",
+        result: {
+          message: "Success",
+          movedIds: docIds.map((doc) => doc.id),
+        },
       };
-    } catch (err) {
-      logger.debug("error moving file: ", { err });
-      return { error: "Error moving file" };
+    } catch (error: any) {
+      logger.debug("error moving file: ", { error });
+      return {
+        error,
+        instructions: `try to fix this error ${error?.message} and move files again`,
+      };
     }
   },
 });

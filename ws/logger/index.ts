@@ -1,4 +1,5 @@
-import { insert } from "./actions";
+// import { insert } from "./actions";
+// ep: i deleted this shit because im tired of this fuckery
 import type { Level, User } from "./types";
 
 const log = (
@@ -10,14 +11,14 @@ const log = (
 ) => {
   console[level](`[${domain}] [${level}]: ${message}`, args);
 
-  insert(
-    {
-      message,
-      domain,
-      extra: { level, args },
-    },
-    user,
-  );
+  // insert(
+  //   {
+  //     message,
+  //     domain,
+  //     extra: { level, args },
+  //   },
+  //   user,
+  // );
 };
 
 export const createLogger = (domain: string, user?: User) => {

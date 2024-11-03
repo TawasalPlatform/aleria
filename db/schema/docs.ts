@@ -1,7 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import {
   boolean,
-  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -9,21 +8,11 @@ import {
   uuid,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
-import { vector } from "pgvector/drizzle-orm";
-
 import { nanoid } from "nanoid";
-
+import { vector } from "pgvector/drizzle-orm";
+import { DocKind } from "../types";
 import { chats } from "./chats";
 import { users } from "./users";
-
-export const docKind = pgEnum("kind", [
-  "file",
-  "folder",
-  "chunk",
-  "url",
-  "sqltable",
-  "sqlconnection",
-]);
 
 export const docs = pgTable("docs", {
   id: text("id")
@@ -39,7 +28,7 @@ export const docs = pgTable("docs", {
     .$onUpdate(() => sql`CURRENT_TIMESTAMP`),
 
   name: text("name"),
-  kind: docKind("kind"),
+  kind: text("kind").$type<DocKind>(),
   etag: text("etag"),
   versionId: text("version_id"),
   runId: text("run_id"),
@@ -62,6 +51,10 @@ export const docsRelations = relations(docs, ({ many, one }) => ({
     fields: [docs.userId],
     references: [users.id],
   }),
+  attachment: one(docs, {
+    fields: [docs.id],
+    references: [docs.parentDocId],
+  }),
 }));
 
 export const docsToChats = pgTable(
@@ -78,3 +71,14 @@ export const docsToChats = pgTable(
     pk: primaryKey({ columns: [t.docId, t.chatId] }),
   }),
 );
+
+export const docsToChatsRelations = relations(docsToChats, ({ one }) => ({
+  doc: one(docs, {
+    fields: [docsToChats.docId],
+    references: [docs.id],
+  }),
+  chat: one(chats, {
+    fields: [docsToChats.chatId],
+    references: [chats.id],
+  }),
+}));

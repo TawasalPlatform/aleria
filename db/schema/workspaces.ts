@@ -3,7 +3,6 @@ import {
   boolean,
   integer,
   jsonb,
-  pgEnum,
   pgTable,
   text,
   timestamp,
@@ -11,17 +10,9 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { nanoid } from "nanoid";
-import { type GeneratedStep } from "../types";
+import { WorkspaceStatus, type GeneratedStep } from "../types";
 import { chats } from "./chats";
 import { users } from "./users";
-
-export const workspaceStatus = pgEnum("status", [
-  "pending",
-  "planning",
-  "completed",
-  "failed",
-  "executing",
-]);
 
 export const workspaces = pgTable("workspaces", {
   id: text("id")
@@ -46,7 +37,7 @@ export const workspaces = pgTable("workspaces", {
   name: text("name").notNull(),
   prompt: text("prompt"),
   result: text("result"),
-  status: workspaceStatus("status").default("pending"),
+  status: text("status").$type<WorkspaceStatus>().default("pending"),
 
   strategyId: text("strategy_id"),
   public: boolean("public").default(false),

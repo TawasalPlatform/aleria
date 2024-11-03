@@ -2,10 +2,7 @@ import {
   attendees,
   books,
   calendars,
-  chatKind,
-  chatRoles,
   chats,
-  docKind,
   docs,
   events,
   messages,
@@ -15,11 +12,16 @@ import {
   userSettings,
   usersToChats,
   workspaces,
-  workspaceStatus,
   workspaceStrategies,
 } from "./schema";
 
-export type Menu = "workspaces" | "dataroom" | "calendar" | "notes" | "books";
+export type Menu =
+  | "workspaces"
+  | "dataroom"
+  | "calendar"
+  | "notes"
+  | "books"
+  | "mail";
 
 export type User = Omit<typeof users.$inferSelect, "password">;
 export type UserSettings = typeof userSettings.$inferSelect;
@@ -28,12 +30,40 @@ export type UserWithRoles = User & {
   roles: string[];
 };
 
+export type ChatKind =
+  | "dataroom"
+  | "meeting"
+  | "workspace"
+  | "notes"
+  | "books"
+  | "mail";
+
+export type DocKind =
+  | "file"
+  | "folder"
+  | "chunk"
+  | "url"
+  | "email_attachment"
+  | "sqltable"
+  | "sqlconnection";
+
+export type UserRoles = "whitelisted" | "owner" | "member";
+
+export type ChatRoles = "read" | "chat";
+
+export type WorkspaceStatus =
+  | "pending"
+  | "planning"
+  | "completed"
+  | "failed"
+  | "executing";
+
 export type ChatUser = typeof usersToChats.$inferSelect & {
   user: Pick<User, "email">;
 };
 export type Chat = typeof chats.$inferSelect & {
   usersToChats?: ChatUser[];
-  rights?: ChatRoleKind;
+  rights?: ChatRoles;
 };
 
 export type Role = "system" | "user" | "assistant" | "tool";
@@ -76,11 +106,8 @@ export type StrippedDoc = Omit<
   Doc,
   "embedding" | "rawData" | "link" | "archived"
 >;
-
-export type ChatRoleKind = (typeof chatRoles.enumValues)[number];
-export type DocKind = (typeof docKind.enumValues)[number];
-export type ChatKind = (typeof chatKind.enumValues)[number];
-export type WorkspaceStatus = (typeof workspaceStatus.enumValues)[number];
+export type StrippedDocWithoutPath = Omit<StrippedDoc, "filePath">;
+export type DocWithoutEmbedding = Omit<Doc, "embedding">;
 
 // fix: remove last shit
 export type Model = "aleria" | "llama" | "qwen2_5" | "aleria_th";

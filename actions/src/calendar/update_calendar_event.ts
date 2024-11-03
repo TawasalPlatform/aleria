@@ -28,7 +28,12 @@ type Params = typeof events.$inferInsert & {
   eventId: string;
 };
 
-export const update_calendar_event = createAction<Params, unknown>({
+type Result = {
+  message: string;
+  updatedEventId: string;
+};
+
+export const update_calendar_event = createAction<Params, Result>({
   name: "update_calendar_event",
   prompt: `Update current event info in user calendar. You can update one or multiple fields. Do not duplicate info for update. Event id must be always provided`,
 
@@ -89,12 +94,19 @@ export const update_calendar_event = createAction<Params, unknown>({
 
       await updateCalendarEvent(params.eventId, params);
 
-      return { message: "Event successfully updated" };
-    } catch (err) {
-      logger.error("error performing event_update request: ", { err });
+      return {
+        result: {
+          message: "Event successfully updated",
+          updatedEventId: params.eventId,
+        },
+      };
+    } catch (error: any) {
+      logger.error("error performing event_update request: ", { error });
 
       return {
-        data: { error: "error performing update_event request: ", err },
+        error: error?.message,
+        instructions:
+          "failed to update event. please verify the event ID and try again.",
       };
     }
   },

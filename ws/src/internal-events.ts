@@ -21,6 +21,7 @@ import { onChatDeleted } from "@aleria/ws/src/chats/delete";
 import { onChatRepinned } from "@aleria/ws/src/chats/repinned";
 import { onSummarized } from "@aleria/ws/src/dataroom/summarized";
 import { onUploaded } from "@aleria/ws/src/dataroom/uploaded";
+import { onMeetingSummarized } from "@aleria/ws/src/meeting/summarized";
 import { onExpand } from "@aleria/ws/src/messages/expand";
 import { onShrink } from "@aleria/ws/src/messages/shrink";
 import { onDownload } from "@aleria/ws/src/user/download";
@@ -29,7 +30,6 @@ import { onJoined } from "@aleria/ws/src/user/joined";
 import { onNewMember } from "@aleria/ws/src/user/new-member";
 import { onCompleted } from "@aleria/ws/src/workspaces/completed";
 import { onPlanAndExecute } from "@aleria/ws/src/workspaces/plan";
-import { onMeetingSummarized } from "@aleria/ws/src/meeting/summarized";
 
 // internal listeners
 emitter.on("dataroom_uploaded", onUploaded);

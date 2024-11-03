@@ -66,11 +66,11 @@ app.post("/:action", async (c) => {
 
   if (action in actions) {
     try {
-      const result = await actions[action as Action].run(body);
+      const response = await actions[action as Action].run(body);
 
-      logger.debug(`get /${action} result: `, { result });
+      logger.debug(`get /${action} response: `, response);
 
-      return c.json({ result: "ok", data: result });
+      return c.json(response);
     } catch (err) {
       logger.error(`error performing ${action} request: `, { err });
 
@@ -79,7 +79,7 @@ app.post("/:action", async (c) => {
   } else {
     logger.error(`action ${action} does not exist`);
 
-    return c.json({ message: `action ${action} doesn't exist` }, 400);
+    return c.json({ error: `action ${action} doesn't exist` }, 400);
   }
 });
 

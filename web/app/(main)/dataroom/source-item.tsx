@@ -158,6 +158,7 @@ function File({ node, chatId, userId, preview, active }: Props) {
                         <RefreshCw size={14} />
                       </Button>
                     )}
+
                     <Button
                       size="icon"
                       variant="ghost"
@@ -453,6 +454,7 @@ export function SourceItem({ node, chatId, userId, preview, active }: Props) {
     case "url":
     case "sqltable":
     case "sqlconnection":
+    case "email_attachment":
       return (
         <File
           node={node}

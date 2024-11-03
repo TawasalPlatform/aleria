@@ -2,6 +2,7 @@ import { getActionsSystemPrompt } from "@aleria/actions/src";
 import { getBooksActionPrompt } from "@aleria/actions/src/books";
 import { getCalendarActionsPrompt } from "@aleria/actions/src/calendar";
 import { getDataroomActionsPrompt } from "@aleria/actions/src/dataroom";
+import { getMailActionsPrompt } from "@aleria/actions/src/mail";
 import { getNotesActionPrompt } from "@aleria/actions/src/notes";
 import { getSystemPrompt } from "@aleria/actions/src/system";
 import { getThActionsPrompt } from "@aleria/actions/src/th";
@@ -29,6 +30,7 @@ const appsActionsPrompts = {
   workspace: getWorkspaceActionPrompt,
   notes: getNotesActionPrompt,
   books: getBooksActionPrompt,
+  mail: getMailActionsPrompt,
   default: getActionsSystemPrompt,
 };
 

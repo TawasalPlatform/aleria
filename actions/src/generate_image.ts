@@ -1,6 +1,12 @@
 import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
 
+type Params = {
+  prompt: string;
+};
+
+type Result = string;
+
 const useapiToken = process.env.USEAPI_TOKEN;
 const headers = { Authorization: `Bearer ${useapiToken}` };
 
@@ -8,7 +14,7 @@ const inProgress = ["created", "started", "progress"];
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export const generate_image = createAction({
+export const generate_image = createAction<Params, Result>({
   name: "generate_image",
   prompt: `Image generation. Don't use if not explicitly asked`,
 
@@ -18,16 +24,14 @@ export const generate_image = createAction({
     const { userId, params } = payload;
     const logger = ulogger({ id: userId });
 
-    async function generateImageFromPrompt(
-      prompt: string,
-    ): Promise<{ imageURL?: string; error?: string }> {
-      async function checkJobStatus(jobid: string): Promise<{
-        imageURL?: string;
-        error?: string;
-        status?: string;
-        content?: unknown;
-        success: boolean;
-      }> {
+    async function generateImageFromPrompt(prompt: string): Promise<{
+      imageURL?: string;
+      error?: string;
+      status?: string;
+      success?: boolean;
+      instructions?: string;
+    }> {
+      async function checkJobStatus(jobid: string) {
         const apiUrl = `https://api.useapi.net/v2/jobs/?jobid=${jobid}`;
 
         try {
@@ -41,7 +45,11 @@ export const generate_image = createAction({
               const { attachments = [] } = json;
               const imageURL = attachments[0]?.url;
 
-              return { imageURL: imageURL || "URL not found", success: true };
+              return {
+                imageURL: imageURL || "URL not found",
+                success: true,
+                instructions: "",
+              };
             } else if (inProgress.includes(status)) {
               await sleep(1000);
 
@@ -50,21 +58,27 @@ export const generate_image = createAction({
               logger.debug("Unknown status or error occurred");
               return {
                 success: false,
-                error: "Unknown status or error occurred",
+                error: "unknown status or error occurred",
+                instructions: "",
               };
             }
           } else {
             logger.debug(
-              `Failed to check job status, HTTP status: ${res.status}`,
+              `failed to check job status, HTTP status: ${res.status}`,
             );
             return {
               success: false,
-              error: `Failed to check job status, HTTP status: ${res.status}`,
+              error: `failed to check job status, HTTP status: ${res.status}`,
+              instructions: "",
             };
           }
-        } catch (e) {
-          logger.debug(`error checking job status: ${e}`);
-          return { success: false, error: `error checking job status: ${e}` };
+        } catch (err: any) {
+          logger.debug(`error checking job status: ${err}`);
+          return {
+            success: false,
+            error: `error checking job status: ${err}`,
+            instructions: "",
+          };
         }
       }
 
@@ -85,32 +99,54 @@ export const generate_image = createAction({
 
           if (!jobid) {
             logger.debug("no jobId received");
-            return { error: "no jobId received" };
+            return {
+              error: "no jobId received",
+              instructions:
+                "if no jobId is received, try to retry the request or provide a fallback solution, DO NOT EXPOSE technical details",
+            };
           }
 
           return checkJobStatus(jobid);
         } else {
           const text = await res.text();
 
-          logger.debug("Failed to start image generation task. Response: ", {
+          logger.debug("failed to start image generation task. response: ", {
             text,
           });
 
           return {
-            error: `Failed to start image generation task. Response: ${JSON.stringify(text)}`,
+            error: `failed to start image generation task. response: ${JSON.stringify(text)}`,
+            instructions: "try again",
           };
         }
-      } catch (e) {
-        logger.debug(`error occurred generating image: ${e}`);
+      } catch (err: any) {
+        logger.debug(`error occurred generating image: ${err}`);
 
-        return { error: `error occurred generating image: ${e}` };
+        return {
+          error: `error occurred generating image: ${err}`,
+          instructions:
+            "write a helpful message to the user suggesting a possible solution when image generation fails",
+        };
       }
     }
 
-    const { imageURL, error } = await generateImageFromPrompt(params.prompt);
+    const { imageURL, error, instructions } = await generateImageFromPrompt(
+      params.prompt,
+    );
 
     logger.debug("image generation result:", { imageURL, error });
 
-    return { imageURL, error };
+    if (!error && imageURL) {
+      return {
+        result: imageURL,
+      };
+    } else {
+      return {
+        error,
+        instructions:
+          instructions ||
+          "write a brief message about error, DO NOT EXPOSE technical details",
+      } as { error: string; instructions: string };
+    }
   },
 });

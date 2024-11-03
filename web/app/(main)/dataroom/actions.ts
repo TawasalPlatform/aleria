@@ -1,5 +1,7 @@
 "use server";
 
+import "server-only";
+
 import { getMe } from "@/app/actions";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
 import * as queries from "@aleria/db";
@@ -60,7 +62,6 @@ export async function ingestUrls(formData: FormData) {
 }
 
 // todo: move everything to ws
-
 export async function setDocActive(
   { chatId, docId }: { chatId: string; docId: string },
   active: boolean,
