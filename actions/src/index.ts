@@ -16,7 +16,7 @@ import { draft_email } from "@aleria/actions/src/mail/draft_email";
 import { get_emails } from "@aleria/actions/src/mail/get_emails";
 import { send_email } from "@aleria/actions/src/mail/send_email";
 import { retrieve } from "@aleria/actions/src/retrieve";
-import { retrieve_by_page } from "@aleria/actions/src/retrieve_by_page";
+import { retrieve_by_pages } from "@aleria/actions/src/retrieve_by_pages";
 import { search } from "@aleria/actions/src/search";
 import { sql_query } from "@aleria/actions/src/sql_query";
 import { start_recording } from "@aleria/actions/src/start_recording";
@@ -31,7 +31,7 @@ const actions = {
   start_recording,
   search,
   retrieve,
-  retrieve_by_page,
+  retrieve_by_pages,
   load_url,
   sql_query,
   get_current_precise_time,
@@ -87,7 +87,7 @@ export async function getActionsSystemPrompt() {
     // get_emails.definition,
     generate_chart.definition,
     retrieve.definition,
-    retrieve_by_page.definition,
+    retrieve_by_pages.definition,
     load_url.definition,
     list_files.definition,
     get_current_precise_time.definition,

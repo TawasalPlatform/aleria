@@ -5,6 +5,7 @@ import { AddLink } from "@/app/(main)/dataroom/add-link";
 import Search from "@/app/(main)/dataroom/search";
 import { SourceItem } from "@/app/(main)/dataroom/source-item";
 import { Upload } from "@/app/(main)/dataroom/upload";
+import { transformToHierarchy } from "@/app/(main)/dataroom/utils";
 import { Collab } from "@/components/collab";
 import { useLocalStorage } from "@/components/connecting";
 import { HeaderTitle } from "@/components/header-title";
@@ -15,7 +16,6 @@ import { Chat, StrippedDoc, User } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
 import { Database, FolderPlus, UserPlus2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { transformToHierarchy } from "./utils";
 
 type Props = {
   docList: StrippedDoc[];
@@ -23,7 +23,7 @@ type Props = {
   user: User;
 };
 
-export function Dataroom({ docList, chat, user }: Props) {
+export function Sidebar({ docList, chat, user }: Props) {
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
   const router = useRouter();

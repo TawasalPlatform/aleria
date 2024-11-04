@@ -1,13 +1,11 @@
-import { db, docs, docsToChats, getCalendarEvent } from "@aleria/db";
+import { db, getCalendarEvent, messages } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { summarizeAudioTranscript } from "@aleria/jobs/src/jobs";
 import { client } from "@aleria/jobs/src/trigger";
 import { getObjectByName } from "@aleria/upload/src/minio";
 import { invokeTrigger } from "@trigger.dev/sdk";
-import { chunk } from "lodash";
+import { nanoid } from "nanoid";
 import z from "zod";
-import { createDocsEmbeddings } from "./create-docs-embeddings";
-import { combineSegments, formatSeconds } from "./utils";
 
 export interface CombinedSegment {
   id: string;
@@ -47,7 +45,7 @@ export interface WordSegment {
   speaker: string;
 }
 
-const sendForTranscription = async (buffer: Buffer, context?: string) => {
+const getTranscript = async (buffer: Buffer, context?: string) => {
   const formData = new FormData();
   formData.append(
     "file",
@@ -57,14 +55,10 @@ const sendForTranscription = async (buffer: Buffer, context?: string) => {
     formData.append("context", context);
   }
 
-  try {
-    return await fetch(`${process.env.TOOLS_API_URL!}/api/v1/audio/whisperx`, {
-      method: "POST",
-      body: formData,
-    });
-  } catch (err) {
-    console.log("error sending file for transcript: ", err);
-  }
+  return await fetch(`${process.env.TOOLS_API_URL!}/api/v1/audio/whisperx`, {
+    method: "POST",
+    body: formData,
+  });
 };
 
 export const transcriptAudio = client.defineJob({
@@ -93,75 +87,50 @@ export const transcriptAudio = client.defineJob({
     });
 
     const transcript = (await io.runTask(
-      `sending for transcript file ${fileName}`,
+      `transcript file ${fileName}`,
       async () => {
-        const response = await sendForTranscription(buffer);
+        const response = await getTranscript(buffer);
         const transcript = await response?.json();
-
-        await io.logger.debug("file transcripted: ", transcript);
 
         return transcript;
       },
+      {
+        retry: {
+          limit: 3,
+          minTimeoutInMs: 1 * 60 * 1000,
+          maxTimeoutInMs: 5 * 60 * 1000,
+        },
+      },
     )) as Transcript;
 
-    const combinedChunks = combineSegments(transcript?.segments);
-
-    await io.runTask(`insert chunks in db`, async () => {
-      combinedChunks.sort((a, b) => a.start - b.start);
-
-      combinedChunks?.map(async (chunk) => {
-        await db.insert(docs).values({
-          id: chunk.id,
-          name: `> ${formatSeconds(chunk?.start)}..${formatSeconds(chunk?.end)} of meeting ${event?.title}`,
-          kind: "chunk",
-          filePath: `${filePath}/chunk ${chunk.id}`,
-          userId,
-          rawData: JSON.stringify({ segments: chunk.segments }),
-        });
-
-        await db.insert(docsToChats).values({
-          chatId: event.id,
-          docId: chunk.id,
-        });
-      });
-
-      await sendEvent(
-        {
-          event: "audio_transcripted",
-          payload: {
-            chatId,
-          },
-        },
-        "chat",
-      );
-    });
-
-    const embeddingBatch = chunk(
-      combinedChunks?.map((chunk) => ({
-        id: chunk.id,
-        content: `${chunk.speaker}: ${chunk.text}`,
-      })),
-      100,
-    ).map((batch) => ({
-      payload: batch,
+    const messagesToDb = transcript.segments.map((segment) => ({
+      id: nanoid(8),
+      role: "audio_transcript",
+      chatId,
+      userId,
+      content: JSON.stringify({
+        speaker: segment.speaker,
+        text: segment.text,
+      }),
     }));
 
-    const triggerBatch = chunk(embeddingBatch, 25); // triggerdev's limitations
-
-    await io.runTask(`generate embedding`, async () => {
-      await Promise.all(
-        triggerBatch.map(async (batch, index) => {
-          await createDocsEmbeddings.batchInvokeAndWaitForCompletion(
-            `batch #${index} of chunks ${event?.title} create embedding`,
-            batch,
-          );
-        }),
-      );
+    await io.runTask(`insert messages to db`, async () => {
+      return await db.insert(messages).values(messagesToDb);
     });
+
+    await sendEvent(
+      {
+        event: "audio_transcripted",
+        payload: {
+          chatId,
+        },
+      },
+      "chat",
+    );
 
     await io.runTask(`sending ${fileName} transcript for summary`, async () => {
       const content = transcript?.segments
-        .map(({ text, speaker }) => `${speaker}: ${text}`)
+        .map(({ text, speaker }) => `${speaker}: ${text}\n`)
         .join(" ");
 
       await summarizeAudioTranscript.invokeAndWaitForCompletion(

@@ -12,7 +12,7 @@ import { generate_chart } from "@aleria/actions/src/generate_chart";
 import { getActionsRules } from "@aleria/actions/src/index";
 import { load_url } from "@aleria/actions/src/load_url";
 import { retrieve } from "@aleria/actions/src/retrieve";
-import { retrieve_by_page } from "@aleria/actions/src/retrieve_by_page";
+import { retrieve_by_pages } from "@aleria/actions/src/retrieve_by_pages";
 import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
 import { getAppDocs, type StrippedDoc } from "@aleria/db";
 import {
@@ -61,7 +61,7 @@ export async function getDataroomActionsPrompt(chatId: string) {
     new_calendar_event.definition,
     update_calendar_event.definition,
     retrieve.definition,
-    retrieve_by_page.definition,
+    retrieve_by_pages.definition,
     sql_query.definition,
     sqlSources,
     delete_file.definition,

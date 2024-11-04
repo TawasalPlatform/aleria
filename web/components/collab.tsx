@@ -41,6 +41,21 @@ function getEmailAbbreviation(email: string): string {
   return cleanedPart.substring(0, 2);
 }
 
+function getLinks(inviteToken: string): {
+  joinLink: string;
+  displayLink: string;
+} {
+  if (global.window) {
+    const port = window.location.port ? `:${window.location.port}` : "";
+    const joinLink = `${window.location.protocol}//${window.location.hostname}${port}/i/${inviteToken}`;
+    const displayLink = `${window.location.hostname}${port}/i/${inviteToken}`;
+
+    return { joinLink, displayLink };
+  }
+
+  return { joinLink: "", displayLink: "" };
+}
+
 export function Collab({
   chat,
   children,
@@ -50,9 +65,6 @@ export function Collab({
   owner,
 }: PropsWithChildren<Props>) {
   const t = useTranslations();
-  const port = window.location.port ? `:${window.location.port}` : "";
-  const joinLink = `${window.location.protocol}//${window.location.hostname}${port}/i/${chat.inviteToken}`;
-  const displayLink = `${window.location.hostname}${port}/i/${chat.inviteToken}`;
 
   const handleCopyClick = () => {
     copyToClipboard(joinLink);
@@ -73,17 +85,21 @@ export function Collab({
     revalidate(`/${kindToRoute[chat.kind as ChatKind]}/${payload.chatId}`);
   });
 
+  const { joinLink, displayLink } = getLinks(chat.inviteToken!);
+
   return (
     <Popover>
       <PopoverTrigger asChild={asChild}>{children}</PopoverTrigger>
       <PopoverContent
         align={align}
-        className="bg-background w-[32rem] ring-2 ring-blue-500"
+        className="bg-background w-[32rem] ring-1 ring-blue-500"
       >
         <h2 className="text-lg font-semibold">{t.notes.share.title}</h2>
 
         <div className="flex items-center">
-          <p className="truncate font-mono text-blue-500">{displayLink}</p>
+          <p className="truncate font-mono text-blue-500">
+            {displayLink.substring(0, 80)}
+          </p>
           <Select
             onValueChange={async (value) =>
               await generateInviteToken({
@@ -93,8 +109,8 @@ export function Collab({
             }
             defaultValue="chat"
           >
-            <SelectTrigger className="flex w-96 grow gap-2 border-none p-0.5 focus:ring-transparent focus-visible:ring-0 focus-visible:ring-offset-0">
-              <SelectValue className="w-full" placeholder="Select" />
+            <SelectTrigger className="border-none p-0.5 text-right focus:ring-transparent focus-visible:ring-0 focus-visible:ring-offset-0">
+              <SelectValue placeholder="Select" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="chat">{t.notes.share.canChat}</SelectItem>

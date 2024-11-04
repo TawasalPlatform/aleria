@@ -1,11 +1,12 @@
 import { LoaderOrTitle } from "@/app/(main)/fluid/loader-or-title";
 import { Button } from "@/components/ui/button";
+import { sortBy } from "lodash";
 import { ChevronRight, FileIcon } from "lucide-react";
 
 type Result = {
   name: string;
   path: string;
-};
+}[];
 
 type Params = {
   pageNumber: string;
@@ -19,28 +20,30 @@ type Props = {
   };
 };
 
-export const retrieve_by_page = ({
+export const retrieve_by_pages = ({
   content: { result, error, params },
 }: Props) => {
   const isLoading = !result && !error;
   const loadingTitle = `Retrieving page ${params.pageNumber}`;
-  const resultTitle = error ? error : null;
 
   return (
     <div className="flex w-full max-w-[655px]">
       <LoaderOrTitle
         isLoading={isLoading}
         loadingTitle={loadingTitle}
-        resultTitle={resultTitle}
-        resultClassName="text-red-500"
         resultIcon={ChevronRight}
+        error={error}
       />
 
       {result && (
-        <Button variant="outline" className="flex w-full">
-          <FileIcon size={16} className="shrink-0" />
-          <p className="ml-1 truncate text-sm">{result.name as string}</p>
-        </Button>
+        <div className="flex w-full flex-col gap-2">
+          {sortBy(result, (o) => o.name).map(({ name }) => (
+            <Button key={name} variant="outline" className="w-full">
+              <FileIcon size={16} className="shrink-0" />
+              <p className="ml-1 truncate text-sm">{name}</p>
+            </Button>
+          ))}
+        </div>
       )}
     </div>
   );

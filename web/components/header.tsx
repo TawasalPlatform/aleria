@@ -88,7 +88,7 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
 
   return (
     <MenubarMenu>
-      <MenubarTrigger disabled={isLoading}>
+      <MenubarTrigger disabled={isLoading} className="px-0">
         <div className="flex items-center gap-1 rounded-full">
           {model === "qwen2_5" && (
             <BadgeCheck size={16} className="me-1 text-green-700" />
@@ -246,29 +246,62 @@ export function Header({
   const t = useTranslations();
   const pathname = usePathname();
   const [, domain] = user.email.split("@");
+  const isWithLogo =
+    domain === "adaa.gov.ae" || user.email === "irh_demo@aleria.cloud";
 
   return (
     <header className="bg-background fixed left-0 right-0 top-0 z-50">
-      <div className="flex w-screen items-center justify-between px-1 md:container md:px-5">
-        <Menubar className="basis-1/3 space-x-0 rounded-none border-none bg-transparent">
-          <MenubarMenu>
-            <MenubarLabel className="shrink-0">
-              <>
-                <Link
-                  className={cn(
-                    "hidden md:inline-block",
-                    pathname.startsWith("/feed") && "text-primary",
-                  )}
-                  href="/feed"
-                >
-                  {t.aleria}
-                </Link>
-                <Link className="md:hidden" href="/feed">
-                  <Image src={aleria} height={20} width={20} alt="logo" />
-                </Link>
-              </>
-            </MenubarLabel>
-          </MenubarMenu>
+      <div
+        className={cn(
+          "grid w-screen grid-cols-3 items-center justify-between md:container md:px-5",
+          isWithLogo && "grid-cols-2 md:grid-cols-3",
+        )}
+      >
+        {!isWithLogo && (
+          <>
+            <Link
+              href="/feed"
+              className={cn(
+                "hidden md:inline-block",
+                "text-sm font-medium",
+                pathname === "/feed" && "text-primary",
+              )}
+            >
+              aleria
+            </Link>
+            <Link className="pl-4 md:hidden" href="/feed">
+              <Image src={aleria} height={20} width={20} alt="logo" />
+            </Link>
+          </>
+        )}
+
+        <Menubar
+          className={cn(
+            "space-x-0 rounded-none border-none bg-transparent pl-0 text-center",
+            !isWithLogo && "justify-center",
+          )}
+        >
+          {isWithLogo && (
+            <MenubarMenu>
+              <MenubarLabel className="shrink-0 pl-4 md:pl-0">
+                <>
+                  <Link
+                    className={cn(
+                      "hidden md:inline-block",
+                      pathname.startsWith("/feed") && "text-primary",
+                    )}
+                    href="/feed"
+                  >
+                    {t.aleria}
+                  </Link>
+                  <Link className="md:hidden" href="/feed">
+                    <Image src={aleria} height={20} width={20} alt="logo" />
+                  </Link>
+                </>
+              </MenubarLabel>
+            </MenubarMenu>
+          )}
+
           <MenubarMenu>
             <MenubarTrigger
               className={cn(
@@ -492,7 +525,7 @@ export function Header({
             height={0}
             width={156}
             alt="adaa.gov.ae"
-            className="dark:invert"
+            className="mx-auto hidden md:block dark:invert"
           />
         )}
 
@@ -502,11 +535,11 @@ export function Header({
             height={0}
             width={120}
             alt="irh.ae"
-            className="dark:invert"
+            className="mx-auto hidden md:block dark:invert"
           />
         )}
 
-        <div className="flex w-full basis-1/3 justify-end">
+        <div className="flex w-full basis-1/3 justify-end pr-4 md:pr-0">
           <Connecting />
           <Menubar className="items-end rounded-none border-none bg-transparent">
             <UserMenu user={user} />

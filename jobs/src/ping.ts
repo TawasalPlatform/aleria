@@ -12,14 +12,11 @@ export const ping = client.defineJob({
     }),
   }),
   run: async (payload, io) => {
-    await io.logger.debug("ping called", { payload });
+    await io.logger.debug("payload", { payload });
 
     const result = await io.runTask("", async () => {
-      io.logger.debug("returning pong");
       return "pong";
     });
-
-    await io.logger.debug("pong received");
 
     return result;
   },

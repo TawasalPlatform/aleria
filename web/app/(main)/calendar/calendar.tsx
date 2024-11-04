@@ -218,7 +218,7 @@ export function Calendar({
         className,
       )}
     >
-      <header className="bg-background fixed left-0 right-0 top-10 z-10 flex h-10 w-full items-center justify-between px-4 align-middle md:container">
+      <header className="bg-background fixed left-0 right-0 top-10 z-10 flex h-10 w-full items-center justify-between px-4 align-middle md:container md:px-4">
         <HeaderTitle className="basis-1/3" paths={basePath} />
         <div className="flex items-center">
           <DatePicker

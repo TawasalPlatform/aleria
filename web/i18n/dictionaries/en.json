@@ -1,5 +1,7 @@
 {
   "aleria": "aleria",
+  "from": "from",
+  "to": "to",
   "chat": {
     "sendPlaceholder": "what do you want to share with me?",
     "hint": {

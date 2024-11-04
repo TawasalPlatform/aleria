@@ -15,21 +15,26 @@ export function HeaderTitle({ paths, className }: Props) {
   return (
     <h1
       className={cn(
-        "line-clamp-1 grow text-xl font-semibold md:text-2xl",
+        "line-clamp-1 text-xl font-semibold md:text-2xl",
         className,
       )}
     >
-      {paths.map(({ href, title, className }, index) => (
+      {paths.map(({ href, title, className: pathClassName }, index) => (
         <Fragment key={href + title}>
           {href ? (
             <Link
               href={href}
-              className={cn("text-primary hidden sm:inline-block", className)}
+              className={cn(
+                "text-primary hidden sm:inline-block",
+                pathClassName,
+              )}
             >
               {title}
             </Link>
           ) : (
-            <span title={title}>{title}</span>
+            <span title={title} className={pathClassName}>
+              {title}
+            </span>
           )}
 
           {index !== paths.length - 1 && (

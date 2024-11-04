@@ -25,7 +25,7 @@ import {
   Model,
   User,
 } from "@aleria/db";
-import { ChevronDown, ChevronRight, PauseIcon, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Square, X } from "lucide-react";
 import Image from "next/image";
 import React, {
   FormEvent,
@@ -49,7 +49,6 @@ type Props = PropsWithChildren<{
   noScrollDownOnMount?: boolean;
   defaultModel?: Model;
   teamId?: string;
-  hints?: { title: string; description: string }[];
   preview?: ReactNode;
   initialMessages: ExtendedMessage[];
   rights: ChatRoles;
@@ -68,7 +67,6 @@ export function Chat({
   initialMessages = [],
   user,
   feed,
-  hints,
   noContainer,
   noTextarea,
   noAutoFocus,
@@ -156,13 +154,28 @@ export function Chat({
     <div className={cn("relative flex h-full grow flex-col pt-10")}>
       <div
         className={cn(
-          "flex grow flex-col justify-end gap-3 px-4",
+          "flex grow flex-col justify-end gap-3 px-4 md:px-3",
           !noContainer && "md:container",
         )}
       >
         {!messages.length ? (
           <>
-            <Hints preview={preview} hints={hints} textareaRef={textareaRef} />
+            <Hints preview={preview}>
+              <button
+                className="hover:text-primary duration-400 animate-fadeIn transform cursor-pointer rounded-lg p-3 text-center opacity-0 transition md:p-4"
+                onClick={() => {
+                  if (textareaRef.current) {
+                    textareaRef.current.value = `${t.chat.hint.title} ${t.chat.hint.description}`;
+                    textareaRef.current.focus();
+                  }
+                }}
+              >
+                <h3>{t.chat.hint.title}</h3>
+                <p className="text-foreground text-sm font-light opacity-50">
+                  {t.chat.hint.description}
+                </p>
+              </button>
+            </Hints>
           </>
         ) : (
           <>
@@ -327,7 +340,7 @@ export function Chat({
                         }}
                         className="text-muted-foreground/60 hover:text-primary mb-1 shrink-0 rounded-full bg-transparent hover:bg-inherit"
                       >
-                        <PauseIcon size={20} />
+                        <Square size={20} />
                       </Button>
                     ) : (
                       <Button

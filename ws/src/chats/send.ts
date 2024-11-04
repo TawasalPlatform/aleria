@@ -174,6 +174,20 @@ export async function sendMessage(request: Request) {
           role: "assistant",
         });
       },
+
+      onAbort: async (acc) => {
+        const responseMessage = {
+          id: responseMessageId,
+          content: acc,
+          chatId,
+          teamId,
+          role: "assistant",
+          userId: user.id,
+          model,
+        };
+
+        await upsertMessage(responseMessage);
+      },
     },
   });
 
@@ -233,6 +247,7 @@ export async function sendMessage(request: Request) {
           ulogger.debug(`requested action ${name} with params`, params);
 
           const controller = new AbortController();
+
           try {
             const response = await fetch(`${process.env.ACTIONS_URL}/${name}`, {
               signal: controller.signal,

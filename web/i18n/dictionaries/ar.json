@@ -1,5 +1,7 @@
 {
   "aleria": "aleria",
+  "from": "من",
+  "to": "ل",
   "chat": {
     "sendPlaceholder": "ماذا تريد أن تشارك معي؟",
     "hint": {

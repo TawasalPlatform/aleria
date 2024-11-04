@@ -7,6 +7,7 @@ const logger = wsLogger();
 type Callbacks = {
   onStart?: (controller: AbortController) => void;
   onToken?: (token: string, acc: string) => void;
+  onAbort?: (acc: string) => void;
 };
 
 type Body = {
@@ -123,6 +124,7 @@ export async function get({
   cbs?: Callbacks;
 }) {
   const url = `${baseUrl[model] || process.env.API_URL!}/v1/chat/completions`;
+  let acc = "";
 
   try {
     logger.debug(`fetching ${url} with body `, body);
@@ -150,7 +152,6 @@ export async function get({
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let finished = false;
-    let acc = "";
 
     while (!finished) {
       const { value, done } = await reader.read();
@@ -182,7 +183,11 @@ export async function get({
     }
 
     return acc;
-  } catch (error) {
+  } catch (error: any) {
+    if (error.name === "AbortError" && cbs?.onAbort) {
+      cbs?.onAbort(acc);
+    }
+
     logger.error("cannot fetch response", { error });
   } finally {
   }

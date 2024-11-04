@@ -1,6 +1,7 @@
 import {
   CalendarCheck,
   ChevronRight,
+  Database,
   File,
   Hammer,
   UserCheck2,
@@ -8,6 +9,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+export { audio_transcript } from "./audio_transcript";
 export { get_calendar_events, new_calendar_event } from "./calendar";
 export { create_workspace } from "./create_workspace";
 export { draft_email } from "./draft_email";
@@ -19,7 +21,7 @@ export { get_emails } from "./get_emails";
 export { list_files } from "./list_files";
 export { load_url } from "./load_url";
 export { retrieve } from "./retrieve";
-export { retrieve_by_page } from "./retrieve_by_page";
+export { retrieve_by_pages } from "./retrieve_by_pages";
 export { search } from "./search";
 export { sql_query } from "./sql_query";
 export { summary } from "./summary";
@@ -100,3 +102,22 @@ export const workspace_plan = () => (
 export const workspace_updated = () => (
   <Hammer className="text-muted-foreground/50 mr-1" size={14} />
 );
+
+export const sqlconnection_created = ({
+  summary,
+  chatId,
+}: {
+  summary: string;
+  chatId: string;
+}) => {
+  return (
+    <Link href={`/chats/${chatId}`} className={eventClassName}>
+      <Database className="text-muted-foreground/50 mr-1" size={14} /> Database
+      connection created
+      <ChevronRight
+        className="text-primary hidden group-hover:block"
+        size={20}
+      />
+    </Link>
+  );
+};

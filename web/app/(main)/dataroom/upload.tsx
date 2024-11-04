@@ -15,24 +15,30 @@ import { cn } from "@/lib/utils";
 import { chunk, flatten } from "lodash";
 import { Loader2, UploadIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { ChangeEvent, LegacyRef, useRef, useState } from "react";
+import {
+  ChangeEvent,
+  LegacyRef,
+  PropsWithChildren,
+  useRef,
+  useState,
+} from "react";
 import { allowedFiles, entryToFile, unzip, upload } from "./utils";
 
 export function Upload({
-  withTitle,
   userId,
   basePath,
   chatId,
   className,
   labelClassName,
+  children,
   ...props
-}: ButtonProps & {
-  withTitle?: boolean;
-  userId: string;
-  chatId?: string | undefined;
-  basePath?: string | undefined | null;
-  labelClassName?: string;
-}) {
+}: ButtonProps &
+  PropsWithChildren & {
+    userId: string;
+    chatId?: string | undefined;
+    basePath?: string | undefined | null;
+    labelClassName?: string;
+  }) {
   const t = useTranslations();
   // @ts-expect-error idk how to fix
   const [queue, setQueue] = useState<{ [name]: "uploading" | "uploaded" }>({});
@@ -104,10 +110,19 @@ export function Upload({
     return (
       <TooltipProvider>
         <Tooltip defaultOpen>
-          <TooltipTrigger>
-            <Loader2 className="text-primary mr-1 animate-spin" size={20} />
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              className={cn(
+                "hover:text-primary flex gap-2 hover:bg-inherit",
+                className,
+              )}
+            >
+              <Loader2 className="text-primary animate-spin" size={18} />{" "}
+              {total} uploading
+            </Button>
           </TooltipTrigger>
-          <TooltipContent side="bottom">
+          <TooltipContent side="bottom" align="start">
             <p>
               {uploaded} uploaded, {errored} errors of {total} total
             </p>
@@ -121,10 +136,10 @@ export function Upload({
     <>
       <Button
         variant="ghost"
-        size="icon"
+        size={!children ? "icon" : "default"}
         asChild
         {...props}
-        className={cn("hover:text-primary w-full hover:bg-inherit", className)}
+        className={cn("hover:text-primary hover:bg-inherit", className)}
       >
         <Label
           htmlFor="dataset"
@@ -134,7 +149,7 @@ export function Upload({
           )}
         >
           <UploadIcon size={18} />
-          {withTitle && <p>{t.dataroom.upload}</p>}
+          {children}
         </Label>
       </Button>
       <Input

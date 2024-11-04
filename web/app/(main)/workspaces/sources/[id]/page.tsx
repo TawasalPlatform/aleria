@@ -22,20 +22,16 @@ export default async function WorkspaceSources({
   const wsDocs = await getChatDocs(params.id);
 
   return (
-    <main className="flex h-screen flex-col pt-10">
-      <header className="mb-4 w-full py-2">
-        <h1 className="text-2xl font-semibold md:container">
-          {workspace?.name}
-        </h1>
-      </header>
-      <section className="flex h-full grow justify-center overflow-y-auto px-3 md:container">
-        <Sources
-          chatId={params.id}
-          docList={docList}
-          activeDocs={wsDocs}
-          userId={user.id}
-        />
-      </section>
+    <main className="flex flex-col px-4 pt-10 md:container md:h-full md:gap-4 md:px-4">
+      <h1 className="text-2xl font-semibold">{workspace?.name}</h1>
+
+      <Sources
+        chatId={params.id}
+        docList={docList}
+        activeDocs={wsDocs}
+        userId={user.id}
+      />
+
       <form className="fixed bottom-0 left-0 right-0 mt-auto bg-gradient-to-b from-[#f9f9f90f] to-[#f9f9f9] py-10 text-center dark:from-[#04061200] dark:to-[#040612E6]">
         <Button className="mx-auto rounded-full" size="lg" asChild>
           <Link href={`/workspaces/${params.id}`}>

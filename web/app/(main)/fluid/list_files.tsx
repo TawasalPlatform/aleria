@@ -1,6 +1,5 @@
 import { LoaderOrTitle } from "@/app/(main)/fluid/loader-or-title";
-import { Button } from "@/components/ui/button";
-import { ChevronRight, FileIcon, Folder, Link as LinkIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 type Result = { name: string; path: string; kind: string }[];
 
@@ -36,21 +35,18 @@ export const list_files = ({
   const loadingTitle = `Retrieving files list..`;
 
   return (
-    <div className="flex max-w-[655px] flex-col gap-2">
+    <div className="flex w-full max-w-[655px] flex-col gap-2">
       <LoaderOrTitle isLoading={isLoading} loadingTitle={loadingTitle} />
 
-      {result && (
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-          {result?.map(({ name, path, kind }, index) => (
-            <Button title={name} variant="outline" key={index}>
-              {kind === "file" && <FileIcon size={16} className="shrink-0" />}
-              {kind === "url" && <LinkIcon size={16} className="shrink-0" />}
-              {kind === "folder" && <Folder size={16} className="shrink-0" />}
-              <p className="ml-1 truncate text-sm">{name as string}</p>
-            </Button>
-          ))}
-        </div>
-      )}
+      {/* {result &&
+        transformToHierarchy(result).map((node, index) => (
+          <SourceItem
+            key={index}
+            node={node}
+            chatId={"wDrziHe"}
+            userId={"52e7f18c-cc96-4394-9531-3fcffca8a402"}
+          />
+        ))} */}
     </div>
   );
 };

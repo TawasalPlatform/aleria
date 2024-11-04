@@ -23,7 +23,7 @@ export function LoaderOrTitle({
     "flex gap-1 items-center align-middle text-lg whitespace-pre-wrap max-w-[655px]",
     !isLoading && "text-primary",
     !error && isLoading && "text-orange-500 animate-pulse",
-    error && "text-red-500",
+    error && "text-muted-foreground",
   );
 
   const Icon = resultIcon !== undefined ? resultIcon : Check;
