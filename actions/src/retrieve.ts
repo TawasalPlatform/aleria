@@ -17,7 +17,6 @@ type Params = {
 };
 
 type Result = {
-  message: string;
   files: {
     name: string | null;
     rawData: string | null;
@@ -102,7 +101,6 @@ export const retrieve = createAction<Params, Result>({
 
       return {
         result: {
-          message: `Retrieved ${documents.length} files matching "${params.query}"`,
           files: documents.map((doc) => ({
             name: doc.name,
             path: doc.path,

@@ -11,7 +11,6 @@ type Params = {
 };
 
 type Result = {
-  message: string;
   files: {
     name: string;
     path: string;
@@ -32,8 +31,9 @@ export const retrieve = ({
     result?.files,
     (file) => `${file.name}-${file.path}`,
   );
-  const loadingTitle = `Retrieving files by query ${params?.query}`;
   const isLoading = !result;
+  const loadingTitle = `Retrieving files by query ${params?.query}`;
+  const resultTitle = `Retrieved by query ${params?.query}:`;
 
   if (error) {
     return (
@@ -50,7 +50,7 @@ export const retrieve = ({
       <LoaderOrTitle
         isLoading={isLoading}
         loadingTitle={loadingTitle}
-        resultTitle={result?.message}
+        resultTitle={resultTitle}
         resultIcon={ChevronRight}
       />
 
