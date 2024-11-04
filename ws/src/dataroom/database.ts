@@ -1,4 +1,6 @@
 import { db, docs, messages, nanoid } from "@aleria/db";
+import * as clickhouse from "@aleria/db/clickhouse";
+import { getPublicConnectionString } from "@aleria/db/clickhouse";
 import invoke from "@aleria/jobs/src/invoke";
 import { Logger } from "@aleria/ws/src/logger";
 import { User } from "@aleria/ws/src/socket";
@@ -19,9 +21,9 @@ export const onDataroomCreateDatabase =
     const password = nanoid(32);
     const database = `db_${nanoid(7)}`;
 
-    // await clickhouse.createDatabase(database);
-    // await clickhouse.createUser(username, password);
-    // await clickhouse.grantAccess(database, username);
+    await clickhouse.createDatabase(database);
+    await clickhouse.createUser(username, password);
+    await clickhouse.grantAccess(database, username);
 
     const name = `database connection ${database}`;
 
@@ -29,9 +31,7 @@ export const onDataroomCreateDatabase =
       ? `${payload.defaultPath}/${name}`
       : `${payload?.userId}/${name}`;
 
-    // summary: getPublicConnectionString(username, password, database),
-    const summary =
-      "https://user_SodLjSG:tINwLPwtcKuTUeCdIiCbWTAwVBLMxOMa@piana.aleria.cloud/db_TOZZpqw";
+    const summary = getPublicConnectionString(username, password, database);
 
     await db.insert(docs).values({
       id,
