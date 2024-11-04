@@ -66,7 +66,7 @@ export const SelectPanel = ({ user, chat, messages }: Props) => {
           disabled={ids.length < 1}
           className="group flex items-center gap-1 align-middle"
           onClick={async () => {
-            await summarizeHistoryManually(user.id, ids, chat?.id || null);
+            await summarizeHistoryManually(chat?.userId, ids, chat?.id || null);
             cancel();
           }}
         >

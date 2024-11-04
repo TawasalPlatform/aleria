@@ -14,7 +14,6 @@ import { Dropzone } from "@/components/ui/dropzone";
 import { useTranslations } from "@/i18n/provider";
 import { useSocketOn } from "@/lib/socket/client";
 import { StrippedDoc } from "@aleria/db";
-import { TriggerProvider } from "@trigger.dev/react";
 import { filter } from "lodash";
 import { useSearchParams } from "next/navigation";
 import { LegacyRef } from "react";
@@ -87,7 +86,7 @@ export function Sources({
   };
 
   return (
-    <section className="flex h-full grow flex-col overflow-y-auto md:flex-row md:gap-4">
+    <section className="flex h-full flex-col md:flex-row md:gap-4">
       {!viewOnly && (
         <div className="overflow-y-auto pb-4 md:basis-1/3">
           <div className="top-0 z-10 pb-1">
@@ -122,31 +121,26 @@ export function Sources({
             )}
           </div>
 
-          <TriggerProvider
-            publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
-            apiUrl={triggerUrl}
-          >
-            <div className="pb-32">
-              {transformToHierarchy(
-                filteredDocs().map((doc) => ({
-                  ...doc,
-                  filePath: doc.filePath.split("/").slice(1).join("/"),
-                })),
+          <div className="pb-32">
+            {transformToHierarchy(
+              filteredDocs().map((doc) => ({
+                ...doc,
+                filePath: doc.filePath.split("/").slice(1).join("/"),
+              })),
+            )
+              .filter(
+                (doc) => filter(activeDocs, ["id", doc.doc.id]).length === 0,
               )
-                .filter(
-                  (doc) => filter(activeDocs, ["id", doc.doc.id]).length === 0,
-                )
-                .map((node, index) => (
-                  <SourceItem
-                    key={index}
-                    node={node}
-                    chatId={chatId}
-                    userId={userId}
-                    preview
-                  />
-                ))}
-            </div>
-          </TriggerProvider>
+              .map((node, index) => (
+                <SourceItem
+                  key={index}
+                  node={node}
+                  chatId={chatId}
+                  userId={userId}
+                  preview
+                />
+              ))}
+          </div>
         </div>
       )}
 
@@ -169,38 +163,33 @@ export function Sources({
                   </p>
                 )}
               </header>
-              <TriggerProvider
-                publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
-                apiUrl={triggerUrl}
-              >
-                <Dropzone canDrop={canDrop && !viewOnly}>
-                  {activeDocs?.length > 0 ? (
-                    <div className="mb-2 w-full">
-                      {transformToHierarchy(
-                        activeDocs.map((doc) => ({
-                          ...doc,
-                          filePath: doc.filePath.split("/").slice(1).join("/"),
-                        })),
-                      ).map((node, index) => (
-                        <SourceItem
-                          key={index}
-                          node={node}
-                          chatId={chatId}
-                          userId={userId}
-                          preview
-                          active
-                        />
-                      ))}
-                    </div>
-                  ) : (
-                    !viewOnly && (
-                      <h1 className="my-auto w-full px-2 text-center text-xl font-semibold">
-                        {t.workspaces.sources.dragTitle}
-                      </h1>
-                    )
-                  )}
-                </Dropzone>
-              </TriggerProvider>
+              <Dropzone canDrop={canDrop && !viewOnly}>
+                {activeDocs?.length > 0 ? (
+                  <div className="mb-2 w-full">
+                    {transformToHierarchy(
+                      activeDocs.map((doc) => ({
+                        ...doc,
+                        filePath: doc.filePath.split("/").slice(1).join("/"),
+                      })),
+                    ).map((node, index) => (
+                      <SourceItem
+                        key={index}
+                        node={node}
+                        chatId={chatId}
+                        userId={userId}
+                        preview
+                        active
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  !viewOnly && (
+                    <h1 className="my-auto w-full px-2 text-center text-xl font-semibold">
+                      {t.workspaces.sources.dragTitle}
+                    </h1>
+                  )
+                )}
+              </Dropzone>
             </div>
           </>
         )}
