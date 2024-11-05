@@ -92,7 +92,7 @@ export function Collab({
       <PopoverTrigger asChild={asChild}>{children}</PopoverTrigger>
       <PopoverContent
         align={align}
-        className="bg-background w-[32rem] ring-1 ring-blue-500"
+        className="bg-background ring-1 ring-blue-500 md:w-[32rem]"
       >
         <h2 className="text-lg font-semibold">{t.notes.share.title}</h2>
 

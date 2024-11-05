@@ -31,7 +31,7 @@ export function Input({ chatId }: { chatId?: string }) {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (!inputValue) return;
+    if (!inputValue.trim()) return;
 
     if (textareaRef.current) {
       const payload = {
@@ -84,7 +84,6 @@ export function Input({ chatId }: { chatId?: string }) {
           <ChevronDown size={20} />
         </Button>
       )}
-
       <div className="focus-within:border-primary bg-background z-50 flex w-full flex-col items-center rounded-3xl border px-1">
         {attachments.length > 0 && (
           <div className="flex w-full items-center gap-2 px-2 pt-2">
@@ -134,9 +133,7 @@ export function Input({ chatId }: { chatId?: string }) {
           <Button
             type="submit"
             size="icon"
-            variant={!inputValue.trim() ? "ghost" : "default"}
             className="text-primary-foreground mb-1.5 h-9 w-9 shrink-0 rounded-full ltr:pl-0.5 rtl:pr-0.5"
-            disabled={!inputValue.trim()}
           >
             <ChevronRight size={24} />
           </Button>

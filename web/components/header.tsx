@@ -442,7 +442,7 @@ export function Header({
 
           {/* /More menu */}
           <MenubarMenu>
-            <MenubarTrigger className="sm:hidden" asChild>
+            <MenubarTrigger className="z-10 sm:hidden" asChild>
               <button>
                 <MoreHorizontal size={18} />
               </button>

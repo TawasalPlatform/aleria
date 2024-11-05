@@ -34,59 +34,61 @@ export function Chat({ initialMessages, chat, user: me, rights }: Props) {
   const { isSelecting } = useContext(SelectContext);
 
   return (
-    <div className="flex h-full grow flex-col gap-3 px-0 pt-10 md:container">
-      {!messages.length ? (
-        <Hints />
-      ) : (
-        Object.entries(groupMessages(messages)).map(([date, messages], i) => {
-          return (
-            <Fragment key={date + i}>
-              <p className="text-muted-foreground/50 bg-muted/30 mt-4 flex max-w-[655px] items-center self-center rounded-lg px-4 py-1 text-sm">
-                {date}
-              </p>
-              {messages.map((message) => {
-                const { content, id, role, user } = message;
+    <>
+      <div className="flex h-full grow flex-col gap-3 px-2 pt-10 md:container md:px-5">
+        {!messages.length ? (
+          <Hints />
+        ) : (
+          Object.entries(groupMessages(messages)).map(([date, messages], i) => {
+            return (
+              <Fragment key={date + i}>
+                <p className="text-muted-foreground/50 bg-muted/30 mt-4 flex max-w-[655px] items-center self-center rounded-lg px-4 py-1 text-sm">
+                  {date}
+                </p>
+                {messages.map((message) => {
+                  const { content, id, role, user } = message;
 
-                const isCollab = !!user?.email && me.email !== user.email;
+                  const isCollab = !!user?.email && me.email !== user.email;
 
-                return (
-                  <Fragment key={id}>
-                    {!chatRoles.includes(role) && content && (
-                      <Fluid
-                        name={role}
-                        noContainer={false}
-                        feed={true}
-                        chatKind={null}
-                        {...message}
-                        content={content}
-                      />
-                    )}
+                  return (
+                    <Fragment key={id}>
+                      {!chatRoles.includes(role) && content && (
+                        <Fluid
+                          name={role}
+                          noContainer={false}
+                          feed={true}
+                          chatKind={null}
+                          {...message}
+                          content={content}
+                        />
+                      )}
 
-                    {["user"].includes(role) && (
-                      <UserMessage
-                        rights={rights}
-                        key={id}
-                        {...message}
-                        isCollab={isCollab}
-                        setMessages={setMessages}
-                      />
-                    )}
+                      {["user"].includes(role) && (
+                        <UserMessage
+                          rights={rights}
+                          key={id}
+                          {...message}
+                          isCollab={isCollab}
+                          setMessages={setMessages}
+                        />
+                      )}
 
-                    {["assistant", "reflection"].includes(role) && (
-                      <AiMessage
-                        rights={rights}
-                        key={id}
-                        {...message}
-                        setMessages={setMessages}
-                      />
-                    )}
-                  </Fragment>
-                );
-              })}
-            </Fragment>
-          );
-        })
-      )}
+                      {["assistant", "reflection"].includes(role) && (
+                        <AiMessage
+                          rights={rights}
+                          key={id}
+                          {...message}
+                          setMessages={setMessages}
+                        />
+                      )}
+                    </Fragment>
+                  );
+                })}
+              </Fragment>
+            );
+          })
+        )}
+      </div>
       {rights !== "read" && (
         <>
           {isSelecting ? (
@@ -96,6 +98,6 @@ export function Chat({ initialMessages, chat, user: me, rights }: Props) {
           )}
         </>
       )}
-    </div>
+    </>
   );
 }

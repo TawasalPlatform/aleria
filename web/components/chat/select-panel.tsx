@@ -40,7 +40,7 @@ export const SelectPanel = ({ user, chat, messages }: Props) => {
   }
 
   return (
-    <div className="border-border/50 bg-background sticky bottom-0 mt-auto flex w-full items-center border-t py-2 pb-6 md:pb-2">
+    <div className="bg-background sticky bottom-0 mt-auto flex w-full items-center px-2 py-2 pb-6 md:container md:px-5 md:pb-2">
       <div className="flex basis-1/3 items-center gap-px">
         <Alert
           btn={

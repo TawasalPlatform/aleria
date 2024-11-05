@@ -90,5 +90,5 @@ export const determineRows = (content: string) => {
   if (contentLength <= 200) return 4;
   if (contentLength <= 250) return 5;
   if (contentLength <= 300) return 6;
-  return 7; // Default to 7 rows for longer content
+  return 7;
 };

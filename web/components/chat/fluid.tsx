@@ -70,7 +70,7 @@ export function Fluid(props: ActionProps) {
         <div
           className={cn(
             isSelected &&
-              "ring-primary bg-primary/10 w-max rounded-3xl opacity-70",
+              "ring-primary bg-primary/10 w-max max-w-[96vw] rounded-3xl opacity-70 ring-2 md:max-w-[665px]",
           )}
           onClick={() => isSelecting && toggleMsg(id)}
         >

@@ -12,7 +12,7 @@ export default async function Chat() {
       <div className="bg-background sticky top-10 z-10 overflow-y-auto md:basis-1/3 md:pt-10">
         <Sidebar user={user} chats={chats} />
       </div>
-      <section className="my-auto flex flex-col md:basis-2/3">
+      <section className="my-auto flex flex-col items-center px-2 md:basis-2/3">
         <TryFeedBanner />
       </section>
     </main>

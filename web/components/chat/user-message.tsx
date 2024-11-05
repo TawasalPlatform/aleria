@@ -114,24 +114,21 @@ export function UserMessage({
 
   const isSelected = ids.includes(id);
 
+  const forwardOriginLink =
+    forwardedFromChatId === "feed" ? "/feed" : `/chats/${forwardedFromChatId}`;
+
   return (
     <div className={cn(!isCollab && "ml-auto")}>
       {forwardOrigin && (
-        <div className={cn("flex w-full items-end", isCollab && "items-start")}>
-          <Link
-            href={
-              forwardedFromChatId === "feed"
-                ? "/feed"
-                : `/chats/${forwardedFromChatId}`
-            }
-            className={cn(
-              "text-primary mb-1 w-full pl-0 pr-1 text-right text-xs",
-              isCollab && "items-start pl-1 pr-0 text-left",
-            )}
-          >
-            forwarded from /{forwardOrigin}
-          </Link>
-        </div>
+        <Link
+          href={forwardOriginLink}
+          className={cn(
+            "text-primary block pl-6 text-xs",
+            isCollab && "items-start pl-1 pr-0 text-left",
+          )}
+        >
+          forwarded from /{forwardOrigin}
+        </Link>
       )}
 
       {isCollab && (
@@ -142,12 +139,12 @@ export function UserMessage({
 
       <div className="group flex gap-1">
         {!isCollab && !editing && (
-          <DropdownMenu>
+          <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <Button
                 size="icon"
                 variant="ghost"
-                className="hover:text-primary hover-none:visible invisible sticky top-11 mt-1 w-4 hover:bg-transparent group-hover:visible"
+                className="hover:text-primary invisible sticky top-11 mt-1 w-4 hover:bg-transparent group-hover:visible"
               >
                 <MoreVerticalIcon size={16} />
               </Button>
