@@ -1,8 +1,8 @@
 import { useUserEvents } from "@/app/(main)/feed/use-user";
 import { useChatEvents } from "@/components/chat/use-chat-events";
-import { useSocketOn } from "@/lib/socket/client";
+import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { ExtendedMessage } from "@aleria/db";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export { type MessageChunk } from "@aleria/db";
 
@@ -13,7 +13,9 @@ export const useChat = ({
   initialMessages: ExtendedMessage[];
   chatId?: string;
 }) => {
+  const { socket } = useSocket();
   const [messages, setMessages] = useState(initialMessages);
+  const [isStreaming, setStreaming] = useState<boolean>(false);
 
   useChatEvents();
   useUserEvents(chatId ? false : true);
@@ -21,6 +23,11 @@ export const useChat = ({
   useEffect(() => {
     setMessages(initialMessages);
   }, [initialMessages]);
+
+  const stop = useCallback(() => {
+    socket?.emit("stop_stream", { chatId });
+    setStreaming(false);
+  }, [chatId, socket]);
 
   useSocketOn(
     "message_new",
@@ -47,5 +54,8 @@ export const useChat = ({
   return {
     messages,
     setMessages,
+    stop,
+    isStreaming,
+    setStreaming,
   };
 };

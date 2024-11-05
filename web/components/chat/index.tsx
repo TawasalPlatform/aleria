@@ -26,7 +26,7 @@ interface Props {
 const chatRoles = ["user", "assistant", "reflection"];
 
 export function Chat({ initialMessages, chat, user: me, rights }: Props) {
-  const { messages, setMessages } = useChat({
+  const { messages, setMessages, setStreaming, isStreaming, stop } = useChat({
     initialMessages,
     chatId: chat?.id,
   });
@@ -78,7 +78,9 @@ export function Chat({ initialMessages, chat, user: me, rights }: Props) {
                           rights={rights}
                           key={id}
                           {...message}
+                          messages={messages}
                           setMessages={setMessages}
+                          setStreaming={setStreaming}
                         />
                       )}
                     </Fragment>
@@ -94,7 +96,7 @@ export function Chat({ initialMessages, chat, user: me, rights }: Props) {
           {isSelecting ? (
             <SelectPanel user={me} chat={chat} messages={messages} />
           ) : (
-            <Input chatId={chat?.id} />
+            <Input isStreaming={isStreaming} chatId={chat?.id} stop={stop} />
           )}
         </>
       )}

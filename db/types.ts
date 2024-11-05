@@ -171,6 +171,7 @@ export interface ServerToClientEvents {
   "message_stream-started": (payload: { chatId?: string; id: string }) => void;
   "message_stream-chunk": (payload: MessageChunk) => void;
   "message_stream-finish": (payload: ExtendedMessage) => void;
+  "message_stream-aborted": (payload: ExtendedMessage) => void;
 
   message_removed: (payload: {
     chatId: string | null;

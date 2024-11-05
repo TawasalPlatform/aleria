@@ -80,7 +80,11 @@ export function AiMessage({
   timestamp,
   rights,
   forwardedFromChatId,
+  messages,
+  setStreaming,
 }: ExtendedMessage & {
+  messages: ExtendedMessage[];
+  setStreaming: Dispatch<SetStateAction<boolean>>;
   setMessages: Dispatch<SetStateAction<ExtendedMessage[]>>;
   rights: ChatRoles;
 }) {
@@ -93,12 +97,35 @@ export function AiMessage({
     getContentWithoutFunctionCall(initalContent || ""),
   );
 
-  useSocketOn("message_stream-chunk", (chunk: MessageChunk) => {
-    if (chunk.id === id) {
-      const cleanedContent = getContentWithoutFunctionCall(chunk.acc);
-      setContent(cleanedContent);
-    }
-  });
+  useSocketOn(
+    "message_stream-chunk",
+    (chunk: MessageChunk) => {
+      if (chunk.id === id) {
+        setStreaming(true);
+        const cleanedContent = getContentWithoutFunctionCall(chunk.acc);
+        setContent(cleanedContent);
+      }
+    },
+    [messages],
+  );
+
+  useSocketOn(
+    "message_stream-finish",
+    (payload: ExtendedMessage) => {
+      if (payload.chatId === chatId || payload.chatId === null)
+        setStreaming(false);
+    },
+    [messages],
+  );
+
+  useSocketOn(
+    "message_stream-aborted",
+    (payload: ExtendedMessage) => {
+      if (payload.chatId === chatId || payload.chatId === null)
+        setStreaming(false);
+    },
+    [messages],
+  );
 
   const remove = async () => {
     try {

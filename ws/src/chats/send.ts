@@ -188,6 +188,11 @@ export async function sendMessage(request: Request) {
           model,
         };
 
+        emit("message_stream-aborted", {
+          id: responseMessageId,
+          chatId,
+        });
+
         await upsertMessage(responseMessage);
       },
     },

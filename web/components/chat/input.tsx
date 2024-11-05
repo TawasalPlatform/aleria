@@ -8,11 +8,19 @@ import { useTranslations } from "@/i18n/provider";
 import { Attachment } from "@/lib/chat/use-chat";
 import { useModel } from "@/lib/model-context";
 import { useSocket } from "@/lib/socket/client";
-import { ChevronDown, ChevronRight, ChevronUp, X } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, Square, X } from "lucide-react";
 import Image from "next/image";
 import { FormEvent, useRef, useState } from "react";
 
-export function Input({ chatId }: { chatId?: string }) {
+export function Input({
+  chatId,
+  isStreaming,
+  stop,
+}: {
+  chatId?: string;
+  isStreaming: boolean;
+  stop: () => void;
+}) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const [inputValue, setInputValue] = useState("");
@@ -129,14 +137,28 @@ export function Input({ chatId }: { chatId?: string }) {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
           />
-
-          <Button
-            type="submit"
-            size="icon"
-            className="text-primary-foreground mb-1.5 h-9 w-9 shrink-0 rounded-full ltr:pl-0.5 rtl:pr-0.5"
-          >
-            <ChevronRight size={24} />
-          </Button>
+          {isStreaming ? (
+            <Button
+              size="icon"
+              type="button"
+              variant="secondary"
+              onClick={(e) => {
+                e.preventDefault();
+                stop();
+              }}
+              className="text-muted-foreground/60 hover:text-primary mb-1 shrink-0 rounded-full bg-transparent hover:bg-inherit"
+            >
+              <Square size={20} />
+            </Button>
+          ) : (
+            <Button
+              type="submit"
+              size="icon"
+              className="text-primary-foreground mb-1.5 h-9 w-9 shrink-0 rounded-full ltr:pl-0.5 rtl:pr-0.5"
+            >
+              <ChevronRight size={24} />
+            </Button>
+          )}
         </div>
       </div>
     </form>
