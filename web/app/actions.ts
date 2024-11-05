@@ -121,8 +121,6 @@ export async function getChat(
   const user = await getMe();
 
   try {
-    logger.info("getting chat", { id });
-
     const chat = await db.query.chats.findFirst({
       where: eq(chats.id, id),
       with: {

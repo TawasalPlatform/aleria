@@ -146,6 +146,8 @@ export async function sendMessage(request: Request) {
 
   await upsertMessage(responseMessage);
 
+  emit("message_new", responseMessage);
+
   const completion = await getChat({
     body: {
       messages: messagesByChatKind,

@@ -6,11 +6,19 @@ export const useScroll = ({
   scrollToBottomOnMount?: boolean;
 }) => {
   const [isBottom, setIsBottom] = useState(true);
+  const [isTop, setIsTop] = useState(true);
 
-  const scrollToEnd = () => {
+  const scrollToBottom = () => {
     window.scrollTo({
       behavior: "instant",
       top: document.body.scrollHeight,
+    });
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      behavior: "instant",
+      top: 0,
     });
   };
 
@@ -18,7 +26,10 @@ export const useScroll = ({
     const handleScroll = () => {
       const isScrolledToBottom =
         window.innerHeight + window.scrollY >= document.body.offsetHeight;
+      const isScrolledToTop = window.scrollY === 0;
+
       setIsBottom(isScrolledToBottom);
+      setIsTop(isScrolledToTop);
     };
 
     window.addEventListener("scroll", handleScroll);
@@ -30,9 +41,9 @@ export const useScroll = ({
 
   useEffect(() => {
     if (scrollToBottomOnMount) {
-      scrollToEnd();
+      scrollToBottom();
     }
-  }, []);
+  }, [scrollToBottomOnMount]);
 
-  return { isBottom, scrollToEnd };
+  return { isBottom, isTop, scrollToBottom, scrollToTop };
 };

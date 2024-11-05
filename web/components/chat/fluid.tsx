@@ -8,7 +8,6 @@ import {
 import { SelectContext } from "@/lib/chat/select";
 import { cn } from "@/lib/utils";
 import { ChatKind } from "@aleria/db";
-import { CheckCircle2, Circle } from "lucide-react";
 import { useContext } from "react";
 import { ComponentType } from "react/ts5.0";
 
@@ -51,11 +50,13 @@ export function Fluid(props: ActionProps) {
     feed,
     chatKind,
   } = props;
-  const { isSelecting, ids, selectAction } = useContext(SelectContext);
+  const { isSelecting, toggleMsg, ids } = useContext(SelectContext);
+  const isSelected = ids.includes(id);
 
   if (!name || name === "system") return null;
   if (name.includes("_summarized")) return null;
   if (name.includes("_archived")) return null;
+
   try {
     const json = JSON.parse(content);
 
@@ -64,38 +65,20 @@ export function Fluid(props: ActionProps) {
 
     if (actions[name]) {
       const Render = actions[name] as ComponentType<any>;
-      const isSelected = ids.includes(id);
 
       return (
         <div
-          className={cn("relative flex")}
-          onClick={() => {
-            selectAction(id, requestId);
-          }}
+          className={cn(
+            isSelected &&
+              "ring-primary bg-primary/10 w-max rounded-3xl opacity-70",
+          )}
+          onClick={() => isSelecting && toggleMsg(id)}
         >
-          <div
-            className={cn(
-              "top-3.5 hidden md:absolute",
-              isSelecting && "block md:visible",
-              "mr-1 mt-3 md:-left-7 md:m-0",
-            )}
-          >
-            {isSelected ? (
-              <CheckCircle2
-                size={18}
-                className="text-background fill-primary border-primary"
-              />
-            ) : (
-              <Circle size={18} className="text-primary border-primary" />
-            )}
-          </div>
-
           <Render
             chatId={chatId}
             id={id}
             userId={userId}
             {...json}
-            isSelected={isSelected}
             noContainer={noContainer}
             feed={feed}
             chatKind={chatKind}

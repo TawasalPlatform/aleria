@@ -15,13 +15,11 @@ type Result = {
 
 export const load_url = ({
   content: { params, result },
-  isSelected,
 }: {
   content: {
     params: Params;
     result: Result;
   };
-  isSelected: boolean;
 }) => {
   try {
     const { hostname } = new URL(params.url);
@@ -44,7 +42,6 @@ export const load_url = ({
             key={params.url}
             className={cn(
               "hover:text-muted-foreground bg-muted/50 hover:bg-muted/40 flex cursor-pointer flex-col justify-between gap-2 rounded-lg px-4 py-3",
-              isSelected && "bg-muted",
             )}
             title={result.title}
           >

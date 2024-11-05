@@ -54,12 +54,10 @@ export default async function MailApp(props: {
         {chat && (
           <SelectProvider workspaces={workspaces} chatList={chats}>
             <Chat
-              id={chat.id}
-              chat={chat}
               rights={chat.rights}
+              chat={chat}
               user={user}
               initialMessages={initialMessages}
-              noContainer
             />
           </SelectProvider>
         )}

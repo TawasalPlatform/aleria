@@ -5,7 +5,6 @@ import { type Logger } from "../logger";
 import type { User } from "../socket";
 
 type Payload = {
-  chatId: string;
   id: string;
 };
 
@@ -14,13 +13,20 @@ export const onMessageRemoved =
     ulogger.log("on message remove", payload);
 
     try {
-      await db
+      const [message] = await db
         .update(messages)
         .set({ archived: true })
-        .where(eq(messages.id, payload.id));
+        .where(eq(messages.id, payload.id))
+        .returning();
 
-      io.to(`chat-${payload.chatId}`).emit("message_removed", payload);
-      io.to(`user-${user.id}`).emit("message_removed", payload);
+      io.to(`chat-${message.chatId}`).emit("message_removed", {
+        id: message.id,
+        chatId: message.chatId,
+      });
+      io.to(`user-${user.id}`).emit("message_removed", {
+        id: message.id,
+        chatId: message.chatId,
+      });
     } catch (err) {
       ulogger.error(`on message removed error: ${err}`);
     }

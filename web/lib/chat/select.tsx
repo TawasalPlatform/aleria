@@ -13,6 +13,8 @@ export const SelectContext = createContext<{
   cancel: () => void;
   onSelect: (id: string | undefined) => void;
   selectAction: (id: string | undefined, requestId: string) => void;
+  deselectMsg: (id: string | undefined) => void;
+  toggleMsg: (id: string | undefined) => void;
   workspaces?: Workspace[];
   chatList?: Chat[];
 }>({
@@ -25,6 +27,8 @@ export const SelectContext = createContext<{
   cancel: () => {},
   onSelect: () => {},
   selectAction: () => {},
+  deselectMsg: () => {},
+  toggleMsg: () => {},
   workspaces: [],
   chatList: [],
 });
@@ -72,6 +76,27 @@ export const SelectProvider = ({ workspaces, children, chatList }: Props) => {
     }
   };
 
+  const deselectMsg = (id: string | undefined) => {
+    if (isSelecting && id) {
+      setIds(ids.filter((msg) => msg !== id));
+    }
+  };
+
+  const toggleMsg = (id: string | undefined) => {
+    if (id) {
+      if (isSelecting) {
+        if (ids.includes(id)) {
+          setIds(ids.filter((msg) => msg !== id));
+        } else {
+          setIds([...ids, id]);
+        }
+      } else {
+        setIds([id]);
+        setSelecting(true);
+      }
+    }
+  };
+
   return (
     <SelectContext.Provider
       value={{
@@ -84,6 +109,8 @@ export const SelectProvider = ({ workspaces, children, chatList }: Props) => {
         cancel,
         onSelect,
         selectAction,
+        deselectMsg,
+        toggleMsg,
         workspaces,
         chatList,
       }}

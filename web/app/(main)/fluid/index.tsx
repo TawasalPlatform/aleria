@@ -31,7 +31,7 @@ export { wolfram } from "./wolfram";
 export { workspace_completed } from "./workspace_completed";
 
 const eventClassName =
-  "text-muted-foreground/50 bg-muted/30 group max-w-[655px] flex gap-1 items-center align-middle rounded-3xl px-3 py-2 text-sm";
+  "text-muted-foreground/50 bg-muted/30 w-max group max-w-[655px] flex gap-1 items-center align-middle rounded-3xl px-3 py-2 text-sm";
 
 export const dataroom_uploaded = ({ fileName }: { fileName: string }) => (
   <p className={eventClassName}>

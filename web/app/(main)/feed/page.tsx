@@ -10,13 +10,8 @@ export default async function Feed() {
   const workspaces = await getWorkspacesList();
 
   return (
-    <>
-      <SelectProvider workspaces={workspaces} chatList={chatList}>
-        <Chat user={user} rights="chat" feed initialMessages={messages} />
-      </SelectProvider>
-      {/* ) : (
-        <Onboarding />
-      )} */}
-    </>
+    <SelectProvider workspaces={workspaces} chatList={chatList}>
+      <Chat rights="chat" user={user} initialMessages={messages} />
+    </SelectProvider>
   );
 }

@@ -366,7 +366,10 @@ export function Header({
           </MenubarMenu>
           <MenubarMenu>
             <MenubarLabel
-              className={cn(pathname.startsWith("/calendar") && "text-primary")}
+              className={cn(
+                "hidden sm:block",
+                pathname.startsWith("/calendar") && "text-primary",
+              )}
               asChild
             >
               <Link href="/calendar">{t.menu.calendar}</Link>
@@ -445,7 +448,7 @@ export function Header({
               </button>
             </MenubarTrigger>
 
-            <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-44">
+            <MenubarContent className="bg-background scrollbar-hidden z-10 max-h-96 w-48 overflow-scroll md:w-44">
               <MenubarItem asChild>
                 <Link
                   href={`/calendar`}
@@ -457,7 +460,7 @@ export function Header({
                 </Link>
               </MenubarItem>
 
-              {/* todo: release mail */}
+              {/* todo: release mail xd we kinda did it */}
               {/* <MenubarItem asChild>
                 <Link
                   href={`/mail`}

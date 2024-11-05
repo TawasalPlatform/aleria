@@ -1,6 +1,5 @@
 import { sendReport } from "@/app/auth/actions";
 import { authConfig } from "@/auth.config";
-import logger from "@/lib/logger";
 import NextAuth, { AuthError } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
@@ -42,13 +41,6 @@ export const {
             throw new AuthError(error, { cause: { code: error } });
           }
 
-          logger.log("credentials.authorize: attemptAuth", {
-            user,
-            roles,
-            accessToken,
-            error,
-            report,
-          });
           return {
             ...user,
             roles,

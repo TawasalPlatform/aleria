@@ -172,7 +172,10 @@ export interface ServerToClientEvents {
   "message_stream-chunk": (payload: MessageChunk) => void;
   "message_stream-finish": (payload: ExtendedMessage) => void;
 
-  message_removed: (payload: { chatId: string; id: string }) => Promise<void>;
+  message_removed: (payload: {
+    chatId: string | null;
+    id: string;
+  }) => Promise<void>;
 
   message_reload: (payload: {
     chatId?: string | null;
@@ -363,7 +366,7 @@ export interface ClientToServerEvents {
     chatKind?: ChatKind | null;
   }) => Promise<void>;
 
-  message_removed: (payload: { chatId: string; id: string }) => Promise<void>;
+  message_removed: (payload: { id: string }) => Promise<void>;
 
   message_reload: (payload: {
     chatId?: string | null;

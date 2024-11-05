@@ -1,8 +1,8 @@
-import { DbOrClientMessage } from "@/lib/chat/use-chat";
+import { ExtendedMessage } from "@aleria/db";
 import groupBy from "lodash/groupBy";
 
-export function groupMessages(messages: DbOrClientMessage[]) {
-  function createTitle(message: DbOrClientMessage): string {
+export function groupMessages(messages: ExtendedMessage[]) {
+  function createTitle(message: ExtendedMessage): string {
     if ("timestamp" in message) {
       const messageDate = new Date(message.timestamp);
       const today = new Date();

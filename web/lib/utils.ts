@@ -81,3 +81,14 @@ export const copyToClipboard = async (text: string) => {
     console.error("Failed to copy text: ", error);
   }
 };
+
+export const determineRows = (content: string) => {
+  const contentLength = content.length;
+  if (contentLength <= 50) return 1;
+  if (contentLength <= 100) return 2;
+  if (contentLength <= 150) return 3;
+  if (contentLength <= 200) return 4;
+  if (contentLength <= 250) return 5;
+  if (contentLength <= 300) return 6;
+  return 7; // Default to 7 rows for longer content
+};

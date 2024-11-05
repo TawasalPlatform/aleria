@@ -1,0 +1,245 @@
+"use client";
+
+import { MessageChunk } from "@/lib/chat/use-chat";
+import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
+import { useSocket, useSocketOn } from "@/lib/socket/client";
+import { ChatRoles, ExtendedMessage } from "@aleria/db";
+import { Dispatch, SetStateAction, useContext, useState } from "react";
+import Markdown from "react-markdown";
+export { type MessageChunk } from "@aleria/db";
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+import rehypeKatex from "rehype-katex";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+
+import { PluggableList } from "react-markdown/lib";
+
+import { CodeBlock, Pre } from "@/components/chat/code-block";
+import { useTranslations } from "@/i18n/provider";
+
+import { Button } from "@/components/ui/button";
+import { SelectContext } from "@/lib/chat/select";
+import { useModel } from "@/lib/model-context";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import {
+  CheckCircle2,
+  Copy,
+  MoreVerticalIcon,
+  RefreshCcw,
+  Trash,
+} from "lucide-react";
+import Link from "next/link";
+
+export const remarkPlugins = [
+  remarkGfm,
+  // remarkCitePlugin,
+  [remarkMath, { singleDollarTextMath: false }],
+] as PluggableList;
+
+export const rehypePlugins = [
+  [rehypeKatex, { throwOnError: false, strict: "ignore" }],
+] as PluggableList;
+
+const mdComponents = {
+  pre: Pre,
+  code: CodeBlock,
+  // cite: Citation,
+  img: (props: any) => {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        alt="generated-image"
+        {...props}
+        className="not-prose my-1 rounded-2xl"
+      />
+    );
+  },
+};
+
+function getContentWithoutFunctionCall(content: string) {
+  const pattern = /<func[\s\S]*/;
+
+  return content.replace(pattern, "");
+}
+
+export function AiMessage({
+  content: initalContent,
+  id,
+  setMessages,
+  chatId,
+  timestamp,
+  rights,
+  forwardedFromChatId,
+}: ExtendedMessage & {
+  setMessages: Dispatch<SetStateAction<ExtendedMessage[]>>;
+  rights: ChatRoles;
+}) {
+  const t = useTranslations();
+
+  const { socket } = useSocket();
+  const { model } = useModel();
+
+  const [content, setContent] = useState(
+    getContentWithoutFunctionCall(initalContent || ""),
+  );
+
+  useSocketOn("message_stream-chunk", (chunk: MessageChunk) => {
+    if (chunk.id === id) {
+      const cleanedContent = getContentWithoutFunctionCall(chunk.acc);
+      setContent(cleanedContent);
+    }
+  });
+
+  const remove = async () => {
+    try {
+      const payload = {
+        id,
+      };
+      socket?.emit("message_removed", payload);
+    } catch (error) {
+      console.error("error occured while deleting message: ", { error });
+      throw error;
+    }
+  };
+
+  const reload = async () => {
+    try {
+      //zalupa payload i hate thisssss
+      const payload = {
+        chatId,
+        messageId: id,
+        model,
+      };
+
+      setMessages((oldMessages) => {
+        const targetMessage = oldMessages.findIndex((m) => m.id === id);
+        const sliceToTarget = oldMessages.slice(0, targetMessage);
+
+        const lastUserMessageIndex = sliceToTarget.findLastIndex(
+          (m) => m.role === "user",
+        );
+
+        return oldMessages.slice(0, lastUserMessageIndex);
+      });
+
+      // please zyn arc already
+      socket?.emit("message_reload", payload);
+    } catch (error) {
+      console.error("error occured while reloading message: ", { error });
+      throw error;
+    }
+  };
+
+  const { isSelecting, ids, onSelect, chatList, toggleMsg } =
+    useContext(SelectContext);
+
+  const forwardOrigin =
+    forwardedFromChatId === "feed"
+      ? "feed"
+      : chatList?.find(({ id }) => id === forwardedFromChatId)?.name;
+
+  const isSelected = ids.includes(id);
+
+  return (
+    extractResponseWithoutActions(content || "").trim() && (
+      <div>
+        {forwardOrigin && (
+          <div className="flex w-full items-start">
+            <Link
+              href={
+                forwardedFromChatId === "feed"
+                  ? "/feed"
+                  : `/chats/${forwardedFromChatId}`
+              }
+              className={cn("text-primary mb-1 w-full pl-1 text-left text-xs")}
+            >
+              forwarded from /{forwardOrigin}
+            </Link>
+          </div>
+        )}
+        <div className="group flex gap-1">
+          <div
+            dir="auto"
+            className={cn(
+              "prose prose-slate dark:prose-invert bg-muted/50 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
+              isSelected && "ring-primary select-none opacity-70 ring-2",
+            )}
+            onClick={() => isSelecting && toggleMsg(id)}
+          >
+            <Markdown
+              remarkPlugins={remarkPlugins}
+              rehypePlugins={rehypePlugins}
+              components={mdComponents}
+            >
+              {extractResponseWithoutActions(content || "").trim()}
+            </Markdown>
+          </div>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="hover:text-primary hover-none:visible invisible sticky top-11 mt-1 w-4 hover:bg-transparent group-hover:visible"
+              >
+                <MoreVerticalIcon size={16} />
+              </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent
+              className="bg-background w-40"
+              align="start"
+              alignOffset={20}
+              sideOffset={4}
+            >
+              <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
+                {format(timestamp || new Date(), "dd MMM, HH:mm")}
+              </DropdownMenuLabel>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuItem
+                onClick={() => navigator.clipboard.writeText(content || "")}
+              >
+                <Copy size={14} className="me-2" />
+                {t.chat.context.copyText}
+              </DropdownMenuItem>
+
+              {rights !== "read" && (
+                <>
+                  <DropdownMenuItem onClick={() => reload()}>
+                    <RefreshCcw size={14} className="me-2" />
+                    {t.chat.context.regenerate}
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem
+                    onClick={() => remove()}
+                    className="text-red-500 hover:text-red-500 focus:text-red-500"
+                  >
+                    <Trash size={14} className="me-2" />
+                    {t.chat.context.delete}
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem onClick={() => onSelect(id)}>
+                    <CheckCircle2 size={14} className="me-2" />
+                    {t.chat.context.select}
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+    )
+  );
+}

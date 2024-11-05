@@ -134,13 +134,9 @@ export const Book = ({
           <SelectProvider workspaces={workspaces} chatList={chatList}>
             <Chat
               rights={chat.rights}
-              id={chat.id}
               chat={chat}
               user={user}
-              noScrollDownOnMount
               initialMessages={messages}
-              noAutoFocus
-              noContainer
             />
           </SelectProvider>
         </section>

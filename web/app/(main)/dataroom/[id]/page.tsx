@@ -48,7 +48,6 @@ export default async function DataroomApp({
         <SelectProvider workspaces={workspaces} chatList={chatList}>
           <Chat
             rights={chat.rights}
-            id={chat.id}
             chat={chat}
             user={user}
             initialMessages={messages}

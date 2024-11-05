@@ -1,5 +1,4 @@
 import { db, docs, messages, nanoid } from "@aleria/db";
-import * as clickhouse from "@aleria/db/clickhouse";
 import { getPublicConnectionString } from "@aleria/db/clickhouse";
 import invoke from "@aleria/jobs/src/invoke";
 import { Logger } from "@aleria/ws/src/logger";
@@ -21,9 +20,9 @@ export const onDataroomCreateDatabase =
     const password = nanoid(32);
     const database = `db_${nanoid(7)}`;
 
-    await clickhouse.createDatabase(database);
-    await clickhouse.createUser(username, password);
-    await clickhouse.grantAccess(database, username);
+    // await clickhouse.createDatabase(database);
+    // await clickhouse.createUser(username, password);
+    // await clickhouse.grantAccess(database, username);
 
     const name = `database connection ${database}`;
 

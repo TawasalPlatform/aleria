@@ -50,7 +50,6 @@ export default async function CalendarEvent({
       {messages && messages.length > 0 && chat && (
         <SelectProvider workspaces={workspaces} chatList={chatList}>
           <Chat
-            id={chat.id}
             rights={chat.rights}
             chat={chat}
             user={user}

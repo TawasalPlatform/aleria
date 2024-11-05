@@ -141,10 +141,9 @@ export function Workspace({
               <SelectProvider chatList={chatList} workspaces={workspaces}>
                 <Chat
                   rights={chat.rights}
-                  user={user}
                   chat={chat}
+                  user={user}
                   initialMessages={messages}
-                  noContainer
                 />
               </SelectProvider>
             )}
