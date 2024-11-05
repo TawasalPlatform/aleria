@@ -1,10 +1,10 @@
 import "@aleria/jobs/src/jobs";
 import generic from "@aleria/jobs/src/routes";
-import audio from "@aleria/jobs/src/routes/audio";
 import email from "@aleria/jobs/src/routes/email";
 import images from "@aleria/jobs/src/routes/images";
 import load_url from "@aleria/jobs/src/routes/load-url";
 import { summarize } from "@aleria/jobs/src/routes/summarize";
+import transcript from "@aleria/jobs/src/routes/transcript";
 import { client } from "@aleria/jobs/src/trigger";
 import { createLogger } from "@aleria/ws/logger";
 import { serve } from "@hono/node-server";
@@ -42,7 +42,7 @@ app.onError((err, c) => {
   return c.text("internal error", 500);
 });
 
-app.route("/audio", audio);
+app.route("/transcript", transcript);
 app.route("/summarize", summarize);
 app.route("/generic", generic);
 app.route("/images", images);

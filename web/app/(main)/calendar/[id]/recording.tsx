@@ -7,10 +7,10 @@ import { useSocketOn } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
 import { ExtendedEvent } from "@aleria/db";
 import { useParentSize } from "@cutting/use-get-parent-size";
-import { Check, PauseIcon, Play, Podcast, Send, X } from "lucide-react";
-import { useRef, useState } from "react";
-import { AudioVisualizer, LiveAudioVisualizer } from "react-audio-visualize";
-import { useAudioRecorder } from "react-audio-voice-recorder";
+import { PauseIcon, Play, Podcast, Send, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { LiveAudioVisualizer } from "react-audio-visualize";
+import { useAudioRecorder } from "./use-audio-recorder";
 
 type RecordingStatus =
   | "idle"
@@ -31,6 +31,7 @@ function formatSecondsToMinutes(seconds: number): string {
 const useCustomAudioRecorder = (config?: {
   noiseSuppression?: boolean;
   echoCancellation?: boolean;
+  timeslice?: number;
 }) => {
   const [isRecordCanceled, setIsRecordCanceled] = useState(false);
 
@@ -70,7 +71,26 @@ export const Recording = ({
   const recorder = useCustomAudioRecorder({
     noiseSuppression: true,
     echoCancellation: true,
+    timeslice: 5000,
   });
+
+  useEffect(() => {
+    if (!recorder.mediaRecorder) return;
+
+    recorder.mediaRecorder.ondataavailable = async (audioChunk) => {
+      await fetch(
+        `${process.env.NEXT_PUBLIC_UPLOAD_URL}/audio/chunks/${chatId}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/octet-stream",
+          },
+          mode: "no-cors", // fixme
+          body: audioChunk.data,
+        },
+      );
+    };
+  }, [recorder.mediaRecorder]);
 
   const {
     isPaused,
@@ -83,19 +103,17 @@ export const Recording = ({
     cancelRecording,
   } = recorder;
 
-  const handleAudioSave = async (blob: Blob) => {
+  const handleAudioSave = async () => {
     setStatus("sending");
+    stopRecording();
     const formData = new FormData();
 
-    formData.append("audio", blob);
     formData.append("chatId", chatId);
     formData.append("userId", userId);
-    const eventContext = `${event?.title} event. Purpose ${event?.purpose}; Agenda: ${event?.agenda}; Attendees: ${event?.attendees}; News ${event?.news}; Related sources: ${event?.related};`;
-    formData.append("context", eventContext);
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_JOBS_API_URL}/audio`,
+        `${process.env.NEXT_PUBLIC_JOBS_API_URL}/transcript`,
         {
           method: "POST",
           body: formData,
@@ -131,11 +149,6 @@ export const Recording = ({
     cancelRecording();
   };
 
-  const handleSave = () => {
-    stopRecording();
-    setStatus("saved");
-  };
-
   const getStatusText = () => {
     if (isRecording && !isPaused) return t.calendar.record.recording;
     if (isRecording && isPaused) return t.calendar.record.paused;
@@ -153,7 +166,7 @@ export const Recording = ({
 
   return (
     <div className={className} ref={ref}>
-      {!isRecording && !recordingBlob && (
+      {!isRecording && status !== "sending" && status !== "sendingSuccess" && (
         <div className="flex w-full justify-center">
           <Button
             onClick={startRecording}
@@ -166,10 +179,13 @@ export const Recording = ({
           </Button>
         </div>
       )}
+
       <div
         className={cn(
           "mb-2 flex items-center text-center text-xl",
-          recordingTime > 0 ? "justify-between" : "justify-center",
+          recordingTime > 0 && isRecording
+            ? "justify-between"
+            : "justify-center",
         )}
       >
         {text && (
@@ -183,7 +199,7 @@ export const Recording = ({
             {text}
           </h2>
         )}
-        {recordingTime > 0 && (
+        {recordingTime > 0 && isRecording && (
           <h2 className="animate-pulse ordinal slashed-zero tabular-nums">
             {formatSecondsToMinutes(recordingTime)}
           </h2>
@@ -191,7 +207,7 @@ export const Recording = ({
       </div>
 
       <div className="my-2 flex justify-center">
-        {recorder.mediaRecorder && (
+        {recorder.mediaRecorder && isRecording && (
           <LiveAudioVisualizer
             mediaRecorder={recorder.mediaRecorder}
             width={width}
@@ -199,17 +215,6 @@ export const Recording = ({
             maxDecibels={10}
             barColor="#00ff00"
             barWidth={1}
-          />
-        )}
-
-        {recordingBlob && (
-          <AudioVisualizer
-            blob={recordingBlob}
-            width={width!}
-            height={100}
-            barWidth={1}
-            gap={10}
-            barColor="#00ff00"
           />
         )}
       </div>
@@ -242,22 +247,16 @@ export const Recording = ({
             )}
           </Button>
 
-          <Button className="w-full" onClick={handleSave}>
-            <Check size={20} className="mr-1 shrink-0" />{" "}
-            {t.calendar.record.save}
+          <Button
+            className="w-full"
+            onClick={async () => {
+              await handleAudioSave();
+            }}
+          >
+            {t.calendar.record.send}{" "}
+            <Send size={18} className="ml-1 shrink-0" />
           </Button>
         </div>
-      )}
-
-      {recordingBlob && status === "saved" && (
-        <Button
-          onClick={async () => {
-            await handleAudioSave(recordingBlob);
-          }}
-          className="w-full"
-        >
-          {t.calendar.record.send} <Send size={18} className="ml-1 shrink-0" />
-        </Button>
       )}
     </div>
   );

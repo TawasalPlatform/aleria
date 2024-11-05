@@ -5,6 +5,7 @@ import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import workerpool from "workerpool";
+import audio from "./audio";
 
 const logger = createLogger("upload");
 const app = new Hono();
@@ -97,6 +98,8 @@ app.post("/", async (c) => {
     });
   }
 });
+
+app.route("/audio", audio);
 
 serve(
   {
