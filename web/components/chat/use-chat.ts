@@ -48,7 +48,11 @@ export const useChat = ({
             return messages;
           });
         } else {
-          setMessages((oldMessages) => [...oldMessages, message]);
+          setMessages((oldMessages) =>
+            oldMessages.some((msg) => msg.id === message.id)
+              ? oldMessages
+              : [...oldMessages, message],
+          );
         }
       }
     },
