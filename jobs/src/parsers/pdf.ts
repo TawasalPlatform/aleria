@@ -1,14 +1,9 @@
 export const parsePdfFile = async (file: Blob) => {
-  const { PDFLoader } = await import("langchain/document_loaders/fs/pdf");
   const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs");
 
-  const loader = new PDFLoader(file, {
-    splitPages: true,
-  });
   //parse contents
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
-  const loaded = await loader.parse(buffer, {});
 
   //get pages count
   const unintArr = new Uint8Array(buffer);
@@ -20,9 +15,13 @@ export const parsePdfFile = async (file: Blob) => {
   const pageContentMap: Record<string, string> = {};
 
   // Populate the page content map with parsed content
-  for (const page of loaded) {
-    if (page.metadata.loc && page.metadata.loc.pageNumber) {
-      pageContentMap[page.metadata.loc.pageNumber] = page.pageContent;
+  for (let i = 1; i <= pageCount; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    const pageContent = content.items.map((item: any) => item?.str).join("");
+
+    if (page.pageNumber) {
+      pageContentMap[page.pageNumber] = pageContent;
     }
   }
 
