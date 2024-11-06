@@ -8,6 +8,7 @@ import { useTranslations } from "@/i18n/provider";
 import { Attachment } from "@/lib/chat/use-chat";
 import { useModel } from "@/lib/model-context";
 import { useSocket } from "@/lib/socket/client";
+import { Chat } from "@aleria/db";
 import { ChevronDown, ChevronRight, ChevronUp, Square, X } from "lucide-react";
 import Image from "next/image";
 import { FormEvent, useRef, useState } from "react";
@@ -16,10 +17,12 @@ export function Input({
   chatId,
   isStreaming,
   stop,
+  chat,
 }: {
   chatId?: string;
   isStreaming: boolean;
   stop: () => void;
+  chat?: Chat;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -48,6 +51,7 @@ export function Input({
         model,
         content: inputValue,
         role: "user",
+        chatKind: chat?.kind,
         attachments: attachments.map(({ name }) => name),
       };
 

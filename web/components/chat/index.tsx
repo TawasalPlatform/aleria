@@ -98,7 +98,12 @@ export function Chat({ initialMessages, chat, user: me, rights, feed }: Props) {
           {isSelecting ? (
             <SelectPanel user={me} chat={chat} messages={messages} />
           ) : (
-            <Input isStreaming={isStreaming} chatId={chat?.id} stop={stop} />
+            <Input
+              chat={chat}
+              isStreaming={isStreaming}
+              chatId={chat?.id}
+              stop={stop}
+            />
           )}
         </>
       )}
