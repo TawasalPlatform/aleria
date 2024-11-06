@@ -21,14 +21,16 @@ interface Props {
   user: User;
   chat?: ChatType;
   rights: ChatRoles;
+  feed?: boolean;
 }
 
 const chatRoles = ["user", "assistant", "reflection"];
 
-export function Chat({ initialMessages, chat, user: me, rights }: Props) {
+export function Chat({ initialMessages, chat, user: me, rights, feed }: Props) {
   const { messages, setMessages, setStreaming, isStreaming, stop } = useChat({
     initialMessages,
     chatId: chat?.id,
+    feed,
   });
 
   const { isSelecting } = useContext(SelectContext);

@@ -9,9 +9,11 @@ export { type MessageChunk } from "@aleria/db";
 export const useChat = ({
   initialMessages,
   chatId,
+  feed,
 }: {
   initialMessages: ExtendedMessage[];
   chatId?: string;
+  feed?: boolean;
 }) => {
   const { socket } = useSocket();
   const [messages, setMessages] = useState(initialMessages);
@@ -32,20 +34,22 @@ export const useChat = ({
   useSocketOn(
     "message_new",
     (message) => {
-      const messageToUpdateIndex = messages.findIndex(
-        (msg) => msg.id === message.id,
-      );
+      if (message.chatId === chatId || (feed && !chatId)) {
+        const messageToUpdateIndex = messages.findIndex(
+          (msg) => msg.id === message.id,
+        );
 
-      if (messageToUpdateIndex > -1) {
-        setMessages((oldMessages) => {
-          const messages = [...oldMessages];
+        if (messageToUpdateIndex > -1) {
+          setMessages((oldMessages) => {
+            const messages = [...oldMessages];
 
-          messages[messageToUpdateIndex] = message;
+            messages[messageToUpdateIndex] = message;
 
-          return messages;
-        });
-      } else {
-        setMessages((oldMessages) => [...oldMessages, message]);
+            return messages;
+          });
+        } else {
+          setMessages((oldMessages) => [...oldMessages, message]);
+        }
       }
     },
     [messages],

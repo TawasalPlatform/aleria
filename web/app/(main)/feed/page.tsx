@@ -11,7 +11,7 @@ export default async function Feed() {
 
   return (
     <SelectProvider workspaces={workspaces} chatList={chatList}>
-      <Chat rights="chat" user={user} initialMessages={messages} />
+      <Chat feed rights="chat" user={user} initialMessages={messages} />
     </SelectProvider>
   );
 }
