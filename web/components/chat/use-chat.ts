@@ -34,7 +34,7 @@ export const useChat = ({
   useSocketOn(
     "message_new",
     (message) => {
-      if (message.chatId === chatId || (feed && !chatId)) {
+      if (message.chatId === chatId || (feed && message.chatId === null)) {
         const messageToUpdateIndex = messages.findIndex(
           (msg) => msg.id === message.id,
         );
