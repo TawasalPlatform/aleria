@@ -142,7 +142,7 @@ services:
     env_file:
       - .env
     ports:
-      - 127.0.0.1:1111-1161:1111
+      - 127.0.0.1:1111-1160:1111
     networks:
       - aleria
     deploy:
