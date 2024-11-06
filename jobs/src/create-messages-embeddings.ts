@@ -31,7 +31,10 @@ export const createMessagesEmbeddings = client.defineJob({
     const embedding = await io.runTask(
       `generate embeddings`,
       async () => {
-        const embedding = await pool.exec(generateEmbedding, [contents]);
+        const embedding = await pool.exec(generateEmbedding, [
+          "passage",
+          contents,
+        ]);
 
         console.log(pool.stats());
 

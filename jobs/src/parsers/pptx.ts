@@ -9,7 +9,7 @@ function getTextFromNodes(
   let text = "";
   const textNodes = node.getElementsByTagNameNS(namespaceURI, tagName);
   for (let i = 0; i < textNodes.length; i++) {
-    text += textNodes[i].textContent + " ";
+    text += textNodes[i].textContent + "\n";
   }
   return text.trim();
 }

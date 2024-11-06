@@ -1,7 +1,10 @@
 export const generateEmbedding = async (
-  content: string | string[],
+  prefix: "passage" | "query",
+  texts: string[],
 ): Promise<{ data: number[][] }> => {
   try {
+    const content = texts.map((t: string) => `${prefix}: ${t}`);
+
     const res = await fetch(
       `${process.env.TOOLS_API_URL!}/api/v1/generate-embedding`,
       {

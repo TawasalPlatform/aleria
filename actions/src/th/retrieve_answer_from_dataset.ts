@@ -77,7 +77,7 @@ export const retrieve_answer_from_dataset = createAction<Params, Result[]>({
 
     try {
       const embedding = params.query
-        ? await generateEmbedding(params.query)
+        ? await generateEmbedding("query", [params.query])
         : undefined;
 
       if (!embedding) {

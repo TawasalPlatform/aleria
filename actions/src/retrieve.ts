@@ -14,6 +14,7 @@ import { eq } from "drizzle-orm";
 
 type Params = {
   query: string;
+  fileName?: string;
 };
 
 type Result = {
@@ -71,7 +72,8 @@ export const retrieve = createAction<Params, Result>({
     "Use this function if user asks anything about contents in files or documents, this is function of search in them",
 
   schema: {
-    query: "query for search",
+    query: "query, just plain query for search",
+    fileName: "(optional) name of file if you want to narrow search into",
   },
 
   shots,
@@ -82,7 +84,7 @@ export const retrieve = createAction<Params, Result>({
 
     try {
       const embedding = params.query
-        ? await generateEmbedding(params.query)
+        ? await generateEmbedding("query", [params.query])
         : undefined;
 
       if (!embedding) {

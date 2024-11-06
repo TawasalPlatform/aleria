@@ -2,7 +2,6 @@ import { and, asc, eq, inArray, isNotNull, isNull, notLike } from "drizzle-orm";
 import {
   db,
   embeddings,
-  generateEmbedding,
   messages,
   messagesToEmbeddings,
   type ExtendedMessage,
@@ -162,10 +161,10 @@ export async function getEmailsByParams(params: {
     //     : undefined,
     // ].filter(Boolean);
 
-    const queryEmbedding =
-      params.query && (await generateEmbedding(params.query));
+    // const queryEmbedding =
+    //   params.query && (await generateEmbedding(params.query));
 
-    console.log({ params, queryEmbedding, conditions });
+    // console.log({ params, queryEmbedding, conditions });
 
     // if (conditions.length === 0) {
     //   return await db.query.messages.findMany({

@@ -18,7 +18,7 @@ export default async function MailPage(props: {
   const query = params.get("search") || "";
   const offset = Number(params.get("offset")) || 20;
 
-  const embedding = await generateEmbedding(query);
+  const embedding = await generateEmbedding("query", [query]);
 
   // fixme no search
   const chats = await getChats(user.id, "mail", embedding);

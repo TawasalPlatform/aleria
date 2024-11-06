@@ -26,12 +26,15 @@ export const createDocsEmbeddings = client.defineJob({
   run: async (payload, io) => {
     await io.logger.debug("payload", payload);
 
-    const contents = payload.map((i) => i.content);
+    const texts = payload.map((i) => i.content);
 
     const embedding = await io.runTask(
       `generate embeddings`,
       async () => {
-        const embedding = await pool.exec(generateEmbedding, [contents]);
+        const embedding = await pool.exec(generateEmbedding, [
+          "passage",
+          texts,
+        ]);
 
         console.log(pool.stats());
 
