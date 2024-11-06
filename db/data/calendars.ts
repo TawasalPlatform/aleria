@@ -3,9 +3,10 @@ import {
   attendees,
   docsToChats,
   eventsToAttendees,
+  usersToChats,
   type Event,
 } from "@aleria/db";
-import { asc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { calendars, chats, db, docs, events, type ExtendedEvent } from "..";
 
@@ -13,10 +14,20 @@ export async function getCalendarWithEvents(userId: string) {
   const calendar = await db.query.calendars.findFirst({
     where: eq(calendars.userId, userId),
     with: {
-      events: {
-        // where: (events, { gt }) => gt(events.startAt, new Date()),
-      },
+      events: true,
     },
+  });
+
+  const joinedEvents = (
+    await db
+      .select({ events, userId: chats.userId })
+      .from(usersToChats)
+      .where(eq(usersToChats.userId, userId))
+      .innerJoin(events, eq(events.id, usersToChats.chatId))
+      .innerJoin(chats, eq(chats.id, usersToChats.chatId))
+      .orderBy(desc(events.createdAt))
+  ).map(({ events, userId }) => {
+    return { ...events, userId };
   });
 
   if (!calendar) {
@@ -29,7 +40,7 @@ export async function getCalendarWithEvents(userId: string) {
     return getCalendarWithEvents(userId);
   }
 
-  return calendar;
+  return { ...calendar, events: [...calendar.events, ...joinedEvents] };
 }
 
 export async function getCalendarEvent(eventId: string) {
