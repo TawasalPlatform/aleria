@@ -22,9 +22,8 @@ export default async function WorkspaceSources({
   const wsDocs = await getChatDocs(params.id);
 
   return (
-    <main className="flex flex-col px-4 pt-10 md:container md:h-full md:gap-4 md:px-4">
-      <h1 className="text-2xl font-semibold">{workspace?.name}</h1>
-
+    <main className="flex h-screen flex-col px-4 pt-10 md:container">
+      <h1 className="mb-2 text-2xl font-semibold">{workspace?.name}</h1>
       <Sources
         chatId={params.id}
         docList={docList}

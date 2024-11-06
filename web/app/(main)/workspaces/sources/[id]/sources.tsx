@@ -86,10 +86,10 @@ export function Sources({
   };
 
   return (
-    <section className="flex h-full flex-col md:flex-row md:gap-4">
+    <section className="flex grow flex-col md:flex-row md:gap-4">
       {!viewOnly && (
-        <div className="overflow-y-auto pb-4 md:basis-1/3">
-          <div className="top-0 z-10 pb-1">
+        <div className="md:basis-1/3">
+          <div className="pb-1">
             <header className="mb-4">
               <h2 className="mb-1 text-xl font-medium">
                 {t.workspaces.create.sourcesTitle}
@@ -121,7 +121,7 @@ export function Sources({
             )}
           </div>
 
-          <div className="pb-32">
+          <div className="overflow-y-auto">
             {transformToHierarchy(
               filteredDocs().map((doc) => ({
                 ...doc,
@@ -144,11 +144,11 @@ export function Sources({
         </div>
       )}
 
-      <div className="pr-1 md:basis-2/3">
+      <div className="grow md:basis-2/3">
         {docList.length > 0 && (
           <>
             <div
-              className="hover-none:hidden pb-2"
+              className="hover-none:hidden flex h-full flex-col pb-4"
               ref={drop as unknown as LegacyRef<HTMLDivElement>}
             >
               <header className="mb-4">
@@ -163,10 +163,9 @@ export function Sources({
                   </p>
                 )}
               </header>
-              <Dropzone canDrop={canDrop && !viewOnly}>
-                {activeDocs?.length > 0 ? (
-                  <div className="mb-2 w-full">
-                    {transformToHierarchy(
+              <Dropzone className="grow" canDrop={canDrop && !viewOnly}>
+                {activeDocs?.length > 0
+                  ? transformToHierarchy(
                       activeDocs.map((doc) => ({
                         ...doc,
                         filePath: doc.filePath.split("/").slice(1).join("/"),
@@ -180,15 +179,12 @@ export function Sources({
                         preview
                         active
                       />
-                    ))}
-                  </div>
-                ) : (
-                  !viewOnly && (
-                    <h1 className="my-auto w-full px-2 text-center text-xl font-semibold">
-                      {t.workspaces.sources.dragTitle}
-                    </h1>
-                  )
-                )}
+                    ))
+                  : !viewOnly && (
+                      <h1 className="px-2 pt-20 text-center text-xl font-semibold">
+                        {t.workspaces.sources.dragTitle}
+                      </h1>
+                    )}
               </Dropzone>
             </div>
           </>
