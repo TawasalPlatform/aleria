@@ -15,12 +15,14 @@ const pool = workerpool.pool({
 
 logger.log("pool", pool.stats());
 
-app.use(
-  "*",
-  cors({
-    origin: "*",
-  }),
-);
+if (process.env.NODE_ENV !== "production") {
+  app.use(
+    "*",
+    cors({
+      origin: "*",
+    }),
+  );
+}
 
 app.get("/", (c) => c.text("upload ok"));
 app.notFound((c) => c.text("not found", 404));
