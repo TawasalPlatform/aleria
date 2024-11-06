@@ -1,11 +1,12 @@
-import { db, getCalendarEvent, messages } from "@aleria/db";
+import { db, getCalendarEvent, messages, nanoid } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
-import { summarizeAudioTranscript } from "@aleria/jobs/src/jobs";
 import { client } from "@aleria/jobs/src/trigger";
-import { getObjectByName } from "@aleria/upload/src/minio";
+import { getObjectByName, listObjects } from "@aleria/upload/src/minio";
 import { invokeTrigger } from "@trigger.dev/sdk";
-import { nanoid } from "nanoid";
+import { addMilliseconds } from "date-fns";
+import { sortBy } from "lodash";
 import z from "zod";
+import { summarizeAudioTranscript } from "./summarize-audio-transcript";
 
 export interface CombinedSegment {
   id: string;
@@ -67,27 +68,49 @@ export const transcriptAudio = client.defineJob({
   version: "4.0.0",
   trigger: invokeTrigger({
     schema: z.object({
-      filePath: z.string(),
-      fileName: z.string(),
       chatId: z.string(),
       userId: z.string(),
-      context: z.string(),
     }),
   }),
   run: async (payload, io) => {
     await io.logger.debug("payload", payload);
 
-    const { filePath, fileName, chatId, userId } = payload;
+    const { chatId, userId } = payload;
 
     const event = await getCalendarEvent(chatId);
+    const files = await listObjects("audiorecordings", chatId);
 
-    const buffer = await getObjectByName({
-      bucket: "docs",
-      objectName: filePath,
+    const sortedFiles = sortBy(files, "name");
+    const bufferPromises = sortedFiles.map(async (obj) => {
+      const buffer = await getObjectByName({
+        bucket: "audiorecordings",
+        objectName: obj.name!,
+      });
+      return buffer;
     });
 
+    const buffers = await Promise.all(bufferPromises);
+
+    function concatenateBuffers(buffers: Buffer[]): Buffer {
+      const totalLength = buffers.reduce(
+        (acc, buffer) => acc + buffer.length,
+        0,
+      );
+      const combinedBuffer = Buffer.alloc(totalLength);
+
+      let offset = 0;
+      for (const buffer of buffers) {
+        buffer.copy(combinedBuffer, offset);
+        offset += buffer.length;
+      }
+
+      return combinedBuffer;
+    }
+
+    const buffer = concatenateBuffers(buffers);
+
     const transcript = (await io.runTask(
-      `transcript file ${fileName}`,
+      `transcript`,
       async () => {
         const response = await getTranscript(buffer);
         const transcript = await response?.json();
@@ -103,7 +126,7 @@ export const transcriptAudio = client.defineJob({
       },
     )) as Transcript;
 
-    const messagesToDb = transcript.segments.map((segment) => ({
+    const messagesToDb = transcript.segments.map((segment, index) => ({
       id: nanoid(8),
       role: "audio_transcript",
       chatId,
@@ -112,6 +135,7 @@ export const transcriptAudio = client.defineJob({
         speaker: segment.speaker,
         text: segment.text,
       }),
+      timestamp: addMilliseconds(new Date(), index).toISOString(),
     }));
 
     await io.runTask(`insert messages to db`, async () => {
@@ -128,13 +152,13 @@ export const transcriptAudio = client.defineJob({
       "chat",
     );
 
-    await io.runTask(`sending ${fileName} transcript for summary`, async () => {
+    await io.runTask(`sending transcript for summary`, async () => {
       const content = transcript?.segments
         .map(({ text, speaker }) => `${speaker}: ${text}\n`)
         .join(" ");
 
       await summarizeAudioTranscript.invokeAndWaitForCompletion(
-        `summarize transcript of ${fileName}`,
+        `summarize transcript`,
         {
           transcript: content,
           userId,
