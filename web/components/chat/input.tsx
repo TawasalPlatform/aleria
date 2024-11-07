@@ -71,7 +71,7 @@ export function Input({
           onSubmit(e);
         }
       }}
-      className="sticky bottom-0 mx-auto mt-auto flex w-full max-w-prose flex-col items-center"
+      className="sticky bottom-0 flex w-full flex-col items-center"
     >
       {isBottom ? (
         !isTop && (
@@ -97,7 +97,7 @@ export function Input({
         </Button>
       )}
       <div className="bg-background w-full px-4 pb-6 pt-1 md:bg-transparent md:pb-4">
-        <div className="focus-within:border-primary bg-background z-50 flex w-full flex-col items-center rounded-3xl border px-1">
+        <div className="focus-within:border-primary bg-background z-50 mx-auto mt-auto flex w-full max-w-prose flex-col items-center rounded-3xl border px-1">
           {attachments.length > 0 && (
             <div className="flex w-full items-center gap-2 px-2 pt-2">
               {attachments.map(({ name, preview }, index) => (
