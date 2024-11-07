@@ -16,12 +16,13 @@ pydantic-settings = "^2.2.1"
 nemo = "^5.5.2"
 soundfile = "^0.12.1"
 # melotts = { git = "https://github.com/kioltk/MeloTTS", rev = "6ea698c" }
+f5-tts = { git = "https://github.com/SWivid/F5-TTS", rev = "8a7e849" }
 sentence-transformers = "^2.7.0"
 # mecab-python3 = "^1.0.9"
 # unidic = "^1.1.0"
 nanoid = "^2.0.0"
 pydub = "^0.25.1"
-whisperx = { git = "https://github.com/m-bain/whisperX", rev = "f2da2f8" }
+whisperx = { git = "https://github.com/m-bain/whisperX", rev = "9e3a9e0" }
 python-multipart = "^0.0.9"
 torch = "^2.3.1"
 torchvision = "^0.19.0"

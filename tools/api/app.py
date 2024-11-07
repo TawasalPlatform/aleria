@@ -1,6 +1,9 @@
 import logging
 import sys
 from fastapi.staticfiles import StaticFiles
+from pathlib import Path
+
+from importlib.resources import files
 import numpy as np
 
 # from api.logger.ContextLogger import create_logger
@@ -15,9 +18,13 @@ from sentence_transformers import SentenceTransformer
 import uvicorn
 from io import BytesIO
 # from melo.api import TTS
+
+from f5_tts.api import F5TTS
 import soundfile as sf
 from api.voice import router as voice_router
 
+
+from nanoid import generate as nanoid
 
 logger = logging.getLogger("api.embedding")
 logger.setLevel(logging.DEBUG) 
@@ -62,22 +69,33 @@ def generate_embedding(request: EmbeddingRequest):
     except Exception as e:
         logger.error(f"generate-embedding error: {str(e)}")
 
+f5tts = F5TTS()
 
 @app.get("/api/v1/audio/stream")
-async def synthesize_stream(prompt):
-    def audio_stream():
-        for audio in tts_model.tts_iter(
-            prompt, tts_model.hps.data.spk2id["EN-US"], speed=1.2
-        ):
-            chunk = np.concatenate([audio])
+async def synthesize_stream(prompt = "Hello world", speed = 1):
+    id = nanoid()
 
-            bio = BytesIO()
-            sf.write(bio, chunk, tts_model.hps.data.sampling_rate, format="wav")
+    current_dir = str(Path(__file__).resolve().parent) 
+    print(current_dir)
 
-            audio_data = bio.getvalue()
-            yield audio_data
+    dist_dir = current_dir + "/../data/"
+    dist = str(dist_dir + (f"api_out{id}.wav"))
 
-    return StreamingResponse(audio_stream(), media_type="audio/wav")
+    wav, sr, spect = f5tts.infer(
+        ref_file=str(current_dir + ("/basic_ref_en.wav")),
+        ref_text="some call me nature, others call me mother nature.",
+        gen_text=prompt,
+        file_wave=dist,
+        file_spect=str(dist_dir + (f"api_out{id}.png")),
+        seed=-1,  # random seed = -1
+        speed=float(speed),
+    )
+    def audio_stream(file_path: str, chunk_size: int = 1024):
+        with open(file_path, "rb") as audio_file:
+            while chunk := audio_file.read(chunk_size):
+                yield chunk
+
+    return StreamingResponse(audio_stream(dist), media_type="audio/wav")
 
 
 # serve public
