@@ -25,8 +25,8 @@ export function Header({ event, chat, user, activeDocs, docList }: Props) {
   ];
 
   return (
-    <div className="bg-background border-b-muted sticky top-10 z-10 border-b pb-2">
-      <div className="flex w-full items-center justify-between pl-4 md:container md:px-4">
+    <div className="bg-background border-b-muted sticky top-10 z-10 border-b">
+      <div className="flex w-full items-center justify-between pb-1 pl-4 md:container md:px-4">
         <div className="flex items-center gap-2">
           <div className="gap-2">
             <HeaderTitle paths={paths} />

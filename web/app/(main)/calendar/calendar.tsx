@@ -166,12 +166,6 @@ export function Calendar({
       const newOffset = calculateOffset();
 
       setOffset(newOffset);
-
-      if (container.current) {
-        window.scrollTo({
-          top: newOffset,
-        });
-      }
     }
 
     updateOffset();

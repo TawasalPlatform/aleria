@@ -8,7 +8,7 @@ export default async function Chat() {
   const chats = await getChatsList();
 
   return (
-    <main className="flex min-h-screen flex-col md:container md:flex-row md:gap-10">
+    <main className="flex min-h-screen flex-col md:container md:flex-row md:gap-10 md:px-5">
       <div className="bg-background sticky top-10 z-10 overflow-y-auto md:basis-1/3 md:pt-10">
         <Sidebar user={user} chats={chats} />
       </div>

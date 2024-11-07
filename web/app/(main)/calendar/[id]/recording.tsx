@@ -220,14 +220,16 @@ export const Recording = ({
       </div>
 
       {isRecording && (
-        <div className="flex justify-between gap-2">
+        <div className="flex items-center justify-between gap-2">
           <Button
             className="w-full border-red-400 text-red-500"
             onClick={handleCancel}
             variant="outline"
           >
-            <X className="mr-1" size={20} />
-            {t.calendar.record.cancel}
+            <X size={20} />
+            <span className="ml-1 hidden md:block">
+              {t.calendar.record.cancel}
+            </span>
           </Button>
 
           <Button
@@ -237,12 +239,17 @@ export const Recording = ({
           >
             {isPaused ? (
               <>
-                <Play size={20} className="mr-1" /> {t.calendar.record.continue}
+                <Play className="ltr:pl-0.5 rtl:pr-0.5" size={20} />
+                <span className="ml-1 hidden md:block">
+                  {t.calendar.record.continue}
+                </span>
               </>
             ) : (
               <>
-                <PauseIcon size={20} className="mr-1" />{" "}
-                {t.calendar.record.pause}
+                <PauseIcon size={20} />
+                <span className="ml-1 hidden md:block">
+                  {t.calendar.record.pause}
+                </span>
               </>
             )}
           </Button>
@@ -253,8 +260,12 @@ export const Recording = ({
               await handleAudioSave();
             }}
           >
-            {t.calendar.record.send}{" "}
-            <Send size={18} className="ml-1 shrink-0" />
+            <>
+              <Send size={18} />
+              <span className="ml-1 hidden md:block">
+                {t.calendar.record.send}
+              </span>
+            </>
           </Button>
         </div>
       )}

@@ -121,7 +121,7 @@ export function Sources({
             )}
           </div>
 
-          <div className="overflow-y-auto">
+          <div className="overflow-y-auto pb-32">
             {transformToHierarchy(
               filteredDocs().map((doc) => ({
                 ...doc,
@@ -144,11 +144,11 @@ export function Sources({
         </div>
       )}
 
-      <div className="grow md:basis-2/3">
+      <div className="grow pb-32 md:basis-2/3">
         {docList.length > 0 && (
           <>
             <div
-              className="hover-none:hidden flex h-full flex-col pb-4"
+              className="hover-none:hidden flex h-full flex-col pb-32"
               ref={drop as unknown as LegacyRef<HTMLDivElement>}
             >
               <header className="mb-4">

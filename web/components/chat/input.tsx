@@ -71,7 +71,7 @@ export function Input({
           onSubmit(e);
         }
       }}
-      className="sticky bottom-0 mx-auto mt-auto flex w-full max-w-prose flex-col items-center px-2 pb-6 md:pb-2"
+      className="sticky bottom-0 mx-auto mt-auto flex w-full max-w-prose flex-col items-center"
     >
       {isBottom ? (
         !isTop && (
@@ -96,73 +96,75 @@ export function Input({
           <ChevronDown size={20} />
         </Button>
       )}
-      <div className="focus-within:border-primary bg-background z-50 flex w-full flex-col items-center rounded-3xl border px-1">
-        {attachments.length > 0 && (
-          <div className="flex w-full items-center gap-2 px-2 pt-2">
-            {attachments.map(({ name, preview }, index) => (
-              <div className="group relative rounded-3xl" key={name}>
-                <Button
-                  className="invisible absolute right-0 h-8 w-8 rounded-full hover:bg-transparent hover:text-red-500 group-hover:visible"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => {
-                    const newAttachments = attachments.filter(
-                      (_, i) => i !== index,
-                    );
-                    setAttachments(newAttachments);
-                  }}
-                >
-                  <X size={18} className="text-red-500" />
-                </Button>
-                <Image
-                  className="max-h-40 rounded-xl object-contain"
-                  src={preview}
-                  alt={name}
-                  width={100}
-                  height={100}
-                />
-              </div>
-            ))}
+      <div className="bg-background w-full px-4 pb-6 pt-1 md:bg-transparent md:pb-4">
+        <div className="focus-within:border-primary bg-background z-50 flex w-full flex-col items-center rounded-3xl border px-1">
+          {attachments.length > 0 && (
+            <div className="flex w-full items-center gap-2 px-2 pt-2">
+              {attachments.map(({ name, preview }, index) => (
+                <div className="group relative rounded-3xl" key={name}>
+                  <Button
+                    className="invisible absolute right-0 h-8 w-8 rounded-full hover:bg-transparent hover:text-red-500 group-hover:visible"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      const newAttachments = attachments.filter(
+                        (_, i) => i !== index,
+                      );
+                      setAttachments(newAttachments);
+                    }}
+                  >
+                    <X size={18} className="text-red-500" />
+                  </Button>
+                  <Image
+                    className="max-h-40 rounded-xl object-contain"
+                    src={preview}
+                    alt={name}
+                    width={100}
+                    height={100}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="flex w-full items-end pr-0.5">
+            {!process.env.NEXT_PUBLIC_FEATURE_NO_VL ? (
+              <Attach update={setAttachments} />
+            ) : (
+              <div className="w-5" />
+            )}
+            <AutoTextarea
+              ref={textareaRef}
+              placeholder={t.chat.sendPlaceholder}
+              className="placeholder:text-muted-foreground/60 w-full rounded-none border-none px-0"
+              rows={1}
+              autoFocus
+              name="message"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+            />
+            {isStreaming ? (
+              <Button
+                size="icon"
+                type="button"
+                variant="secondary"
+                onClick={(e) => {
+                  e.preventDefault();
+                  stop();
+                }}
+                className="text-muted-foreground/60 hover:text-primary mb-1 shrink-0 rounded-full bg-transparent hover:bg-inherit"
+              >
+                <Square size={20} />
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                size="icon"
+                className="text-primary-foreground mb-1.5 h-9 w-9 shrink-0 rounded-full ltr:pl-0.5 rtl:pr-0.5"
+              >
+                <ChevronRight size={24} />
+              </Button>
+            )}
           </div>
-        )}
-        <div className="flex w-full items-end pr-0.5">
-          {!process.env.NEXT_PUBLIC_FEATURE_NO_VL ? (
-            <Attach update={setAttachments} />
-          ) : (
-            <div className="w-5" />
-          )}
-          <AutoTextarea
-            ref={textareaRef}
-            placeholder={t.chat.sendPlaceholder}
-            className="placeholder:text-muted-foreground/60 w-full rounded-none border-none px-0"
-            rows={1}
-            autoFocus
-            name="message"
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-          />
-          {isStreaming ? (
-            <Button
-              size="icon"
-              type="button"
-              variant="secondary"
-              onClick={(e) => {
-                e.preventDefault();
-                stop();
-              }}
-              className="text-muted-foreground/60 hover:text-primary mb-1 shrink-0 rounded-full bg-transparent hover:bg-inherit"
-            >
-              <Square size={20} />
-            </Button>
-          ) : (
-            <Button
-              type="submit"
-              size="icon"
-              className="text-primary-foreground mb-1.5 h-9 w-9 shrink-0 rounded-full ltr:pl-0.5 rtl:pr-0.5"
-            >
-              <ChevronRight size={24} />
-            </Button>
-          )}
         </div>
       </div>
     </form>

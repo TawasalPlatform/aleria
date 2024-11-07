@@ -10,13 +10,11 @@ type Props = PropsWithChildren & {
 
 export function Hints({ children, preview, className }: Props) {
   return (
-    <div className={cn("animate-fadeIn m-auto", className)}>
+    <div className={cn("animate-fadeIn m-auto flex flex-col", className)}>
       {preview || (
         <Image
           src={bg}
-          className="mx-auto mb-8 select-none bg-center bg-no-repeat"
-          width={200}
-          height={200}
+          className="mx-auto h-44 w-44 shrink-0 grow basis-72 select-none bg-center bg-no-repeat"
           alt="aleria"
         />
       )}

@@ -183,12 +183,12 @@ export default function Sidebar({
           variant="ghost"
           size="icon"
           onClick={() => createNewChat(t.notes.newNote)}
-          className="hover:bg-background hover:text-primary"
+          className="hover:bg-background hover:text-primary -mr-2"
         >
           <Plus size={18} />
         </Button>
       </header>
-      <div className="pt-2">
+      <div className="md:pt-2">
         {pinned?.length > 0 && (
           <>
             <p
