@@ -48,7 +48,7 @@ export interface DocNode {
 }
 
 const buttonClassName =
-  "line-clamp-1 group relative flex w-full cursor-pointer items-center gap-1 rounded-sm pl-1 py-2 text-left text-sm";
+  "line-clamp-1 group relative flex w-full cursor-pointer items-center gap-1.5 rounded-sm pl-1 py-2 text-left";
 
 type Props = {
   node: DocNode;
@@ -107,7 +107,7 @@ function File({ node, chatId, userId, preview, active }: Props) {
       <Popover>
         <div
           className={cn(
-            "hover:bg-muted/50 group flex justify-between rounded-md px-2 text-sm",
+            "hover:bg-muted/50 group flex justify-between rounded-md px-2",
             isEditing && "bg-muted/50",
           )}
         >
@@ -209,7 +209,7 @@ function File({ node, chatId, userId, preview, active }: Props) {
             align="start"
           >
             <Markdown
-              className="whitespace-pre-wrap text-sm"
+              className="whitespace-pre-wrap"
               remarkPlugins={[remarkGfm]}
             >
               {doc.summary}
@@ -294,15 +294,6 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
     [node],
   );
 
-  function invite() {
-    const inviteLink = params?.id
-      ? window.location.href + "/join"
-      : window.location.href + "/" + doc.id + "/join";
-    copyToClipboard(inviteLink);
-
-    toast.success("link copied");
-  }
-
   const isShared = userId !== doc.userId;
 
   return (
@@ -310,7 +301,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
       <Collapsible open={open} onOpenChange={setOpen}>
         <div
           className={cn(
-            "hover:bg-muted/50 group flex justify-between rounded-md px-2 text-sm",
+            "hover:bg-muted/50 hover:text-primary group flex justify-between rounded-md px-2",
             isEditing && "bg-muted/50",
           )}
           ref={drag as any}
@@ -421,7 +412,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
           </div>
         </div>
 
-        <CollapsibleContent className="pl-1.5">
+        <CollapsibleContent className="pl-4">
           {node.children &&
             node.children.length > 0 &&
             sortBy(node.children, [

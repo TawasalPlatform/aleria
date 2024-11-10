@@ -12,7 +12,7 @@ export default async function Home() {
   }
 
   return (
-    <main className="flex flex-col items-center overflow-x-hidden bg-[#000] pb-20">
+    <main className="!dark flex flex-col items-center overflow-x-hidden bg-[#000] pb-20">
       <Image
         src={aleria}
         alt="background"

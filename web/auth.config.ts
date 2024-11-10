@@ -17,17 +17,9 @@ export const authConfig = {
     strategy: "jwt",
   },
   callbacks: {
-    async jwt({ token, profile, account, user }) {
-      // credential auth
+    async jwt({ token, user }) {
       if (user) {
         token.user = user;
-      }
-
-      // for oauth
-      if (profile && account) {
-        // possible xss vulnerability but it is from authjs docs.... https://authjs.dev/guides/integrating-third-party-backends#storing-the-token-in-the-session
-        token.accessToken = account.access_token;
-        token.user = { id: profile.sub, email: profile.email };
       }
 
       return token;
@@ -35,8 +27,6 @@ export const authConfig = {
     async session({ session, token }) {
       session.user = token.user as any;
 
-      // for oauth
-      session.accessToken = token.accessToken as string;
       return session;
     },
   },

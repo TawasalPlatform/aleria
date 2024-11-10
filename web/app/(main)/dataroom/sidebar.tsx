@@ -76,6 +76,7 @@ export function Sidebar({ docList, chat, user }: Props) {
   ];
 
   const paths = chatDoc?.id ? [{ title: chatDoc.name! }] : basePath;
+
   return (
     <TriggerProvider
       publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
@@ -83,70 +84,75 @@ export function Sidebar({ docList, chat, user }: Props) {
     >
       <main className="flex w-full justify-center md:h-full md:flex-row md:gap-4">
         <div className="w-full pb-4 md:h-full">
-          <header className="-mr-1 flex items-center justify-between align-middle md:mb-2 md:pb-2">
+          <header className="-mr-1 mb-2 flex flex-col gap-2 align-middle md:mb-2 md:flex-row md:items-center md:justify-between">
             <HeaderTitle paths={paths} className="w-2/3 overflow-hidden" />
 
-            <Button
-              variant="ghost"
-              size="icon"
-              className="hover:bg-background hover:text-primary"
-              asChild
-            >
-              <Upload
-                userId={user.id}
-                basePath={chatDoc?.filePath}
-                chatId={chat?.id}
-              />
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              className="hover:bg-background hover:text-primary"
-              onClick={() =>
-                socket?.emit("dataroom_create_database", {
-                  userId: user.id,
-                  chatId: chat?.id,
-                  defaultPath: chatDoc?.filePath,
-                })
-              }
-            >
-              <Database size={18} />
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() =>
-                createNewFolder(user.id, chat?.id, chatDoc?.filePath)
-              }
-              className="hover:bg-background hover:text-primary"
-            >
-              <FolderPlus size={18} className="sensitive-icon" />
-            </Button>
-
-            {chatDoc?.id && chat?.usersToChats && user.id === chat.userId && (
-              <Collab
-                owner={user}
-                users={chat.usersToChats}
-                chat={chat}
+            <div className="flex flex-col gap-2 md:flex-row">
+              <Button
+                variant="secondary"
+                size="sm"
+                className="hover:bg-background hover:text-primary"
                 asChild
               >
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-6 w-7 rounded-full hover:bg-transparent hover:text-blue-500"
+                <Upload
+                  userId={user.id}
+                  basePath={chatDoc?.filePath}
+                  chatId={chat?.id}
                 >
-                  <UserPlus2 size={16} />
-                </Button>
-              </Collab>
-            )}
+                  upload new file
+                </Upload>
+              </Button>
+
+              <Button
+                variant="secondary"
+                size="sm"
+                className="hover:bg-background hover:text-primary gap-2"
+                onClick={() =>
+                  socket?.emit("dataroom_create_database", {
+                    userId: user.id,
+                    chatId: chat?.id,
+                    defaultPath: chatDoc?.filePath,
+                  })
+                }
+              >
+                <Database size={18} /> create database
+              </Button>
+
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  createNewFolder(user.id, chat?.id, chatDoc?.filePath)
+                }
+                className="hover:bg-background hover:text-primary gap-2"
+              >
+                <FolderPlus size={18} className="sensitive-icon" /> create new
+                folder
+              </Button>
+
+              {chatDoc?.id && chat?.usersToChats && user.id === chat.userId && (
+                <Collab
+                  owner={user}
+                  users={chat.usersToChats}
+                  chat={chat}
+                  asChild
+                >
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="h-6 w-7 rounded-full hover:bg-transparent hover:text-blue-500"
+                  >
+                    <UserPlus2 size={16} /> invite new people
+                  </Button>
+                </Collab>
+              )}
+            </div>
           </header>
 
           <div className="bg-background top-0 z-10">
             <div className="mb-2 flex flex-col gap-2">
-              {docList.length > 0 && <Search />}
               <AddLink chatId={chat?.id} folder={chatDoc} />
+              {docList.length > 0 && <Search />}
             </div>
           </div>
 

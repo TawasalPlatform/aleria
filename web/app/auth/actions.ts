@@ -25,7 +25,9 @@ export async function signIn(
   formData: FormData,
 ) {
   try {
-    await _signIn("credentials", formData);
+    const email = (formData.get("email") as string).toLowerCase();
+    const password = formData.get("password") as string;
+    await _signIn("credentials", { redirectTo: "/feed", email, password });
   } catch (error) {
     if (isRedirectError(error)) {
       throw error;

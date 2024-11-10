@@ -20,8 +20,10 @@ export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {
       if (a.filePath.length === b.filePath.length) {
         return a.name.localeCompare(b.name);
       }
-      return a.filePath.length - b.filePath.length;
+
+      return a.filePath.localeCompare(b.filePath);
     }
+
     return a.kind === "folder" ? -1 : 1;
   });
 
