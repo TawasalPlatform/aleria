@@ -17,6 +17,10 @@ export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {
 
   docs.sort((a, b) => {
     if (a.kind === b.kind && a.name && b.name) {
+      if (a.filePath.length === b.filePath.length) {
+        return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+      }
+
       return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
     }
 
