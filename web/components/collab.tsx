@@ -30,7 +30,6 @@ import { toast } from "sonner";
 type Props = {
   chat: Chat;
   asChild?: boolean;
-  align?: "start" | "end" | "center";
   users: ChatUser[];
   owner: User;
 };
@@ -60,7 +59,6 @@ export function Collab({
   chat,
   children,
   asChild,
-  align = "start",
   users,
   owner,
 }: PropsWithChildren<Props>) {
@@ -91,7 +89,8 @@ export function Collab({
     <Popover>
       <PopoverTrigger asChild={asChild}>{children}</PopoverTrigger>
       <PopoverContent
-        align={align}
+        side="left"
+        align="start"
         className="bg-background ring-1 ring-blue-500 md:w-[32rem]"
       >
         <h2 className="text-lg font-semibold">{t.notes.share.title}</h2>

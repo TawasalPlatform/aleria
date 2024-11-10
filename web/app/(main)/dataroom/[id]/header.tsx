@@ -122,7 +122,7 @@ export function Header({ docList, chat, user }: Props) {
             </PopoverTrigger>
             <PopoverContent
               align="end"
-              className="ring-primary max-h-96 min-w-96 overflow-y-scroll p-0 ring-1"
+              className="ring-primary max-h-96 min-w-[80vw] overflow-y-scroll p-0 ring-1 md:min-w-96"
             >
               <div className="mb-2 flex flex-col gap-2 px-2 pt-2">
                 {docList.length > 0 && <Search />}
@@ -158,13 +158,7 @@ export function Header({ docList, chat, user }: Props) {
           </Popover>
 
           {chatDoc?.id && chat?.usersToChats && user.id === chat.userId && (
-            <Collab
-              owner={user}
-              users={chat.usersToChats}
-              chat={chat}
-              align="end"
-              asChild
-            >
+            <Collab owner={user} users={chat.usersToChats} chat={chat} asChild>
               <Button
                 variant="ghost"
                 className="hover:bg-muted/50 rounded-full hover:text-blue-500"

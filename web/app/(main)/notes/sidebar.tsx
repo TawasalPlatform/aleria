@@ -1,5 +1,13 @@
 "use client";
 
+import { groupBy } from "lodash";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Fragment, useState } from "react";
+
+import { Check, Pen, Plus, Star, StarOff, UserPlus2, X } from "lucide-react";
+
+import { changeName, deleteChat, repinChat } from "@/app/(main)/notes/actions";
 import { createNewChat } from "@/app/actions";
 import { Collab } from "@/components/collab";
 import { HeaderTitle } from "@/components/header-title";
@@ -10,12 +18,6 @@ import { revalidateNotes } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
 import { Chat, User } from "@aleria/db";
-import { groupBy } from "lodash";
-import { Check, Pen, Plus, Star, StarOff, UserPlus2, X } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Fragment, useState } from "react";
-import { changeName, deleteChat, repinChat } from "./actions";
 
 function useGroupByDateTitle(chats: Chat[]) {
   const t = useTranslations();

@@ -9,7 +9,6 @@ import { Label } from "@/components/ui/label";
 import logo from "@/public/aleria.svg";
 import Image from "next/image";
 import Link from "next/link";
-import { MouseEvent, useState } from "react";
 import { useFormState } from "react-dom";
 
 export function AuthForm({
@@ -32,12 +31,6 @@ export function AuthForm({
     status: "",
     message: "",
   });
-  const [passwordVisible, setVisible] = useState<boolean>(false);
-
-  const handleShowPassword = (e: MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    setVisible(!passwordVisible);
-  };
 
   return (
     <div className="w-full lg:p-8">

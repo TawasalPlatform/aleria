@@ -51,13 +51,7 @@ export function Header({ event, chat, user, activeDocs, docList }: Props) {
       </section> */}
         <div className="text-right">
           {chat?.id && chat?.usersToChats && user.id === chat.userId && (
-            <Collab
-              owner={user}
-              users={chat.usersToChats}
-              chat={chat}
-              asChild
-              align="end"
-            >
+            <Collab owner={user} users={chat.usersToChats} chat={chat} asChild>
               <Button
                 variant="ghost"
                 className="rounded-full hover:bg-transparent hover:text-blue-500"
