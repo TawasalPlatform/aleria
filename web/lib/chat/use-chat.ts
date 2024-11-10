@@ -45,7 +45,7 @@ type ChatOptions = {
   onToken?: (token: string) => void;
   onFinish?: (message: Message) => void;
 };
-
+// THIS IS OLD AND NOT USED, ONLY HERE FOR REFERENCE, YOU CAN DELETE IT EASILY
 export const useChat = ({
   chatId,
   userId,

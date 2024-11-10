@@ -3,6 +3,7 @@ import "@/app/globals.css";
 
 import { NAV_THEME } from "@/constants/Colors";
 import { useColorScheme } from "@/lib/useColorScheme";
+import { SocketProvider } from "@/socket/client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Theme, ThemeProvider } from "@react-navigation/native";
 import { Slot, SplashScreen } from "expo-router";
@@ -60,10 +61,12 @@ export default function Root() {
   return (
     <SafeAreaProvider>
       <ThemeProvider value={isDarkColorScheme ? DARK_THEME : LIGHT_THEME}>
-        <SafeAreaView className={"bg-background flex-1"} edges={["top"]}>
-          <StatusBar style={isDarkColorScheme ? "light" : "dark"} />
-          <Slot />
-        </SafeAreaView>
+        <SocketProvider>
+          <SafeAreaView className={"bg-background flex-1"} edges={["top"]}>
+            <StatusBar style={isDarkColorScheme ? "light" : "dark"} />
+            <Slot />
+          </SafeAreaView>
+        </SocketProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

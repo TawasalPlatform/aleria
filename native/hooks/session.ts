@@ -31,7 +31,7 @@ export const signIn = async (
   password: string,
 ): Promise<Session> => {
   const session = getSession();
-  return fetch(`https://ws.aleria.cloud/api/auth/login`, {
+  return fetch(`${process.env.EXPO_PUBLIC_API_URL!}/api/auth/login`, {
     method: "POST",
     body: JSON.stringify({
       email,

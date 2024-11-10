@@ -1,25 +1,19 @@
+import { ChatInput } from "@/components/chat/input";
 import { meeting_summary as MeetingSummary } from "@/components/fluid/meeting_summary";
 import { summary as Summary } from "@/components/fluid/summary";
 import { Text } from "@/components/ui/text";
 import { authHeaders } from "@/hooks/session";
+import { useSocket, useSocketOn } from "@/socket/client";
+import { ExtendedMessage } from "@aleria/db";
 import { FlashList } from "@shopify/flash-list";
 import groupBy from "lodash/groupBy";
-import { ChevronRight } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import Markdown from "react-native-markdown-display";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
 import { rules } from "./markdown";
 
-type Message = {
-  timestamp: string;
-  content: string;
-  role: string;
-};
-
-export function groupMessages(messages: Message[]) {
-  function createTitle(message: Message): string {
+export function groupMessages(messages: ExtendedMessage[]) {
+  function createTitle(message: ExtendedMessage): string {
     if ("timestamp" in message) {
       const cleanTimestamp = message.timestamp.split("+")[0].replace(" ", "T");
       const messageDate = new Date(cleanTimestamp);
@@ -50,10 +44,11 @@ export function groupMessages(messages: Message[]) {
 }
 
 const useChat = () => {
-  const [messages, setMessages] = useState<Message[]>();
+  const [messages, setMessages] = useState<ExtendedMessage[]>([]);
+  const { socket } = useSocket();
 
   useEffect(() => {
-    fetch(`https://ws.aleria.cloud/api/messages`, {
+    fetch(`${process.env.EXPO_PUBLIC_API_URL}/api/messages`, {
       method: "GET",
       headers: authHeaders(),
     })
@@ -61,6 +56,32 @@ const useChat = () => {
       .then((r) => setMessages(r.messages))
       .catch(console.error);
   }, []);
+
+  useSocketOn(
+    "message_new",
+    (message: ExtendedMessage) => {
+      const messageToUpdateIndex = messages.findIndex(
+        (msg) => msg.id === message.id,
+      );
+
+      if (messageToUpdateIndex > -1) {
+        setMessages((oldMessages) => {
+          const messages = [...oldMessages];
+
+          messages[messageToUpdateIndex] = message;
+
+          return messages;
+        });
+      } else {
+        setMessages((oldMessages) =>
+          oldMessages.some((msg) => msg.id === message.id)
+            ? oldMessages
+            : [...oldMessages, message],
+        );
+      }
+    },
+    [messages],
+  );
 
   return { messages };
 };
@@ -71,21 +92,31 @@ function getContentWithoutFunctionCall(content: string) {
   return content.replace(pattern, "");
 }
 
-const MessageCell = ({ message }: { message: Message }) => {
+const MessageCell = ({ message }: { message: ExtendedMessage }) => {
+  const [content, setContent] = useState(
+    getContentWithoutFunctionCall(message.content || ""),
+  );
+
+  useSocketOn("message_stream-chunk", (chunk) => {
+    if (chunk.id === message.id) {
+      const cleanedContent = getContentWithoutFunctionCall(chunk.acc);
+      setContent(cleanedContent);
+    }
+  });
   // use chat/fluid.tsx later
   if (message.role === "summary") {
-    return <Summary content={JSON.parse(message.content)} />;
+    return <Summary content={JSON.parse(message.content || "")} />;
   }
 
   if (message.role === "meeting_summary") {
-    return <MeetingSummary content={JSON.parse(message.content)} />;
+    return <MeetingSummary content={JSON.parse(message.content || "")} />;
   }
 
   if (message.role === "reflection") {
     return (
       <View className="bg-muted/20 mx-2 mb-2 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]">
         <Markdown rules={rules}>
-          {getContentWithoutFunctionCall(message.content)}
+          {getContentWithoutFunctionCall(message.content || "")}
         </Markdown>
       </View>
     );
@@ -107,9 +138,7 @@ const MessageCell = ({ message }: { message: Message }) => {
     return (
       <View>
         <View className="bg-muted/50 mx-2 mb-2 flex flex-col overflow-x-auto rounded-3xl px-3 py-2">
-          <Markdown rules={rules}>
-            {getContentWithoutFunctionCall(message.content)}
-          </Markdown>
+          <Markdown rules={rules}>{content}</Markdown>
         </View>
       </View>
     );
@@ -127,7 +156,7 @@ const MessageGroup = ({
   messages,
 }: {
   date: string;
-  messages: Message[];
+  messages: ExtendedMessage[];
 }) => (
   <View>
     <Text className="text-muted-foreground/50 bg-muted/30 mt-4 flex max-w-[655px] items-center self-center rounded-lg px-4 py-1 text-sm">
@@ -142,6 +171,7 @@ const MessageGroup = ({
 export const Chat = () => {
   const { messages } = useChat();
   const groupedMessages = groupMessages(messages || []);
+  const { isConnected } = useSocket();
 
   return (
     <>
@@ -152,15 +182,7 @@ export const Chat = () => {
         )}
         data={Object.entries(groupedMessages)}
       />
-      <View className="mx-2 my-2 flex w-full flex-row items-center gap-2 bg-none">
-        <Input
-          placeholder="what do you want to share with me?"
-          className="focus:border-primary rounded-full bg-transparent"
-        />
-        <Button className="rounded-full">
-          <ChevronRight stroke="#000" />
-        </Button>
-      </View>
+      <ChatInput />
     </>
   );
 };
