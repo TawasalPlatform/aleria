@@ -45,7 +45,6 @@ export function groupMessages(messages: ExtendedMessage[]) {
 
 const useChat = () => {
   const [messages, setMessages] = useState<ExtendedMessage[]>([]);
-  const { socket } = useSocket();
 
   useEffect(() => {
     fetch(`${process.env.EXPO_PUBLIC_API_URL}/api/messages`, {
@@ -93,16 +92,6 @@ function getContentWithoutFunctionCall(content: string) {
 }
 
 const MessageCell = ({ message }: { message: ExtendedMessage }) => {
-  const [content, setContent] = useState(
-    getContentWithoutFunctionCall(message.content || ""),
-  );
-
-  useSocketOn("message_stream-chunk", (chunk) => {
-    if (chunk.id === message.id) {
-      const cleanedContent = getContentWithoutFunctionCall(chunk.acc);
-      setContent(cleanedContent);
-    }
-  });
   // use chat/fluid.tsx later
   if (message.role === "summary") {
     return <Summary content={JSON.parse(message.content || "")} />;
@@ -133,6 +122,19 @@ const MessageCell = ({ message }: { message: ExtendedMessage }) => {
       </View>
     );
   }
+
+  // should be ai-message like in web
+
+  const [content, setContent] = useState(
+    getContentWithoutFunctionCall(message.content || ""),
+  );
+
+  useSocketOn("message_stream-chunk", (chunk) => {
+    if (chunk.id === message.id) {
+      const cleanedContent = getContentWithoutFunctionCall(chunk.acc);
+      setContent(cleanedContent);
+    }
+  });
 
   if (message.role === "assistant") {
     return (
