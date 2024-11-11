@@ -26,6 +26,7 @@ import {
   ChevronUp,
   Copy,
   Pen,
+  Plus,
   RefreshCw,
   X,
 } from "lucide-react";
@@ -159,14 +160,17 @@ function File({ node, chatId, userId, preview, active }: Props) {
                       </Button>
                     )}
 
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                      onClick={(e) => handleEdit(e)}
-                    >
-                      <Pen size={14} />
-                    </Button>
+                    {!preview && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                        onClick={(e) => handleEdit(e)}
+                      >
+                        <Pen size={14} />
+                      </Button>
+                    )}
+
                     {!preview && (
                       <Alert
                         btn={
@@ -185,7 +189,20 @@ function File({ node, chatId, userId, preview, active }: Props) {
                       />
                     )}
 
-                    {active && chatId && (
+                    {preview && !active && chatId && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                        onClick={() =>
+                          setDocActive({ chatId, docId: doc.id }, true)
+                        }
+                      >
+                        <Plus size={18} />
+                      </Button>
+                    )}
+
+                    {preview && active && chatId && (
                       <Button
                         size="icon"
                         variant="ghost"
@@ -354,7 +371,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                     </Badge>
                   )}
 
-                  {!isShared && (
+                  {!isShared && !preview && (
                     <Button
                       size="icon"
                       variant="ghost"
@@ -383,7 +400,25 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                     />
                   )}
 
-                  {active && chatId && (
+                  {preview && !active && chatId && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                      onClick={() =>
+                        setFolderActive({
+                          chatId,
+                          active: true,
+                          folderId: doc.id,
+                          userId,
+                        })
+                      }
+                    >
+                      <Plus size={18} />
+                    </Button>
+                  )}
+
+                  {preview && active && chatId && (
                     <Button
                       size="icon"
                       variant="ghost"
