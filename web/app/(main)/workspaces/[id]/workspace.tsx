@@ -133,7 +133,7 @@ export function Workspace({
 
       <div className="flex min-h-screen flex-col pt-10 md:container md:h-full md:flex-row md:gap-4">
         <section className="sticky top-14 h-max w-full shrink-0 basis-1/3 flex-col px-4 py-10 md:sticky md:top-14 md:basis-1/3 md:px-0">
-          <Plan workspace={workspace} sources={sources} />
+          <Plan workspace={workspace} sources={sources} user={user} />
         </section>
         <section className="bg-background z-0 flex grow flex-col md:basis-2/3">
           {workspace.steps.length > 0 &&

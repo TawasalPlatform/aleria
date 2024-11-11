@@ -14,12 +14,12 @@ export default async function WorkspacePage({
   params: { id: string };
 }) {
   const workspace = await getWorkspace(workspaceId);
+  const user = await getMe();
 
   if (workspace?.result) {
-    return <WorkspaceResult workspace={workspace} />;
+    return <WorkspaceResult workspace={workspace} user={user} />;
   }
 
-  const user = await getMe();
   const sources = await getChatDocs(workspaceId);
   const chat = await getChat(workspaceId);
   const messages = await getChatMessages(workspaceId);

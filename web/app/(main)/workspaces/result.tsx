@@ -15,13 +15,15 @@ import { Copy, GemIcon, Link, Trash2, Undo2 } from "lucide-react";
 
 import { copyToClipboard } from "@/lib/utils";
 import { type Workspace } from "@/types/common";
-import { Step } from "@aleria/db";
+import { Step, User } from "@aleria/db";
 import { formatDuration, intervalToDuration } from "date-fns";
 
 export default function WorkspaceResult({
   workspace,
+  user,
 }: {
   workspace: Workspace & { steps: Step[] };
+  user: User;
 }) {
   return (
     <main className="flex flex-col px-4 pb-12 pt-20 md:container md:flex-row md:gap-10">
@@ -33,7 +35,7 @@ export default function WorkspaceResult({
       </section>
 
       <div className="sticky top-12 h-fit basis-1/3">
-        <Plan workspace={workspace} />
+        <Plan workspace={workspace} user={user} />
 
         <p className="mb-8 pt-2 font-semibold">
           completed in:{" "}

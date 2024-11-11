@@ -21,15 +21,17 @@ import { parse } from "partial-json";
 import { useEffect, useState } from "react";
 import { transformToHierarchy } from "../../dataroom/utils";
 
-import { Step, StrippedDoc, type GeneratedStep } from "@aleria/db";
+import { Step, StrippedDoc, User, type GeneratedStep } from "@aleria/db";
 import { Check, Loader2, Plus, RefreshCcw } from "lucide-react";
 
 export function Plan({
   workspace,
   sources,
   className,
+  user,
 }: {
   workspace: Workspace & { steps: Step[] };
+  user: User;
   sources?: StrippedDoc[];
   className?: string;
 }) {
@@ -195,7 +197,12 @@ export function Plan({
                       filePath: doc.filePath.split("/").slice(1).join("/"),
                     })),
                   ).map((node, index) => (
-                    <SourceItem key={index} node={node} preview />
+                    <SourceItem
+                      key={index}
+                      node={node}
+                      preview
+                      userId={user.id}
+                    />
                   ))}
                 </AccordionContent>
               </AccordionItem>
