@@ -59,7 +59,7 @@ function Item({
     <li
       key={chat.id}
       className={cn(
-        "hover:bg-muted/50 group -mx-2 flex justify-between rounded-md px-2 text-sm",
+        "hover:bg-muted/50 group -mx-2 flex justify-between rounded-md px-2",
         (isActive || edit) && "bg-muted/50",
       )}
     >
@@ -195,7 +195,7 @@ export default function Sidebar({
           <>
             <p
               className={cn(
-                "text-muted-foreground mb-1 flex items-center gap-1 px-4 align-middle text-sm font-semibold text-yellow-500 md:flex md:px-0",
+                "text-muted-foreground mb-1 flex items-center gap-1 px-4 align-middle font-semibold text-yellow-500 md:flex md:px-0",
                 hidden && "hidden",
               )}
             >
@@ -224,7 +224,7 @@ export default function Sidebar({
             <Fragment key={date}>
               <p
                 className={cn(
-                  "text-muted-foreground mb-1 px-4 text-sm font-semibold md:flex md:px-0",
+                  "text-muted-foreground mb-1 px-4 font-semibold md:flex md:px-0",
                   hidden && "hidden",
                 )}
               >
