@@ -467,38 +467,40 @@ export async function setFolderActive(
   chatId: string,
   active: boolean,
   folderId: string,
-  userId?: string,
 ) {
   try {
-    if (userId) {
-      const allDocs = await db.query.docs.findMany({
-        where: and(
-          eq(docs.userId, userId),
-          ne(docs.kind, "chunk"),
-          eq(docs.archived, false),
-        ),
-        orderBy: desc(docs.createdAt),
-        columns: {
-          id: true,
-          name: true,
-          kind: true,
-          etag: true,
-          versionId: true,
-          runId: true,
-          userId: true,
-          parentDocId: true,
-          summary: true,
-          filePath: true,
-          createdAt: true,
-          updatedAt: true,
-        },
-      });
+    const folder = await db.query.docs.findFirst({
+      where: and(eq(docs.id, folderId), eq(docs.archived, false)),
+    });
 
+    const folderChilds = await db.query.docs.findMany({
+      where: and(
+        like(docs.filePath, `${folder?.filePath}/%`),
+        ne(docs.kind, "chunk"),
+        eq(docs.archived, false),
+      ),
+      orderBy: desc(docs.createdAt),
+      columns: {
+        id: true,
+        name: true,
+        kind: true,
+        etag: true,
+        versionId: true,
+        runId: true,
+        userId: true,
+        parentDocId: true,
+        summary: true,
+        filePath: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    if (folder) {
       const setChildsActive = async (parentDoc: any) => {
-        const childs = allDocs.filter(
+        const childs = folderChilds.filter(
           (doc) => doc?.filePath === `${parentDoc?.filePath}/${doc.name}`,
         );
-
         await Promise.all(
           childs.map(async (child) => {
             if (child.kind === "folder") {
@@ -511,14 +513,8 @@ export async function setFolderActive(
         await setDocActive({ chatId, docId: parentDoc.id }, active);
       };
 
-      const parentDoc = await db.query.docs.findFirst({
-        where: and(eq(docs.id, folderId), eq(docs.archived, false)),
-      });
-
-      if (parentDoc) {
-        await setChildsActive(parentDoc);
-        await setDocActive({ chatId, docId: parentDoc.id }, active);
-      }
+      await setChildsActive(folder);
+      await setDocActive({ chatId, docId: folder.id }, active);
     }
   } catch (err) {
     console.log("error setting folder active: ", { err });
