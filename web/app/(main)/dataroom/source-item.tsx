@@ -49,7 +49,7 @@ export interface DocNode {
 }
 
 const buttonClassName =
-  "line-clamp-1 group relative flex w-full cursor-pointer items-center gap-1.5 rounded-sm pl-1 py-2 text-left";
+  "line-clamp-1 group relative flex w-full cursor-pointer items-center gap-1.5 rounded-sm pl-1 py-1.5 text-left";
 
 type Props = {
   node: DocNode;
@@ -123,7 +123,7 @@ function File({ node, chatId, userId, preview, active }: Props) {
                   id="name"
                   name="name"
                   type="text"
-                  className="w-full rounded-md bg-transparent py-2 focus:outline-0"
+                  className="w-full rounded-md bg-transparent py-1.5 focus:outline-0"
                   defaultValue={doc.kind === "file" ? withoutExt! : doc?.name}
                   autoFocus
                 />
@@ -334,7 +334,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                   id="name"
                   name="name"
                   type="text"
-                  className="w-full rounded-md bg-transparent py-2 focus:outline-0"
+                  className="w-full rounded-md bg-transparent py-1.5 focus:outline-0"
                   defaultValue={doc.name!}
                   autoFocus
                 />

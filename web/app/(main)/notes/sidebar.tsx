@@ -69,7 +69,7 @@ function Item({
             id="name"
             name="name"
             type="text"
-            className="w-full rounded-md py-2 focus:outline-0"
+            className="w-full rounded-md py-1.5 focus:outline-0"
             defaultValue={chat.name!}
             autoFocus
           />
@@ -87,7 +87,7 @@ function Item({
         <div className="flex w-full justify-between">
           <Link
             href={`/notes/${chat.id}`}
-            className={cn("block grow py-2", isActive && "font-medium")}
+            className={cn("block grow py-1.5", isActive && "font-medium")}
           >
             {chat.name}
           </Link>
