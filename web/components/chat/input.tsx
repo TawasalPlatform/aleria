@@ -9,7 +9,7 @@ import { Attachment } from "@/lib/chat/use-chat";
 import { useModel } from "@/lib/model-context";
 import { useSocket } from "@/lib/socket/client";
 import { Chat } from "@aleria/db";
-import { ChevronDown, ChevronRight, ChevronUp, Square, X } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, Pause, X } from "lucide-react";
 import Image from "next/image";
 import { FormEvent, useRef, useState } from "react";
 
@@ -153,7 +153,7 @@ export function Input({
                 }}
                 className="text-muted-foreground/60 hover:text-primary mb-1 shrink-0 rounded-full bg-transparent hover:bg-inherit"
               >
-                <Square size={20} />
+                <Pause size={20} />
               </Button>
             ) : (
               <Button
