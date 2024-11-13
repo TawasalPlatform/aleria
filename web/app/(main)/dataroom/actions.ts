@@ -74,7 +74,6 @@ export async function setDocActive(
 export async function setFolderActive({
   chatId,
   folderId,
-  userId,
   active,
 }: {
   chatId: string;
@@ -82,7 +81,7 @@ export async function setFolderActive({
   folderId: string;
   userId?: string;
 }) {
-  await queries.setFolderActive(chatId, active, folderId, userId);
+  await queries.setFolderActive(chatId, active, folderId);
 
   revalidatePath(`/workspaces/sources/${chatId}`);
 }
