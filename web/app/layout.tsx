@@ -7,6 +7,7 @@ import "./globals.css";
 
 import { auth } from "@/auth";
 import { getTranslation } from "@/i18n";
+import { cn } from "@/lib/utils";
 import { getUserSettings } from "@aleria/db";
 import { Cinzel } from "next/font/google";
 
@@ -40,6 +41,7 @@ export default async function RootLayout({
     <html
       lang={settings?.lang ?? "en"}
       dir={settings?.lang == "ar" ? "rtl" : "ltr"}
+      className={cn(!session && "!dark")}
       suppressHydrationWarning
     >
       <head>
