@@ -40,7 +40,7 @@ export function AuthForm({
           className="flex items-center gap-3 place-self-center py-2 text-center text-lg font-bold md:hidden"
         >
           <Image src={logo} width={22} height={24} alt="Aleria" />
-          <TextLogo className="dark:fill-white" height={18} />
+          <TextLogo className="fill-white" height={18} />
         </Link>
 
         <h1 className="hidden text-center text-2xl font-semibold tracking-tight md:block">
