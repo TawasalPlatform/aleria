@@ -138,7 +138,7 @@ export function Header({ docList, chat, user }: Props) {
                   className="text-muted-foreground hover:bg-background hover:text-primary place-self-start px-3"
                 >
                   <FolderPlus size={18} className="sensitive-icon mr-1" />{" "}
-                  create new chat
+                  create new folder
                 </Button>
 
                 {transformToHierarchy(

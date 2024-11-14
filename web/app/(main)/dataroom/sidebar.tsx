@@ -127,7 +127,7 @@ export function Sidebar({ docList, chat, user }: Props) {
                 className="hover:bg-background hover:text-primary gap-2"
               >
                 <FolderPlus size={18} className="sensitive-icon" /> create new
-                folder
+                chat
               </Button>
 
               {chatDoc?.id && chat?.usersToChats && user.id === chat.userId && (
