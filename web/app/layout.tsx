@@ -41,7 +41,7 @@ export default async function RootLayout({
     <html
       lang={settings?.lang ?? "en"}
       dir={settings?.lang == "ar" ? "rtl" : "ltr"}
-      className={cn(!session && "!dark")}
+      className={cn(!session && "dark")}
       suppressHydrationWarning
     >
       <head>
