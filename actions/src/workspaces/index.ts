@@ -2,9 +2,16 @@ import { get_calendar_events } from "@aleria/actions/src/calendar/get_calendar_e
 import { get_current_precise_time } from "@aleria/actions/src/calendar/get_current_precise_time";
 import { new_calendar_event } from "@aleria/actions/src/calendar/new_calendar_event";
 import { update_calendar_event } from "@aleria/actions/src/calendar/update_calendar_event";
-import { generate_chart } from "@aleria/actions/src/generate_chart";
+import { generate_area_chart } from "@aleria/actions/src/generate_area_chart";
+import { generate_bar_chart } from "@aleria/actions/src/generate_bar_chart";
+import { generate_bubble_chart } from "@aleria/actions/src/generate_bubble_chart";
 import { generate_image } from "@aleria/actions/src/generate_image";
-import { generate_video } from "@aleria/actions/src/generate_video";
+import { generate_line_chart } from "@aleria/actions/src/generate_line_chart";
+import { generate_pie_chart } from "@aleria/actions/src/generate_pie_chart";
+import { generate_radarArea_chart } from "@aleria/actions/src/generate_radarArea_chart";
+import { generate_sankey_chart } from "@aleria/actions/src/generate_sankey_chart";
+import { generate_scatter_chart } from "@aleria/actions/src/generate_scatter_chart";
+import { generate_waterfall_chart } from "@aleria/actions/src/generate_waterfall_chart";
 import { getActionsRules } from "@aleria/actions/src/index";
 import { load_url } from "@aleria/actions/src/load_url";
 import { retrieve } from "@aleria/actions/src/retrieve";
@@ -22,7 +29,6 @@ export async function getWorkspaceActionPrompt(chatId: string) {
   const set = [
     generate_image.definition,
     search.definition,
-    generate_video.definition,
     wolfram.definition,
     retrieve.definition,
     sql_query.definition,
@@ -31,8 +37,17 @@ export async function getWorkspaceActionPrompt(chatId: string) {
     get_calendar_events.definition,
     new_calendar_event.definition,
     update_calendar_event.definition,
-    generate_chart.definition,
     workspace_completed.definition,
+    generate_pie_chart.definition,
+    generate_line_chart.definition,
+    generate_bar_chart.definition,
+    generate_area_chart.definition,
+    generate_bubble_chart.definition,
+    generate_radarArea_chart.definition,
+    generate_sankey_chart.definition,
+    generate_scatter_chart.definition,
+    generate_waterfall_chart.definition,
+    generate_radarArea_chart.definition,
     sqlSources,
     rules,
   ];

@@ -1,10 +1,4 @@
 import { workspaces, type Message } from "@aleria/db";
-import {
-  type AgCartesianChartOptions,
-  type AgHierarchyChartOptions,
-  type AgPolarChartOptions,
-  type AgTopologyChartOptions,
-} from "ag-charts-community";
 
 export type { Message } from "@aleria/db";
 
@@ -17,13 +11,6 @@ export type Log = {
   timestamp: number;
   extra: any;
 };
-
-export type AgChartOptionsSeries =
-  | AgCartesianChartOptions["series"]
-  | AgPolarChartOptions["series"]
-  | AgHierarchyChartOptions["series"]
-  | AgTopologyChartOptions["series"]
-  | undefined;
 
 export interface ChatMessage {
   userId: string | null;

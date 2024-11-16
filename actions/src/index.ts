@@ -8,9 +8,16 @@ import { delete_file } from "@aleria/actions/src/dataroom/delete_file";
 import { list_files } from "@aleria/actions/src/dataroom/list_files";
 import { move_file } from "@aleria/actions/src/dataroom/move_file";
 import { rename_file } from "@aleria/actions/src/dataroom/rename_file";
-import { generate_chart } from "@aleria/actions/src/generate_chart";
+import { generate_area_chart } from "@aleria/actions/src/generate_area_chart";
+import { generate_bar_chart } from "@aleria/actions/src/generate_bar_chart";
+import { generate_bubble_chart } from "@aleria/actions/src/generate_bubble_chart";
 import { generate_image } from "@aleria/actions/src/generate_image";
-import { generate_video } from "@aleria/actions/src/generate_video";
+import { generate_line_chart } from "@aleria/actions/src/generate_line_chart";
+import { generate_pie_chart } from "@aleria/actions/src/generate_pie_chart";
+import { generate_radarArea_chart } from "@aleria/actions/src/generate_radarArea_chart";
+import { generate_sankey_chart } from "@aleria/actions/src/generate_sankey_chart";
+import { generate_scatter_chart } from "@aleria/actions/src/generate_scatter_chart";
+import { generate_waterfall_chart } from "@aleria/actions/src/generate_waterfall_chart";
 import { load_url } from "@aleria/actions/src/load_url";
 import { draft_email } from "@aleria/actions/src/mail/draft_email";
 import { get_emails } from "@aleria/actions/src/mail/get_emails";
@@ -40,10 +47,17 @@ const actions = {
   update_calendar_event,
   list_files,
   generate_image,
-  generate_video,
   draft_email,
   workspace_completed,
-  generate_chart,
+  generate_pie_chart,
+  generate_line_chart,
+  generate_bar_chart,
+  generate_area_chart,
+  generate_bubble_chart,
+  generate_radarArea_chart,
+  generate_sankey_chart,
+  generate_scatter_chart,
+  generate_waterfall_chart,
   get_emails,
   send_email,
   copy_file,
@@ -79,13 +93,19 @@ export async function getActionsSystemPrompt() {
   const set = [
     generate_image.definition,
     search.definition,
-    generate_video.definition,
-    generate_chart.definition,
     wolfram.definition,
     draft_email.definition,
     // todo: release mail
     // get_emails.definition,
-    generate_chart.definition,
+    generate_pie_chart.definition,
+    generate_line_chart.definition,
+    generate_bar_chart.definition,
+    generate_area_chart.definition,
+    generate_bubble_chart.definition,
+    generate_radarArea_chart.definition,
+    generate_sankey_chart.definition,
+    generate_scatter_chart.definition,
+    generate_waterfall_chart.definition,
     retrieve.definition,
     retrieve_by_pages.definition,
     load_url.definition,

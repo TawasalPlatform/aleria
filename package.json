@@ -7,6 +7,8 @@
     "@aleria/upload": "*",
     "@aleria/web": "*",
     "@aleria/ws": "*",
+    "ag-charts-enterprise": "^10.3.3",
+    "ag-charts-react": "^10.3.3",
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",
     "drizzle-orm": "^0.34.1",

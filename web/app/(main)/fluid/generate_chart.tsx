@@ -1,40 +1,18 @@
+// legacy, deprecated, need to be here for old messages
+
 "use client";
 
 import { LoaderOrTitle } from "@/app/(main)/fluid/loader-or-title";
 import { Button } from "@/components/ui/button";
-import { AgChartOptionsSeries } from "@/types/common";
-import { AgChartOptions, AgCharts, AgChartTheme } from "ag-charts-community";
-import { AgChartsReact } from "ag-charts-react";
-import html2canvas from "html2canvas";
+import { AgChartOptions } from "ag-charts-enterprise";
+import { AgCharts } from "ag-charts-react";
 import { nanoid } from "nanoid";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
-const chartTheme: AgChartTheme = {
-  baseTheme: "ag-default",
-  palette: {
-    fills: ["#00ff00", "#0076C5", "#21B372", "#FDDE02", "#F76700", "#D30018"],
-    strokes: ["#00ff00"],
-  },
-  overrides: {
-    common: {
-      title: {
-        fontSize: 24,
-      },
-    },
-    bar: {
-      series: {
-        label: {
-          enabled: true,
-          color: "black",
-        },
-      },
-    },
-  },
-};
+import { useEffect, useMemo, useState } from "react";
+import { handleCopyPng, useAGTheme } from "./chart-utils";
 
 type Result = {
   data: unknown;
-  series: AgChartOptionsSeries;
+  series: any;
   error?: string;
 };
 
@@ -56,8 +34,8 @@ export const generate_chart = ({
   const chartOptions = useMemo(() => {
     return {
       data: data,
-      theme: chartTheme,
-      series: series?.map((series) => {
+      theme: useAGTheme(),
+      series: series?.map((series: any) => {
         return {
           ...series,
           connectMissingData: true,
@@ -77,55 +55,6 @@ export const generate_chart = ({
     setChartSetting(chartOptions as AgChartOptions);
   }, [result, chartOptions]);
 
-  const chartRef = useRef<AgChartsReact | null>(null);
-
-  const toggleStackedChart = useCallback(() => {
-    const clone = { ...chartSetting };
-    //@ts-expect-error idk
-    clone.series = clone.series.map((series) => ({
-      ...series,
-      //@ts-expect-error idk
-      stacked: !series.stacked,
-    }));
-    if (chartRef.current !== null) {
-      AgCharts.updateDelta(chartRef.current.chart, chartSetting);
-    }
-    setChartSetting(clone);
-  }, [chartSetting]);
-
-  const toggleDirection = useCallback(() => {
-    const clone = { ...chartSetting };
-    //@ts-expect-error idk
-    clone.series = clone.series.map((series) => ({
-      ...series,
-      //@ts-expect-error idk
-      direction: series.direction === "vertical" ? "horizontal" : "vertical",
-    }));
-    if (chartRef.current !== null) {
-      AgCharts.updateDelta(chartRef.current.chart, chartSetting);
-    }
-
-    setChartSetting(clone);
-  }, [chartSetting]);
-
-  const handleCopyPng = (id: string) => {
-    const input = document.getElementById(id);
-
-    if (input) {
-      html2canvas(input).then((canvas) => {
-        canvas.toBlob((blob) => {
-          navigator.clipboard.write([
-            new ClipboardItem(
-              // @ts-expect-error idk
-              { "image/png": blob },
-            ),
-          ]);
-        }, "image/png");
-        setCopied(true);
-      });
-    }
-  };
-
   if (isLoading || error) {
     return (
       <LoaderOrTitle
@@ -138,7 +67,7 @@ export const generate_chart = ({
 
   return (
     <div className="flex w-full flex-col p-3">
-      <AgChartsReact ref={chartRef} options={chartSetting} />
+      <AgCharts options={chartSetting} />
       <div className="text-muted-foreground flex gap-3 self-center">
         <Button onClick={() => handleCopyPng(id)} size="sm" variant="outline">
           {copied ? "Copied!" : "Copy as image"}

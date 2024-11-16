@@ -50,8 +50,6 @@
     "@yoopta/paragraph": "^4.7.0",
     "@yoopta/toolbar": "^4.7.0",
     "@zip.js/zip.js": "^2.7.45",
-    "ag-charts-community": "9.2.0",
-    "ag-charts-react": "9.2.1",
     "ag-grid-community": "^31.3.2",
     "ag-grid-enterprise": "^31.3.2",
     "ag-grid-react": "^31.3.2",

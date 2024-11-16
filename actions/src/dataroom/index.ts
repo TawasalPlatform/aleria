@@ -8,7 +8,15 @@ import { list_files } from "@aleria/actions/src/dataroom/list_files";
 import { move_file } from "@aleria/actions/src/dataroom/move_file";
 import { rename_file } from "@aleria/actions/src/dataroom/rename_file";
 // import { draft_email } from "@aleria/actions/src/draft_email";
-import { generate_chart } from "@aleria/actions/src/generate_chart";
+import { generate_area_chart } from "@aleria/actions/src/generate_area_chart";
+import { generate_bar_chart } from "@aleria/actions/src/generate_bar_chart";
+import { generate_bubble_chart } from "@aleria/actions/src/generate_bubble_chart";
+import { generate_line_chart } from "@aleria/actions/src/generate_line_chart";
+import { generate_pie_chart } from "@aleria/actions/src/generate_pie_chart";
+import { generate_radarArea_chart } from "@aleria/actions/src/generate_radarArea_chart";
+import { generate_sankey_chart } from "@aleria/actions/src/generate_sankey_chart";
+import { generate_scatter_chart } from "@aleria/actions/src/generate_scatter_chart";
+import { generate_waterfall_chart } from "@aleria/actions/src/generate_waterfall_chart";
 import { getActionsRules } from "@aleria/actions/src/index";
 import { load_url } from "@aleria/actions/src/load_url";
 import { retrieve } from "@aleria/actions/src/retrieve";
@@ -71,7 +79,16 @@ export async function getDataroomActionsPrompt(chatId: string) {
     copy_file.definition,
     rename_file.definition,
     load_url.definition,
-    generate_chart.definition,
+    generate_pie_chart.definition,
+    generate_line_chart.definition,
+    generate_bar_chart.definition,
+    generate_area_chart.definition,
+    generate_bubble_chart.definition,
+    generate_radarArea_chart.definition,
+    generate_sankey_chart.definition,
+    generate_scatter_chart.definition,
+    generate_waterfall_chart.definition,
+    generate_radarArea_chart.definition,
   ];
 
   const separator = "\n\n";
