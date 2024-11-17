@@ -1,6 +1,5 @@
 import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
-import { parse } from "partial-json";
 import { action as sqlQueryAction } from "./sql_query";
 
 type Params = {
@@ -47,25 +46,6 @@ export const generate_radarArea_chart = createAction<Params, Result>({
 
     logger.debug("payload", payload);
 
-    if (params.sqlQuery) {
-      if (params.connectionId) {
-        return await sqlQueryAction({
-          ...payload,
-          params: {
-            ...payload.params,
-            connectionId: params.connectionId,
-            query: params.sqlQuery,
-          },
-        });
-      }
-
-      return {
-        error: "connectionId field is required",
-        instructions:
-          "if you have connectionId for this database – provide. if not – provide data for generating chart.",
-      };
-    }
-
     if (!params.series || Object.keys(params.series[0]).length < 3) {
       return {
         error: "series field is missing or incomplete for chart",
@@ -74,35 +54,21 @@ export const generate_radarArea_chart = createAction<Params, Result>({
       };
     }
 
-    if (typeof params.data === "string") {
-      if (!params.data.includes('"')) {
-        return {
-          error: "malformed json",
-          instructions:
-            'it seems like you passed json as string and with single quote, not double. either pass correct array or string with double quotes. for example, `data: [{ "key": value }]` or `data: "[{ "key": value }]"`',
-        };
-      }
-
-      const json = parse(params.data);
-      if (Object.keys(json[0]).length > 3) {
-        return {
-          error: "cannot be more than 3 values in data",
-          instructions:
-            "radar area chart using x, y and z values, so reformat data to be just 3 parameters – for example, you can merge some of keys",
-        };
-      }
-
-      return { result: json };
+    if (params.sqlQuery && params.connectionId) {
+      return await sqlQueryAction({
+        ...payload,
+        params: {
+          ...payload.params,
+          connectionId: params.connectionId,
+          query: params.sqlQuery,
+        },
+      });
     }
 
-    if (Object.keys(params.data[0]).length > 3) {
-      return {
-        error: "cannot be more than 3 values in data",
-        instructions:
-          "radar area chart using x, y and z values, so reformat data to be just 3 parameters – for example, you can merge some of keys",
-      };
-    }
-
-    return { result: params.data };
+    return {
+      error: "no sql query and connectionId presented",
+      instructions:
+        "pass sql query and connectionId to retrive data for chart. if you don't have it – say user that you can create charts only when working with tables as sources",
+    };
   },
 });
