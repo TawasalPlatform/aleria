@@ -1,5 +1,11 @@
 import { type Logger } from "@aleria/ws/src/logger";
 
+export function getContentWithoutFunctionCall(content: string) {
+  const pattern = /<functioncall>[\s\S]*?<\/functioncall>/g;
+
+  return content.replace(pattern, "");
+}
+
 export function extractParams(params: string | object, ulogger: Logger) {
   if (typeof params === "string") {
     try {
