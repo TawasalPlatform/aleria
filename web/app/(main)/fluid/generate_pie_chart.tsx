@@ -52,7 +52,7 @@ export const generate_pie_chart = ({
   const [copied, setCopied] = useState<boolean>(false);
   const id = nanoid();
   const isLoading = !result;
-  const noData = result.length === 0;
+  const noData = result?.length === 0;
 
   if (isLoading || noData) {
     return (

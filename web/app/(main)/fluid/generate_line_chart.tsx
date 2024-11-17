@@ -66,7 +66,7 @@ export const generate_line_chart = ({
 
   const id = nanoid();
   const isLoading = !result;
-  const noData = result.length === 0;
+  const noData = result?.length === 0;
 
   if (isLoading || noData) {
     return (

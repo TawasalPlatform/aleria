@@ -64,7 +64,7 @@ export const generate_bar_chart = ({
 
   const id = nanoid();
   const isLoading = !result;
-  const noData = result.length === 0;
+  const noData = result?.length === 0;
 
   const data = result;
   const [options, setOptions] = useState({

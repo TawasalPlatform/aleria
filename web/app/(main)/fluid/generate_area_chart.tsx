@@ -67,7 +67,7 @@ export const generate_area_chart = ({
 
   const id = nanoid();
   const isLoading = !result;
-  const noData = result.length === 0;
+  const noData = result?.length === 0;
 
   const [options, setOptions] = useState({
     data: result,
