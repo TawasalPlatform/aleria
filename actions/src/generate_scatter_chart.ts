@@ -23,7 +23,6 @@ export const generate_scatter_chart = createAction<Params, Result>({
   prompt,
 
   schema: {
-    data: "JSON with the exact data from the context. No sql queries, no action requests, correct clear data. ",
     xKey: "string of x axis primary key (required)",
     yKey: "The key to use to retrieve y-values from the data. (required)",
     title: "short title of the chart",

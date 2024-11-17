@@ -4,7 +4,6 @@ import { parse } from "partial-json";
 import { action as sqlQueryAction } from "./sql_query";
 
 type Params = {
-  data: string | any[];
   xKey: string;
   yKey: string;
   title: string;
@@ -23,7 +22,6 @@ export const generate_waterfall_chart = createAction<Params, Result>({
   prompt,
 
   schema: {
-    data: "JSON with the exact data from the context. No sql queries, no action requests, correct clear data. ",
     xKey: "string of x axis primary key (required)",
     yKey: "yKey supplies numerical values for the Number Axis.",
     title: "short title of the chart",

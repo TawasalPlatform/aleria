@@ -4,7 +4,6 @@ import { parse } from "partial-json";
 import { action as sqlQueryAction } from "./sql_query";
 
 type Params = {
-  data: string | any[];
   angleKey: string;
   calloutLabelKey: string;
   sectorLabelKey: string;

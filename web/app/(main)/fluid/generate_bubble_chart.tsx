@@ -10,7 +10,6 @@ import { nanoid } from "nanoid";
 import { useEffect, useState } from "react";
 import {
   BubbleScatterTypes,
-  DataPoint,
   gridTheme,
   handleCopyPng,
   loadingTitle,
@@ -50,10 +49,11 @@ type Params = {
 };
 
 export const generate_bubble_chart = ({
-  content: { result, params },
+  content: { result, params, error },
 }: {
   content: {
-    result: DataPoint;
+    result: any[];
+    error?: string;
     params: Params;
   };
 }) => {
@@ -61,8 +61,8 @@ export const generate_bubble_chart = ({
   const [withGrid, setWithGrid] = useState(false);
 
   const id = nanoid();
-  const isLoading = !result;
-  const noData = result?.length === 0;
+  const isLoading = !result && !error;
+  const noData = result?.length === 0 || error;
 
   if (isLoading || noData) {
     return (

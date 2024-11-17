@@ -4,7 +4,6 @@ import { parse } from "partial-json";
 import { action as sqlQueryAction } from "./sql_query";
 
 type Params = {
-  data: string | any[];
   xKey: string;
   yKey: string;
   sizeKey: string;
@@ -43,7 +42,6 @@ export const generate_bubble_chart = createAction<Params, Result>({
   prompt,
 
   schema: {
-    data: "JSON with the exact data from the context. No sql queries, no action requests, correct clear data. ",
     xKey: "string of x axis primary key (required)",
     yKey: "The key to use to retrieve y-values from the data. (required)",
     sizeKey:

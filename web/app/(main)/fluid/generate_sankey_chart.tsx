@@ -42,17 +42,18 @@ type Params = {
 };
 
 export const generate_sankey_chart = ({
-  content: { result, params },
+  content: { result, params, error },
 }: {
   content: {
     result: DataPoint;
+    error?: string;
     params: Params;
   };
 }) => {
   const [copied, setCopied] = useState<boolean>(false);
   const id = nanoid();
-  const isLoading = !result;
-  const noData = result?.length === 0;
+  const isLoading = !result && !error;
+  const noData = result?.length === 0 || error;
 
   if (isLoading || noData) {
     return (

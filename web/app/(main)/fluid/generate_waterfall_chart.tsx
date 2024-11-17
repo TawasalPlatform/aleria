@@ -30,12 +30,12 @@ type WaterfallSeriesItem = {
 };
 
 function getWaterfallSeries(
-  data: DataPoint[],
+  data: DataPoint[] = [],
   xKey: string,
   type: InterlinkedTypes = "waterfall",
   stacked?: boolean,
 ): WaterfallSeriesItem[] {
-  const keys = Object.keys(data[0]) as (keyof DataPoint)[];
+  const keys = Object.keys(data[0] || {});
   const yKeys = keys.filter((key) => key !== xKey);
 
   return yKeys.map((yKey) => ({
@@ -51,10 +51,11 @@ function getWaterfallSeries(
 }
 
 export const generate_waterfall_chart = ({
-  content: { result, params },
+  content: { result, params, error },
 }: {
   content: {
     result: DataPoint;
+    error?: string;
     params: InterlinkedParams;
   };
 }) => {
@@ -62,8 +63,8 @@ export const generate_waterfall_chart = ({
   const [withGrid, setWithGrid] = useState(false);
 
   const id = nanoid();
-  const isLoading = !result;
-  const noData = result?.length === 0;
+  const isLoading = !result && !error;
+  const noData = result?.length === 0 || error;
 
   if (isLoading || noData) {
     return (

@@ -32,7 +32,7 @@ type BarSeriesItem = {
 };
 
 function getBar(
-  data: DataPoint[],
+  data: DataPoint[] = [],
   xKey: string,
   type: InterlinkedTypes = "bar",
   stacked?: boolean,
@@ -52,10 +52,11 @@ function getBar(
 }
 
 export const generate_bar_chart = ({
-  content: { result, params },
+  content: { result, params, error },
 }: {
   content: {
     result: Result;
+    error?: string;
     params: Params;
   };
 }) => {
@@ -63,8 +64,8 @@ export const generate_bar_chart = ({
   const [withGrid, setWithGrid] = useState(false);
 
   const id = nanoid();
-  const isLoading = !result;
-  const noData = result?.length === 0;
+  const isLoading = !result && !error;
+  const noData = result?.length === 0 || error;
 
   const data = result;
   const [options, setOptions] = useState({

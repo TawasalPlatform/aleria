@@ -52,10 +52,11 @@ type Params = {
 };
 
 export const generate_scatter_chart = ({
-  content: { result, params },
+  content: { result, params, error },
 }: {
   content: {
     result: DataPoint;
+    error?: string;
     params: Params;
   };
 }) => {
@@ -63,8 +64,8 @@ export const generate_scatter_chart = ({
   const [withGrid, setWithGrid] = useState(false);
 
   const id = nanoid();
-  const isLoading = !result;
-  const noData = result?.length === 0;
+  const isLoading = !result && !error;
+  const noData = result?.length === 0 || error;
 
   if (isLoading || noData) {
     return (

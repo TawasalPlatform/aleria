@@ -4,7 +4,6 @@ import { parse } from "partial-json";
 import { action as sqlQueryAction } from "./sql_query";
 
 type Params = {
-  data: string | any[];
   series: {
     angleKey: string;
     radiusKey: string;
@@ -26,7 +25,6 @@ export const generate_radarArea_chart = createAction<Params, Result>({
   prompt,
 
   schema: {
-    data: "JSON with the exact data from the context. No sql queries, no action requests, correct clear data. ",
     title: "short title of the chart",
     series: [
       {

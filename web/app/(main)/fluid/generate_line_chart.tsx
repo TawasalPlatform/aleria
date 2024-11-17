@@ -33,12 +33,12 @@ type LineSeriesItem = {
 };
 
 function getLine(
-  data: DataPoint[],
+  data: DataPoint[] = [],
   xKey: string,
   type: InterlinkedTypes = "area",
   stacked?: boolean,
 ): LineSeriesItem[] {
-  const keys = Object.keys(data[0]) as (keyof DataPoint)[];
+  const keys = Object.keys(data[0] || {});
   const yKeys = keys.filter((key) => key !== xKey);
 
   return yKeys.map((yKey) => ({
@@ -54,10 +54,11 @@ function getLine(
 }
 
 export const generate_line_chart = ({
-  content: { result, params },
+  content: { result, params, error },
 }: {
   content: {
     result: InterlinkedResult;
+    error?: string;
     params: InterlinkedParams;
   };
 }) => {
@@ -65,8 +66,8 @@ export const generate_line_chart = ({
   const [withGrid, setWithGrid] = useState(false);
 
   const id = nanoid();
-  const isLoading = !result;
-  const noData = result?.length === 0;
+  const isLoading = !result && !error;
+  const noData = result?.length === 0 || error;
 
   if (isLoading || noData) {
     return (

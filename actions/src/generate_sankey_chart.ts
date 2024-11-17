@@ -24,7 +24,6 @@ export const generate_sankey_chart = createAction<Params, Result>({
   prompt,
 
   schema: {
-    data: "JSON with the exact data from the context. No sql queries, no action requests, correct clear data. ",
     fromKey: "defines the start node of each link.",
     toKey: "defines the end node of each link",
     sizeKey: "defines the size of each link.",

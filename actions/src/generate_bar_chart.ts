@@ -4,7 +4,6 @@ import { parse } from "partial-json";
 import { action as sqlQueryAction } from "./sql_query";
 
 export type Params = {
-  data: string | any[];
   xKey: string;
   title: string;
   connectionId?: string;
@@ -22,7 +21,6 @@ export const generate_bar_chart = createAction<Params, Result>({
   prompt,
 
   schema: {
-    data: "JSON with the exact data from the context. No sql queries, no action requests, correct clear data",
     xKey: "string of x axis primary key (required)",
     title: "short title of the chart",
     connectionId: "id of database connection",
