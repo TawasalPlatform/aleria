@@ -60,6 +60,7 @@ export const generate_area_chart = ({
   content: {
     result: InterlinkedResult;
     params: InterlinkedParams;
+    error?: string;
   };
 }) => {
   const [copied, setCopied] = useState<boolean>(false);
