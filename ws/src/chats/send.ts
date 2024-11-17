@@ -317,7 +317,7 @@ export async function sendMessage(request: Request) {
         socket,
       });
 
-      ulogger.debug("executed actions", { calls });
+      ulogger.debug("executed actions in chat " + chatId, { calls });
     } catch (error) {
       ulogger.error("error trying to extract action params", { error });
 
