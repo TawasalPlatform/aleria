@@ -55,7 +55,7 @@ function getArea(
 }
 
 export const generate_area_chart = ({
-  content: { result, params },
+  content: { result, params, error },
 }: {
   content: {
     result: InterlinkedResult;
