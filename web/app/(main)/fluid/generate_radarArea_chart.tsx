@@ -45,16 +45,6 @@ export const generate_radarArea_chart = ({
   const isLoading = !result && !error;
   const noData = result?.length === 0 || error;
 
-  if (isLoading || noData) {
-    return (
-      <LoaderOrTitle
-        isLoading={isLoading}
-        loadingTitle={loadingTitle}
-        resultTitle=""
-      />
-    );
-  }
-
   const options = {
     data: result,
     theme: useAGTheme(),
@@ -66,6 +56,16 @@ export const generate_radarArea_chart = ({
       fill: "transparent",
     },
   };
+
+  if (isLoading || noData) {
+    return (
+      <LoaderOrTitle
+        isLoading={isLoading}
+        loadingTitle={loadingTitle}
+        resultTitle=""
+      />
+    );
+  }
 
   function copy() {
     handleCopyPng(id);

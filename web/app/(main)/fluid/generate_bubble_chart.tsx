@@ -64,16 +64,6 @@ export const generate_bubble_chart = ({
   const isLoading = !result && !error;
   const noData = result?.length === 0 || error;
 
-  if (isLoading || noData) {
-    return (
-      <LoaderOrTitle
-        isLoading={isLoading}
-        loadingTitle={loadingTitle}
-        resultTitle=""
-      />
-    );
-  }
-
   const [options, setOptions] = useState({
     data: result,
     type: "bubble",
