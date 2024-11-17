@@ -82,7 +82,7 @@ export async function action(payload: { userId: string; params: Params }) {
 
       return {
         instructions:
-          "before answering user's question provide an overview in human language of query you have performed, describe what filters you have used, what edge cases of including/not including data may be presented. don't give him raw sql query, it is not helpful. give human readable explanation.",
+          "before answering user's question provide an overview in human language of query you have performed, describe what filters you have used, what edge cases of including/not including data may be presented. don't give him raw sql query, it is not helpful. give human readable explanation. also don't repeat results in text because he already have them on his screen.",
         result: json.data,
       };
     } catch (err: any) {
