@@ -9,10 +9,7 @@ import {
   type ServerToClientEvents,
 } from "@aleria/db";
 import { get as getChat } from "@aleria/ws/src/chat/parser";
-import {
-  extractActionCalls,
-  getContentWithoutFunctionCall,
-} from "@aleria/ws/src/lib/extracts";
+import { extractActionCalls } from "@aleria/ws/src/lib/extracts";
 import { getMessagesByChatKind } from "@aleria/ws/src/lib/getMessagesByChatKind";
 import { wsLogger, type Logger } from "@aleria/ws/src/logger";
 import { nanoid } from "nanoid";
@@ -207,7 +204,7 @@ export async function sendMessage(request: Request) {
     try {
       const responseMessage = {
         id: responseMessageId,
-        content: getContentWithoutFunctionCall(completion),
+        content: completion,
         chatId,
         teamId,
         role: "assistant",
