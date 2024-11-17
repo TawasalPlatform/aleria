@@ -1,6 +1,7 @@
 import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
 import { parse } from "partial-json";
+import { action as sqlQueryAction } from "./sql_query";
 
 type Params = {
   data: string;
@@ -8,13 +9,15 @@ type Params = {
   toKey: string;
   sizeKey: string;
   title: string;
+  connectionId?: string;
+  sqlQuery?: string;
 };
 
-type Result = {
-  data?: any[];
-};
+export type Result = any[];
 
-const prompt = `Generate sankey chart function for sankey type of charts. Provide JSON as { data: [{ key: value, key2: value2, key3: value3 }, { key: value, key2: value2, key3: value3 }] }`;
+const prompt = `Generate sankey chart function for sankey type of charts.
+ Always prefer "sqlQuery" param over "data", but if you don't have databases – pass as data.
+ Provide JSON as { data: [{ key: value, key2: value2, key3: value3 }, { key: value, key2: value2, key3: value3 }] }`;
 
 export const generate_sankey_chart = createAction<Params, Result>({
   name: "generate_sankey_chart",
@@ -26,6 +29,9 @@ export const generate_sankey_chart = createAction<Params, Result>({
     toKey: "defines the end node of each link",
     sizeKey: "defines the size of each link.",
     title: "short title of the chart",
+    connectionId: "id of database connection",
+    sqlQuery:
+      "if you can retrieve data from database, pass sql query as param here",
   },
 
   action: async function (payload) {
@@ -41,6 +47,25 @@ export const generate_sankey_chart = createAction<Params, Result>({
     }
 
     logger.debug("payload", payload);
+
+    if (params.sqlQuery) {
+      if (params.connectionId) {
+        return await sqlQueryAction({
+          ...payload,
+          params: {
+            ...payload.params,
+            connectionId: params.connectionId,
+            query: params.sqlQuery,
+          },
+        });
+      }
+
+      return {
+        error: "connectionId field is required",
+        instructions:
+          "if you have connectionId for this database – provide. if not – provide data for generating chart.",
+      };
+    }
 
     if (typeof params.data === "string") {
       if (!params.data.includes('"')) {
@@ -61,7 +86,7 @@ export const generate_sankey_chart = createAction<Params, Result>({
         };
       }
 
-      return { result: { data: json } };
+      return { result: json };
     }
 
     if (Object.keys(params.data[0]).length > 3) {
@@ -72,6 +97,6 @@ export const generate_sankey_chart = createAction<Params, Result>({
       };
     }
 
-    return { result: { data: params.data } };
+    return { result: params.data };
   },
 });

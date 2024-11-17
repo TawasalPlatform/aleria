@@ -1,27 +1,33 @@
 import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
 import { parse } from "partial-json";
+import { action as sqlQueryAction } from "./sql_query";
 
-type Params = {
+export type Params = {
   data: string | any[];
   xKey: string;
   title: string;
+  connectionId?: string;
+  sqlQuery?: string;
 };
 
-type Result = {
-  data?: any[];
-};
+export type Result = any[];
 
-const prompt = `Generate bar chart function for bar type of charts. Provide JSON as { data: [{ key: value, key2: value2, key3: value3 }, { key: value, key2: value2, key3: value3 }] }`;
+const prompt = `Generate bar chart function for bar type of charts.
+Always prefer "sqlQuery" param over "data", but if you don't have databases – pass as data.
+Provide JSON as { data: [{ key: value, key2: value2, key3: value3 }, { key: value, key2: value2, key3: value3 }] }`;
 
 export const generate_bar_chart = createAction<Params, Result>({
   name: "generate_bar_chart",
   prompt,
 
   schema: {
-    data: "JSON with the exact data from the context. No sql queries, no action requests, correct clear data. ",
+    data: "JSON with the exact data from the context. No sql queries, no action requests, correct clear data",
     xKey: "string of x axis primary key (required)",
     title: "short title of the chart",
+    connectionId: "id of database connection",
+    sqlQuery:
+      "if you can retrieve data from database, pass sql query as param here",
   },
 
   action: async function (payload) {
@@ -37,6 +43,25 @@ export const generate_bar_chart = createAction<Params, Result>({
 
     logger.debug("payload", payload);
 
+    if (params.sqlQuery) {
+      if (params.connectionId) {
+        return await sqlQueryAction({
+          ...payload,
+          params: {
+            ...payload.params,
+            connectionId: params.connectionId,
+            query: params.sqlQuery,
+          },
+        });
+      }
+
+      return {
+        error: "connectionId field is required",
+        instructions:
+          "if you have connectionId for this database – provide. if not – provide data for generating chart.",
+      };
+    }
+
     if (typeof params.data === "string") {
       if (!params.data.includes('"')) {
         return {
@@ -48,9 +73,9 @@ export const generate_bar_chart = createAction<Params, Result>({
 
       const json = parse(params.data);
 
-      return { result: { data: json } };
+      return { result: json };
     }
 
-    return { result: { data: params.data } };
+    return { result: params.data };
   },
 });

@@ -3,7 +3,12 @@ import { Button } from "@/components/ui/button";
 import { AgCharts } from "ag-charts-react";
 import { nanoid } from "nanoid";
 import { useState } from "react";
-import { handleCopyPng, useAGTheme } from "./chart-utils";
+import {
+  DataPoint,
+  handleCopyPng,
+  loadingTitle,
+  useAGTheme,
+} from "./chart-utils";
 
 type RadarAreaSeriesItem = {
   type?: "radar-area";
@@ -21,38 +26,36 @@ function getRadarAreaSeries(
   }));
 }
 
-const loadingTitle = `generating chart, wait for it...`;
-
-type DataPoint = any[];
-
 type Params = {
   title: string;
   series: RadarAreaSeriesItem[];
-};
-
-type Result = {
-  data: DataPoint;
-  error?: string;
 };
 
 export const generate_radarArea_chart = ({
   content: { result, params },
 }: {
   content: {
-    result: Result;
+    result: DataPoint;
     params: Params;
   };
 }) => {
   const [copied, setCopied] = useState<boolean>(false);
   const id = nanoid();
-  const isLoading = !result?.data;
+  const isLoading = !result;
+  const noData = result.length === 0;
 
-  if (isLoading) {
-    return <LoaderOrTitle isLoading={isLoading} loadingTitle={loadingTitle} />;
+  if (isLoading || noData) {
+    return (
+      <LoaderOrTitle
+        isLoading={isLoading}
+        loadingTitle={loadingTitle}
+        resultTitle=""
+      />
+    );
   }
 
   const options = {
-    data: result.data,
+    data: result,
     theme: useAGTheme(),
     title: {
       text: params.title,
