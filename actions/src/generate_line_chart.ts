@@ -38,7 +38,15 @@ export const generate_line_chart = createAction<Params, Result>({
     logger.debug("payload", payload);
 
     if (typeof params.data === "string") {
-      const json = parse(JSON.stringify(params.data));
+      if (!params.data.includes('"')) {
+        return {
+          error: "malformed json",
+          instructions:
+            'it seems like you passed json as string and with single quote, not double. either pass correct array or string with double quotes. for example, `data: [{ "key": value }]` or `data: "[{ "key": value }]"`',
+        };
+      }
+
+      const json = parse(params.data);
       return { result: { data: json } };
     }
 
