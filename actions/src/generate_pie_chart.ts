@@ -3,6 +3,7 @@ import { ulogger } from "@aleria/actions/src/utils/logger";
 import { action as sqlQueryAction } from "./sql_query";
 
 type Params = {
+  data: string;
   angleKey: string;
   calloutLabelKey: string;
   sectorLabelKey: string;
