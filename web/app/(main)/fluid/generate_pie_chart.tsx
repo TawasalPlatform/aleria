@@ -85,13 +85,6 @@ export const generate_pie_chart = ({
     );
   }, [result, params, options.type]);
 
-  const columnDefs = Object.keys(result[0]).map((key) => ({
-    field: key,
-    filter: true,
-  }));
-
-  const isLotOfData = result.length > 30;
-
   if (isLoading || noData) {
     return (
       <LoaderOrTitle
@@ -101,6 +94,13 @@ export const generate_pie_chart = ({
       />
     );
   }
+
+  const columnDefs = Object.keys(result[0]).map((key) => ({
+    field: key,
+    filter: true,
+  }));
+
+  const isLotOfData = result.length > 30;
 
   function copy() {
     handleCopyPng(id);
