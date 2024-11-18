@@ -84,8 +84,10 @@ export const generate_bar_chart = ({
   );
 
   useEffect(() => {
-    setSeries(getBar(data, params.xKey, options.type as InterlinkedTypes));
-  }, [data, params, options.type]);
+    setSeries(
+      getBar(data, params.xKey, options.type as InterlinkedTypes, stacked),
+    );
+  }, [data, params, options.type, stacked]);
 
   if (isLoading || noData) {
     return (
