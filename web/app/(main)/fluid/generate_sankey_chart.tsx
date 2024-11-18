@@ -62,7 +62,7 @@ export const generate_sankey_chart = ({
   const noData = result?.length === 0 || error;
 
   const [options] = useState({
-    result,
+    data: result,
     type: "sankey",
     theme: useAGTheme(),
     background: {
@@ -99,8 +99,6 @@ export const generate_sankey_chart = ({
     handleCopyPng(id);
     setCopied(true);
   }
-
-  console.log({ options });
 
   return (
     <section className="py-3">
