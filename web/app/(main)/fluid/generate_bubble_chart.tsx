@@ -175,7 +175,9 @@ export const generate_bubble_chart = ({
         </div>
       </div>
 
-      <AgCharts options={{ ...options, series }} className="h-[30rem]" />
+      <div id={id} className="bg-background">
+        <AgCharts options={{ ...options, series }} className="h-[30rem]" />
+      </div>
 
       {withGrid && (
         <div
