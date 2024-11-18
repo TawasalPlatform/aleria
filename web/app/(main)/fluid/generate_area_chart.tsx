@@ -18,6 +18,7 @@ import { AgGridReact } from "ag-grid-react";
 import {
   AreaChart,
   BarChart,
+  ChartColumnStacked,
   Copy,
   Kanban,
   LineChart,
@@ -64,6 +65,7 @@ export const generate_area_chart = ({
   };
 }) => {
   const [copied, setCopied] = useState<boolean>(false);
+  const [stacked, setStacked] = useState<boolean>(false);
   const [withGrid, setWithGrid] = useState(false);
 
   const id = nanoid();
@@ -80,7 +82,7 @@ export const generate_area_chart = ({
   });
 
   const [series, setSeries] = useState<AreaSeriesItem[]>(
-    getArea(result, params.xKey, options.type as InterlinkedTypes),
+    getArea(result, params.xKey, options.type as InterlinkedTypes, stacked),
   );
 
   useEffect(() => {
@@ -186,6 +188,16 @@ export const generate_area_chart = ({
             <Table size={16} />
             <span className="hidden group-hover:block">
               {withGrid ? "hide" : "show"} data
+            </span>
+          </Button>
+          <Button
+            className="group flex gap-1"
+            onClick={() => setStacked(!stacked)}
+            variant="ghost-primary"
+          >
+            <ChartColumnStacked size={16} />
+            <span className="hidden group-hover:block">
+              {stacked ? "unstack" : "stack"}
             </span>
           </Button>
           <Button

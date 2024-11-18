@@ -17,6 +17,7 @@ import { AgGridReact } from "ag-grid-react";
 import {
   AreaChart,
   BarChart,
+  ChartColumnStacked,
   Copy,
   Kanban,
   LineChart,
@@ -61,7 +62,8 @@ export const generate_bar_chart = ({
   };
 }) => {
   const [copied, setCopied] = useState<boolean>(false);
-  const [withGrid, setWithGrid] = useState(false);
+  const [withGrid, setWithGrid] = useState<boolean>(false);
+  const [stacked, setStacked] = useState<boolean>(false);
 
   const id = nanoid();
   const isLoading = !result && !error;
@@ -78,7 +80,7 @@ export const generate_bar_chart = ({
   });
 
   const [series, setSeries] = useState<BarSeriesItem[]>(
-    getBar(data, params.xKey, options.type as InterlinkedTypes),
+    getBar(data, params.xKey, options.type as InterlinkedTypes, stacked),
   );
 
   useEffect(() => {
@@ -95,17 +97,17 @@ export const generate_bar_chart = ({
     );
   }
 
-  function copy() {
-    handleCopyPng(id);
-    setCopied(true);
-  }
-
   const columnDefs = Object.keys(data[0]).map((key) => ({
     field: key,
     filter: true,
   }));
 
   const isLotOfData = data.length > 30;
+
+  function copy() {
+    handleCopyPng(id);
+    setCopied(true);
+  }
 
   return (
     <section className="py-3">
@@ -176,6 +178,16 @@ export const generate_bar_chart = ({
             <Table size={16} />
             <span className="hidden group-hover:block">
               {withGrid ? "hide" : "show"} data
+            </span>
+          </Button>
+          <Button
+            className="group flex gap-1"
+            onClick={() => setStacked(!stacked)}
+            variant="ghost-primary"
+          >
+            <ChartColumnStacked size={16} />
+            <span className="hidden group-hover:block">
+              {stacked ? "unstack" : "stack"}
             </span>
           </Button>
           <Button
