@@ -80,6 +80,13 @@ export const generate_waterfall_chart = ({
   );
 
   useEffect(() => {
+    setOptions({
+      ...options,
+      data: result,
+    });
+  }, [result]);
+
+  useEffect(() => {
     setSeries(
       getWaterfallSeries(result, params.xKey, options.type as InterlinkedTypes),
     );

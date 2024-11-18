@@ -61,7 +61,7 @@ export const generate_sankey_chart = ({
   const isLoading = !result && !error;
   const noData = result?.length === 0 || error;
 
-  const [options] = useState({
+  const [options, setOptions] = useState({
     data: result,
     type: "sankey",
     theme: useAGTheme(),
@@ -73,6 +73,13 @@ export const generate_sankey_chart = ({
   const [series, setSeries] = useState<SankeySeriesItem[]>(
     getSankeySeries(params.fromKey, params.toKey, params.sizeKey),
   );
+
+  useEffect(() => {
+    setOptions({
+      ...options,
+      data: result,
+    });
+  }, [result]);
 
   useEffect(() => {
     setSeries(getSankeySeries(params.fromKey, params.toKey, params.sizeKey));

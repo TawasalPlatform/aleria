@@ -85,6 +85,13 @@ export const generate_line_chart = ({
   );
 
   useEffect(() => {
+    setOptions({
+      ...options,
+      data: result,
+    });
+  }, [result]);
+
+  useEffect(() => {
     setSeries(
       getLine(result, params.xKey, options.type as InterlinkedTypes, stacked),
     );

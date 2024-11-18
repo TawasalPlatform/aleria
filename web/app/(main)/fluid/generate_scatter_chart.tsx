@@ -86,6 +86,13 @@ export const generate_scatter_chart = ({
   );
 
   useEffect(() => {
+    setOptions({
+      ...options,
+      data: result,
+    });
+  }, [result]);
+
+  useEffect(() => {
     setSeries(
       getScatter(
         result,

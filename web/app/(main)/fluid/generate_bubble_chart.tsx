@@ -83,6 +83,13 @@ export const generate_bubble_chart = ({
   );
 
   useEffect(() => {
+    setOptions({
+      ...options,
+      data: result,
+    });
+  }, [result]);
+
+  useEffect(() => {
     setSeries(
       getBubbleSeries(
         params.xKey,

@@ -86,6 +86,13 @@ export const generate_area_chart = ({
   );
 
   useEffect(() => {
+    setOptions({
+      ...options,
+      data: result,
+    });
+  }, [result]);
+
+  useEffect(() => {
     setSeries(
       getArea(result, params.xKey, options.type as InterlinkedTypes, stacked),
     );

@@ -61,7 +61,7 @@ export const generate_pie_chart = ({
   const isLoading = !result && !error;
   const noData = result?.length === 0 || error;
 
-  const [options] = useState({
+  const [options, setOptions] = useState({
     data: result,
     type: "pie",
     theme: useAGTheme(),
@@ -78,6 +78,13 @@ export const generate_pie_chart = ({
   const [series, setSeries] = useState<PieSeriesItem[]>(
     getPie(params.angleKey, params.calloutLabelKey, params.sectorLabelKey),
   );
+
+  useEffect(() => {
+    setOptions({
+      ...options,
+      data: result,
+    })
+  }, [result])
 
   useEffect(() => {
     setSeries(

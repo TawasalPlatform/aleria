@@ -51,7 +51,7 @@ export const generate_radarArea_chart = ({
   const isLoading = !result && !error;
   const noData = result?.length === 0 || error;
 
-  const [options] = useState({
+  const [options, setOptions] = useState({
     data: result,
     type: "radar-area",
     theme: useAGTheme(),
@@ -65,6 +65,13 @@ export const generate_radarArea_chart = ({
   const [series, setSeries] = useState<RadarAreaSeriesItem[]>(
     getRadarAreaSeries(params.series),
   );
+
+  useEffect(() => {
+    setOptions({
+      ...options,
+      data: result,
+    });
+  }, [result]);
 
   useEffect(() => {
     setSeries(getRadarAreaSeries(params.series));
