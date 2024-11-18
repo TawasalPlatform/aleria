@@ -2,11 +2,15 @@
 
 import { LoaderOrTitle } from "@/app/(main)/fluid/loader-or-title";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { AgCharts } from "ag-charts-react";
+import { AgGridReact } from "ag-grid-react";
+import { Copy, Table } from "lucide-react";
 import { nanoid } from "nanoid";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   DataPoint,
+  gridTheme,
   handleCopyPng,
   loadingTitle,
   useAGTheme,
@@ -51,21 +55,35 @@ export const generate_sankey_chart = ({
   };
 }) => {
   const [copied, setCopied] = useState<boolean>(false);
+  const [withGrid, setWithGrid] = useState(false);
+
   const id = nanoid();
   const isLoading = !result && !error;
   const noData = result?.length === 0 || error;
 
-  const options = {
-    data: result,
+  const [options] = useState({
+    result,
+    type: "sankey",
     theme: useAGTheme(),
-    title: {
-      text: params.title,
-    },
-    series: getSankeySeries(params.fromKey, params.toKey, params.sizeKey),
     background: {
       fill: "transparent",
     },
-  };
+  });
+
+  const [series, setSeries] = useState<SankeySeriesItem[]>(
+    getSankeySeries(params.fromKey, params.toKey, params.sizeKey),
+  );
+
+  useEffect(() => {
+    setSeries(getSankeySeries(params.fromKey, params.toKey, params.sizeKey));
+  }, [result, params, options.type]);
+
+  const columnDefs = Object.keys(result[0]).map((key) => ({
+    field: key,
+    filter: true,
+  }));
+
+  const isLotOfData = result.length > 30;
 
   if (isLoading || noData) {
     return (
@@ -82,15 +100,68 @@ export const generate_sankey_chart = ({
     setCopied(true);
   }
 
-  return (
-    <div className="flex w-full flex-col p-3">
-      <AgCharts options={options} className="h-[36rem]" />
+  console.log({ options });
 
-      <div className="text-muted-foreground flex gap-3 self-center">
-        <Button onClick={copy} size="sm" variant="outline">
-          {copied ? "copied" : "copy as image"}
-        </Button>
+  return (
+    <section className="py-3">
+      <div className="flex grid grid-cols-3 flex-col px-3">
+        <div className="flex gap-2" />
+        <h2 className="mb-2 text-center text-3xl font-normal">
+          {params.title}
+        </h2>
+        <div className="text-muted-foreground flex justify-end gap-2 text-right">
+          {/* {params.sqlQuery && (
+            <Button onClick={() => setWithGrid((p) => !p)} variant="ghost">
+              <RefreshCcw size={16} className="text-muted-foreground mr-1" />
+              refresh data
+            </Button>
+          )} */}
+          <Button
+            className="group flex gap-1"
+            onClick={() => setWithGrid((p) => !p)}
+            variant="ghost-primary"
+          >
+            <Table size={16} />
+            <span className="hidden group-hover:block">
+              {withGrid ? "hide" : "show"} data
+            </span>
+          </Button>
+          <Button
+            className="group flex gap-1"
+            onClick={copy}
+            variant="ghost-primary"
+          >
+            <Copy size={16} />
+            <span className="hidden group-hover:block">
+              {copied ? "copied" : "copy image"}
+            </span>
+          </Button>
+        </div>
       </div>
-    </div>
+
+      <AgCharts options={{ ...options, series }} className="h-[30rem]" />
+
+      {withGrid && (
+        <div
+          className={cn(
+            "mx-auto",
+            columnDefs.length <= 3 && "max-w-xl",
+            columnDefs.length === 4 && "max-w-2xl",
+            columnDefs.length === 5 && "max-w-4xl",
+            columnDefs.length === 6 && "max-w-5xl",
+            columnDefs.length > 6 && "max-w-full",
+          )}
+        >
+          <div className={cn(isLotOfData && "h-96")}>
+            <AgGridReact
+              theme={gridTheme}
+              rowData={result}
+              domLayout={isLotOfData ? "normal" : "autoHeight"}
+              columnDefs={columnDefs}
+            />
+          </div>
+        </div>
+      )}
+    </section>
   );
 };
