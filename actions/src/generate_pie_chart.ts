@@ -25,7 +25,7 @@ export const generate_pie_chart = createAction<Params, Result>({
   schema: {
     data: "JSON of type: {asset: 'asset', amount: 'amount'}",
     title: "short title of the chart",
-    angleKey: "The key to use to retrieve angle values from the data",
+    angleKey: "The key to use to retrieve angle values from the data, always must be numeric values, select the right column from the retrieved data for this parameter",
     calloutLabelKey: "The key to use to retrieve label values from the data",
     sectorLabelKey:
       "The key to use to retrieve sector label values from the data.",

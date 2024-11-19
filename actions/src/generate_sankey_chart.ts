@@ -56,9 +56,9 @@ export const generate_sankey_chart = createAction<Params, Result>({
         },
       });
 
-      if (res.result && Object.keys(res.result[0]).length > 3) {
+      if (res.result && Object.keys(res.result[0]).length !== 3) {
         return {
-          error: "cannot be more than 3 values in data",
+          error: "cannot be more than or less than 3 values in data",
           instructions:
             "sankey chart using x, y and z values, so reformat data to be just 3 parameters – for example, you can merge some of keys",
         };
