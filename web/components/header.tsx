@@ -21,8 +21,9 @@ import { useModel } from "@/lib/model-context";
 import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
 import aleria from "@/public/aleria.svg";
-import adaa_gov_ae from "@/public/domains/adaa.gov.ae/logotype.svg";
-import irh_ae from "@/public/domains/irh.ae/logotype.svg";
+import adaa_gov_ae from "@/public/domains/adaa.gov.ae.svg";
+import aldar_com from "@/public/domains/aldar.com.svg";
+import irh_ae from "@/public/domains/irh.ae.svg";
 import {
   Book,
   ExtendedWorkspace,
@@ -247,7 +248,9 @@ export function Header({
   const pathname = usePathname();
   const [, domain] = user.email.split("@");
   const isWithLogo =
-    domain === "adaa.gov.ae" || user.email === "irh_demo@aleria.cloud";
+    domain === "adaa.gov.ae" ||
+    user.email === "irh_demo@aleria.cloud" ||
+    domain === "aldar.com";
 
   return (
     <header className="bg-background fixed left-0 right-0 top-0 z-50">
@@ -528,6 +531,16 @@ export function Header({
             height={0}
             width={156}
             alt="adaa.gov.ae"
+            className="mx-auto hidden md:block dark:invert"
+          />
+        )}
+
+        {domain === "aldar.com" && (
+          <Image
+            src={aldar_com}
+            height={31}
+            width={0}
+            alt="aldar.com"
             className="mx-auto hidden md:block dark:invert"
           />
         )}
