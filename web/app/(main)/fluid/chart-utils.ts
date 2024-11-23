@@ -48,7 +48,25 @@ export function useAGTheme(): AgChartTheme {
       | "ag-polychroma"
       | "ag-polychroma-dark",
     palette: {
-      fills: ["#00CC66", "#F75C03", "#F1C40F", "#D90368", "#00CC66", "#DAC4F7"],
+      fills: [
+        "#ef4444",
+        "#f59e0b",
+        "#84cc16",
+        "#10b981",
+        "#06b6d4",
+        "#3b82f6",
+        "#8b5cf6",
+        "#d946ef",
+        "#f43f5e",
+        "#fb923c",
+        "#facc15",
+        "#4ade80",
+        "#2dd4bf",
+        "#38bdf8",
+        "#818cf8",
+        "#c084fc",
+        "#f472b6",
+      ],
     },
     overrides: {
       common: {
