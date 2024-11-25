@@ -1,7 +1,7 @@
 import { getMe } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { accessTokens, db } from "@aleria/db";
+import { db, sessions } from "@aleria/db";
 import { format, isToday } from "date-fns";
 import { eq } from "drizzle-orm";
 import { X } from "lucide-react";
@@ -10,8 +10,8 @@ import { UAParser } from "ua-parser-js";
 export default async function Devices() {
   const user = await getMe();
 
-  const devices = await db.query.accessTokens.findMany({
-    where: eq(accessTokens.userId, user.id),
+  const devices = await db.query.sessions.findMany({
+    where: eq(sessions.userId, user.id),
   });
 
   return (
@@ -19,13 +19,13 @@ export default async function Devices() {
       <h1 className="mb-4 text-4xl">Devices</h1>
 
       <div className="grid gap-4 md:grid-cols-2">
-        {devices.map((device) => {
-          const { os, browser } = UAParser(device.userAgent);
+        {devices.map((session) => {
+          const { os, browser } = UAParser(session.userAgent ?? undefined);
 
           return (
             <Card
               className="bg-background border-border/50 py-4 pl-4 pr-0"
-              key={device.id}
+              key={session.id}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -41,8 +41,8 @@ export default async function Devices() {
                 <div className="flex items-center gap-2">
                   <span className="text-muted-foreground text-sm">
                     {format(
-                      device.lastUsed,
-                      !isToday(device.lastUsed) ? "HH:mm" : "d MMM, HH:mm",
+                      session.lastUsed,
+                      !isToday(session.lastUsed) ? "HH:mm" : "d MMM, HH:mm",
                     )}
                   </span>
                   <Button

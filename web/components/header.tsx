@@ -48,6 +48,7 @@ import {
   Sun,
   TabletSmartphone,
   User2,
+  Users2,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import Image from "next/image";
@@ -71,7 +72,7 @@ const IconByStatus = {
   executing: <Loader2 size={14} className="text-primary animate-spin" />,
 };
 
-const models: Record<Partial<Model>, string> = {
+const models: Partial<Record<Model, string>> = {
   aleria: "aleria",
   qwen2_5: "aleria medium",
   llama: "aleria big (experimental)",
@@ -198,6 +199,12 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
             <MenubarSeparator />
           </>
         )}
+        <MenubarItem asChild>
+          <Link href="/teams">
+            <Users2 size={16} className="me-1" />
+            {t.menu.teams}
+          </Link>
+        </MenubarItem>
         <MenubarItem asChild>
           <Link href="/settings">
             <SettingsIcon size={16} className="me-1" />
@@ -402,7 +409,7 @@ export function Header({
             </MenubarLabel>
           </MenubarMenu>
 
-          {(whitelist.includes(user.email) || user.roles.includes("books")) && (
+          {/* {(whitelist.includes(user.email) || user.roles.includes("books")) && (
             <MenubarMenu>
               <MenubarTrigger
                 className={cn(
@@ -441,7 +448,7 @@ export function Header({
                 })}
               </MenubarContent>
             </MenubarMenu>
-          )}
+          )} */}
 
           {/* /More menu */}
           <MenubarMenu>

@@ -8,7 +8,7 @@ export default async function Home() {
   const user = (await auth())?.user;
 
   if (user) {
-    redirect("/feed");
+    redirect(`/feed`);
   }
 
   return (

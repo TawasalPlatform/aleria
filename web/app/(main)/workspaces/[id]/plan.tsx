@@ -1,6 +1,7 @@
 "use client";
 
 import { SourceItem } from "@/app/(main)/dataroom/source-item";
+import { transformToHierarchy } from "@/app/(main)/dataroom/utils";
 import { StepCollapsible } from "@/app/(main)/workspaces/[id]/step";
 import { addStep } from "@/app/(main)/workspaces/actions";
 import {
@@ -19,7 +20,6 @@ import { Workspace } from "@/types/common";
 import { TriggerProvider } from "@trigger.dev/react";
 import { parse } from "partial-json";
 import { useEffect, useState } from "react";
-import { transformToHierarchy } from "../../dataroom/utils";
 
 import { Step, StrippedDoc, User, type GeneratedStep } from "@aleria/db";
 import { Check, Loader2, Plus, RefreshCcw } from "lucide-react";

@@ -22,6 +22,7 @@ const baseUrl: Record<Model, string> = {
   aleria: process.env.API_URL!,
   qwen2_5: `https://api.r.aleria.cloud`,
   llama: `https://api.w.aleria.cloud`,
+  aleria_voice: process.env.API_URL!,
   // fix: remove this shit
   aleria_th: "https://api.th.aleria.cloud",
 };
@@ -65,6 +66,20 @@ function getOptionsByModel(
         top_p: 0.8,
         repetition_penalty: 1.05,
         max_tokens: 8192,
+      }),
+    };
+  }
+
+  if (model === "aleria_voice") {
+    return {
+      ...base,
+      body: JSON.stringify({
+        ...base.body,
+        model: "aleria",
+        temperature: 0.7,
+        top_p: 0.8,
+        repetition_penalty: 1.05,
+        max_tokens: 512,
       }),
     };
   }
@@ -170,7 +185,8 @@ export async function get({
             const json = JSON.parse(chunk);
             const token = getContent(model, json);
 
-            if (json.finish_reason || token === undefined) return acc;
+            if (json.finish_reason || token === undefined || token === "")
+              return acc;
 
             acc = acc + token; // i don't like mutability, will fix later; upd: pox wave
 

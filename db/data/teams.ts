@@ -43,16 +43,21 @@ export async function createTeam(userId: string, name: string) {
   try {
     const id = nanoid(7);
 
-    await db.insert(teams).values({
-      id,
-      name,
-      ownerId: userId,
-    });
+    const [team] = await db
+      .insert(teams)
+      .values({
+        id,
+        name,
+        ownerId: userId,
+      })
+      .returning();
 
     await db.insert(usersToTeams).values({
       teamId: id,
       userId,
     });
+
+    return team;
   } catch (err) {
     console.log("error creating new team: ", { err });
   }

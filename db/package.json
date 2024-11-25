@@ -18,10 +18,6 @@
       "import": "./client.ts",
       "require": "./client.ts"
     },
-    "./schema": {
-      "import": "./schema.ts",
-      "require": "./schema.ts"
-    },
     "./clickhouse": {
       "import": "./clickhouse/index.ts",
       "require": "./clickhouse/index.ts"

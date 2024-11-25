@@ -20,6 +20,10 @@ export function useUserEvents(feed: boolean | undefined) {
       revalidateFeed();
     });
 
+    useSocketOn("connections_updated", async () => {
+      revalidateFeed();
+    });
+
     useSocketOn("workspace_completed", async (payload) => {
       logger.log("completed workspace event with payload: ", { payload });
 

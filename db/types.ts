@@ -6,7 +6,9 @@ import {
   docs,
   events,
   messages,
+  sessions,
   steps,
+  subscriptions,
   teams,
   users,
   userSettings,
@@ -23,6 +25,9 @@ export type Menu =
   | "books"
   | "mail";
 
+export type Subscription = typeof subscriptions.$inferSelect;
+
+export type Session = typeof sessions.$inferSelect;
 export type User = Omit<typeof users.$inferSelect, "password">;
 export type UserSettings = typeof userSettings.$inferSelect;
 
@@ -78,6 +83,7 @@ export type MessageInsert = typeof messages.$inferInsert;
 
 export type Calendar = typeof calendars.$inferSelect;
 export type Event = typeof events.$inferSelect;
+export type EventInsert = typeof events.$inferInsert;
 export type Attendee = typeof attendees.$inferSelect;
 export type Team = typeof teams.$inferSelect;
 export type Book = typeof books.$inferSelect;
@@ -94,13 +100,6 @@ export type ExtendedEvent = Event & {
   attendees: { attendee: Attendee }[];
 };
 
-export type EventInsert = {
-  title: string;
-  purpose: string;
-  startAt: Date;
-  endAt: Date;
-};
-
 export type Doc = typeof docs.$inferSelect;
 export type StrippedDoc = Omit<
   Doc,
@@ -110,7 +109,12 @@ export type StrippedDocWithoutPath = Omit<StrippedDoc, "filePath">;
 export type DocWithoutEmbedding = Omit<Doc, "embedding">;
 
 // fix: remove last shit
-export type Model = "aleria" | "llama" | "qwen2_5" | "aleria_th";
+export type Model =
+  | "aleria"
+  | "llama"
+  | "qwen2_5"
+  | "aleria_th"
+  | "aleria_voice";
 
 export type ExtendedMessage = Message & {
   user?: {
@@ -137,6 +141,7 @@ export type MessageChunk = {
   chatId?: string;
   workspaceId?: string;
   token: string;
+  userId: string;
   role: string;
 };
 
@@ -229,6 +234,8 @@ export interface ServerToClientEvents {
     userId?: string | null;
   }) => void;
 
+  connections_updated: (payload: { userId: string }) => void;
+
   open_file: (payload: { fileName: string }) => void;
 
   user_joined: (payload: {
@@ -254,6 +261,8 @@ export interface ServerToClientEvents {
     userId: string;
     chatId: string | null;
   }) => void;
+
+  workspace_created: (payload: { userId: string }) => Promise<void>;
 
   workspace_plan: (payload: { workspaceId: string; prompt: string }) => void;
 
@@ -400,7 +409,9 @@ export interface ClientToServerEvents {
     defaultPath: string | null | undefined;
   }) => void;
 
-  dataroom_sync_database: (payload: { id: string }) => void;
+  dataroom_sync_database: (payload: { id: string; userId: string }) => void;
+
+  workspace_created: (payload: { userId: string }) => Promise<void>;
 
   workspace_execute: (payload: {
     workspaceId: string;

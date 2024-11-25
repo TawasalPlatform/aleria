@@ -135,6 +135,19 @@ export const getChat = async (chatId: string) => {
   });
 };
 
+export async function updateChatToken(
+  chatId: string,
+  userId: string,
+  token: string,
+) {
+  const [chat] = await db
+    .update(chats)
+    .set({ inviteToken: token })
+    .where(and(eq(chats.id, chatId), eq(chats.userId, userId)))
+    .returning();
+  return chat;
+}
+
 export async function getChatsCount(
   userId: string,
   kind?: ChatKind,

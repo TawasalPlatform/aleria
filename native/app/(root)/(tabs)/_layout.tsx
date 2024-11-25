@@ -4,11 +4,13 @@ import { Tabs } from "expo-router";
 import {
   Calendar,
   ChartNoAxesGantt,
+  GalleryHorizontalEnd,
   Pencil,
-  TextIcon,
   User,
 } from "lucide-react-native";
 import React from "react";
+// @ts-ignore
+import Logo from "../../../assets/images/aleria.svg";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -38,7 +40,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "feed",
+          title: "aleria",
+          tabBarIcon: ({ color }) => (
+            <Logo width={18} height={18} fill={color} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -55,7 +60,9 @@ export default function TabLayout() {
         name="dataroom/index"
         options={{
           title: "dataroom",
-          tabBarIcon: ({ color }) => <TextIcon size={18} stroke={color} />,
+          tabBarIcon: ({ color }) => (
+            <GalleryHorizontalEnd size={18} stroke={color} />
+          ),
         }}
       />
 
@@ -78,7 +85,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="settings/index"
         options={{
-          title: "settings",
+          title: "you",
           tabBarIcon: ({ color }) => <User size={18} stroke={color} />,
         }}
       />

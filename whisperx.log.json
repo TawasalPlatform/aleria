@@ -1,0 +1,2238 @@
+{
+  "segments": [
+    {
+      "start": 0.109,
+      "end": 8.978,
+      "text": " Alaria v8 is an advanced version of the Alaria AI, which includes several new features and improvements designed to enhance user experience and functionality.",
+      "words": [
+        {
+          "word": "Alaria",
+          "start": 0.109,
+          "end": 0.509,
+          "score": 0.848,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "v8",
+          "start": 0.53,
+          "end": 0.95,
+          "score": 0.338,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "is",
+          "start": 1.05,
+          "end": 1.13,
+          "score": 0.645,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "an",
+          "start": 1.19,
+          "end": 1.25,
+          "score": 0.756,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "advanced",
+          "start": 1.31,
+          "end": 1.691,
+          "score": 0.876,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "version",
+          "start": 1.751,
+          "end": 2.111,
+          "score": 0.783,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "of",
+          "start": 2.171,
+          "end": 2.251,
+          "score": 0.828,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "the",
+          "start": 2.291,
+          "end": 2.391,
+          "score": 0.815,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "Alaria",
+          "start": 2.491,
+          "end": 2.872,
+          "score": 0.856,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "AI,",
+          "start": 3.012,
+          "end": 3.432,
+          "score": 0.83,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "which",
+          "start": 3.572,
+          "end": 3.713,
+          "score": 0.873,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "includes",
+          "start": 3.773,
+          "end": 4.113,
+          "score": 0.78,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "several",
+          "start": 4.173,
+          "end": 4.493,
+          "score": 0.765,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "new",
+          "start": 4.553,
+          "end": 4.694,
+          "score": 0.893,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "features",
+          "start": 4.734,
+          "end": 5.154,
+          "score": 0.752,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "and",
+          "start": 5.254,
+          "end": 5.334,
+          "score": 0.835,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "improvements",
+          "start": 5.394,
+          "end": 5.935,
+          "score": 0.829,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "designed",
+          "start": 6.015,
+          "end": 6.435,
+          "score": 0.83,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "to",
+          "start": 6.475,
+          "end": 6.555,
+          "score": 0.98,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "enhance",
+          "start": 6.615,
+          "end": 6.976,
+          "score": 0.843,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "user",
+          "start": 7.116,
+          "end": 7.376,
+          "score": 0.671,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "experience",
+          "start": 7.416,
+          "end": 8.017,
+          "score": 0.882,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "and",
+          "start": 8.097,
+          "end": 8.177,
+          "score": 0.849,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "functionality.",
+          "start": 8.237,
+          "end": 8.978,
+          "score": 0.828,
+          "speaker": "SPEAKER_00"
+        }
+      ],
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "start": 9.158,
+      "end": 12.962,
+      "text": "Here are the key updates in Alaria v8, Alaria Now OS.",
+      "words": [
+        {
+          "word": "Here",
+          "start": 9.158,
+          "end": 9.358,
+          "score": 0.633,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "are",
+          "start": 9.458,
+          "end": 9.558,
+          "score": 0.791,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "the",
+          "start": 9.578,
+          "end": 9.658,
+          "score": 0.928,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "key",
+          "start": 9.698,
+          "end": 9.899,
+          "score": 0.972,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "updates",
+          "start": 10.039,
+          "end": 10.439,
+          "score": 0.905,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "in",
+          "start": 10.539,
+          "end": 10.599,
+          "score": 0.996,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "Alaria",
+          "start": 10.659,
+          "end": 11.04,
+          "score": 0.872,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "v8,",
+          "start": 11.1,
+          "end": 11.58,
+          "score": 0.731,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "Alaria",
+          "start": 11.8,
+          "end": 12.221,
+          "score": 0.87,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "Now",
+          "start": 12.301,
+          "end": 12.501,
+          "score": 0.969,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "OS.",
+          "start": 12.641,
+          "end": 12.962,
+          "score": 0.81,
+          "speaker": "SPEAKER_00"
+        }
+      ],
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "start": 13.162,
+      "end": 19.888,
+      "text": "Alaria has been transformed into a full operating system, providing a more integrated and seamless user experience.",
+      "words": [
+        {
+          "word": "Alaria",
+          "start": 13.162,
+          "end": 13.622,
+          "score": 0.864,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "has",
+          "start": 13.682,
+          "end": 13.822,
+          "score": 0.774,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "been",
+          "start": 13.862,
+          "end": 14.023,
+          "score": 0.771,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "transformed",
+          "start": 14.043,
+          "end": 14.623,
+          "score": 0.826,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "into",
+          "start": 14.703,
+          "end": 14.964,
+          "score": 0.729,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "a",
+          "start": 15.004,
+          "end": 15.044,
+          "score": 0.499,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "full",
+          "start": 15.104,
+          "end": 15.344,
+          "score": 0.864,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "operating",
+          "start": 15.444,
+          "end": 15.864,
+          "score": 0.87,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "system,",
+          "start": 15.924,
+          "end": 16.325,
+          "score": 0.792,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "providing",
+          "start": 16.685,
+          "end": 17.166,
+          "score": 0.909,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "a",
+          "start": 17.226,
+          "end": 17.266,
+          "score": 0.517,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "more",
+          "start": 17.306,
+          "end": 17.486,
+          "score": 0.905,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "integrated",
+          "start": 17.566,
+          "end": 18.167,
+          "score": 0.918,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "and",
+          "start": 18.247,
+          "end": 18.347,
+          "score": 0.668,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "seamless",
+          "start": 18.407,
+          "end": 18.847,
+          "score": 0.846,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "user",
+          "start": 18.947,
+          "end": 19.208,
+          "score": 0.682,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "experience.",
+          "start": 19.248,
+          "end": 19.888,
+          "score": 0.808,
+          "speaker": "SPEAKER_00"
+        }
+      ],
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "start": 20.549,
+      "end": 24.653,
+      "text": "Everything became apps, features like the data room and workspaces,",
+      "words": [
+        {
+          "word": "Everything",
+          "start": 20.549,
+          "end": 20.969,
+          "score": 0.815,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "became",
+          "start": 21.009,
+          "end": 21.35,
+          "score": 0.901,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "apps,",
+          "start": 21.55,
+          "end": 21.75,
+          "score": 0.848,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "features",
+          "start": 22.271,
+          "end": 22.691,
+          "score": 0.733,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "like",
+          "start": 22.751,
+          "end": 22.911,
+          "score": 0.818,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "the",
+          "start": 22.951,
+          "end": 23.051,
+          "score": 0.834,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "data",
+          "start": 23.091,
+          "end": 23.392,
+          "score": 0.988,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "room",
+          "start": 23.432,
+          "end": 23.652,
+          "score": 0.914,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "and",
+          "start": 23.752,
+          "end": 23.852,
+          "score": 0.835,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "workspaces,",
+          "start": 23.892,
+          "end": 24.653,
+          "score": 0.916,
+          "speaker": "SPEAKER_00"
+        }
+      ],
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "start": 25.12,
+      "end": 30.205,
+      "text": " are now implemented as dedicated applications within the Alaria ecosystem.",
+      "words": [
+        {
+          "word": "are",
+          "start": 25.12,
+          "end": 25.2,
+          "score": 0.834,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "now",
+          "start": 25.24,
+          "end": 25.42,
+          "score": 0.854,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "implemented",
+          "start": 25.54,
+          "end": 26.181,
+          "score": 0.819,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "as",
+          "start": 26.301,
+          "end": 26.381,
+          "score": 0.76,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "dedicated",
+          "start": 26.461,
+          "end": 27.022,
+          "score": 0.846,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "applications",
+          "start": 27.122,
+          "end": 27.943,
+          "score": 0.903,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "within",
+          "start": 28.363,
+          "end": 28.723,
+          "score": 0.807,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "the",
+          "start": 28.783,
+          "end": 28.863,
+          "score": 0.833,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "Alaria",
+          "start": 28.943,
+          "end": 29.384,
+          "score": 0.895,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "ecosystem.",
+          "start": 29.484,
+          "end": 30.205,
+          "score": 0.826,
+          "speaker": "SPEAKER_00"
+        }
+      ],
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "start": 30.825,
+      "end": 31.506,
+      "text": "Notes app.",
+      "words": [
+        {
+          "word": "Notes",
+          "start": 30.825,
+          "end": 31.145,
+          "score": 0.743,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "app.",
+          "start": 31.346,
+          "end": 31.506,
+          "score": 0.807,
+          "speaker": "SPEAKER_00"
+        }
+      ],
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "start": 31.926,
+      "end": 39.313,
+      "text": "The chat feature has been upgraded to a notes app, allowing users to pin messages, edit and delete them easily.",
+      "words": [
+        {
+          "word": "The",
+          "start": 31.926,
+          "end": 32.046,
+          "score": 0.833,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "chat",
+          "start": 32.106,
+          "end": 32.367,
+          "score": 0.95,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "feature",
+          "start": 32.427,
+          "end": 32.827,
+          "score": 0.843,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "has",
+          "start": 32.887,
+          "end": 33.027,
+          "score": 0.926,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "been",
+          "start": 33.067,
+          "end": 33.247,
+          "score": 0.726,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "upgraded",
+          "start": 33.347,
+          "end": 33.848,
+          "score": 0.844,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "to",
+          "start": 33.908,
+          "end": 34.048,
+          "score": 0.67,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "a",
+          "start": 34.088,
+          "end": 34.128,
+          "score": 0.499,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "notes",
+          "start": 34.208,
+          "end": 34.468,
+          "score": 0.772,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "app,",
+          "start": 34.649,
+          "end": 34.809,
+          "score": 0.678,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "allowing",
+          "start": 35.169,
+          "end": 35.609,
+          "score": 0.906,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "users",
+          "start": 35.77,
+          "end": 36.09,
+          "score": 0.835,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "to",
+          "start": 36.19,
+          "end": 36.29,
+          "score": 0.93,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "pin",
+          "start": 36.35,
+          "end": 36.55,
+          "score": 0.851,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "messages,",
+          "start": 36.59,
+          "end": 37.171,
+          "score": 0.849,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "edit",
+          "start": 37.451,
+          "end": 37.791,
+          "score": 0.928,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "and",
+          "start": 38.012,
+          "end": 38.112,
+          "score": 0.696,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "delete",
+          "start": 38.172,
+          "end": 38.532,
+          "score": 0.914,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "them",
+          "start": 38.612,
+          "end": 38.772,
+          "score": 0.913,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "easily.",
+          "start": 38.912,
+          "end": 39.313,
+          "score": 0.795,
+          "speaker": "SPEAKER_00"
+        }
+      ],
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "start": 39.773,
+      "end": 40.814,
+      "text": "New calendar app.",
+      "words": [
+        {
+          "word": "New",
+          "start": 39.773,
+          "end": 39.933,
+          "score": 0.919,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "calendar",
+          "start": 39.973,
+          "end": 40.474,
+          "score": 0.901,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "app.",
+          "start": 40.654,
+          "end": 40.814,
+          "score": 0.645,
+          "speaker": "SPEAKER_00"
+        }
+      ],
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "start": 41.114,
+      "end": 47.44,
+      "text": "A comprehensive calendar app has been added to help users manage their meetings and events more effectively.",
+      "words": [
+        {
+          "word": "A",
+          "start": 41.114,
+          "end": 41.174,
+          "score": 0.667,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "comprehensive",
+          "start": 41.234,
+          "end": 42.055,
+          "score": 0.891,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "calendar",
+          "start": 42.095,
+          "end": 42.596,
+          "score": 0.876,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "app",
+          "start": 42.736,
+          "end": 42.896,
+          "score": 0.809,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "has",
+          "start": 42.916,
+          "end": 43.076,
+          "score": 0.813,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "been",
+          "start": 43.116,
+          "end": 43.296,
+          "score": 0.843,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "added",
+          "start": 43.416,
+          "end": 43.657,
+          "score": 0.829,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "to",
+          "start": 43.717,
+          "end": 43.817,
+          "score": 0.651,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "help",
+          "start": 43.877,
+          "end": 44.077,
+          "score": 0.801,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "users",
+          "start": 44.237,
+          "end": 44.557,
+          "score": 0.808,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "manage",
+          "start": 44.738,
+          "end": 45.118,
+          "score": 0.939,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "their",
+          "start": 45.138,
+          "end": 45.298,
+          "score": 0.824,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "meetings",
+          "start": 45.338,
+          "end": 45.798,
+          "score": 0.769,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "and",
+          "start": 45.939,
+          "end": 46.039,
+          "score": 0.778,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "events",
+          "start": 46.099,
+          "end": 46.459,
+          "score": 0.868,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "more",
+          "start": 46.559,
+          "end": 46.739,
+          "score": 0.75,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "effectively.",
+          "start": 46.799,
+          "end": 47.44,
+          "score": 0.896,
+          "speaker": "SPEAKER_00"
+        }
+      ],
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "start": 47.92,
+      "end": 48.781,
+      "text": " Unified feed.",
+      "words": [
+        {
+          "word": "Unified",
+          "start": 47.92,
+          "end": 48.401,
+          "score": 0.791,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "feed.",
+          "start": 48.481,
+          "end": 48.781,
+          "score": 0.798,
+          "speaker": "SPEAKER_00"
+        }
+      ],
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "start": 49.202,
+      "end": 56.41,
+      "text": "A unified feed for all events in Alaria, making it easier to track and manage various activities and updates.",
+      "words": [
+        {
+          "word": "A",
+          "start": 49.202,
+          "end": 49.262,
+          "score": 0.666,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "unified",
+          "start": 49.362,
+          "end": 49.823,
+          "score": 0.868,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "feed",
+          "start": 49.903,
+          "end": 50.203,
+          "score": 0.804,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "for",
+          "start": 50.263,
+          "end": 50.423,
+          "score": 0.871,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "all",
+          "start": 50.564,
+          "end": 50.724,
+          "score": 0.774,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "events",
+          "start": 50.784,
+          "end": 51.104,
+          "score": 0.717,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "in",
+          "start": 51.224,
+          "end": 51.304,
+          "score": 0.842,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "Alaria,",
+          "start": 51.364,
+          "end": 51.885,
+          "score": 0.846,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "making",
+          "start": 52.225,
+          "end": 52.566,
+          "score": 0.79,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "it",
+          "start": 52.606,
+          "end": 52.686,
+          "score": 0.508,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "easier",
+          "start": 52.826,
+          "end": 53.207,
+          "score": 0.83,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "to",
+          "start": 53.267,
+          "end": 53.367,
+          "score": 0.828,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "track",
+          "start": 53.467,
+          "end": 53.767,
+          "score": 0.888,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "and",
+          "start": 53.887,
+          "end": 53.988,
+          "score": 0.8,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "manage",
+          "start": 54.048,
+          "end": 54.388,
+          "score": 0.845,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "various",
+          "start": 54.468,
+          "end": 54.929,
+          "score": 0.805,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "activities",
+          "start": 55.009,
+          "end": 55.629,
+          "score": 0.765,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "and",
+          "start": 55.73,
+          "end": 55.83,
+          "score": 0.865,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "updates.",
+          "start": 55.95,
+          "end": 56.41,
+          "score": 0.838,
+          "speaker": "SPEAKER_00"
+        }
+      ],
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "start": 56.911,
+      "end": 58.092,
+      "text": "Learning and caring.",
+      "words": [
+        {
+          "word": "Learning",
+          "start": 56.911,
+          "end": 57.351,
+          "score": 0.683,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "and",
+          "start": 57.472,
+          "end": 57.572,
+          "score": 0.799,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "caring.",
+          "start": 57.632,
+          "end": 58.092,
+          "score": 0.812,
+          "speaker": "SPEAKER_00"
+        }
+      ],
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "start": 58.513,
+      "end": 63.479,
+      "text": "Alaria learns about the user through the feed and provides daily care and support.",
+      "words": [
+        {
+          "word": "Alaria",
+          "start": 58.513,
+          "end": 59.013,
+          "score": 0.86,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "learns",
+          "start": 59.053,
+          "end": 59.354,
+          "score": 0.8,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "about",
+          "start": 59.434,
+          "end": 59.694,
+          "score": 0.829,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "the",
+          "start": 59.734,
+          "end": 59.834,
+          "score": 0.871,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "user",
+          "start": 59.994,
+          "end": 60.315,
+          "score": 0.862,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "through",
+          "start": 60.355,
+          "end": 60.615,
+          "score": 0.773,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "the",
+          "start": 60.635,
+          "end": 60.715,
+          "score": 0.829,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "feed",
+          "start": 60.795,
+          "end": 61.096,
+          "score": 0.868,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "and",
+          "start": 61.256,
+          "end": 61.356,
+          "score": 0.779,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "provides",
+          "start": 61.396,
+          "end": 61.897,
+          "score": 0.766,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "daily",
+          "start": 61.997,
+          "end": 62.337,
+          "score": 0.942,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "care",
+          "start": 62.417,
+          "end": 62.718,
+          "score": 0.975,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "and",
+          "start": 62.878,
+          "end": 62.998,
+          "score": 0.613,
+          "speaker": "SPEAKER_00"
+        },
+        {
+          "word": "support.",
+          "start": 63.078,
+          "end": 63.479,
+          "score": 0.96,
+          "speaker": "SPEAKER_00"
+        }
+      ],
+      "speaker": "SPEAKER_00"
+    }
+  ],
+  "word_segments": [
+    {
+      "word": "Alaria",
+      "start": 0.109,
+      "end": 0.509,
+      "score": 0.848,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "v8",
+      "start": 0.53,
+      "end": 0.95,
+      "score": 0.338,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "is",
+      "start": 1.05,
+      "end": 1.13,
+      "score": 0.645,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "an",
+      "start": 1.19,
+      "end": 1.25,
+      "score": 0.756,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "advanced",
+      "start": 1.31,
+      "end": 1.691,
+      "score": 0.876,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "version",
+      "start": 1.751,
+      "end": 2.111,
+      "score": 0.783,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "of",
+      "start": 2.171,
+      "end": 2.251,
+      "score": 0.828,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "the",
+      "start": 2.291,
+      "end": 2.391,
+      "score": 0.815,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "Alaria",
+      "start": 2.491,
+      "end": 2.872,
+      "score": 0.856,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "AI,",
+      "start": 3.012,
+      "end": 3.432,
+      "score": 0.83,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "which",
+      "start": 3.572,
+      "end": 3.713,
+      "score": 0.873,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "includes",
+      "start": 3.773,
+      "end": 4.113,
+      "score": 0.78,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "several",
+      "start": 4.173,
+      "end": 4.493,
+      "score": 0.765,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "new",
+      "start": 4.553,
+      "end": 4.694,
+      "score": 0.893,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "features",
+      "start": 4.734,
+      "end": 5.154,
+      "score": 0.752,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "and",
+      "start": 5.254,
+      "end": 5.334,
+      "score": 0.835,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "improvements",
+      "start": 5.394,
+      "end": 5.935,
+      "score": 0.829,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "designed",
+      "start": 6.015,
+      "end": 6.435,
+      "score": 0.83,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "to",
+      "start": 6.475,
+      "end": 6.555,
+      "score": 0.98,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "enhance",
+      "start": 6.615,
+      "end": 6.976,
+      "score": 0.843,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "user",
+      "start": 7.116,
+      "end": 7.376,
+      "score": 0.671,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "experience",
+      "start": 7.416,
+      "end": 8.017,
+      "score": 0.882,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "and",
+      "start": 8.097,
+      "end": 8.177,
+      "score": 0.849,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "functionality.",
+      "start": 8.237,
+      "end": 8.978,
+      "score": 0.828,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "Here",
+      "start": 9.158,
+      "end": 9.358,
+      "score": 0.633,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "are",
+      "start": 9.458,
+      "end": 9.558,
+      "score": 0.791,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "the",
+      "start": 9.578,
+      "end": 9.658,
+      "score": 0.928,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "key",
+      "start": 9.698,
+      "end": 9.899,
+      "score": 0.972,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "updates",
+      "start": 10.039,
+      "end": 10.439,
+      "score": 0.905,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "in",
+      "start": 10.539,
+      "end": 10.599,
+      "score": 0.996,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "Alaria",
+      "start": 10.659,
+      "end": 11.04,
+      "score": 0.872,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "v8,",
+      "start": 11.1,
+      "end": 11.58,
+      "score": 0.731,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "Alaria",
+      "start": 11.8,
+      "end": 12.221,
+      "score": 0.87,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "Now",
+      "start": 12.301,
+      "end": 12.501,
+      "score": 0.969,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "OS.",
+      "start": 12.641,
+      "end": 12.962,
+      "score": 0.81,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "Alaria",
+      "start": 13.162,
+      "end": 13.622,
+      "score": 0.864,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "has",
+      "start": 13.682,
+      "end": 13.822,
+      "score": 0.774,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "been",
+      "start": 13.862,
+      "end": 14.023,
+      "score": 0.771,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "transformed",
+      "start": 14.043,
+      "end": 14.623,
+      "score": 0.826,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "into",
+      "start": 14.703,
+      "end": 14.964,
+      "score": 0.729,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "a",
+      "start": 15.004,
+      "end": 15.044,
+      "score": 0.499,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "full",
+      "start": 15.104,
+      "end": 15.344,
+      "score": 0.864,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "operating",
+      "start": 15.444,
+      "end": 15.864,
+      "score": 0.87,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "system,",
+      "start": 15.924,
+      "end": 16.325,
+      "score": 0.792,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "providing",
+      "start": 16.685,
+      "end": 17.166,
+      "score": 0.909,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "a",
+      "start": 17.226,
+      "end": 17.266,
+      "score": 0.517,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "more",
+      "start": 17.306,
+      "end": 17.486,
+      "score": 0.905,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "integrated",
+      "start": 17.566,
+      "end": 18.167,
+      "score": 0.918,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "and",
+      "start": 18.247,
+      "end": 18.347,
+      "score": 0.668,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "seamless",
+      "start": 18.407,
+      "end": 18.847,
+      "score": 0.846,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "user",
+      "start": 18.947,
+      "end": 19.208,
+      "score": 0.682,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "experience.",
+      "start": 19.248,
+      "end": 19.888,
+      "score": 0.808,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "Everything",
+      "start": 20.549,
+      "end": 20.969,
+      "score": 0.815,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "became",
+      "start": 21.009,
+      "end": 21.35,
+      "score": 0.901,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "apps,",
+      "start": 21.55,
+      "end": 21.75,
+      "score": 0.848,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "features",
+      "start": 22.271,
+      "end": 22.691,
+      "score": 0.733,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "like",
+      "start": 22.751,
+      "end": 22.911,
+      "score": 0.818,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "the",
+      "start": 22.951,
+      "end": 23.051,
+      "score": 0.834,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "data",
+      "start": 23.091,
+      "end": 23.392,
+      "score": 0.988,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "room",
+      "start": 23.432,
+      "end": 23.652,
+      "score": 0.914,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "and",
+      "start": 23.752,
+      "end": 23.852,
+      "score": 0.835,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "workspaces,",
+      "start": 23.892,
+      "end": 24.653,
+      "score": 0.916,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "are",
+      "start": 25.12,
+      "end": 25.2,
+      "score": 0.834,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "now",
+      "start": 25.24,
+      "end": 25.42,
+      "score": 0.854,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "implemented",
+      "start": 25.54,
+      "end": 26.181,
+      "score": 0.819,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "as",
+      "start": 26.301,
+      "end": 26.381,
+      "score": 0.76,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "dedicated",
+      "start": 26.461,
+      "end": 27.022,
+      "score": 0.846,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "applications",
+      "start": 27.122,
+      "end": 27.943,
+      "score": 0.903,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "within",
+      "start": 28.363,
+      "end": 28.723,
+      "score": 0.807,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "the",
+      "start": 28.783,
+      "end": 28.863,
+      "score": 0.833,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "Alaria",
+      "start": 28.943,
+      "end": 29.384,
+      "score": 0.895,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "ecosystem.",
+      "start": 29.484,
+      "end": 30.205,
+      "score": 0.826,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "Notes",
+      "start": 30.825,
+      "end": 31.145,
+      "score": 0.743,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "app.",
+      "start": 31.346,
+      "end": 31.506,
+      "score": 0.807,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "The",
+      "start": 31.926,
+      "end": 32.046,
+      "score": 0.833,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "chat",
+      "start": 32.106,
+      "end": 32.367,
+      "score": 0.95,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "feature",
+      "start": 32.427,
+      "end": 32.827,
+      "score": 0.843,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "has",
+      "start": 32.887,
+      "end": 33.027,
+      "score": 0.926,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "been",
+      "start": 33.067,
+      "end": 33.247,
+      "score": 0.726,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "upgraded",
+      "start": 33.347,
+      "end": 33.848,
+      "score": 0.844,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "to",
+      "start": 33.908,
+      "end": 34.048,
+      "score": 0.67,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "a",
+      "start": 34.088,
+      "end": 34.128,
+      "score": 0.499,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "notes",
+      "start": 34.208,
+      "end": 34.468,
+      "score": 0.772,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "app,",
+      "start": 34.649,
+      "end": 34.809,
+      "score": 0.678,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "allowing",
+      "start": 35.169,
+      "end": 35.609,
+      "score": 0.906,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "users",
+      "start": 35.77,
+      "end": 36.09,
+      "score": 0.835,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "to",
+      "start": 36.19,
+      "end": 36.29,
+      "score": 0.93,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "pin",
+      "start": 36.35,
+      "end": 36.55,
+      "score": 0.851,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "messages,",
+      "start": 36.59,
+      "end": 37.171,
+      "score": 0.849,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "edit",
+      "start": 37.451,
+      "end": 37.791,
+      "score": 0.928,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "and",
+      "start": 38.012,
+      "end": 38.112,
+      "score": 0.696,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "delete",
+      "start": 38.172,
+      "end": 38.532,
+      "score": 0.914,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "them",
+      "start": 38.612,
+      "end": 38.772,
+      "score": 0.913,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "easily.",
+      "start": 38.912,
+      "end": 39.313,
+      "score": 0.795,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "New",
+      "start": 39.773,
+      "end": 39.933,
+      "score": 0.919,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "calendar",
+      "start": 39.973,
+      "end": 40.474,
+      "score": 0.901,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "app.",
+      "start": 40.654,
+      "end": 40.814,
+      "score": 0.645,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "A",
+      "start": 41.114,
+      "end": 41.174,
+      "score": 0.667,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "comprehensive",
+      "start": 41.234,
+      "end": 42.055,
+      "score": 0.891,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "calendar",
+      "start": 42.095,
+      "end": 42.596,
+      "score": 0.876,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "app",
+      "start": 42.736,
+      "end": 42.896,
+      "score": 0.809,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "has",
+      "start": 42.916,
+      "end": 43.076,
+      "score": 0.813,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "been",
+      "start": 43.116,
+      "end": 43.296,
+      "score": 0.843,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "added",
+      "start": 43.416,
+      "end": 43.657,
+      "score": 0.829,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "to",
+      "start": 43.717,
+      "end": 43.817,
+      "score": 0.651,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "help",
+      "start": 43.877,
+      "end": 44.077,
+      "score": 0.801,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "users",
+      "start": 44.237,
+      "end": 44.557,
+      "score": 0.808,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "manage",
+      "start": 44.738,
+      "end": 45.118,
+      "score": 0.939,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "their",
+      "start": 45.138,
+      "end": 45.298,
+      "score": 0.824,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "meetings",
+      "start": 45.338,
+      "end": 45.798,
+      "score": 0.769,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "and",
+      "start": 45.939,
+      "end": 46.039,
+      "score": 0.778,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "events",
+      "start": 46.099,
+      "end": 46.459,
+      "score": 0.868,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "more",
+      "start": 46.559,
+      "end": 46.739,
+      "score": 0.75,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "effectively.",
+      "start": 46.799,
+      "end": 47.44,
+      "score": 0.896,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "Unified",
+      "start": 47.92,
+      "end": 48.401,
+      "score": 0.791,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "feed.",
+      "start": 48.481,
+      "end": 48.781,
+      "score": 0.798,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "A",
+      "start": 49.202,
+      "end": 49.262,
+      "score": 0.666,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "unified",
+      "start": 49.362,
+      "end": 49.823,
+      "score": 0.868,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "feed",
+      "start": 49.903,
+      "end": 50.203,
+      "score": 0.804,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "for",
+      "start": 50.263,
+      "end": 50.423,
+      "score": 0.871,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "all",
+      "start": 50.564,
+      "end": 50.724,
+      "score": 0.774,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "events",
+      "start": 50.784,
+      "end": 51.104,
+      "score": 0.717,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "in",
+      "start": 51.224,
+      "end": 51.304,
+      "score": 0.842,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "Alaria,",
+      "start": 51.364,
+      "end": 51.885,
+      "score": 0.846,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "making",
+      "start": 52.225,
+      "end": 52.566,
+      "score": 0.79,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "it",
+      "start": 52.606,
+      "end": 52.686,
+      "score": 0.508,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "easier",
+      "start": 52.826,
+      "end": 53.207,
+      "score": 0.83,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "to",
+      "start": 53.267,
+      "end": 53.367,
+      "score": 0.828,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "track",
+      "start": 53.467,
+      "end": 53.767,
+      "score": 0.888,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "and",
+      "start": 53.887,
+      "end": 53.988,
+      "score": 0.8,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "manage",
+      "start": 54.048,
+      "end": 54.388,
+      "score": 0.845,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "various",
+      "start": 54.468,
+      "end": 54.929,
+      "score": 0.805,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "activities",
+      "start": 55.009,
+      "end": 55.629,
+      "score": 0.765,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "and",
+      "start": 55.73,
+      "end": 55.83,
+      "score": 0.865,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "updates.",
+      "start": 55.95,
+      "end": 56.41,
+      "score": 0.838,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "Learning",
+      "start": 56.911,
+      "end": 57.351,
+      "score": 0.683,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "and",
+      "start": 57.472,
+      "end": 57.572,
+      "score": 0.799,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "caring.",
+      "start": 57.632,
+      "end": 58.092,
+      "score": 0.812,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "Alaria",
+      "start": 58.513,
+      "end": 59.013,
+      "score": 0.86,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "learns",
+      "start": 59.053,
+      "end": 59.354,
+      "score": 0.8,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "about",
+      "start": 59.434,
+      "end": 59.694,
+      "score": 0.829,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "the",
+      "start": 59.734,
+      "end": 59.834,
+      "score": 0.871,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "user",
+      "start": 59.994,
+      "end": 60.315,
+      "score": 0.862,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "through",
+      "start": 60.355,
+      "end": 60.615,
+      "score": 0.773,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "the",
+      "start": 60.635,
+      "end": 60.715,
+      "score": 0.829,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "feed",
+      "start": 60.795,
+      "end": 61.096,
+      "score": 0.868,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "and",
+      "start": 61.256,
+      "end": 61.356,
+      "score": 0.779,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "provides",
+      "start": 61.396,
+      "end": 61.897,
+      "score": 0.766,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "daily",
+      "start": 61.997,
+      "end": 62.337,
+      "score": 0.942,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "care",
+      "start": 62.417,
+      "end": 62.718,
+      "score": 0.975,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "and",
+      "start": 62.878,
+      "end": 62.998,
+      "score": 0.613,
+      "speaker": "SPEAKER_00"
+    },
+    {
+      "word": "support.",
+      "start": 63.078,
+      "end": 63.479,
+      "score": 0.96,
+      "speaker": "SPEAKER_00"
+    }
+  ]
+}

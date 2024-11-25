@@ -16,10 +16,9 @@ export default async function SharedWorkspacePage({
         <section className="mb-6 flex basis-3/5 flex-col items-center">
           <MessageBox
             content={workspace.result || ""}
-            className="prose dark:prose-invert max-w-[900px]"
+            className="prose !dark:prose-invert dark:prose-invert max-w-[900px]"
           />
         </section>
-
         <WorkspaceBanner />
       </main>
     );

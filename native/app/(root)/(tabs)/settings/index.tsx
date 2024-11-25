@@ -1,27 +1,101 @@
+import { updateUserSettings } from "@/app/users/actions";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { getSession, signOut } from "@/hooks/session";
+import { getEnvironment, isReleaseBuild, urls } from "@/lib/env";
+import { getSession } from "@/lib/session";
+import { signOut } from "@/lib/session/actions";
+import { useSettings } from "@/lib/settings-provider";
+import { useColorScheme } from "@/lib/useColorScheme";
 import { router } from "expo-router";
+import { ChevronRight } from "lucide-react-native";
 import { View } from "react-native";
 
 export default function HomeScreen() {
   const session = getSession();
+  const { toggleColorScheme } = useColorScheme();
+  const { settings, setSettings } = useSettings();
+
+  const toggleVoice = async (voiceActivated: boolean) => {
+    const updatedSettings = await updateUserSettings({
+      ...settings,
+      voiceActivated,
+    });
+
+    if (updatedSettings) {
+      setSettings(updatedSettings);
+    }
+  };
+
   return (
-    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-      <Text>
-        user.id: {session?.user?.id}
-        {"\n"}
-        user.email: {session?.user?.email}
-      </Text>
-      <Button
-        variant="secondary"
-        onPress={() => {
-          signOut();
-          router.replace("/sign-in");
-        }}
-      >
-        <Text>Sign Out</Text>
-      </Button>
+    <View className="flex h-full flex-col px-2">
+      <View className="mb-10 flex flex-row justify-between gap-2 py-2">
+        <Text className="line-clamp-1 text-3xl font-semibold">
+          {session?.user?.email}
+        </Text>
+        <Button
+          size="sm"
+          variant="secondary"
+          onPress={() => {
+            signOut();
+            router.replace("/sign-in");
+          }}
+        >
+          <Text>sign out</Text>
+        </Button>
+      </View>
+
+      <View className="flex gap-4">
+        {/* <Link
+          href="/settings/change-password"
+          className="text-foreground text-2xl font-semibold"
+        >
+          change password <ChevronRight />
+        </Link>
+        <Link
+          href="/settings/devices"
+          className="text-foreground text-2xl font-semibold"
+        >
+          devices <ChevronRight />
+        </Link> */}
+        <Text
+          className="text-2xl font-semibold"
+          onPress={() => toggleColorScheme()}
+        >
+          toggle theme <ChevronRight />
+        </Text>
+
+        <Text
+          className="text-2xl font-semibold"
+          onPress={() => toggleVoice(!settings?.voiceActivated)}
+        >
+          {settings?.voiceActivated ? "voice enabled" : "voice disabled"}
+          <ChevronRight />
+        </Text>
+        <DebugInfo />
+      </View>
     </View>
   );
 }
+const DebugInfo = () => {
+  return (
+    !isReleaseBuild() && (
+      <>
+        <Text>
+          Environment: {getEnvironment()}
+          {"\n"}
+          {"\n"}
+          www: {urls().www}
+          {"\n"}
+          ws: {urls().ws}
+          {"\n"}
+          api: {urls().api}
+          {"\n"}
+          upload: {urls().upload}
+          {"\n"}
+          jobs: {urls().jobs}
+          {"\n"}
+        </Text>
+      </>
+    )
+  );
+};

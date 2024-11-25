@@ -1,7 +1,6 @@
 import {
   getChatMessages,
   getFeed,
-  getTeamMessages,
   getUserById,
   upsertMessage,
   type ChatKind,
@@ -44,13 +43,8 @@ export const onMessageSend =
 export async function getMessages(
   chatId: string | null | undefined,
   userId: string,
-  teamId: string | undefined,
 ) {
-  if (teamId) {
-    return getTeamMessages(teamId);
-  }
-
-  if (!chatId && !teamId) {
+  if (!chatId) {
     return getFeed(userId);
   } else {
     return getChatMessages(chatId);
@@ -83,8 +77,6 @@ export async function sendMessage(request: Request) {
       io.to(`chat-${chatId}`).emit(eventName, payload);
     }
   };
-
-  const messages = (await getMessages(chatId, user.id, teamId)) || [];
 
   const [message] = await upsertMessage({
     id: incomingMessageId,
@@ -119,6 +111,7 @@ export async function sendMessage(request: Request) {
     emit("message_new", message);
   }
 
+  const messages = (await getMessages(chatId, user.id)) || [];
   const messagesByChatKind = await getMessagesByChatKind({
     messages: messages.map(({ content, role }) => ({
       role,
@@ -171,6 +164,7 @@ export async function sendMessage(request: Request) {
         emit("message_stream-chunk", {
           id: responseMessageId,
           chatId,
+          userId: user.id,
           token,
           acc,
           role: "assistant",

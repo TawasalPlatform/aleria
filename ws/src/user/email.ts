@@ -27,7 +27,6 @@ export const onEmail = async ({
   from_email,
 }: Payload) => {
   const ulogger = wsLogger({ id: userId });
-
   try {
     await resend.emails.send({
       from: "aleria <aleria@aleria.cloud>",

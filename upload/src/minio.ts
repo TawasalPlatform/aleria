@@ -1,4 +1,5 @@
 import * as Minio from "minio";
+// import { Readable } from "stream";
 
 export const minio = new Minio.Client({
   endPoint: process.env.MINIO_ENDPOINT_URL ?? "localhost",
@@ -38,6 +39,7 @@ export async function uploadObjectFile({
   file: File;
 }) {
   const { Client } = await import("minio");
+  const { Readable } = await import("stream");
 
   const minio = new Client({
     endPoint: process.env.MINIO_ENDPOINT_URL ?? "localhost",
@@ -47,10 +49,10 @@ export async function uploadObjectFile({
     secretKey: process.env.MINIO_SECRET_KEY!,
   });
 
-  const buffer = Buffer.from(await file.arrayBuffer());
+  const fileStream = Readable.from(file.stream() as any);
 
-  return minio.putObject(bucket, filePath, buffer, buffer.length, {
-    "Content-Type": "application/octet-stream",
+  return await minio.putObject(bucket, filePath, fileStream, undefined, {
+    "Content-Type": file.type || "application/octet-stream",
   });
 }
 

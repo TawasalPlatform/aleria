@@ -20,7 +20,7 @@ export const onMessageReload =
 
     try {
       const { chatId, messageId, model, teamId, chatKind } = payload;
-      const messages = await getMessages(chatId, user.id, teamId);
+      const messages = await getMessages(chatId, user.id);
 
       if (messages) {
         const targetMessage = messages?.findIndex((m) => m.id === messageId);

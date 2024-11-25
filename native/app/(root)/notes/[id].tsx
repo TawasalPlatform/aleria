@@ -1,0 +1,36 @@
+import { get } from "@/app/messages/actions";
+import { Chat } from "@/components/chat";
+import { Message } from "@aleria/db";
+import { PortalHost } from "@rn-primitives/portal";
+import { Stack, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { FullWindowOverlay } from "react-native-screens";
+
+const CUSTOM_PORTAL_HOST_NAME = "notes-chat";
+
+export default function HomeScreen() {
+  const { id } = useLocalSearchParams();
+  const [messages, setMessages] = useState<Message[]>([]);
+
+  useEffect(() => {
+    async function load() {
+      setMessages(await get({ chatId: id as string }));
+    }
+
+    load();
+  }, [id]);
+
+  return (
+    <SafeAreaView className="h-full" edges={["bottom"]}>
+      <Stack.Screen
+        options={{ headerTitle: `${id}`, headerBackTitle: "notes" }}
+      />
+
+      <Chat chatId={id as string} initialMessages={messages} />
+      <FullWindowOverlay>
+        <PortalHost name={CUSTOM_PORTAL_HOST_NAME} />
+      </FullWindowOverlay>
+    </SafeAreaView>
+  );
+}

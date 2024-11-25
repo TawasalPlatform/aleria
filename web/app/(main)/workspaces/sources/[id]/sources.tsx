@@ -145,50 +145,46 @@ export function Sources({
       )}
 
       <div className="grow pb-32 md:basis-2/3">
-        {docList.length > 0 && (
-          <>
-            <div
-              className="hover-none:hidden flex h-full flex-col pb-32"
-              ref={drop as unknown as LegacyRef<HTMLDivElement>}
-            >
-              <header className="mb-4">
-                <h2 className="mb-1 text-xl font-medium">
-                  {viewOnly
-                    ? t.workspaces.sources.sources
-                    : t.workspaces.sources.selected}
-                </h2>
-                {!viewOnly && (
-                  <p className="text-muted-foreground/50 text-xs">
-                    {t.workspaces.sources.selectedTitle}
-                  </p>
+        <div
+          className="hover-none:hidden flex h-full flex-col pb-32"
+          ref={drop as unknown as LegacyRef<HTMLDivElement>}
+        >
+          <header className="mb-4">
+            <h2 className="mb-1 text-xl font-medium">
+              {viewOnly
+                ? t.workspaces.sources.sources
+                : t.workspaces.sources.selected}
+            </h2>
+            {!viewOnly && (
+              <p className="text-muted-foreground/50 text-xs">
+                {t.workspaces.sources.selectedTitle}
+              </p>
+            )}
+          </header>
+          <Dropzone className="grow" canDrop={canDrop && !viewOnly}>
+            {activeDocs?.length > 0
+              ? transformToHierarchy(
+                  activeDocs.map((doc) => ({
+                    ...doc,
+                    filePath: doc.filePath.split("/").slice(1).join("/"),
+                  })),
+                ).map((node, index) => (
+                  <SourceItem
+                    key={index}
+                    node={node}
+                    chatId={chatId}
+                    userId={userId}
+                    preview
+                    active
+                  />
+                ))
+              : !viewOnly && (
+                  <h1 className="px-2 pt-20 text-center text-xl font-semibold">
+                    {t.workspaces.sources.dragTitle}
+                  </h1>
                 )}
-              </header>
-              <Dropzone className="grow" canDrop={canDrop && !viewOnly}>
-                {activeDocs?.length > 0
-                  ? transformToHierarchy(
-                      activeDocs.map((doc) => ({
-                        ...doc,
-                        filePath: doc.filePath.split("/").slice(1).join("/"),
-                      })),
-                    ).map((node, index) => (
-                      <SourceItem
-                        key={index}
-                        node={node}
-                        chatId={chatId}
-                        userId={userId}
-                        preview
-                        active
-                      />
-                    ))
-                  : !viewOnly && (
-                      <h1 className="px-2 pt-20 text-center text-xl font-semibold">
-                        {t.workspaces.sources.dragTitle}
-                      </h1>
-                    )}
-              </Dropzone>
-            </div>
-          </>
-        )}
+          </Dropzone>
+        </div>
       </div>
     </section>
   );

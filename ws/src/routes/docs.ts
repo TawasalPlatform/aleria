@@ -1,0 +1,246 @@
+import {
+  createNewFolder,
+  deleteDoc,
+  editDocumentName,
+  getAppDocs,
+  getDocById,
+  getUserDocs,
+  ingestUrls,
+  moveDoc,
+  moveFolder,
+  setDocActive,
+  setFolderActive,
+} from "@aleria/db";
+import {
+  onDataroomCreateDatabase,
+  onDataroomSyncDatabase,
+} from "@aleria/ws/src/dataroom/database";
+import { apiLogger } from "@aleria/ws/src/logger";
+import { zValidator } from "@hono/zod-validator";
+import { Hono } from "hono";
+import { z } from "zod";
+
+const logger = apiLogger();
+
+export const docs = new Hono()
+
+  .get("/", async (c) => {
+    const user = c.var.user;
+    const docs = await getUserDocs(user.id);
+    logger.debug("get dataroom docs", { user });
+
+    return c.json({ status: "ok", docs }, 200);
+  })
+
+  .delete("/:docId", async (c) => {
+    const { docId } = c.req.param();
+
+    await deleteDoc(docId);
+
+    return c.json({ status: "ok" }, 200);
+  })
+
+  .post(
+    "/",
+    zValidator(
+      "json",
+      z.object({
+        path: z.string().optional(),
+      }),
+    ),
+    async (c) => {
+      const user = c.var.user;
+      const { path } = c.req.valid("json");
+
+      logger.debug("dataroom create folder ", { path });
+      const newFolder = await createNewFolder(user.id, path);
+
+      return c.json({ newFolder, status: "ok" }, 201);
+    },
+  )
+
+  .post(
+    "/urls",
+    zValidator(
+      "json",
+      z.object({
+        urls: z.string().array(),
+        path: z.string().optional(),
+      }),
+    ),
+    async (c) => {
+      const user = c.var.user;
+      const { urls, path } = c.req.valid("json");
+
+      logger.debug("dataroom ingest urls ", { urls, path });
+      const ingestedUrls = await ingestUrls(urls, user.id, path);
+
+      return c.json({ status: "ok", ingestedUrls }, 200);
+    },
+  )
+
+  .post(
+    "/database",
+    zValidator(
+      "json",
+      z.object({
+        chatId: z.string().optional().nullable(),
+        path: z.string().optional(),
+      }),
+    ),
+    async (c) => {
+      const user = c.var.user;
+      const { chatId, path } = c.req.valid("json");
+
+      const createdDb = await onDataroomCreateDatabase({
+        chatId,
+        userId: user.id,
+        defaultPath: path,
+      });
+
+      return c.json({ status: "ok", createdDb }, 200);
+    },
+  )
+
+  .put(
+    "/rename",
+    zValidator(
+      "json",
+      z.object({
+        name: z.string(),
+        docId: z.string(),
+      }),
+    ),
+    async (c) => {
+      const user = c.var.user;
+      const { name, docId } = c.req.valid("json");
+
+      const doc = await getDocById(docId);
+      if (!doc || doc.userId !== user.id)
+        return c.json({ status: "error", error: "Not Found" }, 404);
+
+      logger.debug("dataroom rename doc req body", { name, docId });
+
+      const res = await editDocumentName(name, docId, user.id, doc.kind);
+
+      return c.json({
+        status: "ok",
+        res,
+      });
+    },
+  )
+
+  .put("/doc/:docId/refresh", async (c) => {
+    const user = c.var.user;
+    const { docId } = c.req.param();
+
+    const res = await onDataroomSyncDatabase({ id: docId, userId: user.id });
+
+    return c.json({
+      status: "ok",
+      res,
+    });
+  })
+
+  .put(
+    "/doc/:docId/move",
+    zValidator(
+      "json",
+      z.object({
+        path: z.string(),
+      }),
+    ),
+    async (c) => {
+      const user = c.var.user;
+      const { docId } = c.req.param();
+      const { path } = c.req.valid("json");
+      logger.debug("dataroom move doc ", { docId, path });
+
+      const doc = await getDocById(docId);
+      if (!doc || doc.userId !== user.id)
+        return c.json({ status: "error", error: "Not Found" }, 404);
+
+      await moveDoc(docId, path);
+
+      return c.json({ status: "ok" });
+    },
+  )
+
+  .put(
+    "/doc/:docId/active",
+    zValidator(
+      "json",
+      z.object({
+        chatId: z.string(),
+        active: z.boolean(),
+      }),
+    ),
+    async (c) => {
+      const user = c.var.user;
+      const { docId } = c.req.param();
+      const { chatId, active } = c.req.valid("json");
+      logger.debug("set doc active", { chatId, docId, active });
+
+      const doc = await getDocById(docId);
+
+      if (!doc || doc.userId !== user.id)
+        return c.json({ status: "error", error: "Not Found" }, 404);
+
+      await setDocActive({ chatId, docId }, active);
+
+      return c.json({ status: "ok", doc });
+    },
+  )
+
+  .put(
+    "/folder/:folderId/active",
+    zValidator(
+      "json",
+      z.object({
+        chatId: z.string(),
+        active: z.boolean(),
+      }),
+    ),
+    async (c) => {
+      const user = c.var.user;
+      const { folderId } = c.req.param();
+      const { chatId, active } = c.req.valid("json");
+      logger.debug("set folder active req body", { folderId, chatId, active });
+
+      const folder = await getDocById(folderId);
+      const folderContent = await getAppDocs(folderId);
+
+      if (!folder || folder.userId !== user.id)
+        return c.json({ status: "error", error: "Not Found" }, 404);
+
+      await setFolderActive(chatId, active, folderId);
+
+      return c.json({ status: "ok", docs: folderContent });
+    },
+  )
+
+  .put(
+    "/folder/:folderId/move",
+    zValidator(
+      "json",
+      z.object({
+        path: z.string(),
+      }),
+    ),
+    async (c) => {
+      const user = c.var.user;
+      const { folderId } = c.req.param();
+      const { path } = c.req.valid("json");
+      logger.debug("dataroom move folder req body", { folderId, path });
+
+      const folder = await getDocById(folderId);
+      if (!folder || folder.userId !== user.id)
+        return c.json({ status: "error", error: "Not Found" }, 404);
+
+      await moveFolder(folderId, path, user.id);
+
+      return c.json({ status: "ok" });
+    },
+  );
+
+export type DocsRoute = typeof docs;

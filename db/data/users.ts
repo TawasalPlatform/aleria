@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { db, users, userSettings, usersToRoles } from "..";
+import { db, users, UserSettings, userSettings, usersToRoles } from "..";
 
 export function getUserByEmail(email: string) {
   return db.query.users.findFirst({
@@ -27,4 +27,26 @@ export function getUserRoles(userId: string) {
   return db.query.usersToRoles.findMany({
     where: eq(usersToRoles.userId, userId),
   });
+}
+
+export async function updateUserSettings(
+  settings: Partial<UserSettings>,
+  userId: string,
+) {
+  const [updatedSettings] = await db
+    .insert(userSettings)
+    .values({
+      userId: userId,
+      ...settings,
+    })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      targetWhere: eq(userSettings.userId, userId),
+      set: {
+        ...settings,
+      },
+    })
+    .returning();
+
+  return updatedSettings;
 }

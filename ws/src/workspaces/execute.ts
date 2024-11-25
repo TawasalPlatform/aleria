@@ -12,7 +12,7 @@ import type { Logger } from "../logger";
 import type { User } from "../socket";
 import { getExecuteSystemPrompt } from "./prompts";
 
-type Payload = { workspaceId: string; model: Model };
+export type Payload = { workspaceId: string; model: Model };
 
 export async function executePlan({
   payload,

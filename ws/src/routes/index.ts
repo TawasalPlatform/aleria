@@ -1,0 +1,86 @@
+import { Hono } from "hono";
+import { logger } from "hono/logger";
+
+import { bearerAuth } from "hono/bearer-auth";
+
+import { User } from "@aleria/db";
+import { auth } from "@aleria/ws/src/routes/auth";
+import { validateSessionToken } from "@aleria/ws/src/routes/auth/session";
+import { calendar } from "@aleria/ws/src/routes/calendar";
+import { chats } from "@aleria/ws/src/routes/chats";
+import { docs } from "@aleria/ws/src/routes/docs";
+import { messages } from "@aleria/ws/src/routes/messages";
+import { subscriptions } from "@aleria/ws/src/routes/subscriptions";
+import { users } from "@aleria/ws/src/routes/users";
+import { workspaces } from "@aleria/ws/src/routes/workspaces";
+import { HttpBindings } from "@hono/node-server/.";
+
+declare module "hono" {
+  interface ContextVariableMap {
+    user: User;
+    bindings: HttpBindings;
+  }
+}
+
+const app = new Hono<{ Bindings: HttpBindings }>();
+
+app.use(async (c, next) => {
+  c.set("bindings", c.env);
+  await next();
+});
+
+app.use(logger());
+
+app.use(
+  "/etisalat/v1/*",
+  bearerAuth({
+    token: "c64898f1-5331-4571-aaae-e9e89bb59f49",
+    noAuthenticationHeaderMessage: { message: "API Key missing" },
+    invalidAuthenticationHeaderMessage: { message: "wrong API Key" },
+    invalidTokenMessage: { message: "wrong API Key" },
+    prefix: "",
+  }),
+);
+
+const publicRoutes = new Set([
+  "/",
+  "/auth/login",
+  "/auth/signup",
+  "/send-event-chat",
+  "/send-event-user",
+]);
+
+app.use("/*", async (c, next) => {
+  if (publicRoutes.has(c.req.path) || c.req.path.startsWith("/etisalat/v1")) {
+    return await next();
+  }
+
+  const bearer = bearerAuth({
+    verifyToken: async (token, c) => {
+      const result = await validateSessionToken(token);
+      if (result.user && result.session) {
+        c.set("user", result.user);
+        return true;
+      }
+      return false;
+    },
+  });
+  return await bearer(c, next);
+});
+
+const emailsvalidation = new Hono().post("/emails/validate", async (c) =>
+  c.json({ used: false }),
+);
+
+export const routes = app
+  .route("/auth", auth)
+  .route("/messages", messages)
+  .route("/chats", chats)
+  .route("/workspaces", workspaces)
+  .route("/calendar", calendar)
+  .route("/etisalat/v1/subscriptions", subscriptions)
+  .route("/docs", docs)
+  .route("/etisalat/v1", emailsvalidation)
+  .route("/users", users);
+
+export type RoutesType = typeof routes;

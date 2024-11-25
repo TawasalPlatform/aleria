@@ -1,0 +1,169 @@
+import { useSocket } from "@/socket/client";
+import { Audio } from "expo-av";
+import { Recording } from "expo-av/build/Audio";
+import React, {
+  FC,
+  PropsWithChildren,
+  createContext,
+  useCallback,
+  useState,
+} from "react";
+
+interface ISTT {
+  recognizedText: string;
+  startRecording: () => Promise<void>;
+  stopRecording: () => Promise<void>;
+  recording: Recording | undefined;
+  clearText: () => void;
+  isTranscribing: boolean;
+}
+
+export const SpeechToTextContext = createContext<ISTT>({
+  recognizedText: "",
+  startRecording: () => Promise.resolve(),
+  stopRecording: () => Promise.resolve(undefined),
+  recording: undefined,
+  clearText: () => {},
+  isTranscribing: false,
+});
+
+const getTranscript = async (fileUri: string, context?: string) => {
+  const formData = new FormData();
+
+  // Use the file URI directly in the FormData object
+  formData.append("file", {
+    uri: fileUri,
+    type: "audio/wav",
+    name: "audio.wav",
+  });
+
+  if (context) {
+    formData.append("context", context);
+  }
+
+  try {
+    return await fetch(
+      `${process.env.EXPO_PUBLIC_STT_URL}/api/v1/audio/transcribe`,
+      {
+        method: "POST",
+        body: formData,
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      },
+    );
+  } catch (error) {
+    console.log(error);
+  }
+};
+
+const SpeechToTextProvider: FC<PropsWithChildren> = ({ children }) => {
+  const [recognizedText, setRecognizedText] = useState<string>("");
+  const [recording, setRecording] = useState<Recording>();
+  const [permissionResponse, requestPermission] = Audio.usePermissions();
+  const [isTranscribing, setIsTranscribing] = useState(false);
+
+  const { isConnected, socket } = useSocket();
+
+  const clearText = useCallback(() => setRecognizedText(""), []);
+
+  const transcribeWithWhisper = (uri: string) =>
+    new Promise(async (resolve, reject) => {
+      try {
+        setIsTranscribing(true);
+
+        const response = await getTranscript(uri);
+        const transcript = await response?.json();
+
+        setRecognizedText(transcript.result || "");
+
+        setIsTranscribing(false);
+
+        const payload = {
+          chatId: null,
+          model: "aleria",
+          content: transcript.result,
+          role: "user",
+        };
+
+        socket?.emit("message_send", payload);
+
+        resolve(transcript.result);
+      } catch (error) {
+        console.error("Error transcribing audio:", error);
+        setIsTranscribing(false);
+        reject(error);
+      }
+    });
+
+  async function startRecording() {
+    try {
+      if (permissionResponse?.status !== "granted") {
+        console.log("Requesting permission..");
+        await requestPermission();
+      }
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+      });
+
+      console.log("Starting recording..");
+      const { recording } = await Audio.Recording.createAsync({
+        ios: {
+          extension: ".wav",
+          audioQuality: Audio.IOSAudioQuality.HIGH,
+          sampleRate: 16000,
+          numberOfChannels: 1,
+          bitRate: 256000,
+          linearPCMBitDepth: 16,
+          linearPCMIsBigEndian: false,
+          linearPCMIsFloat: false,
+        },
+        android: {
+          extension: ".wav",
+          outputFormat: Audio.AndroidOutputFormat.MPEG_4,
+          audioEncoder: Audio.AndroidAudioEncoder.AAC,
+          sampleRate: 16000,
+          numberOfChannels: 1,
+          bitRate: 256000,
+        },
+        web: {},
+      });
+      setRecording(recording);
+      console.log("Recording started");
+    } catch (err) {
+      console.error("Failed to start recording", err);
+    }
+  }
+
+  async function stopRecording() {
+    console.log("Stopping recording..");
+    setRecording(undefined);
+    await recording?.stopAndUnloadAsync();
+    await Audio.setAudioModeAsync({
+      allowsRecordingIOS: false,
+    });
+    const uri = recording?.getURI();
+    console.log("Recording stopped and stored at", uri);
+
+    await transcribeWithWhisper(uri as string);
+    setRecording(undefined);
+  }
+
+  const contextValue = {
+    recognizedText,
+    startRecording,
+    stopRecording,
+    recording,
+    clearText,
+    isTranscribing,
+  };
+
+  return (
+    <SpeechToTextContext.Provider value={contextValue}>
+      {children}
+    </SpeechToTextContext.Provider>
+  );
+};
+
+export default SpeechToTextProvider;

@@ -2,6 +2,7 @@
 
 import "server-only";
 
+import { revalidateDataroomApp } from "@/app/(main)/notes/actions";
 import { getMe } from "@/app/actions";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
 import * as queries from "@aleria/db";
@@ -20,7 +21,6 @@ import { deleteObjectByName, getObjectByName } from "@aleria/upload/src/minio";
 import { and, count, desc, eq, like, ne } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
-import { revalidateDataroomApp } from "../notes/actions";
 
 export async function ingestUrls(formData: FormData) {
   const urls = formData.getAll("urls") as string[];
@@ -332,5 +332,39 @@ export async function deleteDocument(
     }
   } catch (err) {
     console.log("error deleting document", { err });
+  }
+}
+
+export async function createDatabase(
+  userId: string,
+  path?: string,
+  chatId?: string,
+) {
+  try {
+    await sendEvent(
+      {
+        event: "dataroom_create_database",
+        payload: { userId, defaultPath: path, chatId },
+        chatId,
+      },
+      "user",
+    );
+  } catch (err) {
+    console.log("error creating database");
+  }
+}
+
+export async function syncDatabase(docId: string, userId: string) {
+  try {
+    await sendEvent(
+      {
+        event: "dataroom_sync_database",
+        payload: { id: docId, userId },
+        userId,
+      },
+      "user",
+    );
+  } catch (err) {
+    console.log("error refreshing database");
   }
 }

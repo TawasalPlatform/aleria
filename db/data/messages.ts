@@ -6,6 +6,7 @@ import {
   messagesToEmbeddings,
   type ExtendedMessage,
 } from "..";
+
 export const replaceHistory = async (history: ExtendedMessage[]) => {
   const messageIds = history.map(({ id }) => id);
   await db
@@ -19,7 +20,6 @@ export async function getChatMessages(chatId?: string | null) {
     return await db.query.messages.findMany({
       where: and(
         eq(messages.chatId, chatId),
-        notLike(messages.role, "%_archived%"),
         notLike(messages.role, "%_summarized%"),
         eq(messages.archived, false),
       ),
@@ -29,6 +29,12 @@ export async function getChatMessages(chatId?: string | null) {
   } else {
     return [];
   }
+}
+
+export function getMessageById(id: string) {
+  return db.query.messages.findFirst({
+    where: eq(messages.id, id),
+  });
 }
 
 export function upsertMessage(message: typeof messages.$inferInsert) {

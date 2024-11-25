@@ -1,13 +1,18 @@
-import { getChats, getToken, getUserTeams, getWorkspaces } from "@aleria/db";
+import {
+  accessTokens,
+  db,
+  getChats,
+  getUserTeams,
+  getWorkspaces,
+  users,
+} from "@aleria/db";
 import { type SocketClient, type SocketServer } from "./index";
 
 import { onAbort } from "@aleria/ws/src/chats/abort";
+import { validateSessionToken } from "@aleria/ws/src/routes/auth/session";
+import { eq } from "drizzle-orm";
 import { onBlockGenerate } from "./books/generate";
 import { onMessageSend } from "./chats/send";
-import {
-  onDataroomCreateDatabase,
-  onDataroomSyncDatabase,
-} from "./dataroom/database";
 import { wsLogger, type Logger } from "./logger";
 import { onChatCleared } from "./messages/clear";
 import { onMessageEdited } from "./messages/edit";
@@ -47,15 +52,6 @@ function onConnection(socket: SocketClient) {
   socket.on("message_send", onMessageSend(user, ulogger, socket));
   socket.on("stop_stream", onAbort(user, ulogger, socket));
 
-  socket.on(
-    "dataroom_create_database",
-    onDataroomCreateDatabase(user, ulogger, socket),
-  );
-  socket.on(
-    "dataroom_sync_database",
-    onDataroomSyncDatabase(user, ulogger, socket),
-  );
-
   socket.on("workspace_plan", onPlan(user, ulogger));
   socket.on("workspace_execute", onExecute(user, ulogger, socket));
 
@@ -74,28 +70,55 @@ async function auth(socket: SocketClient, next: Function) {
       return next(new Error("empty token"));
     }
 
-    const accessToken = await getToken(token);
+    const result = await validateSessionToken(token);
 
-    if (!accessToken) {
-      return next(new Error("unauthorized"));
+    if (result.user && result.session) {
+      const user = result.user;
+      const logger = wsLogger(user);
+
+      socket.data.user = user;
+
+      socket.data.userId = user.id;
+      socket.data.logger = logger as Logger;
+
+      logger.log(`authorized connection`, {
+        user: {
+          ...user,
+          password: null,
+        },
+      });
+
+      return next();
     }
 
-    const user = accessToken.users;
-    const logger = wsLogger(user);
+    // DERPRECATED old token auth logic, deprecated but still here for transition from authjs
+    const [accessToken] = await db
+      .select()
+      .from(accessTokens)
+      .where(eq(accessTokens.token, token))
+      .innerJoin(users, eq(accessTokens.userId, users.id));
 
-    socket.data.user = user;
+    if (accessToken) {
+      const user = accessToken.users;
+      const logger = wsLogger(user);
 
-    socket.data.userId = user.id;
-    socket.data.logger = logger as Logger;
+      socket.data.user = user;
 
-    logger.log(`authorized connection`, {
-      user: {
-        ...user,
-        password: null,
-      },
-    });
+      socket.data.userId = user.id;
+      socket.data.logger = logger as Logger;
 
-    next();
+      logger.log(`authorized connection`, {
+        user: {
+          ...user,
+          password: null,
+        },
+      });
+
+      return next();
+    }
+    ///////////////////////////////////////////////////////////////////////////////
+
+    return next(new Error("unauthorized"));
   } catch (e) {
     console.log("auth error", e);
 

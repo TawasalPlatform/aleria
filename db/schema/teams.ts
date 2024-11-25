@@ -2,6 +2,7 @@ import { relations, sql } from "drizzle-orm";
 import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
 
+import { subscriptions } from "./subscriptions";
 import { users, usersToTeams } from "./users";
 
 export const teams = pgTable("teams", {
@@ -9,6 +10,7 @@ export const teams = pgTable("teams", {
     .primaryKey()
     .notNull()
     .$defaultFn(() => nanoid(7)),
+
   createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
     .defaultNow()
     .notNull(),
@@ -16,6 +18,8 @@ export const teams = pgTable("teams", {
     .defaultNow()
     .notNull()
     .$onUpdate(() => sql`CURRENT_TIMESTAMP`),
+
+  subscriptionsId: text("subscriptions_id"),
 
   name: text("name"),
   ownerId: uuid("ownerId")
@@ -25,6 +29,10 @@ export const teams = pgTable("teams", {
     }),
 });
 
-export const teamsRelations = relations(teams, ({ many }) => ({
+export const teamsRelations = relations(teams, ({ many, one }) => ({
   users: many(usersToTeams),
+  subscription: one(subscriptions, {
+    fields: [teams.subscriptionsId],
+    references: [subscriptions.id],
+  }),
 }));

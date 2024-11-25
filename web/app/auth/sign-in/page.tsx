@@ -1,7 +1,10 @@
 import { signIn } from "@/app/auth/actions";
 import { AuthForm } from "@/app/auth/form";
+import { cookies } from "next/headers";
 
-export default function Login() {
+export default async function Login() {
+  const cookieStore = await cookies();
+  console.log(cookieStore.getAll());
   return (
     <AuthForm
       authAction={signIn}

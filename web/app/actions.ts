@@ -20,13 +20,12 @@ import {
   UserWithRoles,
 } from "@aleria/db";
 
+import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRote";
+import { uploadObjectFile } from "@aleria/upload/src/minio";
 import { and, desc, eq } from "drizzle-orm";
 import { sign } from "hono/jwt";
 import { sortBy } from "lodash";
 import { revalidatePath } from "next/cache";
-
-import { kindToRoute } from "@/app/(main)/chats/[id]/page";
-import { uploadObjectFile } from "@aleria/upload/src/minio";
 import { redirect } from "next/navigation";
 
 export async function getMe(): Promise<UserWithRoles> {
@@ -113,7 +112,6 @@ export async function updateSettings(settings: Partial<UserSettings>) {
     throw error;
   }
 }
-export type boba = Chat & { rights: ChatRoles; usersToChats: ChatUser[] };
 
 export async function getChat(
   id: string,

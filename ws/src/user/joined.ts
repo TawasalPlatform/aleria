@@ -1,5 +1,5 @@
-import { io } from "@/index";
 import { chats, db, upsertMessage } from "@aleria/db";
+import { io } from "@aleria/ws/src/index";
 import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { wsLogger } from "../logger";

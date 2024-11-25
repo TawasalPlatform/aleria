@@ -20,7 +20,10 @@ export default auth((req: NextAuthRequest) => {
     "/auth/waitlist",
   ].includes(nextUrl.pathname);
 
-  if (isApiAuthRoute) {
+  if (isAuthRoute) {
+    if (hasAccess) {
+      return Response.redirect(new URL("/feed", nextUrl.toString()));
+    }
     return;
   }
 

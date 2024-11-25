@@ -1,5 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import {
+  boolean,
   jsonb,
   pgTable,
   primaryKey,
@@ -39,7 +40,7 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   usersToChats: many(usersToChats),
   docs: many(docs),
   roles: many(usersToRoles),
-  teams: many(teams),
+  teams: many(usersToTeams),
   messages: many(messages),
   calendars: many(usersToCalendars),
   settings: one(userSettings),
@@ -89,6 +90,7 @@ export const userSettings = pgTable("user_settings", {
     .references(() => users.id),
 
   lang: varchar("lang").default("en"),
+  voiceActivated: boolean("voice_activated").default(false),
 });
 
 export const rolesRelations = relations(userRoles, ({ many }) => ({
@@ -130,15 +132,24 @@ export const usersToTeams = pgTable(
     teamId: varchar("team_id", { length: 64 })
       .notNull()
       .references(() => teams.id),
+
+    role: text("role").$type<"member" | "owner">().default("member").notNull(),
+    active: boolean("active").notNull().default(false),
   },
   (t) => ({
     pk: primaryKey({ columns: [t.userId, t.teamId] }),
   }),
 );
 
-export const usersToTeamsRelations = relations(usersToTeams, ({ many }) => ({
-  userId: many(users),
-  teamId: many(teams),
+export const usersToTeamsRelations = relations(usersToTeams, ({ one }) => ({
+  user: one(users, {
+    fields: [usersToTeams.userId],
+    references: [users.id],
+  }),
+  team: one(teams, {
+    fields: [usersToTeams.teamId],
+    references: [teams.id],
+  }),
 }));
 
 export const usersToCalendars = pgTable(

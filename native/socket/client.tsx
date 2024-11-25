@@ -1,4 +1,4 @@
-import { getSession } from "@/hooks/session";
+import { getSession } from "@/lib/session";
 import { ClientToServerEvents, ServerToClientEvents } from "@aleria/db";
 import React, {
   PropsWithChildren,
@@ -16,27 +16,30 @@ const SocketContext = React.createContext<{
   transport: string;
 }>({ isConnected: false, transport: "N/A" });
 
-export const SocketProvider = ({ children }: PropsWithChildren) => {
+export const SocketProvider = ({
+  url,
+  children,
+}: PropsWithChildren & { url: string }) => {
   const [isConnected, setIsConnected] = useState(false);
   const [transport, setTransport] = useState("N/A");
   const [socket, setSocket] = useState<SocketClient>();
   const session = getSession();
 
   useEffect(() => {
-    const wsUrl = process.env.EXPO_PUBLIC_WS_URL!;
-
-    if (!session?.accessToken) {
-      console.log("cannot start socket", { data: session });
+    if (!session?.token) {
+      console.log(url + " cannot start socket without session token", {
+        data: session,
+      });
       return;
     }
 
-    const socket: SocketClient = io(wsUrl, {
+    const socket: SocketClient = io(url, {
       extraHeaders: {
-        Authorization: `Bearer ${session.accessToken}`,
+        Authorization: `Bearer ${session.token}`,
       },
     });
 
-    console.log("socket started", { id: session?.user.id });
+    console.log(url + " socket started", { id: session?.user?.id });
 
     if (socket.connected) {
       onConnect();
@@ -46,7 +49,7 @@ export const SocketProvider = ({ children }: PropsWithChildren) => {
       setIsConnected(true);
       setTransport(socket.io.engine.transport.name);
 
-      console.log("socket connected", { id: session?.user.id });
+      console.log(url + " socket connected", { id: session?.user?.id });
 
       socket.io.engine.on("upgrade", (transport) => {
         setTransport(transport.name);
@@ -58,7 +61,7 @@ export const SocketProvider = ({ children }: PropsWithChildren) => {
     function onDisconnect() {
       setIsConnected(false);
       setTransport("N/A");
-      console.log("socket disconnected", { id: session?.user.id });
+      console.log(url + " socket disconnected", { id: session?.user?.id });
     }
 
     socket.on("connect", onConnect);

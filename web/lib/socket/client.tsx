@@ -36,7 +36,7 @@ export const SocketProvider = ({
       : process.env.NEXT_PUBLIC_WS_URL!;
 
     if (!session?.user?.accessToken) {
-      logger.log("cannot start socket", { data: session });
+      logger.log("cannot start socket: auth", { session });
       return;
     }
 

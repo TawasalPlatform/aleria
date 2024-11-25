@@ -1,9 +1,6 @@
+import { Sources } from "@/app/(main)/dataroom/sources";
 import { getMe } from "@/app/actions";
-// import { cn } from "@/lib/utils";
 import { getUserDocs } from "@aleria/db";
-// import { ChevronRight } from "lucide-react";
-// import Link from "next/link";
-import { Sidebar } from "./sidebar";
 
 export default async function DataroomPage() {
   const user = await getMe();
@@ -11,7 +8,7 @@ export default async function DataroomPage() {
 
   return (
     <main className="flex flex-col px-4 pt-10 md:container md:h-full md:flex-row md:gap-4 md:px-4">
-      <Sidebar docList={docList} user={user} />
+      <Sources docList={docList} user={user} />
       {/* <section className="grid w-full grid-cols-1 grid-rows-[repeat(3,_1fr)] flex-col gap-4 pt-14 text-center sm:grid-rows-1 md:w-2/3 md:basis-2/3 md:grid-cols-3 lg:grid-cols-6">
         <Link
           href="#"

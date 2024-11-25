@@ -3,7 +3,7 @@ import { sendMessage } from "@aleria/ws/src/chats/send";
 import { nanoid } from "nanoid";
 import { wsLogger } from "../logger";
 
-type Payload = {
+export type Payload = {
   elapsedSeconds: number;
   prompt?: string | null;
   title?: string;

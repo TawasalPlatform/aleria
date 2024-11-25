@@ -1,9 +1,19 @@
-import { and, desc, eq, inArray, like, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, inArray, like, ne, or } from "drizzle-orm";
 import { sql } from "drizzle-orm/sql/sql";
 import { flatten } from "lodash";
+import { nanoid } from "nanoid";
 import path from "path";
 import { cosineDistance } from "pgvector/drizzle-orm";
-import { db, docs, docsToChats, usersToChats, type StrippedDoc } from "..";
+import {
+  chats,
+  db,
+  DocKind,
+  docs,
+  docsToChats,
+  updateName,
+  usersToChats,
+  type StrippedDoc,
+} from "..";
 
 export async function getChatDocs(
   chatId: string | undefined | null,
@@ -107,6 +117,12 @@ export async function getUserDocs(
   } else {
     return [];
   }
+}
+
+export async function getDocById(docId: string) {
+  return await db.query.docs.findFirst({
+    where: and(eq(docs.id, docId), eq(docs.archived, false)),
+  });
 }
 
 export async function getAppDocs(appId: string): Promise<StrippedDoc[]> {
@@ -298,6 +314,70 @@ export async function renameDoc(docId: string, name: string, newPath: string) {
   }
 }
 
+export async function editDocumentName(
+  name: string,
+  docId: string,
+  userId: string | undefined,
+  docKind: DocKind | null,
+) {
+  try {
+    if (userId) {
+      const parentDoc = await db.query.docs.findFirst({
+        where: eq(docs.id, docId),
+      });
+
+      const allDocs = await db.query.docs.findMany({
+        where: and(eq(docs.userId, userId), ne(docs.kind, "chunk")),
+        orderBy: desc(docs.createdAt),
+        columns: {
+          id: true,
+          name: true,
+          kind: true,
+          etag: true,
+          versionId: true,
+          runId: true,
+          userId: true,
+          parentDocId: true,
+          summary: true,
+          filePath: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+      const folderNames = allDocs.map(
+        ({ name, kind }) => kind === "folder" && name,
+      );
+
+      const childs = allDocs.filter((doc) =>
+        doc?.filePath.startsWith(`${parentDoc?.filePath}/`),
+      );
+
+      if (folderNames.includes(name)) {
+        return { err: "Folder already exists" };
+      }
+
+      if (parentDoc?.name) {
+        const splittedPath = parentDoc?.filePath.split("/");
+        const newPath = `${splittedPath.slice(0, -1).join("/")}/${name}`;
+
+        await renameDoc(docId, name, newPath);
+
+        await Promise.all(
+          childs?.map(async ({ id }) => {
+            await moveDoc(id, newPath);
+          }),
+        );
+
+        if (docKind === "folder") {
+          await updateName(docId, name);
+        }
+      }
+    }
+  } catch (err) {
+    console.log("error saving new folder name: ", { err });
+  }
+}
+
 export async function moveDoc(docId: string, path: string) {
   const moveNested = async (nestedIds: string[]) => {
     const nested = await db.query.docs.findMany({
@@ -337,6 +417,54 @@ export async function moveDoc(docId: string, path: string) {
       filePath: sql`CONCAT(${path}::text, '/', ${docs.name}::text)`,
     })
     .where(eq(docs.id, docId));
+}
+
+export async function createNewFolder(userId: string, path?: string | null) {
+  try {
+    const id = nanoid(7);
+
+    const [foldersCount] = await db
+      .select({ count: count() })
+      .from(docs)
+      .where(
+        and(
+          eq(docs.userId, userId),
+          eq(docs.kind, "folder"),
+          like(docs.name, "new folder%"),
+        ),
+      );
+
+    const folderName =
+      foldersCount?.count === 0
+        ? "new folder"
+        : `new folder ${foldersCount?.count}`;
+
+    const folderPath = path
+      ? `${path}/${folderName}`
+      : `${userId}/${folderName}`;
+
+    await db.insert(chats).values({
+      id: id,
+      name: folderName,
+      kind: "dataroom",
+      userId,
+    });
+
+    const [newFolder] = await db
+      .insert(docs)
+      .values({
+        id,
+        name: folderName,
+        kind: "folder",
+        filePath: folderPath,
+        userId,
+      })
+      .returning();
+
+    return newFolder;
+  } catch (err) {
+    console.error("error creating new folder: ", { err });
+  }
 }
 
 export async function moveFolder(docId: string, path: string, userId: string) {
@@ -519,4 +647,33 @@ export async function setFolderActive(
   } catch (err) {
     console.log("error setting folder active: ", { err });
   }
+}
+
+export async function ingestUrls(
+  urls: string[],
+  userId: string,
+  path?: string,
+) {
+  const ingestedUrls = await Promise.all(
+    urls.map(async (url) => {
+      const [ingested] = await db
+        .insert(docs)
+        .values({
+          filePath: path ? `${path}/${url}` : `${userId}/${url}}`,
+          kind: "url",
+          name: url,
+          userId,
+        })
+        .returning();
+      return ingested;
+    }),
+  );
+  return ingestedUrls;
+}
+
+export async function getTableByConnection(docId: string) {
+  return await db
+    .select()
+    .from(docs)
+    .where(and(eq(docs.parentDocId, docId), eq(docs.kind, "sqltable")));
 }

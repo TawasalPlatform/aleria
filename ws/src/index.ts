@@ -9,10 +9,9 @@ import {
 } from "@aleria/db";
 
 import { wsLogger } from "@aleria/ws/src/logger";
-import chat from "@aleria/ws/src/routes/chat";
+import { routes } from "@aleria/ws/src/routes";
 import { Server as HttpServer } from "http";
 import { Socket, Server as WebSocketServer } from "socket.io";
-import api from "./api";
 import { emitter as internalEmitter } from "./internal-events";
 import { startSocket } from "./socket";
 
@@ -31,26 +30,22 @@ export type SocketClient = Socket<
 >;
 
 const app = new Hono();
+
+// FIXME: use hono logger its much better
 const logger = wsLogger();
 
 app.get("/", (c) => {
-  return c.text("ws ok");
+  return c.text("zyn api ok");
 });
 
-app.route("/api", api);
-app.route("/chat", chat);
+app.route("/", routes);
 
 app.notFound((c) => {
   return c.text("not found", 404);
 });
 
-app.onError((err, c) => {
-  logger.error("global error", err);
-
-  return c.text("internal error", 500);
-});
-
 const port = process.env.WS_PORT || 4445;
+
 const server = serve(
   {
     port: Number(port),
@@ -75,6 +70,7 @@ export const io = new WebSocketServer<
 
 startSocket(io);
 
+// delete this somehow after or make better idk
 app.post("/send-event-user", async (c) => {
   const { event, payload } = await c.req.json();
 

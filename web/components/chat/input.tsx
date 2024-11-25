@@ -138,7 +138,7 @@ export function Input({
               className="placeholder:text-muted-foreground/60 w-full rounded-none border-none px-0"
               rows={1}
               autoFocus
-              name="message"
+              name="content"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
             />

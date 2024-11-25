@@ -1,6 +1,6 @@
 "use client";
 
-import { kindToRoute } from "@/app/(main)/chats/[id]/page";
+import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRote";
 import { generateInviteToken, setChatUserRole } from "@/app/actions";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";

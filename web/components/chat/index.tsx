@@ -37,7 +37,7 @@ export function Chat({ initialMessages, chat, user: me, rights, feed }: Props) {
 
   return (
     <>
-      <div className="flex h-full grow flex-col gap-3 px-2 pt-10 md:container md:px-5">
+      <div className="flex h-full grow flex-col gap-3 px-2 pb-2 pt-10 md:container md:px-5">
         {!messages.length ? (
           <Hints />
         ) : (

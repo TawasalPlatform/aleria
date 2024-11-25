@@ -1,24 +1,20 @@
 "use server";
 
 import { getMe } from "@/app/actions";
-import { domainWhitelist } from "@/app/auth/whitelist";
 import { signIn as _signIn, signOut as _signOut } from "@/auth";
 import logger from "@/lib/logger";
-import {
-  db,
-  getDomains,
-  getUserByEmail,
-  User,
-  userRoles,
-  users,
-  usersToRoles,
-} from "@aleria/db";
+
+import { db, getUserByEmail, User, users } from "@aleria/db";
+
 import { compare, genSaltSync, hashSync } from "bcrypt-ts";
 import { eq } from "drizzle-orm";
 import { AuthError } from "next-auth";
 import { isRedirectError } from "next/dist/client/components/redirect";
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
+
 import { redirect } from "next/navigation";
+
+import { api } from "@/api-client";
 
 export async function signIn(
   previousState: { status: string; message: string },
@@ -27,6 +23,7 @@ export async function signIn(
   try {
     const email = (formData.get("email") as string).toLowerCase();
     const password = formData.get("password") as string;
+
     await _signIn("credentials", { redirectTo: "/feed", email, password });
   } catch (error) {
     if (isRedirectError(error)) {
@@ -36,11 +33,11 @@ export async function signIn(
     logger.log("cannot signin", { type: typeof error, error });
     if (error instanceof AuthError) {
       switch (error.cause?.code) {
-        case "Invalid credentials":
+        case 401:
           return { status: "error", message: "invalid credentials" };
-        case "No access":
+        case 403:
           return { status: "error", message: "you are in waitlist queue" };
-        case "User not found":
+        case 404:
           return { status: "error", message: "user not found" };
         default:
           return { status: "error", message: "unknown error, investigating" };
@@ -89,63 +86,28 @@ export async function signUp(
   const email = (formData.get("email") as string).toLowerCase();
   const password = formData.get("password") as string;
 
-  const domain = email.split("@")[1];
-  const user = await getUserByEmail(email);
+  const res = await api.auth.signup.$post({
+    json: { email, password },
+  });
 
-  const salt = genSaltSync(10);
-  const hash = hashSync(password, salt);
+  if (res.status === 200) {
+    return await signIn(
+      {
+        status: "",
+        message: "",
+      },
+      formData,
+    );
+  } else if (res.status === 202) {
+    redirect("/auth/waitlist");
+  } else {
+    const error: any = await res.json();
 
-  if (email?.length < 1 || password?.length < 1) {
-    return { status: "error", message: "Invalid credentials" };
+    return { status: "error", message: error.message };
   }
-
-  if (user) {
-    return { status: "error", message: "email already registered" };
-  }
-
-  if (!process.env.NEXT_PUBLIC_FEATURE_NO_WHITELIST) {
-    const domains = (await getDomains()).concat(domainWhitelist);
-
-    if (!domains.includes(domain)) {
-      const [user] = await db
-        .insert(users)
-        .values({ email, password: hash })
-        .returning();
-
-      await sendReport(`❓ new waitlist request: ${email}`, user);
-      redirect("/auth/waitlist");
-    }
-  }
-
-  try {
-    await db
-      .insert(userRoles)
-      .values({ role: "whitelisted" })
-      .onConflictDoNothing({ target: userRoles.role });
-
-    const [user] = await db
-      .insert(users)
-      .values({ email, password: hash })
-      .returning();
-
-    await db.insert(usersToRoles).values({
-      userId: user.id,
-      role: "whitelisted",
-    });
-
-    await sendReport(`✅ whitelisted sign up: ${email}`, user);
-  } catch (error) {
-    logger.log("cannot signup", { error });
-
-    return { status: "error", message: "unknown error, investigating" };
-  }
-  await _signIn("credentials", formData);
 }
 
 export async function signOut() {
-  cookies().delete("zitadel.login.csrf");
-  cookies().delete("zitadel.useragent");
-
   await _signOut({ redirectTo: "/auth/sign-in" });
 }
 

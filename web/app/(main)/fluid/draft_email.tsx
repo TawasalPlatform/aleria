@@ -20,7 +20,10 @@ type Result = {
 };
 
 export const draft_email = ({
-  content: { result, error, userId, id, chatId },
+  content: { result, error },
+  userId,
+  id,
+  chatId,
 }: {
   content: {
     result?: Result;
@@ -29,9 +32,11 @@ export const draft_email = ({
     id: string;
     chatId: string | null;
   };
+  userId: string;
+  id: string;
+  chatId: string;
 }) => {
   const t = useTranslations();
-
   return (
     <div className="flex max-w-[655px] flex-1 flex-col rounded-lg border">
       <div className="flex items-start p-4">

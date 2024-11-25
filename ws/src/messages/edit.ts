@@ -20,7 +20,7 @@ export const onMessageEdited =
 
     try {
       const { chatId, content, messageId, model, teamId, chatKind } = payload;
-      const messages = await getMessages(chatId, user.id, teamId);
+      const messages = await getMessages(chatId, user.id);
 
       const oldMessageIndex = messages?.findIndex(
         (message) => message.id === messageId,

@@ -17,7 +17,7 @@ import { type Logger } from "../logger";
 import type { User } from "../socket";
 import { getPlanSystemPrompt } from "./prompts";
 
-type Payload = {
+export type Payload = {
   workspaceId: string;
   prompt: string | null;
   model: Model;

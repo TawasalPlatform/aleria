@@ -5,6 +5,7 @@ import {
   moveDocument,
   setDocActive,
   setFolderActive,
+  syncDatabase,
 } from "@/app/(main)/dataroom/actions";
 import { Icon } from "@/app/(main)/dataroom/doc-icon";
 import { Alert } from "@/components/chat/alert";
@@ -71,10 +72,6 @@ function File({ node, chatId, userId, preview, active }: Props) {
       editDocumentName(name, doc.id, userId, doc?.kind);
     }
     setIsEditing(false);
-  }
-
-  function syncDatabase() {
-    socket.socket?.emit("dataroom_sync_database", { id: doc.id });
   }
 
   const handleEdit = (e: React.MouseEvent) => {
@@ -154,7 +151,7 @@ function File({ node, chatId, userId, preview, active }: Props) {
                         size="icon"
                         variant="ghost"
                         className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                        onClick={() => syncDatabase()}
+                        onClick={() => syncDatabase(doc.id, userId)}
                       >
                         <RefreshCw size={14} />
                       </Button>

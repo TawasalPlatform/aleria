@@ -1,5 +1,20 @@
-import { desc, eq } from "drizzle-orm";
-import { chats, db, steps, usersToChats, workspaces } from "..";
+import { count, desc, eq, isNull, or } from "drizzle-orm";
+import {
+  chats,
+  db,
+  generateCompletion,
+  Step,
+  steps,
+  usersToChats,
+  workspaces,
+  workspaceStrategies,
+} from "..";
+
+export type CreateWorkspacePayload = {
+  prompt: string;
+  strategyId?: string;
+  userId: string;
+};
 
 export const getWorkspaces = async (userId: string) => {
   const userWorkspaces = (
@@ -17,9 +32,179 @@ export const getWorkspaces = async (userId: string) => {
   return [...userWorkspaces];
 };
 
+export const getStrategies = async (userId: string) => {
+  return await db.query.workspaceStrategies.findMany({
+    where: or(
+      eq(workspaceStrategies.userId, userId),
+      isNull(workspaceStrategies.userId),
+    ),
+  });
+};
+
 export const getWorkspace = async (id: string) => {
   return db.query.workspaces.findFirst({
     where: eq(workspaces.id, id),
     with: { steps: { orderBy: steps.order } },
   });
 };
+
+// export async function getWorkspaces(userId: string) {
+//   return db.query.workspaces.findMany({
+//     where: eq(workspaces.userId, userId),
+//   });
+// }
+
+export async function createWorkspace(payload: CreateWorkspacePayload) {
+  const { prompt, strategyId, userId } = payload;
+
+  const strategy = strategyId
+    ? await db.query.workspaceStrategies.findFirst({
+        where: eq(workspaceStrategies.id, strategyId),
+      })
+    : null;
+
+  if (strategy && strategy?.userId !== userId && strategy.userId !== null) {
+    throw new Error("You do not have access to this strategy.");
+  }
+
+  const messages = [
+    {
+      role: "system",
+      content: `You are a highly skilled assistant who specializes in creating concise and clear titles for plans. Your task is to generate a title based on a given idea for a plan. The title should be succinct, capturing the essence of the idea in a clear and engaging manner. DO NOT USE QUOTES AROUND YOUR ANSWER, DO NOT USE "" AT ALL.
+
+    Guidelines:
+    1. Focus on creating a title that is clear and to the point.
+    2. Maintain the main elements of the idea provided.
+    3. Ensure the title is engaging and professional.
+    4. Output WITHOUT quotes, DO NOT USE ""
+    5. Maximum 10 words
+    6. PROVIDE ONLY READY TO USE TITLE
+    7. DON'T ANSWER TO TEXT, IT IS NOT HELPFUL AND YOU WILL BE FIRED`,
+    },
+    {
+      role: "system",
+      content: `generate title for this request:\n${prompt}`,
+    },
+  ];
+
+  const title = await generateCompletion({ messages, model: "qwen2_5" });
+
+  return db.transaction(async (tx) => {
+    const [workspace] = await tx
+      .insert(workspaces)
+      //@ts-ignore
+      .values({ name: title || prompt, prompt, strategyId, userId })
+      .returning();
+
+    if (strategy?.steps) {
+      await Promise.all(
+        strategy.steps.map((step, i) =>
+          tx.insert(steps).values({
+            name: step.name,
+            details: step.details,
+            workspaceId: workspace.id,
+            order: i + 1,
+            completed: false,
+          }),
+        ),
+      );
+    }
+
+    await tx.insert(chats).values({
+      id: workspace.id,
+      name: title || prompt,
+      userId,
+      kind: "workspace",
+    });
+
+    await tx.insert(usersToChats).values({
+      userId,
+      chatId: workspace.id,
+      role: "chat",
+    });
+
+    return workspace;
+  });
+}
+
+export async function deleteWorkspace(id: string) {
+  return db.transaction(async (tx) => {
+    await tx.delete(steps).where(eq(steps.workspaceId, id));
+    await tx.delete(workspaces).where(eq(workspaces.id, id));
+  });
+}
+
+export async function addStep(workspaceId: string) {
+  const [{ count: stepCount }] = await db
+    .select({ count: count() })
+    .from(steps)
+    .where(eq(steps.workspaceId, workspaceId));
+
+  return db
+    .insert(steps)
+    .values({
+      order: stepCount + 1,
+      workspaceId,
+      name: "New Step",
+      details: "Enter step details",
+      completed: false,
+    })
+    .returning();
+}
+
+export async function setSteps(workspaceId: string, newSteps: Step[]) {
+  return db.transaction(async (tx) => {
+    await tx.delete(steps).where(eq(steps.workspaceId, workspaceId));
+    return tx.insert(steps).values(newSteps);
+  });
+}
+
+export async function updateStep(
+  stepId: string,
+  updates: { name?: string; details?: string },
+) {
+  return db.update(steps).set(updates).where(eq(steps.id, stepId)).returning();
+}
+
+export async function deleteStep(stepId: string) {
+  return db.delete(steps).where(eq(steps.id, stepId));
+}
+
+export async function revertWorkspace(id: string) {
+  return db
+    .update(workspaces)
+    .set({ result: null, status: "executing" })
+    .where(eq(workspaces.id, id));
+}
+
+export async function makeStrategy(id: string, userId: string) {
+  const workspace = await getWorkspace(id);
+
+  if (!workspace?.steps || !workspace.prompt) {
+    throw new Error("Invalid workspace");
+  }
+
+  const newSteps = workspace.steps
+    .sort((a, b) => a.order - b.order)
+    .map(({ name, details }) => ({
+      name,
+      details,
+    }));
+
+  return db
+    .insert(workspaceStrategies)
+    .values({
+      name: workspace.name,
+      prompt: workspace.prompt,
+      userId,
+      steps: newSteps,
+    })
+    .returning();
+}
+
+export async function publishWorkspace(id: string) {
+  return db
+    .update(workspaces)
+    .set({ public: true })
+    .where(eq(workspaces.id, id));
+}

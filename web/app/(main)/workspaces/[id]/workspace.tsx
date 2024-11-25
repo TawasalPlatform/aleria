@@ -12,8 +12,11 @@ import {
 } from "@aleria/db";
 
 import { deleteWorkspace, makeStrategy } from "@/app/(main)/workspaces/actions";
+import { handleCopyClick } from "@/app/(main)/workspaces/copy-link";
 import { Chat } from "@/components/chat";
 import { Alert } from "@/components/chat/alert";
+import { Collab } from "@/components/collab";
+import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -21,7 +24,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
 import { SelectProvider } from "@/lib/chat/select";
 import {
   GemIcon,
@@ -30,10 +32,6 @@ import {
   Trash2,
   UserPlus2,
 } from "lucide-react";
-
-import { handleCopyClick } from "@/app/(main)/workspaces/copy-link";
-import { Collab } from "@/components/collab";
-import { HeaderTitle } from "@/components/header-title";
 
 export function Workspace({
   workspace,

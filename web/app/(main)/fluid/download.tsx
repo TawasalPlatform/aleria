@@ -1,11 +1,11 @@
 import { disableDownloadLink } from "@/app/(main)/dataroom/actions";
 import { LoaderOrTitle } from "@/app/(main)/fluid/loader-or-title";
+import { revalidateDataroomApp } from "@/app/(main)/notes/actions";
 import { Button } from "@/components/ui/button";
 import logger from "@/lib/logger";
 import { useSocketOn } from "@/lib/socket/client";
 import { FileArchive } from "lucide-react";
 import Link from "next/link";
-import { revalidateDataroomApp } from "../notes/actions";
 
 type Result = {
   url: string;

@@ -1,42 +1,94 @@
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { useSocket } from "@/socket/client";
-import { ChevronRight } from "lucide-react-native";
-import { useState } from "react";
-import { KeyboardAvoidingView, Platform } from "react-native";
+import * as Haptics from "expo-haptics";
+import { ChevronRight, Mic, MicOff } from "lucide-react-native";
+import { useContext, useState } from "react";
+import { KeyboardAvoidingView, Platform, View } from "react-native";
+import {
+  Gesture,
+  GestureDetector,
+  GestureHandlerRootView,
+} from "react-native-gesture-handler";
 import { Button } from "../ui/button";
+import { SpeechToTextContext } from "../voice";
 
 export const ChatInput = ({ chatId }: { chatId?: string }) => {
   const { isConnected, socket } = useSocket();
   const [inputValue, setInputValue] = useState("");
 
+  const {
+    startRecording,
+    recognizedText,
+    recording,
+    isTranscribing,
+    stopRecording,
+  } = useContext(SpeechToTextContext);
+
+  const handleSend = (value: string) => {
+    if (!inputValue.trim()) return;
+
+    const payload = {
+      chatId,
+      model: "aleria_voice",
+      content: value,
+      role: "user",
+    };
+
+    socket?.emit("message_send", payload);
+    setInputValue("");
+  };
+
+  const longPress = Gesture.LongPress()
+    .minDuration(50)
+    .onStart(() => {
+      startRecording();
+      Haptics.impactAsync();
+    })
+    .onFinalize(() => {
+      stopRecording();
+      Haptics.notificationAsync();
+    })
+    .runOnJS(true);
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={70}
-      className="mx-2 my-2 flex w-full flex-row items-center gap-2 bg-none"
+      className="my-2 flex w-full flex-row items-center gap-2 bg-none px-2"
     >
-      <Input
-        value={inputValue}
-        onChangeText={(value) => setInputValue(value)}
-        placeholder="what do you want to share with me?"
-        className="focus:border-primary rounded-full bg-transparent"
-      />
-      <Button
-        onTouchEnd={() => {
-          const payload = {
-            chatId,
-            feed: chatId ? false : true,
-            model: "aleria",
-            content: inputValue,
-            role: "user",
-          };
-
-          socket?.emit("message_send", payload);
-        }}
-        className="rounded-full"
-      >
-        <ChevronRight stroke="#000" />
-      </Button>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View className="my-2 flex w-full flex-row items-center gap-2 bg-none px-2">
+          <Input
+            value={inputValue}
+            returnKeyType="send"
+            blurOnSubmit={false}
+            onSubmitEditing={() => handleSend(inputValue)}
+            onChangeText={(value) => setInputValue(value)}
+            placeholder="what do you want to share with me?"
+            className="focus:border-primary w-auto flex-1 rounded-full bg-transparent"
+          />
+          {inputValue.length > 0 ? (
+            <Button
+              onPress={() => handleSend(inputValue)}
+              className="h-12 w-12 rounded-full"
+            >
+              <ChevronRight stroke="#000" />
+            </Button>
+          ) : (
+            <GestureDetector gesture={longPress}>
+              <Button
+                className={cn(
+                  "h-12 w-12 rounded-full",
+                  recording && "bg-primary/50",
+                )}
+              >
+                {recording ? <MicOff stroke="#000" /> : <Mic stroke="#000" />}
+              </Button>
+            </GestureDetector>
+          )}
+        </View>
+      </GestureHandlerRootView>
     </KeyboardAvoidingView>
   );
 };

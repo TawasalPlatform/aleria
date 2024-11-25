@@ -19,6 +19,10 @@ export const emitter = new EventEmitter() as unknown as Emitter;
 
 import { onChatDeleted } from "@aleria/ws/src/chats/delete";
 import { onChatRepinned } from "@aleria/ws/src/chats/repinned";
+import {
+  onDataroomCreateDatabase,
+  onDataroomSyncDatabase,
+} from "@aleria/ws/src/dataroom/database";
 import { onSummarized } from "@aleria/ws/src/dataroom/summarized";
 import { onUploaded } from "@aleria/ws/src/dataroom/uploaded";
 import { onMeetingSummarized } from "@aleria/ws/src/meeting/summarized";
@@ -45,3 +49,5 @@ emitter.on("delete_chat", onChatDeleted);
 emitter.on("workspace_completed", onCompleted);
 emitter.on("workspace_plan_and_execute", onPlanAndExecute);
 emitter.on("meeting_summarized", onMeetingSummarized);
+emitter.on("dataroom_create_database", onDataroomCreateDatabase);
+emitter.on("dataroom_sync_database", onDataroomSyncDatabase);

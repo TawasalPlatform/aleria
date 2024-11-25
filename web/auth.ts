@@ -1,11 +1,9 @@
-import { sendReport } from "@/app/auth/actions";
 import { authConfig } from "@/auth.config";
-import NextAuth, { AuthError } from "next-auth";
+import NextAuth, { AuthError, Session } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 
-import { ip, userAgent } from "@/lib/request";
-import { attemptAuth } from "@aleria/db";
+import { api } from "@/api-client";
 
 export const {
   handlers: { GET, POST },
@@ -26,26 +24,24 @@ export const {
 
         if (parsedCredentials.success) {
           const { email, password } = parsedCredentials.data;
-          const { user, roles, accessToken, error, report } = await attemptAuth(
-            email,
-            password,
-            ip() || "",
-            userAgent() || "",
-          );
 
-          if (report) {
-            await sendReport(report);
+          const res = await api.auth.login.$post({
+            json: { email, password },
+          });
+
+          if (res.status === 200) {
+            const { user, token, roles } = await res.json();
+
+            return {
+              ...user,
+              roles,
+              accessToken: token,
+            } as Session["user"];
           }
 
-          if (error) {
-            throw new AuthError(error, { cause: { code: error } });
-          }
-
-          return {
-            ...user,
-            roles,
-            accessToken: accessToken?.token,
-          };
+          throw new AuthError(((await res.json()) as { error: string }).error, {
+            cause: { code: res.status },
+          });
         }
 
         return null;
