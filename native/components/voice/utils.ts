@@ -1,6 +1,5 @@
 import RNFS from "react-native-fs";
 
-// audioUtils.js
 export function float32ToWav(
   float32Array: Float32Array,
   options = { sampleRate: 24000, numChannels: 1 },
@@ -48,13 +47,16 @@ export function float32ToWav(
   return buffer;
 }
 
-function writeString(view, offset, string) {
+function writeString(view: DataView, offset: number, string: string) {
   for (let i = 0; i < string.length; i++) {
     view.setUint8(offset + i, string.charCodeAt(i));
   }
 }
 
-export async function saveWavToFile(buffer, fileName = "audio.wav") {
+export async function saveWavToFile(
+  buffer: ArrayBuffer,
+  fileName = "audio.wav",
+) {
   const randomString = () => Math.random().toString(36).substr(2, 5);
   const path = `${RNFS.DocumentDirectoryPath}/${randomString()}${fileName}`;
 

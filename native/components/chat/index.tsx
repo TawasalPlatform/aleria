@@ -4,8 +4,13 @@ import { Message } from "@/components/chat/message";
 import { Text } from "@/components/ui/text";
 import { useSocket, useSocketOn } from "@/socket/client";
 import { ExtendedMessage } from "@aleria/db";
-import { useCallback, useEffect, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  ScrollView,
+  View,
+} from "react-native";
 
 const chatRoles = ["user", "assistant", "reflection"];
 
@@ -129,11 +134,29 @@ export const Chat = ({
   initialMessages: ExtendedMessage[];
   feed?: boolean;
 }) => {
+  const scrollViewRef = useRef<ScrollView>(null);
   const { messages } = useChat({ chatId, initialMessages, feed });
+  const [atBottom, setAtBottom] = useState(true);
+
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
+    const isAtBottom =
+      layoutMeasurement.height + contentOffset.y >= contentSize.height - 100;
+    setAtBottom(isAtBottom);
+  };
 
   return (
     <>
-      <ScrollView className="px-2">
+      <ScrollView
+        className="px-2"
+        ref={scrollViewRef}
+        onScroll={handleScroll}
+        onContentSizeChange={() => {
+          if (atBottom) {
+            scrollViewRef.current.scrollToEnd({ animated: false });
+          }
+        }}
+      >
         <View className="flex-1 gap-4">
           {groupMessages(messages)
             .reverse()
@@ -149,27 +172,6 @@ export const Chat = ({
               }
             })}
         </View>
-        {/* <FlashList
-        data={groupMessages(messages)}
-        ItemSeparatorComponent={ItemSeparator}
-        extraData={{}}
-        keyExtractor={(item, i) => (typeof item === "string" ? item : item.id)}
-        renderItem={({ item }) => {
-          if (typeof item === "string") {
-            return <DateBadge date={item} />;
-          }
-
-          if (item.role === "assistant") {
-            return <AiMessage messages={messages} message={item} />;
-          } else {
-            return <Message messages={messages} message={item} />;
-          }
-        }}
-        getItemType={(item) => {
-          return typeof item === "string" ? "sectionHeader" : "row";
-        }}
-        inverted
-      /> */}
       </ScrollView>
       <ChatInput chatId={chatId} />
     </>

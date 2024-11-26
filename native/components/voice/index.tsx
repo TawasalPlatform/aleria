@@ -16,6 +16,7 @@ interface ISTT {
   recording: Recording | undefined;
   clearText: () => void;
   isTranscribing: boolean;
+  isConnected: boolean;
 }
 
 export const SpeechToTextContext = createContext<ISTT>({
@@ -25,6 +26,7 @@ export const SpeechToTextContext = createContext<ISTT>({
   recording: undefined,
   clearText: () => {},
   isTranscribing: false,
+  isConnected: false,
 });
 
 const getTranscript = async (fileUri: string, context?: string) => {
@@ -63,7 +65,7 @@ const SpeechToTextProvider: FC<PropsWithChildren> = ({ children }) => {
   const [permissionResponse, requestPermission] = Audio.usePermissions();
   const [isTranscribing, setIsTranscribing] = useState(false);
 
-  const { isConnected, socket } = useSocket();
+  const { socket } = useSocket();
 
   const clearText = useCallback(() => setRecognizedText(""), []);
 

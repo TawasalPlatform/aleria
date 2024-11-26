@@ -64,7 +64,7 @@ export function Message({
     return (
       <View className="ml-auto">
         <View className="bg-primary flex max-w-[90vw] flex-col place-self-end overflow-x-auto whitespace-pre-wrap rounded-3xl px-3 py-2">
-          <Text className="text-primary-foreground leading-6">
+          <Text className="text-primary-foreground text-lg leading-6">
             {message.content}
           </Text>
         </View>

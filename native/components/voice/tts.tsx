@@ -12,9 +12,13 @@ import React, {
 
 interface TTS {
   socket: WebSocket | undefined;
+  isConnected: boolean;
 }
 
-export const TextToSpeechContext = createContext<TTS>({ socket: undefined });
+export const TextToSpeechContext = createContext<TTS>({
+  socket: undefined,
+  isConnected: false,
+});
 
 const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
   const [isConnected, setIsConnected] = useState(false);
@@ -84,7 +88,7 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
   }, [promises, current]);
 
   return (
-    <TextToSpeechContext.Provider value={{ socket }}>
+    <TextToSpeechContext.Provider value={{ socket, isConnected }}>
       {children}
     </TextToSpeechContext.Provider>
   );
