@@ -11,6 +11,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { users } from "./users";
 
+// deprecated and needs to be deleted
 export const accessTokens = pgTable(
   "access_tokens",
   {

@@ -1,33 +1,3 @@
-DO $$ BEGIN
- CREATE TYPE "public"."attendee_status" AS ENUM('invited', 'accepted', 'declined');
-EXCEPTION
- WHEN duplicate_object THEN null;
-END $$;
---> statement-breakpoint
-DO $$ BEGIN
- CREATE TYPE "public"."chat_kind" AS ENUM('dataroom', 'meeting', 'workspace', 'notes', 'books');
-EXCEPTION
- WHEN duplicate_object THEN null;
-END $$;
---> statement-breakpoint
-DO $$ BEGIN
- CREATE TYPE "public"."kind" AS ENUM('file', 'folder', 'chunk', 'url', 'sqltable', 'sqlconnection');
-EXCEPTION
- WHEN duplicate_object THEN null;
-END $$;
---> statement-breakpoint
-DO $$ BEGIN
- CREATE TYPE "public"."user_role" AS ENUM('whitelisted', 'owner', 'member');
-EXCEPTION
- WHEN duplicate_object THEN null;
-END $$;
---> statement-breakpoint
-DO $$ BEGIN
- CREATE TYPE "public"."status" AS ENUM('pending', 'planning', 'completed', 'failed', 'executing');
-EXCEPTION
- WHEN duplicate_object THEN null;
-END $$;
---> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "access_tokens" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"user_id" uuid NOT NULL,
@@ -36,6 +6,23 @@ CREATE TABLE IF NOT EXISTS "access_tokens" (
 	"ip_address" text NOT NULL,
 	"active" boolean DEFAULT true NOT NULL,
 	"last_used" timestamp with time zone DEFAULT now() NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "api_keys" (
+	"id" text PRIMARY KEY NOT NULL,
+	"user_id" uuid NOT NULL,
+	"expires_at" timestamp with time zone NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "sessions" (
+	"id" text PRIMARY KEY NOT NULL,
+	"user_id" uuid NOT NULL,
+	"user_agent" text,
+	"ip_address" text,
+	"last_used" timestamp with time zone DEFAULT now() NOT NULL,
+	"expires_at" timestamp with time zone DEFAULT now() + interval '1 month' NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
@@ -55,7 +42,6 @@ CREATE TABLE IF NOT EXISTS "attendees" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"name" varchar(64) NOT NULL,
 	"bio" text,
-	"status" "attendee_status" DEFAULT 'invited',
 	"event_id" text NOT NULL
 );
 --> statement-breakpoint
@@ -72,8 +58,8 @@ CREATE TABLE IF NOT EXISTS "events" (
 	"id" text PRIMARY KEY NOT NULL,
 	"title" varchar(255) NOT NULL,
 	"purpose" varchar(255) NOT NULL,
-	"start_time" timestamp NOT NULL,
-	"end_time" timestamp NOT NULL,
+	"start_time" timestamp with time zone NOT NULL,
+	"end_time" timestamp with time zone NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"news" text,
@@ -94,8 +80,9 @@ CREATE TABLE IF NOT EXISTS "chats" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"name" text,
-	"chat_kind" "chat_kind",
+	"chat_kind" text,
 	"is_pinned" boolean DEFAULT false,
+	"invite_token" text,
 	"user_id" uuid
 );
 --> statement-breakpoint
@@ -113,7 +100,7 @@ CREATE TABLE IF NOT EXISTS "docs" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"name" text,
-	"kind" "kind",
+	"kind" text,
 	"etag" text,
 	"version_id" text,
 	"run_id" text,
@@ -122,8 +109,10 @@ CREATE TABLE IF NOT EXISTS "docs" (
 	"path" text NOT NULL,
 	"minio_path" text,
 	"embedding" vector(1024),
+	"archived" boolean DEFAULT false NOT NULL,
 	"user_id" uuid,
-	"parent_doc_id" text
+	"parent_doc_id" text,
+	CONSTRAINT "docs_path_unique" UNIQUE("path")
 );
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "docs_to_chats" (
@@ -132,21 +121,62 @@ CREATE TABLE IF NOT EXISTS "docs_to_chats" (
 	CONSTRAINT "docs_to_chats_doc_id_chat_id_pk" PRIMARY KEY("doc_id","chat_id")
 );
 --> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "domains" (
+	"name" text PRIMARY KEY NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "email_integrations" (
+	"id" text PRIMARY KEY NOT NULL,
+	"user_id" uuid NOT NULL,
+	"token" text NOT NULL,
+	"service" text,
+	"email" text NOT NULL,
+	CONSTRAINT "email_integrations_user_id_email_unique" UNIQUE("user_id","email")
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "embeddings" (
+	"id" text PRIMARY KEY NOT NULL,
+	"embedding" jsonb NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "messages" (
 	"id" text PRIMARY KEY NOT NULL,
 	"timestamp" timestamp with time zone DEFAULT now() NOT NULL,
 	"role" text NOT NULL,
 	"content" text,
+	"archived" boolean DEFAULT false NOT NULL,
+	"model" text,
 	"chat_id" text,
 	"team_id" text,
 	"user_id" uuid,
 	"forwarded_from_chat_id" text
 );
 --> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "messages_to_embeddings" (
+	"message_id" text NOT NULL,
+	"embedding_id" text NOT NULL,
+	CONSTRAINT "messages_to_embeddings_message_id_embedding_id_pk" PRIMARY KEY("message_id","embedding_id")
+);
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS "subscriptions" (
+	"id" text PRIMARY KEY NOT NULL,
+	"plan" text NOT NULL,
+	"email" varchar(255) NOT NULL,
+	"quantity" integer DEFAULT 1 NOT NULL,
+	"team_id" text,
+	"suspended" boolean DEFAULT false,
+	"canceled" boolean DEFAULT false,
+	"cancel_reason" text,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "subscriptions_team_id_unique" UNIQUE("team_id")
+);
+--> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "teams" (
 	"id" text PRIMARY KEY NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"subscriptions_id" text,
 	"name" text,
 	"ownerId" uuid NOT NULL
 );
@@ -157,8 +187,10 @@ CREATE TABLE IF NOT EXISTS "user_roles" (
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "user_settings" (
 	"model" text,
-	"menus" jsonb DEFAULT '["workspaces","dataroom","calendar","notes","books"]'::jsonb NOT NULL,
-	"user_id" uuid PRIMARY KEY NOT NULL
+	"menus" jsonb DEFAULT '["workspaces","dataroom","calendar","notes","books","mail"]'::jsonb NOT NULL,
+	"user_id" uuid PRIMARY KEY NOT NULL,
+	"lang" varchar DEFAULT 'en',
+	"voice_activated" boolean DEFAULT false
 );
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "users" (
@@ -179,6 +211,7 @@ CREATE TABLE IF NOT EXISTS "users_to_calendars" (
 CREATE TABLE IF NOT EXISTS "users_to_chats" (
 	"user_id" uuid NOT NULL,
 	"chat_id" text NOT NULL,
+	"role" text DEFAULT 'read' NOT NULL,
 	CONSTRAINT "users_to_chats_user_id_chat_id_pk" PRIMARY KEY("user_id","chat_id")
 );
 --> statement-breakpoint
@@ -191,6 +224,8 @@ CREATE TABLE IF NOT EXISTS "users_to_roles" (
 CREATE TABLE IF NOT EXISTS "users_to_teams" (
 	"user_id" uuid NOT NULL,
 	"team_id" varchar(64) NOT NULL,
+	"role" text DEFAULT 'member' NOT NULL,
+	"active" boolean DEFAULT false NOT NULL,
 	CONSTRAINT "users_to_teams_user_id_team_id_pk" PRIMARY KEY("user_id","team_id")
 );
 --> statement-breakpoint
@@ -222,7 +257,7 @@ CREATE TABLE IF NOT EXISTS "workspaces" (
 	"name" text NOT NULL,
 	"prompt" text,
 	"result" text,
-	"status" "status" DEFAULT 'pending',
+	"status" text DEFAULT 'pending',
 	"strategy_id" text,
 	"public" boolean DEFAULT false,
 	"chat_id" text
@@ -230,6 +265,18 @@ CREATE TABLE IF NOT EXISTS "workspaces" (
 --> statement-breakpoint
 DO $$ BEGIN
  ALTER TABLE "access_tokens" ADD CONSTRAINT "access_tokens_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+EXCEPTION
+ WHEN duplicate_object THEN null;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+ ALTER TABLE "api_keys" ADD CONSTRAINT "api_keys_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+EXCEPTION
+ WHEN duplicate_object THEN null;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+ ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
 EXCEPTION
  WHEN duplicate_object THEN null;
 END $$;
@@ -290,6 +337,30 @@ END $$;
 --> statement-breakpoint
 DO $$ BEGIN
  ALTER TABLE "docs_to_chats" ADD CONSTRAINT "docs_to_chats_chat_id_chats_id_fk" FOREIGN KEY ("chat_id") REFERENCES "public"."chats"("id") ON DELETE no action ON UPDATE no action;
+EXCEPTION
+ WHEN duplicate_object THEN null;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+ ALTER TABLE "email_integrations" ADD CONSTRAINT "email_integrations_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;
+EXCEPTION
+ WHEN duplicate_object THEN null;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+ ALTER TABLE "messages_to_embeddings" ADD CONSTRAINT "messages_to_embeddings_message_id_messages_id_fk" FOREIGN KEY ("message_id") REFERENCES "public"."messages"("id") ON DELETE no action ON UPDATE no action;
+EXCEPTION
+ WHEN duplicate_object THEN null;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+ ALTER TABLE "messages_to_embeddings" ADD CONSTRAINT "messages_to_embeddings_embedding_id_embeddings_id_fk" FOREIGN KEY ("embedding_id") REFERENCES "public"."embeddings"("id") ON DELETE no action ON UPDATE no action;
+EXCEPTION
+ WHEN duplicate_object THEN null;
+END $$;
+--> statement-breakpoint
+DO $$ BEGIN
+ ALTER TABLE "subscriptions" ADD CONSTRAINT "subscriptions_team_id_teams_id_fk" FOREIGN KEY ("team_id") REFERENCES "public"."teams"("id") ON DELETE cascade ON UPDATE no action;
 EXCEPTION
  WHEN duplicate_object THEN null;
 END $$;
