@@ -105,21 +105,21 @@ function ChatList({
 
                 const actions: SwipeAction[] = [
                   {
-                    icon: <Pen color="white" size={18} />,
+                    icon: <Pen className="text-white" size={18} />,
                     backgroundColor: "#3B82F6",
                     onPress: handleEdit,
                   },
                   {
                     icon: chat.isPinned ? (
-                      <StarOff color="white" size={18} />
+                      <StarOff className="text-white" size={18} />
                     ) : (
-                      <Star color="white" size={18} />
+                      <Star className="text-white" size={18} />
                     ),
                     backgroundColor: "#EAB308",
                     onPress: handlePin,
                   },
                   {
-                    icon: <X color="white" size={18} />,
+                    icon: <X className="text-white" size={18} />,
                     backgroundColor: "#EF4444",
                     onPress: handleDelete,
                   },

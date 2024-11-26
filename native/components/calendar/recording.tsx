@@ -339,15 +339,11 @@ export default function Recording({
             >
               {isPaused ? (
                 <Play
-                  className="ltr:pl-0.5 rtl:pr-0.5"
+                  className="text-foreground ltr:pl-0.5 rtl:pr-0.5"
                   size={20}
-                  color={Colors[colorScheme ?? "dark"].text}
                 />
               ) : (
-                <PauseIcon
-                  size={20}
-                  color={Colors[colorScheme ?? "dark"].text}
-                />
+                <PauseIcon size={20} className="text-foreground" />
               )}
             </Button>
 

@@ -7,7 +7,6 @@ import {
 import { rules } from "@/components/chat/markdown";
 import { Button } from "@/components/ui/button";
 import { Plan } from "@/components/workspaces/plan";
-import { Colors } from "@/constants/Colors";
 import { useTranslations } from "@/lib/i18n/provider";
 import { copyToClipboard } from "@/lib/utils";
 import { Step, Workspace } from "@aleria/db";
@@ -16,7 +15,7 @@ import * as Linking from "expo-linking";
 import { router, useLocalSearchParams } from "expo-router";
 import { Copy, GemIcon, Link2, Trash2, Undo2 } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
-import { ScrollView, Text, useColorScheme, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import Markdown from "react-native-markdown-display";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -28,10 +27,7 @@ type Props = {
 export default function WorkspaceResult({ initialWorkspace, onRevert }: Props) {
   const t = useTranslations();
 
-  const colorScheme = useColorScheme();
   const { id } = useLocalSearchParams();
-
-  const textColor = Colors[colorScheme ?? "dark"].text;
 
   const [workspace, setWorkspace] = useState<
     (Workspace & { steps: Step[] }[]) | any
@@ -105,7 +101,7 @@ export default function WorkspaceResult({ initialWorkspace, onRevert }: Props) {
             className="flex-1 flex-row items-center justify-center gap-2 py-3"
             variant="outline"
           >
-            <Copy size={18} color={textColor} />
+            <Copy size={18} className="text-foreground" />
             <Text className="text-foreground">
               {t.workspaces.result.copyResult}
             </Text>
@@ -116,7 +112,7 @@ export default function WorkspaceResult({ initialWorkspace, onRevert }: Props) {
             className="flex-1 flex-row items-center justify-center gap-2"
             variant="outline"
           >
-            <Undo2 size={16} color={textColor} />
+            <Undo2 size={16} className="text-foreground" />
             <Text className="text-foreground">
               {t.workspaces.result.revert}
             </Text>
@@ -127,7 +123,7 @@ export default function WorkspaceResult({ initialWorkspace, onRevert }: Props) {
             className="flex-1 flex-row items-center justify-center gap-2"
             variant="outline"
           >
-            <GemIcon size={16} color={textColor} />
+            <GemIcon size={16} className="text-foreground" />
             <Text className="text-foreground">
               {t.workspaces.result.saveAsStrategy}
             </Text>
@@ -138,7 +134,7 @@ export default function WorkspaceResult({ initialWorkspace, onRevert }: Props) {
             className="flex-1 flex-row items-center justify-center gap-2"
             variant="outline"
           >
-            <Trash2 size={16} color={textColor} />
+            <Trash2 size={16} className="text-foreground" />
             <Text className="text-foreground">
               {t.workspaces.result.delete}
             </Text>
