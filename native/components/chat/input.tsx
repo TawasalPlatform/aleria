@@ -5,12 +5,11 @@ import { useHeaderHeight } from "@react-navigation/elements";
 import * as Haptics from "expo-haptics";
 import { ChevronRight, Mic, MicOff } from "lucide-react-native";
 import { RefObject, useContext, useState } from "react";
-import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import {
   Gesture,
   GestureDetector,
   GestureHandlerRootView,
-  ScrollView,
 } from "react-native-gesture-handler";
 import { Button } from "../ui/button";
 import { SpeechToTextContext } from "../voice";
@@ -69,8 +68,7 @@ export const ChatInput = ({
       className="my-2 flex w-full flex-row items-center gap-2 bg-none px-2"
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
-        {isConnected ? <Text>ws on</Text> : <Text>ws off</Text>}
-        <View className="my-2 flex w-full flex-row items-center gap-2 bg-none px-2">
+        <View className="flex w-full flex-row items-center gap-2 bg-none px-2">
           <Input
             value={inputValue}
             returnKeyType="send"
@@ -78,20 +76,22 @@ export const ChatInput = ({
             onSubmitEditing={() => handleSend(inputValue)}
             onChangeText={(value) => setInputValue(value)}
             placeholder="what do you want to share with me?"
-            className="focus:border-primary w-auto flex-1 rounded-full bg-transparent"
+            className="focus:border-primary native:h-10 h-4 w-auto flex-1 rounded-full bg-transparent"
           />
           {inputValue.length > 0 ? (
             <Button
+              size="icon"
               onPress={() => handleSend(inputValue)}
-              className="h-12 w-12 rounded-full"
+              className="h-10 w-10 rounded-full"
             >
               <ChevronRight stroke="#000" />
             </Button>
           ) : (
             <GestureDetector gesture={longPress}>
               <Button
+                size="icon"
                 className={cn(
-                  "h-12 w-12 rounded-full",
+                  "h-10 w-10 rounded-full",
                   recording && "bg-primary/50",
                 )}
               >
