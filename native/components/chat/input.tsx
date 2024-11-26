@@ -5,7 +5,7 @@ import { useHeaderHeight } from "@react-navigation/elements";
 import * as Haptics from "expo-haptics";
 import { ChevronRight, Mic, MicOff } from "lucide-react-native";
 import { useContext, useState } from "react";
-import { KeyboardAvoidingView, Platform, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
 import {
   Gesture,
   GestureDetector,
@@ -32,7 +32,7 @@ export const ChatInput = ({ chatId }: { chatId?: string }) => {
 
     const payload = {
       chatId,
-      model: "aleria_voice",
+      model: "aleria",
       content: value,
       role: "user",
     };
@@ -60,6 +60,7 @@ export const ChatInput = ({ chatId }: { chatId?: string }) => {
       className="my-2 flex w-full flex-row items-center gap-2 bg-none px-2"
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
+        {isConnected ? <Text>ws on</Text> : <Text>ws off</Text>}
         <View className="my-2 flex w-full flex-row items-center gap-2 bg-none px-2">
           <Input
             value={inputValue}

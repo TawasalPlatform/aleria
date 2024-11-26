@@ -84,7 +84,7 @@ const SpeechToTextProvider: FC<PropsWithChildren> = ({ children }) => {
 
         const payload = {
           chatId: null,
-          model: "aleria",
+          model: "aleria_voice",
           content: transcript.result,
           role: "user",
         };
