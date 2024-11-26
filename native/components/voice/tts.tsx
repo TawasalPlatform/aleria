@@ -29,6 +29,8 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
     { sound: Audio.Sound; id: string }[]
   >([]);
   const [current, setCurrent] = useState(0);
+  const [shouldStop, setStop] = useState<boolean>(false);
+
   let playingMessageId = useRef<string>("");
   let lastMessageId = useRef<string | null>(null);
   console.log(
@@ -53,9 +55,11 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
         const { messageId } = JSON.parse(event.data);
         if (messageId !== playingMessageId.current) {
           console.log("got new message id, resetting promises and current");
+          setStop(true);
           setPromises([]);
           setCurrent(0);
           playingMessageId.current = messageId;
+          setStop(false);
         }
       } else if (typeof event.data === "object") {
         if (lastMessageId.current === playingMessageId.current) {
@@ -96,6 +100,16 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
         if (isCancelled) return;
 
         const queuedSound = promises[i];
+
+        if (shouldStop) {
+          await queuedSound?.sound.unloadAsync();
+          await queuedSound?.sound.setStatusAsync({
+            shouldPlay: false,
+            positionMillis: 0,
+          });
+          await queuedSound?.sound.stopAsync();
+        }
+
         await queuedSound.sound.playAsync();
 
         await new Promise<void>((resolve) => {
@@ -120,7 +134,7 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
     return () => {
       isCancelled = true;
     };
-  }, [promises, current, socket]);
+  }, [promises, current, socket, shouldStop]);
 
   return (
     <TextToSpeechContext.Provider
