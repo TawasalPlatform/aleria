@@ -1,3 +1,4 @@
+import { ZodError } from "zod";
 import { setSession } from ".";
 import { api } from "../hono-client";
 
@@ -6,8 +7,19 @@ export const signIn = async (email: string, password: string) => {
 
   if (res.status === 200) {
     const session = await res.json();
+    console.log(session);
     setSession(session);
     return session;
+  } else {
+    const result = await res.json();
+    console.log("throwing bad results", { result });
+    const error = result.error;
+    if (typeof error === "string") {
+      throw new Error(error);
+    } else if ("issues" in error) {
+      const zodError = error as ZodError;
+      throw new Error(zodError.issues.map((i) => i.message).join("\n"));
+    }
   }
 };
 export const signOut = () => {

@@ -16,7 +16,11 @@
       "bundleIdentifier": "cloud.aleria.aleria",
       "supportsTablet": true,
       "entitlements": {
-        "aps-environment": "development"
+        "aps-environment": "development",
+        "keychain-access-groups": [
+          "82R26AQ33T.*",
+          "$(AppIdentifierPrefix)cloud.aleria.aleria"
+        ]
       },
       "config": {
         "usesNonExemptEncryption": false
@@ -46,6 +50,13 @@
         "expo-av",
         {
           "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone."
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": false,
+          "faceIDPermission": "Allow $(PRODUCT_NAME) to access your Face ID biometric data."
         }
       ]
     ],

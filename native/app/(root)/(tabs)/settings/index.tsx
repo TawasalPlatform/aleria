@@ -9,6 +9,7 @@ import { useColorScheme } from "@/lib/useColorScheme";
 import { router } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 import { View } from "react-native";
+import DeviceInfo from "react-native-device-info";
 
 export default function HomeScreen() {
   const session = getSession();
@@ -82,8 +83,13 @@ const DebugInfo = () => {
       <>
         <Text>
           Environment: {getEnvironment()}
+          {"\n\n"}
+          Version: {DeviceInfo.getVersion()}
           {"\n"}
+          Build Number: {DeviceInfo.getBuildNumber()}
           {"\n"}
+          Installer: {DeviceInfo.getInstallerPackageNameSync()}
+          {"\n\n"}
           www: {urls().www}
           {"\n"}
           ws: {urls().ws}
