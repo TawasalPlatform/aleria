@@ -2,6 +2,7 @@ import {
   addChatDocs,
   attendees,
   docsToChats,
+  EventInsert,
   eventsToAttendees,
   usersToChats,
   type Event,
@@ -52,7 +53,10 @@ export async function getCalendarEvent(eventId: string) {
   })) as ExtendedEvent;
 }
 
-export async function createCalendarEvent(userId: string, params: Event) {
+export async function createCalendarEvent(
+  userId: string,
+  params: Omit<EventInsert, "calendarId" | "chatId">,
+) {
   const calendar = await getCalendarWithEvents(userId);
 
   const id = nanoid(7);
