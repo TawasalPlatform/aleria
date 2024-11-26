@@ -4,17 +4,24 @@ import { useSocket } from "@/socket/client";
 import { useHeaderHeight } from "@react-navigation/elements";
 import * as Haptics from "expo-haptics";
 import { ChevronRight, Mic, MicOff } from "lucide-react-native";
-import { useContext, useState } from "react";
+import { RefObject, useContext, useState } from "react";
 import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
 import {
   Gesture,
   GestureDetector,
   GestureHandlerRootView,
+  ScrollView,
 } from "react-native-gesture-handler";
 import { Button } from "../ui/button";
 import { SpeechToTextContext } from "../voice";
 
-export const ChatInput = ({ chatId }: { chatId?: string }) => {
+export const ChatInput = ({
+  chatId,
+  scrollViewRef,
+}: {
+  chatId?: string;
+  scrollViewRef: RefObject<ScrollView>;
+}) => {
   const headerHeight = useHeaderHeight();
   const { isConnected, socket } = useSocket();
   const [inputValue, setInputValue] = useState("");
@@ -36,7 +43,9 @@ export const ChatInput = ({ chatId }: { chatId?: string }) => {
       content: value,
       role: "user",
     };
-
+    if (scrollViewRef.current) {
+      scrollViewRef.current.scrollToEnd({ animated: false });
+    }
     socket?.emit("message_send", payload);
     setInputValue("");
   };

@@ -153,7 +153,9 @@ export const Chat = ({
         onScroll={handleScroll}
         onContentSizeChange={() => {
           if (atBottom) {
-            scrollViewRef.current.scrollToEnd({ animated: false });
+            if (scrollViewRef.current) {
+              scrollViewRef.current.scrollToEnd({ animated: false });
+            }
           }
         }}
       >
@@ -173,7 +175,7 @@ export const Chat = ({
             })}
         </View>
       </ScrollView>
-      <ChatInput chatId={chatId} />
+      <ChatInput scrollViewRef={scrollViewRef} chatId={chatId} />
     </>
   );
 };
