@@ -2,6 +2,7 @@ import { AiMessage } from "@/components/chat/ai-message";
 import { ChatInput } from "@/components/chat/input";
 import { Message } from "@/components/chat/message";
 import { Text } from "@/components/ui/text";
+import { getSession } from "@/lib/session";
 import { useSocket, useSocketOn } from "@/socket/client";
 import { ExtendedMessage } from "@aleria/db";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -134,6 +135,8 @@ export const Chat = ({
   initialMessages: ExtendedMessage[];
   feed?: boolean;
 }) => {
+  const session = getSession();
+
   const scrollViewRef = useRef<ScrollView>(null);
   const { messages } = useChat({ chatId, initialMessages, feed });
   const [atBottom, setAtBottom] = useState(true);
@@ -170,7 +173,18 @@ export const Chat = ({
               if (item.role === "assistant") {
                 return <AiMessage key={i} messages={messages} message={item} />;
               } else {
-                return <Message key={i} messages={messages} message={item} />;
+                const isCollab =
+                  !!item.user?.email && session?.user.email !== item.user.email;
+
+                return (
+                  <Message
+                    key={i}
+                    messages={messages}
+                    message={item}
+                    isCollab={isCollab}
+                    user={item?.user}
+                  />
+                );
               }
             })}
         </View>

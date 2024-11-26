@@ -1,10 +1,12 @@
 import { float32ToWav, saveWavToFile } from "@/components/voice/utils";
 import { urls } from "@/lib/env";
 import { Audio } from "expo-av";
+import { useFocusEffect } from "expo-router";
 import React, {
   FC,
   PropsWithChildren,
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -26,7 +28,7 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
   const [promises, setPromises] = useState<Audio.Sound[]>([]);
   const [current, setCurrent] = useState(0);
 
-  useEffect(() => {
+  const subscribe = useCallback(() => {
     const url = urls().tts;
 
     const socket = new WebSocket(`${url}/audio`);
@@ -58,6 +60,8 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
       socket.onmessage = null;
     };
   }, []);
+
+  useFocusEffect(subscribe);
 
   useEffect(() => {
     let isCancelled = false;
