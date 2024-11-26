@@ -79,7 +79,7 @@ export const useChat = ({
   const { socket } = useSocket();
   const [messages, setMessages] = useState(initialMessages);
   const [isStreaming, setStreaming] = useState<boolean>(false);
-  const { lastStreamedMessage } = useTextToSpeech();
+  const { lastMessageId } = useTextToSpeech();
 
   useEffect(() => {
     setMessages(initialMessages);
@@ -93,7 +93,7 @@ export const useChat = ({
   useSocketOn(
     "message_new",
     (message) => {
-      lastStreamedMessage.current = message.id;
+      lastMessageId.current = message.id;
       if (message.chatId === chatId || (feed && message.chatId === null)) {
         const messageToUpdateIndex = messages.findIndex(
           (msg) => msg.id === message.id,

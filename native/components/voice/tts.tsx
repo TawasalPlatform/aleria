@@ -17,7 +17,7 @@ import React, {
 interface TTS {
   socket: WebSocket | undefined;
   isConnected: boolean;
-  lastStreamedMessage: MutableRefObject<string | null>;
+  lastMessageId: MutableRefObject<string | null>;
 }
 
 export const TextToSpeechContext = createContext<TTS>({} as TTS);
@@ -30,12 +30,12 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
   >([]);
   const [current, setCurrent] = useState(0);
   let playingMessageId = useRef<string>("");
-  let lastStreamedMessage = useRef<string | null>(null);
-
-  useEffect(() => {
-    setPromises([]);
-    setCurrent(0);
-  }, [lastStreamedMessage]);
+  let lastMessageId = useRef<string | null>(null);
+  console.log(
+    "sounds: ",
+    promises.map((promise) => promise.id),
+  );
+  console.log("current: ", current);
 
   const subscribe = useCallback(() => {
     const url = urls().tts;
@@ -51,28 +51,24 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
     socket.onmessage = async (event) => {
       if (typeof event.data === "string") {
         const { messageId } = JSON.parse(event.data);
-        playingMessageId.current = messageId;
+        if (messageId !== playingMessageId.current) {
+          console.log("got new message id, resetting promises and current");
+          setPromises([]);
+          setCurrent(0);
+          playingMessageId.current = messageId;
+        }
       } else if (typeof event.data === "object") {
-        console.log(
-          "id of last message sent to back: ",
-          lastStreamedMessage.current,
-        );
-        console.log("id from back: ", playingMessageId.current);
-        if (lastStreamedMessage.current === playingMessageId.current) {
+        if (lastMessageId.current === playingMessageId.current) {
+          console.log("new audio chunk from back: ", playingMessageId.current);
           const float32Array = new Float32Array(event.data);
           const wav = float32ToWav(float32Array);
           const path = await saveWavToFile(wav);
           const { sound } = await Audio.Sound.createAsync({ uri: path });
+
           setPromises((oldPromises) => [
             ...oldPromises,
             { sound, id: playingMessageId.current },
           ]);
-        }
-        if (lastStreamedMessage.current !== playingMessageId.current) {
-          const filteredSounds = promises.filter(
-            (promise) => promise.id === playingMessageId.current,
-          );
-          setPromises(filteredSounds);
         }
       }
     };
@@ -128,7 +124,7 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
 
   return (
     <TextToSpeechContext.Provider
-      value={{ socket, lastStreamedMessage, isConnected }}
+      value={{ socket, lastMessageId, isConnected }}
     >
       {children}
     </TextToSpeechContext.Provider>

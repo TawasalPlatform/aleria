@@ -22,16 +22,11 @@ export const ChatInput = ({
   scrollViewRef: RefObject<ScrollView>;
 }) => {
   const headerHeight = useHeaderHeight();
-  const { isConnected, socket } = useSocket();
+  const { socket } = useSocket();
   const [inputValue, setInputValue] = useState("");
 
-  const {
-    startRecording,
-    recognizedText,
-    recording,
-    isTranscribing,
-    stopRecording,
-  } = useContext(SpeechToTextContext);
+  const { startRecording, recording, stopRecording } =
+    useContext(SpeechToTextContext);
 
   const handleSend = (value: string) => {
     if (!inputValue.trim()) return;
