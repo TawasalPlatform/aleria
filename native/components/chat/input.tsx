@@ -1,6 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useSocket } from "@/socket/client";
+import { useHeaderHeight } from "@react-navigation/elements";
 import * as Haptics from "expo-haptics";
 import { ChevronRight, Mic, MicOff } from "lucide-react-native";
 import { useContext, useState } from "react";
@@ -14,6 +15,7 @@ import { Button } from "../ui/button";
 import { SpeechToTextContext } from "../voice";
 
 export const ChatInput = ({ chatId }: { chatId?: string }) => {
+  const headerHeight = useHeaderHeight();
   const { isConnected, socket } = useSocket();
   const [inputValue, setInputValue] = useState("");
 
@@ -54,7 +56,7 @@ export const ChatInput = ({ chatId }: { chatId?: string }) => {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={70}
+      keyboardVerticalOffset={headerHeight + 70}
       className="my-2 flex w-full flex-row items-center gap-2 bg-none px-2"
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
