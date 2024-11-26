@@ -39,6 +39,33 @@ export async function uploadObjectFile({
   file: File;
 }) {
   const { Client } = await import("minio");
+  const { Readable } = await import("node:stream");
+
+  const minio = new Client({
+    endPoint: process.env.MINIO_ENDPOINT_URL ?? "localhost",
+    port: parseInt(process.env.MINIO_ENDPOINT_PORT!) || 9000,
+    useSSL: process.env.NODE_ENV === "development" ? false : false,
+    accessKey: process.env.MINIO_ACCESS_KEY!,
+    secretKey: process.env.MINIO_SECRET_KEY!,
+  });
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+
+  return await minio.putObject(bucket, filePath, buffer, buffer.length, {
+    "Content-Type": file.type || "application/octet-stream",
+  });
+}
+
+export async function uploadObjectStream({
+  bucket,
+  filePath,
+  file,
+}: {
+  bucket: string;
+  filePath: string;
+  file: File;
+}) {
+  const { Client } = await import("minio");
   const { Readable } = await import("stream");
 
   const minio = new Client({
