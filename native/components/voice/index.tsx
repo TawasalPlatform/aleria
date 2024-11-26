@@ -39,9 +39,10 @@ const getTranscript = async (fileUri: string, context?: string) => {
     name: "audio.wav",
   });
 
-  if (context) {
-    formData.append("context", context);
-  }
+  formData.append(
+    "request",
+    JSON.stringify({ initial_prompt: "your name is aleria" }),
+  );
 
   try {
     return await fetch(
