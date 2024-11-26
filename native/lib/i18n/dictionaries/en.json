@@ -44,19 +44,32 @@
     "logout": "logout"
   },
   "workspaces": {
+    "plan": {
+      "plan": "Plan",
+      "addStep": "add step"
+    },
     "create": {
       "slogan": "what will we build today?",
       "withStrategy": "with strategy...",
       "button": "let's build",
       "goToPlan": "go to plan",
       "sourcesMessage": "add sources by drag and drop",
-      "sourcesTitle": "sources"
+      "sourcesTitle": "sources",
+      "upload": "upload files"
     },
     "sources": {
       "dragTitle": "drag sources here to add to context",
       "selectedTitle": "selected sources that can be used in context",
       "selected": "selected",
-      "sources": "sources"
+      "sources": "sources",
+      "reorder": "drag and drop sources to reorder"
+    },
+    "result": {
+      "copyPublicLink": "copy public link",
+      "copyResult": "copy result",
+      "revert": "revert",
+      "saveAsStrategy": "save as strategy",
+      "delete": "delete workspace"
     }
   },
   "dataroom": {

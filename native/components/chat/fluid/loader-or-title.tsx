@@ -1,8 +1,8 @@
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
-import { Check, ChevronRight, Loader2, LucideProps } from "lucide-react-native";
+import { Check, ChevronRight, LucideProps } from "lucide-react-native";
 import { ForwardRefExoticComponent, ReactNode } from "react";
-import { View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 
 type Props = {
   isLoading?: boolean;
@@ -51,7 +51,7 @@ export function LoaderOrTitle({
   if (!error && isLoading) {
     return (
       <View className={className}>
-        <Loader2 size={20} className="shrink-0 animate-spin text-orange-500" />
+        <ActivityIndicator size={20} className="shrink-0 text-orange-500" />
         <Text className={textClassName}>{loadingTitle}</Text>
       </View>
     );

@@ -59,17 +59,7 @@ export default function RootLayout() {
 
         <Stack.Screen
           name="workspaces/create"
-          options={{
-            presentation: "modal",
-            headerTitle: "create workspace",
-            headerLeft: () => (
-              <TouchableOpacity onPress={() => router.back()}>
-                <Text className="text-primary">
-                  {t.calendar.navigation.close}
-                </Text>
-              </TouchableOpacity>
-            ),
-          }}
+          options={{ headerShown: false, presentation: "modal" }}
         />
 
         <Stack.Screen
@@ -107,21 +97,6 @@ export default function RootLayout() {
           options={{
             presentation: "modal",
             headerTitle: "workspace",
-            headerLeft: () => (
-              <TouchableOpacity onPress={() => router.back()}>
-                <Text className="text-primary">
-                  {t.calendar.navigation.close}
-                </Text>
-              </TouchableOpacity>
-            ),
-          }}
-        />
-
-        <Stack.Screen
-          name="workspaces/[id]/sources"
-          options={{
-            presentation: "modal",
-            headerTitle: "add sources",
             headerLeft: () => (
               <TouchableOpacity onPress={() => router.back()}>
                 <Text className="text-primary">

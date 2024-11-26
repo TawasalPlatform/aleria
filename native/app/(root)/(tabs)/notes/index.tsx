@@ -7,26 +7,15 @@ import {
 } from "@/app/chats/actions";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";
 import { Text } from "@/components/ui/text";
 import { Colors } from "@/constants/Colors";
 import { Chat } from "@aleria/db";
 import { Link, router } from "expo-router";
 import { groupBy } from "lodash";
-import { Check, Pen, Plus, Star, StarOff, X } from "lucide-react-native";
-import { useEffect, useRef, useState } from "react";
-import {
-  Animated,
-  FlatList,
-  SafeAreaView,
-  TouchableOpacity,
-  useColorScheme,
-  View,
-} from "react-native";
-import {
-  GestureHandlerRootView,
-  Swipeable,
-} from "react-native-gesture-handler";
+import { Pen, Plus, Star, StarOff, X } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { FlatList, SafeAreaView, useColorScheme, View } from "react-native";
 
 function useGroupByDateTitle(chats: Chat[]) {
   return groupBy(chats, (chat) => {
@@ -38,121 +27,6 @@ function useGroupByDateTitle(chats: Chat[]) {
     });
   });
 }
-
-const SwipeableListItem: React.FC<{
-  chat: Chat;
-  isShared: boolean;
-  isActive: boolean;
-  onDeleteChat: (chatId: string) => Promise<void>;
-  onUpdateName: (chatId: string, name: string) => Promise<void>;
-  onPin: (chatId: string) => Promise<void>;
-}> = ({ chat, isShared, isActive, onDeleteChat, onUpdateName, onPin }) => {
-  const [edit, setEdit] = useState(false);
-  const [name, setName] = useState(chat.name);
-  const swipeableRef = useRef<Swipeable>(null);
-
-  const handleEdit = () => {
-    setEdit(true);
-    swipeableRef.current?.close();
-  };
-
-  const handlePin = () => {
-    onPin(chat.id);
-    swipeableRef.current?.close();
-  };
-
-  const handleDelete = () => {
-    onDeleteChat(chat.id);
-    swipeableRef.current?.close();
-  };
-
-  const renderRightActions = (
-    progress: Animated.AnimatedInterpolation<number>,
-    dragX: Animated.AnimatedInterpolation<number>,
-  ) => {
-    const scale = dragX.interpolate({
-      inputRange: [-100, 0],
-      outputRange: [1, 0],
-      extrapolate: "clamp",
-    });
-
-    return (
-      <View className="flex flex-row">
-        <TouchableOpacity
-          onPress={handleEdit}
-          className="justify-center bg-blue-500 px-4"
-        >
-          <Animated.View style={{ transform: [{ scale }] }}>
-            <Pen color="white" size={18} />
-          </Animated.View>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={handlePin}
-          className="justify-center bg-yellow-500 px-4"
-        >
-          <Animated.View style={{ transform: [{ scale }] }}>
-            {chat.isPinned ? (
-              <StarOff color="white" size={18} />
-            ) : (
-              <Star color="white" size={18} />
-            )}
-          </Animated.View>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={handleDelete}
-          className="justify-center bg-red-500 px-4"
-        >
-          <Animated.View style={{ transform: [{ scale }] }}>
-            <X color="white" size={18} />
-          </Animated.View>
-        </TouchableOpacity>
-      </View>
-    );
-  };
-
-  async function handleUpdateName() {
-    await onUpdateName(chat.id, name as string);
-    setEdit(false);
-  }
-
-  return (
-    <GestureHandlerRootView>
-      <Swipeable
-        ref={swipeableRef}
-        renderRightActions={renderRightActions}
-        rightThreshold={40}
-        friction={2}
-      >
-        <View className="bg-background">
-          {edit ? (
-            <View className="flex flex-row items-center gap-2">
-              <Input
-                value={name as string}
-                onChangeText={setName}
-                autoFocus
-                className="bg-muted/50 flex-1 rounded-md border-0 px-0 text-lg"
-              />
-              <Button size="icon" variant="ghost" onPress={handleUpdateName}>
-                <Check size={18} stroke="#9999A1" />
-              </Button>
-            </View>
-          ) : (
-            <View className="flex max-h-12 w-full flex-row justify-between py-2">
-              <Link
-                href={`/notes/${chat.id}`}
-                className="text-foreground flex-1 text-lg"
-              >
-                {chat.name}
-              </Link>
-            </View>
-          )}
-        </View>
-      </Swipeable>
-    </GestureHandlerRootView>
-  );
-};
 
 function ChatList({
   chats,
@@ -173,6 +47,8 @@ function ChatList({
     chats?.filter(({ isPinned }) => !isPinned),
   );
   const pinned = chats?.filter(({ isPinned }) => !!isPinned);
+
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   return (
     <>
@@ -214,17 +90,65 @@ function ChatList({
                   </Text>
                 )}
               </View>
-              {chats.map((chat) => (
-                <SwipeableListItem
-                  key={chat.id}
-                  chat={chat}
-                  isShared={true}
-                  isActive={false}
-                  onDeleteChat={onDeleteChat}
-                  onUpdateName={onUpdateName}
-                  onPin={onPin}
-                />
-              ))}
+              {chats.map((chat) => {
+                const handleEdit = () => {
+                  setEditingId(chat.id);
+                };
+
+                const handlePin = () => {
+                  onPin(chat.id);
+                };
+
+                const handleDelete = () => {
+                  onDeleteChat(chat.id);
+                };
+
+                const actions: SwipeAction[] = [
+                  {
+                    icon: <Pen color="white" size={18} />,
+                    backgroundColor: "#3B82F6",
+                    onPress: handleEdit,
+                  },
+                  {
+                    icon: chat.isPinned ? (
+                      <StarOff color="white" size={18} />
+                    ) : (
+                      <Star color="white" size={18} />
+                    ),
+                    backgroundColor: "#EAB308",
+                    onPress: handlePin,
+                  },
+                  {
+                    icon: <X color="white" size={18} />,
+                    backgroundColor: "#EF4444",
+                    onPress: handleDelete,
+                  },
+                ];
+
+                return (
+                  <SwipeableListItem
+                    key={chat.id}
+                    id={chat.id}
+                    content={
+                      <Link
+                        href={`/notes/${chat.id}`}
+                        className="text-foreground mt-[2] line-clamp-1 flex-1 text-ellipsis text-lg"
+                      >
+                        {chat.name}
+                      </Link>
+                    }
+                    actions={actions}
+                    isEditable
+                    initialValue={chat.name as string}
+                    onUpdate={async (id, value) => {
+                      await onUpdateName(id, value);
+                      setEditingId(null);
+                    }}
+                    isEditing={editingId === chat.id}
+                    onEditStart={() => setEditingId(chat.id)}
+                  />
+                );
+              })}
             </View>
           );
         }}

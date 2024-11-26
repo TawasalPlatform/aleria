@@ -5,15 +5,15 @@ import {
 } from "@/app/workspaces/actions";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";
 import { Text } from "@/components/ui/text";
 import { Colors } from "@/constants/Colors";
-import { cn } from "@/lib/utils";
+import { useTranslations } from "@/lib/i18n/provider";
 import { useSocketOn } from "@/socket/client";
 import { Workspace } from "@aleria/db";
 import { Href, Link, router } from "expo-router";
 import { groupBy } from "lodash";
-import { Check, GemIcon, Pen, Plus, X } from "lucide-react-native";
+import { GemIcon, Plus, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { FlatList, SafeAreaView, useColorScheme, View } from "react-native";
 
@@ -28,99 +28,19 @@ function useGroupByDateTitle(workspaces: Workspace[]) {
   });
 }
 
-function Item({
-  workspace,
-  onDeleteWorkspace,
-  onUpdateName,
-  onMakeStrategy,
-}: {
-  workspace: Workspace;
-  onDeleteWorkspace: (id: string) => Promise<void>;
-  onUpdateName: (id: string, name: string) => Promise<void>;
-  onMakeStrategy: (id: string) => Promise<void>;
-}) {
-  const [edit, setEdit] = useState(false);
-  const [name, setName] = useState(workspace.name!);
-  const colorScheme = useColorScheme();
-
-  async function handleUpdateName() {
-    if (workspace.id) {
-      await onUpdateName(workspace.id, name!);
-      setEdit(false);
-    }
-  }
-
-  return (
-    <View
-      key={workspace.id}
-      className={cn("group flex justify-between rounded-md")}
-    >
-      {edit ? (
-        <View className="flex flex-row items-center gap-2">
-          <Input
-            value={name}
-            onChangeText={setName}
-            autoFocus
-            className="bg-muted/50 flex-1 rounded-md border-0 border-transparent px-0 text-lg leading-[1] ring-0 focus:border-transparent focus:ring-0"
-          />
-          <Button size="icon" variant="ghost" onPress={handleUpdateName}>
-            <Check size={18} stroke="#9999A1" />
-          </Button>
-        </View>
-      ) : (
-        <View className="flex max-h-12 w-full flex-row justify-between py-2 pt-[9]">
-          <Link
-            push
-            href={`/workspaces/${workspace.id}` as Href<string | object>}
-            className="text-foreground flex-1 text-lg"
-          >
-            {workspace.name}
-          </Link>
-          <View className="text-muted-foreground/50 flex flex-row items-center gap-2">
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-7 w-7"
-              onPress={() => setEdit(true)}
-            >
-              <Pen stroke="#9999A1" size={18} />
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-7 w-7"
-              onPress={() => workspace.id && onMakeStrategy(workspace.id)}
-            >
-              <GemIcon stroke="#9999A1" size={18} />
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-9 w-9"
-              onPress={() => workspace.id && onDeleteWorkspace(workspace.id)}
-            >
-              <X stroke="#9999A1" size={18} />
-            </Button>
-          </View>
-        </View>
-      )}
-    </View>
-  );
-}
-
 function WorkspaceList({
   workspaces,
   onCreateWorkspace,
   onDeleteWorkspace,
-  onUpdateName,
   onMakeStrategy,
 }: {
   workspaces: Workspace[];
   onCreateWorkspace: () => Promise<void>;
   onDeleteWorkspace: (id: string) => Promise<void>;
-  onUpdateName: (id: string, name: string) => Promise<void>;
   onMakeStrategy: (id: string) => Promise<void>;
 }) {
+  const t = useTranslations();
+
   const colorScheme = useColorScheme();
   const groupedWorkspaces = useGroupByDateTitle(workspaces);
 
@@ -130,7 +50,7 @@ function WorkspaceList({
         <HeaderTitle
           paths={[
             {
-              title: "workspaces",
+              title: t.menu.workspaces,
             },
           ]}
         />
@@ -150,22 +70,49 @@ function WorkspaceList({
         renderItem={({ item: [key, workspaces] }) => {
           return (
             <View className="mb-7">
-              <Text className="text-muted-foreground mb-1 px-1 text-lg font-semibold">
+              <Text className="text-muted-foreground text-lg font-semibold">
                 {key}
               </Text>
-              {workspaces.map((workspace) => (
-                <Item
-                  key={workspace.id}
-                  workspace={workspace}
-                  onDeleteWorkspace={onDeleteWorkspace}
-                  onUpdateName={onUpdateName}
-                  onMakeStrategy={onMakeStrategy}
-                />
-              ))}
+              {workspaces.map((workspace) => {
+                const actions: SwipeAction[] = [
+                  {
+                    icon: <GemIcon color="white" size={18} />,
+                    backgroundColor: "#EAB308",
+                    onPress: () => workspace.id && onMakeStrategy(workspace.id),
+                  },
+                  {
+                    icon: <X color="white" size={18} />,
+                    backgroundColor: "#EF4444",
+                    onPress: () =>
+                      workspace.id && onDeleteWorkspace(workspace.id),
+                  },
+                ];
+
+                return (
+                  <SwipeableListItem
+                    key={workspace.id}
+                    id={workspace.id!}
+                    content={
+                      <Link
+                        push
+                        href={
+                          `/workspaces/${workspace.id}` as Href<string | object>
+                        }
+                        className="text-foreground mt-[2] line-clamp-1 flex-1 text-ellipsis text-lg"
+                      >
+                        {workspace.name}
+                      </Link>
+                    }
+                    actions={actions}
+                    isEditable
+                    initialValue={workspace.name!}
+                  />
+                );
+              })}
             </View>
           );
         }}
-        contentContainerClassName="px-4"
+        contentContainerClassName="px-3"
       />
     </>
   );
@@ -185,18 +132,15 @@ export default function HomeScreen() {
     setWorkspaces(await getWorkspaces());
   });
 
+  useSocketOn("workspace_deleted", async () => {
+    setWorkspaces(await getWorkspaces());
+  });
+
   const handleDeleteWorkspace = async (id: string) => {
     await deleteWorkspace(id);
     setWorkspaces((current) =>
       current?.filter((workspace) => workspace.id !== id),
     );
-  };
-
-  const handleUpdateName = async (id: string, newName: string) => {
-    setWorkspaces((current) => {
-      if (!current) return current;
-      return current.map((w) => (w.id === id ? { ...w, name: newName } : w));
-    });
   };
 
   const handleMakeStrategy = async (id: string) => {
@@ -221,7 +165,6 @@ export default function HomeScreen() {
             workspaces={workspaces}
             onCreateWorkspace={handleCreateWorkspace}
             onDeleteWorkspace={handleDeleteWorkspace}
-            onUpdateName={handleUpdateName}
             onMakeStrategy={handleMakeStrategy}
           />
         )}

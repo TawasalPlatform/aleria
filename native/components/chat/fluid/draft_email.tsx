@@ -1,11 +1,11 @@
-import { Check, ChevronRight, Loader2 } from "lucide-react-native";
+import { Check, ChevronRight } from "lucide-react-native";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Text } from "@/components/ui/text";
 import { useTranslations } from "@/lib/i18n/provider";
-import { View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import Markdown from "react-native-markdown-display";
 import { rules } from "../markdown";
 
@@ -59,7 +59,7 @@ const DraftEmail = ({
         </View>
         <View className="text-muted-foreground ms-auto text-right">
           <Text className="text-xs">
-            {!result && <Loader2 size={16} className="animate-spin" />}
+            {!result && <ActivityIndicator color="#11181C" />}
             {result && !result?.isSent ? (
               <Button
                 size="sm"

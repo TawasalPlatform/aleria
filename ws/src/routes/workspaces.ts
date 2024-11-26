@@ -64,8 +64,13 @@ export const workspaces = new Hono()
     return c.json({ workspace }, 201);
   })
   .delete("/:workspaceId", async (c) => {
+    const user = c.var.user;
     const id = c.req.param("workspaceId");
+
     await deleteWorkspace(id);
+
+    io.to(`user-${user.id}`).emit("workspace_deleted", { userId: user.id });
+
     return c.json({ message: "Workspace deleted" }, 200);
   })
   .post("/:workspaceId/steps", async (c) => {

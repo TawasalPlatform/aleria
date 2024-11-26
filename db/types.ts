@@ -296,11 +296,14 @@ export interface ServerToClientEvents {
     workspaceId: string;
     acc: string;
   }) => void;
+
   workspace_revert: (payload: {
     workspaceId: string;
     stepId: string;
     messageId: string;
   }) => Promise<void>;
+
+  workspace_deleted: (payload: { userId: string }) => Promise<void>;
 
   stop_stream: () => void;
 
@@ -455,6 +458,8 @@ export interface ClientToServerEvents {
     stepId: string;
     messageId: string;
   }) => Promise<void>;
+
+  workspace_deleted: (payload: { userId: string }) => Promise<void>;
 
   generate_book_block: ({
     chatId,

@@ -1,6 +1,7 @@
+import { getChat } from "@/app/chats/actions";
 import { get } from "@/app/messages/actions";
 import { Chat } from "@/components/chat";
-import { Message } from "@aleria/db";
+import { Chat as ChatType, Message } from "@aleria/db";
 import { PortalHost } from "@rn-primitives/portal";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -10,12 +11,14 @@ import { FullWindowOverlay } from "react-native-screens";
 const CUSTOM_PORTAL_HOST_NAME = "notes-chat";
 
 export default function HomeScreen() {
-  const { id } = useLocalSearchParams();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const [messages, setMessages] = useState<Message[]>([]);
+  const [chat, setChat] = useState<ChatType | undefined>();
 
   useEffect(() => {
     async function load() {
-      setMessages(await get({ chatId: id as string }));
+      setMessages(await get({ chatId: id }));
+      setChat(await getChat(id));
     }
 
     load();
@@ -24,7 +27,10 @@ export default function HomeScreen() {
   return (
     <SafeAreaView className="h-full" edges={["bottom"]}>
       <Stack.Screen
-        options={{ headerTitle: `${id}`, headerBackTitle: "notes" }}
+        options={{
+          headerTitle: chat?.name as string,
+          headerBackTitle: "notes",
+        }}
       />
 
       <Chat chatId={id as string} initialMessages={messages} />

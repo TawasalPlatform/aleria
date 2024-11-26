@@ -70,24 +70,24 @@ export function StepCollapsible({
   };
 
   return (
-    <View className="flex-col px-3">
+    <View className="flex-col">
       <TouchableOpacity
         onPress={toggleCollapsible}
-        className="bg-background/50 flex w-full flex-row items-center justify-between gap-4 rounded-md"
+        className="bg-background/50 flex w-full flex-row items-center justify-between gap-4"
       >
         <View className="flex flex-1 flex-row items-center">
-          <Text className="text-foreground mr-2 text-base">{index + 1}.</Text>
+          <Text className="text-foreground mr-2 text-lg">{index + 1}.</Text>
 
           {isEditing ? (
             <Input
               value={stepName}
               onChangeText={setStepName}
-              className="bg-background flex-1 px-2 py-1 text-base"
+              className="bg-background flex-1 px-2 py-1 text-lg"
               autoFocus
               placeholder="step name"
             />
           ) : (
-            <Text className="text-foreground text-base" numberOfLines={1}>
+            <Text className="text-foreground text-lg" numberOfLines={1}>
               {stepName}
             </Text>
           )}
@@ -156,17 +156,15 @@ export function StepCollapsible({
       </TouchableOpacity>
 
       <Animated.View style={[animatedStyle]}>
-        <View className="mt-2 h-full px-2">
-          <Input
-            value={stepDetails}
-            onChangeText={setStepDetails}
-            multiline
-            numberOfLines={4}
-            editable={isEditing}
-            className="bg-background flex !h-20 rounded-md p-2 text-sm"
-            placeholder="step details..."
-          />
-        </View>
+        <Input
+          value={stepDetails}
+          onChangeText={setStepDetails}
+          multiline
+          numberOfLines={6}
+          editable={isEditing}
+          className="bg-background flex !h-20 rounded-md p-2 text-lg"
+          placeholder="step details"
+        />
       </Animated.View>
     </View>
   );

@@ -14,7 +14,7 @@ import { useTranslations } from "@/lib/i18n/provider";
 import { getSession } from "@/lib/session";
 import { Chat as ChatType, Message } from "@aleria/db";
 import { format, formatDistanceToNowStrict } from "date-fns";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { UserPlus2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { useColorScheme, View } from "react-native";
@@ -61,6 +61,12 @@ export default function EventModal() {
 
   return (
     <SafeAreaView className="h-full" edges={["bottom"]}>
+      <Stack.Screen
+        options={{
+          headerTitle: chat?.name as string,
+          headerBackTitle: "dataroom",
+        }}
+      />
       {event && session?.user.id && (
         <View className="flex-1">
           <View className="border-border/50 mt-2 flex w-full flex-row items-center justify-between gap-4 border-b px-2 pb-4">
@@ -74,16 +80,11 @@ export default function EventModal() {
               />
               {event && (
                 <Text className="text-muted-foreground text-sm font-normal">
-                  <Text>{format(new Date(event.startAt), "HH:mm")}</Text>
-                  <Text> </Text>
-                  <Text>{t.to} </Text>
-                  <Text>{format(new Date(event.endAt), "HH:mm")}</Text>
-                  <Text>, </Text>
-                  <Text>
-                    {formatDistanceToNowStrict(new Date(event.startAt), {
-                      addSuffix: true,
-                    })}
-                  </Text>
+                  {format(new Date(event.startAt), "HH:mm")} {t.to}{" "}
+                  {format(new Date(event.endAt), "HH:mm")},{" "}
+                  {formatDistanceToNowStrict(new Date(event.startAt), {
+                    addSuffix: true,
+                  })}
                 </Text>
               )}
             </View>

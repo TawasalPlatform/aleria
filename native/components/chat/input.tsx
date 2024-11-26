@@ -82,9 +82,9 @@ export const ChatInput = ({
             <Button
               size="icon"
               onPress={() => handleSend(inputValue)}
-              className="h-10 w-10 rounded-full"
+              className="h-12 w-12 rounded-full text-center"
             >
-              <ChevronRight stroke="#000" />
+              <ChevronRight stroke="#000" size={20} />
             </Button>
           ) : (
             <GestureDetector gesture={longPress}>
@@ -95,7 +95,11 @@ export const ChatInput = ({
                   recording && "bg-primary/50",
                 )}
               >
-                {recording ? <MicOff stroke="#000" /> : <Mic stroke="#000" />}
+                {recording ? (
+                  <MicOff stroke="#052E16" size={20} />
+                ) : (
+                  <Mic stroke="#052E16" size={20} />
+                )}
               </Button>
             </GestureDetector>
           )}
