@@ -266,10 +266,11 @@ export async function renameDoc(docId: string, name: string, newPath: string) {
 
   if (originalDoc && originalDoc?.name && originalDoc?.kind === "file") {
     const ext = path.parse(originalDoc.name).ext.toLowerCase();
-    await db
+    const [updatedDoc] = await db
       .update(docs)
       .set({ name: `${name}${ext}`, filePath: newPath })
-      .where(eq(docs.id, docId));
+      .where(eq(docs.id, docId))
+      .returning();
 
     const renameNested = async (nestedIds: string[]) => {
       const nested = await db.query.docs.findMany({
@@ -304,14 +305,31 @@ export async function renameDoc(docId: string, name: string, newPath: string) {
         })
         .where(inArray(docs.id, nestedIds));
     }
+    return updatedDoc;
   }
 
   if (originalDoc && originalDoc?.name && originalDoc?.kind !== "file") {
-    await db
+    const [updatedDoc] = await db
       .update(docs)
       .set({ name: name, filePath: newPath })
-      .where(eq(docs.id, docId));
+      .where(eq(docs.id, docId))
+      .returning();
+    return updatedDoc;
   }
+}
+
+function generateUniqueFolderName(name: string, folderNames: any[]) {
+  let newName = name;
+  let counter = 1;
+
+  // Check if the folder name already exists
+  while (folderNames.includes(newName)) {
+    // Append the counter to the folder name
+    newName = `${name} (${counter})`;
+    counter++;
+  }
+
+  return newName;
 }
 
 export async function editDocumentName(
@@ -352,15 +370,15 @@ export async function editDocumentName(
         doc?.filePath.startsWith(`${parentDoc?.filePath}/`),
       );
 
-      if (folderNames.includes(name)) {
-        return { err: "Folder already exists" };
-      }
+      const folderName = folderNames.includes(name)
+        ? generateUniqueFolderName(name, folderNames)
+        : name;
 
       if (parentDoc?.name) {
         const splittedPath = parentDoc?.filePath.split("/");
-        const newPath = `${splittedPath.slice(0, -1).join("/")}/${name}`;
+        const newPath = `${splittedPath.slice(0, -1).join("/")}/${folderName}`;
 
-        await renameDoc(docId, name, newPath);
+        const updatedDoc = await renameDoc(docId, folderName, newPath);
 
         await Promise.all(
           childs?.map(async ({ id }) => {
@@ -371,6 +389,7 @@ export async function editDocumentName(
         if (docKind === "folder") {
           await updateName(docId, name);
         }
+        return updatedDoc;
       }
     }
   } catch (err) {

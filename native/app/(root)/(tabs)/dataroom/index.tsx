@@ -138,7 +138,6 @@ function DocList({
         </View>
 
         <FlatList
-          // className="flex-1"
           data={transformToHierarchy(
             docList.map((doc) => ({
               ...doc,
@@ -193,10 +192,12 @@ export default function HomeScreen() {
   };
 
   const handleRenameDoc = async (name: string, docId: string) => {
-    await renameDoc(name, docId);
-    setDocs((current) =>
-      current?.map((doc) => (doc.id === docId ? { ...doc, name: name } : doc)),
-    );
+    const updatedDoc = await renameDoc(name, docId);
+    if (updatedDoc) {
+      setDocs((current) =>
+        current?.map((doc) => (doc.id === docId ? updatedDoc : doc)),
+      );
+    }
   };
 
   const handleMoveDoc = async (

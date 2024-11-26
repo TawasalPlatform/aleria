@@ -26,8 +26,8 @@ function processChunk(
   if (sentences) {
     for (const sentence of sentences) {
       if (sentence.length <= 8) {
-        const paddedSentence = ` \n\n\n\n\n${sentence}\n\n\n\n\n`;
-        sendSentenceToProcessing(paddedSentence);
+        // const paddedSentence = ` \n\n\n\n\n${sentence}\n\n\n\n\n`;
+        // sendSentenceToProcessing(paddedSentence);
       } else if (sentence.length >= 135) {
         const splittedSentence = splitTextIntoChunks(sentence);
         for (const chunk of splittedSentence) {
