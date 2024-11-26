@@ -266,10 +266,11 @@ export async function renameDoc(docId: string, name: string, newPath: string) {
 
   if (originalDoc && originalDoc?.name && originalDoc?.kind === "file") {
     const ext = path.parse(originalDoc.name).ext.toLowerCase();
-    await db
+    const [updatedDoc] = await db
       .update(docs)
       .set({ name: `${name}${ext}`, filePath: newPath })
-      .where(eq(docs.id, docId));
+      .where(eq(docs.id, docId))
+      .returning();
 
     const renameNested = async (nestedIds: string[]) => {
       const nested = await db.query.docs.findMany({
@@ -304,13 +305,16 @@ export async function renameDoc(docId: string, name: string, newPath: string) {
         })
         .where(inArray(docs.id, nestedIds));
     }
+    return updatedDoc;
   }
 
   if (originalDoc && originalDoc?.name && originalDoc?.kind !== "file") {
-    await db
+    const [updatedDoc] = await db
       .update(docs)
       .set({ name: name, filePath: newPath })
-      .where(eq(docs.id, docId));
+      .where(eq(docs.id, docId))
+      .returning();
+    return updatedDoc;
   }
 }
 
@@ -360,7 +364,7 @@ export async function editDocumentName(
         const splittedPath = parentDoc?.filePath.split("/");
         const newPath = `${splittedPath.slice(0, -1).join("/")}/${name}`;
 
-        await renameDoc(docId, name, newPath);
+        const updatedDoc = await renameDoc(docId, name, newPath);
 
         await Promise.all(
           childs?.map(async ({ id }) => {
@@ -371,6 +375,7 @@ export async function editDocumentName(
         if (docKind === "folder") {
           await updateName(docId, name);
         }
+        return updatedDoc;
       }
     }
   } catch (err) {

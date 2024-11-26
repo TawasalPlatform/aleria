@@ -121,11 +121,11 @@ export const docs = new Hono()
 
       logger.debug("dataroom rename doc req body", { name, docId });
 
-      const res = await editDocumentName(name, docId, user.id, doc.kind);
+      const updatedDoc = await editDocumentName(name, docId, user.id, doc.kind);
 
       return c.json({
         status: "ok",
-        res,
+        updatedDoc,
       });
     },
   )

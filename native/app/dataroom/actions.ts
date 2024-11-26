@@ -44,6 +44,8 @@ export async function renameDoc(name: string, docId: string) {
     if (!res.ok) {
       throw new Error(`hono error: ${res.status}`);
     }
+    const data = await res.json();
+    return data?.updatedDoc;
   } catch (error) {
     console.log("failed to edit doc name", error);
   }
