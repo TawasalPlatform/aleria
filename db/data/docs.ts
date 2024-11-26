@@ -318,6 +318,20 @@ export async function renameDoc(docId: string, name: string, newPath: string) {
   }
 }
 
+function generateUniqueFolderName(name: string, folderNames: any[]) {
+  let newName = name;
+  let counter = 1;
+
+  // Check if the folder name already exists
+  while (folderNames.includes(newName)) {
+    // Append the counter to the folder name
+    newName = `${name} (${counter})`;
+    counter++;
+  }
+
+  return newName;
+}
+
 export async function editDocumentName(
   name: string,
   docId: string,
@@ -356,15 +370,15 @@ export async function editDocumentName(
         doc?.filePath.startsWith(`${parentDoc?.filePath}/`),
       );
 
-      if (folderNames.includes(name)) {
-        return { err: "Folder already exists" };
-      }
+      const folderName = folderNames.includes(name)
+        ? generateUniqueFolderName(name, folderNames)
+        : name;
 
       if (parentDoc?.name) {
         const splittedPath = parentDoc?.filePath.split("/");
-        const newPath = `${splittedPath.slice(0, -1).join("/")}/${name}`;
+        const newPath = `${splittedPath.slice(0, -1).join("/")}/${folderName}`;
 
-        const updatedDoc = await renameDoc(docId, name, newPath);
+        const updatedDoc = await renameDoc(docId, folderName, newPath);
 
         await Promise.all(
           childs?.map(async ({ id }) => {
