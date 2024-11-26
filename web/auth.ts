@@ -4,6 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 
 import { api } from "@/api-client";
+import { headers } from "next/headers";
 
 export const {
   handlers: { GET, POST },
@@ -25,8 +26,11 @@ export const {
         if (parsedCredentials.success) {
           const { email, password } = parsedCredentials.data;
 
+          const headersList = headers();
+          const host = headersList.get("host");
+
           const res = await api.auth.login.$post({
-            json: { email, password },
+            json: { email, password, host },
           });
 
           if (res.status === 200) {

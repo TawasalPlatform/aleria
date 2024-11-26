@@ -24,12 +24,13 @@ import { z } from "zod";
 const schema = z.object({
   email: z.string().email().toLowerCase(),
   password: z.string().min(3),
+  host: z.string().nullable(),
 });
 
 export const auth = new Hono()
 
   .post("/login", zValidator("json", schema), async (c) => {
-    const { email, password } = c.req.valid("json");
+    const { email, password, host } = c.req.valid("json");
 
     const user = await getUserByEmail(email);
     if (!user) {
@@ -43,7 +44,6 @@ export const auth = new Hono()
 
     const roles = await getUserRoles(user.id);
     if (roles.length === 0) {
-      const host = c.req.header("Host");
       await sendReport({
         message: `🫵🤣 Tried to login, not whitelisted: ${email}`,
         host,
@@ -69,7 +69,7 @@ export const auth = new Hono()
   })
 
   .post("/signup", zValidator("json", schema), async (c) => {
-    const { email, password } = c.req.valid("json");
+    const { email, password, host } = c.req.valid("json");
 
     const user = await getUserByEmail(email);
     if (user) {
@@ -79,7 +79,6 @@ export const auth = new Hono()
     const salt = genSaltSync(10);
     const hash = hashSync(password, salt);
 
-    const host = c.req.header("Host");
     const domain = email.split("@")[1];
 
     if (!process.env.NEXT_PUBLIC_FEATURE_NO_WHITELIST) {

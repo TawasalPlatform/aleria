@@ -7,7 +7,7 @@ export async function sendReport({
 }: {
   message: string;
   user?: User;
-  host?: string;
+  host?: string | null;
 }) {
   const formData = new FormData();
   formData.append("parse_mode", "Markdown");

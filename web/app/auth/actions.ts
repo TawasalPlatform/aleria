@@ -86,8 +86,11 @@ export async function signUp(
   const email = (formData.get("email") as string).toLowerCase();
   const password = formData.get("password") as string;
 
+  const headersList = headers();
+  const host = headersList.get("host");
+
   const res = await api.auth.signup.$post({
-    json: { email, password },
+    json: { email, password, host },
   });
 
   if (res.status === 200) {
