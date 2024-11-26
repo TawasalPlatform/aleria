@@ -5,7 +5,7 @@ import { ExtendedMessage } from "@aleria/db";
 import { useState } from "react";
 import { View } from "react-native";
 import Markdown from "react-native-markdown-display";
-import { useSay } from "../voice/tts";
+import { useSay, useTextToSpeech } from "../voice/tts";
 import { rules } from "./markdown";
 
 function getContentWithoutFunctionCall(content: string) {
@@ -48,18 +48,22 @@ export function AiMessage({
   message: ExtendedMessage;
   messages: ExtendedMessage[];
 }) {
-  const send = useSay();
+  const send = useSay(message.id);
   const { settings } = useSettings();
   const [content, setContent] = useState(
     getContentWithoutFunctionCall(message.content || ""),
   );
+  const { lastStreamedMessage } = useTextToSpeech();
 
   useSocketOn(
     "message_stream-chunk",
     (chunk) => {
       if (chunk.id === message.id) {
         const cleanedContent = getContentWithoutFunctionCall(chunk.acc);
-        if (settings?.voiceActivated) {
+        if (
+          (settings?.voiceActivated && lastStreamedMessage.current === null) ||
+          lastStreamedMessage.current === chunk.id
+        ) {
           processChunk(chunk.token, send);
         }
         setContent(cleanedContent);
