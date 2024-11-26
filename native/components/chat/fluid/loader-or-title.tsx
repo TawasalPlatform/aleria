@@ -1,6 +1,6 @@
 import { Text } from "@/components/ui/text";
+import { Check, ChevronRight, LucideProps } from "@/lib/icons";
 import { cn } from "@/lib/utils";
-import { Check, ChevronRight, LucideProps } from "lucide-react-native";
 import { ForwardRefExoticComponent, ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
 
@@ -60,7 +60,7 @@ export function LoaderOrTitle({
   if (!isLoading && resultTitle) {
     return (
       <View className={cn(className, resultClassName)}>
-        {Icon && <Icon size={20} stroke="#0f0" className="shrink-0" />}
+        {Icon && <Icon size={20} className="text-primary shrink-0" />}
         <Text className={textClassName}>{resultTitle}</Text>
       </View>
     );

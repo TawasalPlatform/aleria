@@ -1,4 +1,4 @@
-import { FunctionSquare } from "lucide-react-native";
+import { FunctionSquare } from "@/lib/icons";
 import { View } from "react-native";
 import { LoaderOrTitle } from "./loader-or-title";
 

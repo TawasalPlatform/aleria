@@ -17,7 +17,7 @@ export const Colors = {
   },
   dark: {
     text: "#ECEDEE",
-    background: "#151718",
+    background: "#000",
     tint: tintColorDark,
     icon: "#03FF00",
     tabIconDefault: "#03FF00",
@@ -35,7 +35,7 @@ export const NAV_THEME = {
     text: "hsl(240 10% 3.9%)", // foreground
   },
   dark: {
-    background: "hsl(240 10% 3.9%)", // background
+    background: "#000", // background
     border: "hsl(240 3.7% 15.9%)", // border
     card: "hsl(240 10% 3.9%)", // card
     notification: "hsl(0 72% 51%)", // destructive

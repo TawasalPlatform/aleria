@@ -2,8 +2,8 @@ import { createEvent, getEvents, updateEvent } from "@/app/calendars/actions";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { Colors } from "@/constants/Colors";
 import { useTranslations } from "@/lib/i18n/provider";
+import { ChevronLeft, ChevronRight } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import {
   addDays,
@@ -15,14 +15,12 @@ import {
   startOfWeek,
 } from "date-fns";
 import { router } from "expo-router";
-import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Pressable,
   SafeAreaView,
   ScrollView,
   TouchableOpacity,
-  useColorScheme,
   View,
 } from "react-native";
 import {
@@ -197,7 +195,6 @@ const DraggableEvent = ({
 
 function Calendar({ events, onCreateEvent, onUpdateEvent }: CalendarProps) {
   const t = useTranslations();
-  const colorScheme = useColorScheme();
 
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [currentTimeOffset, setCurrentTimeOffset] = useState(0);
@@ -274,10 +271,7 @@ function Calendar({ events, onCreateEvent, onUpdateEvent }: CalendarProps) {
               className="hover:bg-background hover:text-primary"
               onPress={handlePrevWeek}
             >
-              <ChevronLeft
-                color={Colors[colorScheme ?? "dark"].text}
-                size={18}
-              />
+              <ChevronLeft className="text-foreground" size={18} />
             </Button>
             <Button
               variant="ghost"
@@ -302,10 +296,7 @@ function Calendar({ events, onCreateEvent, onUpdateEvent }: CalendarProps) {
               className="hover:bg-background hover:text-primary"
               onPress={handleNextWeek}
             >
-              <ChevronRight
-                color={Colors[colorScheme ?? "dark"].text}
-                size={18}
-              />
+              <ChevronRight className="text-foreground" size={18} />
             </Button>
           </View>
         </View>

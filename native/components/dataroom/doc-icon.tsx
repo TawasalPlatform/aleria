@@ -8,14 +8,10 @@ import {
   FolderOpen,
   Link,
   Table2,
-} from "lucide-react-native";
-
-import { Colors } from "@/constants/Colors";
+} from "@/lib/icons";
 import { StrippedDoc } from "@aleria/db";
-import { useColorScheme } from "react-native";
 
 function TriggerIcon({ runId }: { runId: string }) {
-  const colorScheme = useColorScheme();
   //   const { isError, data } = useRunDetails(runId);
 
   //   if (isError) {
@@ -32,13 +28,7 @@ function TriggerIcon({ runId }: { runId: string }) {
   //     return <Cloud size={18} className="shrink-0 animate-pulse text-blue-500" />;
   //   }
 
-  return (
-    <File
-      stroke={Colors[colorScheme ?? "dark"].text}
-      size={18}
-      className="shrink-0"
-    />
-  );
+  return <File size={18} className="text-primary shrink-0" />;
 }
 
 type Props = {
@@ -48,7 +38,6 @@ type Props = {
 };
 
 export function Icon({ runId, kind, isOpen }: Props) {
-  const colorScheme = useColorScheme();
   if (kind === "folder") {
     if (isOpen)
       return <FolderOpen stroke="#0f0" size={18} className="shrink-0" />;
@@ -57,33 +46,15 @@ export function Icon({ runId, kind, isOpen }: Props) {
   }
 
   if (kind === "url") {
-    return (
-      <Link
-        stroke={Colors[colorScheme ?? "dark"].text}
-        size={18}
-        className="shrink-0"
-      />
-    );
+    return <Link size={18} className="text-primary shrink-0" />;
   }
 
   if (kind === "sqltable") {
-    return (
-      <Table2
-        stroke={Colors[colorScheme ?? "dark"].text}
-        size={18}
-        className="shrink-0"
-      />
-    );
+    return <Table2 size={18} className="text-primary shrink-0" />;
   }
 
   if (kind === "sqlconnection") {
-    return (
-      <Database
-        stroke={Colors[colorScheme ?? "dark"].text}
-        size={18}
-        className="shrink-0"
-      />
-    );
+    return <Database size={18} className="text-primary shrink-0" />;
   }
 
   if (runId) {
@@ -91,20 +62,8 @@ export function Icon({ runId, kind, isOpen }: Props) {
   }
 
   if (kind === "file" && !runId) {
-    return (
-      <File
-        size={18}
-        stroke={Colors[colorScheme ?? "dark"].text}
-        className="shrink-0"
-      />
-    );
+    return <File size={18} className="text-primary shrink-0" />;
   }
 
-  return (
-    <Cloud
-      size={18}
-      stroke={Colors[colorScheme ?? "dark"].text}
-      className="shrink-0 animate-pulse text-blue-500"
-    />
-  );
+  return <Cloud size={18} className="shrink-0 animate-pulse text-blue-500" />;
 }

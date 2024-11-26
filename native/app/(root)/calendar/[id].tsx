@@ -9,15 +9,14 @@ import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { Hints } from "@/components/ui/hints";
 import { Text } from "@/components/ui/text";
-import { Colors } from "@/constants/Colors";
 import { useTranslations } from "@/lib/i18n/provider";
+import { UserPlus2 } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { Chat as ChatType, Message } from "@aleria/db";
 import { format, formatDistanceToNowStrict } from "date-fns";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { UserPlus2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { useColorScheme, View } from "react-native";
+import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 interface Event {
@@ -39,7 +38,6 @@ export default function EventModal() {
   const { id } = useLocalSearchParams();
   const t = useTranslations();
   const session = getSession();
-  const colorScheme = useColorScheme();
 
   const [messages, setMessages] = useState<Message[] | undefined>(undefined);
   const [event, setEvent] = useState<Event>();
@@ -107,10 +105,7 @@ export default function EventModal() {
                     }
                     className="flex flex-row items-center gap-1 rounded-full hover:bg-transparent"
                   >
-                    <UserPlus2
-                      size={22}
-                      color={Colors[colorScheme ?? "dark"].text}
-                    />
+                    <UserPlus2 size={22} className="text-primary" />
                   </Button>
                 </View>
               )}

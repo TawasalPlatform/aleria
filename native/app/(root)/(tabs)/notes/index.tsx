@@ -9,13 +9,12 @@ import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";
 import { Text } from "@/components/ui/text";
-import { Colors } from "@/constants/Colors";
+import { Pen, Plus, Star, StarOff, X } from "@/lib/icons";
 import { Chat } from "@aleria/db";
 import { Link, router } from "expo-router";
 import { groupBy } from "lodash";
-import { Pen, Plus, Star, StarOff, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { FlatList, SafeAreaView, useColorScheme, View } from "react-native";
+import { FlatList, SafeAreaView, View } from "react-native";
 
 function useGroupByDateTitle(chats: Chat[]) {
   return groupBy(chats, (chat) => {
@@ -41,8 +40,6 @@ function ChatList({
   onUpdateName: (chatId: string, name: string) => Promise<void>;
   onPin: (chatId: string) => Promise<void>;
 }) {
-  const colorScheme = useColorScheme();
-
   const groupedChats = useGroupByDateTitle(
     chats?.filter(({ isPinned }) => !isPinned),
   );
@@ -61,13 +58,8 @@ function ChatList({
           ]}
         />
 
-        <Button
-          variant="ghost"
-          size="icon"
-          onPress={onCreateChat}
-          className="text-primary"
-        >
-          <Plus stroke={Colors[colorScheme ?? "dark"].text} size={24} />
+        <Button variant="ghost" size="icon" onPress={onCreateChat}>
+          <Plus className="text-foreground" size={24} />
         </Button>
       </View>
       <FlatList

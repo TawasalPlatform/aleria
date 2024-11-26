@@ -1,9 +1,9 @@
 import { Input } from "@/components/ui/input";
+import { ChevronRight, Mic, MicOff } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { useSocket } from "@/socket/client";
 import { useHeaderHeight } from "@react-navigation/elements";
 import * as Haptics from "expo-haptics";
-import { ChevronRight, Mic, MicOff } from "lucide-react-native";
 import { RefObject, useContext, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import {

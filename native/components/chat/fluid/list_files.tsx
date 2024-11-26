@@ -1,5 +1,5 @@
 import { Text } from "@/components/ui/text";
-import { ChevronRight } from "lucide-react-native";
+import { ChevronRight } from "@/lib/icons";
 import { View } from "react-native";
 import { LoaderOrTitle } from "./loader-or-title";
 

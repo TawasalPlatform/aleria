@@ -1,14 +1,13 @@
 import { Button, ButtonProps } from "@/components/ui/button";
-import { Colors } from "@/constants/Colors";
 import { useTranslations } from "@/lib/i18n/provider";
+import { UploadIcon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import * as DocumentPicker from "expo-document-picker";
 import { DocumentPickerResult } from "expo-document-picker";
 import * as FileSystem from "expo-file-system";
 import { chunk } from "lodash";
-import { UploadIcon } from "lucide-react-native";
 import { PropsWithChildren, useState } from "react";
-import { useColorScheme, View } from "react-native";
+import { View } from "react-native";
 
 const allowedTypes = [
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
@@ -44,7 +43,6 @@ export function Upload({
   type Queue = { [name: string]: QueueState };
 
   const [queue, setQueue] = useState<Queue>({});
-  const colorScheme = useColorScheme();
 
   function updateQueue(name: string | undefined, state: QueueState) {
     if (!name) return;
@@ -119,10 +117,10 @@ export function Upload({
         await handleDatasetFileChange(selectedFiles);
       }}
       {...props}
-      className={cn("hover:text-primary hover:bg-inherit", className)}
+      className={cn("hover:bg-inherit", className)}
     >
       <View className={cn("cursor-pointer", labelClassName)}>
-        <UploadIcon size={18} stroke={Colors[colorScheme ?? "dark"].text} />
+        <UploadIcon size={18} className="text-foreground" />
         {children}
       </View>
     </Button>

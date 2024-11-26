@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { ChevronRight, FileIcon } from "@/lib/icons";
 import { sortBy } from "lodash";
-import { ChevronRight, FileIcon } from "lucide-react-native";
 import { View } from "react-native";
 import { LoaderOrTitle } from "./loader-or-title";
 
@@ -45,7 +45,7 @@ export const retrieve_by_pages = ({
               variant="outline"
               className="flex w-full flex-row items-center justify-center rounded-2xl"
             >
-              <FileIcon size={16} className="shrink-0" stroke="#ffffff" />
+              <FileIcon size={16} className="text-foreground shrink-0" />
               <Text className="ml-1 truncate text-center text-sm">{name}</Text>
             </Button>
           ))}

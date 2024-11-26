@@ -5,10 +5,10 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { Text } from "@/components/ui/text";
+import { ChevronDown, ChevronUp } from "@/lib/icons";
 import { Step } from "@aleria/db";
 import { formatDuration, intervalToDuration } from "date-fns";
 import { Link } from "expo-router";
-import { ChevronDown, ChevronUp } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
 import { LoaderOrTitle } from "./loader-or-title";

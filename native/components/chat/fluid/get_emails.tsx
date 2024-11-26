@@ -1,9 +1,9 @@
 import { Text } from "@/components/ui/text";
+import { Mail } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { DocWithoutEmbedding } from "@aleria/db/types";
 import { Link } from "expo-router";
 import { groupBy } from "lodash";
-import { Mail } from "lucide-react-native";
 import React from "react";
 import { Pressable, View } from "react-native";
 import { LoaderOrTitle } from "./loader-or-title";

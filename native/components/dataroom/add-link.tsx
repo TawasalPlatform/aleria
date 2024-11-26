@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useTranslations } from "@/lib/i18n/provider";
+import { ChevronRight } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
-import { ChevronRight } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -36,9 +36,9 @@ export function AddLink({
               onIngestUrls([url], folder?.filePath);
             }
           }}
-          className="hover:text-primary pl-1 pr-0 hover:bg-transparent"
+          className="pl-1 pr-0 hover:bg-transparent"
         >
-          <ChevronRight size={16} stroke="#000" />
+          <ChevronRight className="text-foreground" size={16} />
         </Button>
       </View>
     </View>

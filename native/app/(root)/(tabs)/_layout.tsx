@@ -1,13 +1,13 @@
 import { Colors } from "@/constants/Colors";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { Tabs } from "expo-router";
 import {
   Calendar,
   ChartNoAxesGantt,
   GalleryHorizontalEnd,
   Pencil,
   User,
-} from "lucide-react-native";
+} from "@/lib/icons";
+import { Tabs } from "expo-router";
 import React from "react";
 // @ts-ignore
 import Logo from "../../../assets/images/aleria.svg";
@@ -20,21 +20,6 @@ export default function TabLayout() {
       screenOptions={{
         tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
         headerShown: false,
-
-        // tabBarStyle: {
-        //   borderWidth: 1,
-        //   borderRadius: 50,
-        //   borderColor: "orange",
-        //   borderTopColor: "orange",
-        //   backgroundColor: "green",
-        //   position: "absolute",
-        //   top: 44,
-        // },
-        // tabBarLabelStyle: {
-        //   fontSize: 12,
-        //   fontWeight: "bold",
-        //   marginBottom: 10,
-        // },
       }}
     >
       <Tabs.Screen

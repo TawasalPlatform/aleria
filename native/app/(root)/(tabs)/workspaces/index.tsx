@@ -7,15 +7,14 @@ import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";
 import { Text } from "@/components/ui/text";
-import { Colors } from "@/constants/Colors";
 import { useTranslations } from "@/lib/i18n/provider";
+import { GemIcon, Plus, X } from "@/lib/icons";
 import { useSocketOn } from "@/socket/client";
 import { Workspace } from "@aleria/db";
 import { Href, Link, router } from "expo-router";
 import { groupBy } from "lodash";
-import { GemIcon, Plus, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { FlatList, SafeAreaView, useColorScheme, View } from "react-native";
+import { FlatList, SafeAreaView, View } from "react-native";
 
 function useGroupByDateTitle(workspaces: Workspace[]) {
   return groupBy(workspaces, (workspace) => {
@@ -41,7 +40,6 @@ function WorkspaceList({
 }) {
   const t = useTranslations();
 
-  const colorScheme = useColorScheme();
   const groupedWorkspaces = useGroupByDateTitle(workspaces);
 
   return (
@@ -55,13 +53,8 @@ function WorkspaceList({
           ]}
         />
 
-        <Button
-          variant="ghost"
-          size="icon"
-          onPress={onCreateWorkspace}
-          className="text-primary"
-        >
-          <Plus stroke={Colors[colorScheme ?? "dark"].text} size={24} />
+        <Button variant="ghost" size="icon" onPress={onCreateWorkspace}>
+          <Plus className="text-foreground" size={24} />
         </Button>
       </View>
       <FlatList
@@ -76,12 +69,12 @@ function WorkspaceList({
               {workspaces.map((workspace) => {
                 const actions: SwipeAction[] = [
                   {
-                    icon: <GemIcon color="white" size={18} />,
+                    icon: <GemIcon className="text-white" size={18} />,
                     backgroundColor: "#EAB308",
                     onPress: () => workspace.id && onMakeStrategy(workspace.id),
                   },
                   {
-                    icon: <X color="white" size={18} />,
+                    icon: <X className="text-white" size={18} />,
                     backgroundColor: "#EF4444",
                     onPress: () =>
                       workspace.id && onDeleteWorkspace(workspace.id),

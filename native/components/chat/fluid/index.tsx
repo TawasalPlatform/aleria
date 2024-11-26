@@ -1,5 +1,4 @@
 import { Text } from "@/components/ui/text";
-import { ChatKind } from "@aleria/db";
 import {
   ChevronRight,
   Database,
@@ -7,7 +6,8 @@ import {
   Hammer,
   UserCheck2,
   UserPlus,
-} from "lucide-react-native";
+} from "@/lib/icons";
+import { ChatKind } from "@aleria/db";
 import { ComponentType } from "react";
 import { View } from "react-native";
 import { audio_transcript } from "./audio_transcript";

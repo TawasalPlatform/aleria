@@ -1,5 +1,5 @@
+import { ChevronRight } from "@/lib/icons";
 import { PortalHost } from "@rn-primitives/portal";
-import { ChevronRight } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";

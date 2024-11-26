@@ -3,6 +3,7 @@ import { getWorkspace } from "@/app/workspaces/actions";
 import { Chat } from "@/components/chat";
 import { Button } from "@/components/ui/button";
 import { Plan } from "@/components/workspaces/plan";
+import { GemIcon, Link2, Trash2 } from "@/lib/icons";
 import {
   // addStep,
   ChatRoles,
@@ -14,7 +15,6 @@ import {
   Workspace as WorkspaceType,
 } from "@aleria/db";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { GemIcon, Link2, Trash2 } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
 import { Share, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -23,7 +23,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 // import { SelectProvider } from "@/lib/chat/select";
 import { getChatDocs } from "@/app/chats/actions";
 import Sources from "@/components/workspaces/sources";
-import { Colors } from "@/constants/Colors";
 import { useTranslations } from "@/lib/i18n/provider";
 import { useSocketOn } from "@/socket/client";
 import { useColorScheme } from "react-native";
@@ -54,13 +53,13 @@ function Menu({
       {/* {chat.usersToChats && (
         <Collab owner={user} users={chat.usersToChats} chat={chat}>
           <Button variant="ghost" size="icon" className="h-8 w-8">
-            <UserPlus2 stroke={Colors[colorScheme ?? "dark"].text} size={18} />
+            <UserPlus2 className="text-primary" size={18} />
           </Button>
         </Collab>
       )} */}
 
       <Button variant="ghost" size="icon" onPress={handleShare}>
-        <Link2 stroke={Colors[colorScheme ?? "dark"].text} size={18} />
+        <Link2 className="text-foreground" size={18} />
       </Button>
 
       <Button
@@ -70,7 +69,7 @@ function Menu({
           // await makeStrategy(workspace.id);
         }}
       >
-        <GemIcon stroke={Colors[colorScheme ?? "dark"].text} size={18} />
+        <GemIcon className="text-foreground" size={18} />
       </Button>
 
       <Button
@@ -81,7 +80,7 @@ function Menu({
           // router.push('/workspaces');
         }}
       >
-        <Trash2 stroke={Colors[colorScheme ?? "dark"].text} size={18} />
+        <Trash2 className="text-foreground" size={18} />
       </Button>
     </View>
   );

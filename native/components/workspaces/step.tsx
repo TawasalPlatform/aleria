@@ -1,11 +1,10 @@
 import { deleteStep, updateStep } from "@/app/workspaces/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Colors } from "@/constants/Colors";
+import { Check, ChevronDown, ChevronUp, Pen, X } from "@/lib/icons";
 import { GeneratedStep, WorkspaceWithSteps } from "@aleria/db";
-import { Check, ChevronDown, ChevronUp, Pen, X } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
-import { Text, TouchableOpacity, useColorScheme, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -30,7 +29,6 @@ export function StepCollapsible({
   stepId,
   onDelete,
 }: StepCollapsibleProps) {
-  const colorScheme = useColorScheme();
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [stepName, setStepName] = useState("");
   const [stepDetails, setStepDetails] = useState(details);
@@ -100,7 +98,7 @@ export function StepCollapsible({
               onPress={handleUpdateStep}
               className="h-8 w-8 rounded-full"
             >
-              <Check size={16} color={Colors[colorScheme ?? "dark"].text} />
+              <Check size={16} className="text-foreground" />
             </Button>
           ) : (
             <>
@@ -117,10 +115,7 @@ export function StepCollapsible({
                       }}
                       className="h-8 w-8 rounded-full"
                     >
-                      <Pen
-                        size={16}
-                        color={Colors[colorScheme ?? "dark"].text}
-                      />
+                      <Pen size={16} className="text-foreground" />
                     </Button>
 
                     <Button
@@ -128,7 +123,7 @@ export function StepCollapsible({
                       onPress={handleDeleteStep}
                       className="h-8 w-8 rounded-full"
                     >
-                      <X size={16} color={Colors[colorScheme ?? "dark"].text} />
+                      <X size={16} className="text-foreground" />
                     </Button>
                   </>
                 )}
@@ -139,15 +134,9 @@ export function StepCollapsible({
                 className="h-8 w-8 rounded-full"
               >
                 {isOpen.value === 1 ? (
-                  <ChevronUp
-                    size={20}
-                    color={Colors[colorScheme ?? "dark"].text}
-                  />
+                  <ChevronUp size={20} className="text-foreground" />
                 ) : (
-                  <ChevronDown
-                    size={20}
-                    color={Colors[colorScheme ?? "dark"].text}
-                  />
+                  <ChevronDown size={20} className="text-foreground" />
                 )}
               </Button>
             </>

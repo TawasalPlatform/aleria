@@ -1,9 +1,7 @@
 import { router } from "expo-router";
 
 import { Text } from "@/components/ui/text";
-import { Colors } from "@/constants/Colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
-import { CalendarCheck, ChevronRight } from "lucide-react-native";
+import { CalendarCheck, ChevronRight } from "@/lib/icons";
 import { Pressable } from "react-native";
 
 const eventClassName =
@@ -16,21 +14,16 @@ export const MeetingSummary = ({
   title: string;
   id: string;
 }) => {
-  const colorScheme = useColorScheme();
   return (
     <Pressable
       onPress={() => router.push(`/calendar/${id}`)}
       className={eventClassName}
     >
-      <CalendarCheck
-        className="mr-1 shrink-0"
-        color={Colors[colorScheme ?? "light"].text}
-        size={14}
-      />
+      <CalendarCheck className="text-foreground mr-1 shrink-0" size={14} />
       <Text className="text-muted-foreground/50">
         Meeting {title} has been summarized
       </Text>
-      <ChevronRight color={Colors[colorScheme ?? "light"].icon} size={20} />
+      <ChevronRight className="text-primary" size={20} />
     </Pressable>
   );
 };

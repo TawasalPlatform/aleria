@@ -1,0 +1,150 @@
+import {
+  AlertCircle,
+  Calendar,
+  CalendarCheck,
+  ChartNoAxesGantt,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Cloud,
+  Copy,
+  Database,
+  File,
+  FileIcon,
+  Folder,
+  FolderOpen,
+  FolderPlus,
+  FunctionSquare,
+  GalleryHorizontalEnd,
+  GemIcon,
+  Hammer,
+  Link,
+  Link2,
+  Loader2,
+  Mail,
+  Mic,
+  MicOff,
+  PauseIcon,
+  Pen,
+  Pencil,
+  Play,
+  Plus,
+  Podcast,
+  RefreshCcw,
+  RefreshCw,
+  Send,
+  Star,
+  StarOff,
+  Table2,
+  Trash2,
+  Undo2,
+  UploadIcon,
+  User,
+  UserCheck2,
+  UserPlus,
+  UserPlus2,
+  X,
+} from "lucide-react-native";
+import { iconWithClassName } from "./iconWithClassName";
+
+iconWithClassName(ChevronDown);
+iconWithClassName(ChevronUp);
+iconWithClassName(Check);
+iconWithClassName(Database);
+iconWithClassName(FolderPlus);
+iconWithClassName(Pen);
+iconWithClassName(X);
+iconWithClassName(Loader2);
+iconWithClassName(RefreshCcw);
+iconWithClassName(UploadIcon);
+iconWithClassName(Plus);
+iconWithClassName(RefreshCw);
+iconWithClassName(Cloud);
+iconWithClassName(File);
+iconWithClassName(Folder);
+iconWithClassName(FolderOpen);
+iconWithClassName(Link);
+iconWithClassName(Table2);
+iconWithClassName(FunctionSquare);
+iconWithClassName(AlertCircle);
+iconWithClassName(ChevronRight);
+iconWithClassName(Hammer);
+iconWithClassName(UserCheck2);
+iconWithClassName(UserPlus);
+iconWithClassName(Calendar);
+iconWithClassName(Send);
+iconWithClassName(PauseIcon);
+iconWithClassName(Play);
+iconWithClassName(UserPlus2);
+iconWithClassName(Link2);
+iconWithClassName(StarOff);
+iconWithClassName(Star);
+iconWithClassName(ChevronLeft);
+iconWithClassName(User);
+iconWithClassName(Pencil);
+iconWithClassName(GemIcon);
+iconWithClassName(Copy);
+iconWithClassName(MicOff);
+iconWithClassName(Mic);
+iconWithClassName(FileIcon);
+iconWithClassName(CalendarCheck);
+iconWithClassName(Mail);
+iconWithClassName(Trash2);
+iconWithClassName(Undo2);
+iconWithClassName(Podcast);
+iconWithClassName(GalleryHorizontalEnd);
+iconWithClassName(ChartNoAxesGantt);
+
+export {
+  AlertCircle,
+  Calendar,
+  CalendarCheck,
+  ChartNoAxesGantt,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Cloud,
+  Copy,
+  Database,
+  File,
+  FileIcon,
+  Folder,
+  FolderOpen,
+  FolderPlus,
+  FunctionSquare,
+  GalleryHorizontalEnd,
+  GemIcon,
+  Hammer,
+  Link,
+  Link2,
+  Loader2,
+  Mail,
+  Mic,
+  MicOff,
+  PauseIcon,
+  Pen,
+  Pencil,
+  Play,
+  Plus,
+  Podcast,
+  RefreshCcw,
+  RefreshCw,
+  Send,
+  Star,
+  StarOff,
+  Table2,
+  Trash2,
+  Undo2,
+  UploadIcon,
+  User,
+  UserCheck2,
+  UserPlus,
+  UserPlus2,
+  X,
+} from "lucide-react-native";
+
+export { LucideProps } from "lucide-react-native";

@@ -1,13 +1,14 @@
 import { updateUserSettings } from "@/app/users/actions";
+import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { getEnvironment, isReleaseBuild, urls } from "@/lib/env";
+import { ChevronRight } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { signOut } from "@/lib/session/actions";
 import { useSettings } from "@/lib/settings-provider";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { router } from "expo-router";
-import { ChevronRight } from "lucide-react-native";
 import { View } from "react-native";
 import DeviceInfo from "react-native-device-info";
 
@@ -28,11 +29,9 @@ export default function HomeScreen() {
   };
 
   return (
-    <View className="flex h-full flex-col px-2">
-      <View className="mb-10 flex flex-row justify-between gap-2 py-2">
-        <Text className="line-clamp-1 text-3xl font-semibold">
-          {session?.user?.email}
-        </Text>
+    <View className="flex h-full flex-col px-3">
+      <View className="mb-10 flex flex-row justify-between gap-2">
+        <HeaderTitle paths={[{ title: session?.user?.email ?? "Hello!" }]} />
         <Button
           size="sm"
           variant="secondary"

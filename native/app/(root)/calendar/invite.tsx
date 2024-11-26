@@ -14,15 +14,14 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Text } from "@/components/ui/text";
-import { Colors } from "@/constants/Colors";
 import { useTranslations } from "@/lib/i18n/provider";
+import { Copy, RefreshCw } from "@/lib/icons";
 import { copyToClipboard } from "@/lib/utils";
 import { Chat, ChatRoles, ChatUser, User } from "@aleria/db";
 import { PortalHost } from "@rn-primitives/portal";
 import { useLocalSearchParams } from "expo-router";
-import { Copy, RefreshCw } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
-import { useColorScheme, View } from "react-native";
+import { View } from "react-native";
 import { FullWindowOverlay } from "react-native-screens";
 
 interface RoleOption {
@@ -61,7 +60,6 @@ export default function InviteModal() {
     users: usersString,
   } = useLocalSearchParams();
   const t = useTranslations();
-  const colorScheme = useColorScheme();
 
   const owner: User = JSON.parse(userString as string);
   const users: ChatUser[] = usersString
@@ -128,7 +126,7 @@ export default function InviteModal() {
                 className="shrink-0 hover:bg-transparent"
                 onPress={() => copyToClipboard(joinLink)}
               >
-                <Copy size={16} color={Colors[colorScheme ?? "dark"].text} />
+                <Copy size={16} className="text-primary" />
               </Button>
               <Button
                 size="icon"
@@ -136,10 +134,7 @@ export default function InviteModal() {
                 className="text-muted-foreground shrink-0 hover:bg-transparent"
                 onPress={() => handleGenerateToken("chat")}
               >
-                <RefreshCw
-                  size={16}
-                  color={Colors[colorScheme ?? "dark"].text}
-                />
+                <RefreshCw size={16} className="text-primary" />
               </Button>
             </View>
           </View>

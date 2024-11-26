@@ -1,4 +1,4 @@
-import { AlertCircle } from "lucide-react-native";
+import { AlertCircle } from "@/lib/icons";
 import { LoaderOrTitle } from "./loader-or-title";
 
 type Params = {

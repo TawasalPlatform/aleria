@@ -1,6 +1,6 @@
 import { Text } from "@/components/ui/text";
 import { useTranslations } from "@/lib/i18n/provider";
-import { ChevronRight } from "lucide-react-native";
+import { ChevronRight } from "@/lib/icons";
 import { memo } from "react";
 import {
   FlatList,

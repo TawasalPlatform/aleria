@@ -23,9 +23,9 @@ import { Upload } from "@/components/dataroom/upload";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { transformToHierarchy } from "@/lib/dataroom/utils";
+import { Database, FolderPlus } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { Chat, StrippedDoc, User } from "@aleria/db";
-import { Database, FolderPlus } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
@@ -96,19 +96,19 @@ function DocList({
           <Button
             variant="ghost"
             size="icon"
-            className="hover:text-primary hover:bg-inherit"
+            className="hover:bg-inherit"
             onPress={() => onCreateDatabase(chatDoc?.filePath, chatDoc?.id)}
           >
-            <Database stroke="#000" size={18} />
+            <Database className="text-foreground" size={18} />
           </Button>
 
           <Button
             variant="ghost"
             size="icon"
             onPress={() => onCreateFolder(chatDoc?.filePath)}
-            className="hover:text-primary hover:bg-inherit"
+            className="hover:bg-inherit"
           >
-            <FolderPlus size={18} stroke="#000" className="sensitive-icon" />
+            <FolderPlus size={18} className="text-foreground sensitive-icon" />
           </Button>
 
           {/* {chatDoc?.id && chat?.usersToChats && user?.id === chat.userId && (

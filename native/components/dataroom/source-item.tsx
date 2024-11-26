@@ -2,9 +2,6 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { DocNode } from "@/lib/dataroom/utils";
-import { cn } from "@/lib/utils";
-import { Href, Link } from "expo-router";
-import { sortBy } from "lodash";
 import {
   Check,
   ChevronDown,
@@ -13,7 +10,10 @@ import {
   Plus,
   RefreshCw,
   X,
-} from "lucide-react-native";
+} from "@/lib/icons";
+import { cn } from "@/lib/utils";
+import { Href, Link } from "expo-router";
+import { sortBy } from "lodash";
 import { useRef, useState } from "react";
 import { Animated, Text, TouchableOpacity, View } from "react-native";
 import {
@@ -96,7 +96,7 @@ function File({
                 className="justify-center bg-blue-500 px-4"
               >
                 <Animated.View style={{ transform: [{ scale }] }}>
-                  <Pen color="white" size={24} />
+                  <Pen className="text-white" size={24} />
                 </Animated.View>
               </TouchableOpacity>
             )}
@@ -107,7 +107,7 @@ function File({
                 className="justify-center bg-red-500 px-4"
               >
                 <Animated.View style={{ transform: [{ scale }] }}>
-                  <X color="white" size={24} />
+                  <X className="text-white" size={24} />
                 </Animated.View>
               </TouchableOpacity>
             )}
@@ -118,7 +118,7 @@ function File({
                 className="justify-center bg-yellow-500 px-4"
               >
                 <Animated.View style={{ transform: [{ scale }] }}>
-                  <RefreshCw color="white" size={24} />
+                  <RefreshCw className="text-white" size={24} />
                 </Animated.View>
               </TouchableOpacity>
             )}
@@ -147,7 +147,9 @@ function File({
             friction={2}
           >
             <View
-              className={cn("group flex justify-between rounded-md bg-white")}
+              className={cn(
+                "bg-background group flex justify-between rounded-md",
+              )}
             >
               <View className="flex w-full items-center">
                 {isEditing ? (
@@ -306,7 +308,7 @@ function Folder({
                 className="justify-center bg-blue-500 px-4"
               >
                 <Animated.View style={{ transform: [{ scale }] }}>
-                  <Pen color="white" size={24} />
+                  <Pen className="text-white" size={24} />
                 </Animated.View>
               </TouchableOpacity>
             )}
@@ -317,7 +319,7 @@ function Folder({
                 className="justify-center bg-red-500 px-4"
               >
                 <Animated.View style={{ transform: [{ scale }] }}>
-                  <X color="white" size={24} />
+                  <X className="text-white" size={24} />
                 </Animated.View>
               </TouchableOpacity>
             )}
@@ -359,7 +361,7 @@ function Folder({
               >
                 <View
                   className={cn(
-                    "hover:bg-muted/50 hover:text-primary flex-row justify-between rounded-md bg-white",
+                    "hover:bg-muted/50 hover:text-primary bg-background flex-row justify-between rounded-md",
                   )}
                 >
                   <View className="flex w-full items-center">

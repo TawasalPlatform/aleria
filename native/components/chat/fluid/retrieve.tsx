@@ -2,8 +2,8 @@
 
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { ChevronRight, FileIcon } from "@/lib/icons";
 import _ from "lodash";
-import { ChevronRight, FileIcon } from "lucide-react-native";
 import { View } from "react-native";
 import { LoaderOrTitle } from "./loader-or-title";
 

@@ -35,7 +35,7 @@ export default function RootLayout() {
             gestureEnabled: true,
             headerLeft: () => (
               <TouchableOpacity onPress={() => router.back()}>
-                <Text className="text-primarys">
+                <Text className="text-primary">
                   {t.calendar.navigation.close}
                 </Text>
               </TouchableOpacity>

@@ -1,15 +1,14 @@
 import { addStep, executePlan, getWorkspace } from "@/app/workspaces/actions";
 import { Button } from "@/components/ui/button";
+import { Check, Plus, RefreshCcw } from "@/lib/icons";
 import { useSocket, useSocketOn } from "@/socket/client";
 import { GeneratedStep, MessageChunk } from "@aleria/db";
-import { Check, Plus, RefreshCcw } from "lucide-react-native";
 import { parse } from "partial-json";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 
 import { Text } from "@/components/ui/text";
 import { StepCollapsible } from "@/components/workspaces/step";
-import { Colors } from "@/constants/Colors";
 import { useTranslations } from "@/lib/i18n/provider";
 import { useColorScheme } from "react-native";
 
@@ -131,7 +130,7 @@ export function Plan({ workspace: initialWorkspace }: any) {
             onPress={async () => await onStepAdded()}
             className="flex-row items-center gap-1 rounded-md p-2"
           >
-            <Plus size={16} color={Colors[colorScheme ?? "dark"].text} />
+            <Plus size={16} className="text-foreground" />
             <Text className="text-lg">{t.workspaces.plan.addStep}</Text>
           </TouchableOpacity>
         )}
@@ -150,10 +149,7 @@ export function Plan({ workspace: initialWorkspace }: any) {
               {isStreaming ? (
                 <ActivityIndicator size={20} />
               ) : (
-                <RefreshCcw
-                  size={20}
-                  color={Colors[colorScheme ?? "dark"].text}
-                />
+                <RefreshCcw size={20} className="text-foreground" />
               )}
             </Button>
 
@@ -167,7 +163,7 @@ export function Plan({ workspace: initialWorkspace }: any) {
                 {isStreaming ? (
                   <ActivityIndicator size={20} />
                 ) : (
-                  <Check size={20} color="#11181C" />
+                  <Check size={20} className="text-primary" />
                 )}
               </Button>
             )}

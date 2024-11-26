@@ -1,10 +1,10 @@
 import { Text } from "@/components/ui/text";
+import { Calendar, ChevronRight } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Event } from "@aleria/db";
 import { format, formatDistanceToNowStrict } from "date-fns";
 import { router } from "expo-router";
 import { groupBy } from "lodash";
-import { Calendar, ChevronRight } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { LoaderOrTitle } from "./loader-or-title";
 

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Check } from "lucide-react-native";
+import { Check } from "@/lib/icons";
 import React, { useRef, useState } from "react";
 import { Animated, TouchableOpacity, View } from "react-native";
 import {

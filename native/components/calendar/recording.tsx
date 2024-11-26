@@ -1,21 +1,20 @@
-import { Buffer } from "buffer";
-import React, { useEffect, useMemo, useState } from "react";
-import { useColorScheme, useWindowDimensions, View } from "react-native";
-
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { useTranslations } from "@/lib/i18n/provider";
-import { useSocketOn } from "@/socket/client";
-import { DataPoint, useAudioRecorder } from "@siteed/expo-audio-stream";
-
-import { urls } from "@/lib/env";
-import { cn } from "@/lib/utils";
-
-import { PauseIcon, Play, Podcast, Send, X } from "lucide-react-native";
-
 import { Colors } from "@/constants/Colors";
+import { urls } from "@/lib/env";
+import { useTranslations } from "@/lib/i18n/provider";
+import { PauseIcon, Play, Podcast, Send, X } from "@/lib/icons";
+import { cn } from "@/lib/utils";
+import { useSocketOn } from "@/socket/client";
 import { Canvas, Rect } from "@shopify/react-native-skia";
-import { AudioAnalysis } from "@siteed/expo-audio-stream";
+import {
+  AudioAnalysis,
+  DataPoint,
+  useAudioRecorder,
+} from "@siteed/expo-audio-stream";
+import { Buffer } from "buffer";
+import React, { useEffect, useMemo, useState } from "react";
+import { useWindowDimensions, View } from "react-native";
 
 interface AudioWaveformProps {
   analysisData?: AudioAnalysis;
@@ -97,7 +96,6 @@ export default function Recording({
   onTranscribed: () => void;
 }) {
   const t = useTranslations();
-  const colorScheme = useColorScheme();
 
   const {
     startRecording,
@@ -281,7 +279,7 @@ export default function Recording({
               className="border-primary flex flex-row items-center gap-1 rounded-2xl"
               size="lg"
             >
-              <Podcast size={20} color={Colors[colorScheme ?? "dark"].text} />
+              <Podcast size={20} className="text-foreground" />
               <Text>{t.calendar.record.start}</Text>
             </Button>
           </View>
