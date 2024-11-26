@@ -48,7 +48,7 @@ export const ChatInput = ({ chatId }: { chatId?: string }) => {
       Haptics.impactAsync();
     })
     .onFinalize(() => {
-      stopRecording();
+      stopRecording(chatId);
       Haptics.notificationAsync();
     })
     .runOnJS(true);

@@ -1,7 +1,9 @@
 import { getSession } from "@/lib/session";
 import { ClientToServerEvents, ServerToClientEvents } from "@aleria/db";
+import { useFocusEffect } from "expo-router";
 import React, {
   PropsWithChildren,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -86,7 +88,7 @@ export const useSocketOn = <Event extends keyof ServerToClientEvents>(
 ) => {
   const { socket } = useContext(SocketContext);
 
-  useEffect(
+  const subscribe = useCallback(
     () => {
       socket?.on(event, callback as any);
       return () => {
@@ -95,6 +97,8 @@ export const useSocketOn = <Event extends keyof ServerToClientEvents>(
     },
     deps ? [socket, ...deps] : [socket],
   );
+
+  useFocusEffect(subscribe);
 };
 
 export const useSocket = () => {

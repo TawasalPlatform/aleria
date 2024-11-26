@@ -12,7 +12,7 @@ import React, {
 interface ISTT {
   recognizedText: string;
   startRecording: () => Promise<void>;
-  stopRecording: () => Promise<void>;
+  stopRecording: (chatId?: string) => Promise<void>;
   recording: Recording | undefined;
   clearText: () => void;
   isTranscribing: boolean;
@@ -22,7 +22,7 @@ interface ISTT {
 export const SpeechToTextContext = createContext<ISTT>({
   recognizedText: "",
   startRecording: () => Promise.resolve(),
-  stopRecording: () => Promise.resolve(undefined),
+  stopRecording: (chatId?: string) => Promise.resolve(undefined),
   recording: undefined,
   clearText: () => {},
   isTranscribing: false,
@@ -70,7 +70,7 @@ const SpeechToTextProvider: FC<PropsWithChildren> = ({ children }) => {
 
   const clearText = useCallback(() => setRecognizedText(""), []);
 
-  const transcribeWithWhisper = (uri: string) =>
+  const transcribeWithWhisper = (uri: string, chatId?: string) =>
     new Promise(async (resolve, reject) => {
       try {
         setIsTranscribing(true);
@@ -83,7 +83,7 @@ const SpeechToTextProvider: FC<PropsWithChildren> = ({ children }) => {
         setIsTranscribing(false);
 
         const payload = {
-          chatId: null,
+          chatId: chatId ? chatId : null,
           model: "aleria_voice",
           content: transcript.result,
           role: "user",
@@ -139,7 +139,7 @@ const SpeechToTextProvider: FC<PropsWithChildren> = ({ children }) => {
     }
   }
 
-  async function stopRecording() {
+  async function stopRecording(chatId?: string) {
     console.log("Stopping recording..");
     setRecording(undefined);
     await recording?.stopAndUnloadAsync();
@@ -149,7 +149,7 @@ const SpeechToTextProvider: FC<PropsWithChildren> = ({ children }) => {
     const uri = recording?.getURI();
     console.log("Recording stopped and stored at", uri);
 
-    await transcribeWithWhisper(uri as string);
+    await transcribeWithWhisper(uri as string, chatId);
     setRecording(undefined);
   }
 

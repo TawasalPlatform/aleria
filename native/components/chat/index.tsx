@@ -141,7 +141,7 @@ export const Chat = ({
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
     const isAtBottom =
-      layoutMeasurement.height + contentOffset.y >= contentSize.height - 100;
+      layoutMeasurement.height + contentOffset.y >= contentSize.height - 200;
     setAtBottom(isAtBottom);
   };
 
