@@ -37,7 +37,7 @@ const getTranscript = async (fileUri: string, context?: string) => {
     uri: fileUri,
     type: "audio/wav",
     name: "audio.wav",
-  });
+  } as unknown as Blob);
 
   formData.append(
     "request",
@@ -160,6 +160,7 @@ const SpeechToTextProvider: FC<PropsWithChildren> = ({ children }) => {
     recording,
     clearText,
     isTranscribing,
+    isConnected: socket?.connected || false,
   };
 
   return (

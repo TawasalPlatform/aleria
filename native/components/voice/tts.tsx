@@ -75,7 +75,13 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
 
         await new Promise<void>((resolve) => {
           sound.setOnPlaybackStatusUpdate((playbackStatus) => {
-            if (playbackStatus.didJustFinish) {
+            if ("error" in playbackStatus) {
+              console.log("playback error");
+              return;
+            } else if (
+              "didJustFinish" in playbackStatus &&
+              playbackStatus.didJustFinish
+            ) {
               setCurrent(i + 1);
               resolve();
             }

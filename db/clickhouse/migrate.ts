@@ -1,7 +1,6 @@
 import { clickhouse } from "@aleria/db/clickhouse";
 import { disconnect } from "@aleria/db/client";
 import { migration } from "clickhouse-migrations";
-import { migrateLogs } from "./migrate-logs";
 
 if (process.env.CLICKHOUSE_URL) {
   const url = new URL(process.env.CLICKHOUSE_URL);
@@ -17,7 +16,7 @@ if (process.env.CLICKHOUSE_URL) {
       console.info("[Clickhouse] migrated succesfully");
     })
     .then(async () => {
-      await migrateLogs();
+      // you can put here any other custom migations that requires runtime
     })
     .then(() => console.log("Thank you, bye"))
     .catch((e) => console.error("[Clickhouse] migration failed!", e))

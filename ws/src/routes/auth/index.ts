@@ -24,7 +24,7 @@ import { z } from "zod";
 const schema = z.object({
   email: z.string().email().toLowerCase(),
   password: z.string().min(3),
-  host: z.string().nullable(),
+  host: z.string().nullable().optional(),
 });
 
 export const auth = new Hono()

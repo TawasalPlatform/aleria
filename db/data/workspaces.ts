@@ -92,8 +92,11 @@ export async function createWorkspace(payload: CreateWorkspacePayload) {
   return db.transaction(async (tx) => {
     const [workspace] = await tx
       .insert(workspaces)
-      //@ts-ignore
-      .values({ name: title || prompt, prompt, strategyId, userId })
+      .values({
+        name: title || prompt,
+        prompt: prompt,
+        strategyId: strategyId,
+      })
       .returning();
 
     if (strategy?.steps) {

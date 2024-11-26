@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "build": "rm -rf ./dist && tsc",
     "migrate": "node ./migrate.mjs",
     "create-migration": "npx drizzle-kit check && npx drizzle-kit generate",
     "drop-migration": "npx drizzle-kit drop",

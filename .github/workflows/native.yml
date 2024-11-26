@@ -12,7 +12,20 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
       - uses: ./.github/actions/setup
+      - uses: oven-sh/setup-bun@v2
+
+      # - uses: actions/cache@v4
+      #   with:
+      #     path: ~/.bun/install/cache
+      #     key: ${{ runner.os }}-${{ matrix.bun }}-bun-${{ hashFiles('**/bun.lockb') }}
+      #     restore-keys: |
+      #       ${{ runner.os }}-${{ matrix.bun }}-bun-
+
+      - name: Installing dependencies
+        run: cd native && bun i
+        shell: bash
 
       - name: Lint app
         run: cd native && bun lint
@@ -26,15 +39,19 @@ jobs:
       - uses: ./.github/actions/setup
       - uses: oven-sh/setup-bun@v2
 
-      - uses: actions/cache@v4
-        with:
-          path: ~/.bun/install/cache
-          key: ${{ runner.os }}-${{ matrix.bun }}-bun-${{ hashFiles('**/bun.lockb') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ matrix.bun }}-bun-
+      # - uses: actions/cache@v4
+      #   with:
+      #     path: ~/.bun/install/cache
+      #     key: ${{ runner.os }}-${{ matrix.bun }}-bun-${{ hashFiles('**/bun.lockb') }}
+      #     restore-keys: |
+      #       ${{ runner.os }}-${{ matrix.bun }}-bun-
 
       - name: Installing dependencies
-        run: bun i
+        run: cd native && bun i
+        shell: bash
+
+      - name: Generating api schema
+        run: cd ws && npm run build
         shell: bash
 
       - name: Typescript check

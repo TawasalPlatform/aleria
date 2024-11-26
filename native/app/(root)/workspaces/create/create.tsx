@@ -64,7 +64,6 @@ const WorkspaceCreationFlow = () => {
 
     router.push({
       pathname: "/workspaces/create/sources",
-      params: { id: workspace.id },
     });
   };
 
