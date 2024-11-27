@@ -33,11 +33,6 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
 
   let playingMessageId = useRef<string>("");
   let lastMessageId = useRef<string | null>(null);
-  console.log(
-    "sounds: ",
-    promises.map((promise) => promise.id),
-  );
-  console.log("current: ", current);
 
   const subscribe = useCallback(() => {
     const url = urls().tts;
@@ -54,7 +49,6 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
       if (typeof event.data === "string") {
         const { messageId } = JSON.parse(event.data);
         if (messageId !== playingMessageId.current) {
-          console.log("got new message id, resetting promises and current");
           setStop(true);
           setPromises([]);
           setCurrent(0);
@@ -63,7 +57,6 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
         }
       } else if (typeof event.data === "object") {
         if (lastMessageId.current === playingMessageId.current) {
-          console.log("new audio chunk from back: ", playingMessageId.current);
           const float32Array = new Float32Array(event.data);
           const wav = float32ToWav(float32Array);
           const path = await saveWavToFile(wav);
