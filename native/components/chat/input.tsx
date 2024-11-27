@@ -86,7 +86,6 @@ export const ChatInput = ({
             size="icon"
             className={cn(
               "h-12 w-12 rounded-full",
-              recording && "bg-primary/50",
             )}
             onPress={() => (recording ? stopRecording() : startRecording())}
           >
