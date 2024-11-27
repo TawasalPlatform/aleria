@@ -3,6 +3,7 @@ import { ChevronRight, Mic, MicOff } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { useSocket } from "@/socket/client";
 import { useHeaderHeight } from "@react-navigation/elements";
+import * as Haptics from "expo-haptics";
 import { RefObject, useContext, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { Button } from "../ui/button";
@@ -39,6 +40,16 @@ export const ChatInput = ({
   };
 
   const [height, setHeight] = useState(42);
+
+  const handleStartRecording = () => {
+    startRecording();
+    Haptics.impactAsync();
+  };
+
+  const handleStopRecording = () => {
+    stopRecording();
+    Haptics.notificationAsync();
+  };
 
   return (
     <KeyboardAvoidingView
@@ -84,10 +95,10 @@ export const ChatInput = ({
         ) : (
           <Button
             size="icon"
-            className={cn(
-              "h-12 w-12 rounded-full",
-            )}
-            onPress={() => (recording ? stopRecording() : startRecording())}
+            className={cn("h-12 w-12 rounded-full")}
+            onPress={() =>
+              recording ? handleStopRecording() : handleStartRecording()
+            }
           >
             {recording ? (
               <MicOff className="text-slate-900" size={20} />
