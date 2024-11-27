@@ -35,45 +35,53 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
   let lastMessageId = useRef<string | null>(null);
 
   const subscribe = useCallback(() => {
-    const url = urls().tts;
+    function connect() {
+      const url = urls().tts;
 
-    const socket = new WebSocket(`${url}/audio_json`);
+      const socket = new WebSocket(`${url}/audio_json`);
 
-    socket.onopen = () => {
-      console.log(url + " TTS socket connected");
-      setSocket(socket);
-      setIsConnected(true);
-    };
+      socket.onopen = () => {
+        console.log(url + " TTS socket connected");
+        setSocket(socket);
+        setIsConnected(true);
+      };
 
-    socket.onmessage = async (event) => {
-      if (typeof event.data === "string") {
-        const json = JSON.parse(event.data);
-        if (!json?.error && json?.messageId !== playingMessageId.current) {
-          setStop(true);
-          setPromises([]);
-          setCurrent(0);
-          playingMessageId.current = json?.messageId;
-          setStop(false);
+      socket.onmessage = async (event) => {
+        if (typeof event.data === "string") {
+          const json = JSON.parse(event.data);
+          if (!json?.error && json?.messageId !== playingMessageId.current) {
+            setStop(true);
+            setPromises([]);
+            setCurrent(0);
+            playingMessageId.current = json?.messageId;
+            setStop(false);
+          }
+        } else if (typeof event.data === "object") {
+          if (lastMessageId.current === playingMessageId.current) {
+            const float32Array = new Float32Array(event.data);
+            const wav = float32ToWav(float32Array);
+            const path = await saveWavToFile(wav);
+            const { sound } = await Audio.Sound.createAsync({ uri: path });
+
+            setPromises((oldPromises) => [
+              ...oldPromises,
+              { sound, id: playingMessageId.current },
+            ]);
+          }
         }
-      } else if (typeof event.data === "object") {
-        if (lastMessageId.current === playingMessageId.current) {
-          const float32Array = new Float32Array(event.data);
-          const wav = float32ToWav(float32Array);
-          const path = await saveWavToFile(wav);
-          const { sound } = await Audio.Sound.createAsync({ uri: path });
+      };
 
-          setPromises((oldPromises) => [
-            ...oldPromises,
-            { sound, id: playingMessageId.current },
-          ]);
-        }
-      }
-    };
+      socket.onclose = () => {
+        setIsConnected(false);
+        console.log(url + " TTS socket disconnected");
+        setTimeout(function () {
+          connect();
+        }, 700);
+      };
+      return socket;
+    }
 
-    socket.onclose = () => {
-      setIsConnected(false);
-      console.log(url + " TTS socket disconnected");
-    };
+    const socket = connect();
 
     return () => {
       socket.close();
