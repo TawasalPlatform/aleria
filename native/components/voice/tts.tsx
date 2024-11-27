@@ -47,12 +47,12 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
 
     socket.onmessage = async (event) => {
       if (typeof event.data === "string") {
-        const { messageId } = JSON.parse(event.data);
-        if (messageId !== playingMessageId.current) {
+        const json = JSON.parse(event.data);
+        if (!json?.error && json?.messageId !== playingMessageId.current) {
           setStop(true);
           setPromises([]);
           setCurrent(0);
-          playingMessageId.current = messageId;
+          playingMessageId.current = json?.messageId;
           setStop(false);
         }
       } else if (typeof event.data === "object") {
