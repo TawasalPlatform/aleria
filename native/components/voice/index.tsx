@@ -76,22 +76,26 @@ const SpeechToTextProvider: FC<PropsWithChildren> = ({ children }) => {
         setIsTranscribing(true);
 
         const response = await getTranscript(uri);
-        const transcript = await response?.json();
+        const { result } = await response?.json();
 
-        setRecognizedText(transcript.result || "");
+        if (typeof result === "string" && result) {
+          setRecognizedText(result || "");
 
-        setIsTranscribing(false);
+          setIsTranscribing(false);
 
-        const payload = {
-          chatId: chatId ? chatId : null,
-          model: "aleria_voice",
-          content: transcript.result,
-          role: "user",
-        };
+          const payload = {
+            chatId: chatId ? chatId : null,
+            model: "aleria_voice",
+            content: result,
+            role: "user",
+          };
 
-        socket?.emit("message_send", payload);
+          socket?.emit("message_send", payload);
 
-        resolve(transcript.result);
+          resolve(result);
+        } else {
+          reject("error transcribing audio");
+        }
       } catch (error) {
         console.error("Error transcribing audio:", error);
         setIsTranscribing(false);

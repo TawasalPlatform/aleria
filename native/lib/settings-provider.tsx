@@ -11,6 +11,8 @@ import {
 interface SettingsContextType {
   settings?: Partial<UserSettings>;
   setSettings: (settings: Partial<UserSettings>) => void;
+  voiceType: "male" | "female";
+  setVoiceType: (type: "male" | "female") => void;
 }
 
 export const UserSettingsContext = createContext<SettingsContextType>(
@@ -19,6 +21,7 @@ export const UserSettingsContext = createContext<SettingsContextType>(
 
 export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [settings, setSettings] = useState<Partial<UserSettings>>();
+  const [voiceType, setVoiceType] = useState<"male" | "female">("male");
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -32,7 +35,9 @@ export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   return (
-    <UserSettingsContext.Provider value={{ settings, setSettings }}>
+    <UserSettingsContext.Provider
+      value={{ settings, setSettings, voiceType, setVoiceType }}
+    >
       {children}
     </UserSettingsContext.Provider>
   );
