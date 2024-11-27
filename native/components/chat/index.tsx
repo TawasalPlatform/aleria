@@ -12,6 +12,7 @@ import {
   ScrollView,
   View,
 } from "react-native";
+import { useTextToSpeech } from "../voice/tts";
 
 const chatRoles = ["user", "assistant", "reflection"];
 
@@ -78,6 +79,7 @@ export const useChat = ({
   const { socket } = useSocket();
   const [messages, setMessages] = useState(initialMessages);
   const [isStreaming, setStreaming] = useState<boolean>(false);
+  const { lastMessageId } = useTextToSpeech();
 
   useEffect(() => {
     setMessages(initialMessages);
@@ -91,7 +93,7 @@ export const useChat = ({
   useSocketOn(
     "message_new",
     (message) => {
-      console.log({ message });
+      lastMessageId.current = message.id;
       if (message.chatId === chatId || (feed && message.chatId === null)) {
         const messageToUpdateIndex = messages.findIndex(
           (msg) => msg.id === message.id,

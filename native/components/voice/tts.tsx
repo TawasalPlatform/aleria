@@ -4,34 +4,40 @@ import { Audio } from "expo-av";
 import { useFocusEffect } from "expo-router";
 import React, {
   FC,
+  MutableRefObject,
   PropsWithChildren,
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 
 interface TTS {
   socket: WebSocket | undefined;
   isConnected: boolean;
+  lastMessageId: MutableRefObject<string | null>;
 }
 
-export const TextToSpeechContext = createContext<TTS>({
-  socket: undefined,
-  isConnected: false,
-});
+export const TextToSpeechContext = createContext<TTS>({} as TTS);
 
 const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
   const [isConnected, setIsConnected] = useState(false);
   const [socket, setSocket] = useState<WebSocket>();
-  const [promises, setPromises] = useState<Audio.Sound[]>([]);
+  const [promises, setPromises] = useState<
+    { sound: Audio.Sound; id: string }[]
+  >([]);
   const [current, setCurrent] = useState(0);
+  const [shouldStop, setStop] = useState<boolean>(false);
+
+  let playingMessageId = useRef<string>("");
+  let lastMessageId = useRef<string | null>(null);
 
   const subscribe = useCallback(() => {
     const url = urls().tts;
 
-    const socket = new WebSocket(`${url}/audio`);
+    const socket = new WebSocket(`${url}/audio_json`);
 
     socket.onopen = () => {
       console.log(url + " TTS socket connected");
@@ -40,12 +46,28 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
     };
 
     socket.onmessage = async (event) => {
-      const float32Array = new Float32Array(event.data);
-      const wav = float32ToWav(float32Array);
-      const path = await saveWavToFile(wav);
-      const { sound } = await Audio.Sound.createAsync({ uri: path });
+      if (typeof event.data === "string") {
+        const json = JSON.parse(event.data);
+        if (!json?.error && json?.messageId !== playingMessageId.current) {
+          setStop(true);
+          setPromises([]);
+          setCurrent(0);
+          playingMessageId.current = json?.messageId;
+          setStop(false);
+        }
+      } else if (typeof event.data === "object") {
+        if (lastMessageId.current === playingMessageId.current) {
+          const float32Array = new Float32Array(event.data);
+          const wav = float32ToWav(float32Array);
+          const path = await saveWavToFile(wav);
+          const { sound } = await Audio.Sound.createAsync({ uri: path });
 
-      setPromises((oldPromises) => [...oldPromises, sound]);
+          setPromises((oldPromises) => [
+            ...oldPromises,
+            { sound, id: playingMessageId.current },
+          ]);
+        }
+      }
     };
 
     socket.onclose = () => {
@@ -70,11 +92,21 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
       for (let i = current; i < promises.length; i++) {
         if (isCancelled) return;
 
-        const sound = promises[i];
-        await sound.playAsync();
+        const queuedSound = promises[i];
+
+        if (shouldStop) {
+          await queuedSound?.sound.unloadAsync();
+          await queuedSound?.sound.setStatusAsync({
+            shouldPlay: false,
+            positionMillis: 0,
+          });
+          await queuedSound?.sound.stopAsync();
+        }
+
+        await queuedSound.sound.playAsync();
 
         await new Promise<void>((resolve) => {
-          sound.setOnPlaybackStatusUpdate((playbackStatus) => {
+          queuedSound.sound.setOnPlaybackStatusUpdate((playbackStatus) => {
             if ("error" in playbackStatus) {
               console.log("playback error");
               return;
@@ -95,21 +127,22 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
     return () => {
       isCancelled = true;
     };
-  }, [promises, current]);
+  }, [promises, current, socket, shouldStop]);
 
   return (
-    <TextToSpeechContext.Provider value={{ socket, isConnected }}>
+    <TextToSpeechContext.Provider
+      value={{ socket, lastMessageId, isConnected }}
+    >
       {children}
     </TextToSpeechContext.Provider>
   );
 };
 
-export const useSay = () => {
+export const useSay = (messageId: string) => {
   const { socket } = useContext(TextToSpeechContext);
-
   const send = (text: string) => {
-    console.log("sending to TTS ", { text, socket });
-    socket?.send(JSON.stringify({ text, voice: "female-01" }));
+    console.log("sending to TTS ", text);
+    socket?.send(JSON.stringify({ text, voice: "female-01", messageId }));
   };
 
   return send;
