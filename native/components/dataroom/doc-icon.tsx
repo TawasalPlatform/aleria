@@ -28,7 +28,7 @@ function TriggerIcon({ runId }: { runId: string }) {
   //     return <Cloud size={18} className="shrink-0 animate-pulse text-blue-500" />;
   //   }
 
-  return <File size={18} className="text-primary shrink-0" />;
+  return <File size={18} className="text-foreground shrink-0" />;
 }
 
 type Props = {
@@ -62,7 +62,7 @@ export function Icon({ runId, kind, isOpen }: Props) {
   }
 
   if (kind === "file" && !runId) {
-    return <File size={18} className="text-primary shrink-0" />;
+    return <File size={18} className="text-foreground shrink-0" />;
   }
 
   return <Cloud size={18} className="shrink-0 animate-pulse text-blue-500" />;
