@@ -61,13 +61,13 @@ export const ChatInput = ({
     })
     .runOnJS(true);
 
-  const [height, setHeight] = useState(33);
+  const [height, setHeight] = useState(42);
 
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={headerHeight + 70}
-      className="my-2 flex w-full flex-row items-center gap-2 bg-none px-2"
+      className="my-2 flex w-full flex-row items-center bg-none px-2"
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
         <View className="flex w-full flex-row items-end gap-2 bg-none px-2">
@@ -78,23 +78,23 @@ export const ChatInput = ({
             onSubmitEditing={() => handleSend(inputValue)}
             onChangeText={(value) => setInputValue(value)}
             placeholder="what do you want to share with me?"
-            className="focus:border-primary h-4 w-auto flex-1 items-center justify-center rounded-3xl bg-transparent"
+            className="focus:border-primary w-auto flex-1 rounded-3xl bg-transparent !pt-3"
             multiline={true}
-            textAlignVertical="top"
+            textAlignVertical="center"
             onContentSizeChange={(event) => {
               setHeight(event.nativeEvent.contentSize.height);
             }}
             //fix multiline start to jump if smaller
             style={{
-              minHeight: 33,
-              height: Math.max(33, height),
+              minHeight: 42,
+              height: Math.max(42, height),
             }}
           />
           {inputValue.length > 0 ? (
             <Button
               size="icon"
               onPress={() => handleSend(inputValue)}
-              className="h-10 w-10 rounded-full text-center"
+              className="h-12 w-12 rounded-full text-center"
             >
               <ChevronRight stroke="#000" size={20} />
             </Button>
@@ -103,7 +103,7 @@ export const ChatInput = ({
               <Button
                 size="icon"
                 className={cn(
-                  "h-10 w-10 rounded-full",
+                  "h-12 w-12 rounded-full",
                   recording && "bg-primary/50",
                 )}
               >
