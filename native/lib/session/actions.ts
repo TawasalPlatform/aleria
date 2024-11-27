@@ -8,11 +8,11 @@ export const signIn = async (email: string, password: string) => {
   if (res.status === 200) {
     const session = await res.json();
     console.log(session);
-    setSession(session);
+    await setSession(session);
     return session;
   } else {
     const result = await res.json();
-    console.log("throwing bad results", { result });
+    console.log("throwing bad results", { result: JSON.stringify(result) });
     const error = result.error;
     if (typeof error === "string") {
       throw new Error(error);
@@ -23,5 +23,5 @@ export const signIn = async (email: string, password: string) => {
   }
 };
 export const signOut = () => {
-  setSession(null);
+  return setSession(null);
 };
