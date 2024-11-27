@@ -1,4 +1,4 @@
-import { uploadStream } from "@/minio";
+import { uploadObjectBlob } from "@/minio";
 import { Hono } from "hono";
 
 const audio = new Hono();
@@ -8,7 +8,7 @@ audio.post("/chunks/:chatId", async (c) => {
   const stream = await c.req.blob();
 
   try {
-    await uploadStream(
+    await uploadObjectBlob(
       "audiorecordings",
       `${chatId}/${Date.now()}.webm`,
       stream,

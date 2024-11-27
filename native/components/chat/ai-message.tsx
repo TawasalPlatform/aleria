@@ -45,10 +45,10 @@ export function AiMessage({
         } else if (sentence.length >= 135) {
           const splittedSentence = splitTextIntoChunks(sentence);
           for (const chunk of splittedSentence) {
-            sendSentenceToProcessing(chunk);
+            sendSentenceToProcessing(getContentWithoutFunctionCall(chunk));
           }
         } else {
-          sendSentenceToProcessing(sentence);
+          sendSentenceToProcessing(getContentWithoutFunctionCall(sentence));
         }
         accumulator = accumulator.replace(sentence, "");
       }

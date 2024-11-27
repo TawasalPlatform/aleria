@@ -21,7 +21,7 @@ import {
 } from "@aleria/db";
 
 import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRote";
-import { uploadObjectFile } from "@aleria/upload/src/minio";
+import { uploadObjectStream } from "@aleria/upload/src/minio";
 import { and, desc, eq } from "drizzle-orm";
 import { sign } from "hono/jwt";
 import { sortBy } from "lodash";
@@ -50,7 +50,7 @@ export async function attachFiles(formData: FormData): Promise<string[]> {
       files.map(async (file) => {
         const filePath = `${nanoid(32)}-${file.name}`;
 
-        await uploadObjectFile({
+        await uploadObjectStream({
           bucket: "images",
           file,
           filePath,

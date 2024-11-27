@@ -1,5 +1,4 @@
 import * as Minio from "minio";
-// import { Readable } from "stream";
 
 export const minio = new Minio.Client({
   endPoint: process.env.MINIO_ENDPOINT_URL ?? "localhost",
@@ -29,33 +28,6 @@ export async function getObjectUrl({
   });
 }
 
-export async function uploadObjectFile({
-  bucket,
-  filePath,
-  file,
-}: {
-  bucket: string;
-  filePath: string;
-  file: File;
-}) {
-  const { Client } = await import("minio");
-  const { Readable } = await import("node:stream");
-
-  const minio = new Client({
-    endPoint: process.env.MINIO_ENDPOINT_URL ?? "localhost",
-    port: parseInt(process.env.MINIO_ENDPOINT_PORT!) || 9000,
-    useSSL: process.env.NODE_ENV === "development" ? false : false,
-    accessKey: process.env.MINIO_ACCESS_KEY!,
-    secretKey: process.env.MINIO_SECRET_KEY!,
-  });
-
-  const buffer = Buffer.from(await file.arrayBuffer());
-
-  return await minio.putObject(bucket, filePath, buffer, buffer.length, {
-    "Content-Type": file.type || "application/octet-stream",
-  });
-}
-
 export async function uploadObjectStream({
   bucket,
   filePath,
@@ -66,7 +38,7 @@ export async function uploadObjectStream({
   file: File;
 }) {
   const { Client } = await import("minio");
-  const { Readable } = await import("stream");
+  const { Readable } = (await import("node:stream")).default;
 
   const minio = new Client({
     endPoint: process.env.MINIO_ENDPOINT_URL ?? "localhost",
@@ -76,14 +48,18 @@ export async function uploadObjectStream({
     secretKey: process.env.MINIO_SECRET_KEY!,
   });
 
-  const fileStream = Readable.from(file.stream() as any);
-
-  return await minio.putObject(bucket, filePath, fileStream, undefined, {
-    "Content-Type": file.type || "application/octet-stream",
-  });
+  return await minio.putObject(
+    bucket,
+    filePath,
+    Readable.from(file.stream() as any),
+    undefined,
+    {
+      "Content-Type": file.type || "application/octet-stream",
+    },
+  );
 }
 
-export async function uploadStream(
+export async function uploadObjectBlob(
   bucket: string,
   filePath: string,
   blob: Blob,
@@ -104,7 +80,7 @@ export async function uploadStream(
     Buffer.from(await blob.arrayBuffer()),
     blob.size,
     {
-      "Content-Type": "application/octet-stream",
+      "Content-Type": blob.type ?? "application/octet-stream",
     },
   );
 }
