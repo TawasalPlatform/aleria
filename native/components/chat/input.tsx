@@ -103,9 +103,9 @@ export const ChatInput = ({
                 )}
               >
                 {recording ? (
-                  <MicOff stroke="#052E16" size={20} />
+                  <MicOff className="text-slate-900" size={20} />
                 ) : (
-                  <Mic stroke="#052E16" size={20} />
+                  <Mic className="text-slate-900" size={20} />
                 )}
               </Button>
             </GestureDetector>
