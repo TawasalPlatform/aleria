@@ -23,7 +23,7 @@ export default async function Home() {
           minWidth: "140vw",
         }}
       />
-      <h2 className="mx-4 my-7 text-4xl md:mx-auto md:my-4 md:max-w-[44rem] md:text-3xl">
+      <h2 className="mx-4 my-7 text-4xl text-white md:mx-auto md:my-4 md:max-w-[44rem] md:text-3xl">
         <span className="text-primary">aleria</span> is built to be executive
         c-level ai <br />
         <br />
