@@ -16,7 +16,7 @@ import {
 } from "@aleria/db";
 import { Stack, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { Share, View } from "react-native";
+import { ScrollView, Share, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 // import { Alert } from "@/components/chat/alert";
 // import { Collab } from "@/components/collab";
@@ -134,10 +134,11 @@ export default function HomeScreen() {
             }}
           />
           <View className="mb-2 flex w-full flex-col justify-center px-3">
-            <Plan workspace={workspace} sources={sources} />
-            {sources && <Sources sources={sources} />}
+            <ScrollView>
+              <Plan workspace={workspace} sources={sources} />
+              {sources && <Sources sources={sources} />}
+            </ScrollView>
           </View>
-
           {workspace.status === "executing" && (
             <Chat chatId={id} initialMessages={messages} />
           )}
