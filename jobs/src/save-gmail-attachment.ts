@@ -73,7 +73,7 @@ export const saveGmailAttachment = client.defineJob({
 
     const generatedFileName = `${nanoid(12)}_${fileName}`;
 
-    const filePath = `${email}/attachments/${generatedFileName}`;
+    const filePath = `${email}/${generatedFileName}`;
 
     const { etag, versionId } = await io.runTask(
       `save attachment to minio ${filePath}`,
