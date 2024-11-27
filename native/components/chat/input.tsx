@@ -61,7 +61,9 @@ export const ChatInput = ({
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={headerHeight + 70}
+      keyboardVerticalOffset={
+        (headerHeight > 0 ? headerHeight + 6 : headerHeight) + 70
+      }
       className="my-2 flex w-full flex-row items-center bg-none px-2"
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
