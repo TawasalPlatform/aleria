@@ -161,9 +161,9 @@ export function Plan({ workspace: initialWorkspace }: any) {
                 disabled={isStreaming}
               >
                 {isStreaming ? (
-                  <ActivityIndicator size={20} />
+                  <ActivityIndicator className="text-slate-900" size={20} />
                 ) : (
-                  <Check size={20} className="text-primary" />
+                  <Check size={20} className="text-slate-900" />
                 )}
               </Button>
             )}
