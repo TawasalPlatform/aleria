@@ -5,7 +5,7 @@ import {
   nanoid,
   replaceHistory,
 } from "@aleria/db";
-import { uploadObjectFile } from "@aleria/upload/src/minio";
+import { uploadObjectStream } from "@aleria/upload/src/minio";
 import { getMessages, sendMessage } from "@aleria/ws/src/chats/send";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
@@ -76,7 +76,7 @@ export const messages = new Hono()
     }
 
     const filePath = `${c.var.user.id}/${nanoid(32)}-${file.name}`;
-    await uploadObjectFile({
+    await uploadObjectStream({
       bucket: "images",
       file,
       filePath,
