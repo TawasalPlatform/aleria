@@ -23,12 +23,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 // import { SelectProvider } from "@/lib/chat/select";
 import { getChatDocs } from "@/app/chats/actions";
 import Sources from "@/components/workspaces/sources";
-import { useTranslations } from "@/lib/i18n/provider";
 import { useSocketOn } from "@/socket/client";
-import { useColorScheme } from "react-native";
 import WorkspaceResult from "./result";
-
-const CUSTOM_PORTAL_HOST_NAME = "workspace-chat";
 
 function Menu({
   workspace,
@@ -39,8 +35,6 @@ function Menu({
   user: User;
   chat: ChatType & { rights: ChatRoles };
 }) {
-  const colorScheme = useColorScheme();
-
   if (user?.id !== chat.userId) return null;
 
   const handleShare = async () => {
@@ -87,13 +81,11 @@ function Menu({
 }
 
 export default function HomeScreen() {
-  const t = useTranslations();
   const { id } = useLocalSearchParams() as { id: string };
-  const [workspace, setWorkspace] = useState<any>(null);
+  const [workspace, setWorkspace] = useState<
+    (WorkspaceType & { steps: Step[] }[]) | any
+  >();
   const [sources, setSources] = useState<StrippedDoc[] | undefined>([]);
-  const [chat, setChat] = useState<(ChatType & { rights: ChatRoles }) | null>(
-    null,
-  );
   const [messages, setMessages] = useState<ExtendedMessage[]>([]);
 
   useEffect(() => {
@@ -112,6 +104,11 @@ export default function HomeScreen() {
 
   const onWorkspaceRevert = async () => {
     setWorkspace(await getWorkspace(id));
+  };
+
+  const onWorkspaceExecute = async () => {
+    setWorkspace(await getWorkspace(id));
+    setMessages(await get({ chatId: id }));
   };
 
   if (workspace?.result) {
@@ -135,7 +132,7 @@ export default function HomeScreen() {
           />
           <View className="mb-2 flex w-full flex-col justify-center px-3">
             <ScrollView>
-              <Plan workspace={workspace} sources={sources} />
+              <Plan workspace={workspace} onExecute={onWorkspaceExecute} />
               {sources && <Sources sources={sources} />}
             </ScrollView>
           </View>

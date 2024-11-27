@@ -2,7 +2,7 @@ import { addStep, executePlan, getWorkspace } from "@/app/workspaces/actions";
 import { Button } from "@/components/ui/button";
 import { Check, Plus, RefreshCcw } from "@/lib/icons";
 import { useSocket, useSocketOn } from "@/socket/client";
-import { GeneratedStep, MessageChunk } from "@aleria/db";
+import { GeneratedStep, MessageChunk, Step, Workspace } from "@aleria/db";
 import { parse } from "partial-json";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
@@ -12,7 +12,13 @@ import { StepCollapsible } from "@/components/workspaces/step";
 import { useTranslations } from "@/lib/i18n/provider";
 import { useColorScheme } from "react-native";
 
-export function Plan({ workspace: initialWorkspace }: any) {
+export function Plan({
+  workspace: initialWorkspace,
+  onExecute,
+}: {
+  workspace: (Workspace & { steps: Step[] }[]) | any;
+  onExecute?: () => Promise<void>;
+}) {
   const t = useTranslations();
 
   const { socket, isConnected } = useSocket();
@@ -45,6 +51,7 @@ export function Plan({ workspace: initialWorkspace }: any) {
   async function execute() {
     if (workspace.id && workspace.steps.length > 0) {
       await executePlan({ workspaceId: workspace.id, model: "aleria" });
+      onExecute && (await onExecute());
     }
   }
 
