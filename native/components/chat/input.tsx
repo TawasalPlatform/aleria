@@ -8,6 +8,7 @@ import { RefObject, useContext, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { Button } from "../ui/button";
 import { SpeechToTextContext } from "../voice";
+import { useTextToSpeech } from "../voice/tts";
 
 export const ChatInput = ({
   chatId,
@@ -22,6 +23,8 @@ export const ChatInput = ({
 
   const { startRecording, recording, stopRecording } =
     useContext(SpeechToTextContext);
+
+  const { setStop } = useTextToSpeech();
 
   const handleSend = (value: string) => {
     if (!inputValue.trim()) return;
@@ -42,11 +45,13 @@ export const ChatInput = ({
   const [height, setHeight] = useState(42);
 
   const handleStartRecording = () => {
+    setStop(true);
     startRecording();
     Haptics.impactAsync();
   };
 
   const handleStopRecording = () => {
+    setStop(false);
     stopRecording();
     Haptics.notificationAsync();
   };

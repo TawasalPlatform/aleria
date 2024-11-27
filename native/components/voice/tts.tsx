@@ -4,9 +4,11 @@ import { useSettings } from "@/lib/settings-provider";
 import { Audio } from "expo-av";
 import { useFocusEffect } from "expo-router";
 import React, {
+  Dispatch,
   FC,
   MutableRefObject,
   PropsWithChildren,
+  SetStateAction,
   createContext,
   useCallback,
   useContext,
@@ -19,6 +21,7 @@ interface TTS {
   socket: WebSocket | undefined;
   isConnected: boolean;
   lastMessageId: MutableRefObject<string | null>;
+  setStop: Dispatch<SetStateAction<boolean>>;
 }
 
 export const TextToSpeechContext = createContext<TTS>({} as TTS);
@@ -103,16 +106,12 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
 
         const queuedSound = promises[i];
 
-        if (shouldStop) {
-          await queuedSound?.sound.unloadAsync();
-          await queuedSound?.sound.setStatusAsync({
-            shouldPlay: false,
-            positionMillis: 0,
-          });
-          await queuedSound?.sound.stopAsync();
+        if (shouldStop && queuedSound && queuedSound?.sound) {
+          await queuedSound?.sound?.unloadAsync();
         }
-
-        await queuedSound.sound.playAsync();
+        if (queuedSound && queuedSound?.sound) {
+          await queuedSound.sound.playAsync();
+        }
 
         await new Promise<void>((resolve) => {
           queuedSound.sound.setOnPlaybackStatusUpdate((playbackStatus) => {
@@ -140,7 +139,7 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
 
   return (
     <TextToSpeechContext.Provider
-      value={{ socket, lastMessageId, isConnected }}
+      value={{ socket, lastMessageId, isConnected, setStop }}
     >
       {children}
     </TextToSpeechContext.Provider>
