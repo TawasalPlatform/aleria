@@ -16,7 +16,7 @@ import DeviceInfo from "react-native-device-info";
 export default function HomeScreen() {
   const session = getSession();
   const { toggleColorScheme } = useColorScheme();
-  const { settings, setSettings } = useSettings();
+  const { settings, setSettings, voiceType, setVoiceType } = useSettings();
   const [debugCounter, setDebugCounter] = useState(0);
 
   const toggleVoice = async (voiceActivated: boolean) => {
@@ -77,6 +77,16 @@ export default function HomeScreen() {
           onPress={() => toggleVoice(!settings?.voiceActivated)}
         >
           {settings?.voiceActivated ? "voice enabled" : "voice disabled"}
+          <ChevronRight />
+        </Text>
+
+        <Text
+          className="text-2xl font-semibold"
+          onPress={() => {
+            setVoiceType(voiceType === "male" ? "female" : "male");
+          }}
+        >
+          {`voice ${voiceType}`}
           <ChevronRight />
         </Text>
         {debugCounter > 5 && <DebugInfo />}

@@ -1,5 +1,6 @@
 import { float32ToWav, saveWavToFile } from "@/components/voice/utils";
 import { urls } from "@/lib/env";
+import { useSettings } from "@/lib/settings-provider";
 import { Audio } from "expo-av";
 import { useFocusEffect } from "expo-router";
 import React, {
@@ -148,9 +149,13 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
 
 export const useSay = (messageId: string) => {
   const { socket } = useContext(TextToSpeechContext);
+  const settings = useSettings();
+
   const send = (text: string) => {
     console.log("sending to TTS ", text);
-    socket?.send(JSON.stringify({ text, voice: "female-01", messageId }));
+    socket?.send(
+      JSON.stringify({ text, voice: `${settings.voiceType}-01`, messageId }),
+    );
   };
 
   return send;
