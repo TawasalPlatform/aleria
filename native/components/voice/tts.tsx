@@ -110,7 +110,10 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
           await queuedSound?.sound?.unloadAsync();
         }
         if (queuedSound && queuedSound?.sound) {
-          await queuedSound.sound.playAsync();
+          const status = await queuedSound?.sound?.getStatusAsync();
+          if (status.isLoaded) {
+            await queuedSound.sound.playAsync();
+          }
         }
 
         await new Promise<void>((resolve) => {
