@@ -113,7 +113,7 @@ export default function EventModal() {
             </View>
 
             {messages && messages.length === 0 && (
-              <Hints className="w-full">
+              <Hints className="w-full px-3">
                 <Recording
                   chatId={id as string}
                   userId={session.user.id}

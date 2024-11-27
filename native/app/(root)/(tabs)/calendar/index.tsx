@@ -176,7 +176,7 @@ const DraggableEvent = ({
         className="border-primary bg-background absolute left-1 right-1 z-30 rounded-md border px-2 py-1"
         style={[
           {
-            top: initialPosition.value,
+            top: initialPosition,
             height,
             elevation: isDragging ? 5 : 0,
           },

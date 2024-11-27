@@ -29,10 +29,10 @@ const AudioWaveform = ({
   height,
   barWidth,
   gap,
-  barColor = "#4ADE80",
+  barColor = "#03FF00",
 }: AudioWaveformProps) => {
   const { width } = useWindowDimensions();
-  const containerWidth = width - 16;
+  const containerWidth = width - 36;
 
   const visiblePoints = useMemo(() => {
     if (!analysisData?.dataPoints?.length) return [];
@@ -287,7 +287,7 @@ export default function Recording({
 
       <View
         className={cn(
-          "mb-2 flex flex-row items-center justify-between text-center text-xl",
+          "flex flex-row items-center justify-between text-center text-xl",
         )}
       >
         {text && (
@@ -311,7 +311,7 @@ export default function Recording({
       {displayControls && (
         <>
           {displayControls && (
-            <View className="flex flex-row items-center justify-center">
+            <View className="my-2 flex flex-row items-center justify-center">
               <AudioWaveform
                 analysisData={analysisData}
                 height={150}
