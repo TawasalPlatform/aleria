@@ -11,7 +11,7 @@ import { useLocalStorage } from "@/components/connecting";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
-import { useSocket, useSocketOn } from "@/lib/socket/client";
+import { useSocketOn } from "@/lib/socket/client";
 import { Chat, StrippedDoc, User } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
 import { Database, FolderPlus, UserPlus2 } from "lucide-react";
@@ -41,8 +41,6 @@ export function Sources({ docList, chat, user }: Props) {
   const triggerUrl = baseIp
     ? `http://${baseIp}:3030`
     : process.env.NEXT_PUBLIC_TRIGGER_API_URL!;
-
-  const { socket } = useSocket();
 
   useSocketOn("dataroom_uploaded", () => {
     revalidateDataroom();
@@ -113,7 +111,7 @@ export function Sources({ docList, chat, user }: Props) {
                 size="sm"
                 className="hover:bg-background hover:text-primary gap-2"
                 onClick={() =>
-                  createDatabase(user.id, chat?.id, chatDoc?.filePath)
+                  createDatabase(user.id, chatDoc?.filePath, chat?.id)
                 }
               >
                 <Database size={18} /> create database

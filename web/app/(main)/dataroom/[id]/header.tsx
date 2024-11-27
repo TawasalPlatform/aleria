@@ -1,6 +1,6 @@
 "use client";
 
-import { createNewFolder } from "@/app/(main)/dataroom/actions";
+import { createDatabase, createNewFolder } from "@/app/(main)/dataroom/actions";
 import { AddLink } from "@/app/(main)/dataroom/add-link";
 import Search from "@/app/(main)/dataroom/search";
 import { SourceItem } from "@/app/(main)/dataroom/source-item";
@@ -15,7 +15,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
-import { useSocket, useSocketOn } from "@/lib/socket/client";
+import { useSocketOn } from "@/lib/socket/client";
 import { Chat, StrippedDoc, User } from "@aleria/db";
 import { Database, FolderPlus, Text, UserPlus2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -37,8 +37,6 @@ export function Header({ docList, chat, user }: Props) {
     ? docList.filter(({ id }) => id !== chat?.id)
     : docList;
 
-  const { socket } = useSocket();
-
   useSocketOn("dataroom_uploaded", () => {
     revalidateDataroom();
   });
@@ -50,6 +48,10 @@ export function Header({ docList, chat, user }: Props) {
   useSocketOn("open_file", (payload: { fileName: string }) => {
     params.set("fileName", payload.fileName);
     router.replace(`${pathname}?${params}`);
+  });
+
+  useSocketOn("connections_updated", () => {
+    revalidateDataroom();
   });
 
   const filteredDocs = () => {
@@ -93,13 +95,7 @@ export function Header({ docList, chat, user }: Props) {
           <Button
             variant="ghost"
             className="hover:bg-background hover:text-primary flex gap-1"
-            onClick={() =>
-              socket?.emit("dataroom_create_database", {
-                userId: user.id,
-                chatId: chat?.id,
-                defaultPath: chatDoc?.filePath,
-              })
-            }
+            onClick={() => createDatabase(user.id, chatDoc?.filePath, chat?.id)}
           >
             <Database size={18} />
             <p className="hidden md:block">new database</p>
