@@ -120,27 +120,28 @@ export default function HomeScreen() {
     );
   }
 
-  return (
-    <SafeAreaView className="h-full flex-col justify-center" edges={["bottom"]}>
-      {workspace && (
-        <>
-          <Stack.Screen
-            options={{
-              headerTitle: workspace?.name,
-              headerBackTitle: "workspaces",
-            }}
-          />
-          <View className="mb-2 flex w-full flex-col justify-center px-3">
-            <ScrollView>
-              <Plan workspace={workspace} onExecute={onWorkspaceExecute} />
-              {sources && <Sources sources={sources} />}
-            </ScrollView>
-          </View>
-          {workspace.status === "executing" && (
-            <Chat chatId={id} initialMessages={messages} />
-          )}
-        </>
-      )}
-    </SafeAreaView>
-  );
+  if (workspace) {
+    return (
+      <SafeAreaView
+        className="h-full flex-col justify-center"
+        edges={["bottom"]}
+      >
+        <Stack.Screen
+          options={{
+            headerTitle: workspace?.name,
+            headerBackTitle: "workspaces",
+          }}
+        />
+        <View className="mb-2 flex w-full flex-col justify-center px-3">
+          <ScrollView>
+            <Plan workspace={workspace} onExecute={onWorkspaceExecute} />
+            {sources && <Sources sources={sources} />}
+          </ScrollView>
+        </View>
+        {workspace.status === "executing" && (
+          <Chat chatId={id} initialMessages={messages} />
+        )}
+      </SafeAreaView>
+    );
+  }
 }
