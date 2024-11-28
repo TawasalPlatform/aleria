@@ -13,7 +13,7 @@ type Params = {
 export type Result = any[];
 
 const prompt = `Generate waterfall chart function for waterfall type of charts.
- Always prefer "sqlQuery" param over "data", but if you don't have databases – pass as data.
+ To retrieve data pass a query to "sqlQuery" param and connectionId of database as "connectionId" params
  Provide JSON as { data: [{ key: value, key2: value2, key3: value3 }, { key: value, key2: value2, key3: value3 }] }`;
 
 export const generate_waterfall_chart = createAction<Params, Result>({

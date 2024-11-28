@@ -3,7 +3,6 @@ import { ulogger } from "@aleria/actions/src/utils/logger";
 import { action as sqlQueryAction } from "./sql_query";
 
 type Params = {
-  data: string;
   angleKey: string;
   calloutLabelKey: string;
   sectorLabelKey: string;
@@ -15,7 +14,7 @@ type Params = {
 export type Result = any[];
 
 const prompt = `Generate pie chart function for pie type of charts.
- Always prefer "sqlQuery" param over "data", but if you don't have databases – pass as data.
+ To retrieve data pass a query to "sqlQuery" param and connectionId of database as "connectionId" params
  Provide JSON as { data: [{ key: value, key2: value2, key3: value3 }, { key: value, key2: value2, key3: value3 }] }`;
 
 export const generate_pie_chart = createAction<Params, Result>({
@@ -23,9 +22,9 @@ export const generate_pie_chart = createAction<Params, Result>({
   prompt,
 
   schema: {
-    data: "JSON of type: {asset: 'asset', amount: 'amount'}",
     title: "short title of the chart",
-    angleKey: "The key to use to retrieve angle values from the data, always must be numeric values, select the right column from the retrieved data for this parameter",
+    angleKey:
+      "The key to use to retrieve angle values from the data, always must be numeric values, select the right column from the retrieved data for this parameter",
     calloutLabelKey: "The key to use to retrieve label values from the data",
     sectorLabelKey:
       "The key to use to retrieve sector label values from the data.",

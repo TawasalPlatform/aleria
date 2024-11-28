@@ -12,8 +12,10 @@ type Params = {
 type Result = any[];
 
 const prompt = `Generate line chart function for line type of charts.
- Always prefer "sqlQuery" param over "data", but if you don't have databases – pass as data.
- Provide JSON as { data: [{ key: value, key2: value2, key3: value3 }, { key: value, key2: value2, key3: value3 }] }`;
+ To retrieve data pass a query to "sqlQuery" param and connectionId of database as "connectionId" params
+ Provide JSON as { data: [{ key: value, key2: value2, key3: value3 }, { key: value, key2: value2, key3: value3 }] }
+ Important note! Values on the y axis must be in numeric format, not strings
+ `;
 
 export const generate_line_chart = createAction<Params, Result>({
   name: "generate_line_chart",
