@@ -4,9 +4,11 @@ import { useSettings } from "@/lib/settings-provider";
 import { Audio } from "expo-av";
 import { useFocusEffect } from "expo-router";
 import React, {
+  Dispatch,
   FC,
   MutableRefObject,
   PropsWithChildren,
+  SetStateAction,
   createContext,
   useCallback,
   useContext,
@@ -20,6 +22,7 @@ interface TTS {
   isConnected: boolean;
   lastMessageId: MutableRefObject<string | null>;
   interrupted: MutableRefObject<boolean>;
+  setStop: Dispatch<SetStateAction<boolean>>;
 }
 
 export const TextToSpeechContext = createContext<TTS>({} as TTS);
@@ -149,7 +152,7 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
 
   return (
     <TextToSpeechContext.Provider
-      value={{ socket, lastMessageId, isConnected, interrupted }}
+      value={{ socket, lastMessageId, isConnected, interrupted, setStop }}
     >
       {children}
     </TextToSpeechContext.Provider>
