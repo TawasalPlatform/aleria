@@ -5,7 +5,7 @@ import { AddLink } from "@/app/(main)/dataroom/add-link";
 import Search from "@/app/(main)/dataroom/search";
 import { SourceItem } from "@/app/(main)/dataroom/source-item";
 import { Upload } from "@/app/(main)/dataroom/upload";
-import { transformToHierarchy } from "@/app/(main)/dataroom/utils";
+import { DocNode, transformToHierarchy } from "@/app/(main)/dataroom/utils";
 import { Collab } from "@/components/collab";
 import { useLocalStorage } from "@/components/connecting";
 import { HeaderTitle } from "@/components/header-title";
@@ -27,10 +27,10 @@ type Props = {
   user: User;
 };
 
-function GroupByDateTitle(docList: StrippedDoc[]) {
+function GroupByDateTitle(docNodes: DocNode[]) {
   const t = useTranslations();
-  return groupBy(docList, (doc) => {
-    return t.formatDate(doc.createdAt ?? "", "EEEE, MMMM d");
+  return groupBy(docNodes, (doc) => {
+    return t.formatDate(doc.doc.createdAt ?? "", "EEEE, MMMM d");
   });
 }
 
@@ -101,8 +101,7 @@ export function Sources({ docList, chat, user }: Props) {
   );
   const pinned = hierarchy.filter((doc) => !!doc.doc.isPinned);
   const unpinned = hierarchy.filter((doc) => !doc.doc.isPinned);
-
-  const groupedFolders = GroupByDateTitle(unpinned.map(({ doc }) => doc));
+  const groupedFolders = GroupByDateTitle(unpinned);
 
   return (
     <TriggerProvider
@@ -205,11 +204,7 @@ export function Sources({ docList, chat, user }: Props) {
                   </p>
                   <ul className="mb-6 flex-col gap-px px-4 md:flex md:px-2">
                     <div className="flex flex-col gap-px">
-                      {transformToHierarchy(
-                        docs.map((doc) => ({
-                          ...doc,
-                        })),
-                      ).map((node, index) => (
+                      {docs.map((node, index) => (
                         <SourceItem
                           key={index}
                           node={node}
