@@ -15,7 +15,8 @@ import { revalidateDataroom } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { Chat, StrippedDoc, User } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
-import { groupBy } from "lodash";
+import { format } from "date-fns";
+import { fromPairs, groupBy, sortBy } from "lodash";
 import { Database, FolderPlus, Star, UserPlus2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Fragment } from "react";
@@ -29,9 +30,24 @@ type Props = {
 
 function GroupByDateTitle(docNodes: DocNode[]) {
   const t = useTranslations();
-  return groupBy(docNodes, (doc) => {
+  const grouped = groupBy(docNodes, (doc) => {
     return t.formatDate(doc.doc.createdAt ?? "", "EEEE, MMMM d");
   });
+
+  const entriesWithDates = Object.entries(grouped).map(([key, value]) => ({
+    date: new Date(key),
+    value,
+  }));
+  const sortedByDates = sortBy(
+    entriesWithDates,
+    (entry) => -entry.date.getTime(),
+  );
+  return fromPairs(
+    sortedByDates.map(({ date, value }) => [
+      format(date, "EEEE, MMMM d"),
+      value,
+    ]),
+  );
 }
 
 export function Sources({ docList, chat, user }: Props) {
@@ -202,7 +218,7 @@ export function Sources({ docList, chat, user }: Props) {
                   <p className="text-muted-foreground mb-1 px-4 font-semibold md:flex md:px-0">
                     {date}
                   </p>
-                  <ul className="mb-6 flex-col gap-px px-4 md:flex md:px-2">
+                  <ul className="mb-6 flex-col gap-px md:flex">
                     <div className="flex flex-col gap-px">
                       {docs.map((node, index) => (
                         <SourceItem
