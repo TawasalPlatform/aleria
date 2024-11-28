@@ -21,7 +21,7 @@ export const UserSettingsContext = createContext<SettingsContextType>(
 
 export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [settings, setSettings] = useState<Partial<UserSettings>>();
-  const [voiceType, setVoiceType] = useState<"male" | "female">("male");
+  const [voiceType, setVoiceType] = useState<"male" | "female">("female");
 
   useEffect(() => {
     const loadSettings = async () => {
