@@ -29,16 +29,18 @@ import {
   Pen,
   Plus,
   RefreshCw,
+  Star,
+  StarOff,
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import path from "path";
 import { useState } from "react";
 import { useDrag, useDrop } from "react-dnd";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
+import { repinChat } from "../notes/actions";
 
 interface DropResult {
   name: string;
@@ -246,7 +248,6 @@ function File({ node, chatId, userId, preview, active }: Props) {
 
 function Folder({ node, chatId, userId, preview, active }: Props) {
   const { doc } = node;
-  const params = useParams();
 
   const [open, setOpen] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState<boolean>(false);
@@ -376,6 +377,21 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                       onClick={() => setIsEditing(true)}
                     >
                       <Pen size={14} />
+                    </Button>
+                  )}
+
+                  {!isShared && !preview && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-6 w-7 rounded-full hover:bg-transparent hover:text-yellow-500"
+                      onClick={() => doc.id && repinChat(doc.id, userId)}
+                    >
+                      {doc.isPinned ? (
+                        <StarOff size={18} />
+                      ) : (
+                        <Star size={18} />
+                      )}
                     </Button>
                   )}
 

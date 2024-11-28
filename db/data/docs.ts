@@ -83,18 +83,33 @@ export async function getUserDocs(
   userId: string | undefined,
 ): Promise<StrippedDoc[]> {
   if (userId) {
-    const userDocs = await db.query.docs.findMany({
-      where: and(
-        eq(docs.userId, userId),
-        ne(docs.kind, "chunk"),
-        eq(docs.archived, false),
-        // ne(docs.kind, "folder"),
-      ),
-      orderBy: desc(docs.createdAt),
-      columns: {
-        embedding: false,
-      },
-    });
+    const userDocs = await db
+      .select({
+        id: docs.id,
+        createdAt: docs.createdAt,
+        updatedAt: docs.updatedAt,
+        name: docs.name,
+        kind: docs.kind,
+        etag: docs.etag,
+        versionId: docs.versionId,
+        runId: docs.runId,
+        summary: docs.summary,
+        filePath: docs.filePath,
+        link: docs.link,
+        userId: docs.userId,
+        parentDocId: docs.parentDocId,
+        isPinned: chats.isPinned,
+      })
+      .from(docs)
+      .leftJoin(chats, eq(chats.id, docs.id))
+      .where(
+        and(
+          eq(docs.userId, userId),
+          ne(docs.kind, "chunk"),
+          eq(docs.archived, false),
+        ),
+      )
+      .orderBy(desc(docs.createdAt));
 
     const joinedDocs = (
       await db

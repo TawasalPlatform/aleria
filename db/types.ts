@@ -104,7 +104,9 @@ export type Doc = typeof docs.$inferSelect;
 export type StrippedDoc = Omit<
   Doc,
   "embedding" | "rawData" | "link" | "archived"
->;
+> & {
+  isPinned?: boolean | null;
+};
 export type StrippedDocWithoutPath = Omit<StrippedDoc, "filePath">;
 export type DocWithoutEmbedding = Omit<Doc, "embedding">;
 

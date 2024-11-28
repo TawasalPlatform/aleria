@@ -10,11 +10,12 @@ import { Collab } from "@/components/collab";
 import { useLocalStorage } from "@/components/connecting";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "@/i18n/provider";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { Chat, StrippedDoc, User } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
-import { Database, FolderPlus, UserPlus2 } from "lucide-react";
+import { Database, FolderPlus, Star, UserPlus2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createDatabase } from "./actions";
 
@@ -30,6 +31,7 @@ export function Sources({ docList, chat, user }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const localStorage = useLocalStorage();
+  const t = useTranslations();
 
   const chatDoc = docList.find(({ id }) => id === chat?.id);
   const folderContent = chat?.id
@@ -51,6 +53,10 @@ export function Sources({ docList, chat, user }: Props) {
   });
 
   useSocketOn("connections_updated", () => {
+    revalidateDataroom();
+  });
+
+  useSocketOn("chat_repinned", () => {
     revalidateDataroom();
   });
 
@@ -77,8 +83,16 @@ export function Sources({ docList, chat, user }: Props) {
       className: !chatDoc?.id ? "inline-block" : "",
     },
   ];
-
   const paths = chatDoc?.id ? [{ title: chatDoc.name! }] : basePath;
+
+  const hierarchy = transformToHierarchy(
+    filteredDocs().map((doc) => ({
+      ...doc,
+    })),
+  );
+
+  const pinned = hierarchy.filter((doc) => !!doc.doc.isPinned);
+  const unpinned = hierarchy.filter((doc) => !doc.doc.isPinned);
 
   return (
     <TriggerProvider
@@ -156,11 +170,24 @@ export function Sources({ docList, chat, user }: Props) {
           </div>
 
           <div className="flex flex-col gap-px">
-            {transformToHierarchy(
-              filteredDocs().map((doc) => ({
-                ...doc,
-              })),
-            ).map((node, index) => (
+            {pinned?.length > 0 && (
+              <>
+                <p className="text-muted-foreground mb-1 flex items-center gap-1 align-middle font-semibold text-yellow-500 md:flex">
+                  <Star size={18} /> {t.notes.pinned}
+                </p>
+                <ul className="mb-6 flex-col gap-px md:flex">
+                  {pinned.map((node, index) => (
+                    <SourceItem
+                      key={index}
+                      node={node}
+                      chatId={chat?.id}
+                      userId={user.id}
+                    />
+                  ))}
+                </ul>
+              </>
+            )}
+            {unpinned.map((node, index) => (
               <SourceItem
                 key={index}
                 node={node}
