@@ -7,6 +7,7 @@ import {
   docs,
   getAllChatDocs,
   getAppDocIds,
+  getChunksByName,
   getDocsByVector,
 } from "@aleria/db";
 import { generateEmbedding } from "@aleria/web/lib/generate-embedding";
@@ -91,7 +92,9 @@ export const retrieve = createAction<Params, Result>({
         return { error: "Error retrieving docs", instructions: "" };
       }
 
-      const docIds = await getDocIds(userId, chatId);
+      const docIds = params?.fileName
+        ? await getChunksByName(params.fileName, userId)
+        : await getDocIds(userId, chatId);
 
       logger.debug("retrieve → docids", {
         query: params.query,

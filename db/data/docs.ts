@@ -140,6 +140,22 @@ export async function getDocById(docId: string) {
   });
 }
 
+export async function getChunksByName(docName: string, userId: string) {
+  const [doc] = await db
+    .select()
+    .from(docs)
+    .where(and(eq(docs.userId, userId), eq(docs.name, docName)));
+
+  const chunks = (
+    await db
+      .select({ id: docs.id })
+      .from(docs)
+      .where(and(eq(docs.userId, userId), eq(docs.parentDocId, doc.id)))
+  ).map((doc) => doc?.id);
+
+  return chunks;
+}
+
 export async function getAppDocs(appId: string): Promise<StrippedDoc[]> {
   const parentDoc = await db.query.docs.findFirst({
     where: and(eq(docs.id, appId), eq(docs.archived, false)),
