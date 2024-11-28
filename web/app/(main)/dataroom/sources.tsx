@@ -15,8 +15,10 @@ import { revalidateDataroom } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { Chat, StrippedDoc, User } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
+import { groupBy } from "lodash";
 import { Database, FolderPlus, Star, UserPlus2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Fragment } from "react";
 import { createDatabase } from "./actions";
 
 type Props = {
@@ -24,6 +26,13 @@ type Props = {
   chat?: Chat;
   user: User;
 };
+
+function GroupByDateTitle(docList: StrippedDoc[]) {
+  const t = useTranslations();
+  return groupBy(docList, (doc) => {
+    return t.formatDate(doc.createdAt ?? "", "EEEE, MMMM d");
+  });
+}
 
 export function Sources({ docList, chat, user }: Props) {
   const searchParams = useSearchParams();
@@ -90,9 +99,10 @@ export function Sources({ docList, chat, user }: Props) {
       ...doc,
     })),
   );
-
   const pinned = hierarchy.filter((doc) => !!doc.doc.isPinned);
   const unpinned = hierarchy.filter((doc) => !doc.doc.isPinned);
+
+  const groupedFolders = GroupByDateTitle(unpinned.map(({ doc }) => doc));
 
   return (
     <TriggerProvider
@@ -187,14 +197,31 @@ export function Sources({ docList, chat, user }: Props) {
                 </ul>
               </>
             )}
-            {unpinned.map((node, index) => (
-              <SourceItem
-                key={index}
-                node={node}
-                chatId={chat?.id}
-                userId={user.id}
-              />
-            ))}
+            {Object.entries(groupedFolders).map(([date, docs]) => {
+              return (
+                <Fragment key={date}>
+                  <p className="text-muted-foreground mb-1 px-4 font-semibold md:flex md:px-0">
+                    {date}
+                  </p>
+                  <ul className="mb-6 flex-col gap-px px-4 md:flex md:px-2">
+                    <div className="flex flex-col gap-px">
+                      {transformToHierarchy(
+                        docs.map((doc) => ({
+                          ...doc,
+                        })),
+                      ).map((node, index) => (
+                        <SourceItem
+                          key={index}
+                          node={node}
+                          chatId={chat?.id}
+                          userId={user.id}
+                        />
+                      ))}
+                    </div>
+                  </ul>
+                </Fragment>
+              );
+            })}
           </div>
         </div>
       </main>
