@@ -150,21 +150,24 @@ export async function getChunksByName(
       where: eq(chats.id, chatId),
     });
 
-    const chatMembers = (
-      await db
-        .select({ userId: usersToChats.userId })
-        .from(usersToChats)
-        .where(eq(usersToChats.chatId, chatId))
-    ).map(({ userId }) => userId);
-    console.log({ chatMembers });
+    if (chat && chat.kind === "dataroom") {
+      const folderDocs = await getAppDocs(chatId);
+      const [doc] = folderDocs.filter((doc) => doc.name === docName);
 
-    const userIds = chat?.userId ? [...chatMembers, chat?.userId] : chatMembers;
-    console.log({ userIds });
-    const [doc] = await db
-      .select()
-      .from(docs)
-      .where(and(inArray(docs.userId, userIds), eq(docs.name, docName)));
-    if (doc) {
+      const chunks = (
+        await db
+          .select({ id: docs.id })
+          .from(docs)
+          .where(eq(docs.parentDocId, doc?.id))
+      ).map((doc) => doc?.id);
+
+      return chunks;
+    }
+
+    if (chat && chat.kind !== "dataroom") {
+      const chatDocs = await getChatDocs(chatId);
+      const [doc] = chatDocs.filter((doc) => doc.name === docName);
+
       const chunks = (
         await db
           .select({ id: docs.id })
