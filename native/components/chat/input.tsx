@@ -24,7 +24,7 @@ export const ChatInput = ({
   const { startRecording, recording, stopRecording } =
     useContext(SpeechToTextContext);
 
-  const { setStop } = useTextToSpeech();
+  const { interrupted } = useTextToSpeech();
 
   const handleSend = (value: string) => {
     if (!inputValue.trim()) return;
@@ -45,13 +45,13 @@ export const ChatInput = ({
   const [height, setHeight] = useState(42);
 
   const handleStartRecording = () => {
-    setStop(true);
+    interrupted.current = true;
     startRecording();
     Haptics.impactAsync();
   };
 
   const handleStopRecording = () => {
-    setStop(false);
+    interrupted.current = false;
     stopRecording();
     Haptics.notificationAsync();
   };

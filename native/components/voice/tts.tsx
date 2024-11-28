@@ -4,11 +4,9 @@ import { useSettings } from "@/lib/settings-provider";
 import { Audio } from "expo-av";
 import { useFocusEffect } from "expo-router";
 import React, {
-  Dispatch,
   FC,
   MutableRefObject,
   PropsWithChildren,
-  SetStateAction,
   createContext,
   useCallback,
   useContext,
@@ -21,7 +19,7 @@ interface TTS {
   socket: WebSocket | undefined;
   isConnected: boolean;
   lastMessageId: MutableRefObject<string | null>;
-  setStop: Dispatch<SetStateAction<boolean>>;
+  interrupted: MutableRefObject<boolean>;
 }
 
 export const TextToSpeechContext = createContext<TTS>({} as TTS);
@@ -37,6 +35,7 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
 
   let playingMessageId = useRef<string>("");
   let lastMessageId = useRef<string | null>(null);
+  let interrupted = useRef<boolean>(false);
 
   const subscribe = useCallback(() => {
     function connect() {
@@ -53,7 +52,10 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
       socket.onmessage = async (event) => {
         if (typeof event.data === "string") {
           const json = JSON.parse(event.data);
-          if (!json?.error && json?.messageId !== playingMessageId.current) {
+          if (
+            (!json?.error && json?.messageId !== playingMessageId.current) ||
+            interrupted.current
+          ) {
             setStop(true);
             setPromises([]);
             setCurrent(0);
@@ -106,7 +108,11 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
 
         const queuedSound = promises[i];
 
-        if (shouldStop && queuedSound && queuedSound?.sound) {
+        if (
+          (shouldStop || interrupted.current) &&
+          queuedSound &&
+          queuedSound?.sound
+        ) {
           await queuedSound?.sound?.unloadAsync();
         }
         if (queuedSound && queuedSound?.sound) {
@@ -133,16 +139,17 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
       }
     }
 
-    playSounds();
-
+    if (!interrupted.current) {
+      playSounds();
+    }
     return () => {
       isCancelled = true;
     };
-  }, [promises, current, socket, shouldStop]);
+  }, [promises, current, socket, shouldStop, interrupted]);
 
   return (
     <TextToSpeechContext.Provider
-      value={{ socket, lastMessageId, isConnected, setStop }}
+      value={{ socket, lastMessageId, isConnected, interrupted }}
     >
       {children}
     </TextToSpeechContext.Provider>
