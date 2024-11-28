@@ -1,4 +1,5 @@
 import {
+  createNewFolder,
   deleteDocument,
   editDocumentName,
   moveDirectory,
@@ -26,6 +27,7 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
+  FolderPlus,
   Pen,
   Plus,
   RefreshCw,
@@ -321,7 +323,13 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
           )}
           ref={drag as any}
         >
-          <div className="flex w-full justify-between">
+          <div className="flex w-full justify-between gap-1">
+            <button
+              onClick={() => !isEditing && setOpen && setOpen(!open)}
+              className="hover:text-primary"
+            >
+              {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            </button>
             {isEditing ? (
               <form
                 className="flex w-full items-center justify-between gap-1 ltr:pl-1 rtl:pr-1"
@@ -451,16 +459,20 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                 </div>
               </>
             )}
-            <button
-              onClick={() => !isEditing && setOpen && setOpen(!open)}
-              className="hover:text-primary"
-            >
-              {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </button>
           </div>
         </div>
 
         <CollapsibleContent className="pl-4">
+          <Button
+            variant="ghost"
+            onClick={() =>
+              userId && createNewFolder(userId, doc.id, doc.filePath)
+            }
+            className="text-muted-foreground hover:bg-background hover:text-primary place-self-start px-3"
+          >
+            <FolderPlus size={18} className="sensitive-icon mr-1" /> create new
+            folder
+          </Button>
           {node.children &&
             node.children.length > 0 &&
             sortBy(node.children, [
