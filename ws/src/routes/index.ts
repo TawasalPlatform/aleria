@@ -34,7 +34,7 @@ app.use(logger());
 app.use(
   "/etisalat/v1/*",
   bearerAuth({
-    token: "c64898f1-5331-4571-aaae-e9e89bb59f49",
+    token: process.env.ETISALAT_API_KEY!,
     noAuthenticationHeaderMessage: { message: "API Key missing" },
     invalidAuthenticationHeaderMessage: { message: "wrong API Key" },
     invalidTokenMessage: { message: "wrong API Key" },
