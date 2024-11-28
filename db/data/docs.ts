@@ -140,20 +140,56 @@ export async function getDocById(docId: string) {
   });
 }
 
-export async function getChunksByName(docName: string, userId: string) {
+export async function getChunksByName(
+  docName: string,
+  userId: string,
+  chatId?: string,
+) {
+  if (chatId) {
+    const chat = await db.query.chats.findFirst({
+      where: eq(chats.id, chatId),
+    });
+
+    const chatMembers = (
+      await db
+        .select({ userId: usersToChats.userId })
+        .from(usersToChats)
+        .where(eq(usersToChats.chatId, chatId))
+    ).map(({ userId }) => userId);
+    console.log({ chatMembers });
+
+    const userIds = chat?.userId ? [...chatMembers, chat?.userId] : chatMembers;
+    console.log({ userIds });
+    const [doc] = await db
+      .select()
+      .from(docs)
+      .where(and(inArray(docs.userId, userIds), eq(docs.name, docName)));
+    if (doc) {
+      const chunks = (
+        await db
+          .select({ id: docs.id })
+          .from(docs)
+          .where(eq(docs.parentDocId, doc?.id))
+      ).map((doc) => doc?.id);
+
+      return chunks;
+    } else return [];
+  }
+
   const [doc] = await db
     .select()
     .from(docs)
     .where(and(eq(docs.userId, userId), eq(docs.name, docName)));
+  if (doc) {
+    const chunks = (
+      await db
+        .select({ id: docs.id })
+        .from(docs)
+        .where(eq(docs.parentDocId, doc?.id))
+    ).map((doc) => doc?.id);
 
-  const chunks = (
-    await db
-      .select({ id: docs.id })
-      .from(docs)
-      .where(and(eq(docs.userId, userId), eq(docs.parentDocId, doc.id)))
-  ).map((doc) => doc?.id);
-
-  return chunks;
+    return chunks;
+  } else return [];
 }
 
 export async function getAppDocs(appId: string): Promise<StrippedDoc[]> {

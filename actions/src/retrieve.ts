@@ -93,7 +93,7 @@ export const retrieve = createAction<Params, Result>({
       }
 
       const docIds = params?.fileName
-        ? await getChunksByName(params.fileName, userId)
+        ? await getChunksByName(params.fileName, userId, chatId)
         : await getDocIds(userId, chatId);
 
       logger.debug("retrieve → docids", {
