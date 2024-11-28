@@ -1,4 +1,5 @@
 import { getUserSettings } from "@/app/users/actions";
+import useStoredState from "@/hooks/useStoredState";
 import { UserSettings } from "@aleria/db";
 import {
   createContext,
@@ -21,7 +22,10 @@ export const UserSettingsContext = createContext<SettingsContextType>(
 
 export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [settings, setSettings] = useState<Partial<UserSettings>>();
-  const [voiceType, setVoiceType] = useState<"male" | "female">("female");
+  const [voiceType, setVoiceType] = useStoredState<"male" | "female">(
+    "voice_type",
+    "female",
+  );
 
   useEffect(() => {
     const loadSettings = async () => {
