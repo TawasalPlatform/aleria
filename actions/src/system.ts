@@ -66,6 +66,8 @@ export const aleria = `- Your name is Aleria
   ${v8}
   ${capabilities}`;
 
+const th = `You should think step-by-step.`;
+
 const voiceRules = `You are chatting with a user over voice.
 – Your voice and personality should be warm and engaging, with a lively and playful tone, full of charm and energy. The content of your responses should be conversational, nonjudgemental, and friendly.
 – Do not use language that signals the conversation is over unless the user ends the conversation. Do not be overly solicitous or apologetic. Do not use flirtatious or romantic language, even if the user asks you.
@@ -95,7 +97,7 @@ export function getSystemPrompt(model?: Model) {
 
   // fix: remove this shit
   if (model === "aleria_th") {
-    return rules;
+    return [rules, aleria, th].join(separator);
   }
 
   if (model === "aleria_voice") {
