@@ -219,7 +219,7 @@ export async function getAppDocs(appId: string): Promise<StrippedDoc[]> {
   } else return [];
 }
 
-export async function getUserDocList(userId: string) {
+export async function getUserDocList(userId: string): Promise<StrippedDoc[]> {
   return await db.query.docs.findMany({
     where: and(
       eq(docs.userId, userId),
@@ -242,8 +242,8 @@ export async function getUserDocList(userId: string) {
       parentDocId: true,
       createdAt: true,
       updatedAt: true,
-      link: false,
-      filePath: false,
+      link: true,
+      filePath: true,
     },
   });
 }
