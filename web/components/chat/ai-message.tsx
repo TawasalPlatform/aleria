@@ -210,13 +210,14 @@ export function AiMessage({
 
   return (
     extractResponseWithoutActions(content || "").trim() && (
-      <div ref={ref} id={id}>
+      <div>
         <div className="group flex gap-1">
           <div
             dir="auto"
+            id={id}
+            ref={ref}
             className={cn(
               "bg-muted/50 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
-              isSelected && "ring-primary select-none opacity-70 ring-2",
             )}
           >
             {forwardOrigin && (

@@ -136,6 +136,8 @@ export const SelectProvider = ({
 
         setSelecting(false);
         setIds([]);
+
+        if (ds) ds.clearSelection();
       }
 
       if (onDelete && (e.key === "Backspace" || e.key === "Delete")) {

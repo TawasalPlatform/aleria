@@ -154,7 +154,7 @@ export function UserMessage({
     forwardedFromChatId === "feed" ? "/feed" : `/chats/${forwardedFromChatId}`;
 
   return (
-    <div className={cn(!isCollab && "ml-auto")} ref={ref} id={id}>
+    <div className={cn(!isCollab && "ml-auto")}>
       {isCollab && (
         <p className="mb-1 rounded-full pl-1 text-xs text-blue-500">
           {user?.email.split("@")[0]}
@@ -225,12 +225,12 @@ export function UserMessage({
         ) : (
           <div
             dir="auto"
+            ref={ref}
+            id={id}
             className={cn(
-              "bg-primary dark:prose-invert text-primary-foreground flex w-max max-w-[90vw] flex-col overflow-x-auto whitespace-pre-wrap rounded-3xl px-3 py-2 md:max-w-[655px]",
+              "user-message bg-primary dark:prose-invert text-primary-foreground flex w-max max-w-[90vw] flex-col overflow-x-auto whitespace-pre-wrap rounded-3xl px-3 py-2 md:max-w-[655px]",
               !isCollab && "ml-auto",
               isCollab && "bg-blue-400 text-blue-900",
-              isSelected &&
-                "ring-primary bg-primary/70 select-none ring-2 ring-opacity-100",
             )}
           >
             {forwardOrigin && (
