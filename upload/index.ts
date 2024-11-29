@@ -57,7 +57,6 @@ app.post("/", async (c) => {
           ? `${basePath}/${fileName}`
           : `${userId}/${fileName}`;
 
-        console.log("test");
         const { etag, versionId } = await pool.exec(uploadObjectFile, [
           {
             bucket: "docs",
@@ -66,7 +65,6 @@ app.post("/", async (c) => {
           },
         ]);
         logger.debug("pool", pool.stats());
-        console.log("test 2");
 
         const entry = { path, etag, versionId, name, kind: "file" };
 
