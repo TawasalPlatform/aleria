@@ -1,6 +1,7 @@
 import {
   createNewFolder,
   deleteDocument,
+  downloadFile,
   editDocumentName,
   moveDirectory,
   moveDocument,
@@ -27,6 +28,7 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
+  Download,
   FolderPlus,
   Pen,
   Plus,
@@ -169,6 +171,17 @@ function File({ node, chatId, userId, preview, active }: Props) {
                         onClick={(e) => handleEdit(e)}
                       >
                         <Pen size={14} />
+                      </Button>
+                    )}
+
+                    {doc.userId === userId && !preview && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                        onClick={() => downloadFile(doc?.link)}
+                      >
+                        <Download size={14} />
                       </Button>
                     )}
 

@@ -101,10 +101,7 @@ export type ExtendedEvent = Event & {
 };
 
 export type Doc = typeof docs.$inferSelect;
-export type StrippedDoc = Omit<
-  Doc,
-  "embedding" | "rawData" | "link" | "archived"
-> & {
+export type StrippedDoc = Omit<Doc, "embedding" | "rawData" | "archived"> & {
   isPinned?: boolean | null;
 };
 export type StrippedDocWithoutPath = Omit<StrippedDoc, "filePath">;

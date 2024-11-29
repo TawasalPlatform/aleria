@@ -4,6 +4,7 @@ import "server-only";
 
 import { revalidateDataroomApp } from "@/app/(main)/notes/actions";
 import { getMe } from "@/app/actions";
+import { getPresignedUrl } from "@/app/minio";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
 import * as queries from "@aleria/db";
 import {
@@ -366,5 +367,15 @@ export async function syncDatabase(docId: string, userId: string) {
     );
   } catch (err) {
     console.log("error refreshing database");
+  }
+}
+
+export async function downloadFile(filePath: string | null) {
+  try {
+    if (filePath) {
+      return await getPresignedUrl({ bucket: "docs", filePath });
+    }
+  } catch (err) {
+    console.log("error downloading file", err);
   }
 }

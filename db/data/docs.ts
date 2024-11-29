@@ -214,7 +214,6 @@ export async function getAppDocs(appId: string): Promise<StrippedDoc[]> {
       orderBy: desc(docs.createdAt),
       columns: {
         embedding: false,
-        link: false,
       },
     });
   } else return [];

@@ -10,71 +10,12 @@ export const minio = new Minio.Client({
   secretKey: process.env.MINIO_SECRET_KEY!,
 });
 
-export async function getObjectUrl({
-  bucket,
-  name,
-}: {
-  bucket: string;
-  name: string;
-}) {
-  return await new Promise<string>(async (resolve, reject) => {
-    minio.presignedGetObject(
-      bucket,
-      name,
-      24 * 60 * 60,
-      function (err, presignedUrl) {
-        if (err) return reject(err);
-        resolve(presignedUrl);
-      },
-    );
-  });
-}
-
-export async function listObjects({
-  bucket,
-  prefix,
-  recursive,
-  startAfter,
-}: {
-  bucket: string;
-  prefix?: string;
-  recursive?: boolean;
-  startAfter?: string;
-}) {
-  return await new Promise<Minio.BucketItemWithMetadata[]>(
-    async (resolve, reject) => {
-      const stream = minio.extensions.listObjectsV2WithMetadata(
-        bucket,
-        prefix,
-        recursive,
-        startAfter,
-      );
-
-      const objects: Minio.BucketItemWithMetadata[] = [];
-
-      stream.on("data", function (obj) {
-        objects.push(obj);
-      });
-      stream.on("end", function () {
-        resolve(objects);
-      });
-      stream.on("error", function (err) {
-        reject(err);
-      });
-    },
-  );
-}
-
-export async function uploadObjectBuffer({
+export async function getPresignedUrl({
   bucket,
   filePath,
-  buffer,
 }: {
   bucket: string;
   filePath: string;
-  buffer: Buffer;
 }) {
-  return minio.putObject(bucket, filePath, buffer, buffer.length, {
-    "Content-Type": "application/octet-stream",
-  });
+  return await minio.presignedUrl("GET", bucket, filePath);
 }
