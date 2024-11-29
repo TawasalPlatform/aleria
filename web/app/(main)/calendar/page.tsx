@@ -24,7 +24,7 @@ export default async function CalendarPage({
         new Date(),
       )}
       events={events}
-      className="max-h-screen pt-12 md:container md:max-h-screen"
+      className="max-h-screen md:container md:max-h-screen"
     />
   );
 }

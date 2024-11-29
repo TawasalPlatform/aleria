@@ -4,7 +4,14 @@ import { MessageChunk } from "@/lib/chat/use-chat";
 import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { ChatRoles, ExtendedMessage } from "@aleria/db";
-import { Dispatch, SetStateAction, useContext, useState } from "react";
+import {
+  Dispatch,
+  SetStateAction,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import Markdown from "react-markdown";
 export { type MessageChunk } from "@aleria/db";
 
@@ -166,8 +173,30 @@ export function AiMessage({
     }
   };
 
-  const { isSelecting, ids, onSelect, chatList, toggleMsg } =
+  const { ds, setSelecting, ids, setIds, onSelect, chatList } =
     useContext(SelectContext);
+
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const element = ref.current as unknown as HTMLElement;
+    if (!element || !ds) return;
+
+    ds.addSelectables(element);
+  }, [ds, ref]);
+
+  useEffect(() => {
+    if (!ds) return;
+
+    const subscriber = ds.subscribe("DS:end", ({ items }) => {
+      const ids = items.map((item) => item.id);
+
+      setIds(ids);
+      setSelecting(true);
+    });
+
+    return () => ds.unsubscribe("DS:end", undefined, subscriber!);
+  }, [ds, id, content, setIds, setSelecting]);
 
   const forwardOrigin =
     forwardedFromChatId === "feed"
@@ -181,27 +210,26 @@ export function AiMessage({
 
   return (
     extractResponseWithoutActions(content || "").trim() && (
-      <div>
-        {forwardOrigin && (
-          <Link
-            href={forwardOriginLink}
-            className={cn("text-primary mb-1 block pl-3 text-xs")}
-          >
-            forwarded from /{forwardOrigin}
-          </Link>
-        )}
-
+      <div ref={ref} id={id}>
         <div className="group flex gap-1">
           <div
             dir="auto"
             className={cn(
-              "prose prose-slate dark:prose-invert bg-muted/50 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
+              "bg-muted/50 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
               isSelected && "ring-primary select-none opacity-70 ring-2",
-              forwardOrigin && "ring-primary ring-2",
             )}
-            onClick={() => isSelecting && toggleMsg(id)}
           >
+            {forwardOrigin && (
+              <Link
+                href={forwardOriginLink}
+                className={cn("text-primary mb-1 block text-xs")}
+              >
+                forwarded from /{forwardOrigin}
+              </Link>
+            )}
+
             <Markdown
+              className="prose prose-slate dark:prose-invert"
               remarkPlugins={remarkPlugins}
               rehypePlugins={rehypePlugins}
               components={mdComponents}

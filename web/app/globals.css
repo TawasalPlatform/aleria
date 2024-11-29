@@ -118,3 +118,8 @@ code {
   ) {
   transform: scaleX(-1);
 }
+
+.ds-hover,
+.ds-selected {
+  @apply select-none;
+}

@@ -27,7 +27,7 @@ export default async function EtisalatSubsriptions({
   const ownedTeams = teams?.filter(({ ownerId }) => ownerId === user.id);
 
   return (
-    <main className="m-auto flex min-h-screen flex-col justify-center px-5 pt-10 text-center md:container md:max-w-lg">
+    <main className="m-auto flex min-h-screen flex-col justify-center px-5 text-center md:container md:max-w-lg">
       <h1 className="mb-4 text-3xl font-semibold">
         {teams?.length === 0 ? <>create new team</> : <>choose team</>}
         <br />

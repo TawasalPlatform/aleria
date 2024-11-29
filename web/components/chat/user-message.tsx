@@ -27,7 +27,14 @@ import { useModel } from "@/lib/model-context";
 import { useSocket } from "@/lib/socket/client";
 import { format } from "date-fns";
 import Link from "next/link";
-import { Dispatch, SetStateAction, useContext, useState } from "react";
+import {
+  Dispatch,
+  SetStateAction,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 export function UserMessage({
   content,
@@ -48,8 +55,37 @@ export function UserMessage({
   const { model } = useModel();
   const t = useTranslations();
 
-  const { isSelecting, ids, onSelect, toggleMsg, chatList } =
-    useContext(SelectContext);
+  const {
+    ds,
+    setSelecting,
+    setIds,
+    isSelecting,
+    ids,
+    onSelect,
+    toggleMsg,
+    chatList,
+  } = useContext(SelectContext);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const element = ref.current as unknown as HTMLElement;
+    if (!element || !ds) return;
+
+    ds.addSelectables(element);
+  }, [ds, ref]);
+
+  useEffect(() => {
+    if (!ds) return;
+
+    const subscriber = ds.subscribe("DS:end", ({ items }) => {
+      const ids = items.map((item) => item.id);
+
+      setIds(ids);
+      setSelecting(true);
+    });
+
+    return () => ds.unsubscribe("DS:end", undefined, subscriber!);
+  }, [ds, id, content, setIds, setSelecting]);
 
   const forwardOrigin =
     forwardedFromChatId === "feed"
@@ -118,19 +154,7 @@ export function UserMessage({
     forwardedFromChatId === "feed" ? "/feed" : `/chats/${forwardedFromChatId}`;
 
   return (
-    <div className={cn(!isCollab && "ml-auto")}>
-      {forwardOrigin && (
-        <Link
-          href={forwardOriginLink}
-          className={cn(
-            "text-primary block pl-6 text-xs",
-            isCollab && "items-start pl-1 pr-0 text-left",
-          )}
-        >
-          forwarded from /{forwardOrigin}
-        </Link>
-      )}
-
+    <div className={cn(!isCollab && "ml-auto")} ref={ref} id={id}>
       {isCollab && (
         <p className="mb-1 rounded-full pl-1 text-xs text-blue-500">
           {user?.email.split("@")[0]}
@@ -202,14 +226,25 @@ export function UserMessage({
           <div
             dir="auto"
             className={cn(
-              "prose prose-slate bg-primary dark:prose-invert text-primary-foreground flex w-max max-w-[90vw] flex-col overflow-x-auto whitespace-pre-wrap rounded-3xl px-3 py-2 md:max-w-[655px]",
+              "bg-primary dark:prose-invert text-primary-foreground flex w-max max-w-[90vw] flex-col overflow-x-auto whitespace-pre-wrap rounded-3xl px-3 py-2 md:max-w-[655px]",
               !isCollab && "ml-auto",
               isCollab && "bg-blue-400 text-blue-900",
               isSelected &&
                 "ring-primary bg-primary/70 select-none ring-2 ring-opacity-100",
             )}
-            onClick={() => isSelecting && toggleMsg(id)}
           >
+            {forwardOrigin && (
+              <Link
+                href={forwardOriginLink}
+                className={cn(
+                  "mb-1 block text-xs",
+                  isCollab && "items-start pl-1 pr-0 text-left",
+                )}
+              >
+                forwarded from /{forwardOrigin}
+              </Link>
+            )}
+
             {content}
           </div>
         )}

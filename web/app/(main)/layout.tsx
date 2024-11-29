@@ -18,7 +18,7 @@ export default async function MainLayout({ children }: PropsWithChildren) {
   )?.menus || ["workspaces", "dataroom", "calendar", "notes", "books", "mail"];
 
   return (
-    <div className="bg-background flex min-h-screen flex-col justify-between px-0">
+    <div className="bg-background flex min-h-screen flex-col justify-between px-0 pt-10">
       <Header user={user} workspaces={workspaces} books={books} menus={menus} />
       {children}
     </div>

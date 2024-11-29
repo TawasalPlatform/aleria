@@ -8,7 +8,7 @@ import {
 import { SelectContext } from "@/lib/chat/select";
 import { cn } from "@/lib/utils";
 import { ChatKind } from "@aleria/db";
-import { useContext } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { ComponentType } from "react/ts5.0";
 
 export function CustomAction({ title, props }: { title: string; props: any }) {
@@ -50,7 +50,30 @@ export function Fluid(props: ActionProps) {
     feed,
     chatKind,
   } = props;
-  const { isSelecting, toggleMsg, ids } = useContext(SelectContext);
+
+  const { ds, setSelecting, ids, setIds } = useContext(SelectContext);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const element = ref.current as unknown as HTMLElement;
+    if (!element || !ds) return;
+
+    ds.addSelectables(element);
+  }, [ds, ref]);
+
+  useEffect(() => {
+    if (!ds) return;
+
+    const subscriber = ds.subscribe("DS:end", ({ items }) => {
+      const ids = items.map((item) => item.id);
+
+      setIds(ids);
+      setSelecting(true);
+    });
+
+    return () => ds.unsubscribe("DS:end", undefined, subscriber!);
+  }, [ds, id, content, setIds, setSelecting]);
+
   const isSelected = ids.includes(id);
 
   if (!name || name === "system") return null;
@@ -59,8 +82,6 @@ export function Fluid(props: ActionProps) {
 
   try {
     const json = JSON.parse(content);
-
-    const { requestId } = json;
     const actions = components as Record<string, ComponentType<any>>;
 
     if (actions[name]) {
@@ -68,11 +89,12 @@ export function Fluid(props: ActionProps) {
 
       return (
         <div
+          ref={ref}
+          id={id}
           className={cn(
             isSelected &&
-              "ring-primary bg-primary/10 w-max max-w-[90vw] rounded-3xl opacity-70 ring-2 md:max-w-[665px]",
+              "ds-selected ring-primary bg-primary/10 w-fit rounded-3xl opacity-70 ring-2",
           )}
-          onClick={() => isSelecting && toggleMsg(id)}
         >
           <Render
             chatId={chatId}
