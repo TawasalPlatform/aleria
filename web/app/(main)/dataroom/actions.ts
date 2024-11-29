@@ -22,6 +22,7 @@ import { deleteObjectByName, getObjectByName } from "@aleria/upload/src/minio";
 import { and, count, desc, eq, like, ne } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 export async function ingestUrls(formData: FormData) {
   const urls = formData.getAll("urls") as string[];
@@ -371,11 +372,9 @@ export async function syncDatabase(docId: string, userId: string) {
 }
 
 export async function downloadFile(filePath: string | null) {
-  try {
-    if (filePath) {
-      return await getPresignedUrl({ bucket: "docs", filePath });
-    }
-  } catch (err) {
-    console.log("error downloading file", err);
+  if (filePath) {
+    const url = await getPresignedUrl({ bucket: "docs", filePath });
+    console.log({ url });
+    redirect(url);
   }
 }

@@ -19,7 +19,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useSocket } from "@/lib/socket/client";
 import { cn, copyToClipboard } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
 import { sortBy } from "lodash";
@@ -67,7 +66,6 @@ type Props = {
 };
 
 function File({ node, chatId, userId, preview, active }: Props) {
-  const socket = useSocket();
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const { doc } = node;
 
@@ -179,7 +177,9 @@ function File({ node, chatId, userId, preview, active }: Props) {
                         size="icon"
                         variant="ghost"
                         className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                        onClick={() => downloadFile(doc?.link)}
+                        onClick={() => {
+                          downloadFile(doc?.link);
+                        }}
                       >
                         <Download size={14} />
                       </Button>
