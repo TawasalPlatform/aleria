@@ -114,20 +114,22 @@ export const SelectProvider = ({
   };
 
   useEffect(() => {
-    setDS((prevState) => {
-      if (prevState) return prevState;
-      return new DragSelect({
-        draggability: false,
+    if (isSelecting) {
+      setDS((prevState) => {
+        if (prevState) return prevState;
+        return new DragSelect({
+          draggability: false,
+        });
       });
-    });
 
-    return () => {
-      if (ds) {
-        ds.stop();
-        setDS(undefined);
-      }
-    };
-  }, [ds]);
+      return () => {
+        if (ds) {
+          ds.stop();
+          setDS(undefined);
+        }
+      };
+    }
+  }, [ds, isSelecting]);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
