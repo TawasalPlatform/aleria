@@ -14,6 +14,7 @@ import { AiMessage } from "@/components/chat/ai-message";
 import { SelectPanel } from "@/components/chat/select-panel";
 import { UserMessage } from "@/components/chat/user-message";
 import { SelectContext } from "@/lib/chat/select";
+import { cn } from "@/lib/utils";
 import { Chat as ChatType } from "@aleria/db";
 
 interface Props {
@@ -37,7 +38,12 @@ export function Chat({ initialMessages, chat, user: me, rights, feed }: Props) {
 
   return (
     <>
-      <div className="area flex h-full grow flex-col gap-3 px-2 pb-2 md:container md:px-5">
+      <div
+        className={cn(
+          "area flex h-full grow flex-col gap-3 px-2 pb-2 md:container md:px-5",
+          isSelecting && "select-none",
+        )}
+      >
         {!messages.length ? (
           <Hints />
         ) : (
