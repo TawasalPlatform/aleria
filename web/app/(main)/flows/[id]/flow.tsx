@@ -192,6 +192,7 @@ function LayoutFlow({ messages }: { messages: Message[] }) {
       panOnScroll
       selectionOnDrag
       panOnDrag={[1, 2]}
+      minZoom={0}
       selectionMode={SelectionMode.Partial}
     >
       <MiniMap nodeStrokeWidth={3} zoomable pannable />
