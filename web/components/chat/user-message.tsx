@@ -168,7 +168,7 @@ export function UserMessage({
               <Button
                 size="icon"
                 variant="ghost"
-                className="hover:text-primary invisible sticky top-11 mt-1 w-4 hover:bg-transparent group-hover:visible"
+                className="hover:text-primary text-muted-foreground/70 md:text-foreground sticky top-11 mt-1 w-4 hover:bg-transparent group-hover:visible md:invisible"
               >
                 <MoreVerticalIcon size={16} />
               </Button>

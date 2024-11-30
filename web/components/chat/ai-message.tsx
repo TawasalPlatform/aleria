@@ -210,89 +210,87 @@ export function AiMessage({
 
   return (
     extractResponseWithoutActions(content || "").trim() && (
-      <div>
-        <div className="group flex gap-1">
-          <div
-            dir="auto"
-            id={id}
-            ref={ref}
-            className={cn(
-              "bg-muted/50 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
-            )}
+      <div className="group flex gap-1">
+        <div
+          dir="auto"
+          id={id}
+          ref={ref}
+          className={cn(
+            "bg-muted/50 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
+          )}
+        >
+          {forwardOrigin && (
+            <Link
+              href={forwardOriginLink}
+              className={cn("text-primary mb-1 block text-xs")}
+            >
+              forwarded from /{forwardOrigin}
+            </Link>
+          )}
+
+          <Markdown
+            className="prose prose-slate dark:prose-invert"
+            remarkPlugins={remarkPlugins}
+            rehypePlugins={rehypePlugins}
+            components={mdComponents}
           >
-            {forwardOrigin && (
-              <Link
-                href={forwardOriginLink}
-                className={cn("text-primary mb-1 block text-xs")}
-              >
-                forwarded from /{forwardOrigin}
-              </Link>
-            )}
-
-            <Markdown
-              className="prose prose-slate dark:prose-invert"
-              remarkPlugins={remarkPlugins}
-              rehypePlugins={rehypePlugins}
-              components={mdComponents}
-            >
-              {extractResponseWithoutActions(content || "").trim()}
-            </Markdown>
-          </div>
-
-          <DropdownMenu modal={false}>
-            <DropdownMenuTrigger asChild>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="hover:text-primary invisible sticky top-11 mt-1 w-4 hover:bg-transparent group-hover:visible"
-              >
-                <MoreVerticalIcon size={16} />
-              </Button>
-            </DropdownMenuTrigger>
-
-            <DropdownMenuContent
-              className="bg-background w-40"
-              align="start"
-              alignOffset={20}
-              sideOffset={4}
-            >
-              <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
-                {format(timestamp || new Date(), "dd MMM, HH:mm")}
-              </DropdownMenuLabel>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem
-                onClick={() => navigator.clipboard.writeText(content || "")}
-              >
-                <Copy size={14} className="me-2" />
-                {t.chat.context.copyText}
-              </DropdownMenuItem>
-
-              {rights !== "read" && (
-                <>
-                  <DropdownMenuItem onClick={() => reload()}>
-                    <RefreshCcw size={14} className="me-2" />
-                    {t.chat.context.regenerate}
-                  </DropdownMenuItem>
-
-                  <DropdownMenuItem
-                    onClick={() => remove()}
-                    className="text-red-500 hover:text-red-500 focus:text-red-500"
-                  >
-                    <Trash size={14} className="me-2" />
-                    {t.chat.context.delete}
-                  </DropdownMenuItem>
-
-                  <DropdownMenuItem onClick={() => onSelect(id)}>
-                    <CheckCircle2 size={14} className="me-2" />
-                    {t.chat.context.select}
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+            {extractResponseWithoutActions(content || "").trim()}
+          </Markdown>
         </div>
+
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="hover:text-primary text-muted-foreground/70 md:text-foreground sticky top-11 mt-1 w-4 hover:bg-transparent group-hover:visible md:invisible"
+            >
+              <MoreVerticalIcon size={16} />
+            </Button>
+          </DropdownMenuTrigger>
+
+          <DropdownMenuContent
+            className="bg-background w-40"
+            align="start"
+            alignOffset={20}
+            sideOffset={4}
+          >
+            <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
+              {format(timestamp || new Date(), "dd MMM, HH:mm")}
+            </DropdownMenuLabel>
+
+            <DropdownMenuSeparator />
+
+            <DropdownMenuItem
+              onClick={() => navigator.clipboard.writeText(content || "")}
+            >
+              <Copy size={14} className="me-2" />
+              {t.chat.context.copyText}
+            </DropdownMenuItem>
+
+            {rights !== "read" && (
+              <>
+                <DropdownMenuItem onClick={() => reload()}>
+                  <RefreshCcw size={14} className="me-2" />
+                  {t.chat.context.regenerate}
+                </DropdownMenuItem>
+
+                <DropdownMenuItem
+                  onClick={() => remove()}
+                  className="text-red-500 hover:text-red-500 focus:text-red-500"
+                >
+                  <Trash size={14} className="me-2" />
+                  {t.chat.context.delete}
+                </DropdownMenuItem>
+
+                <DropdownMenuItem onClick={() => onSelect(id)}>
+                  <CheckCircle2 size={14} className="me-2" />
+                  {t.chat.context.select}
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     )
   );
