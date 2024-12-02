@@ -119,6 +119,7 @@ export const SelectProvider = ({
         if (prevState) return prevState;
         return new DragSelect({
           draggability: false,
+          area: document.getElementById("ds-area")!,
         });
       });
 

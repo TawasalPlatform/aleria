@@ -231,6 +231,7 @@ export function UserMessage({
               "user-message bg-primary dark:prose-invert text-primary-foreground flex w-max max-w-[90vw] flex-col overflow-x-auto whitespace-pre-wrap rounded-3xl px-3 py-2 md:max-w-[655px]",
               !isCollab && "ml-auto",
               isCollab && "bg-blue-400 text-blue-900",
+              isSelected && "ds-selected ds-hover",
             )}
           >
             {forwardOrigin && (

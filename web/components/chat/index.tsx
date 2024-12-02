@@ -39,6 +39,7 @@ export function Chat({ initialMessages, chat, user: me, rights, feed }: Props) {
   return (
     <>
       <div
+        id="ds-area"
         className={cn(
           "area flex h-full grow flex-col gap-3 px-2 pb-2 md:container md:px-5",
           isSelecting && "select-none",
