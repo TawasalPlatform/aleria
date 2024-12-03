@@ -34,54 +34,54 @@ services:
     volumes:
       - ./data:/app/public
 
-  aleria-api:
-    restart: always
-    build:
-      context: ./api
-      # target: runner
-    env_file:
-      - .env
-    ports:
-      - 127.0.0.1:8888:8888
-    depends_on:
-      - aleria-db
-    networks:
-      - aleria
-    volumes:
-      - ~/.cache/huggingface:/root/.cache/huggingface
-      - ./logs:/app/logs
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-
-  aleria-tools:
-    restart: always
-    build:
-      context: ./tools
-      # target: runner
-    env_file:
-      - .env
-    ports:
-      - 127.0.0.1:9999:9999
-    depends_on:
-      - aleria-db
-    networks:
-      - aleria
-    volumes:
-      - ~/.cache/huggingface:/root/.cache/huggingface
-      - ./logs:/app/logs
-    shm_size: "8gb"
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
+  #aleria-api:
+  #  restart: always
+  #  build:
+  #    context: ./api
+  #    # target: runner
+  #  env_file:
+  #    - .env
+  #  ports:
+  #    - 127.0.0.1:8888:8888
+  #  depends_on:
+  #    - aleria-db
+  #  networks:
+  #    - aleria
+  #  volumes:
+  #    - ~/.cache/huggingface:/root/.cache/huggingface
+  #    - ./logs:/app/logs
+  #  deploy:
+  #    resources:
+  #      reservations:
+  #        devices:
+  #          - driver: nvidia
+  #            count: all
+  #            capabilities: [gpu]
+  #
+  #aleria-tools:
+  #  restart: always
+  #  build:
+  #    context: ./tools
+  #    # target: runner
+  #  env_file:
+  #    - .env
+  #  ports:
+  #    - 127.0.0.1:9999:9999
+  #  depends_on:
+  #    - aleria-db
+  #  networks:
+  #    - aleria
+  #  volumes:
+  #    - ~/.cache/huggingface:/root/.cache/huggingface
+  #    - ./logs:/app/logs
+  #  shm_size: "8gb"
+  #  deploy:
+  #    resources:
+  #      reservations:
+  #        devices:
+  #          - driver: nvidia
+  #            count: all
+  #            capabilities: [gpu]
 
   aleria-ws:
     restart: always
