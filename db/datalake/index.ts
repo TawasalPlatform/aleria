@@ -10,9 +10,9 @@ const client = postgres(connectionString, {
 });
 
 const command = async (query: string) => {
-  console.debug("querying postgres", query);
+  console.debug("querying postgres");
   const result = await client.unsafe(`${query}`);
-  console.debug("querying postgres result", { query, result });
+  console.debug("querying postgres result", { result });
 };
 
 export const createUser = async (user: string, password: string) => {
