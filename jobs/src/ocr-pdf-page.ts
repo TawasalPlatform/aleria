@@ -15,7 +15,7 @@ export async function getOcrByVL(imageId: string) {
     "You need to retrieve FULL DATA, ALL THE TEXT from provided image, do not respond with anything except from data from the provided page. preserve formatting especially for tables, use plain markdown in output";
 
   const response = await fetch(
-    "https://api.vl.aleria.cloud/v1/chat/completions",
+    "https://api.vl.aleria.com/v1/chat/completions",
     {
       method: "POST",
       headers: {
