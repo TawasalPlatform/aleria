@@ -9,6 +9,9 @@ export interface DocNode {
   children?: DocNode[];
 }
 
+export const buttonClassName =
+  "line-clamp-1 group relative flex w-full cursor-pointer items-center gap-1.5 rounded-sm pl-1 py-1.5 text-left";
+
 export const allowedFiles = [...parseableExtensions, ".zip"];
 
 export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {

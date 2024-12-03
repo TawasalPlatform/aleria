@@ -20,7 +20,6 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn, copyToClipboard } from "@/lib/utils";
-import { StrippedDoc } from "@aleria/db";
 import { sortBy } from "lodash";
 import {
   Check,
@@ -30,7 +29,6 @@ import {
   Download,
   FolderPlus,
   Pen,
-  Plus,
   RefreshCw,
   Star,
   StarOff,
@@ -44,28 +42,19 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
 import { repinChat } from "../notes/actions";
+import { buttonClassName, DocNode } from "./utils";
 
 interface DropResult {
   name: string;
 }
 
-export interface DocNode {
-  doc: StrippedDoc;
-  children?: DocNode[];
-}
-
-const buttonClassName =
-  "line-clamp-1 group relative flex w-full cursor-pointer items-center gap-1.5 rounded-sm pl-1 py-1.5 text-left";
-
 type Props = {
   node: DocNode;
   chatId?: string;
   userId?: string;
-  preview?: boolean;
-  active?: boolean;
 };
 
-function File({ node, chatId, userId, preview, active }: Props) {
+function File({ node, chatId, userId }: Props) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const { doc } = node;
 
@@ -109,14 +98,14 @@ function File({ node, chatId, userId, preview, active }: Props) {
       <Popover>
         <div
           className={cn(
-            "hover:bg-muted/50 group flex justify-between rounded-md px-2",
+            "hover:bg-muted/50 group flex justify-between rounded-md",
             isEditing && "bg-muted/50",
           )}
         >
-          <div className="flex w-full items-center gap-1">
+          <div className="flex w-full items-center gap-1.5">
             {isEditing ? (
               <form
-                className="flex w-full items-center justify-between gap-1 ltr:pl-1 rtl:pr-1"
+                className="flex w-full items-center justify-between gap-2 ltr:pl-1 rtl:pr-1"
                 action={updateName}
               >
                 <Icon kind={doc.kind} runId={doc.runId} />
@@ -161,19 +150,16 @@ function File({ node, chatId, userId, preview, active }: Props) {
                       </Button>
                     )}
 
-                    {!preview && (
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                        onClick={(e) => handleEdit(e)}
-                      >
-                        <Pen size={14} />
-                      </Button>
-                    )}
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                      onClick={(e) => handleEdit(e)}
+                    >
+                      <Pen size={14} />
+                    </Button>
 
                     {doc.userId === userId &&
-                      !preview &&
                       doc.kind === "file" && (
                         <Button
                           size="icon"
@@ -187,49 +173,21 @@ function File({ node, chatId, userId, preview, active }: Props) {
                         </Button>
                       )}
 
-                    {!preview && (
-                      <Alert
-                        btn={
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
-                          >
-                            <X size={18} />
-                          </Button>
-                        }
-                        title="Do you want to delete this file?"
-                        onAccept={async () =>
-                          await deleteDocument(doc.id, chatId, userId)
-                        }
-                      />
-                    )}
-
-                    {preview && !active && chatId && (
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                        onClick={() =>
-                          setDocActive({ chatId, docId: doc.id }, true)
-                        }
-                      >
-                        <Plus size={18} />
-                      </Button>
-                    )}
-
-                    {preview && active && chatId && (
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
-                        onClick={() =>
-                          setDocActive({ chatId, docId: doc.id }, false)
-                        }
-                      >
-                        <X size={18} />
-                      </Button>
-                    )}
+                    <Alert
+                      btn={
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
+                        >
+                          <X size={18} />
+                        </Button>
+                      }
+                      title="Do you want to delete this file?"
+                      onAccept={async () =>
+                        await deleteDocument(doc.id, chatId, userId)
+                      }
+                    />
                   </div>
                 )}
               </div>
@@ -263,7 +221,7 @@ function File({ node, chatId, userId, preview, active }: Props) {
   );
 }
 
-function Folder({ node, chatId, userId, preview, active }: Props) {
+function Folder({ node, chatId, userId }: Props) {
   const { doc } = node;
 
   const [open, setOpen] = useState<boolean>(false);
@@ -333,7 +291,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
       <Collapsible open={open} onOpenChange={setOpen}>
         <div
           className={cn(
-            "hover:bg-muted/50 hover:text-primary group flex justify-between rounded-md px-2",
+            "hover:bg-muted/50 hover:text-primary group flex justify-between rounded-md",
             isEditing && "bg-muted/50",
           )}
           ref={drag as any}
@@ -341,13 +299,13 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
           <div className="flex w-full justify-between gap-1">
             <button
               onClick={() => !isEditing && setOpen && setOpen(!open)}
-              className="hover:text-primary"
+              className="hover:text-primary text-muted-foreground/50"
             >
               {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
             </button>
             {isEditing ? (
               <form
-                className="flex w-full items-center justify-between gap-1 ltr:pl-1 rtl:pr-1"
+                className="flex w-full items-center justify-between gap-1.5 ltr:pl-1 rtl:pr-1"
                 action={updateName}
               >
                 <Icon kind={doc.kind} runId={doc.runId} isOpen={open} />
@@ -392,7 +350,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                     </Badge>
                   )}
 
-                  {!isShared && !preview && (
+                  {!isShared && (
                     <Button
                       size="icon"
                       variant="ghost"
@@ -403,7 +361,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                     </Button>
                   )}
 
-                  {!isShared && !preview && (
+                  {!isShared && (
                     <Button
                       size="icon"
                       variant="ghost"
@@ -418,7 +376,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                     </Button>
                   )}
 
-                  {!preview && !isShared && (
+                  {!isShared && (
                     <Alert
                       btn={
                         <Button
@@ -435,57 +393,21 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                       }
                     />
                   )}
-
-                  {preview && !active && chatId && (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                      onClick={() =>
-                        setFolderActive({
-                          chatId,
-                          active: true,
-                          folderId: doc.id,
-                          userId,
-                        })
-                      }
-                    >
-                      <Plus size={18} />
-                    </Button>
-                  )}
-
-                  {preview && active && chatId && (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
-                      onClick={() =>
-                        setFolderActive({
-                          chatId,
-                          active: false,
-                          folderId: doc.id,
-                          userId,
-                        })
-                      }
-                    >
-                      <X size={18} />
-                    </Button>
-                  )}
                 </div>
               </>
             )}
           </div>
         </div>
 
-        <CollapsibleContent className="pl-4">
+        <CollapsibleContent className="pl-5">
           <Button
             variant="ghost"
             onClick={() =>
               userId && createNewFolder(userId, doc.id, doc.filePath)
             }
-            className="text-muted-foreground hover:bg-background hover:text-primary place-self-start px-3"
+            className="text-muted-foreground hover:bg-background hover:text-primary gap-1.5 place-self-start px-1"
           >
-            <FolderPlus size={18} className="sensitive-icon mr-1" /> create new
+            <FolderPlus size={18} className="sensitive-icon" /> create new
             folder
           </Button>
           {node.children &&
@@ -502,8 +424,6 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
                 node={childNode}
                 chatId={chatId}
                 userId={userId}
-                preview={preview}
-                active={active}
               />
             ))}
         </CollapsibleContent>
@@ -512,7 +432,7 @@ function Folder({ node, chatId, userId, preview, active }: Props) {
   );
 }
 
-export function SourceItem({ node, chatId, userId, preview, active }: Props) {
+export function SourceItem({ node, chatId, userId }: Props) {
   const { doc } = node;
 
   switch (doc.kind) {
@@ -521,25 +441,9 @@ export function SourceItem({ node, chatId, userId, preview, active }: Props) {
     case "sqltable":
     case "sqlconnection":
     case "email_attachment":
-      return (
-        <File
-          node={node}
-          chatId={chatId}
-          userId={userId}
-          preview={preview}
-          active={active}
-        />
-      );
+      return <File node={node} chatId={chatId} userId={userId} />;
     case "folder":
-      return (
-        <Folder
-          node={node}
-          chatId={chatId}
-          userId={userId}
-          preview={preview}
-          active={active}
-        />
-      );
+      return <Folder node={node} chatId={chatId} userId={userId} />;
     case "chunk":
     case null:
       return;

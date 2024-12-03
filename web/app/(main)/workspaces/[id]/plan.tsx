@@ -1,6 +1,5 @@
 "use client";
 
-import { SourceItem } from "@/app/(main)/dataroom/source-item";
 import { transformToHierarchy } from "@/app/(main)/dataroom/utils";
 import { StepCollapsible } from "@/app/(main)/workspaces/[id]/step";
 import { addStep } from "@/app/(main)/workspaces/actions";
@@ -23,6 +22,7 @@ import { useEffect, useState } from "react";
 
 import { Step, StrippedDoc, User, type GeneratedStep } from "@aleria/db";
 import { Check, Loader2, Plus, RefreshCcw } from "lucide-react";
+import { SourcePreview } from "../../dataroom/sources-preview";
 
 export function Plan({
   workspace,
@@ -197,12 +197,7 @@ export function Plan({
                       filePath: doc.filePath.split("/").slice(1).join("/"),
                     })),
                   ).map((node, index) => (
-                    <SourceItem
-                      key={index}
-                      node={node}
-                      preview
-                      userId={user.id}
-                    />
+                    <SourcePreview key={index} node={node} userId={user.id} />
                   ))}
                 </AccordionContent>
               </AccordionItem>

@@ -215,7 +215,7 @@ export function Sources({ docList, chat, user }: Props) {
             {Object.entries(groupedFolders).map(([date, docs]) => {
               return (
                 <Fragment key={date}>
-                  <p className="text-muted-foreground mb-1 px-4 font-semibold md:flex md:px-0">
+                  <p className="text-muted-foreground mb-1 font-semibold md:flex">
                     {date}
                   </p>
                   <ul className="mb-6 flex-col gap-px md:flex">
