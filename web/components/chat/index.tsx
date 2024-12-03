@@ -14,6 +14,7 @@ import { AiMessage } from "@/components/chat/ai-message";
 import { SelectPanel } from "@/components/chat/select-panel";
 import { UserMessage } from "@/components/chat/user-message";
 import { SelectContext } from "@/lib/chat/select";
+import { cn } from "@/lib/utils";
 import { Chat as ChatType } from "@aleria/db";
 
 interface Props {
@@ -37,14 +38,20 @@ export function Chat({ initialMessages, chat, user: me, rights, feed }: Props) {
 
   return (
     <>
-      <div className="flex h-full grow flex-col gap-3 px-2 pb-2 pt-10 md:container md:px-5">
+      <div
+        id="ds-area"
+        className={cn(
+          "area flex h-full grow flex-col gap-3 px-2 pb-2 md:container md:px-5",
+          isSelecting && "select-none",
+        )}
+      >
         {!messages.length ? (
           <Hints />
         ) : (
           Object.entries(groupMessages(messages)).map(([date, messages], i) => {
             return (
               <Fragment key={date + i}>
-                <p className="text-muted-foreground/50 bg-muted/30 mt-4 flex max-w-[655px] items-center self-center rounded-lg px-4 py-1 text-sm">
+                <p className="text-muted-foreground/50 bg-muted/30 mt-4 flex max-w-[655px] select-none items-center self-center rounded-lg px-4 py-1 text-sm">
                   {date}
                 </p>
                 {messages.map((message) => {
@@ -55,14 +62,7 @@ export function Chat({ initialMessages, chat, user: me, rights, feed }: Props) {
                   return (
                     <Fragment key={id}>
                       {!chatRoles.includes(role) && content && (
-                        <Fluid
-                          name={role}
-                          noContainer={false}
-                          feed={true}
-                          chatKind={null}
-                          {...message}
-                          content={content}
-                        />
+                        <Fluid name={role} {...message} content={content} />
                       )}
 
                       {["user"].includes(role) && (

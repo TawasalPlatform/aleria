@@ -118,3 +118,11 @@ code {
   ) {
   transform: scaleX(-1);
 }
+
+.ds-hover.ds-selected {
+  @apply ring-primary w-fit rounded-3xl opacity-70 ring-2;
+
+  &.user-message {
+    @apply ring-primary bg-primary/70 ring-2;
+  }
+}

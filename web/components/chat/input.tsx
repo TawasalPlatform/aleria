@@ -71,7 +71,7 @@ export function Input({
           onSubmit(e);
         }
       }}
-      className="sticky bottom-0 flex w-full flex-col items-center"
+      className="sticky bottom-0 z-50 flex w-full flex-col items-center"
     >
       {isBottom ? (
         !isTop && (

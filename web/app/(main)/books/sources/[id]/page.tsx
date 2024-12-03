@@ -22,7 +22,7 @@ export default async function BookSources({
   const wsDocs = await getChatDocs(params.id);
 
   return (
-    <main className="flex h-screen flex-col pt-10">
+    <main className="flex h-screen flex-col">
       <header className="border-border/50 mb-4 w-full border-b py-4">
         <h1 className="px-3 text-2xl font-semibold md:container">
           {chat?.name}

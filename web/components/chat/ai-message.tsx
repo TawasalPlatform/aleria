@@ -4,7 +4,14 @@ import { MessageChunk } from "@/lib/chat/use-chat";
 import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { ChatRoles, ExtendedMessage } from "@aleria/db";
-import { Dispatch, SetStateAction, useContext, useState } from "react";
+import {
+  Dispatch,
+  SetStateAction,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import Markdown from "react-markdown";
 export { type MessageChunk } from "@aleria/db";
 
@@ -166,8 +173,30 @@ export function AiMessage({
     }
   };
 
-  const { isSelecting, ids, onSelect, chatList, toggleMsg } =
+  const { ds, setSelecting, ids, setIds, onSelect, chatList } =
     useContext(SelectContext);
+
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const element = ref.current as unknown as HTMLElement;
+    if (!element || !ds) return;
+
+    ds.addSelectables(element);
+  }, [ds, ref]);
+
+  useEffect(() => {
+    if (!ds) return;
+
+    const subscriber = ds.subscribe("DS:end", ({ items }) => {
+      const ids = items.map((item) => item.id);
+
+      setIds(ids);
+      setSelecting(true);
+    });
+
+    return () => ds.unsubscribe("DS:end", undefined, subscriber!);
+  }, [ds, id, content, setIds, setSelecting]);
 
   const forwardOrigin =
     forwardedFromChatId === "feed"
@@ -181,89 +210,88 @@ export function AiMessage({
 
   return (
     extractResponseWithoutActions(content || "").trim() && (
-      <div>
-        {forwardOrigin && (
-          <Link
-            href={forwardOriginLink}
-            className={cn("text-primary mb-1 block pl-3 text-xs")}
-          >
-            forwarded from /{forwardOrigin}
-          </Link>
-        )}
-
-        <div className="group flex gap-1">
-          <div
-            dir="auto"
-            className={cn(
-              "prose prose-slate dark:prose-invert bg-muted/50 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
-              isSelected && "ring-primary select-none opacity-70 ring-2",
-              forwardOrigin && "ring-primary ring-2",
-            )}
-            onClick={() => isSelecting && toggleMsg(id)}
-          >
-            <Markdown
-              remarkPlugins={remarkPlugins}
-              rehypePlugins={rehypePlugins}
-              components={mdComponents}
+      <div className="group flex gap-1">
+        <div
+          dir="auto"
+          id={id}
+          ref={ref}
+          className={cn(
+            "bg-muted/50 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
+            isSelected && "ds-selected ds-hover",
+          )}
+        >
+          {forwardOrigin && (
+            <Link
+              href={forwardOriginLink}
+              className={cn("text-primary mb-1 block text-xs")}
             >
-              {extractResponseWithoutActions(content || "").trim()}
-            </Markdown>
-          </div>
+              forwarded from /{forwardOrigin}
+            </Link>
+          )}
 
-          <DropdownMenu modal={false}>
-            <DropdownMenuTrigger asChild>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="hover:text-primary invisible sticky top-11 mt-1 w-4 hover:bg-transparent group-hover:visible"
-              >
-                <MoreVerticalIcon size={16} />
-              </Button>
-            </DropdownMenuTrigger>
-
-            <DropdownMenuContent
-              className="bg-background w-40"
-              align="start"
-              alignOffset={20}
-              sideOffset={4}
-            >
-              <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
-                {format(timestamp || new Date(), "dd MMM, HH:mm")}
-              </DropdownMenuLabel>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem
-                onClick={() => navigator.clipboard.writeText(content || "")}
-              >
-                <Copy size={14} className="me-2" />
-                {t.chat.context.copyText}
-              </DropdownMenuItem>
-
-              {rights !== "read" && (
-                <>
-                  <DropdownMenuItem onClick={() => reload()}>
-                    <RefreshCcw size={14} className="me-2" />
-                    {t.chat.context.regenerate}
-                  </DropdownMenuItem>
-
-                  <DropdownMenuItem
-                    onClick={() => remove()}
-                    className="text-red-500 hover:text-red-500 focus:text-red-500"
-                  >
-                    <Trash size={14} className="me-2" />
-                    {t.chat.context.delete}
-                  </DropdownMenuItem>
-
-                  <DropdownMenuItem onClick={() => onSelect(id)}>
-                    <CheckCircle2 size={14} className="me-2" />
-                    {t.chat.context.select}
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Markdown
+            className="prose prose-slate dark:prose-invert"
+            remarkPlugins={remarkPlugins}
+            rehypePlugins={rehypePlugins}
+            components={mdComponents}
+          >
+            {extractResponseWithoutActions(content || "").trim()}
+          </Markdown>
         </div>
+
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="hover:text-primary text-muted-foreground/70 md:text-foreground sticky top-11 mt-1 w-4 hover:bg-transparent group-hover:visible md:invisible"
+            >
+              <MoreVerticalIcon size={16} />
+            </Button>
+          </DropdownMenuTrigger>
+
+          <DropdownMenuContent
+            className="bg-background w-40"
+            align="start"
+            alignOffset={20}
+            sideOffset={4}
+          >
+            <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
+              {format(timestamp || new Date(), "dd MMM, HH:mm")}
+            </DropdownMenuLabel>
+
+            <DropdownMenuSeparator />
+
+            <DropdownMenuItem
+              onClick={() => navigator.clipboard.writeText(content || "")}
+            >
+              <Copy size={14} className="me-2" />
+              {t.chat.context.copyText}
+            </DropdownMenuItem>
+
+            {rights !== "read" && (
+              <>
+                <DropdownMenuItem onClick={() => reload()}>
+                  <RefreshCcw size={14} className="me-2" />
+                  {t.chat.context.regenerate}
+                </DropdownMenuItem>
+
+                <DropdownMenuItem
+                  onClick={() => remove()}
+                  className="text-red-500 hover:text-red-500 focus:text-red-500"
+                >
+                  <Trash size={14} className="me-2" />
+                  {t.chat.context.delete}
+                </DropdownMenuItem>
+
+                <DropdownMenuItem onClick={() => onSelect(id)}>
+                  <CheckCircle2 size={14} className="me-2" />
+                  {t.chat.context.select}
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     )
   );

@@ -1,7 +1,14 @@
 "use client";
 
 import { Chat, Workspace } from "@aleria/db";
-import { createContext, PropsWithChildren, useState } from "react";
+import DragSelect, { DSInputElement } from "dragselect";
+import {
+  createContext,
+  PropsWithChildren,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 export const SelectContext = createContext<{
   isSelecting: boolean;
@@ -17,6 +24,7 @@ export const SelectContext = createContext<{
   toggleMsg: (id: string | undefined) => void;
   workspaces?: Workspace[];
   chatList?: Chat[];
+  ds: DragSelect<DSInputElement> | undefined;
 }>({
   isSelecting: false,
   setSelecting: () => {},
@@ -31,14 +39,22 @@ export const SelectContext = createContext<{
   toggleMsg: () => {},
   workspaces: [],
   chatList: [],
+  ds: undefined,
 });
 
 type Props = PropsWithChildren & {
   workspaces?: Workspace[];
   chatList?: Chat[];
+  onDelete?: (ids: string[] | undefined) => void;
 };
 
-export const SelectProvider = ({ workspaces, children, chatList }: Props) => {
+export const SelectProvider = ({
+  workspaces,
+  children,
+  chatList,
+  onDelete,
+}: Props) => {
+  const [ds, setDS] = useState<DragSelect<DSInputElement>>();
   const [isSelecting, setSelecting] = useState<boolean>(false);
   const [ids, setIds] = useState<string[]>([]);
 
@@ -97,6 +113,46 @@ export const SelectProvider = ({ workspaces, children, chatList }: Props) => {
     }
   };
 
+  useEffect(() => {
+    if (isSelecting) {
+      setDS((prevState) => {
+        if (prevState) return prevState;
+        return new DragSelect({
+          draggability: false,
+          area: document.getElementById("ds-area")!,
+        });
+      });
+
+      return () => {
+        if (ds) {
+          ds.stop();
+          setDS(undefined);
+        }
+      };
+    }
+  }, [ds, isSelecting]);
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isSelecting) {
+        e.preventDefault();
+
+        setSelecting(false);
+        setIds([]);
+
+        if (ds) ds.clearSelection();
+      }
+
+      if (onDelete && (e.key === "Backspace" || e.key === "Delete")) {
+        onDelete(ids);
+      }
+    };
+
+    document.addEventListener("keydown", down);
+
+    return () => document.removeEventListener("keydown", down);
+  }, [isSelecting]);
+
   return (
     <SelectContext.Provider
       value={{
@@ -113,9 +169,14 @@ export const SelectProvider = ({ workspaces, children, chatList }: Props) => {
         toggleMsg,
         workspaces,
         chatList,
+        ds,
       }}
     >
       {children}
     </SelectContext.Provider>
   );
 };
+
+export function useDragSelect() {
+  return useContext(SelectContext);
+}

@@ -277,7 +277,7 @@ export function Calendar({
         <div className="flex max-w-full flex-none flex-col md:max-w-full">
           <div
             ref={containerNav}
-            className="bg-background border-border/50 sticky top-0 z-30 flex-none border-b ring-1 ring-black ring-opacity-5 md:pe-8"
+            className="bg-background border-border/50 sticky top-20 z-30 flex-none border-b ring-1 ring-black ring-opacity-5 md:pe-8"
           >
             <div className="text-muted-foreground grid grid-cols-1 text-sm leading-6 md:hidden md:grid-cols-7">
               <div className="col-end-1 w-12" />

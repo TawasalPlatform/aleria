@@ -1,6 +1,7 @@
 import "ag-grid-enterprise";
 
 import Providers from "@/app/providers";
+import "@xyflow/react/dist/style.css";
 import { LicenseManager } from "ag-grid-enterprise";
 import "katex/dist/katex.min.css";
 import "./ag-theme.css";
