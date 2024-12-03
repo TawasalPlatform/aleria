@@ -30,9 +30,7 @@ export const ChatInput = ({
 }) => {
   const session = getSession();
 
-  const [images, setImages] = useState<string[]>([
-    "https://avatars.mds.yandex.net/i?id=81cc0ee5d597446b5fd4b6daf3b7dbf1_l-4809921-images-thumbs&n=13",
-  ]);
+  const [images, setImages] = useState<string[]>([]);
 
   useEffect(() => {
     (async () => {
