@@ -68,6 +68,7 @@ export function getPublicConnectionString(
   connection.username = user;
   connection.password = password;
   connection.pathname = database;
+  connection.port = "6942";
 
   return connection.toString();
 }
