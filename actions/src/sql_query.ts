@@ -2,9 +2,8 @@ import { getCurrentDate } from "@aleria/actions/src/system";
 import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
 import { db, docs, StrippedDoc } from "@aleria/db";
-import { getPrivateConnectionString } from "@aleria/db/clickhouse";
-import { createClient } from "@clickhouse/client";
 import { eq } from "drizzle-orm";
+import postgres from "postgres";
 
 const requiredClauses = [
   "where",
@@ -57,20 +56,20 @@ export async function action(payload: { userId: string; params: Params }) {
     where: eq(docs.id, params.connectionId),
   });
 
+  const dbName = new URL(database?.summary!).pathname.substring(1);
+
   if (database && database.summary) {
-    const connection = getPrivateConnectionString(database.summary);
-    const clickhouse = createClient({
-      url: connection,
-    });
+    const db = postgres(
+      `postgresql://${process.env.DATALAKE_DB_USER}:${process.env.DATALAKE_DB_PASS}@${process.env.DATALAKE_DB_HOST}:5432/${dbName}?search_path=public`,
+      {
+        prepare: false,
+      },
+    );
 
     try {
-      const result = await clickhouse.query({
-        query: decodedQuery,
-      });
+      const result = await db.unsafe(decodedQuery);
 
-      const json = await result.json();
-
-      if (json.data.length > 300) {
+      if (result.length > 300) {
         return {
           error: `overbroadly select without any aggregate, required to use one of ${requiredClauses.join(", ")} or be with function or agregate function`,
           instructions:
@@ -78,12 +77,12 @@ export async function action(payload: { userId: string; params: Params }) {
         };
       }
 
-      logger.debug("sql-query → json", { json });
+      logger.debug("sql-query → json", { json: result });
 
       return {
         instructions:
           "before answering user's question provide an overview in human language of query you have performed, describe what filters you have used, what edge cases of including/not including data may be presented. don't give him raw sql query, it is not helpful. give human readable explanation. also don't repeat results in text because he already have them on his screen.",
-        result: json.data as any[],
+        result: result as any[],
       };
     } catch (err: any) {
       logger.error("error performing sql query: ", { err });
