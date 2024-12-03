@@ -103,8 +103,6 @@ app.post("/", async (c) => {
 });
 
 app.post("/attachment", async (c) => {
-  const userId = c.req.header("X-User-Id");
-
   const formData = await c.req.formData();
   const file = formData.get("attachment") as File;
 
@@ -112,7 +110,7 @@ app.post("/attachment", async (c) => {
     return c.json({ error: "file not provided" }, 400);
   }
 
-  const filePath = `${userId}/${nanoid(32)}-${file.name}`;
+  const filePath = `${nanoid(32)}-${file.name}`;
 
   await uploadObjectStream({
     bucket: "images",

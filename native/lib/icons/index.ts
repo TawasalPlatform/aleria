@@ -20,6 +20,7 @@ import {
   GalleryHorizontalEnd,
   GemIcon,
   Hammer,
+  Image,
   Link,
   Link2,
   Loader2,
@@ -71,6 +72,7 @@ iconWithClassName(FunctionSquare);
 iconWithClassName(AlertCircle);
 iconWithClassName(ChevronRight);
 iconWithClassName(Hammer);
+iconWithClassName(Image);
 iconWithClassName(UserCheck2);
 iconWithClassName(UserPlus);
 iconWithClassName(Calendar);
@@ -119,6 +121,7 @@ export {
   GalleryHorizontalEnd,
   GemIcon,
   Hammer,
+  Image,
   Link,
   Link2,
   Loader2,
