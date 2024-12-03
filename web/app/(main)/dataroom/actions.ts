@@ -374,7 +374,6 @@ export async function syncDatabase(docId: string, userId: string) {
 export async function downloadFile(filePath: string | null) {
   if (filePath) {
     const url = await getPresignedUrl({ bucket: "docs", filePath });
-    console.log({ url });
     redirect(url);
   }
 }
