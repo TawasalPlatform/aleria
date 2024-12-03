@@ -150,45 +150,43 @@ export async function sendMessage(request: Request) {
     chatId,
     userId: user.id,
     model,
-    cbs: {
-      onStart: async (controller) => {
-        emit("message_stream-started", { chatId, id: responseMessageId });
-        if (socket) {
-          socket.data.fetchControllers[
-            `${chatId || "feed"}:${responseMessageId}`
-          ] = controller;
-        }
-      },
+    onStart: async (controller) => {
+      emit("message_stream-started", { chatId, id: responseMessageId });
+      if (socket) {
+        socket.data.fetchControllers[
+          `${chatId || "feed"}:${responseMessageId}`
+        ] = controller;
+      }
+    },
 
-      onToken: (token, acc) => {
-        emit("message_stream-chunk", {
-          id: responseMessageId,
-          chatId,
-          userId: user.id,
-          token,
-          acc,
-          role: "assistant",
-        });
-      },
+    onToken: (token, acc) => {
+      emit("message_stream-chunk", {
+        id: responseMessageId,
+        chatId,
+        userId: user.id,
+        token,
+        acc,
+        role: "assistant",
+      });
+    },
 
-      onAbort: async (acc) => {
-        const responseMessage = {
-          id: responseMessageId,
-          content: acc,
-          chatId,
-          teamId,
-          role: "assistant",
-          userId: user.id,
-          model,
-        };
+    onAbort: async (acc) => {
+      const responseMessage = {
+        id: responseMessageId,
+        content: acc,
+        chatId,
+        teamId,
+        role: "assistant",
+        userId: user.id,
+        model,
+      };
 
-        emit("message_stream-aborted", {
-          id: responseMessageId,
-          chatId,
-        });
+      emit("message_stream-aborted", {
+        id: responseMessageId,
+        chatId,
+      });
 
-        await upsertMessage(responseMessage);
-      },
+      await upsertMessage(responseMessage);
     },
   });
 

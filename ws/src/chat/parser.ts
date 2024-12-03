@@ -4,12 +4,6 @@ import { wsLogger } from "@aleria/ws/src/logger";
 
 const logger = wsLogger();
 
-type Callbacks = {
-  onStart?: (controller: AbortController) => void;
-  onToken?: (token: string, acc: string) => void;
-  onAbort?: (acc: string) => void;
-};
-
 type Body = {
   chatId?: string;
   userId?: string;
@@ -127,16 +121,20 @@ function getContent(model: Model, json: any) {
 
 export async function get({
   body,
-  cbs,
   model,
   userId,
   chatId,
+  onStart,
+  onToken,
+  onAbort,
 }: {
   body: Body;
   model: Model;
   userId?: string;
   chatId: string | null;
-  cbs?: Callbacks;
+  onStart?: (controller: AbortController) => void;
+  onToken?: (token: string, acc: string) => void;
+  onAbort?: (acc: string) => void;
 }) {
   const url = `${baseUrl[model] || process.env.API_URL!}/v1/chat/completions`;
   let acc = "";
@@ -162,7 +160,7 @@ export async function get({
       throw new Error("The response body is empty.");
     }
 
-    if (cbs?.onStart) cbs.onStart(controller);
+    if (onStart) onStart(controller);
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -190,7 +188,7 @@ export async function get({
 
             acc = acc + token; // i don't like mutability, will fix later; upd: pox wave
 
-            cbs?.onToken?.(token, acc);
+            onToken?.(token, acc);
           } catch (e) {
             logger.error("onChunk error: ", { e, chunk });
           }
@@ -200,8 +198,8 @@ export async function get({
 
     return acc;
   } catch (error: any) {
-    if (error.name === "AbortError" && cbs?.onAbort) {
-      cbs?.onAbort(acc);
+    if (error.name === "AbortError" && onAbort) {
+      onAbort(acc);
     }
 
     logger.error("cannot fetch response", { error });
