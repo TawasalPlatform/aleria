@@ -113,10 +113,12 @@ export async function sendMessage(request: Request) {
 
   const messages = (await getMessages(chatId, user.id)) || [];
   const messagesByChatKind = await getMessagesByChatKind({
-    messages: messages.map(({ content, role }) => ({
-      role,
-      content: content!,
-    })),
+    messages: messages
+      .filter(({ content }) => !!content)
+      .map(({ content, role }) => ({
+        role,
+        content: content!,
+      })),
     message: { role, content },
     attachments,
     chatKind,
@@ -233,6 +235,7 @@ export async function sendMessage(request: Request) {
           const actionMessage = {
             id: actionMessageId,
             content: JSON.stringify({
+              name,
               params,
             }),
             teamId,
@@ -282,6 +285,7 @@ export async function sendMessage(request: Request) {
             const [updatedMessage] = await upsertMessage({
               id: actionMessageId,
               content: JSON.stringify({
+                name,
                 params,
                 result,
                 instructions,
