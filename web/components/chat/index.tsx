@@ -25,7 +25,7 @@ interface Props {
   feed?: boolean;
 }
 
-const chatRoles = ["user", "assistant", "reflection"];
+const chatRoles = ["user", "assistant", "reflection", "assistant_th"];
 
 export function Chat({ initialMessages, chat, user: me, rights, feed }: Props) {
   const { messages, setMessages, setStreaming, isStreaming, stop } = useChat({
@@ -75,7 +75,9 @@ export function Chat({ initialMessages, chat, user: me, rights, feed }: Props) {
                         />
                       )}
 
-                      {["assistant", "reflection"].includes(role) && (
+                      {["assistant", "reflection", "assistant_th"].includes(
+                        role,
+                      ) && (
                         <AiMessage
                           rights={rights}
                           key={id}

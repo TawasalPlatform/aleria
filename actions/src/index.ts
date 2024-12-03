@@ -73,24 +73,30 @@ const actions = {
 export type Action = keyof typeof actions;
 
 export const getActionsRules = () => {
-  return `Only generate function calls relevant to latest user question.
+  return `Only generate tool calls relevant to latest user question.
 
-  - If there is no need for function calls, just reply normally.
-  - You can only use up to 5 function calls.
-  - If you reply with function calls, only use template.
-  - Function calls should be strictly in this format with valid JSON inside:
+  !! REMEMBER: ACTIONS = FUNCTIONCALL = TOOL CALL
+  !! FUNCTIONCALL IS SYNTAX, BUT ACTION IS THE NAME
 
-  <functioncall> {"name": "function_name1", "params": { "param_1": "value_1", "param_2": "value_2", ...}} </functioncall>
-  <functioncall> {"name": "function_name2", "params": { "param_1": "value_1", "param_2": "value_2", ...}} </functioncall>
-  ..
+  - If there is no need for tool calls, just reply normally.
+  - You can only use up to 5 tool calls.
+  - If you reply with tool calls, only use template.
+  - Tool calls should be strictly in this format with valid JSON inside:
 
-  Your response is:`;
+  For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+  <tool_call>
+  {"name": <function-name>, "params": <args-json-object>}
+  </tool_call>
+
+  You are provided with function signatures within <tools></tools> XML tags:`;
 };
 
 export async function getActionsSystemPrompt() {
   const rules = getActionsRules();
 
   const set = [
+    rules,
+    "<tools>",
     generate_image.definition,
     search.definition,
     wolfram.definition,
@@ -116,7 +122,7 @@ export async function getActionsSystemPrompt() {
     update_calendar_event.definition,
     vision.definition,
     create_workspace.definition,
-    rules,
+    "</tools>",
   ];
 
   const separator = "\n\n";

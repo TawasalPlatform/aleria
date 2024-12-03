@@ -71,18 +71,22 @@ export async function getMessagesByChatKind(req: BaseRequest) {
   const { chatKind, chatId, message, userId, attachments, model } = req;
   const { content, role } = message;
 
-  const actions = {
-    role: "system",
-    content: await getActionsByAppOrModel({ userId, chatKind, chatId, model }),
-  };
+  const actions = await getActionsByAppOrModel({
+    userId,
+    chatKind,
+    chatId,
+    model,
+  });
+
+  const systemPrompt = getSystemPrompt(model);
+  const actionsWithSystem = `${actions}\n\n\n<rules>\n${systemPrompt}\n</rules>`;
 
   const system = {
     role: "system",
-    content: getSystemPrompt(model),
+    content: actionsWithSystem,
   };
 
   const messages = [
-    actions,
     system,
     ...req.messages,
     {

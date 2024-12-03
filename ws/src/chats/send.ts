@@ -20,7 +20,6 @@ type Request = {
   chatId: string | null | undefined;
   content: string;
   role: string;
-  withActions?: boolean;
   teamId?: string;
   model?: Model;
   additionalSysPrompt?: string;
@@ -113,10 +112,12 @@ export async function sendMessage(request: Request) {
 
   const messages = (await getMessages(chatId, user.id)) || [];
   const messagesByChatKind = await getMessagesByChatKind({
-    messages: messages.map(({ content, role }) => ({
-      role,
-      content: content!,
-    })),
+    messages: messages
+      .filter(({ content }) => !!content)
+      .map(({ content, role }) => ({
+        role,
+        content: content!,
+      })),
     message: { role, content },
     attachments,
     chatKind,
@@ -132,7 +133,7 @@ export async function sendMessage(request: Request) {
     content: "",
     chatId,
     teamId,
-    role: "assistant",
+    role: model === "aleria_th" ? "assistant_th" : "assistant",
     userId: user.id,
     model,
   };
@@ -166,7 +167,7 @@ export async function sendMessage(request: Request) {
         userId: user.id,
         token,
         acc,
-        role: "assistant",
+        role: model === "aleria_th" ? "assistant_th" : "assistant",
       });
     },
 
@@ -176,7 +177,7 @@ export async function sendMessage(request: Request) {
         content: acc,
         chatId,
         teamId,
-        role: "assistant",
+        role: model === "aleria_th" ? "assistant_th" : "assistant",
         userId: user.id,
         model,
       };
@@ -199,7 +200,7 @@ export async function sendMessage(request: Request) {
         content: completion,
         chatId,
         teamId,
-        role: "assistant",
+        role: model === "aleria_th" ? "assistant_th" : "assistant",
         userId: user.id,
         model,
       };
@@ -215,10 +216,7 @@ export async function sendMessage(request: Request) {
     try {
       const calls = extractActionCalls(completion, ulogger);
 
-      if (!calls?.length) {
-        ulogger.debug("no actions requested, finishing");
-        return;
-      }
+      if (!calls?.length) return;
 
       ulogger.debug("detected action calls, executing", { calls });
 
@@ -304,7 +302,6 @@ export async function sendMessage(request: Request) {
         chatKind,
         role: "action_calls_finished",
         content: "",
-        withActions: false,
         user,
         socket,
       });
@@ -324,6 +321,25 @@ export async function sendMessage(request: Request) {
         user,
         socket,
       });
+    }
+
+    console.log({ model, role });
+
+    if (model === "aleria_th" && role !== "request_reflection") {
+      try {
+        await sendMessage({
+          model,
+          chatId,
+          teamId,
+          chatKind,
+          role: "request_reflection",
+          content: "give summary of your previous answer to user's message",
+          user,
+          socket,
+        });
+      } catch (error) {
+        ulogger.error("error trying request reflection", { error });
+      }
     }
   }
 }

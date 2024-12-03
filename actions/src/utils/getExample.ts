@@ -10,4 +10,4 @@ export const getDefinition = (
   title: string,
   schema: { name: string; params: any },
 ) => `– ${title}:
-  ${JSON.stringify(schema)}`;
+  <tool_call>${JSON.stringify(schema)}</tool_call>`;
