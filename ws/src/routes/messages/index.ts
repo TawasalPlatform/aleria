@@ -2,10 +2,8 @@ import {
   getChatMessages,
   getFeed,
   getMessageById,
-  nanoid,
   replaceHistory,
 } from "@aleria/db";
-import { uploadObjectStream } from "@aleria/upload/src/minio";
 import { getMessages, sendMessage } from "@aleria/ws/src/chats/send";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
@@ -65,27 +63,6 @@ export const messages = new Hono()
       });
     },
   )
-
-  // deprecated
-  .post("/attachment", async (c) => {
-    const body = await c.req.parseBody();
-    const file = body["attachment"] as File;
-    console.log(body, typeof file); // File | string
-    if (!file) {
-      return c.json({ error: "file not provided" }, 400);
-    }
-
-    const filePath = `${c.var.user.id}/${nanoid(32)}-${file.name}`;
-    await uploadObjectStream({
-      bucket: "images",
-      file,
-      filePath,
-    });
-
-    return c.json({
-      result: `${process.env.NEXT_PUBLIC_JOBS_API_URL}/images/${encodeURIComponent(filePath)}`,
-    });
-  })
 
   .put(
     "/:messageId",
