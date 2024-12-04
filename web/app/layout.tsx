@@ -36,7 +36,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const session = await auth();
-  const settings = await getUserSettings(session?.user?.id);
+  const settings = await getUserSettings(session?.user.id);
   const translations = await getTranslation(settings?.lang ?? "en");
 
   return (
@@ -63,7 +63,7 @@ export default async function RootLayout({
       </head>
       <body className={`${cinzel.variable}`}>
         <Providers
-          auth={session}
+          session={session}
           settings={settings}
           translations={translations}
         >

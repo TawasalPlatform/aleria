@@ -46,7 +46,6 @@ const publicRoutes = new Set([
   "/",
   "/auth/login",
   "/auth/signup",
-  "/auth/etisalat",
   "/send-event-chat",
   "/send-event-user",
 ]);
@@ -79,10 +78,9 @@ export const routes = app
   .route("/chats", chats)
   .route("/workspaces", workspaces)
   .route("/calendar", calendar)
-  .route("/docs", docs)
-  .route("/users", users)
-
   .route("/etisalat/v1/subscriptions", subscriptions)
-  .route("/etisalat/v1", emailsvalidation);
+  .route("/docs", docs)
+  .route("/etisalat/v1", emailsvalidation)
+  .route("/users", users);
 
 export type RoutesType = typeof routes;

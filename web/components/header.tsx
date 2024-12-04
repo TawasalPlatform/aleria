@@ -24,7 +24,13 @@ import aleria from "@/public/aleria.svg";
 import adaa_gov_ae from "@/public/domains/adaa.gov.ae.svg";
 import aldar_com from "@/public/domains/aldar.com.svg";
 import irh_ae from "@/public/domains/irh.ae.svg";
-import { ExtendedWorkspace, Model, UserWithRoles } from "@aleria/db";
+import {
+  Book,
+  ExtendedWorkspace,
+  Menu,
+  Model,
+  UserWithRoles,
+} from "@aleria/db";
 import {
   BadgeAlert,
   BadgeCheck,
@@ -237,10 +243,13 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
 
 export function Header({
   workspaces,
+  books,
   user,
 }: {
   workspaces: ExtendedWorkspace[];
+  books: Book[];
   user: UserWithRoles;
+  menus: Menu[];
 }) {
   const t = useTranslations();
   const pathname = usePathname();
@@ -482,7 +491,7 @@ export function Header({
                 </Link>
               </MenubarItem>
 
-              {/* {whitelist.includes(user.email) && (
+              {whitelist.includes(user.email) && (
                 <MenubarSub>
                   <MenubarSubTrigger>{t.menu.books}</MenubarSubTrigger>
                   <MenubarSubContent
@@ -518,7 +527,7 @@ export function Header({
                     })}
                   </MenubarSubContent>
                 </MenubarSub>
-              )} */}
+              )}
             </MenubarContent>
           </MenubarMenu>
         </Menubar>

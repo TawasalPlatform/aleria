@@ -1,64 +1,74 @@
-import { NextResponse } from "next/server";
+import NextAuth from "next-auth";
 
-import type { NextRequest } from "next/server";
+import { whitelist } from "@/app/auth/whitelist";
+import { authConfig } from "@/auth.config";
+import { NextAuthRequest } from "next-auth/lib";
+
+const { auth } = NextAuth(authConfig);
+
+export default auth((req: NextAuthRequest) => {
+  const { nextUrl } = req;
+  const isApiAuthRoute = nextUrl.pathname.startsWith("/api/auth");
+  const isLogsRoute = nextUrl.pathname.startsWith("/logs");
+  const isLanding = nextUrl.pathname === "/";
+
+  const hasAccess = req.auth?.user?.roles?.includes("whitelisted");
+
+  const isAuthRoute = [
+    "/auth/sign-in",
+    "/auth/sign-up",
+    "/auth/waitlist",
+  ].includes(nextUrl.pathname);
+
+  if (isAuthRoute) {
+    if (hasAccess) {
+      return Response.redirect(new URL("/feed", nextUrl.toString()));
+    }
+    return;
+  }
+
+  if (isAuthRoute) {
+    if (hasAccess) {
+      return Response.redirect(new URL("/feed", nextUrl.toString()));
+    }
+    return;
+  }
+
+  if (!hasAccess && !isLanding) {
+    let callbackUrl = nextUrl.pathname;
+    if (nextUrl.search) {
+      callbackUrl += nextUrl.search;
+    }
+
+    const encodedCallbackUrl = encodeURIComponent(callbackUrl);
+
+    return Response.redirect(
+      new URL(
+        `/auth/sign-in?callbackUrl=${encodedCallbackUrl}`,
+        nextUrl.toString(),
+      ),
+    );
+  }
+
+  if (isLogsRoute) {
+    if (req.auth?.user && whitelist.includes(req.auth?.user.email)) {
+      return;
+    }
+    return Response.redirect(new URL(`/`, nextUrl.toString()));
+  }
+
+  return;
+});
 
 export const config = {
   matcher: [
-    "/((?!api/migrate-session|_next/static|_next/image|favicon.ico).*)",
+    /*
+     * Match all request paths except for the ones starting with:
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     * Feel free to modify this pattern to include more paths.
+     */
+    "/((?!_next/static|_next/image|favicon.ico|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|privacy-policy|s).*)",
   ],
 };
-
-export async function middleware(request: NextRequest): Promise<NextResponse> {
-  if (request.method === "GET") {
-    const response = NextResponse.next();
-    const token = request.cookies.get("session")?.value ?? null;
-    const authjstoken =
-      request.cookies.get("__Secure-authjs.session-token")?.value ??
-      request.cookies.get("authjs.session-token")?.value ??
-      null;
-
-    if (token !== null) {
-      // Only extend cookie expiration on GET requests since we can be sure
-      // a new session wasn't set when handling the request.
-      response.cookies.set("session", token, {
-        path: "/",
-        maxAge: 60 * 60 * 24 * 30,
-        sameSite: "lax",
-        domain: new URL(process.env.PUBLIC_URL!).hostname,
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-      });
-    }
-
-    if (authjstoken !== null && token === null) {
-      // Redirect to the migrate-session route
-      const migrateUrl = new URL("/api/migrate-session", request.url);
-      return NextResponse.redirect(migrateUrl);
-    }
-
-    return response;
-  }
-
-  const originHeader = request.headers.get("Origin");
-  // NOTE: You may need to use `X-Forwarded-Host` instead
-  const hostHeader = request.headers.get("Host");
-  if (originHeader === null || hostHeader === null) {
-    return new NextResponse(null, {
-      status: 403,
-    });
-  }
-  let origin: URL;
-  try {
-    origin = new URL(originHeader);
-  } catch {
-    return new NextResponse(null, {
-      status: 403,
-    });
-  }
-  if (origin.host !== hostHeader) {
-    return new NextResponse(null, {
-      status: 403,
-    });
-  }
-  return NextResponse.next();
-}

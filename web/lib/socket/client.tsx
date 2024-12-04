@@ -2,11 +2,8 @@
 
 import { revalidate } from "@/lib/chat/revalidate";
 import logger from "@/lib/logger";
-import {
-  ClientToServerEvents,
-  ServerToClientEvents,
-  Session,
-} from "@aleria/db";
+import { ClientToServerEvents, ServerToClientEvents } from "@aleria/db";
+import { Session } from "next-auth";
 import React, {
   PropsWithChildren,
   useContext,
@@ -14,7 +11,6 @@ import React, {
   useState,
 } from "react";
 import { Socket, io } from "socket.io-client";
-import { DisconnectDescription } from "socket.io-client/build/esm/socket";
 
 export type SocketClient = Socket<ServerToClientEvents, ClientToServerEvents>;
 
@@ -27,7 +23,7 @@ const SocketContext = React.createContext<{
 export const SocketProvider = ({
   children,
   session,
-}: PropsWithChildren<{ session?: Session | null }>) => {
+}: PropsWithChildren<{ session: Session | null }>) => {
   const [isConnected, setIsConnected] = useState(false);
   const [transport, setTransport] = useState("N/A");
   const [socket, setSocket] = useState<SocketClient>();
@@ -39,12 +35,18 @@ export const SocketProvider = ({
       ? `ws://${baseIp}:4445`
       : process.env.NEXT_PUBLIC_WS_URL!;
 
+    if (!session?.user?.accessToken) {
+      logger.log("cannot start socket: auth", { session });
+      return;
+    }
+
     const socket: SocketClient = io(wsUrl, {
-      withCredentials: true,
-      secure: process.env.NODE_ENV === "production",
+      extraHeaders: {
+        Authorization: `Bearer ${session.user.accessToken}`,
+      },
     });
 
-    logger.log("socket started");
+    logger.log("socket started", { id: session?.user.id });
 
     if (socket.connected) {
       onConnect();
@@ -54,26 +56,21 @@ export const SocketProvider = ({
       setIsConnected(true);
       setTransport(socket.io.engine.transport.name);
 
-      logger.log("socket connected");
+      logger.log("socket connected", { id: session?.user.id });
 
       socket.io.engine.on("upgrade", (transport) => {
         setTransport(transport.name);
       });
 
       setSocket(socket);
+
+      revalidate("/", "layout");
     }
 
-    function onDisconnect(
-      reason: Socket.DisconnectReason,
-      description?: DisconnectDescription,
-    ) {
+    function onDisconnect() {
       setIsConnected(false);
       setTransport("N/A");
-      logger.log("socket disconnected");
-      console.log(reason);
-      if (description) {
-        console.log(description);
-      }
+      logger.log("socket disconnected", { id: session?.user.id });
     }
 
     socket.on("connect", onConnect);
@@ -83,7 +80,7 @@ export const SocketProvider = ({
       socket.off("connect", onConnect);
       socket.off("disconnect", onDisconnect);
     };
-  }, [session]);
+  }, [session?.user?.id]);
 
   return (
     <SocketContext.Provider value={{ isConnected, socket, transport }}>

@@ -1,12 +1,13 @@
 "use server";
 
-import { AuthError, setSessionTokenCookie } from "@/auth";
-import { isRedirectError } from "next/dist/client/components/redirect";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { sendReport } from "@/app/auth/actions";
+import { signIn as _signIn } from "@/auth";
+import logger from "@/lib/logger";
+import { db, getUserByEmail, userRoles, users, usersToRoles } from "@aleria/db";
+import { genSaltSync, hashSync } from "bcrypt-ts";
 
-import { api } from "@/api-client";
-import { parseISO } from "date-fns";
+import { AuthError } from "next-auth";
+import { isRedirectError } from "next/dist/client/components/redirect";
 
 export async function etisalatAuth(
   previousState: { status: string; message: string },
@@ -17,29 +18,49 @@ export async function etisalatAuth(
     const password = formData.get("password") as string;
     const subscriptionId = formData.get("subscriptionId") as string;
 
-    const headersList = headers();
-    const host = headersList.get("host");
+    const user = await getUserByEmail(email);
 
-    const res = await api().auth.etisalat.$post({
-      json: { email, password, host, subscriptionId },
-    });
+    if (!user) {
+      const salt = genSaltSync(10);
+      const hash = hashSync(password, salt);
 
-    if (res.status === 200) {
-      const { token, expiresAt } = await res.json();
-      setSessionTokenCookie(token, parseISO(expiresAt));
+      await db
+        .insert(userRoles)
+        .values([{ role: "whitelisted" }, { role: "etisalat" }])
+        .onConflictDoNothing({ target: userRoles.role });
 
-      redirect(`/e&/${subscriptionId}`);
-    } else {
-      const { message } = await res.json();
-      throw new AuthError(message, { code: res.status });
+      const [user] = await db
+        .insert(users)
+        .values({ email, password: hash })
+        .returning();
+
+      await db.insert(usersToRoles).values([
+        {
+          userId: user.id,
+          role: "whitelisted",
+        },
+        {
+          userId: user.id,
+          role: "etisalat",
+        },
+      ]);
+
+      await sendReport(`✅🔴 e& sign up: ${email}`, user);
     }
+
+    await _signIn("credentials", {
+      redirectTo: `/e&/${subscriptionId}`,
+      email,
+      password,
+    });
   } catch (error) {
     if (isRedirectError(error)) {
       throw error;
     }
 
+    logger.log("cannot signin", { type: typeof error, error });
     if (error instanceof AuthError) {
-      switch (error.cause.code) {
+      switch (error.cause?.code) {
         case 401:
           return { status: "error", message: "invalid credentials" };
         case 403:

@@ -10,7 +10,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
-import { ChatRoles, Menu, Model, TeamRoles, UserRoles } from "../types";
+import { ChatRoles, Menu, Model } from "../types";
 
 import { calendars } from "./calendars";
 import { chats } from "./chats";
@@ -75,10 +75,7 @@ export const usersToChatsRelations = relations(usersToChats, ({ one }) => ({
 }));
 
 export const userRoles = pgTable("user_roles", {
-  role: varchar("role", { length: 64 })
-    .primaryKey()
-    .notNull()
-    .$type<UserRoles>(),
+  role: varchar("role", { length: 64 }).primaryKey().notNull(),
 });
 
 export const userSettings = pgTable("user_settings", {
@@ -108,8 +105,7 @@ export const usersToRoles = pgTable(
       .references(() => users.id),
     role: varchar("role", { length: 64 })
       .notNull()
-      .references(() => userRoles.role)
-      .$type<UserRoles>(),
+      .references(() => userRoles.role),
   },
   (t) => ({
     pk: primaryKey({ columns: [t.userId, t.role] }),
@@ -137,7 +133,7 @@ export const usersToTeams = pgTable(
       .notNull()
       .references(() => teams.id),
 
-    role: text("role").$type<TeamRoles>().default("member").notNull(),
+    role: text("role").$type<"member" | "owner">().default("member").notNull(),
     active: boolean("active").notNull().default(false),
   },
   (t) => ({

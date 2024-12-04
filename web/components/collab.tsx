@@ -21,8 +21,9 @@ import { useTranslations } from "@/i18n/provider";
 import { revalidate } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { copyToClipboard } from "@/lib/utils";
-import { Chat, ChatKind, ChatRoles, ChatUser, User } from "@aleria/db";
+import { Chat, ChatKind, ChatRoles, ChatUser } from "@aleria/db";
 import { Copy, RefreshCw } from "lucide-react";
+import { User } from "next-auth";
 import { PropsWithChildren, useEffect } from "react";
 import { toast } from "sonner";
 

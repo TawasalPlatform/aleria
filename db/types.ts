@@ -17,10 +17,6 @@ import {
   workspaceStrategies,
 } from "./schema";
 
-export type SessionValidationResult =
-  | { session: Session; user: UserWithRoles }
-  | { session: null; user: null };
-
 export type Menu =
   | "workspaces"
   | "dataroom"
@@ -36,7 +32,7 @@ export type User = Omit<typeof users.$inferSelect, "password">;
 export type UserSettings = typeof userSettings.$inferSelect;
 
 export type UserWithRoles = User & {
-  roles: UserRoles[];
+  roles: string[];
 };
 
 export type ChatKind =
@@ -56,12 +52,8 @@ export type DocKind =
   | "sqltable"
   | "sqlconnection";
 
-export type UserRoles =
-  | "whitelisted"
-  | "etisalat"
-  | "superuser"
-  | "model_selector";
-export type TeamRoles = "owner" | "member";
+export type UserRoles = "whitelisted" | "owner" | "member";
+
 export type ChatRoles = "read" | "chat";
 
 export type WorkspaceStatus =

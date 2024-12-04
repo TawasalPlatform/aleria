@@ -1,19 +1,11 @@
 import { PropsWithChildren } from "react";
 
 import TextLogo from "@/app/text-logo";
-import { auth } from "@/auth";
 import logo from "@/public/aleria.svg";
 import Image from "next/image";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 
-export default async function AuthLayout({ children }: PropsWithChildren) {
-  const { session, user } = await auth();
-
-  if (session && user.roles.includes("whitelisted")) {
-    redirect("/");
-  }
-
+export default function AuthLayout({ children }: PropsWithChildren) {
   return (
     <div className="container relative flex h-screen w-full max-w-none grid-cols-2 flex-col items-center justify-around px-0 sm:grid sm:gap-10">
       <div className="bg-muted/50 relative hidden h-full flex-col p-10 sm:flex">

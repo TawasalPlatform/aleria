@@ -8,6 +8,9 @@ import { getMessages, sendMessage } from "@aleria/ws/src/chats/send";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
+import { apiLogger } from "../../logger";
+
+const logger = apiLogger();
 
 export const messages = new Hono()
 

@@ -1,77 +1,38 @@
 "use server";
 
 import { getMe } from "@/app/actions";
+import { signIn as _signIn, signOut as _signOut } from "@/auth";
 import logger from "@/lib/logger";
 
-import { db, getUserByEmail, users } from "@aleria/db";
-import { invalidateSession } from "@aleria/ws/src/routes/auth/session";
+import { db, getUserByEmail, User, users } from "@aleria/db";
 
 import { compare, genSaltSync, hashSync } from "bcrypt-ts";
 import { eq } from "drizzle-orm";
+import { AuthError } from "next-auth";
 import { isRedirectError } from "next/dist/client/components/redirect";
 import { headers } from "next/headers";
 
 import { redirect } from "next/navigation";
 
 import { api } from "@/api-client";
-import { ip, userAgent } from "@/lib/request";
-
-import {
-  auth,
-  AuthError,
-  deleteSessionTokenCookie,
-  setSessionTokenCookie,
-} from "@/auth";
-import { parseISO } from "date-fns";
-import { z } from "zod";
 
 export async function signIn(
   previousState: { status: string; message: string },
   formData: FormData,
 ) {
-  let redirectTo = "/feed";
-
   try {
     const email = (formData.get("email") as string).toLowerCase();
     const password = formData.get("password") as string;
 
-    const parsedCredentials = z
-      .object({
-        email: z.string().email().toLowerCase(),
-        password: z.string().min(3),
-      })
-      .safeParse({ email, password });
-
-    if (parsedCredentials.success) {
-      const { email, password } = parsedCredentials.data;
-
-      const headersList = headers();
-      const host = headersList.get("host");
-
-      const res = await api().auth.login.$post({
-        json: { email, password, host, ip: ip(), agent: userAgent() },
-      });
-
-      if (res.status === 200) {
-        const { token, expiresAt, roles } = await res.json();
-        setSessionTokenCookie(token, parseISO(expiresAt));
-
-        if (roles.length < 1) {
-          redirectTo = "/auth/waitlist";
-        }
-      } else {
-        const { message } = await res.json();
-        throw new AuthError(message, { code: res.status });
-      }
-    }
+    await _signIn("credentials", { redirectTo: "/feed", email, password });
   } catch (error) {
     if (isRedirectError(error)) {
-      return error.message;
+      throw error;
     }
 
     logger.log("cannot signin", { type: typeof error, error });
     if (error instanceof AuthError) {
-      switch (error.cause.code) {
+      switch (error.cause?.code) {
         case 401:
           return { status: "error", message: "invalid credentials" };
         case 403:
@@ -83,48 +44,8 @@ export async function signIn(
       }
     }
 
-    return JSON.stringify(error);
+    throw error;
   }
-
-  redirect(redirectTo);
-}
-
-export async function signUp(
-  previousState: { status: string; message: string },
-  formData: FormData,
-) {
-  const email = (formData.get("email") as string).toLowerCase();
-  const password = formData.get("password") as string;
-
-  const headersList = headers();
-  const host = headersList.get("host");
-
-  const res = await api().auth.signup.$post({
-    json: { email, password, host },
-  });
-
-  if (res.ok) {
-    await signIn(
-      {
-        status: "",
-        message: "",
-      },
-      formData,
-    );
-  } else {
-    const { message } = await res.json();
-    return { status: "error", message };
-  }
-}
-
-export async function signOut() {
-  const { session } = await auth();
-  if (session === null) {
-    return;
-  }
-  invalidateSession(session.id);
-  deleteSessionTokenCookie();
-  return redirect("/auth/sign-in");
 }
 
 export async function changePassword(
@@ -155,5 +76,83 @@ export async function changePassword(
     return { status: "error", message: "Invalid credentials" };
   } catch (error) {
     throw error;
+  }
+}
+
+export async function signUp(
+  previousState: { status: string; message: string },
+  formData: FormData,
+) {
+  const email = (formData.get("email") as string).toLowerCase();
+  const password = formData.get("password") as string;
+
+  const headersList = headers();
+  const host = headersList.get("host");
+
+  const res = await api.auth.signup.$post({
+    json: { email, password, host },
+  });
+
+  if (res.status === 200) {
+    return await signIn(
+      {
+        status: "",
+        message: "",
+      },
+      formData,
+    );
+  } else if (res.status === 202) {
+    redirect("/auth/waitlist");
+  } else {
+    const error: any = await res.json();
+
+    return { status: "error", message: error.message };
+  }
+}
+
+export async function signOut() {
+  await _signOut({ redirectTo: "/auth/sign-in" });
+}
+
+export async function sendReport(message: string, user?: User) {
+  const headersList = headers();
+  const host = headersList.get("host");
+
+  const formData = new FormData();
+  formData.append("parse_mode", "Markdown");
+  formData.append("chat_id", "-63758");
+  formData.append("text", message + " from " + host);
+
+  if (user) {
+    formData.append(
+      "reply_markup",
+      JSON.stringify({
+        inline_keyboard: [
+          [
+            {
+              text: "manage",
+              url: `https://${host}/manage/${user.id}`,
+            },
+          ],
+        ],
+      }),
+    );
+  }
+
+  try {
+    const response = await fetch(
+      `https://api.twl.ae/${process.env.TAWASAL_BOT_KEY}/sendMessage`,
+      {
+        headers: { accept: "application/json" },
+        method: "POST",
+        body: formData,
+      },
+    );
+
+    if (!response.ok) {
+      console.log(await response.text());
+    }
+  } catch (err) {
+    logger.log(`error sending report to tawasal bot: ${err}`);
   }
 }
