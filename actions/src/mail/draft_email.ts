@@ -30,7 +30,7 @@ const shots = [
         to_email: "support@aleria.cloud",
         subject: "LLM updates",
         body_markdown:
-          "# Latest LLM updates\n\n* [aleria](https://aleria.cloud) released v7 version\n* [New paper](https://arxiv.org/abs/2301.13142) on arXiv discovering self-compressing neural networks",
+          "# Latest LLM updates\n\n* [aleria](https://aleria.com) released v7 version\n* [New paper](https://arxiv.org/abs/2301.13142) on arXiv discovering self-compressing neural networks",
       },
     }),
   },

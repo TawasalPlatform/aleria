@@ -15,6 +15,23 @@ services:
     networks:
       - aleria
 
+    datalake:
+      image: pgvector/pgvector:pg16
+      restart: always
+      command: -c 'max_connections=100000' -c 'shared_buffers=200GB'
+      ports:
+        - 127.0.0.1:6942:5432
+      environment:
+        - POSTGRES_USER=${DATALAKE_DB_USER}
+        - POSTGRES_PASSWORD=${DATALAKE_DB_PASS}
+        - POSTGRES_DB=${DATALAKE_DB_NAME}
+        - max_connections=1000
+      shm_size: "2gb"
+      volumes:
+        - datalake_data:/var/lib/postgresql/data
+      networks:
+        - aleria
+
   triggerdotdev:
     image: ghcr.io/triggerdotdev/trigger.dev:latest
     container_name: triggerdotdev
@@ -131,6 +148,7 @@ services:
 
 volumes:
   db_data:
+  datalake_data:
   clickhouse_data:
   minio_data:
   triggerdotdev_data:

@@ -1,5 +1,6 @@
+import { nanoid } from "@aleria/db";
 import { ingestFile } from "@aleria/jobs/src/ingest-file";
-import { uploadObjectFile } from "@aleria/upload/src/minio";
+import { uploadObjectFile, uploadObjectStream } from "@aleria/upload/src/minio";
 import { createLogger } from "@aleria/ws/logger";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
@@ -99,6 +100,27 @@ app.post("/", async (c) => {
       status: 500,
     });
   }
+});
+
+app.post("/attachment", async (c) => {
+  const formData = await c.req.formData();
+  const file = formData.get("attachment") as File;
+
+  if (!file) {
+    return c.json({ error: "file not provided" }, 400);
+  }
+
+  const filePath = `${nanoid(32)}-${file.name}`;
+
+  await uploadObjectStream({
+    bucket: "images",
+    file,
+    filePath,
+  });
+
+  return c.json({
+    result: `${process.env.NEXT_PUBLIC_JOBS_API_URL}/images/${encodeURIComponent(filePath)}`,
+  });
 });
 
 app.route("/audio", audio);

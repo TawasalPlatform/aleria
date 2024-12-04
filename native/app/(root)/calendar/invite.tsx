@@ -42,7 +42,7 @@ function getLinks(inviteToken: string): {
   displayLink: string;
 } {
   if (global.window) {
-    const BASE_URL = "aleria.cloud";
+    const BASE_URL = "aleria.com";
     const joinLink = `https://${BASE_URL}/i/${inviteToken}`;
     const displayLink = `${BASE_URL}/i/${inviteToken}`;
 

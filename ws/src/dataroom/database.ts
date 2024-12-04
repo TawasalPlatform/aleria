@@ -1,6 +1,4 @@
-import { db, docs, getTableByConnection, messages, nanoid } from "@aleria/db";
-import * as clickhouse from "@aleria/db/clickhouse";
-import { getPublicConnectionString } from "@aleria/db/clickhouse";
+import { datalake, db, docs, messages, nanoid } from "@aleria/db";
 import invoke from "@aleria/jobs/src/invoke";
 import { and, eq } from "drizzle-orm";
 import { io } from "..";
@@ -17,9 +15,9 @@ export const onDataroomCreateDatabase = async (payload: {
   const password = nanoid(32);
   const database = `db_${nanoid(7)}`;
 
-  await clickhouse.createDatabase(database);
-  await clickhouse.createUser(username, password);
-  await clickhouse.grantAccess(database, username);
+  await datalake.createUser(username, password);
+  await datalake.createDatabase(database, username);
+  await datalake.grantAccess(database, username);
 
   const name = `database connection ${database}`;
 
@@ -27,7 +25,11 @@ export const onDataroomCreateDatabase = async (payload: {
     ? `${payload.defaultPath}/${name}`
     : `${payload?.userId}/${name}`;
 
-  const summary = getPublicConnectionString(username, password, database);
+  const summary = datalake.getPublicConnectionString(
+    username,
+    password,
+    database,
+  );
 
   const [createdDb] = await db
     .insert(docs)
