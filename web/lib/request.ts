@@ -7,5 +7,5 @@ export const ip = () => {
 
 export const userAgent = () => {
   const h = headers();
-  return h.get("user-chat");
+  return h.get("user-agent");
 };

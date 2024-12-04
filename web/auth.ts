@@ -1,55 +1,49 @@
-import { authConfig } from "@/auth.config";
-import NextAuth, { AuthError, Session } from "next-auth";
-import Credentials from "next-auth/providers/credentials";
-import { z } from "zod";
+import { SessionValidationResult } from "@aleria/db";
+import { validateSessionToken } from "@aleria/ws/src/routes/auth/session";
+import { cookies } from "next/headers";
 
-import { api } from "@/api-client";
-import { headers } from "next/headers";
+import { cache } from "react";
 
-export const {
-  handlers: { GET, POST },
-  auth,
-  signIn,
-  signOut,
-} = NextAuth({
-  ...authConfig,
-  providers: [
-    Credentials({
-      async authorize(credentials) {
-        const parsedCredentials = z
-          .object({
-            email: z.string().email().toLowerCase(),
-            password: z.string().min(3),
-          })
-          .safeParse(credentials);
+export class AuthError extends Error {
+  cause: { code: number };
 
-        if (parsedCredentials.success) {
-          const { email, password } = parsedCredentials.data;
+  constructor(message: string, cause: { code: number }) {
+    super(message);
+    this.cause = cause;
+    Object.setPrototypeOf(this, AuthError.prototype);
+  }
+}
 
-          const headersList = headers();
-          const host = headersList.get("host");
-
-          const res = await api.auth.login.$post({
-            json: { email, password, host },
-          });
-
-          if (res.status === 200) {
-            const { user, token, roles } = await res.json();
-
-            return {
-              ...user,
-              roles,
-              accessToken: token,
-            } as Session["user"];
-          }
-
-          throw new AuthError(((await res.json()) as { error: string }).error, {
-            cause: { code: res.status },
-          });
-        }
-
-        return null;
-      },
-    }),
-  ],
+export const auth = cache(async (): Promise<SessionValidationResult> => {
+  const cookieStore = cookies();
+  const token = cookieStore.get("session")?.value ?? null;
+  if (token === null) {
+    return { session: null, user: null };
+  }
+  const result = await validateSessionToken(token);
+  return result;
 });
+
+export function setSessionTokenCookie(token: string, expiresAt: Date) {
+  const cookieStore = cookies();
+  cookieStore.set("session", token, {
+    httpOnly: true,
+    sameSite: "lax",
+    domain: new URL(process.env.PUBLIC_URL!).hostname,
+    secure: process.env.NODE_ENV === "production",
+    expires: expiresAt,
+    path: "/",
+  });
+}
+
+export function deleteSessionTokenCookie() {
+  const cookieStore = cookies();
+  cookieStore.set("session", "", {
+    httpOnly: true,
+    sameSite: "lax",
+    domain: new URL(process.env.PUBLIC_URL!).hostname,
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 0,
+    path: "/",
+  });
+}
