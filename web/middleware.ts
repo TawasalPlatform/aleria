@@ -32,7 +32,12 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
 
     if (authjstoken !== null && token === null) {
       // Redirect to the migrate-session route
-      const migrateUrl = new URL("/api/migrate-session", request.url);
+      const originalUrl =
+        request.nextUrl.protocol +
+        request.headers.get("host") +
+        request.nextUrl.pathname;
+
+      const migrateUrl = new URL("/api/migrate-session", originalUrl);
       return NextResponse.redirect(migrateUrl);
     }
 

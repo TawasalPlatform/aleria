@@ -83,7 +83,12 @@ export async function GET(request: NextRequest) {
       path: "/",
     });
 
-    return NextResponse.redirect(new URL("/", request.url));
+    const originalUrl =
+      request.nextUrl.protocol +
+      request.headers.get("host") +
+      request.nextUrl.pathname;
+    return NextResponse.redirect(new URL("/", originalUrl));
+
   } catch (error) {
     return NextResponse.json(
       { error: "invalid session token" },
