@@ -29,7 +29,6 @@ export function setSessionTokenCookie(token: string, expiresAt: Date) {
   cookieStore.set("session", token, {
     httpOnly: true,
     sameSite: "lax",
-    domain: new URL(process.env.PUBLIC_URL!).hostname,
     secure: process.env.NODE_ENV === "production",
     expires: expiresAt,
     path: "/",
@@ -41,7 +40,6 @@ export function deleteSessionTokenCookie() {
   cookieStore.set("session", "", {
     httpOnly: true,
     sameSite: "lax",
-    domain: new URL(process.env.PUBLIC_URL!).hostname,
     secure: process.env.NODE_ENV === "production",
     maxAge: 0,
     path: "/",
