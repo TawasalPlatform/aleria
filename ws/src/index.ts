@@ -64,7 +64,8 @@ export const io = new WebSocketServer<
 >(server as HttpServer, {
   serveClient: false,
   cors: {
-    origin: "*",
+    credentials: true,
+    origin: process.env.PUBLIC_URL!,
   },
 });
 

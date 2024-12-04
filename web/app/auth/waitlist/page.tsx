@@ -1,21 +1,29 @@
-import { Button } from "@/components/ui/button";
+import { signOut } from "@/app/auth/actions";
+import { auth } from "@/auth";
+import { SubmitButton } from "@/components/submit-button";
+import { redirect } from "next/navigation";
 
-import Link from "next/link";
+export default async function Waitlist() {
+  const { user } = await auth();
 
-export default function Waitlist() {
+  if (!user) {
+    redirect("/auth/sign-in");
+  }
+
   return (
-    <div className="w-full lg:p-8">
-      <div className="mx-auto flex w-full max-w-[350px] flex-col justify-center">
+    <form className="w-full lg:p-8">
+      <div className="mx-auto flex w-full max-w-[450px] flex-col justify-center">
         <h1 className="mb-2 text-center text-2xl font-semibold tracking-tight">
-          we added you in waitlist
+          we added <span className="text-primary">{user?.email}</span> in
+          waitlist
         </h1>
         <p className="mb-4 text-center">
           expect email with invitation in few days
         </p>
-        <Button variant="link" asChild>
-          <Link href="/">go back</Link>
-        </Button>
+        <SubmitButton formAction={signOut} variant="link">
+          logout
+        </SubmitButton>
       </div>
-    </div>
+    </form>
   );
 }

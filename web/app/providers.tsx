@@ -7,18 +7,21 @@ import { Translations, UserLanguage } from "@/i18n";
 import { LangProvider } from "@/i18n/provider";
 import { ModelProvider } from "@/lib/model-context";
 import { SocketProvider } from "@/lib/socket/client";
-import { UserSettings } from "@aleria/db";
+import { SessionValidationResult, UserSettings } from "@aleria/db";
 import { DirectionProvider } from "@radix-ui/react-direction";
 import { TriggerProvider } from "@trigger.dev/react";
-import { Session } from "next-auth";
-import { SessionProvider } from "next-auth/react";
 import { ReactNode } from "react";
 import { Toaster } from "sonner";
 
-export default function Providers(props: {
+export default function Providers({
+  children,
+  auth,
+  settings,
+  translations,
+}: {
   children: ReactNode;
   translations: Translations;
-  session: Session | null;
+  auth: SessionValidationResult | null;
   settings: UserSettings | null | undefined;
 }) {
   const localStorage = useLocalStorage();
@@ -29,8 +32,8 @@ export default function Providers(props: {
 
   return (
     <LangProvider
-      translations={props.translations}
-      language={(props.settings?.lang as UserLanguage) ?? "en"}
+      translations={translations}
+      language={(settings?.lang as UserLanguage) ?? "en"}
     >
       <ThemeProvider
         attribute="class"
@@ -42,15 +45,13 @@ export default function Providers(props: {
           publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
           apiUrl={triggerUrl}
         >
-          <DirectionProvider dir={props.settings?.lang == "ar" ? "rtl" : "ltr"}>
+          <DirectionProvider dir={settings?.lang == "ar" ? "rtl" : "ltr"}>
             <CustomDndProvider>
-              <SessionProvider session={props.session}>
-                <SocketProvider session={props.session}>
-                  <ModelProvider savedModel={props.settings?.model}>
-                    {props.children}
-                  </ModelProvider>
-                </SocketProvider>
-              </SessionProvider>
+              <SocketProvider session={auth?.session}>
+                <ModelProvider savedModel={settings?.model}>
+                  {children}
+                </ModelProvider>
+              </SocketProvider>
               <Toaster />
             </CustomDndProvider>
           </DirectionProvider>

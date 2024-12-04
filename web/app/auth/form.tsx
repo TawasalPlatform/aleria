@@ -19,9 +19,12 @@ export function AuthForm({
   authAction,
 }: {
   authAction: (
-    previousState: { status: string; message: string },
+    previousState: {
+      status: string;
+      message: string;
+    },
     formData: FormData,
-  ) => Promise<{ status: string; message: string } | undefined>;
+  ) => Promise<unknown>;
   title: string;
   actionTitle: string;
   secondaryAction: string;

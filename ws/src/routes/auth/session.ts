@@ -1,4 +1,11 @@
-import { db, sessions, users, type Session, type User } from "@aleria/db";
+import {
+  db,
+  getUserRoles,
+  sessions,
+  SessionValidationResult,
+  users,
+  type Session,
+} from "@aleria/db";
 import { sha256 } from "@oslojs/crypto/sha2";
 import {
   encodeBase32LowerCaseNoPadding,
@@ -16,8 +23,8 @@ export function generateSessionToken(): string {
 export async function createSession(
   token: string,
   userId: string,
-  userAgent?: string,
-  ipAddress?: string,
+  userAgent?: string | null,
+  ipAddress?: string | null,
 ): Promise<Session> {
   const sessionId = encodeHexLowerCase(sha256(new TextEncoder().encode(token)));
 
@@ -52,6 +59,8 @@ export async function validateSessionToken(
 
   const { user, session } = result[0];
 
+  const roles = await getUserRoles(user.id);
+
   if (Date.now() >= session.expiresAt.getTime()) {
     await db.delete(sessions).where(eq(sessions.id, session.id));
     return { session: null, user: null };
@@ -67,13 +76,9 @@ export async function validateSessionToken(
       .where(eq(sessions.id, session.id));
   }
 
-  return { session, user };
+  return { session, user: { ...user, roles: roles?.map(({ role }) => role) } };
 }
 
 export async function invalidateSession(sessionId: string): Promise<void> {
   await db.delete(sessions).where(eq(sessions.id, sessionId));
 }
-
-export type SessionValidationResult =
-  | { session: Session; user: User }
-  | { session: null; user: null };

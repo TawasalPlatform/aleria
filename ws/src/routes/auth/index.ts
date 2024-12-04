@@ -25,36 +25,40 @@ const schema = z.object({
   email: z.string().email().toLowerCase(),
   password: z.string().min(3),
   host: z.string().nullable().optional(),
+  ip: z.string().nullable().optional(),
+  agent: z.string().nullable().optional(),
 });
 
 export const auth = new Hono()
 
   .post("/login", zValidator("json", schema), async (c) => {
-    const { email, password, host } = c.req.valid("json");
+    const { email, password, host, ip, agent } = c.req.valid("json");
 
     const user = await getUserByEmail(email);
     if (!user) {
-      return c.json({ status: "error", error: "Unauthorized" }, 401);
+      return c.json({ message: "not ound" }, 404);
     }
 
     const passwordsMatch = compareSync(password, user.password);
     if (!passwordsMatch) {
-      return c.json({ error: "Unauthorized" }, 401);
+      return c.json({ message: "unauthorized" }, 401);
     }
 
     const roles = await getUserRoles(user.id);
+
     if (roles.length === 0) {
       await sendReport({
         message: `🫵🤣 Tried to login, not whitelisted: ${email}`,
         host,
       });
-      return c.json({ status: "error", error: "Forbidden" }, 403);
     }
 
     const token = generateSessionToken();
-    const userAgent = c.req.header("User-Agent");
-    const ipAddress = c.var.bindings.incoming.socket.remoteAddress;
-    await createSession(token, user.id, userAgent, ipAddress);
+
+    const userAgent = agent || c.req.header("User-Agent");
+    const ipAddress = ip || c.var.bindings.incoming.socket.remoteAddress;
+
+    const session = await createSession(token, user.id, userAgent, ipAddress);
 
     setCookie(c, "session", token);
 
@@ -62,6 +66,7 @@ export const auth = new Hono()
       {
         user: { ...user, password: undefined },
         token,
+        expiresAt: session.expiresAt,
         roles: roles.map(({ role }) => role),
       },
       200,
@@ -96,7 +101,7 @@ export const auth = new Hono()
           host,
         });
 
-        return c.json({ message: "Waitlist request submitted" }, 202);
+        return c.json({ message: "waitlist request submitted" }, 200);
       }
     }
 
@@ -122,8 +127,83 @@ export const auth = new Hono()
         host,
       });
 
-      return c.json({ message: "signed in" }, 200);
+      return c.json({ message: "signed up" }, 200);
     } catch (error) {
       return c.json({ message: "internal server error" }, 500);
     }
-  });
+  })
+
+  .post(
+    "/etisalat",
+    zValidator("json", schema.extend({ subscriptionId: z.string() })),
+    async (c) => {
+      const { email, password, host, subscriptionId } = c.req.valid("json");
+
+      let user = await getUserByEmail(email);
+
+      if (!user) {
+        const salt = genSaltSync(10);
+        const hash = hashSync(password, salt);
+
+        const [newUser] = await db
+          .insert(users)
+          .values({ email, password: hash })
+          .returning();
+
+        user = newUser;
+
+        await db
+          .insert(userRoles)
+          .values([{ role: "whitelisted" }, { role: "etisalat" }])
+          .onConflictDoNothing({ target: userRoles.role });
+
+        await db.insert(usersToRoles).values([
+          {
+            userId: newUser.id,
+            role: "whitelisted",
+          },
+          {
+            userId: newUser.id,
+            role: "etisalat",
+          },
+        ]);
+
+        await sendReport({
+          message: `✅🔴 e& sign up: ${email}`,
+          user: newUser,
+          host,
+        });
+      }
+
+      const passwordsMatch = compareSync(password, user.password);
+      if (!passwordsMatch) {
+        return c.json({ message: "unauthorized" }, 401);
+      }
+
+      const roles = await getUserRoles(user.id);
+      if (roles.length === 0) {
+        await sendReport({
+          message: `🫵🤣 Tried to login, not whitelisted: ${email}`,
+          host,
+        });
+        return c.json({ message: "forbidden" }, 403);
+      }
+
+      const token = generateSessionToken();
+      const userAgent = c.req.header("User-Agent");
+      const ipAddress = c.var.bindings.incoming.socket.remoteAddress;
+      const session = await createSession(token, user.id, userAgent, ipAddress);
+
+      setCookie(c, "session", token);
+
+      return c.json(
+        {
+          user: { ...user, password: undefined },
+          token,
+          expiresAt: session.expiresAt,
+          roles: roles.map(({ role }) => role),
+        },
+        200,
+      );
+    },
+  );
