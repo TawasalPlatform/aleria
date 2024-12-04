@@ -35,20 +35,23 @@ function GroupByDateTitle(docNodes: DocNode[]) {
   });
 
   const entriesWithDates = Object.entries(grouped).map(([key, value]) => ({
-    date: new Date(key),
+    date: new Date(value[0].doc.createdAt),
     value,
   }));
+
   const sortedByDates = sortBy(
     entriesWithDates,
     (entry) => -entry.date.getTime(),
   );
+
   return fromPairs(
     sortedByDates.map(({ date, value }) => [
-      format(date, "EEEE, MMMM d"),
+      t.formatDate(date, "EEEE, MMMM d"),
       value,
     ]),
   );
 }
+
 
 export function Sources({ docList, chat, user }: Props) {
   const searchParams = useSearchParams();
