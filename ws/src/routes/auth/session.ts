@@ -76,7 +76,10 @@ export async function validateSessionToken(
       .where(eq(sessions.id, session.id));
   }
 
-  return { session, user: { ...user, roles: roles?.map(({ role }) => role) } };
+  return {
+    session: { ...session, token },
+    user: { ...user, roles: roles?.map(({ role }) => role) },
+  };
 }
 
 export async function invalidateSession(sessionId: string): Promise<void> {

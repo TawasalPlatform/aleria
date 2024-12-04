@@ -36,6 +36,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const session = await auth();
+
   const settings = await getUserSettings(session?.user?.id);
   const translations = await getTranslation(settings?.lang ?? "en");
 

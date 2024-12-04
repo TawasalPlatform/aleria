@@ -68,7 +68,6 @@ export async function GET(request: NextRequest) {
     cookieStore.set("authjs.session-token", "", {
       httpOnly: true,
       sameSite: "lax",
-      domain: new URL(process.env.PUBLIC_URL!).hostname,
       secure: process.env.NODE_ENV === "production",
       maxAge: 0,
       path: "/",
@@ -77,7 +76,6 @@ export async function GET(request: NextRequest) {
     cookieStore.set("__Secure-authjs.session-token", "", {
       httpOnly: true,
       sameSite: "lax",
-      domain: new URL(process.env.PUBLIC_URL!).hostname,
       secure: process.env.NODE_ENV === "production",
       maxAge: 0,
       path: "/",
@@ -88,7 +86,6 @@ export async function GET(request: NextRequest) {
       request.headers.get("host") +
       request.nextUrl.pathname;
     return NextResponse.redirect(new URL("/", originalUrl));
-
   } catch (error) {
     return NextResponse.json(
       { error: "invalid session token" },

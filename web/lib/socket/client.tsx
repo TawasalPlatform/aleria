@@ -27,7 +27,7 @@ const SocketContext = React.createContext<{
 export const SocketProvider = ({
   children,
   session,
-}: PropsWithChildren<{ session?: Session | null }>) => {
+}: PropsWithChildren<{ session?: (Session & { token: string }) | null }>) => {
   const [isConnected, setIsConnected] = useState(false);
   const [transport, setTransport] = useState("N/A");
   const [socket, setSocket] = useState<SocketClient>();
@@ -40,8 +40,9 @@ export const SocketProvider = ({
       : process.env.NEXT_PUBLIC_WS_URL!;
 
     const socket: SocketClient = io(wsUrl, {
-      withCredentials: true,
-      secure: process.env.NODE_ENV === "production",
+      extraHeaders: {
+        Authorization: `Bearer ${session?.token}`,
+      },
     });
 
     logger.log("socket started");

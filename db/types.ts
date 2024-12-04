@@ -18,7 +18,7 @@ import {
 } from "./schema";
 
 export type SessionValidationResult =
-  | { session: Session; user: UserWithRoles }
+  | { session: Session & { token: string }; user: UserWithRoles }
   | { session: null; user: null };
 
 export type Menu =
