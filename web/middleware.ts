@@ -26,7 +26,7 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
         maxAge: 60 * 60 * 24 * 30,
         sameSite: "lax",
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: true,
         domain: "aleria.com",
       });
     }
@@ -37,12 +37,24 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
         maxAge: 60 * 60 * 24 * 30,
         sameSite: "lax",
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: true,
+        domain: "aleria.com",
+      });
+
+      response.cookies.set("authjs.session-token", authjstoken, {
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30,
+        sameSite: "lax",
+        httpOnly: true,
+        secure: true,
         domain: "aleria.com",
       });
     }
 
-    return NextResponse.redirect(new URL(`https://aleria.com`));
+    const newUrl =
+      request.nextUrl.protocol + "aleria.com" + request.nextUrl.pathname;
+
+    return NextResponse.redirect(new URL(newUrl));
   }
 
   if (request.method === "GET") {
