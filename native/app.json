@@ -35,7 +35,7 @@
       "package": "com.aleria.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#000000"
       },
       "permissions": [],
       "blockedPermissions": []
