@@ -164,8 +164,8 @@ export const ChatInput = ({
               recording ? "listening.." : "what do you want to share with me?"
             }
             className={cn(
-              "text-md text-foreground w-auto flex-1 bg-transparent",
-              recording && "text-xl font-semibold",
+              "placeholder:text-foreground text-foreground mb-1 w-auto flex-1 bg-transparent text-xl",
+              recording && "font-semibold",
             )}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
