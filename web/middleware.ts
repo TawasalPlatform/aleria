@@ -42,9 +42,7 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
       });
     }
 
-    return NextResponse.redirect(
-      new URL(request.url.replace("aleria.cloud", "aleria.com")),
-    );
+    return NextResponse.redirect(new URL(`https://aleria.com`));
   }
 
   if (request.method === "GET") {
