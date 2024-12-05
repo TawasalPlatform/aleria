@@ -1,15 +1,34 @@
 import { createAction } from "@aleria/actions/src/utils/create";
 import { ulogger } from "@aleria/actions/src/utils/logger";
 import {
+  chats,
+  db,
   getAppDocs,
+  getChatDocs,
   getUserDocList,
   StrippedDoc,
   StrippedDocWithoutPath,
 } from "@aleria/db";
+import { eq } from "drizzle-orm";
 
 type Params = {};
 
 type Result = StrippedDoc[] | StrippedDocWithoutPath[];
+
+async function getDocs(userId: string, chatId?: string) {
+  if (chatId) {
+    const chat = await db.query.chats.findFirst({
+      where: eq(chats.id, chatId),
+    });
+
+    if (chat?.kind === "dataroom") {
+      return await getAppDocs(chatId);
+    }
+    return await getChatDocs(chatId);
+  } else {
+    return getUserDocList(userId);
+  }
+}
 
 export const list_files = createAction<Params, Result>({
   name: "list_files",
@@ -24,9 +43,7 @@ export const list_files = createAction<Params, Result>({
     logger.debug(`list files payload:`, { payload });
 
     try {
-      const result = chatId
-        ? await getAppDocs(chatId)
-        : await getUserDocList(userId);
+      const result = await getDocs(userId, chatId);
 
       return { result };
     } catch (error: any) {

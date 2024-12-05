@@ -2,6 +2,7 @@ import { get_calendar_events } from "@aleria/actions/src/calendar/get_calendar_e
 import { get_current_precise_time } from "@aleria/actions/src/calendar/get_current_precise_time";
 import { new_calendar_event } from "@aleria/actions/src/calendar/new_calendar_event";
 import { update_calendar_event } from "@aleria/actions/src/calendar/update_calendar_event";
+import { list_files } from "@aleria/actions/src/dataroom/list_files";
 import { generate_area_chart } from "@aleria/actions/src/generate_area_chart";
 import { generate_bar_chart } from "@aleria/actions/src/generate_bar_chart";
 import { generate_bubble_chart } from "@aleria/actions/src/generate_bubble_chart";
@@ -30,6 +31,7 @@ export async function getWorkspaceActionPrompt(chatId: string) {
     generate_image.definition,
     search.definition,
     wolfram.definition,
+    list_files.definition,
     retrieve.definition,
     sql_query.definition,
     load_url.definition,
