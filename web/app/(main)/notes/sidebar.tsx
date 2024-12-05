@@ -10,6 +10,7 @@ import { Check, Pen, Plus, Star, StarOff, UserPlus2, X } from "lucide-react";
 import { changeName, deleteChat, repinChat } from "@/app/(main)/notes/actions";
 import { createNewChat } from "@/app/actions";
 import { Collab } from "@/components/collab";
+import { HeaderTitle } from "@/components/header-title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/provider";
@@ -166,14 +167,19 @@ export default function Sidebar({
 
   return (
     <div className={cn(pathname.split("/").length > 2 && "hidden md:block")}>
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => createNewChat(t.notes.newNote)}
-        className="text-muted-foreground hover:bg-background hover:text-primary mb-2 w-full justify-start px-4 text-base font-semibold md:px-0"
-      >
-        <Plus size={18} className="sensitive-icon mr-1" /> add note
-      </Button>
+      <div className="flex items-center justify-between align-middle">
+        <HeaderTitle paths={[{ title: "notes", href: "/notes" }]} />
+
+        <Button
+          variant="ghost-primary"
+          size="sm"
+          onClick={() => createNewChat(t.notes.newNote)}
+          className="px-0"
+        >
+          <Plus size={18} className="sensitive-icon mr-1" /> add
+        </Button>
+      </div>
+
       {pinned?.length > 0 && (
         <>
           <p
