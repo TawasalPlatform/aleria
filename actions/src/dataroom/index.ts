@@ -28,11 +28,7 @@ import {
   transformToHierarchy,
 } from "@aleria/web/app/(main)/dataroom/utils";
 
-function getSystem(
-  docs: StrippedDoc[],
-  rootFolder: string | null | undefined,
-  chatId: string,
-) {
+function getSystem(docs: StrippedDoc[], rootFolder: string | null | undefined) {
   const withoutConnections = docs.filter(
     ({ kind }) => kind !== "sqlconnection" && kind !== "sqltable",
   );
@@ -58,13 +54,12 @@ export async function getDataroomActionsPrompt(chatId: string) {
   const rules = getActionsRules();
   const docs = await getAppDocs(chatId);
   const rootFolder = docs.find(({ id }) => id === chatId);
-  const system = getSystem(docs, rootFolder?.name, chatId);
+  const system = getSystem(docs, rootFolder?.name);
   const sqlSources = getSqlSources(docs);
 
   const set = [
     system,
     rules,
-    sqlSources,
     get_current_precise_time.definition,
     new_calendar_event.definition,
     update_calendar_event.definition,

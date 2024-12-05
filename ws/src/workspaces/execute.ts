@@ -50,7 +50,7 @@ export async function executePlan({
       chatKind: "workspace",
       user: { id: userId },
       role: "system",
-      content: getExecuteSystemPrompt(workspace, autonomus),
+      content: await getExecuteSystemPrompt(workspace, autonomus),
       socket,
     });
 

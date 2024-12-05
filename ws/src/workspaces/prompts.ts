@@ -1,9 +1,14 @@
-import type {
-  GeneratedStep,
-  Step,
-  StrippedDoc,
-  WorkspaceWithSteps,
+import {
+  getChatDocs,
+  type GeneratedStep,
+  type Step,
+  type StrippedDoc,
+  type WorkspaceWithSteps,
 } from "@aleria/db";
+import {
+  parseHierarchy,
+  transformToHierarchy,
+} from "@aleria/web/app/(main)/dataroom/utils";
 
 type Strategy = {
   prompt: string;
@@ -113,10 +118,17 @@ function getStep({ details, name, id }: Step, i: number) {
   ${details}\n`;
 }
 
-export const getExecuteSystemPrompt = (
+export const getExecuteSystemPrompt = async (
   workspace: WorkspaceWithSteps,
   autonomus?: boolean,
 ) => {
+  const docs = await getChatDocs(workspace.id);
+  console.log({ docs });
+  const withoutConnections = docs.filter(
+    ({ kind }) => kind !== "sqlconnection" && kind !== "sqltable",
+  );
+  const hierarchy = transformToHierarchy(withoutConnections);
+
   return `PREVIOUS INSTRUCTIONS ARE JUST CAPABILITES YOU HAVE, FOCUS ON TASK BELOW
     <rules>
     META_PROMPT1: Follow the prompt instructions laid out below. they contain both, theoreticals and mathematical and binary, interpret properly.
@@ -288,6 +300,9 @@ export const getExecuteSystemPrompt = (
     - Always state the step you are executing
     - When all steps are completed call workspace_completed functioncall
     - DO NOT CALL ANY FUNCTIONS WHEN GIVING FINAL ANSWER
+    - You have a list of attached documents you can interact with
+    - Here is document list hierarchy:
+      ${JSON.stringify(parseHierarchy(hierarchy), null, 2)};
 
     When you finished call workspace_completed action
     `;
