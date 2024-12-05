@@ -37,8 +37,6 @@ export const onMessageReload =
           content: messages[lastUserMessageIndex]?.content || "",
           teamId,
           role: "user",
-          // withActions: model !== "deepseek",
-          withActions: true,
           model,
           user,
           id: messages[lastUserMessageIndex]?.id || nanoid(),

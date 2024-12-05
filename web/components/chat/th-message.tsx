@@ -157,29 +157,28 @@ export function ThMessage({
             isSelected && "ds-selected ds-hover",
           )}
         >
-          {isShrinked ? (
-            streamEnd ? (
-              <p className="text-primary flex max-w-[655px] items-center gap-1 whitespace-pre-wrap align-middle">
-                <Check size={18} className="shrink-0" />
-                thinked for{" "}
-                {
-                  intervalToDuration({
-                    start: new Date(timestamp),
-                    end: streamEnd,
-                  }).seconds
-                }{" "}
-                seconds
-              </p>
-            ) : (
-              <p className="text-primary flex max-w-[655px] animate-pulse items-center gap-1 whitespace-pre-wrap align-middle">
-                <Loader2 size={18} className="shrink-0 animate-spin" />
-                thinking
-              </p>
-            )
+          {streamEnd ? (
+            <p className="text-primary flex max-w-[655px] items-center gap-1 whitespace-pre-wrap align-middle">
+              <Check size={18} className="shrink-0" />
+              thinked for{" "}
+              {
+                intervalToDuration({
+                  start: new Date(timestamp),
+                  end: streamEnd,
+                }).seconds
+              }{" "}
+              seconds
+            </p>
           ) : (
+            <p className="text-primary flex max-w-[655px] animate-pulse items-center gap-1 whitespace-pre-wrap align-middle">
+              <Loader2 size={18} className="shrink-0 animate-spin" />
+              thinking
+            </p>
+          )}
+          {!isShrinked && (
             <Markdown
               className={cn(
-                "prose prose-slate dark:prose-invert text-xs",
+                "prose prose-slate dark:prose-invert mt-2 text-xs",
                 isShrinked && "line-clamp-6",
               )}
               remarkPlugins={remarkPlugins}

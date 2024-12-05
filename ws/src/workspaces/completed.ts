@@ -25,7 +25,6 @@ export const onCompleted = async (result: Payload) => {
       content: JSON.stringify({
         result,
       }),
-      withActions: true,
       user: { id: result.userId || "", email: "" },
     });
   } catch (e) {

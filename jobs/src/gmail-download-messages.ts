@@ -1,6 +1,5 @@
 import { db, emailIntegrations } from "@aleria/db";
 import { client } from "@aleria/jobs/src/trigger";
-import { SuccessfulRunNotification } from "@trigger.dev/core";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { eq } from "drizzle-orm";
 import { google } from "googleapis";
@@ -117,12 +116,12 @@ export const downloadMessagesFromGmail = client.defineJob({
       const allPayloads = resolved
         .flat()
         .filter(
-          (run): run is SuccessfulRunNotification<ThreadMessage[]> =>
+          (run): any =>
             run.status === "SUCCESS" &&
             Array.isArray(run.output) &&
             run.output.length > 0,
         )
-        .flatMap((run) =>
+        .flatMap((run: any) =>
           run.output.map((output: ThreadMessage) => ({
             id: output.id,
             content: output.content ?? "",
