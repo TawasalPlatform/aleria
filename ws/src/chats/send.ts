@@ -223,7 +223,7 @@ export async function sendMessage(request: Request) {
             chatKind,
             role: "request_reflection",
             content:
-              "give a short summary of your previous answer to user's message, don't state that it's a summary, just answer",
+              "give a short summary of your previous answer to user's message, don't state that it's a summary, just provide the answer, make sure to save all artifacts such as code or tables",
             user,
             socket,
           });
