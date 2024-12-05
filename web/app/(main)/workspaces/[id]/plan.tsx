@@ -20,6 +20,7 @@ import { TriggerProvider } from "@trigger.dev/react";
 import { parse } from "partial-json";
 import { useEffect, useState } from "react";
 
+import { useLocalStorage } from "@/components/connecting";
 import { Step, StrippedDoc, User, type GeneratedStep } from "@aleria/db";
 import { Check, Loader2, Plus, RefreshCcw } from "lucide-react";
 import { SourcePreview } from "../../dataroom/sources-preview";
@@ -98,8 +99,15 @@ export function Plan({
     });
   }
 
+  const localStorage = useLocalStorage();
+  const baseIp = localStorage?.getItem("baseIp");
+  const triggerUrl = baseIp
+    ? `http://${baseIp}:3030`
+    : process.env.NEXT_PUBLIC_TRIGGER_API_URL!;
+
   return (
     <TriggerProvider
+      apiUrl={triggerUrl}
       publicApiKey={process.env.NEXT_PUBLIC_TRIGGER_PUBLIC_API_KEY!}
     >
       <div className={cn("bg-background z-0 flex flex-col", className)}>

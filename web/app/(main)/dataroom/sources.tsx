@@ -15,7 +15,6 @@ import { revalidateDataroom } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { Chat, StrippedDoc, User } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
-import { format } from "date-fns";
 import { fromPairs, groupBy, sortBy } from "lodash";
 import { Database, FolderPlus, Star, UserPlus2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -51,7 +50,6 @@ function GroupByDateTitle(docNodes: DocNode[]) {
     ]),
   );
 }
-
 
 export function Sources({ docList, chat, user }: Props) {
   const searchParams = useSearchParams();
