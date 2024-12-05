@@ -25,7 +25,7 @@ import { CodeBlock, Pre } from "@/components/chat/code-block";
 
 import { SelectContext } from "@/lib/chat/select";
 import { cn } from "@/lib/utils";
-import { intervalToDuration } from "date-fns";
+import { Duration, intervalToDuration } from "date-fns";
 import { Check, Loader2 } from "lucide-react";
 
 export const remarkPlugins = [
@@ -54,6 +54,16 @@ const mdComponents = {
   },
 };
 
+function formatDuration(duration: Duration) {
+  if (duration?.minutes && duration.minutes > 0) {
+    return `${duration.minutes} minutes and ${duration.seconds} seconds`;
+  } else if (duration?.seconds && duration.seconds < 1) {
+    return "less than a second";
+  } else {
+    return `${duration.seconds} seconds`;
+  }
+}
+
 function getContentWithoutFunctionCall(content: string) {
   const pattern = /<func[\s\S]*/;
 
@@ -68,7 +78,7 @@ export function ThMessage({
   forwardedFromChatId,
   messages,
   setStreaming,
-  timestamp,
+  timestamp: initialTimestamp,
   streamEnd: initalStreamEnd,
 }: ExtendedMessage & {
   messages: ExtendedMessage[];
@@ -81,6 +91,7 @@ export function ThMessage({
   );
 
   const [streamEnd, setStreamEnd] = useState(initalStreamEnd);
+  const [timestamp, setTimestamp] = useState(initialTimestamp);
 
   const [isShrinked, setIsShrinked] = useState(true);
 
@@ -101,7 +112,7 @@ export function ThMessage({
     (payload: ExtendedMessage) => {
       if (payload.chatId === chatId || payload.chatId === null) {
         setStreaming(false);
-        console.log(payload);
+        setTimestamp(payload.timestamp);
         setStreamEnd(payload.streamEnd);
       }
     },
@@ -161,13 +172,12 @@ export function ThMessage({
             <p className="text-primary flex max-w-[655px] items-center gap-1 whitespace-pre-wrap align-middle">
               <Check size={18} className="shrink-0" />
               thinked for{" "}
-              {
+              {formatDuration(
                 intervalToDuration({
                   start: new Date(timestamp),
                   end: streamEnd,
-                }).seconds
-              }{" "}
-              seconds
+                }),
+              )}
             </p>
           ) : (
             <p className="text-primary flex max-w-[655px] animate-pulse items-center gap-1 whitespace-pre-wrap align-middle">
