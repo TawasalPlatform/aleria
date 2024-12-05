@@ -16,7 +16,7 @@ in
       ...
     }:
     let
-      domain = "tools.${hostinfo.domainPrefix}aleria.cloud";
+      domain = "tools.${hostinfo.domainPrefix}aleria.com";
       stateDir = "/var/lib/aleria/tools";
     in
     {

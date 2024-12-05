@@ -5,6 +5,7 @@ import { getChats, getFeed } from "@aleria/db";
 
 export default async function Feed() {
   const user = await getMe();
+
   const messages = await getFeed(user.id);
   const chatList = await getChats(user.id);
   const workspaces = await getWorkspacesList();

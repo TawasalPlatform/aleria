@@ -36,7 +36,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const session = await auth();
-  const settings = await getUserSettings(session?.user.id);
+
+  const settings = await getUserSettings(session?.user?.id);
   const translations = await getTranslation(settings?.lang ?? "en");
 
   return (
@@ -51,7 +52,7 @@ export default async function RootLayout({
         <meta name="robots" content="noindex" />
 
         <meta name="twitter:card" content="summary" />
-        <meta name="twitter:url" content="https://aleria.cloud" />
+        <meta name="twitter:url" content="https://aleria.com" />
         <meta name="twitter:title" content="aleria" />
         <meta name="twitter:description" content="curious ai" />
 
@@ -59,11 +60,11 @@ export default async function RootLayout({
         <meta property="og:title" content="aleria" />
         <meta property="og:description" content="curious ai" />
         <meta property="og:site_name" content="aleria" />
-        <meta property="og:url" content="https://aleria.cloud" />
+        <meta property="og:url" content="https://aleria.com" />
       </head>
       <body className={`${cinzel.variable}`}>
         <Providers
-          session={session}
+          auth={session}
           settings={settings}
           translations={translations}
         >

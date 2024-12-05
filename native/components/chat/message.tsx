@@ -87,9 +87,12 @@ export function Message({
     );
   }
 
-  return (
-    <Text className="px-2">
-      {message.role} {message.content}
-    </Text>
-  );
+  if (__DEV__) {
+    return (
+      <Text className="px-2">
+        {message.role} {message.content}
+      </Text>
+    );
+  }
+  return null;
 }

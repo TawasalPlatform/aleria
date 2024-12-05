@@ -159,19 +159,18 @@ function File({ node, chatId, userId }: Props) {
                       <Pen size={14} />
                     </Button>
 
-                    {doc.userId === userId &&
-                      doc.kind === "file" && (
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                          onClick={() => {
-                            downloadFile(doc?.link);
-                          }}
-                        >
-                          <Download size={14} />
-                        </Button>
-                      )}
+                    {doc.userId === userId && doc.kind === "file" && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                        onClick={() => {
+                          downloadFile(doc?.link);
+                        }}
+                      >
+                        <Download size={14} />
+                      </Button>
+                    )}
 
                     <Alert
                       btn={

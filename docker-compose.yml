@@ -4,7 +4,6 @@ services:
   ###
   aleria-db:
     image: pgvector/pgvector:pg16
-    platform: linux/amd64
     restart: always
     command: -c 'max_connections=100000' -c 'shared_buffers=200GB'
     environment:
@@ -15,6 +14,21 @@ services:
     shm_size: "2gb"
     volumes:
       - db_data:/var/lib/postgresql/data
+    networks:
+      - aleria
+
+  datalake:
+    image: pgvector/pgvector:pg16
+    restart: always
+    ports:
+      - 6942:5432
+    environment:
+      - POSTGRES_USER=${DATALAKE_DB_USER}
+      - POSTGRES_PASSWORD=${DATALAKE_DB_PASS}
+      - POSTGRES_DB=${DATALAKE_DB_NAME}
+    shm_size: "2gb"
+    volumes:
+      - datalake_data:/var/lib/postgresql/data
     networks:
       - aleria
 
@@ -151,7 +165,6 @@ services:
 
   triggerdotdev:
     image: ghcr.io/triggerdotdev/trigger.dev:latest
-    platform: linux/amd64
     container_name: triggerdotdev
     restart: always
     env_file:
@@ -168,7 +181,6 @@ services:
 
   triggerdotdev-db:
     image: pgvector/pgvector:pg16
-    platform: linux/amd64
     restart: always
     command: -c 'max_connections=15000' -c 'shared_buffers=1GB'
     environment:
@@ -186,7 +198,6 @@ services:
   ###
   clickhouse:
     image: clickhouse/clickhouse-server
-    platform: linux/amd64
     restart: always
     ports:
       - 127.0.0.1:8123:8123
@@ -202,7 +213,6 @@ services:
 
   minio:
     image: quay.io/minio/minio
-    platform: linux/amd64
     container_name: minio
     restart: always
     env_file:
@@ -218,7 +228,6 @@ services:
 
   metabase:
     image: metabase/metabase:latest
-    platform: linux/amd64
     volumes:
       - /dev/urandom:/dev/random:ro
     ports:
@@ -236,7 +245,6 @@ services:
 
   metabase-db:
     image: postgres:latest
-    platform: linux/amd64
     environment:
       - POSTGRES_USER=${MB_DB_USER}
       - POSTGRES_PASSWORD=${MB_DB_PASS}
@@ -280,6 +288,7 @@ services:
 
 volumes:
   db_data:
+  datalake_data:
   clickhouse_data:
   minio_data:
   triggerdotdev_data:

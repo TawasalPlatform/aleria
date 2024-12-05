@@ -1,13 +1,11 @@
-import { ChevronRight, Mic, MicOff } from "@/lib/icons";
-import { getSession } from "@/lib/session";
+import { ChevronRight, Image as ImageIcon, Mic, MicOff, X } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { useSocket } from "@/socket/client";
 import { useHeaderHeight } from "@react-navigation/elements";
 import * as FileSystem from "expo-file-system";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
-import { Image as ImageIcon, X } from "lucide-react-native";
-import { RefObject, useContext, useEffect, useState } from "react";
+import { RefObject, useContext, useState } from "react";
 import {
   Image,
   KeyboardAvoidingView,
@@ -28,17 +26,12 @@ export const ChatInput = ({
   chatId?: string;
   scrollViewRef: RefObject<ScrollView>;
 }) => {
-  const session = getSession();
-
   const [images, setImages] = useState<string[]>([]);
 
-  useEffect(() => {
+  const handleSelectImage = async () => {
     (async () => {
       await ImagePicker.requestMediaLibraryPermissionsAsync();
     })();
-  }, []);
-
-  const handleSelectImage = async () => {
     if (images.length >= 5) return;
 
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -79,9 +72,6 @@ export const ChatInput = ({
           {
             uploadType: FileSystem.FileSystemUploadType.MULTIPART,
             fieldName: "attachment",
-            headers: {
-              "X-User-Id": session?.user.id as string,
-            },
           },
         );
 
@@ -120,44 +110,46 @@ export const ChatInput = ({
   };
 
   return (
-    <View>
-      <ScrollView horizontal={true}>
-        <View className="flex flex-row gap-2 px-2 pt-2">
-          {images.map((uri, index) => (
-            <View key={index} className="relative">
-              <Image className="h-20 w-20 rounded-xl" source={{ uri }} />
-              <Pressable
-                onPress={() => handleRemoveImage(uri)}
-                className="bg-foreground/50 absolute right-1 top-1 rounded-full p-1"
-              >
-                <X size={16} color="white" />
-              </Pressable>
-            </View>
-          ))}
-        </View>
-      </ScrollView>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        keyboardVerticalOffset={
-          (headerHeight > 0 ? headerHeight + 6 : headerHeight) + 70
-        }
-        className="my-2 flex w-full flex-row items-center bg-none px-2"
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={
+        (headerHeight > 0 ? headerHeight + 6 : headerHeight) + 70
+      }
+      className="bg-bacground my-2 flex w-full flex-col items-start gap-2 px-2"
+    >
+      {images.length > 0 && (
+        <ScrollView horizontal>
+          <View className="flex flex-row gap-2">
+            {images.map((uri, index) => (
+              <View key={index} className="relative">
+                <Image className="h-20 w-20 rounded-xl" source={{ uri }} />
+                <Pressable
+                  onPress={() => handleRemoveImage(uri)}
+                  className="bg-foreground/50 absolute right-1 top-1 rounded-full p-1"
+                >
+                  <X size={16} className="text-white" />
+                </Pressable>
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+      )}
+      <View
+        className={cn(
+          "border-input w-full flex-row items-end rounded-3xl border bg-transparent p-1.5",
+          recording && "items-center",
+          isFocused && "border-primary",
+          height < 40 && "rounded-full",
+        )}
       >
-        <View
-          className={cn(
-            "border-input w-auto flex-1 flex-row items-end rounded-3xl border bg-transparent p-1.5",
-            recording && "items-center",
-            isFocused && "border-primary",
-            height < 40 && "rounded-full",
-          )}
-        >
+        <View className="flex-1 flex-row items-end">
           <Button
             variant="ghost"
             size="icon"
             onPress={handleSelectImage}
-            className="h-12 w-12 rounded-full text-center"
+            className="h-12 w-12 rounded-full"
           >
-            <ImageIcon stroke="#000" size={20} />
+            <ImageIcon className="text-muted-foreground" size={20} />
           </Button>
 
           <TextInput
@@ -172,15 +164,11 @@ export const ChatInput = ({
               recording ? "listening.." : "what do you want to share with me?"
             }
             className={cn(
-              "w-auto flex-1 bg-transparent",
-              recording && "text-xl font-semibold",
+              "placeholder:text-foreground text-foreground mb-1 w-auto flex-1 bg-transparent text-xl",
+              recording && "font-semibold",
             )}
-            onFocus={() => {
-              setIsFocused(true);
-            }}
-            onBlur={() => {
-              setIsFocused(false);
-            }}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
             onContentSizeChange={(event) => {
               setHeight(event.nativeEvent.contentSize.height);
             }}
@@ -194,7 +182,7 @@ export const ChatInput = ({
             <Button
               size="icon"
               onPress={() => handleSend(inputValue)}
-              className="h-12 w-12 rounded-full text-center"
+              className="h-12 w-12 rounded-full"
             >
               <ChevronRight stroke="#000" size={20} />
             </Button>
@@ -202,9 +190,7 @@ export const ChatInput = ({
             <Button
               size="icon"
               className="h-12 w-12 rounded-full"
-              onPress={() =>
-                recording ? handleStopRecording() : handleStartRecording()
-              }
+              onPress={recording ? handleStopRecording : handleStartRecording}
             >
               {recording ? (
                 <MicOff className="text-slate-900" size={20} />
@@ -214,7 +200,7 @@ export const ChatInput = ({
             </Button>
           )}
         </View>
-      </KeyboardAvoidingView>
-    </View>
+      </View>
+    </KeyboardAvoidingView>
   );
 };

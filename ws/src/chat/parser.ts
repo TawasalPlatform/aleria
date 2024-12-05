@@ -14,11 +14,11 @@ type Body = {
 
 const baseUrl: Record<Model, string> = {
   aleria: process.env.API_URL!,
-  qwen2_5: `https://api.r.aleria.cloud`,
-  llama: `https://api.w.aleria.cloud`,
+  qwen2_5: `https://api.r.aleria.com`,
+  llama: `https://api.w.aleria.com`,
   aleria_voice: process.env.API_URL!,
   // fix: remove this shit
-  aleria_th: "https://api.th.aleria.cloud",
+  aleria_th: "https://api.th.aleria.com",
 };
 
 function getOptionsByModel(

@@ -12,6 +12,7 @@ import {
   setSteps,
   Step,
   updateStep,
+  Workspace,
   type CreateWorkspacePayload,
 } from "@aleria/db";
 import { zValidator } from "@hono/zod-validator";
@@ -36,7 +37,7 @@ export const workspaces = new Hono()
   .get("/", async (c) => {
     const user = c.var.user;
     const workspaces = await getWorkspaces(user.id);
-    return c.json({ workspaces }, 200);
+    return c.json<{ workspaces: Workspace[] }>({ workspaces }, 200);
   })
   .get("/strategies", async (c) => {
     const user = c.var.user;

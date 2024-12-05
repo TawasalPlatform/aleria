@@ -229,6 +229,7 @@ export async function sendMessage(request: Request) {
           const actionMessage = {
             id: actionMessageId,
             content: JSON.stringify({
+              name,
               params,
             }),
             teamId,
@@ -278,6 +279,7 @@ export async function sendMessage(request: Request) {
             const [updatedMessage] = await upsertMessage({
               id: actionMessageId,
               content: JSON.stringify({
+                name,
                 params,
                 result,
                 instructions,

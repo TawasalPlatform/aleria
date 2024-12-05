@@ -29,7 +29,7 @@ export const domainWhitelist = [
   "ihcuae.com",
   "uaeaa.gov.ae",
   "adaa.gov.ae",
-  // "aleria.cloud",
+  // "aleria.com",
   // "resetmena.com",
   // "diqa.ae",
   // "esguae.com",

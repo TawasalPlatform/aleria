@@ -1,9 +1,9 @@
 import Markdown from "react-markdown";
 
-const text = `# Privacy Policy for aleria.cloud
+const text = `# Privacy Policy for aleria.com
 
 1. **Introduction**
-   This Privacy Policy outlines how aleria.cloud manages, uses, and protects your personal data when using our services. By downloading and using our app, you consent to these practices.
+   This Privacy Policy outlines how aleria.com manages, uses, and protects your personal data when using our services. By downloading and using our app, you consent to these practices.
 
 2. **Information Collection**
    We collect personal information when you sign up. This includes your email.
@@ -37,6 +37,6 @@ Last update is 24 April 2024.
 
 export default function PrivacyPolicy() {
   return (
-    <Markdown className="prose p-4 dark:prose-invert mx-auto">{text}</Markdown>
+    <Markdown className="prose dark:prose-invert mx-auto p-4">{text}</Markdown>
   );
 }

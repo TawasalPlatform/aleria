@@ -2,7 +2,7 @@
 
 import { ChatRoles, ExtendedMessage, User } from "@aleria/db";
 
-import { Fragment, useContext } from "react";
+import { Fragment, PropsWithChildren, useContext } from "react";
 
 import { Fluid } from "@/components/chat/fluid";
 import { Hints } from "@/components/chat/hints";
@@ -27,7 +27,14 @@ interface Props {
 
 const chatRoles = ["user", "assistant", "reflection", "assistant_th"];
 
-export function Chat({ initialMessages, chat, user: me, rights, feed }: Props) {
+export function Chat({
+  initialMessages,
+  chat,
+  user: me,
+  rights,
+  feed,
+  children,
+}: PropsWithChildren<Props>) {
   const { messages, setMessages, setStreaming, isStreaming, stop } = useChat({
     initialMessages,
     chatId: chat?.id,
@@ -45,35 +52,35 @@ export function Chat({ initialMessages, chat, user: me, rights, feed }: Props) {
           isSelecting && "select-none",
         )}
       >
-        {!messages.length ? (
-          <Hints />
-        ) : (
-          Object.entries(groupMessages(messages)).map(([date, messages], i) => {
-            return (
-              <Fragment key={date + i}>
-                <p className="text-muted-foreground/50 bg-muted/30 mt-4 flex max-w-[655px] select-none items-center self-center rounded-lg px-4 py-1 text-sm">
-                  {date}
-                </p>
-                {messages.map((message) => {
-                  const { content, id, role, user } = message;
+        {!messages.length
+          ? children || <Hints />
+          : Object.entries(groupMessages(messages)).map(
+              ([date, messages], i) => {
+                return (
+                  <Fragment key={date + i}>
+                    <p className="text-muted-foreground/50 bg-muted/30 mt-4 flex max-w-[655px] select-none items-center self-center rounded-lg px-4 py-1 text-sm">
+                      {date}
+                    </p>
+                    {messages.map((message) => {
+                      const { content, id, role, user } = message;
 
-                  const isCollab = !!user?.email && me.email !== user.email;
+                      const isCollab = !!user?.email && me.email !== user.email;
 
-                  return (
-                    <Fragment key={id}>
-                      {!chatRoles.includes(role) && content && (
-                        <Fluid name={role} {...message} content={content} />
-                      )}
+                      return (
+                        <Fragment key={id}>
+                          {!chatRoles.includes(role) && content && (
+                            <Fluid name={role} {...message} content={content} />
+                          )}
 
-                      {["user"].includes(role) && (
-                        <UserMessage
-                          rights={rights}
-                          key={id}
-                          {...message}
-                          isCollab={isCollab}
-                          setMessages={setMessages}
-                        />
-                      )}
+                          {["user"].includes(role) && (
+                            <UserMessage
+                              rights={rights}
+                              key={id}
+                              {...message}
+                              isCollab={isCollab}
+                              setMessages={setMessages}
+                            />
+                          )}
 
                       {["assistant", "reflection", "assistant_th"].includes(
                         role,

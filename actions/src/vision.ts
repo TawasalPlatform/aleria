@@ -38,7 +38,7 @@ export const vision = createAction<Params, Result>({
     }
 
     const response = await fetch(
-      "https://api.vl.aleria.cloud/v1/chat/completions",
+      "https://api.vl.aleria.com/v1/chat/completions",
       {
         method: "POST",
         headers: {

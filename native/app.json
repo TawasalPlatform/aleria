@@ -13,13 +13,13 @@
       "backgroundColor": "#000000"
     },
     "ios": {
-      "bundleIdentifier": "cloud.aleria.aleria",
+      "bundleIdentifier": "com.aleria.app",
       "supportsTablet": true,
       "entitlements": {
         "aps-environment": "development",
         "keychain-access-groups": [
-          "82R26AQ33T.*",
-          "$(AppIdentifierPrefix)cloud.aleria.aleria"
+          "6ZHN76RYD6.*",
+          "$(AppIdentifierPrefix)com.aleria.app"
         ]
       },
       "config": {
@@ -27,16 +27,18 @@
       },
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Analyze recordings and speak with aleria",
-        "NSCameraUsageDescription": "Analyze pictures with aleria"
+        "NSCameraUsageDescription": "Analyze pictures with aleria",
+        "NSPhotoLibraryUsageDescription": "Analyze pictures with aleria"
       }
     },
     "android": {
       "package": "com.aleria.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#000000"
       },
-      "permissions": ["RECORD_AUDIO"]
+      "permissions": [],
+      "blockedPermissions": []
     },
     "web": {
       "bundler": "metro",
@@ -44,6 +46,14 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 24
+          }
+        }
+      ],
       "expo-router",
       "@siteed/expo-audio-stream",
       [
@@ -53,7 +63,13 @@
         }
       ],
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Analyze pictures with aleria"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

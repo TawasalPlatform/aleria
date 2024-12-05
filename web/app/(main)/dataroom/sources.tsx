@@ -15,7 +15,6 @@ import { revalidateDataroom } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { Chat, StrippedDoc, User } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
-import { format } from "date-fns";
 import { fromPairs, groupBy, sortBy } from "lodash";
 import { Database, FolderPlus, Star, UserPlus2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -35,16 +34,18 @@ function GroupByDateTitle(docNodes: DocNode[]) {
   });
 
   const entriesWithDates = Object.entries(grouped).map(([key, value]) => ({
-    date: new Date(key),
+    date: new Date(value[0].doc.createdAt),
     value,
   }));
+
   const sortedByDates = sortBy(
     entriesWithDates,
     (entry) => -entry.date.getTime(),
   );
+
   return fromPairs(
     sortedByDates.map(({ date, value }) => [
-      format(date, "EEEE, MMMM d"),
+      t.formatDate(date, "EEEE, MMMM d"),
       value,
     ]),
   );

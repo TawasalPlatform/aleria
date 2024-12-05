@@ -22,7 +22,7 @@ export default async function DataroomApp({
   const chatDoc = docList.find(({ id }) => id === chat?.id);
 
   return (
-    <main className="flex min-h-screen flex-col">
+    <main className="flex grow flex-col">
       <Header docList={docList} user={user} chat={chat} />
 
       {docList.length === 1 && (

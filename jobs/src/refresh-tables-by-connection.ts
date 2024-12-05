@@ -1,10 +1,9 @@
 import { db, docs, nanoid } from "@aleria/db";
-import { getPrivateConnectionString } from "@aleria/db/clickhouse";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
-import { createClient } from "@clickhouse/client";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { and, eq } from "drizzle-orm";
+import postgres from "postgres";
 import { z } from "zod";
 
 export const clickhouseRefreshConnection = client.defineJob({
@@ -35,28 +34,45 @@ export const clickhouseRefreshConnection = client.defineJob({
 
     const database = new URL(databaseURL!).pathname.substring(1);
 
-    const clickhouse = createClient({
-      url: getPrivateConnectionString(databaseURL),
-    });
+    const pgClient = postgres(
+      `postgresql://${process.env.DATALAKE_DB_USER}:${process.env.DATALAKE_DB_PASS}@${process.env.DATALAKE_DB_HOST}:5432/${database}?search_path=public`,
+      {
+        prepare: false,
+      },
+    );
 
     const tables = await io.runTask(
-      `get from clickhouse all tables of database ${databaseURL}`,
+      `get from postgres all tables of database ${database}`,
       async () => {
-        return (
-          await (await clickhouse.query({ query: "show tables" })).json()
-        ).data.map((t) => (t as any).name as string);
+        const result = await pgClient`
+          SELECT table_name
+          FROM information_schema.tables
+          WHERE table_schema = 'public';
+        `;
+        return result.map((row) => row.table_name);
       },
     );
 
     await Promise.all(
       tables.map(async (table) => {
         const definition = await io.runTask(
-          `fetch ddl of ${database}.${table}`,
+          `fetch columns of ${database}.${table}`,
           async () => {
-            const schema = await clickhouse.query({
-              query: `SHOW CREATE TABLE ${database}.${table}`,
-            });
-            return ((await schema.json()).data as any[])[0].statement;
+            const result = await pgClient`
+              SELECT
+                column_name,
+                data_type,
+                character_maximum_length,
+                is_nullable,
+                column_default,
+                udt_name
+              FROM
+                information_schema.columns
+              WHERE
+                table_schema = 'public'
+                AND table_name = ${table};
+            `;
+            return result;
           },
         );
 
@@ -75,22 +91,22 @@ export const clickhouseRefreshConnection = client.defineJob({
         );
 
         if (existingDoc) {
-          await io.runTask(`update ddl of ${database}.${table}`, () =>
+          await io.runTask(`update columns of ${database}.${table}`, () =>
             db
               .update(docs)
               .set({
-                summary: definition,
+                summary: JSON.stringify(definition),
               })
               .where(eq(docs.id, existingDoc.id))
               .returning(),
           );
         } else {
-          await io.runTask(`insert ddl of ${database}.${table}`, () =>
+          await io.runTask(`insert columns of ${database}.${table}`, () =>
             db
               .insert(docs)
               .values({
                 id: nanoid(),
-                summary: definition,
+                summary: JSON.stringify(definition),
                 name: table,
                 filePath: `${connectionDoc.filePath}/${table}`,
                 kind: "sqltable" as const,
@@ -108,5 +124,7 @@ export const clickhouseRefreshConnection = client.defineJob({
       payload: "/dataroom",
       userId: connectionDoc.userId,
     });
+
+    pgClient.end(); // Close the PostgreSQL client connection
   },
 });

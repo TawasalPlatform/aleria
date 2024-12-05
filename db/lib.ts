@@ -5,11 +5,11 @@ import { Model } from "./types";
 const models: Record<Model, { url: string; name: string }> = {
   aleria: { url: process.env.API_URL!, name: "aleria" },
   qwen2_5: {
-    url: `https://api.r.aleria.cloud`,
+    url: `https://api.r.aleria.com`,
     name: "Qwen/Qwen2.5-72B-Instruct",
   },
   llama: {
-    url: `https://api.w.aleria.cloud`,
+    url: `https://api.w.aleria.com`,
     name: "meta-llama/Llama-3.1-405B-Instruct-FP8",
   },
   aleria_voice: {
@@ -18,7 +18,7 @@ const models: Record<Model, { url: string; name: string }> = {
   },
   // fix: remove this shit
   aleria_th: {
-    url: `https://api.th.aleria.cloud`,
+    url: `https://api.th.aleria.com`,
     name: "aleria_th",
   },
 };

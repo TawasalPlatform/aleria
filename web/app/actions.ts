@@ -1,7 +1,6 @@
 "use server";
 
 import { whitelist } from "@/app/auth/whitelist";
-import { auth } from "@/auth";
 import logger from "@/lib/logger";
 import {
   Chat,
@@ -10,7 +9,6 @@ import {
   chats,
   ChatUser,
   db,
-  getUserRoles,
   getWorkspaces,
   Model,
   nanoid,
@@ -21,6 +19,7 @@ import {
 } from "@aleria/db";
 
 import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRote";
+import { auth } from "@/auth";
 import { uploadObjectStream } from "@aleria/upload/src/minio";
 import { and, desc, eq } from "drizzle-orm";
 import { sign } from "hono/jwt";
@@ -29,14 +28,19 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 export async function getMe(): Promise<UserWithRoles> {
-  const user = (await auth())?.user;
+  const { user } = await auth();
 
   if (user) {
-    const roles = await getUserRoles(user.id);
-    return { ...user, roles: roles?.map((role) => role.role) };
-  } else {
-    redirect("/auth/sign-in");
+    if (
+      !user.roles.includes("whitelisted") &&
+      !whitelist.includes(user.email)
+    ) {
+      redirect("/auth/waitlist");
+    }
+    return user;
   }
+
+  redirect("/auth/sign-in");
 }
 
 export async function attachFiles(formData: FormData): Promise<string[]> {
