@@ -110,7 +110,10 @@ export function ThMessage({
   useSocketOn(
     "message_stream-finish",
     (payload: ExtendedMessage) => {
-      if (payload.chatId === chatId || payload.chatId === null) {
+      if (
+        (payload.chatId === chatId || payload.chatId === null) &&
+        payload.id === id
+      ) {
         setStreaming(false);
         setTimestamp(payload.timestamp);
         setStreamEnd(payload.streamEnd);
