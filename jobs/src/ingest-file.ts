@@ -149,6 +149,7 @@ export const ingestFile = client.defineJob({
               payload: {
                 fileName: name,
                 chatId,
+                userId,
                 files: [id],
               },
             },
