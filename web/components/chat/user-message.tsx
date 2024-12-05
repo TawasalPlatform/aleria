@@ -219,6 +219,7 @@ export function UserMessage({
           <AutoTextarea
             className="text-primary-foreground prose prose-slate bg-primary dark:prose-invert w-[655px] rounded-3xl border-none px-3 py-2 leading-7"
             rows={rows}
+            autoFocus
             value={editedContent}
             onChange={(e) => setEditedContent(e.target.value)}
           />

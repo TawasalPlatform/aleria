@@ -191,8 +191,6 @@ export async function sendMessage(request: Request) {
     },
   });
 
-  ulogger.debug("content: ", { completion });
-
   if (completion) {
     try {
       const responseMessage = {
@@ -205,16 +203,34 @@ export async function sendMessage(request: Request) {
         model,
       };
 
-      const message = await upsertMessage(responseMessage);
+      const [message] = await upsertMessage(responseMessage);
 
       ulogger.debug("response message", { message });
-      emit("message_stream-finish", responseMessage);
+      emit("message_stream-finish", message);
     } catch (e) {
       ulogger.error("onFinish error: ", { e });
     }
 
     try {
       const calls = extractActionCalls(completion, ulogger);
+
+      if (model === "aleria_th" && role !== "request_reflection") {
+        try {
+          await sendMessage({
+            model: "qwen2_5",
+            chatId,
+            teamId,
+            chatKind,
+            role: "request_reflection",
+            content:
+              "give a short summary of your previous answer to user's message, don't state that it's a summary, just answer",
+            user,
+            socket,
+          });
+        } catch (error) {
+          ulogger.error("error trying request reflection", { error });
+        }
+      }
 
       if (!calls?.length) return;
 
@@ -326,22 +342,5 @@ export async function sendMessage(request: Request) {
     }
 
     console.log({ model, role });
-
-    if (model === "aleria_th" && role !== "request_reflection") {
-      try {
-        await sendMessage({
-          model,
-          chatId,
-          teamId,
-          chatKind,
-          role: "request_reflection",
-          content: "give summary of your previous answer to user's message",
-          user,
-          socket,
-        });
-      } catch (error) {
-        ulogger.error("error trying request reflection", { error });
-      }
-    }
   }
 }

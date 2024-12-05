@@ -12,6 +12,7 @@ import { groupMessages } from "@/lib/chat/group-messages";
 
 import { AiMessage } from "@/components/chat/ai-message";
 import { SelectPanel } from "@/components/chat/select-panel";
+import { ThMessage } from "@/components/chat/th-message";
 import { UserMessage } from "@/components/chat/user-message";
 import { SelectContext } from "@/lib/chat/select";
 import { cn } from "@/lib/utils";
@@ -62,7 +63,7 @@ export function Chat({
                       {date}
                     </p>
                     {messages.map((message) => {
-                      const { content, id, role, user } = message;
+                      const { content, id, role, user, streamEnd } = message;
 
                       const isCollab = !!user?.email && me.email !== user.email;
 
@@ -82,25 +83,34 @@ export function Chat({
                             />
                           )}
 
-                      {["assistant", "reflection", "assistant_th"].includes(
-                        role,
-                      ) && (
-                        <AiMessage
-                          rights={rights}
-                          key={id}
-                          {...message}
-                          messages={messages}
-                          setMessages={setMessages}
-                          setStreaming={setStreaming}
-                        />
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </Fragment>
-            );
-          })
-        )}
+                          {["assistant", "reflection"].includes(role) && (
+                            <AiMessage
+                              rights={rights}
+                              key={id}
+                              {...message}
+                              messages={messages}
+                              setMessages={setMessages}
+                              setStreaming={setStreaming}
+                            />
+                          )}
+
+                          {["assistant_th"].includes(role) && (
+                            <ThMessage
+                              rights={rights}
+                              key={id}
+                              {...message}
+                              messages={messages}
+                              setMessages={setMessages}
+                              setStreaming={setStreaming}
+                            />
+                          )}
+                        </Fragment>
+                      );
+                    })}
+                  </Fragment>
+                );
+              },
+            )}
       </div>
       {rights !== "read" && (
         <>

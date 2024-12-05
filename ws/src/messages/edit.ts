@@ -25,7 +25,7 @@ export const onMessageEdited =
       const oldMessageIndex = messages?.findIndex(
         (message) => message.id === messageId,
       );
-      const sliced = messages?.slice(oldMessageIndex + 1);
+      const sliced = messages?.slice(oldMessageIndex);
 
       await replaceHistory(sliced);
 
@@ -35,8 +35,6 @@ export const onMessageEdited =
         user,
         teamId,
         role: "user",
-        // withActions: model !== "deepseek",
-        withActions: true,
         model,
         id: messageId,
         socket,

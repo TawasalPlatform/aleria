@@ -1,0 +1,1 @@
+ALTER TABLE "messages" ADD COLUMN "stream_end" timestamp with time zone;
