@@ -14,6 +14,8 @@ import { generate_sankey_chart } from "@aleria/actions/src/generate_sankey_chart
 import { generate_scatter_chart } from "@aleria/actions/src/generate_scatter_chart";
 import { generate_waterfall_chart } from "@aleria/actions/src/generate_waterfall_chart";
 import { getActionsRules } from "@aleria/actions/src/index";
+import { draft_email } from "@aleria/actions/src/mail/draft_email";
+
 import { load_url } from "@aleria/actions/src/load_url";
 import { retrieve } from "@aleria/actions/src/retrieve";
 import { search } from "@aleria/actions/src/search";
@@ -35,6 +37,7 @@ export async function getWorkspaceActionPrompt(chatId: string) {
     retrieve.definition,
     sql_query.definition,
     load_url.definition,
+    draft_email.definition,
     get_current_precise_time.definition,
     get_calendar_events.definition,
     new_calendar_event.definition,
