@@ -1,9 +1,22 @@
 import { PropsWithChildren } from "react";
 
+import Sidebar from "@/app/(main)/notes/sidebar";
+import { getChatsList, getMe } from "@/app/actions";
+
 export const metadata = {
   title: "notes",
 };
 
-export default function ChatsLayout({ children }: PropsWithChildren) {
-  return children;
+export default async function ChatsLayout({ children }: PropsWithChildren) {
+  const user = await getMe();
+  const chats = await getChatsList();
+
+  return (
+    <main className="flex grow flex-col md:container md:h-full md:flex-row md:gap-10 md:px-5">
+      <div className="bg-background sticky top-10 overflow-y-auto md:sticky md:h-[calc(100vh-40px)] md:basis-1/4">
+        <Sidebar user={user} chats={chats} />
+      </div>
+      {children}
+    </main>
+  );
 }

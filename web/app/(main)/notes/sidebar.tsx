@@ -10,7 +10,6 @@ import { Check, Pen, Plus, Star, StarOff, UserPlus2, X } from "lucide-react";
 import { changeName, deleteChat, repinChat } from "@/app/(main)/notes/actions";
 import { createNewChat } from "@/app/actions";
 import { Collab } from "@/components/collab";
-import { HeaderTitle } from "@/components/header-title";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/provider";
@@ -60,7 +59,7 @@ function Item({
       key={chat.id}
       className={cn(
         "hover:bg-muted/50 group -mx-2 flex justify-between rounded-md px-2",
-        (isActive || edit) && "bg-muted/50",
+        (isActive || edit) && "bg-muted/50 text-primary",
       )}
     >
       {edit ? (
@@ -69,7 +68,7 @@ function Item({
             id="name"
             name="name"
             type="text"
-            className="w-full rounded-md py-1.5 focus:outline-0"
+            className="bg-muted/50 w-full rounded-md py-1.5 focus:outline-0"
             defaultValue={chat.name!}
             autoFocus
           />
@@ -150,12 +149,10 @@ function Item({
 }
 
 export default function Sidebar({
-  chat,
   chats,
   user,
   hidden,
 }: {
-  chat?: Chat | null;
   chats: Chat[];
   user: User;
   hidden?: boolean;
@@ -167,39 +164,54 @@ export default function Sidebar({
   const pathname = usePathname();
   const pinned = chats.filter(({ isPinned }) => !!isPinned);
 
-  const basePath = [
-    {
-      href: "/notes",
-      title: t.notes.title,
-      className: !chat?.id ? "inline-block" : "",
-    },
-  ];
-  const paths = chat?.id ? [{ title: chat.name! }] : basePath;
-
   return (
-    <div className="md:pr-2">
-      <header className="bg-background sticky top-0 flex items-center justify-between px-4 md:px-0">
-        <HeaderTitle paths={paths} />
-
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => createNewChat(t.notes.newNote)}
-          className="hover:bg-background hover:text-primary -mr-2"
-        >
-          <Plus size={18} />
-        </Button>
-      </header>
-      <div className="md:pt-2">
-        {pinned?.length > 0 && (
-          <>
+    <div className={cn(pathname.split("/").length > 2 && "hidden md:block")}>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => createNewChat(t.notes.newNote)}
+        className="text-muted-foreground hover:bg-background hover:text-primary mb-2 w-full justify-start px-4 text-base font-semibold md:px-0"
+      >
+        <Plus size={18} className="sensitive-icon mr-1" /> add note
+      </Button>
+      {pinned?.length > 0 && (
+        <>
+          <p
+            className={cn(
+              "text-muted-foreground mb-1 flex items-center gap-1 px-4 align-middle font-semibold text-yellow-500 md:flex md:px-0",
+              hidden && "hidden",
+            )}
+          >
+            <Star size={18} /> {t.notes.pinned}
+          </p>
+          <ul
+            className={cn(
+              "mb-6 flex-col gap-px px-4 md:flex md:px-2",
+              hidden && "hidden",
+            )}
+          >
+            {pinned.map((chat) => (
+              <Item
+                chat={chat}
+                key={chat.id}
+                isShared={user.id !== chat.userId}
+                isActive={pathname.startsWith(`/notes/${chat.id}`)}
+                user={user}
+              />
+            ))}
+          </ul>
+        </>
+      )}
+      {Object.entries(groupedChats).map(([date, chats]) => {
+        return (
+          <Fragment key={date}>
             <p
               className={cn(
-                "text-muted-foreground mb-1 flex items-center gap-1 px-4 align-middle font-semibold text-yellow-500 md:flex md:px-0",
+                "text-muted-foreground mb-1 px-4 font-semibold md:flex md:px-0",
                 hidden && "hidden",
               )}
             >
-              <Star size={18} /> {t.notes.pinned}
+              {date}
             </p>
             <ul
               className={cn(
@@ -207,52 +219,22 @@ export default function Sidebar({
                 hidden && "hidden",
               )}
             >
-              {pinned.map((chat) => (
-                <Item
-                  chat={chat}
-                  key={chat.id}
-                  isShared={user.id !== chat.userId}
-                  isActive={pathname.startsWith(`/notes/${chat.id}`)}
-                  user={user}
-                />
-              ))}
+              {chats.map(
+                (chat: Chat) =>
+                  chat && (
+                    <Item
+                      chat={chat}
+                      key={chat.id}
+                      isShared={user.id !== chat.userId}
+                      isActive={pathname.startsWith(`/notes/${chat.id}`)}
+                      user={user}
+                    />
+                  ),
+              )}
             </ul>
-          </>
-        )}
-        {Object.entries(groupedChats).map(([date, chats]) => {
-          return (
-            <Fragment key={date}>
-              <p
-                className={cn(
-                  "text-muted-foreground mb-1 px-4 font-semibold md:flex md:px-0",
-                  hidden && "hidden",
-                )}
-              >
-                {date}
-              </p>
-              <ul
-                className={cn(
-                  "mb-6 flex-col gap-px px-4 md:flex md:px-2",
-                  hidden && "hidden",
-                )}
-              >
-                {chats.map(
-                  (chat: Chat) =>
-                    chat && (
-                      <Item
-                        chat={chat}
-                        key={chat.id}
-                        isShared={user.id !== chat.userId}
-                        isActive={pathname.startsWith(`/notes/${chat.id}`)}
-                        user={user}
-                      />
-                    ),
-                )}
-              </ul>
-            </Fragment>
-          );
-        })}
-      </div>
+          </Fragment>
+        );
+      })}
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { useTranslations } from "@/i18n/provider";
 import { Check } from "lucide-react";
 import Link from "next/link";
 
-export default function TryFeedBanner() {
+export function TryFeedBanner() {
   const t = useTranslations();
   return (
     <section className="-ms-2 mb-6 rounded-sm px-3 py-2">

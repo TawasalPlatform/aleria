@@ -27,7 +27,7 @@ export default async function CalendarEvent({
   const workspaces = await getWorkspacesList();
 
   return (
-    <main className="flex min-h-screen flex-col">
+    <main className="flex grow flex-col">
       <Header
         user={user}
         event={event}

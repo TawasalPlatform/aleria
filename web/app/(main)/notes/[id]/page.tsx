@@ -1,3 +1,4 @@
+import { Header } from "@/app/(main)/notes/header";
 import { getChat, getMe, getWorkspacesList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
@@ -11,13 +12,16 @@ export default async function ChatPage({ params }: { params: { id: string } }) {
   const workspaces = await getWorkspacesList();
 
   return (
-    <SelectProvider workspaces={workspaces} chatList={chatList}>
-      <Chat
-        rights={chat.rights}
-        chat={chat}
-        user={user}
-        initialMessages={initialMessages}
-      />
-    </SelectProvider>
+    <section className="bg-background z-10 flex grow flex-col md:static md:basis-3/4">
+      <Header chat={chat} />
+      <SelectProvider workspaces={workspaces} chatList={chatList}>
+        <Chat
+          rights={chat.rights}
+          chat={chat}
+          user={user}
+          initialMessages={initialMessages}
+        />
+      </SelectProvider>
+    </section>
   );
 }
