@@ -80,6 +80,7 @@ function getContentWithoutFunctionCall(content: string) {
 }
 
 export function AiMessage({
+  role,
   content: initalContent,
   id,
   setMessages,
@@ -207,7 +208,6 @@ export function AiMessage({
 
   const forwardOriginLink =
     forwardedFromChatId === "feed" ? "/feed" : `/chats/${forwardedFromChatId}`;
-
   return (
     extractResponseWithoutActions(content || "").trim() && (
       <div className="group flex gap-1">

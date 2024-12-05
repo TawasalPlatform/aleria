@@ -61,14 +61,12 @@ export const onBlockGenerate =
       },
       chatId,
       model,
-      cbs: {
-        onToken: (token, acc) => {
-          emit("generate_book-chunk", {
-            chatId,
-            blockId: block.id,
-            acc,
-          });
-        },
+      onToken: (token, acc) => {
+        emit("generate_book-chunk", {
+          chatId,
+          blockId: block.id,
+          acc,
+        });
       },
     });
 

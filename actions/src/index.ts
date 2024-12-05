@@ -86,11 +86,11 @@ export const getActionsRules = () => {
 
   Your response is:`;
 };
-
 export async function getActionsSystemPrompt() {
   const rules = getActionsRules();
 
   const set = [
+    rules,
     generate_image.definition,
     search.definition,
     wolfram.definition,
@@ -116,7 +116,6 @@ export async function getActionsSystemPrompt() {
     update_calendar_event.definition,
     vision.definition,
     create_workspace.definition,
-    rules,
   ];
 
   const separator = "\n\n";

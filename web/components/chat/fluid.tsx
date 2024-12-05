@@ -79,6 +79,7 @@ export function Fluid(props: ActionProps) {
   if (!name || name === "system") return null;
   if (name.includes("_summarized")) return null;
   if (name.includes("_archived")) return null;
+  if (name.includes("request_reflection")) return null;
 
   try {
     const json = JSON.parse(content);

@@ -48,6 +48,10 @@ async function getActionsByAppOrModel({
     return await appsActionsPrompts[chatKind](chatId);
   }
 
+  if (model === "aleria_th") {
+    return;
+  }
+
   return await appsActionsPrompts.default();
 }
 
@@ -60,31 +64,44 @@ function getUserContent({
 }) {
   if (attachments) {
     const list = attachments.map((url) => `image_url: ${url}`).join("; ");
-
     return content + list;
   }
 
   return content;
 }
 
+function clearMessages(messages: ChatMessage[], model: Model) {
+  if (model === "aleria_th") {
+    return messages.filter(
+      ({ role }) => !["assistant_th", "request_reflection"].includes(role),
+    );
+  }
+
+  return messages;
+}
+
 export async function getMessagesByChatKind(req: BaseRequest) {
   const { chatKind, chatId, message, userId, attachments, model } = req;
   const { content, role } = message;
 
-  const actions = {
-    role: "system",
-    content: await getActionsByAppOrModel({ userId, chatKind, chatId, model }),
-  };
+  const actions = await getActionsByAppOrModel({
+    userId,
+    chatKind,
+    chatId,
+    model,
+  });
+
+  const systemPrompt = getSystemPrompt(model);
+  const actionsWithSystem = `${actions}\n\n\n<rules>\n${systemPrompt}\n</rules>`;
 
   const system = {
     role: "system",
-    content: getSystemPrompt(model),
+    content: actionsWithSystem,
   };
 
   const messages = [
-    actions,
     system,
-    ...req.messages,
+    ...clearMessages(req.messages, model),
     {
       role,
       content: getUserContent({ content, attachments }),

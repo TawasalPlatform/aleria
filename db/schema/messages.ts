@@ -43,6 +43,7 @@ export const messages = pgTable("messages", {
   timestamp: timestamp("timestamp", { withTimezone: true, mode: "string" })
     .defaultNow()
     .notNull(),
+  streamEnd: timestamp("stream_end", { withTimezone: true }),
 
   role: text("role").notNull(),
   content: text("content"),

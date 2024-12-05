@@ -1,4 +1,13 @@
-import { and, asc, eq, inArray, isNotNull, isNull, notLike } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  notLike,
+  sql,
+} from "drizzle-orm";
 import {
   db,
   embeddings,
@@ -43,7 +52,7 @@ export function upsertMessage(message: typeof messages.$inferInsert) {
     .values(message)
     .onConflictDoUpdate({
       target: messages.id,
-      set: message,
+      set: { ...message, streamEnd: sql`now()` },
     })
     .returning();
 }

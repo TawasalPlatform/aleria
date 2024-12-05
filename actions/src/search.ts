@@ -33,7 +33,7 @@ const shots = [
 
 export const search = createAction<Params, Result>({
   name: "search",
-  prompt: "Online search",
+  prompt: "Online search. Use it when you need to retrieve data from internet.",
 
   schema: {
     query: "query",
