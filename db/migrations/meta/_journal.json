@@ -15,6 +15,13 @@
       "when": 1733417312013,
       "tag": "0001_jazzy_power_man",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1733425805092,
+      "tag": "0002_handy_zaran",
+      "breakpoints": true
     }
   ]
 }

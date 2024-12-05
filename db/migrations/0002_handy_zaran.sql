@@ -1,0 +1,1 @@
+ALTER TABLE "messages" RENAME COLUMN "stream_end" TO "stream_ended_at";

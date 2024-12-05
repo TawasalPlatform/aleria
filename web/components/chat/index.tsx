@@ -63,7 +63,7 @@ export function Chat({
                       {date}
                     </p>
                     {messages.map((message) => {
-                      const { content, id, role, user, streamEnd } = message;
+                      const { content, id, role, user } = message;
 
                       const isCollab = !!user?.email && me.email !== user.email;
 

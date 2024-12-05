@@ -23,10 +23,10 @@ import { PluggableList } from "react-markdown/lib";
 
 import { CodeBlock, Pre } from "@/components/chat/code-block";
 
+import { LoaderOrTitle } from "@/app/(main)/fluid/loader-or-title";
 import { SelectContext } from "@/lib/chat/select";
 import { cn } from "@/lib/utils";
-import { Duration, intervalToDuration } from "date-fns";
-import { Check, Loader2 } from "lucide-react";
+import { formatDuration, intervalToDuration } from "date-fns";
 
 export const remarkPlugins = [
   remarkGfm,
@@ -54,16 +54,6 @@ const mdComponents = {
   },
 };
 
-function formatDuration(duration: Duration) {
-  if (duration?.minutes && duration.minutes > 0) {
-    return `${duration.minutes} minutes and ${duration.seconds} seconds`;
-  } else if (duration?.seconds && duration.seconds < 1) {
-    return "less than a second";
-  } else {
-    return `${duration.seconds} seconds`;
-  }
-}
-
 function getContentWithoutFunctionCall(content: string) {
   const pattern = /<func[\s\S]*/;
 
@@ -73,13 +63,11 @@ function getContentWithoutFunctionCall(content: string) {
 export function ThMessage({
   content: initalContent,
   id,
-  setMessages,
   chatId,
-  forwardedFromChatId,
   messages,
   setStreaming,
   timestamp: initialTimestamp,
-  streamEnd: initalStreamEnd,
+  streamEndedAt: initialStreamEnd,
 }: ExtendedMessage & {
   messages: ExtendedMessage[];
   setStreaming: Dispatch<SetStateAction<boolean>>;
@@ -90,9 +78,8 @@ export function ThMessage({
     getContentWithoutFunctionCall(initalContent || ""),
   );
 
-  const [streamEnd, setStreamEnd] = useState(initalStreamEnd);
+  const [streamEndedAt, setStreamEndedAt] = useState(initialStreamEnd);
   const [timestamp, setTimestamp] = useState(initialTimestamp);
-
   const [isShrinked, setIsShrinked] = useState(true);
 
   useSocketOn(
@@ -116,7 +103,7 @@ export function ThMessage({
       ) {
         setStreaming(false);
         setTimestamp(payload.timestamp);
-        setStreamEnd(payload.streamEnd);
+        setStreamEndedAt(payload.streamEndedAt);
       }
     },
     [messages],
@@ -131,8 +118,7 @@ export function ThMessage({
     [messages],
   );
 
-  const { ds, setSelecting, ids, setIds, onSelect, chatList } =
-    useContext(SelectContext);
+  const { ds, setSelecting, ids, setIds } = useContext(SelectContext);
 
   const ref = useRef(null);
 
@@ -157,41 +143,40 @@ export function ThMessage({
   }, [ds, id, content, setIds, setSelecting]);
 
   const isSelected = ids.includes(id);
+  const loadingTitle = "thinking";
+  const resultTitle =
+    streamEndedAt &&
+    `thought for ${formatDuration(
+      intervalToDuration({
+        start: new Date(timestamp),
+        end: new Date(streamEndedAt),
+      }),
+      { format: ["minutes", "seconds"] },
+    )}`;
 
   return (
     extractResponseWithoutActions(content || "").trim() && (
-      <div className="group flex gap-1">
+      <div className="group flex">
         <div
           dir="auto"
           id={id}
           ref={ref}
           onClick={() => setIsShrinked(!isShrinked)}
           className={cn(
-            "bg-muted/20 flex w-max max-w-[90vw] cursor-pointer flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
+            "flex w-max max-w-[90vw] cursor-pointer flex-col overflow-x-auto rounded-3xl px-3 text-lg md:max-w-[655px]",
             isSelected && "ds-selected ds-hover",
           )}
         >
-          {streamEnd ? (
-            <p className="text-primary flex max-w-[655px] items-center gap-1 whitespace-pre-wrap align-middle">
-              <Check size={18} className="shrink-0" />
-              thinked for{" "}
-              {formatDuration(
-                intervalToDuration({
-                  start: new Date(timestamp),
-                  end: streamEnd,
-                }),
-              )}
-            </p>
-          ) : (
-            <p className="text-primary flex max-w-[655px] animate-pulse items-center gap-1 whitespace-pre-wrap align-middle">
-              <Loader2 size={18} className="shrink-0 animate-spin" />
-              thinking
-            </p>
-          )}
+          <LoaderOrTitle
+            loadingTitle={loadingTitle}
+            resultTitle={resultTitle}
+            isLoading={!streamEndedAt}
+          />
+
           {!isShrinked && (
             <Markdown
               className={cn(
-                "prose prose-slate dark:prose-invert mt-2 text-xs",
+                "prose prose-slate dark:prose-invert text-sm",
                 isShrinked && "line-clamp-6",
               )}
               remarkPlugins={remarkPlugins}

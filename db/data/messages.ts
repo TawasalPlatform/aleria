@@ -52,7 +52,7 @@ export function upsertMessage(message: typeof messages.$inferInsert) {
     .values(message)
     .onConflictDoUpdate({
       target: messages.id,
-      set: { ...message, streamEnd: sql`now()` },
+      set: { ...message, streamEndedAt: sql`now()` },
     })
     .returning();
 }
