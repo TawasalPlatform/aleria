@@ -45,7 +45,7 @@ export const SocketProvider = ({
       },
     });
 
-    logger.log("socket started");
+    logger.log("socket started", { userId: session?.userId });
 
     if (socket.connected) {
       onConnect();
@@ -55,7 +55,7 @@ export const SocketProvider = ({
       setIsConnected(true);
       setTransport(socket.io.engine.transport.name);
 
-      logger.log("socket connected");
+      logger.log("socket connected", { userId: session?.userId });
 
       socket.io.engine.on("upgrade", (transport) => {
         setTransport(transport.name);
