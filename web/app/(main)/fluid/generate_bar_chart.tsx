@@ -467,6 +467,7 @@ export const generate_bar_chart = ({
       </header>
 
       <div id={id} className="bg-background">
+        {/* @ts-expect-error */}
         <AgCharts options={{ ...options, series }} className="h-[30rem]" />
       </div>
 
