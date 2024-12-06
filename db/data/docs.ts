@@ -563,15 +563,8 @@ export async function moveFolder(docId: string, path: string, userId: string) {
       id: true,
       name: true,
       kind: true,
-      etag: true,
-      versionId: true,
-      runId: true,
-      userId: true,
       parentDocId: true,
-      summary: true,
       filePath: true,
-      createdAt: true,
-      updatedAt: true,
     },
   });
 
@@ -700,15 +693,8 @@ export async function setFolderActive(
         id: true,
         name: true,
         kind: true,
-        etag: true,
-        versionId: true,
-        runId: true,
-        userId: true,
         parentDocId: true,
-        summary: true,
         filePath: true,
-        createdAt: true,
-        updatedAt: true,
       },
     });
 
@@ -719,7 +705,7 @@ export async function setFolderActive(
         );
         await Promise.all(
           childs.map(async (child) => {
-            if (child.kind === "folder") {
+            if (child.kind === "folder" || child.kind === "sqlconnection") {
               await setChildsActive(child);
             }
             await setDocActive({ chatId, docId: child.id }, active);
