@@ -28,7 +28,7 @@ type Props = {
   active?: boolean;
 };
 
-function File({ node, chatId, userId, active }: Props) {
+function File({ node, chatId, active }: Props) {
   const { doc } = node;
 
   const [{}, drag] = useDrag(
@@ -64,35 +64,33 @@ function File({ node, chatId, userId, active }: Props) {
                   </span>
                 </button>
               </PopoverTrigger>
-              {doc.userId == userId && (
-                <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
-                  {!active && chatId && (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                      onClick={() =>
-                        setDocActive({ chatId, docId: doc.id }, true)
-                      }
-                    >
-                      <Plus size={18} />
-                    </Button>
-                  )}
+              <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
+                {!active && chatId && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                    onClick={() =>
+                      setDocActive({ chatId, docId: doc.id }, true)
+                    }
+                  >
+                    <Plus size={18} />
+                  </Button>
+                )}
 
-                  {active && chatId && (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
-                      onClick={() =>
-                        setDocActive({ chatId, docId: doc.id }, false)
-                      }
-                    >
-                      <X size={18} />
-                    </Button>
-                  )}
-                </div>
-              )}
+                {active && chatId && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
+                    onClick={() =>
+                      setDocActive({ chatId, docId: doc.id }, false)
+                    }
+                  >
+                    <X size={18} />
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -259,9 +257,7 @@ export function SourceSelector({ node, chatId, userId, active }: Props) {
     case "sqltable":
     case "sqlconnection":
     case "email_attachment":
-      return (
-        <File node={node} chatId={chatId} userId={userId} active={active} />
-      );
+      return <File node={node} chatId={chatId} active={active} />;
     case "folder":
       return (
         <Folder node={node} chatId={chatId} userId={userId} active={active} />
