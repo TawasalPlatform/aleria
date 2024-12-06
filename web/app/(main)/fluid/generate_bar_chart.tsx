@@ -91,53 +91,7 @@ export const generate_bar_chart = ({
   const isLoading = !result && !error;
   const noData = result?.length === 0 || error;
 
-  const [options, setOptions] = useState(() => {
-    if (params.chartOptions) {
-      return {
-        ...params.chartOptions,
-        theme: useAGTheme(),
-      };
-    }
-
-    return {
-      result,
-      type: "bar",
-      theme: useAGTheme(),
-      background: {
-        fill: "transparent",
-      },
-      axes: [
-        {
-          type: "category",
-          position: "bottom",
-        },
-        {
-          type: "number",
-          position: "left",
-        },
-      ],
-    };
-  });
-  // const [options, setOptions] = useState({
-  //   data,
-  //   type: "bar",
-  //   theme: useAGTheme(),
-  //   background: {
-  //     fill: "transparent",
-  //   },
-  //   axes: [
-  //     {
-  //       type: "category",
-  //       position: "left",
-  //       keys: [params.xKey],
-  //     },
-  //     {
-  //       type: "string",
-  //       position: "left",
-  //     },
-  //   ],
-  // });
-
+  const data = result;
   const [axesType, setAxesType] = useState<{
     [key: string]: InterlinkedTypes;
   }>({});
@@ -146,27 +100,105 @@ export const generate_bar_chart = ({
     [key: string]: "right" | "left";
   }>({});
 
+  const [options, setOptions] = useState({
+    data,
+    type: "bar",
+    theme: useAGTheme(),
+    background: {
+      fill: "transparent",
+    },
+    axes: [
+      {
+        type: "category",
+        position: "bottom",
+      },
+      {
+        type: "number",
+        position: "left",
+      },
+    ],
+  });
+
   const [series, setSeries] = useState<BarSeriesItem[]>(
-    getBar(result, params.xKey, options.type as InterlinkedTypes, stacked),
+    getBar(data, params.xKey, options.type as InterlinkedTypes, stacked),
   );
 
   useEffect(() => {
-    console.log(options);
+    if (params.chartOptions?.series && params.chartOptions?.axes) {
+      setSeries(params.chartOptions?.series);
+      setOptions({
+        ...params.chartOptions,
+        // theme: useAGTheme(),
+        background: {
+          fill: "transparent",
+        },
+        series:
+          params.chartOptions.series ||
+          getBar(
+            params.chartOptions.data,
+            params.xKey,
+            "bar",
+            false,
+            axesType,
+            axesPosition,
+          ),
+        axes: [
+          {
+            type: "category",
+            position: "bottom",
+          },
+          //need to fix this and slice 1 idk why not working
+          {
+            type: "number",
+            position: axesPosition[Object.keys(axesPosition)[0]],
+            keys: [Object.keys(axesPosition)[0]],
+          },
+          ...Object.entries(axesPosition)
+            .slice(1)
+            .map(([key, position]) => ({
+              type: "number",
+              position,
+              keys: [key],
+            })),
+        ],
+      });
+    }
+  }, []);
 
-    setOptions((prev: any) => ({
-      ...prev,
+  const updateChartOptions = (
+    data: DataPoint[],
+    params: any,
+    newOptions: Partial<typeof options>,
+    currentAxesType: { [key: string]: InterlinkedTypes },
+    currentAxesPosition: { [key: string]: "top" | "right" | "bottom" | "left" },
+    isStacked: boolean,
+  ) => {
+    const newSeries = getBar(
+      data,
+      params.xKey,
+      //@ts-expect-error fix later
+      newOptions.type || "bar",
+      isStacked,
+      currentAxesType,
+      currentAxesPosition,
+    );
+
+    const updatedOptions = {
+      ...options,
+      ...newOptions,
+      series: newSeries,
       axes: [
         {
           type: "category",
           position: "bottom",
         },
-        //need to fix this and slice 1 idk why not working
         {
           type: "number",
-          position: axesPosition[Object.keys(axesPosition)[0]],
-          keys: [Object.keys(axesPosition)[0]],
+          position:
+            currentAxesPosition[Object.keys(currentAxesPosition)[0]] || "left",
+          keys: [Object.keys(currentAxesPosition)[0]],
         },
-        ...Object.entries(axesPosition)
+        ...Object.entries(currentAxesPosition)
           .slice(1)
           .map(([key, position]) => ({
             type: "number",
@@ -174,54 +206,78 @@ export const generate_bar_chart = ({
             keys: [key],
           })),
       ],
-    }));
-    changeChart(userId, id, name, options);
-  }, [axesPosition]);
+    };
 
-  // i expect this
-  // useEffect(() => {
-  //   setOptions((prev) => ({
-  //     ...prev,
-  //     axes: [
-  //       {
-  //         type: "category",
-  //         position: "bottom",
-  //         keys: [params.xKey],
-  //       },
-  //       ...Object.entries(axesPosition).map(([key, position]) => ({
-  //         type: "number",
-  //         position,
-  //         keys: [key],
-  //       })),
-  //     ],
-  //   }));
-  // }, [axesPosition, params.xKey]);
+    changeChart(userId, id, name, updatedOptions);
 
-  useEffect(() => {
-    const newSeries = getBar(
-      result,
-      params.xKey,
-      options.type as InterlinkedTypes,
-      stacked,
-      axesType,
-      axesPosition,
-    );
-    setSeries(newSeries);
-  }, [result, params.xKey, options.type, stacked, axesType, axesPosition]);
+    return { newSeries, updatedOptions };
+  };
 
   const handleTypeChange = (newType: InterlinkedTypes) => {
-    setOptions((prev: any) => ({ ...prev, type: newType }));
-    setAxesType({});
+    const { newSeries, updatedOptions } = updateChartOptions(
+      data,
+      params,
+      { type: newType },
+      axesType,
+      axesPosition,
+      stacked,
+    );
+
+    setOptions(updatedOptions);
+    setSeries(newSeries);
   };
+
+  const handleAxesTypeChange = (key: string, newType: InterlinkedTypes) => {
+    const newAxesType = {
+      ...axesType,
+      [key]: newType,
+    };
+
+    const { newSeries, updatedOptions } = updateChartOptions(
+      data,
+      params,
+      options,
+      newAxesType,
+      axesPosition,
+      stacked,
+    );
+
+    setAxesType(newAxesType);
+    setOptions(updatedOptions);
+    setSeries(newSeries);
+  };
+
+  // const handleAxisPositionChange = (
+  //   key: string,
+  //   position: "right" | "left",
+  // ) => {
+  //   setAxesPosition((prev) => ({
+  //     ...prev,
+  //     [key]: position,
+  //   }));
+  // };
 
   const handleAxisPositionChange = (
     key: string,
     position: "right" | "left",
   ) => {
-    setAxesPosition((prev) => ({
-      ...prev,
+    const newAxesPosition = {
+      ...axesPosition,
       [key]: position,
-    }));
+    };
+
+    const { newSeries, updatedOptions } = updateChartOptions(
+      data,
+      params,
+      options,
+      axesType,
+      newAxesPosition,
+      stacked,
+    );
+
+    setAxesPosition(newAxesPosition);
+    setOptions(updatedOptions);
+    setSeries(newSeries);
   };
 
   if (isLoading || noData) {
@@ -281,34 +337,19 @@ export const generate_bar_chart = ({
                         <DropdownMenuSubContent>
                           <DropdownMenuItem
                             className="flex gap-1"
-                            onClick={() =>
-                              setAxesType((prev) => ({
-                                ...prev,
-                                [key]: "bar",
-                              }))
-                            }
+                            onClick={() => handleAxesTypeChange(key, "bar")}
                           >
                             <BarChart size={16} /> bar
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="flex gap-1"
-                            onClick={() =>
-                              setAxesType((prev) => ({
-                                ...prev,
-                                [key]: "line",
-                              }))
-                            }
+                            onClick={() => handleAxesTypeChange(key, "line")}
                           >
                             <LineChart size={16} /> line
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="flex gap-1"
-                            onClick={() =>
-                              setAxesType((prev) => ({
-                                ...prev,
-                                [key]: "area",
-                              }))
-                            }
+                            onClick={() => handleAxesTypeChange(key, "area")}
                           >
                             <AreaChart size={16} /> area
                           </DropdownMenuItem>
