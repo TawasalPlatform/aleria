@@ -72,9 +72,10 @@ function getUserContent({
 
 function clearMessages(messages: ChatMessage[], model: Model) {
   if (model === "aleria_th") {
-    return messages.filter(
-      ({ role }) => !["assistant_th", "request_reflection"].includes(role),
-    );
+    return [];
+    // return messages.filter(
+    //   ({ role }) => !["assistant_th", "request_reflection"].includes(role),
+    // );
   }
 
   return messages;

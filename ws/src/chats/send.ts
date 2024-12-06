@@ -11,6 +11,7 @@ import { get as getChat } from "@aleria/ws/src/chat/parser";
 import { extractActionCalls } from "@aleria/ws/src/lib/extracts";
 import { getMessagesByChatKind } from "@aleria/ws/src/lib/getMessagesByChatKind";
 import { wsLogger, type Logger } from "@aleria/ws/src/logger";
+import { addMilliseconds, parseISO } from "date-fns";
 import { nanoid } from "nanoid";
 import { SocketClient, io } from "../";
 import type { User } from "../socket";
@@ -145,7 +146,7 @@ export async function sendMessage(request: Request) {
   const completion = await getChat({
     body: {
       messages: messagesByChatKind,
-      max_tokens: 8192,
+      max_tokens: 30000,
       stream: true,
     },
     chatId,
@@ -207,30 +208,97 @@ export async function sendMessage(request: Request) {
 
       ulogger.debug("response message", { message });
       emit("message_stream-finish", message);
+
+      if (model === "aleria_th") {
+        try {
+          const summaryId = nanoid();
+
+          const summaryMessage = {
+            id: summaryId,
+            content: "",
+            chatId,
+            teamId,
+            role: "assistant",
+            userId: user.id,
+            model: "aleria_th",
+            timestamp: addMilliseconds(
+              parseISO(message.timestamp),
+              1,
+            ).toISOString(),
+          };
+
+          await upsertMessage(summaryMessage);
+
+          emit("message_new", summaryMessage);
+
+          const thinkingSummary = await getChat({
+            body: {
+              messages: [
+                { role: "assistant", content: completion },
+                {
+                  role: "user",
+                  content:
+                    "extract final specific answer. if it is correct, provide answers, if not – continue thinking. make sure to save all artifacts such as code or tables. wrap latex into $$ syntax.",
+                },
+              ],
+              max_tokens: 30000,
+              stream: true,
+            },
+            chatId,
+            userId: user.id,
+            model: "aleria_th",
+            onStart: async (controller) => {
+              emit("message_stream-started", { chatId, id: summaryId });
+              if (socket) {
+                socket.data.fetchControllers[
+                  `${chatId || "feed"}:${summaryId}`
+                ] = controller;
+              }
+            },
+
+            onToken: (token, acc) => {
+              emit("message_stream-chunk", {
+                id: summaryId,
+                chatId,
+                userId: user.id,
+                token,
+                acc,
+                role: model === "aleria_th" ? "assistant_th" : "assistant",
+              });
+            },
+
+            onAbort: async (acc) => {
+              const responseMessage = {
+                id: summaryId,
+                content: acc,
+                chatId,
+                teamId,
+                role: model === "aleria_th" ? "assistant_th" : "assistant",
+                userId: user.id,
+                model,
+              };
+
+              emit("message_stream-aborted", {
+                id: summaryId,
+                chatId,
+              });
+
+              await upsertMessage(responseMessage);
+            },
+          });
+
+          await upsertMessage({ ...summaryMessage, content: thinkingSummary });
+          emit("message_stream-finish", summaryMessage);
+        } catch (error) {
+          ulogger.error("error trying request reflection", { error });
+        }
+      }
     } catch (e) {
       ulogger.error("onFinish error: ", { e });
     }
 
     try {
       const calls = extractActionCalls(completion, ulogger);
-
-      if (model === "aleria_th" && role !== "request_reflection") {
-        try {
-          await sendMessage({
-            model: "qwen2_5",
-            chatId,
-            teamId,
-            chatKind,
-            role: "request_reflection",
-            content:
-              "give a short summary of your previous answer to user's message, don't state that it's a summary, just provide the answer, make sure to save all artifacts such as code or tables",
-            user,
-            socket,
-          });
-        } catch (error) {
-          ulogger.error("error trying request reflection", { error });
-        }
-      }
 
       if (!calls?.length) return;
 
