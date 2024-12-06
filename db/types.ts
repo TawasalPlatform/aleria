@@ -263,6 +263,12 @@ export interface ServerToClientEvents {
     messageIds: string[];
     id: string;
   }) => void;
+  chart_changed: (payload: {
+    userId: string;
+    messageId: string;
+    role: string;
+    options: any;
+  }) => void;
   email_sent: (payload: {
     to_email: string;
     userId: string;

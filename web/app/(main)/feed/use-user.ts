@@ -74,6 +74,11 @@ export function useUserEvents(feed: boolean | undefined) {
       revalidateFeed();
     });
 
+    useSocketOn("chart_changed", async (payload) => {
+      logger.log("change chart type event with payload: ", { payload });
+      revalidateFeed();
+    });
+
     useSocketOn("chat_cleared", async (payload) => {
       if (payload?.chatId === null) {
         logger.log("clear history event with payload: ", { payload });

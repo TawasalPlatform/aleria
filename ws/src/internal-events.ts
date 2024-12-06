@@ -34,6 +34,7 @@ import { onJoined } from "@aleria/ws/src/user/joined";
 import { onNewMember } from "@aleria/ws/src/user/new-member";
 import { onCompleted } from "@aleria/ws/src/workspaces/completed";
 import { onPlanAndExecute } from "@aleria/ws/src/workspaces/plan";
+import { onChartChanged } from "./messages/change_chart";
 
 // internal listeners
 emitter.on("dataroom_uploaded", onUploaded);
@@ -49,5 +50,6 @@ emitter.on("delete_chat", onChatDeleted);
 emitter.on("workspace_completed", onCompleted);
 emitter.on("workspace_plan_and_execute", onPlanAndExecute);
 emitter.on("meeting_summarized", onMeetingSummarized);
+emitter.on("chart_changed", onChartChanged);
 emitter.on("dataroom_create_database", onDataroomCreateDatabase);
 emitter.on("dataroom_sync_database", onDataroomSyncDatabase);

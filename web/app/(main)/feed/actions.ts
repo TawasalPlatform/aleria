@@ -56,3 +56,20 @@ export const sendEmail = async (
     console.log("error sending email: ", { err });
   }
 };
+
+export const changeChart = async (
+  userId: string,
+  messageId: string,
+  role: string,
+  options: any,
+) => {
+  await sendEvent({
+    event: "chart_changed",
+    payload: {
+      userId,
+      messageId,
+      role,
+      options,
+    },
+  });
+};
