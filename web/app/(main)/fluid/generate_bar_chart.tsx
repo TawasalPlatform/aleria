@@ -125,43 +125,8 @@ export const generate_bar_chart = ({
 
   useEffect(() => {
     if (params.chartOptions?.series && params.chartOptions?.axes) {
-      setSeries(params.chartOptions?.series);
-      setOptions({
-        ...params.chartOptions,
-        // theme: useAGTheme(),
-        background: {
-          fill: "transparent",
-        },
-        series:
-          params.chartOptions.series ||
-          getBar(
-            params.chartOptions.data,
-            params.xKey,
-            "bar",
-            false,
-            axesType,
-            axesPosition,
-          ),
-        axes: [
-          {
-            type: "category",
-            position: "bottom",
-          },
-          //need to fix this and slice 1 idk why not working
-          {
-            type: "number",
-            position: axesPosition[Object.keys(axesPosition)[0]],
-            keys: [Object.keys(axesPosition)[0]],
-          },
-          ...Object.entries(axesPosition)
-            .slice(1)
-            .map(([key, position]) => ({
-              type: "number",
-              position,
-              keys: [key],
-            })),
-        ],
-      });
+      setSeries(params.chartOptions.series);
+      setOptions({ ...params.chartOptions });
     }
   }, []);
 
@@ -208,16 +173,20 @@ export const generate_bar_chart = ({
       ],
     };
 
-    changeChart(userId, id, name, updatedOptions);
+    changeChart(userId, id, name, {
+      ...updatedOptions,
+      data: undefined,
+      theme: undefined,
+    });
 
     return { newSeries, updatedOptions };
   };
 
-  const handleTypeChange = (newType: InterlinkedTypes) => {
+  const handleTypeChange = (type: InterlinkedTypes) => {
     const { newSeries, updatedOptions } = updateChartOptions(
       data,
       params,
-      { type: newType },
+      { type },
       axesType,
       axesPosition,
       stacked,
@@ -227,10 +196,10 @@ export const generate_bar_chart = ({
     setSeries(newSeries);
   };
 
-  const handleAxesTypeChange = (key: string, newType: InterlinkedTypes) => {
+  const handleAxesTypeChange = (key: string, type: InterlinkedTypes) => {
     const newAxesType = {
       ...axesType,
-      [key]: newType,
+      [key]: type,
     };
 
     const { newSeries, updatedOptions } = updateChartOptions(
@@ -247,15 +216,20 @@ export const generate_bar_chart = ({
     setSeries(newSeries);
   };
 
-  // const handleAxisPositionChange = (
-  //   key: string,
-  //   position: "right" | "left",
-  // ) => {
-  //   setAxesPosition((prev) => ({
-  //     ...prev,
-  //     [key]: position,
-  //   }));
-  // };
+  const handleStackedChange = (isStacked: boolean) => {
+    const { newSeries, updatedOptions } = updateChartOptions(
+      data,
+      params,
+      options,
+      axesType,
+      axesPosition,
+      isStacked,
+    );
+
+    setStacked(isStacked);
+    setOptions(updatedOptions);
+    setSeries(newSeries);
+  };
 
   const handleAxisPositionChange = (
     key: string,
@@ -445,7 +419,7 @@ export const generate_bar_chart = ({
           </Button>
           <Button
             className="group flex gap-1"
-            onClick={() => setStacked(!stacked)}
+            onClick={() => handleStackedChange(!stacked)}
             variant="ghost-primary"
           >
             <ChartColumnStacked size={16} />
