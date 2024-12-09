@@ -75,13 +75,13 @@ export const search = memo(
     if (error) {
       return (
         <p className="flex items-center font-semibold text-red-700">
-          <ChevronRight size={20} className="me-1" /> {t.actions.search.error}
+          <ChevronRight size={20} className="me-1" /> {t.error}
         </p>
       );
     }
 
     const isLoading = !(sources || newsResult);
-    const loadingTitle = t.format(t.actions.search.loadingTitle, { query });
+    const loadingTitle = t.format(t.searchLoadingTitle, { query });
 
     return (
       <>

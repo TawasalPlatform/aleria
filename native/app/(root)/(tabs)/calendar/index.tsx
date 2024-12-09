@@ -244,7 +244,7 @@ function Calendar({ events, onCreateEvent, onUpdateEvent }: CalendarProps) {
     newDate.setSeconds(0);
 
     const newEvent = {
-      title: t.calendar.newEvent,
+      title: t.newEvent,
       startAt: newDate.toISOString(),
       endAt: addHours(newDate, 1).toISOString(),
       purpose: "",
@@ -287,7 +287,7 @@ function Calendar({ events, onCreateEvent, onUpdateEvent }: CalendarProps) {
                   isToday(selectedDate) && "text-primary",
                 )}
               >
-                {t.calendar.today}
+                {t.today}
               </Text>
             </Button>
             <Button

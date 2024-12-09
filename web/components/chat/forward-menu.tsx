@@ -65,9 +65,7 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
             (workspace) => workspace?.status === "executing",
           ).length && (
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
-                {t.menu.workspaces}
-              </DropdownMenuSubTrigger>
+              <DropdownMenuSubTrigger>{t.workspaces}</DropdownMenuSubTrigger>
               <DropdownMenuPortal>
                 <DropdownMenuSubContent
                   className="max-h-screen overflow-y-scroll"
@@ -99,7 +97,7 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
 
           {!!chatList?.filter((chat) => chat.kind === "dataroom").length && (
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger>{t.menu.dataroom}</DropdownMenuSubTrigger>
+              <DropdownMenuSubTrigger>{t.dataroom}</DropdownMenuSubTrigger>
               <DropdownMenuPortal>
                 <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
                   {chatList
@@ -121,7 +119,7 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
 
           {!!chatList?.filter((chat) => chat.kind === "meeting").length && (
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger>{t.menu.calendar}</DropdownMenuSubTrigger>
+              <DropdownMenuSubTrigger>{t.calendar}</DropdownMenuSubTrigger>
               <DropdownMenuPortal>
                 <DropdownMenuSubContent className="max-h-screen overflow-y-scroll">
                   {chatList
@@ -143,7 +141,7 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
 
           {!!chatList?.filter((chat) => chat.kind === "notes").length && (
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger>{t.menu.notes}</DropdownMenuSubTrigger>
+              <DropdownMenuSubTrigger>{t.notes}</DropdownMenuSubTrigger>
               <DropdownMenuPortal>
                 <DropdownMenuSubContent className="max-h-screen overflow-x-hidden overflow-y-scroll whitespace-nowrap">
                   {chatList
@@ -180,7 +178,7 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
             whitelist.includes(email) &&
             !!chatList?.filter((chat) => chat.kind === "books").length && (
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger>{t.menu.books}</DropdownMenuSubTrigger>
+                <DropdownMenuSubTrigger>{t.books}</DropdownMenuSubTrigger>
                 <DropdownMenuPortal>
                   <DropdownMenuSubContent className="max-h-screen overflow-x-hidden overflow-y-scroll whitespace-nowrap">
                     {chatList

@@ -139,7 +139,7 @@ function Item({
 
             {isShared && (
               <Badge className="visible ml-1 font-normal" variant="outline">
-                {t.notes.share.shared}
+                {t.shared}
               </Badge>
             )}
           </div>
@@ -185,7 +185,7 @@ export default function Sidebar({
         <Button
           variant="ghost-primary"
           size="sm"
-          onClick={() => createNewChat(t.notes.newNote)}
+          onClick={() => createNewChat(t.newNote)}
           className="px-0"
         >
           <Plus size={18} className="sensitive-icon mr-1" /> add
@@ -200,7 +200,7 @@ export default function Sidebar({
               hidden && "hidden",
             )}
           >
-            <Star size={18} /> {t.notes.pinned}
+            <Star size={18} /> {t.pinned}
           </p>
           <ul
             className={cn(

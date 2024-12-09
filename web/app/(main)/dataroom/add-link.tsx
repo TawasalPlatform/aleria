@@ -38,7 +38,7 @@ export function AddLink({
         {chatId && <input type="hidden" name="chatId" value={chatId} />}
         <Input
           type="url"
-          placeholder={t.dataroom.addLink}
+          placeholder={t.addLink}
           name="urls"
           required
           ref={inputRef}

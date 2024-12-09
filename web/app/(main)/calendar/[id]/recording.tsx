@@ -150,12 +150,12 @@ export const Recording = ({
   };
 
   const getStatusText = () => {
-    if (isRecording && !isPaused) return t.calendar.record.recording;
-    if (isRecording && isPaused) return t.calendar.record.paused;
-    if (status === "sending") return t.calendar.record.sending;
-    if (status === "sendingSuccess") return t.calendar.record.sendingSuccess;
-    if (status === "transcribed") return t.calendar.record.transcribed;
-    if (recordingBlob) return t.calendar.record.recordingSaved;
+    if (isRecording && !isPaused) return t.recording;
+    if (isRecording && isPaused) return t.paused;
+    if (status === "sending") return t.sending;
+    if (status === "sendingSuccess") return t.sendingSuccess;
+    if (status === "transcribed") return t.transcribed;
+    if (recordingBlob) return t.recordingSaved;
     return "";
   };
 
@@ -175,7 +175,7 @@ export const Recording = ({
             className="border-primary"
             size="lg"
           >
-            <Podcast size={20} className="mr-1" /> {t.calendar.record.start}
+            <Podcast size={20} className="mr-1" /> {t.start}
           </Button>
         </div>
       )}
@@ -227,9 +227,7 @@ export const Recording = ({
             variant="outline"
           >
             <X size={20} />
-            <span className="ml-1 hidden md:block">
-              {t.calendar.record.cancel}
-            </span>
+            <span className="ml-1 hidden md:block">{t.cancel}</span>
           </Button>
 
           <Button
@@ -240,16 +238,12 @@ export const Recording = ({
             {isPaused ? (
               <>
                 <Play className="ltr:pl-0.5 rtl:pr-0.5" size={20} />
-                <span className="ml-1 hidden md:block">
-                  {t.calendar.record.continue}
-                </span>
+                <span className="ml-1 hidden md:block">{t.continue}</span>
               </>
             ) : (
               <>
                 <PauseIcon size={20} />
-                <span className="ml-1 hidden md:block">
-                  {t.calendar.record.pause}
-                </span>
+                <span className="ml-1 hidden md:block">{t.pause}</span>
               </>
             )}
           </Button>
@@ -262,9 +256,7 @@ export const Recording = ({
           >
             <>
               <Send size={18} />
-              <span className="ml-1 hidden md:block">
-                {t.calendar.record.send}
-              </span>
+              <span className="ml-1 hidden md:block">{t.send}</span>
             </>
           </Button>
         </div>

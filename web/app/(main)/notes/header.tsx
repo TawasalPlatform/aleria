@@ -15,7 +15,7 @@ export function Header({ chat }: { chat?: Chat }) {
   const basePath = [
     {
       href: "/notes",
-      title: t.notes.title,
+      title: t.notes,
       className: !chat?.id ? "inline-block" : "",
     },
   ];
@@ -26,7 +26,7 @@ export function Header({ chat }: { chat?: Chat }) {
       <Button
         variant="ghost"
         size="icon"
-        onClick={() => createNewChat(t.notes.newNote)}
+        onClick={() => createNewChat(t.newNote)}
       >
         <Plus size={18} className="sensitive-icon" />
       </Button>

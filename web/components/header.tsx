@@ -119,20 +119,18 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
           <MenubarSubTrigger>
             <Sun size={16} className="sensitive-icon me-1 block dark:hidden" />
             <Moon size={16} className="sensitive-icon me-1 hidden dark:block" />
-            {t.menu.toggleTheme}
+            {t.toggleTheme}
           </MenubarSubTrigger>
           <MenubarSubContent className="bg-background">
             <MenubarItem onClick={() => setTheme("light")}>
-              <Sun size={16} className="sensitive-icon me-1" />{" "}
-              {t.menu.themeLight}
+              <Sun size={16} className="sensitive-icon me-1" /> {t.themeLight}
             </MenubarItem>
             <MenubarItem onClick={() => setTheme("dark")}>
-              <Moon size={16} className="sensitive-icon me-1" />{" "}
-              {t.menu.themeDark}
+              <Moon size={16} className="sensitive-icon me-1" /> {t.themeDark}
             </MenubarItem>
             <MenubarItem onClick={() => setTheme("system")}>
               <Settings size={16} className="sensitive-icon me-1" />{" "}
-              {t.menu.themeSystem}
+              {t.themeSystem}
             </MenubarItem>
           </MenubarSubContent>
         </MenubarSub>
@@ -196,19 +194,19 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
         <MenubarItem asChild>
           <Link href="/teams">
             <Users2 size={16} className="me-1" />
-            {t.menu.teams}
+            {t.teams}
           </Link>
         </MenubarItem>
         <MenubarItem asChild>
           <Link href="/settings">
             <SettingsIcon size={16} className="me-1" />
-            {t.menu.settings}
+            {t.settings}
           </Link>
         </MenubarItem>
         <MenubarItem asChild>
           <Link href="/me/devices">
             <TabletSmartphone size={16} className="me-1" />
-            {t.menu.devices}
+            {t.devices}
           </Link>
         </MenubarItem>
         <MenubarSeparator />
@@ -228,7 +226,7 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
         </MenubarSub>
         <MenubarSeparator />
         <MenubarItem onClick={async () => await logout()}>
-          <LogOut size={16} className="me-1" /> {t.menu.logout}
+          <LogOut size={16} className="me-1" /> {t.logout}
         </MenubarItem>
       </MenubarContent>
     </MenubarMenu>
@@ -309,7 +307,7 @@ export function Header({
                 pathname.startsWith("/workspaces") && "text-primary",
               )}
             >
-              {t.menu.workspaces}
+              {t.workspaces}
             </MenubarTrigger>
             <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-96">
               <MenubarItem asChild>
@@ -317,7 +315,7 @@ export function Header({
                   <span className="me-3 text-center">
                     <Plus size={16} />
                   </span>
-                  {t.menu.addNewWorkspace}
+                  {t.addNewWorkspace}
                 </Link>
               </MenubarItem>
 
@@ -348,7 +346,7 @@ export function Header({
                           className="mx-1 flex justify-end font-normal md:visible"
                           variant="outline"
                         >
-                          {t.menu.shared}
+                          {t.shared}
                         </Badge>
                       )}
                     </Link>
@@ -362,7 +360,7 @@ export function Header({
               className={cn(pathname.startsWith("/dataroom") && "text-primary")}
               asChild
             >
-              <Link href="/dataroom">{t.menu.dataroom}</Link>
+              <Link href="/dataroom">{t.dataroom}</Link>
             </MenubarLabel>
           </MenubarMenu>
           <MenubarMenu>
@@ -373,7 +371,7 @@ export function Header({
               )}
               asChild
             >
-              <Link href="/calendar">{t.menu.calendar}</Link>
+              <Link href="/calendar">{t.calendar}</Link>
             </MenubarLabel>
           </MenubarMenu>
           {/* todo: release mail */}
@@ -385,7 +383,7 @@ export function Header({
               )}
               asChild
             >
-              <Link href="/mail">{t.menu.mail}</Link>
+              <Link href="/mail">{t.mail}</Link>
             </MenubarLabel>
           </MenubarMenu> */}
           <MenubarMenu>
@@ -396,7 +394,7 @@ export function Header({
               )}
               asChild
             >
-              <Link href="/notes">{t.menu.notes}</Link>
+              <Link href="/notes">{t.notes}</Link>
             </MenubarLabel>
           </MenubarMenu>
 
@@ -408,7 +406,7 @@ export function Header({
                   pathname.startsWith("/books") && "text-primary",
                 )}
               >
-                {t.menu.books}
+                {t.books}
               </MenubarTrigger>
               <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-96">
                 <MenubarItem asChild>
@@ -416,7 +414,7 @@ export function Header({
                     <span className="me-3 text-center">
                       <Plus size={16} />
                     </span>
-                    {t.menu.createBook}
+                    {t.createBook}
                   </Link>
                 </MenubarItem>
 
@@ -457,7 +455,7 @@ export function Header({
                     pathname.startsWith(`/calendar`) && "text-primary",
                   )}
                 >
-                  {t.menu.calendar}
+                  {t.calendar}
                 </Link>
               </MenubarItem>
 
@@ -467,7 +465,7 @@ export function Header({
                   href={`/mail`}
                   className={cn(pathname.startsWith(`/mail`) && "text-primary")}
                 >
-                  {t.menu.mail}
+                  {t.mail}
                 </Link>
               </MenubarItem> */}
 
@@ -478,13 +476,13 @@ export function Header({
                     pathname.startsWith(`/notes`) && "text-primary",
                   )}
                 >
-                  {t.menu.notes}
+                  {t.notes}
                 </Link>
               </MenubarItem>
 
               {/* {whitelist.includes(user.email) && (
                 <MenubarSub>
-                  <MenubarSubTrigger>{t.menu.books}</MenubarSubTrigger>
+                  <MenubarSubTrigger>{t.books}</MenubarSubTrigger>
                   <MenubarSubContent
                     className="bg-background"
                     sideOffset={-150}
@@ -495,7 +493,7 @@ export function Header({
                         <span className="me-3 text-center">
                           <Plus size={16} />
                         </span>
-                        {t.menu.createBook}
+                        {t.createBook}
                       </Link>
                     </MenubarItem>
 

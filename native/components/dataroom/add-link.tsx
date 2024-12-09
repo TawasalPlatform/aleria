@@ -25,7 +25,7 @@ export function AddLink({
       <View className={cn(inputClassName, "flex-row items-center gap-2")}>
         {/* <LinkIcon size={16} className="text-muted-foreground" stroke="#000" /> */}
         <Input
-          placeholder={t.dataroom.addLink}
+          placeholder={t.addLink}
           onChangeText={(text) => setUrl(text)}
           className="flex-1 rounded-xl border-none bg-transparent text-base focus-visible:ring-0 focus-visible:ring-offset-0"
         />

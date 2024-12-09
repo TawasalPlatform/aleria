@@ -266,14 +266,14 @@ export function AiMessage({
               onClick={() => navigator.clipboard.writeText(content || "")}
             >
               <Copy size={14} className="me-2" />
-              {t.chat.context.copyText}
+              {t.copyText}
             </DropdownMenuItem>
 
             {rights !== "read" && (
               <>
                 <DropdownMenuItem onClick={() => reload()}>
                   <RefreshCcw size={14} className="me-2" />
-                  {t.chat.context.regenerate}
+                  {t.regenerate}
                 </DropdownMenuItem>
 
                 <DropdownMenuItem
@@ -281,12 +281,12 @@ export function AiMessage({
                   className="text-red-500 hover:text-red-500 focus:text-red-500"
                 >
                   <Trash size={14} className="me-2" />
-                  {t.chat.context.delete}
+                  {t.delete}
                 </DropdownMenuItem>
 
                 <DropdownMenuItem onClick={() => onSelect(id)}>
                   <CheckCircle2 size={14} className="me-2" />
-                  {t.chat.context.select}
+                  {t.select}
                 </DropdownMenuItem>
               </>
             )}

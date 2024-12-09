@@ -93,13 +93,13 @@ export const search = memo(
     if (error) {
       return (
         <Text className="flex items-center font-semibold text-red-700">
-          <ChevronRight size={20} className="me-1" /> {t.actions.search.error}
+          <ChevronRight size={20} className="me-1" /> {t.error}
         </Text>
       );
     }
 
     const isLoading = !(sources || newsResult);
-    const loadingTitle = t.format(t.actions.search.loadingTitle, { query });
+    const loadingTitle = t.format(t.searchLoadingTitle, { query });
 
     const renderItem = ({ item: source }: { item: Source }) => {
       const domain = new URL(source.link).hostname;

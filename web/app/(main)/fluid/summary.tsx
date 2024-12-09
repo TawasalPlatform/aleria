@@ -1,5 +1,6 @@
 import { expandHistory, shrinkHistory } from "@/app/(main)/feed/actions";
 import { MessageBox } from "@/app/(main)/workspaces/[id]/message-box";
+import { useTranslations } from "@/i18n/provider";
 import logger from "@/lib/logger";
 import { cn } from "@/lib/utils";
 import { LoaderOrTitle } from "./loader-or-title";
@@ -19,6 +20,7 @@ export function summary({
   id: string;
   noContainer?: boolean;
 }) {
+  const t = useTranslations();
   const { messageIds, isExpanded } = content;
 
   const handleShrink = async () => {
@@ -59,14 +61,14 @@ export function summary({
           className="text-muted-foreground/40 hover:text-primary ml-3 text-xs"
           onClick={handleShrink}
         >
-          shrink {messageIds.length} messages
+          {t.format(t.shrinkMessages, { count: messageIds.length })}
         </button>
       ) : (
         <button
           className="text-muted-foreground/40 hover:text-primary ml-3 text-xs"
           onClick={handleExpand}
         >
-          expand {messageIds.length} messages
+          {t.format(t.expandMessages, { count: messageIds.length })}
         </button>
       )}
     </div>

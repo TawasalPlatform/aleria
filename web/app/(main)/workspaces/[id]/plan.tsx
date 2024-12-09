@@ -3,6 +3,7 @@
 import { transformToHierarchy } from "@/app/(main)/dataroom/utils";
 import { StepCollapsible } from "@/app/(main)/workspaces/[id]/step";
 import { addStep } from "@/app/(main)/workspaces/actions";
+import { useLocalStorage } from "@/components/connecting";
 import {
   Accordion,
   AccordionContent,
@@ -10,19 +11,18 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "@/i18n/provider";
 import { revalidateWorkspace } from "@/lib/chat/revalidate";
 import { MessageChunk } from "@/lib/chat/use-chat";
 import { useModel } from "@/lib/model-context";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
 import { Workspace } from "@/types/common";
+import { Step, StrippedDoc, User, type GeneratedStep } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
+import { Check, Loader2, Plus, RefreshCcw } from "lucide-react";
 import { parse } from "partial-json";
 import { useEffect, useState } from "react";
-
-import { useLocalStorage } from "@/components/connecting";
-import { Step, StrippedDoc, User, type GeneratedStep } from "@aleria/db";
-import { Check, Loader2, Plus, RefreshCcw } from "lucide-react";
 import { SourcePreview } from "../../dataroom/sources-preview";
 
 export function Plan({
@@ -36,6 +36,7 @@ export function Plan({
   sources?: StrippedDoc[];
   className?: string;
 }) {
+  const t = useTranslations();
   const { socket, isConnected } = useSocket();
   const { model } = useModel();
 
@@ -152,7 +153,7 @@ export function Plan({
                 onClick={async () => await addStep(workspace.id)}
                 className="hover:bg-muted/50 group -ml-2 flex items-center gap-1 rounded-md p-2 pr-3 align-middle text-sm"
               >
-                <Plus size={16} /> add step
+                <Plus size={16} /> {t.addStep}
               </button>
             )}
           {!isStreaming &&

@@ -47,12 +47,10 @@ export default function Sidebar({ editor }: { editor: YooEditor }) {
     <>
       <div className="mb-6">
         <h1 className="line-clamp-1 grow text-xl font-semibold md:text-2xl">
-          {t.books.chapters.title}
+          {t.title}
         </h1>
         <div className="flex flex-col gap-2">
-          <h4 className="text-muted-foreground/70 text-xs">
-            {t.books.chapters.subtitle}
-          </h4>
+          <h4 className="text-muted-foreground/70 text-xs">{t.subtitle}</h4>
           {headers?.map((header) => (
             <Link
               href={`#${header.id}`}

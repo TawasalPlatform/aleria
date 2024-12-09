@@ -280,7 +280,7 @@ export default function Recording({
               size="lg"
             >
               <Podcast size={20} className="text-foreground" />
-              <Text>{t.calendar.record.start}</Text>
+              <Text>{t.start}</Text>
             </Button>
           </View>
         )}

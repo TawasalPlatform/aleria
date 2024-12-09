@@ -134,7 +134,7 @@ export function Input({
             )}
             <AutoTextarea
               ref={textareaRef}
-              placeholder={t.chat.sendPlaceholder}
+              placeholder={t.sendPlaceholder}
               className="placeholder:text-muted-foreground/60 w-full rounded-none border-none px-0"
               rows={1}
               autoFocus

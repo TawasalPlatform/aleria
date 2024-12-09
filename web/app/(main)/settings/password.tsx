@@ -15,23 +15,23 @@ export default function PasswordSettings() {
 
   return (
     <section>
-      <h6 className="mb-2 text-lg">{t.settings.changePassword}</h6>
+      <h6 className="mb-2 text-lg">{t.changePassword}</h6>
       <form action={change} className="max-w-96 space-y-2">
         <SecretInput
           name="password"
           id="password"
-          placeholder={t.settings.currentPassword}
+          placeholder={t.currentPassword}
           autoCapitalize="none"
           autoCorrect="off"
         />
         <SecretInput
           name="new-password"
           id="new-password"
-          placeholder={t.settings.newPassword}
+          placeholder={t.newPassword}
           autoCapitalize="none"
           autoCorrect="off"
         />
-        <SubmitButton>{t.settings.save}</SubmitButton>
+        <SubmitButton>{t.save}</SubmitButton>
         {formState?.status === "error" && (
           <p className="text-destructive mx-auto text-center">
             {formState?.message}

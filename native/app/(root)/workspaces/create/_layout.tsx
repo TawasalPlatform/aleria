@@ -15,9 +15,7 @@ export default function Layout() {
           headerTitle: "create wokespace",
           headerLeft: () => (
             <TouchableOpacity onPress={() => router.back()}>
-              <Text className="text-primary">
-                {t.calendar.navigation.close}
-              </Text>
+              <Text className="text-primary">{t.close}</Text>
             </TouchableOpacity>
           ),
         }}
@@ -28,7 +26,7 @@ export default function Layout() {
           headerTitle: "add sources",
           headerLeft: () => (
             <TouchableOpacity onPress={() => router.back()}>
-              <Text className="text-primary">{t.calendar.navigation.back}</Text>
+              <Text className="text-primary">{t.back}</Text>
             </TouchableOpacity>
           ),
         }}

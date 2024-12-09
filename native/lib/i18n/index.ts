@@ -1,7 +1,9 @@
+import ar from "./dictionaries/ar.json";
 import en from "./dictionaries/en.json";
 
 const translations = {
   en,
+  ar,
 } as const;
 
 export const getTranslation = (lang: string) => {

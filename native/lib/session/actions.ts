@@ -13,6 +13,7 @@ export const signIn = async (email: string, password: string) => {
   } else {
     const result = await res.json();
     console.log("throwing bad results", { result: JSON.stringify(result) });
+    // @ts-ignore
     const error = result.error;
     if (typeof error === "string") {
       throw new Error(error);

@@ -44,7 +44,7 @@ export function Connecting() {
               className="sensitive-icon animate-spin"
             />
             <span className="hidden md:block ltr:ml-1 rtl:mr-1">
-              {t.menu.connecting}
+              {t.connecting}
             </span>
           </Badge>
         </PopoverTrigger>

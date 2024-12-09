@@ -53,9 +53,7 @@ export const SelectPanel = ({ user, chat, messages }: Props) => {
                 size={18}
                 className="text-red-500 group-hover:text-red-700"
               />
-              <span className="hidden md:inline">
-                {t.chat.selection.delete}
-              </span>
+              <span className="hidden md:inline">{t.delete}</span>
             </Button>
           }
           title="Do you really want to clear chat?"
@@ -71,7 +69,7 @@ export const SelectPanel = ({ user, chat, messages }: Props) => {
           }}
         >
           <Minimize2 size={18} />
-          <span className="hidden md:inline">{t.chat.selection.summarize}</span>
+          <span className="hidden md:inline">{t.summarize}</span>
         </Button>
         <ForwardMenu
           trigger={
@@ -81,9 +79,7 @@ export const SelectPanel = ({ user, chat, messages }: Props) => {
               className="group flex items-center gap-1 align-middle"
             >
               <Forward size={18} />
-              <span className="hidden md:inline">
-                {t.chat.selection.forward}
-              </span>
+              <span className="hidden md:inline">{t.forward}</span>
             </Button>
           }
           email={user?.email}
@@ -91,9 +87,7 @@ export const SelectPanel = ({ user, chat, messages }: Props) => {
         />
       </div>
       <p className="text-muted-foreground basis-1/3 text-center text-sm">
-        {ids.length > 0 && (
-          <>{t.format(t.chat.selection.selected, { count: ids.length })}</>
-        )}
+        {ids.length > 0 && <>{t.format(t.selected, { count: ids.length })}</>}
       </p>
       <div className="flex basis-1/3 items-center justify-end gap-px">
         <Button
@@ -102,7 +96,7 @@ export const SelectPanel = ({ user, chat, messages }: Props) => {
           onClick={() => selectMsgAll(messages.map(({ id }) => id))}
         >
           <CheckCircle2 size={18} />
-          <span className="hidden md:inline">{t.chat.selection.selectAll}</span>
+          <span className="hidden md:inline">{t.selectAll}</span>
         </Button>
         <Button
           variant="ghost"
@@ -110,7 +104,7 @@ export const SelectPanel = ({ user, chat, messages }: Props) => {
           onClick={cancel}
         >
           <X size={18} />
-          <span className="hidden md:inline">{t.chat.selection.cancel}</span>
+          <span className="hidden md:inline">{t.cancel}</span>
         </Button>
       </div>
     </div>

@@ -91,11 +91,9 @@ export function Sources({
         <div className="md:basis-1/3">
           <div className="pb-1">
             <header className="mb-4">
-              <h2 className="mb-1 text-xl font-medium">
-                {t.workspaces.create.sourcesTitle}
-              </h2>
+              <h2 className="mb-1 text-xl font-medium">{t.sources}</h2>
               <p className="text-muted-foreground/50 text-xs">
-                {t.workspaces.create.sourcesMessage}
+                {t.addSourcesMessage}
               </p>
             </header>
 
@@ -150,14 +148,10 @@ export function Sources({
         >
           <header className="mb-4">
             <h2 className="mb-1 text-xl font-medium">
-              {viewOnly
-                ? t.workspaces.sources.sources
-                : t.workspaces.sources.selected}
+              {viewOnly ? t.sources : t.selected}
             </h2>
             {!viewOnly && (
-              <p className="text-muted-foreground/50 text-xs">
-                {t.workspaces.sources.selectedTitle}
-              </p>
+              <p className="text-muted-foreground/50 text-xs">{t.selected}</p>
             )}
           </header>
           <Dropzone className="grow" canDrop={canDrop && !viewOnly}>
@@ -178,7 +172,7 @@ export function Sources({
                 ))
               : !viewOnly && (
                   <h1 className="px-2 pt-20 text-center text-xl font-semibold">
-                    {t.workspaces.sources.dragTitle}
+                    {t.dragTitle}
                   </h1>
                 )}
           </Dropzone>

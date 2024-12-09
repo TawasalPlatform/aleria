@@ -123,7 +123,7 @@ function DocList({
                   variant="secondary"
                   className="h-6 w-7 rounded-full hover:bg-transparent hover:text-blue-500"
                 >
-                  <UserPlus2 size={16} /> invite new people
+                  <UserPlus2 size={16} /> {t.inviteNewPeople}
                 </Button>
               </Collab>
             )} */}

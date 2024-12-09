@@ -48,7 +48,7 @@ function WorkspaceList({
         <HeaderTitle
           paths={[
             {
-              title: t.menu.workspaces,
+              title: t.workspaces,
             },
           ]}
         />

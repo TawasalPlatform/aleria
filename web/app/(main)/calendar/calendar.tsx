@@ -96,8 +96,7 @@ export function CalendarEvent({
   if (result?.error) {
     return (
       <p className="flex items-center font-semibold text-red-700">
-        <ChevronRight size={20} className="me-1" />{" "}
-        {t.calendar.createEventError}
+        <ChevronRight size={20} className="me-1" /> {t.createEventError}
       </p>
     );
   }
@@ -196,7 +195,7 @@ export function Calendar({
     newDate.setSeconds(0);
 
     const newEvent = {
-      title: t.calendar.newEvent,
+      title: t.newEvent,
       purpose: "",
       startAt: newDate,
       endAt: addHours(newDate, 1),
@@ -255,7 +254,7 @@ export function Calendar({
               href={`/calendar`}
               className={cn(isToday(date) && "text-primary")}
             >
-              {t.calendar.today}
+              {t.today}
             </Link>
           </Button>
           <Button

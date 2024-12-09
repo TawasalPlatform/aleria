@@ -82,7 +82,7 @@ export const Book = ({
         <HeaderTitle paths={paths} />
 
         <Badge variant="outline" className="min-w-max">
-          {t.format(t.books.words, { count: wordCount })}
+          {t.format(t.words, { count: wordCount })}
         </Badge>
 
         {user && (
@@ -103,10 +103,10 @@ export const Book = ({
                     btn={
                       <button className="flex items-center">
                         <Trash2 size={16} className="mr-2" />
-                        {t.books.deleteBook}
+                        {t.deleteBook}
                       </button>
                     }
-                    title={t.books.deleteBookConfirm}
+                    title={t.deleteBookConfirm}
                     onAccept={async () => await deleteBook(book.id)}
                   />
                 </DropdownMenuItem>

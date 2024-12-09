@@ -102,10 +102,10 @@ export default function Sources({ userId, viewOnly }: Props) {
                 <View className="flex pb-1">
                   <View className="mb-4">
                     <Text className="mb-2 text-xl font-medium">
-                      {t.workspaces.sources.sources}
+                      {t.sources}
                     </Text>
                     <Text className="text-muted-foreground/50 text-md">
-                      {t.workspaces.create.sourcesMessage}
+                      {t.addSourcesMessage}
                     </Text>
                   </View>
 
@@ -114,7 +114,7 @@ export default function Sources({ userId, viewOnly }: Props) {
                     className="rounded-lg"
                     userId={userId}
                   >
-                    <Text>{t.workspaces.create.upload}</Text>
+                    <Text>{t.upload}</Text>
                   </Upload>
                 </View>
 
@@ -156,11 +156,9 @@ export default function Sources({ userId, viewOnly }: Props) {
             <View className="flex h-full flex-1">
               {docs.length > 0 && (
                 <View className="mb-4 mt-4">
-                  <Text className="mb-1 text-xl font-medium">
-                    {t.workspaces.sources.selected}
-                  </Text>
+                  <Text className="mb-1 text-xl font-medium">{t.selected}</Text>
                   <Text className="text-muted-foreground/50 text-md">
-                    {t.workspaces.sources.selectedTitle}
+                    {t.selectedTitle}
                   </Text>
                 </View>
               )}
@@ -206,7 +204,7 @@ export default function Sources({ userId, viewOnly }: Props) {
                               dragging && "text-primary",
                             )}
                           >
-                            {t.workspaces.sources.reorder}
+                            {t.reorder}
                           </Text>
                         )}
                   </View>
@@ -221,7 +219,7 @@ export default function Sources({ userId, viewOnly }: Props) {
           className="flex flex-row items-center justify-center rounded-full"
           onPress={handlePlanWorkspace}
         >
-          <Text className="mr-2">{t.workspaces.create.goToPlan}</Text>
+          <Text className="mr-2">{t.goToPlan}</Text>
           <ChevronRight color="#11181C" size={18} />
         </Button>
       </SafeAreaView>
