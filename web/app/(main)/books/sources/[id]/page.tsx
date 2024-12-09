@@ -39,7 +39,7 @@ export default async function BookSources({
       <form className="fixed bottom-0 left-0 right-0 mt-auto bg-gradient-to-b from-[#f9f9f90f] to-[#f9f9f9] py-10 text-center dark:from-[#04061200] dark:to-[#040612E6]">
         <Button className="mx-auto rounded-full" size="lg" asChild>
           <Link href={`/books/${params.id}`}>
-            {t.books.createBookButton} <ChevronRight size={18} />
+            {t.createBookButton} <ChevronRight size={18} />
           </Link>
         </Button>
       </form>

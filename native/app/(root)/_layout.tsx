@@ -30,14 +30,11 @@ export default function RootLayout() {
           options={({ route }) => ({
             presentation: "modal",
             headerTitle:
-              (route.params as CalendarRouteParams)?.title ||
-              t.calendar.newEvent,
+              (route.params as CalendarRouteParams)?.title || t.newEvent,
             gestureEnabled: true,
             headerLeft: () => (
               <TouchableOpacity onPress={() => router.back()}>
-                <Text className="text-primary">
-                  {t.calendar.navigation.close}
-                </Text>
+                <Text className="text-primary">{t.close}</Text>
               </TouchableOpacity>
             ),
           })}
@@ -46,12 +43,10 @@ export default function RootLayout() {
           name="calendar/invite"
           options={{
             presentation: "modal",
-            headerTitle: t.calendar.share.title,
+            headerTitle: t.share,
             headerLeft: () => (
               <TouchableOpacity onPress={() => router.back()}>
-                <Text className="text-primary">
-                  {t.calendar.navigation.back}
-                </Text>
+                <Text className="text-primary">{t.back}</Text>
               </TouchableOpacity>
             ),
           }}
@@ -69,9 +64,7 @@ export default function RootLayout() {
             headerTitle: "dataroom",
             headerLeft: () => (
               <TouchableOpacity onPress={() => router.back()}>
-                <Text className="text-primary">
-                  {t.calendar.navigation.close}
-                </Text>
+                <Text className="text-primary">{t.close}</Text>
               </TouchableOpacity>
             ),
           }}
@@ -84,9 +77,7 @@ export default function RootLayout() {
             headerTitle: "notes",
             headerLeft: () => (
               <TouchableOpacity onPress={() => router.back()}>
-                <Text className="text-primary">
-                  {t.calendar.navigation.close}
-                </Text>
+                <Text className="text-primary">{t.close}</Text>
               </TouchableOpacity>
             ),
           }}
@@ -99,9 +90,7 @@ export default function RootLayout() {
             headerTitle: "workspace",
             headerLeft: () => (
               <TouchableOpacity onPress={() => router.back()}>
-                <Text className="text-primary">
-                  {t.calendar.navigation.close}
-                </Text>
+                <Text className="text-primary">{t.close}</Text>
               </TouchableOpacity>
             ),
           }}

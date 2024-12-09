@@ -181,7 +181,7 @@ export function Sources({ docList, chat, user }: Props) {
                     variant="secondary"
                     className="h-6 w-7 rounded-full hover:bg-transparent hover:text-blue-500"
                   >
-                    <UserPlus2 size={16} /> invite new people
+                    <UserPlus2 size={16} /> {t.inviteNewPeople}
                   </Button>
                 </Collab>
               )}
@@ -199,7 +199,7 @@ export function Sources({ docList, chat, user }: Props) {
             {pinned?.length > 0 && (
               <>
                 <p className="text-muted-foreground mb-1 flex items-center gap-1 align-middle font-semibold text-yellow-500 md:flex">
-                  <Star size={18} /> {t.notes.pinned}
+                  <Star size={18} /> {t.pinned}
                 </p>
                 <ul className="mb-6 flex-col gap-px md:flex">
                   {pinned.map((node, index) => (

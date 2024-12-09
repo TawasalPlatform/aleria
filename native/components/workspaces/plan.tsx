@@ -138,7 +138,7 @@ export function Plan({
             className="flex-row items-center gap-1 rounded-md p-2"
           >
             <Plus size={16} className="text-foreground" />
-            <Text className="text-lg">{t.workspaces.plan.addStep}</Text>
+            <Text className="text-lg">{t.addStep}</Text>
           </TouchableOpacity>
         )}
 

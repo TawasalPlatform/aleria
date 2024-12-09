@@ -65,7 +65,7 @@ export function Collab({
 
   const handleCopyClick = () => {
     copyToClipboard(joinLink);
-    toast.success(t.notes.share.linkCopied);
+    toast.success(t.linkCopied);
   };
 
   useEffect(() => {
@@ -92,7 +92,7 @@ export function Collab({
         align="start"
         className="bg-background ring-1 ring-blue-500 md:w-[32rem]"
       >
-        <h2 className="text-lg font-semibold">{t.notes.share.title}</h2>
+        <h2 className="text-lg font-semibold">{t.title}</h2>
 
         <div className="flex items-center">
           <p className="truncate font-mono text-blue-500">
@@ -111,8 +111,8 @@ export function Collab({
               <SelectValue placeholder="Select" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="chat">{t.notes.share.canChat}</SelectItem>
-              <SelectItem value="read">{t.notes.share.readOnly}</SelectItem>
+              <SelectItem value="chat">{t.canChat}</SelectItem>
+              <SelectItem value="read">{t.readOnly}</SelectItem>
             </SelectContent>
           </Select>
           <Button
@@ -145,7 +145,7 @@ export function Collab({
                   <p className="text-muted-foreground text-sm">{owner.email}</p>
                 </div>
               </div>
-              <p className="text-sm font-semibold">{t.notes.share.owner}</p>
+              <p className="text-sm font-semibold">{t.owner}</p>
             </div>
             {users.map(({ user, userId, role }) => (
               <div
@@ -178,12 +178,8 @@ export function Collab({
                     <SelectValue placeholder="Select" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="chat">
-                      {t.notes.share.canChat}
-                    </SelectItem>
-                    <SelectItem value="read">
-                      {t.notes.share.readOnly}
-                    </SelectItem>
+                    <SelectItem value="chat">{t.canChat}</SelectItem>
+                    <SelectItem value="read">{t.readOnly}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

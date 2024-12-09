@@ -88,7 +88,7 @@ const WorkspaceCreationFlow = () => {
                 portalHost={CUSTOM_PORTAL_HOST_NAME}
               >
                 <SelectItem value="generic" label="Create with Strategy">
-                  {t.workspaces.create.withStrategy}
+                  {t.withStrategy}
                 </SelectItem>
                 {strategies.map((strategy) => (
                   <SelectItem
@@ -104,7 +104,7 @@ const WorkspaceCreationFlow = () => {
           )}
           <Input
             className="border-0 text-center !text-4xl font-semibold"
-            placeholder={t.workspaces.create.slogan}
+            placeholder={t.slogan}
             value={prompt}
             onChangeText={setPrompt}
             multiline={true}
@@ -130,7 +130,7 @@ const WorkspaceCreationFlow = () => {
                 <ActivityIndicator color="#11181C" />
               ) : (
                 <>
-                  <Text className="mr-2">{t.workspaces.create.button}</Text>
+                  <Text className="mr-2">{t.button}</Text>
                   <ChevronRight color="#11181C" size={18} />
                 </>
               )}

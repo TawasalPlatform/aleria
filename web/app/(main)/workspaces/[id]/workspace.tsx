@@ -24,6 +24,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useTranslations } from "@/i18n/provider";
 import { SelectProvider } from "@/lib/chat/select";
 import {
   GemIcon,
@@ -50,6 +51,7 @@ export function Workspace({
   workspaces?: WorkspaceType[];
   chatList?: ChatType[];
 }) {
+  const t = useTranslations();
   const basePath = [
     {
       href: "/workspaces",
@@ -103,7 +105,7 @@ export function Workspace({
                     btn={
                       <button className="flex items-center">
                         <GemIcon size={16} className="mr-2" />
-                        save as strategy
+                        {t.saveAsStrategy}
                       </button>
                     }
                     title="Do you want to save this plan as a Strategy?"

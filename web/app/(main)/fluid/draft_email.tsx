@@ -55,7 +55,7 @@ export const draft_email = ({
               {result?.subject}
             </p>
             <p className="line-clamp-1 text-xs">
-              <span className="font-medium">{t.actions.email.to}</span>
+              <span className="font-medium">{t.to}</span>
               {result?.toEmail}
             </p>
           </div>
@@ -77,7 +77,7 @@ export const draft_email = ({
                   )
                 }
               >
-                {t.actions.email.sendButton}
+                {t.sendButton}
               </Button>
             ) : (
               <Check size={20} className="text-primary" />
@@ -95,7 +95,7 @@ export const draft_email = ({
       {error && (
         <p className="flex items-center font-semibold text-red-700">
           <ChevronRight size={20} />
-          {t.format(t.actions.email.error, { error: error?.message })}
+          {t.format(t.error, { error: error?.message })}
         </p>
       )}
     </div>

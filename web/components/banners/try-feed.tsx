@@ -8,87 +8,83 @@ export function TryFeedBanner() {
   return (
     <section className="-ms-2 mb-6 rounded-sm px-3 py-2">
       <h1 className="mb-2 text-2xl font-semibold">
-        {t.format(t.notes.tryFeed.title, {
+        {t.format(t.tryFeedTitle, {
           link: (
             <Link href="/feed" className="text-primary">
-              {t.notes.tryFeed.titleLink}
+              {t.title}
             </Link>
           ),
         })}
       </h1>
       <div className="grid grid-cols-2 text-xs">
         <ul className="flex flex-col gap-2">
-          <p className="text-muted-foreground font-semibold">
-            {t.notes.tryFeed.feed}
-          </p>
+          <p className="text-muted-foreground font-semibold">{t.feed}</p>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.justChat}
+            {t.justChat}
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.searchOnline}
+            {t.searchOnline}
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.fluidInterfaceForAllActions}
+            {t.fluidInterfaceForAllActions}
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.generateImageVideo}
+            {t.generateImageVideo}
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.retrieveFromDataroom}
+            {t.retrieveFromDataroom}
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.calendarManagement}
+            {t.calendarManagement}
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.tablesViewerAndEditor}
+            {t.tablesViewerAndEditor}
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.richAndInteractiveCharts}
+            {t.richAndInteractiveCharts}
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.eventsFromAllAleria}
+            {t.eventsFromAllAleria}
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.unifiedFeedForAllApps}
+            {t.unifiedFeedForAllApps}
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.learnsCaresAboutYou}
+            {t.learnsCaresAboutYou}
           </li>
         </ul>
         <ul className="flex flex-col gap-2">
-          <p className="text-muted-foreground font-semibold">
-            {t.notes.tryFeed.notes}
-          </p>
+          <p className="text-muted-foreground font-semibold">{t.notes}</p>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.justChat}
+            {t.justChat}
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.searchOnline}
+            {t.searchOnline}
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.fluidInterfaceOnlyForSearch}
+            {t.fluidInterfaceOnlyForSearch}
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.generateImage}
+            {t.generateImage}
           </li>
           <li className="flex items-center gap-1 align-middle">
             <Check size={14} className="text-primary" />
-            {t.notes.tryFeed.pinnedNotes}
+            {t.pinnedNotes}
           </li>
         </ul>
       </div>

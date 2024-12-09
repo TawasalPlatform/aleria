@@ -51,7 +51,7 @@ const DraftEmail = ({
               {result?.subject}
             </Text>
             <Text className="line-clamp-1 text-xs">
-              <Text className="text-xs font-medium">{t.actions.email.to}</Text>
+              <Text className="text-xs font-medium">{t.to}</Text>
               {result?.toEmail}
             </Text>
           </View>
@@ -73,7 +73,7 @@ const DraftEmail = ({
                 //   )
                 // }
               >
-                <Text>{t.actions.email.sendButton}</Text>
+                <Text>{t.sendButton}</Text>
               </Button>
             ) : (
               <Check size={20} className="text-primary" />
@@ -89,7 +89,7 @@ const DraftEmail = ({
       {error && (
         <Text className="flex items-center font-semibold text-red-700">
           <ChevronRight size={20} />
-          {t.format(t.actions.email.error, { error: error?.message })}
+          {t.format(t.error, { error: error?.message })}
         </Text>
       )}
     </View>

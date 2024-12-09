@@ -13,6 +13,7 @@ import { Alert } from "@/components/chat/alert";
 import { Button } from "@/components/ui/button";
 import { Copy, GemIcon, Link, Trash2, Undo2 } from "lucide-react";
 
+import { useTranslations } from "@/i18n/provider";
 import { copyToClipboard } from "@/lib/utils";
 import { type Workspace } from "@/types/common";
 import { Step, User } from "@aleria/db";
@@ -25,6 +26,7 @@ export default function WorkspaceResult({
   workspace: Workspace & { steps: Step[] };
   user: User;
 }) {
+  const t = useTranslations();
   return (
     <main className="flex flex-col px-4 pb-12 pt-20 md:container md:flex-row md:gap-10">
       <section className="mb-10 flex basis-2/3 flex-col items-center gap-2 overflow-x-auto">
@@ -82,7 +84,7 @@ export default function WorkspaceResult({
             btn={
               <Button className="mb-2 w-full gap-1" variant="outline">
                 <GemIcon size={16} />
-                save as strategy
+                {t.saveAsStrategy}
               </Button>
             }
             title="save this plan as a Strategy?"

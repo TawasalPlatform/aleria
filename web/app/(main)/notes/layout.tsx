@@ -13,7 +13,7 @@ export default async function ChatsLayout({ children }: PropsWithChildren) {
 
   return (
     <main className="flex grow flex-col md:container md:h-full md:flex-row md:gap-10 md:px-5">
-      <div className="bg-background sticky top-10 overflow-y-auto md:sticky md:h-[calc(100vh-40px)] md:basis-1/4">
+      <div className="bg-background sticky top-10 overflow-y-auto md:h-[calc(100vh-40px)] md:shrink-0 md:grow md:basis-1/4">
         <Sidebar user={user} chats={chats} />
       </div>
       {children}

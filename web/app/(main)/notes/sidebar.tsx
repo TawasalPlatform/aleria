@@ -139,7 +139,7 @@ function Item({
 
             {isShared && (
               <Badge className="visible ml-1 font-normal" variant="outline">
-                {t.notes.share.shared}
+                {t.shared}
               </Badge>
             )}
           </div>
@@ -166,14 +166,26 @@ export default function Sidebar({
   const pinned = chats.filter(({ isPinned }) => !!isPinned);
 
   return (
-    <div className={cn(pathname.split("/").length > 2 && "hidden md:block")}>
-      <div className="flex items-center justify-between align-middle">
-        <HeaderTitle paths={[{ title: "notes", href: "/notes" }]} />
+    <div
+      className={cn(
+        pathname.split("/").length > 2 && "hidden shrink-0 grow pr-4 md:block",
+      )}
+    >
+      <div className="bg-background sticky mb-4 flex items-center justify-between px-4 align-middle md:top-0 md:px-0">
+        <HeaderTitle
+          paths={[
+            {
+              title: "notes",
+              href: "/notes",
+              className: "inline-block",
+            },
+          ]}
+        />
 
         <Button
           variant="ghost-primary"
           size="sm"
-          onClick={() => createNewChat(t.notes.newNote)}
+          onClick={() => createNewChat(t.newNote)}
           className="px-0"
         >
           <Plus size={18} className="sensitive-icon mr-1" /> add
@@ -188,7 +200,7 @@ export default function Sidebar({
               hidden && "hidden",
             )}
           >
-            <Star size={18} /> {t.notes.pinned}
+            <Star size={18} /> {t.pinned}
           </p>
           <ul
             className={cn(

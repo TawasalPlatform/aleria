@@ -25,7 +25,6 @@ import { useTranslations } from "@/i18n/provider";
 import { SelectContext } from "@/lib/chat/select";
 import { useModel } from "@/lib/model-context";
 import { useSocket } from "@/lib/socket/client";
-import { format } from "date-fns";
 import Link from "next/link";
 import {
   Dispatch,
@@ -154,9 +153,9 @@ export function UserMessage({
     forwardedFromChatId === "feed" ? "/feed" : `/chats/${forwardedFromChatId}`;
 
   return (
-    <div className={cn(!isCollab && "ml-auto")}>
+    <div className={cn(!isCollab && "ms-auto")}>
       {isCollab && (
-        <p className="mb-1 rounded-full pl-1 text-xs text-blue-500">
+        <p className="mb-1 rounded-full ps-1 text-xs text-blue-500">
           {user?.email.split("@")[0]}
         </p>
       )}
@@ -181,7 +180,7 @@ export function UserMessage({
               sideOffset={4}
             >
               <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
-                {format(timestamp, "dd MMM, HH:mm")}
+                {t.formatDate(timestamp, "dd MMM, HH:mm")}
               </DropdownMenuLabel>
 
               <DropdownMenuSeparator />
@@ -189,25 +188,25 @@ export function UserMessage({
                 onClick={() => navigator.clipboard.writeText(content || "")}
               >
                 <Copy size={14} className="me-2" />
-                {t.chat.context.copyText}
+                {t.copyText}
               </DropdownMenuItem>
               {rights !== "read" && (
                 <>
                   <DropdownMenuItem onClick={() => setEditing(true)}>
                     <Pencil size={14} className="me-2" />
-                    {t.chat.context.edit}
+                    {t.edit}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => remove()}
                     className="text-red-500 hover:text-red-500 focus:text-red-500"
                   >
                     <Trash size={14} className="me-2" />
-                    {t.chat.context.delete}
+                    {t.delete}
                   </DropdownMenuItem>
 
                   <DropdownMenuItem onClick={() => onSelect(id)}>
                     <CheckCircle2 size={14} className="me-2" />
-                    {t.chat.context.select}
+                    {t.select}
                   </DropdownMenuItem>
                 </>
               )}
@@ -230,7 +229,7 @@ export function UserMessage({
             id={id}
             className={cn(
               "user-message bg-primary dark:prose-invert text-primary-foreground flex w-max max-w-[90vw] flex-col items-center justify-center overflow-x-auto whitespace-pre-wrap rounded-3xl px-3 py-2 md:max-w-[655px]",
-              !isCollab && "ml-auto",
+              !isCollab && "ms-auto",
               isCollab && "bg-blue-400 text-blue-900",
               isSelected && "ds-selected ds-hover",
             )}
@@ -240,7 +239,7 @@ export function UserMessage({
                 href={forwardOriginLink}
                 className={cn(
                   "mb-1 block text-xs",
-                  isCollab && "items-start pl-1 pr-0 text-left",
+                  isCollab && "items-start pe-0 ps-1 text-left",
                 )}
               >
                 forwarded from /{forwardOrigin}
@@ -253,7 +252,7 @@ export function UserMessage({
       </div>
 
       {editing && (
-        <div className="flex gap-2 pl-2">
+        <div className="flex gap-2 ps-2">
           <Button
             onClick={handleSaveEdit}
             size="icon"

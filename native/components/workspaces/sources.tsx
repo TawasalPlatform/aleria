@@ -19,9 +19,7 @@ export default function Sources({ sources }: { sources: StrippedDoc[] }) {
         <Accordion type="single" collapsible>
           <View className="border-none">
             <TouchableOpacity className="flex-row items-center pr-3">
-              <Text className="mb-1 text-xl font-medium">
-                {t.workspaces.sources.sources}
-              </Text>
+              <Text className="mb-1 text-xl font-medium">{t.sources}</Text>
             </TouchableOpacity>
             <View>
               {transformToHierarchy(

@@ -34,14 +34,14 @@ export default async function CreateWorkspace() {
           {availableWorkspaces.length > 0 && (
             <Select name="strategyId">
               <SelectTrigger className="text-muted-foreground w-auto max-w-96 gap-1 border-none text-left focus:shadow-none focus:ring-0">
-                <SelectValue placeholder={t.workspaces.create.withStrategy} />
+                <SelectValue placeholder={t.withStrategy} />
               </SelectTrigger>
               <SelectContent className="bg-background" align="center">
                 <SelectItem
                   value="generic"
                   className="focus:bg-muted/50 focus:text-accent-foreground"
                 >
-                  {t.workspaces.create.withStrategy}
+                  {t.withStrategy}
                 </SelectItem>
                 {availableWorkspaces.map((workspace) => (
                   <SelectItem
@@ -62,12 +62,12 @@ export default async function CreateWorkspace() {
             autoFocus
             rows={1}
             rowLimit={20}
-            placeholder={t.workspaces.create.slogan}
+            placeholder={t.slogan}
           />
         </div>
         <footer className="sticky bottom-0 left-0 right-0 mt-auto flex flex-col items-center justify-center gap-4 pb-16 pt-4">
           <SubmitButton size="lg" className="rounded-full">
-            {t.workspaces.create.button} <ChevronRight size={18} />
+            {t.button} <ChevronRight size={18} />
           </SubmitButton>
         </footer>
       </section>

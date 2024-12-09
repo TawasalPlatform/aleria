@@ -20,12 +20,12 @@ export default async function CreateBook() {
             autoFocus
             rows={1}
             rowLimit={20}
-            placeholder={t.books.createTitle}
+            placeholder={t.createTitle}
           />
         </div>
         <footer className="sticky bottom-0 left-0 right-0 mt-auto flex flex-col items-center justify-center gap-4 pb-16 pt-4">
           <SubmitButton size="lg" className="rounded-full">
-            {t.books.createButton}
+            {t.createButton}
             <ChevronRight size={18} />
           </SubmitButton>
         </footer>

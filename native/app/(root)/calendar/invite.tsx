@@ -82,8 +82,8 @@ export default function InviteModal() {
   const { joinLink, displayLink } = getLinks(chat.inviteToken!);
 
   const roleOptions: RoleOption[] = [
-    { value: "chat", label: t.notes.share.canChat },
-    { value: "read", label: t.notes.share.readOnly },
+    { value: "chat", label: t.canChat },
+    { value: "read", label: t.readOnly },
   ];
 
   return (
@@ -157,9 +157,7 @@ export default function InviteModal() {
                   </Text>
                 </View>
               </View>
-              <Text className="text-sm font-semibold">
-                {t.notes.share.owner}
-              </Text>
+              <Text className="text-sm font-semibold">{t.owner}</Text>
             </View>
             {users?.map(({ user, userId, role }) => (
               <View

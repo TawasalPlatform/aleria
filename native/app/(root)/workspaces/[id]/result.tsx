@@ -91,9 +91,7 @@ export default function WorkspaceResult({ initialWorkspace, onRevert }: Props) {
             className="flex-1 flex-row items-center justify-center gap-2 py-3"
           >
             <Link2 size={18} color="#052e16" />
-            <Text className="text-primary-foreground">
-              {t.workspaces.result.copyPublicLink}
-            </Text>
+            <Text className="text-primary-foreground">{t.copyPublicLink}</Text>
           </Button>
 
           <Button
@@ -102,9 +100,7 @@ export default function WorkspaceResult({ initialWorkspace, onRevert }: Props) {
             variant="outline"
           >
             <Copy size={18} className="text-foreground" />
-            <Text className="text-foreground">
-              {t.workspaces.result.copyResult}
-            </Text>
+            <Text className="text-foreground">{t.copyResult}</Text>
           </Button>
 
           <Button
@@ -113,9 +109,7 @@ export default function WorkspaceResult({ initialWorkspace, onRevert }: Props) {
             variant="outline"
           >
             <Undo2 size={16} className="text-foreground" />
-            <Text className="text-foreground">
-              {t.workspaces.result.revert}
-            </Text>
+            <Text className="text-foreground">{t.revert}</Text>
           </Button>
 
           <Button
@@ -124,9 +118,7 @@ export default function WorkspaceResult({ initialWorkspace, onRevert }: Props) {
             variant="outline"
           >
             <GemIcon size={16} className="text-foreground" />
-            <Text className="text-foreground">
-              {t.workspaces.result.saveAsStrategy}
-            </Text>
+            <Text className="text-foreground">{t.saveAsStrategy}</Text>
           </Button>
 
           <Button
@@ -135,9 +127,7 @@ export default function WorkspaceResult({ initialWorkspace, onRevert }: Props) {
             variant="outline"
           >
             <Trash2 size={16} className="text-foreground" />
-            <Text className="text-foreground">
-              {t.workspaces.result.delete}
-            </Text>
+            <Text className="text-foreground">{t.delete}</Text>
           </Button>
         </View>
       </SafeAreaView>

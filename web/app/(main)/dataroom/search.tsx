@@ -33,7 +33,7 @@ export default function Search({
           debouncedHandleSearch(e.target.value);
         }}
         defaultValue={searchParams.get("search")?.toString()}
-        placeholder={placeholder ?? t.dataroom.search}
+        placeholder={placeholder ?? t.search}
         className="rounded-xl border-none bg-transparent text-base focus-visible:ring-0 focus-visible:ring-offset-0"
         {...inputProps}
       />

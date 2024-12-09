@@ -96,10 +96,10 @@ export const CustomActionList = (props: ActionMenuRenderProps) => {
             </div>
             <div className="me-3; ms-1.5 flex-auto text-start">
               <div className="overflow-hidden whitespace-nowrap font-medium">
-                {t.books.editor.generate}
+                {t.generate}
               </div>
               <div className="text-foreground mt-0.5 flex items-center overflow-hidden whitespace-nowrap text-xs">
-                {t.books.editor.generateContentWithAleria}
+                {t.generateContentWithAleria}
               </div>
             </div>
           </button>
@@ -107,7 +107,7 @@ export const CustomActionList = (props: ActionMenuRenderProps) => {
         {groups.texts.length > 0 && (
           <div className="mt-1.5 py-1.5">
             <div className="text-foreground mb-2 flex px-3.5 text-start text-xs font-medium">
-              {t.books.editor.textNodes}
+              {t.textNodes}
             </div>
             {groups.texts.map((item) => {
               return (
@@ -122,11 +122,10 @@ export const CustomActionList = (props: ActionMenuRenderProps) => {
                   </div>
                   <div className="me-3; ms-1.5 flex-auto text-start">
                     <div className="overflow-hidden whitespace-nowrap font-medium">
-                      {t.books.editor[item.type as CommandType]?.title ??
-                        item.title}
+                      {t[`${item.type as CommandType}Title`] ?? item.title}
                     </div>
                     <div className="text-foreground mt-0.5 flex items-center overflow-hidden whitespace-nowrap text-xs">
-                      {t.books.editor[item.type as CommandType]?.description ??
+                      {t[`${item.type as CommandType}Description`] ??
                         item.description}
                     </div>
                   </div>
@@ -138,7 +137,7 @@ export const CustomActionList = (props: ActionMenuRenderProps) => {
         {groups.media.length > 0 && (
           <div className="mt-1.5 py-1.5">
             <div className="text-foreground px-3.5; mb-2 flex text-start text-xs font-medium">
-              {t.books.editor.media}
+              {t.media}
             </div>
 
             {groups.media.map((item) => {
@@ -154,11 +153,10 @@ export const CustomActionList = (props: ActionMenuRenderProps) => {
                   </div>
                   <div className="me-3; ms-1.5 min-w-0 flex-auto text-start">
                     <div className="overflow-hidden whitespace-nowrap font-medium">
-                      {t.books.editor[item.type as CommandType]?.title ??
-                        item.title}
+                      {t[`${item.type as CommandType}Title`] ?? item.title}
                     </div>
-                    <div className="text-foreground mt-0.5 flex items-center overflow-hidden whitespace-nowrap text-xs">
-                      {t.books.editor[item.type as CommandType]?.description ??
+                    <div className="text-foreground mt0.5 flex items-center overflow-hidden whitespace-nowrap text-xs">
+                      {t[`${item.type as CommandType}Description`] ??
                         item.description}
                     </div>
                   </div>
@@ -175,7 +173,7 @@ export const CustomActionList = (props: ActionMenuRenderProps) => {
           >
             <div className="me-3 ms-1.5 min-w-0 flex-auto text-start">
               <div className="overflow-hidden whitespace-nowrap font-medium">
-                {t.books.editor.notFound}
+                {t.notFound}
               </div>
             </div>
           </button>

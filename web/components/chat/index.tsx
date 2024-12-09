@@ -14,6 +14,7 @@ import { AiMessage } from "@/components/chat/ai-message";
 import { SelectPanel } from "@/components/chat/select-panel";
 import { ThMessage } from "@/components/chat/th-message";
 import { UserMessage } from "@/components/chat/user-message";
+import { useTranslations } from "@/i18n/provider";
 import { SelectContext } from "@/lib/chat/select";
 import { cn } from "@/lib/utils";
 import { Chat as ChatType } from "@aleria/db";
@@ -36,6 +37,7 @@ export function Chat({
   feed,
   children,
 }: PropsWithChildren<Props>) {
+  const t = useTranslations();
   const { messages, setMessages, setStreaming, isStreaming, stop } = useChat({
     initialMessages,
     chatId: chat?.id,
@@ -60,7 +62,9 @@ export function Chat({
                 return (
                   <Fragment key={date + i}>
                     <p className="text-muted-foreground/50 bg-muted/30 mt-4 flex max-w-[655px] select-none items-center self-center rounded-lg px-4 py-1 text-sm">
-                      {date}
+                      {date === "today"
+                        ? t.today
+                        : t.formatDate(date, "ddd, MMM d")}
                     </p>
                     {messages.map((message) => {
                       const { content, id, role, user } = message;

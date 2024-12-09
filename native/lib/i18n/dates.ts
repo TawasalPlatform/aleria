@@ -3,10 +3,10 @@ import {
   formatDistanceToNowStrict as fnsFormatDistanceToNowStrict,
   FormatDistanceToNowStrictOptions,
 } from "date-fns";
-import { enUS as en, Locale } from "date-fns/locale";
+import { ar, enUS as en, Locale } from "date-fns/locale";
 import { UserLanguage } from ".";
 
-const dateLocales: Record<UserLanguage, Locale> = { en };
+const dateLocales: Record<UserLanguage, Locale> = { en, ar };
 
 export const formatDate = (
   date: string | Date,

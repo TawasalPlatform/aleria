@@ -263,7 +263,7 @@ export const Editor = ({
         autoFocus
         width={1200}
         value={blocks}
-        placeholder={t.books.editor.commandsPlaceholder}
+        placeholder={t.commandsPlaceholder}
         className={styles.yoopta}
       />
     </div>

@@ -16,11 +16,7 @@ export function groupMessages(messages: ExtendedMessage[]) {
         return "today";
       }
 
-      return messageDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        weekday: "long",
-      });
+      return messageDate.toISOString();
     } else {
       return "today";
     }
