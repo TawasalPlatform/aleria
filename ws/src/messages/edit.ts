@@ -36,7 +36,6 @@ export const onMessageEdited =
         teamId,
         role: "user",
         model,
-        id: messageId,
         socket,
         chatKind,
       });

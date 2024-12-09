@@ -73,7 +73,7 @@ export const retrieve = createAction<Params, Result>({
     "Use this function if user asks anything about contents in files or documents, this is function of search in them",
 
   schema: {
-    query: "query, just plain query for search",
+    query: "(required) query, just plain query for search",
     fileName: "(optional) name of file if you want to narrow search into",
   },
 
