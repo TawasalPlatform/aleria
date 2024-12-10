@@ -64,7 +64,7 @@ export function Chat({
                     <p className="text-muted-foreground/50 bg-muted/30 mt-4 flex max-w-[655px] select-none items-center self-center rounded-lg px-4 py-1 text-sm">
                       {date === "today"
                         ? t.today
-                        : t.formatDate(date, "ddd, MMM d")}
+                        : t.formatDate(date, "EEEE, MMM d")}
                     </p>
                     {messages.map((message) => {
                       const { content, id, role, user } = message;
