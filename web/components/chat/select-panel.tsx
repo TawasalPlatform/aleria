@@ -87,7 +87,9 @@ export const SelectPanel = ({ user, chat, messages }: Props) => {
         />
       </div>
       <p className="text-muted-foreground basis-1/3 text-center text-sm">
-        {ids.length > 0 && <>{t.format(t.selected, { count: ids.length })}</>}
+        {ids.length > 0 && (
+          <>{t.format(t.selectedCount, { count: ids.length })}</>
+        )}
       </p>
       <div className="flex basis-1/3 items-center justify-end gap-px">
         <Button
