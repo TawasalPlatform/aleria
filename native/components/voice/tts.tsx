@@ -70,6 +70,10 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
             const float32Array = new Float32Array(event.data);
             const wav = float32ToWav(float32Array);
             const path = await saveWavToFile(wav);
+            await Audio.setAudioModeAsync({
+              playsInSilentModeIOS: true,
+              staysActiveInBackground: true,
+            });
             const { sound } = await Audio.Sound.createAsync({ uri: path });
 
             setPromises((oldPromises) => [
