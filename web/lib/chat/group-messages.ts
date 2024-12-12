@@ -16,7 +16,7 @@ export function groupMessages(messages: ExtendedMessage[]) {
         return "today";
       }
 
-      return messageDate.toISOString();
+      return messageDate.toDateString();
     } else {
       return "today";
     }

@@ -3,15 +3,19 @@ import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { isDev, toggleEnvironment, urls } from "@/lib/env";
 import TextLogo from "@/lib/icons/TextLogo";
-import { signIn } from "@/lib/session/actions";
-import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, Pressable, View } from "react-native";
+import { Alert, Pressable, TouchableOpacity, View } from "react-native";
 
 // @ts-ignore
-import Logo from "../assets/images/aleria.svg";
+import Logo from "@/assets/images/aleria.svg";
 
-export default function SignIn() {
+export default function AuthForm(props: {
+  authAction: (email: string, password: string) => Promise<unknown>;
+  title: string;
+  actionTitle: string;
+  secondaryTitle: string;
+  secondaryAction: () => void;
+}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string>();
@@ -37,6 +41,7 @@ export default function SignIn() {
           <TextLogo height={40} width={92} />
         </View>
       </Pressable>
+      <Text className="text-center text-lg">{props.title}</Text>
       <Input
         keyboardType="email-address"
         autoCapitalize="none"
@@ -54,22 +59,22 @@ export default function SignIn() {
         onPress={async () => {
           setError(undefined);
           try {
-            const session = await signIn(email, password);
-            // Navigate after signing in. You may want to tweak this to ensure sign-in is
-            // successful before navigating.
-
-            console.log("sign-in success, redirecting to home", { session });
-            router.replace("/");
+            await props.authAction(email, password);
           } catch (e: any) {
             console.log("cant login", { e });
             setError(e.message);
           }
         }}
       >
-        <Text>sign in</Text>
+        <Text>{props.actionTitle}</Text>
       </Button>
       {error && <Text className="text-destructive py-2 text-lg">{error}</Text>}
 
+      <TouchableOpacity onPress={props.secondaryAction}>
+        <Text className="text-primary text-center text-lg">
+          {props.secondaryTitle}
+        </Text>
+      </TouchableOpacity>
       {isDev() && <Text>{JSON.stringify(urls(), null, 2)}</Text>}
     </View>
   );

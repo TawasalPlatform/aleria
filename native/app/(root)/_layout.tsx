@@ -17,7 +17,12 @@ export default function RootLayout() {
 
   if (!session) {
     console.log("redirecting to signin");
-    return <Redirect href="/sign-in" />;
+    return <Redirect href="/auth/sign-in" />;
+  }
+
+  if (session.roles.length === 0) {
+    console.log("redirecting to waitlist");
+    return <Redirect href="/auth/waitlist" />;
   }
 
   return (

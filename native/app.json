@@ -26,9 +26,9 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Analyze recordings and speak with aleria",
-        "NSCameraUsageDescription": "Analyze pictures with aleria",
-        "NSPhotoLibraryUsageDescription": "Analyze pictures with aleria"
+        "NSMicrophoneUsageDescription": "Allow microphone access to speak with aleria",
+        "NSCameraUsageDescription": "Aleria can analyze and describe your photos",
+        "NSPhotoLibraryUsageDescription": "Analyze what happens on pictures with aleria"
       }
     },
     "android": {
@@ -56,20 +56,10 @@
       ],
       "expo-router",
       "@siteed/expo-audio-stream",
-      [
-        "expo-av",
-        {
-          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone."
-        }
-      ],
+      "expo-av",
       "expo-font",
       "expo-secure-store",
-      [
-        "expo-image-picker",
-        {
-          "photosPermission": "Analyze pictures with aleria"
-        }
-      ]
+      "expo-image-picker"
     ],
     "experiments": {
       "typedRoutes": true
