@@ -45,7 +45,7 @@ export default function HomeScreen() {
           variant="secondary"
           onPress={() => {
             signOut();
-            router.replace("/sign-in");
+            router.replace("/auth/sign-in");
           }}
         >
           <Text>sign out</Text>

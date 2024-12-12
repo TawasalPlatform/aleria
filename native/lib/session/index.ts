@@ -2,7 +2,7 @@ import * as SecureStore from "expo-secure-store";
 
 import { User } from "@aleria/db";
 
-type Session = { token: string; user: User };
+type Session = { token: string; user: User; roles: string[] };
 
 export const setSession = async (session: Session | null) => {
   if (session) {

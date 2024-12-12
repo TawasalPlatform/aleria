@@ -36,7 +36,7 @@ export const auth = new Hono()
 
     const user = await getUserByEmail(email);
     if (!user) {
-      return c.json({ message: "not ound" }, 404);
+      return c.json({ message: "user not found" }, 404);
     }
 
     const passwordsMatch = compareSync(password, user.password);

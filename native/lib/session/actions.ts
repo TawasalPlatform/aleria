@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { ZodError } from "zod";
 import { setSession } from ".";
 import { api } from "../hono-client";
@@ -7,22 +8,45 @@ export const signIn = async (email: string, password: string) => {
 
   if (res.status === 200) {
     const session = await res.json();
-    console.log(session);
+    console.log("sign-in success", session);
     await setSession(session);
-    return session;
+    if (session.roles.length > 0) {
+      router.replace("/");
+    } else {
+      router.replace("/auth/waitlist");
+    }
   } else {
     const result = await res.json();
-    console.log("throwing bad results", { result: JSON.stringify(result) });
-    // @ts-ignore
-    const error = result.error;
-    if (typeof error === "string") {
-      throw new Error(error);
-    } else if ("issues" in error) {
-      const zodError = error as ZodError;
+    console.log("throwing bad results", {
+      result: JSON.stringify(result),
+    });
+    if (result.message) {
+      throw new Error(result.message);
+    } else if ("error" in result) {
+      const zodError = result.error as ZodError;
       throw new Error(zodError.issues.map((i) => i.message).join("\n"));
     }
   }
 };
+
+export const signUp = async (email: string, password: string) => {
+  const res = await api().auth.signup.$post({ json: { email, password } });
+  if (res.status === 200) {
+    await signIn(email, password);
+  } else {
+    const result = await res.json();
+    console.log("throwing bad results", {
+      result: JSON.stringify(result),
+    });
+    if (result.message) {
+      throw new Error(result.message);
+    } else if ("error" in result) {
+      const zodError = result.error as ZodError;
+      throw new Error(zodError.issues.map((i) => i.message).join("\n"));
+    }
+  }
+};
+
 export const signOut = () => {
   return setSession(null);
 };
