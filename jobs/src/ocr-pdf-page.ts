@@ -69,34 +69,43 @@ export const ocrPdfPage = client.defineJob({
       objectName: filePath,
     });
 
-    const imageId = await io.runTask(
-      `get image id`,
-      async () => {
-        return await getIdOfImageOfPdfPage(file, fileName, Number(pageNumber));
-      },
-      {
-        retry: {
-          limit: 3,
-          minTimeoutInMs: 1 * 60 * 1000,
-          maxTimeoutInMs: 5 * 60 * 1000,
-        },
-      },
-    );
-
-    if (imageId) {
-      return await io.runTask(
-        `get pdf ocr page`,
+    try {
+      const imageId = await io.runTask(
+        `get image id`,
         async () => {
-          return await pool.exec(getOcrByVL, [imageId]);
+          return await getIdOfImageOfPdfPage(
+            file,
+            fileName,
+            Number(pageNumber),
+          );
         },
         {
           retry: {
-            limit: 10,
+            limit: 3,
             minTimeoutInMs: 1 * 60 * 1000,
             maxTimeoutInMs: 5 * 60 * 1000,
           },
         },
       );
+
+      if (imageId) {
+        return await io.runTask(
+          `get pdf ocr page`,
+          async () => {
+            return await pool.exec(getOcrByVL, [imageId]);
+          },
+          {
+            retry: {
+              limit: 10,
+              minTimeoutInMs: 1 * 60 * 1000,
+              maxTimeoutInMs: 5 * 60 * 1000,
+            },
+          },
+        );
+      }
+    } catch (err) {
+      await io.logger.debug(`error using ocr for page ${pageNumber} of ${fileName}`);
+      return "";
     }
   },
 });
