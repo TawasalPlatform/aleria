@@ -62,7 +62,7 @@ export function Workspace({
   const paths = workspace?.id ? [{ title: workspace.name! }] : basePath;
 
   return (
-    <main className="flex flex-col">
+    <main className="flex grow flex-col pt-12">
       <header className="bg-background fixed left-0 right-0 top-10 z-10 flex w-full items-center justify-between px-4 align-middle md:container">
         <HeaderTitle paths={paths} />
         {user && chat.userId === user.id && (
@@ -131,8 +131,8 @@ export function Workspace({
         )}
       </header>
 
-      <div className="flex min-h-screen flex-col md:container md:h-full md:flex-row md:gap-4">
-        <section className="sticky top-14 h-max w-full shrink-0 basis-1/3 flex-col px-4 py-10 md:sticky md:top-14 md:basis-1/3 md:px-0">
+      <div className="flex grow flex-col md:container md:flex-row md:gap-4">
+        <section className="sticky top-14 h-max w-full shrink-0 basis-1/3 flex-col px-4 md:sticky md:top-14 md:basis-1/3 md:px-0">
           <Plan workspace={workspace} sources={sources} user={user} />
         </section>
         <section className="bg-background z-0 flex grow flex-col md:basis-2/3">

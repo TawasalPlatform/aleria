@@ -92,7 +92,7 @@ export function Collab({
         align="start"
         className="bg-background ring-1 ring-blue-500 md:w-[32rem]"
       >
-        <h2 className="text-lg font-semibold">{t.title}</h2>
+        <h2 className="text-lg font-semibold">{t.collabTitle}</h2>
 
         <div className="flex items-center">
           <p className="truncate font-mono text-blue-500">
