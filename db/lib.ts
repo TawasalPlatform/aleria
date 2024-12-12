@@ -16,7 +16,6 @@ const models: Record<Model, { url: string; name: string }> = {
     url: process.env.API_URL!,
     name: "aleria",
   },
-  // fix: remove this shit
   aleria_th: {
     url: `https://api.th.aleria.com`,
     name: "aleria_th",
@@ -24,6 +23,14 @@ const models: Record<Model, { url: string; name: string }> = {
   aleria_thx: {
     url: `http://87.120.213.28:8000`,
     name: "aleria_thx",
+  },
+  aleria_thxl: {
+    url: `http://87.120.213.29:8000`,
+    name: "aleria_thxl",
+  },
+  aleria_code: {
+    url: `http://87.120.213.30:8000`,
+    name: "aleria_code",
   },
 };
 
