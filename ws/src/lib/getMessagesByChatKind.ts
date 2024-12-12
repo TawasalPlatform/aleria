@@ -48,7 +48,7 @@ async function getActionsByAppOrModel({
     return await appsActionsPrompts[chatKind](chatId);
   }
 
-  if (model === "aleria_th") {
+  if (model.startsWith("aleria_th")) {
     return;
   }
 
@@ -71,7 +71,7 @@ function getUserContent({
 }
 
 function clearMessages(messages: ChatMessage[], model: Model) {
-  if (model === "aleria_th") {
+  if (model.startsWith("aleria_th")) {
     return [];
     // return messages.filter(
     //   ({ role }) => !["assistant_th", "request_reflection"].includes(role),

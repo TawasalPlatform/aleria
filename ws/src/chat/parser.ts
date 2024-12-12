@@ -19,6 +19,9 @@ const baseUrl: Record<Model, string> = {
   aleria_voice: process.env.API_URL!,
   // fix: remove this shit
   aleria_th: "https://api.th.aleria.com",
+  aleria_thx: "http://87.120.213.28:8000",
+  aleria_thxl: "http://87.120.213.29:8000",
+  aleria_code: "http://87.120.213.30:8000",
 };
 
 function getOptionsByModel(
@@ -94,13 +97,27 @@ function getOptionsByModel(
   }
 
   // fix: remove this shit // everytime we write this it ends up useful lol
-  if (model === "aleria_th") {
+  if (model.startsWith("aleria_th")) {
     return {
       ...base,
       body: JSON.stringify({
         ...base.body,
-        model: "aleria_th",
+        model,
         temperature: 0,
+        top_p: 0.8,
+        repetition_penalty: 1,
+        top_k: 20,
+      }),
+    };
+  }
+
+  if (model === "aleria_code") {
+    return {
+      ...base,
+      body: JSON.stringify({
+        ...base.body,
+        model,
+        temperature: 0.7,
         top_p: 0.8,
         repetition_penalty: 1.05,
         top_k: 20,

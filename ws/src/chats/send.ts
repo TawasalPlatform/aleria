@@ -134,7 +134,7 @@ export async function sendMessage(request: Request) {
     content: "",
     chatId,
     teamId,
-    role: model === "aleria_th" ? "assistant_th" : "assistant",
+    role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
     userId: user.id,
     model,
   };
@@ -168,7 +168,7 @@ export async function sendMessage(request: Request) {
         userId: user.id,
         token,
         acc,
-        role: model === "aleria_th" ? "assistant_th" : "assistant",
+        role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
       });
     },
 
@@ -178,7 +178,7 @@ export async function sendMessage(request: Request) {
         content: acc,
         chatId,
         teamId,
-        role: model === "aleria_th" ? "assistant_th" : "assistant",
+        role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
         userId: user.id,
         model,
       };
@@ -199,7 +199,7 @@ export async function sendMessage(request: Request) {
         content: completion,
         chatId,
         teamId,
-        role: model === "aleria_th" ? "assistant_th" : "assistant",
+        role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
         userId: user.id,
         model,
       };
@@ -209,7 +209,7 @@ export async function sendMessage(request: Request) {
       ulogger.debug("response message", { message });
       emit("message_stream-finish", message);
 
-      if (model === "aleria_th") {
+      if (model.startsWith("aleria_th")) {
         try {
           const summaryId = nanoid();
 
@@ -220,7 +220,7 @@ export async function sendMessage(request: Request) {
             teamId,
             role: "assistant",
             userId: user.id,
-            model: "aleria_th",
+            model: model,
             timestamp: addMilliseconds(
               parseISO(message.timestamp),
               1,
@@ -236,17 +236,17 @@ export async function sendMessage(request: Request) {
               messages: [
                 { role: "assistant", content: completion },
                 {
-                  role: "user",
+                  role: "system",
                   content:
-                    "extract final specific answer. if it is correct, provide answers, if not – continue thinking. make sure to save all artifacts such as code or tables. wrap latex into $$ syntax.",
+                    "extract final specific answer. if here is statement and if it is correct, provide extracted, if not – continue thinking. make sure to save all artifacts such as code or tables. wrap latex into $$ syntax.",
                 },
               ],
-              max_tokens: 30000,
+              max_tokens: 8192,
               stream: true,
             },
             chatId,
             userId: user.id,
-            model: "aleria_th",
+            model,
             onStart: async (controller) => {
               emit("message_stream-started", { chatId, id: summaryId });
               if (socket) {
@@ -263,7 +263,9 @@ export async function sendMessage(request: Request) {
                 userId: user.id,
                 token,
                 acc,
-                role: model === "aleria_th" ? "assistant_th" : "assistant",
+                role: model.startsWith("aleria_th")
+                  ? "assistant_th"
+                  : "assistant",
               });
             },
 
@@ -273,7 +275,9 @@ export async function sendMessage(request: Request) {
                 content: acc,
                 chatId,
                 teamId,
-                role: model === "aleria_th" ? "assistant_th" : "assistant",
+                role: model.startsWith("aleria_th")
+                  ? "assistant_th"
+                  : "assistant",
                 userId: user.id,
                 model,
               };
