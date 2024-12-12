@@ -93,17 +93,17 @@ function getOptionsByModel(
     };
   }
 
-  // fix: remove this shit
+  // fix: remove this shit // everytime we write this it ends up useful lol
   if (model === "aleria_th") {
     return {
       ...base,
       body: JSON.stringify({
         ...base.body,
         model: "aleria_th",
-        temperature: 0.7,
+        temperature: 0,
         top_p: 0.8,
         repetition_penalty: 1.05,
-        max_tokens: 8192,
+        top_k: 20,
       }),
     };
   }
