@@ -19,6 +19,7 @@ const baseUrl: Record<Model, string> = {
   aleria_voice: process.env.API_URL!,
   // fix: remove this shit
   aleria_th: "https://api.th.aleria.com",
+  aleria_thx: "http://87.120.213.28:8000",
 };
 
 function getOptionsByModel(
@@ -100,7 +101,21 @@ function getOptionsByModel(
       body: JSON.stringify({
         ...base.body,
         model: "aleria_th",
-        temperature: 0.7,
+        temperature: 0,
+        top_p: 0.8,
+        repetition_penalty: 1.05,
+        max_tokens: 8192,
+      }),
+    };
+  }
+
+  if (model === "aleria_thx") {
+    return {
+      ...base,
+      body: JSON.stringify({
+        ...base.body,
+        model: "aleria_thx",
+        temperature: 0,
         top_p: 0.8,
         repetition_penalty: 1.05,
         max_tokens: 8192,

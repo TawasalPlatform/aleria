@@ -21,6 +21,10 @@ const models: Record<Model, { url: string; name: string }> = {
     url: `https://api.th.aleria.com`,
     name: "aleria_th",
   },
+  aleria_thx: {
+    url: `http://87.120.213.28:8000`,
+    name: "aleria_thx",
+  },
 };
 
 interface Message {

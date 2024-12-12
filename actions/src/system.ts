@@ -99,8 +99,8 @@ export function getSystemPrompt(model?: Model) {
   const separator = "\n\n";
 
   // fix: remove this shit
-  if (model === "aleria_th") {
-    return [rules, aleria, th].join(separator);
+  if (model?.startsWith("aleria_th")) {
+    return [aleria, th].join(separator);
   }
 
   if (model === "aleria_voice") {

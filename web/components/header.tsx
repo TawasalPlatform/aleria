@@ -72,6 +72,7 @@ const models: Partial<Record<Model, string>> = {
   llama: "aleria big (experimental)",
   // fix: remove this shit
   aleria_th: "aleria th (experimental)",
+  aleria_thx: "aleria thx (not aligned)",
 };
 
 const UserMenu = ({ user }: { user: UserWithRoles }) => {
@@ -92,8 +93,11 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
           {model === "llama" && (
             <BadgeAlert size={16} className="me-1 text-blue-500" />
           )}
-          {model.startsWith("aleria_t") && (
+          {model === "aleria_th" && (
             <BadgeAlert size={16} className="me-1 text-pink-400" />
+          )}
+          {model === "aleria_thx" && (
+            <BadgeAlert size={16} className="me-1 text-red-500" />
           )}
           <User2 className="md:hidden" size={18} />
           <span className="hidden md:inline-block">
@@ -149,8 +153,11 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
                 {model === "llama" && (
                   <BadgeAlert size={16} className="me-1 text-blue-500" />
                 )}
-                {model.startsWith("aleria_t") && (
+                {model === "aleria_th" && (
                   <BadgeAlert size={16} className="me-1 text-pink-400" />
+                )}
+                {model === "aleria_thx" && (
+                  <BadgeAlert size={16} className="me-1 text-red-500" />
                 )}
                 {models[model]}
               </MenubarSubTrigger>
@@ -185,6 +192,13 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
                 >
                   <BadgeAlert size={16} className="me-1 text-pink-400" />
                   {models.aleria_th}
+                </MenubarItem>
+                <MenubarItem
+                  onClick={() => setModel("aleria_thx")}
+                  className={cn(model === "aleria_thx" && "text-red-500")}
+                >
+                  <BadgeAlert size={16} className="me-1 text-red-500" />
+                  {models.aleria_thx}
                 </MenubarItem>
               </MenubarSubContent>
             </MenubarSub>
