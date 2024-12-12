@@ -78,6 +78,8 @@ const SpeechToTextProvider: FC<PropsWithChildren> = ({ children }) => {
         const response = await getTranscript(uri);
         const { result } = await response?.json();
 
+        console.log("Transcribe with wisper", result);
+
         if (typeof result === "string" && result) {
           setRecognizedText(result || "");
 
@@ -112,6 +114,7 @@ const SpeechToTextProvider: FC<PropsWithChildren> = ({ children }) => {
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: true,
         playsInSilentModeIOS: true,
+        staysActiveInBackground: true,
       });
 
       console.log("Starting recording..");
@@ -151,7 +154,9 @@ const SpeechToTextProvider: FC<PropsWithChildren> = ({ children }) => {
       allowsRecordingIOS: false,
     });
     const uri = recording?.getURI();
-    console.log("Recording stopped and stored at", uri);
+    console.log(
+      `Recording stopped and stored at ${uri}. sending to transcription`,
+    );
 
     await transcribeWithWhisper(uri as string, chatId);
     setRecording(undefined);
