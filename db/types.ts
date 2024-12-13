@@ -121,6 +121,9 @@ export type Model =
   | "llama"
   | "qwen2_5"
   | "aleria_th"
+  | "aleria_thx"
+  | "aleria_thxl"
+  | "aleria_code"
   | "aleria_voice";
 
 export type ExtendedMessage = Message & {

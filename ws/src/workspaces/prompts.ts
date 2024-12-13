@@ -287,7 +287,7 @@ export const getExecuteSystemPrompt = async (
     META_PROMPT2:
     be detailed in your output and follow all of conventions and rules.
     take a deep breath and think loudly step by step.
-    This is the context of the plan you are currently executing: name: ${workspace.name} steps: ${workspace.steps.map(getStep)}.
+    This is the context of the plan you are currently executing: ${workspace.name} with steps: ${workspace.steps.map(getStep)}.
     </rules>
 
     User asks you to do this: ${workspace.prompt}

@@ -70,8 +70,11 @@ const models: Partial<Record<Model, string>> = {
   aleria: "aleria",
   qwen2_5: "aleria medium",
   llama: "aleria big (experimental)",
+  aleria_code: "aleria code (experimental)",
   // fix: remove this shit
   aleria_th: "aleria th (experimental)",
+  aleria_thx: "aleria thx (not aligned)",
+  aleria_thxl: "aleria thxl (not aligned)",
 };
 
 const UserMenu = ({ user }: { user: UserWithRoles }) => {
@@ -92,8 +95,11 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
           {model === "llama" && (
             <BadgeAlert size={16} className="me-1 text-blue-500" />
           )}
-          {model.startsWith("aleria_t") && (
+          {model === "aleria_th" && (
             <BadgeAlert size={16} className="me-1 text-pink-400" />
+          )}
+          {model.startsWith("aleria_thx") && (
+            <BadgeAlert size={16} className="me-1 text-red-500" />
           )}
           <User2 className="md:hidden" size={18} />
           <span className="hidden md:inline-block">
@@ -143,14 +149,20 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
                 {model === "aleria" && (
                   <BadgeCheck size={16} className="text-primary me-1" />
                 )}
+                {model === "aleria_code" && (
+                  <BadgeCheck size={16} className="me-1 text-orange-500" />
+                )}
                 {model === "qwen2_5" && (
                   <BadgeCheck size={16} className="me-1 text-green-700" />
                 )}
                 {model === "llama" && (
                   <BadgeAlert size={16} className="me-1 text-blue-500" />
                 )}
-                {model.startsWith("aleria_t") && (
+                {model === "aleria_th" && (
                   <BadgeAlert size={16} className="me-1 text-pink-400" />
+                )}
+                {model.startsWith("aleria_thx") && (
+                  <BadgeAlert size={16} className="me-1 text-red-500" />
                 )}
                 {models[model]}
               </MenubarSubTrigger>
@@ -162,6 +174,7 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
                   <BadgeCheck size={16} className="text-primary me-1" />
                   {models.aleria}
                 </MenubarItem>
+
                 <MenubarItem
                   onClick={() => setModel("qwen2_5")}
                   className={cn(model === "qwen2_5" && "text-green-700")}
@@ -177,6 +190,14 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
                   {models.llama}
                 </MenubarItem>
 
+                <MenubarItem
+                  onClick={() => setModel("aleria_code")}
+                  className={cn(model === "aleria_code" && "text-orange-500")}
+                >
+                  <BadgeAlert size={16} className="me-1 text-orange-500" />
+                  {models.aleria_code}
+                </MenubarItem>
+
                 <MenubarSeparator />
 
                 <MenubarItem
@@ -185,6 +206,20 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
                 >
                   <BadgeAlert size={16} className="me-1 text-pink-400" />
                   {models.aleria_th}
+                </MenubarItem>
+                <MenubarItem
+                  onClick={() => setModel("aleria_thx")}
+                  className={cn(model === "aleria_thx" && "text-red-500")}
+                >
+                  <BadgeAlert size={16} className="me-1 text-red-500" />
+                  {models.aleria_thx}
+                </MenubarItem>
+                <MenubarItem
+                  onClick={() => setModel("aleria_thxl")}
+                  className={cn(model === "aleria_thxl" && "text-red-500")}
+                >
+                  <BadgeAlert size={16} className="me-1 text-red-500" />
+                  {models.aleria_thxl}
                 </MenubarItem>
               </MenubarSubContent>
             </MenubarSub>

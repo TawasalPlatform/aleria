@@ -68,6 +68,7 @@ export function ThMessage({
   setStreaming,
   timestamp: initialTimestamp,
   streamEndedAt: initialStreamEnd,
+  model,
 }: ExtendedMessage & {
   messages: ExtendedMessage[];
   setStreaming: Dispatch<SetStateAction<boolean>>;
