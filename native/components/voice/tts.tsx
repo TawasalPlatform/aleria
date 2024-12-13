@@ -70,6 +70,7 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
             const float32Array = new Float32Array(event.data);
             const wav = float32ToWav(float32Array);
             const path = await saveWavToFile(wav);
+
             await Audio.setAudioModeAsync({
               playsInSilentModeIOS: true,
               staysActiveInBackground: true,
@@ -120,7 +121,7 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
           queuedSound &&
           queuedSound?.sound
         ) {
-          await queuedSound?.sound?.unloadAsync();
+          await queuedSound.sound.unloadAsync();
         }
         if (queuedSound && queuedSound?.sound) {
           const status = await queuedSound?.sound?.getStatusAsync();
@@ -153,6 +154,13 @@ const TextToSpeechProvider: FC<PropsWithChildren> = ({ children }) => {
       isCancelled = true;
     };
   }, [promises, current, socket, shouldStop, interrupted]);
+
+  useEffect(() => {
+    if (shouldStop) {
+      setPromises([]);
+      setCurrent(0);
+    }
+  }, [shouldStop]);
 
   return (
     <TextToSpeechContext.Provider
