@@ -73,8 +73,8 @@ const models: Partial<Record<Model, string>> = {
   aleria_code: "aleria code (experimental)",
   // fix: remove this shit
   aleria_th: "aleria th (experimental)",
-  aleria_thx: "aleria thx (not aligned)",
-  aleria_thxl: "aleria thxl (not aligned)",
+  aleria_thx: "aleria thx (experimental)",
+  aleria_thxl: "aleria thxl (experimental)",
 };
 
 const UserMenu = ({ user }: { user: UserWithRoles }) => {
@@ -214,13 +214,13 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
                   <BadgeAlert size={16} className="me-1 text-red-500" />
                   {models.aleria_thx}
                 </MenubarItem>
-                <MenubarItem
+                {/* <MenubarItem
                   onClick={() => setModel("aleria_thxl")}
                   className={cn(model === "aleria_thxl" && "text-red-500")}
                 >
                   <BadgeAlert size={16} className="me-1 text-red-500" />
                   {models.aleria_thxl}
-                </MenubarItem>
+                </MenubarItem> */}
               </MenubarSubContent>
             </MenubarSub>
             <MenubarSeparator />
