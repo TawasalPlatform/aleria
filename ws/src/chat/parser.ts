@@ -1,5 +1,5 @@
 // don't touch
-import { extractChinese, type Model } from "@aleria/db";
+import { extractChinese, models, type Model } from "@aleria/db";
 import { wsLogger } from "@aleria/ws/src/logger";
 
 const logger = wsLogger();
@@ -10,18 +10,6 @@ type Body = {
   messages: { role: string; content: string | null }[];
   stream: boolean;
   max_tokens: number;
-};
-
-const baseUrl: Record<Model, string> = {
-  aleria: process.env.API_URL!,
-  qwen2_5: `https://api.r.aleria.com`,
-  llama: `https://api.w.aleria.com`,
-  aleria_voice: process.env.API_URL!,
-  // fix: remove this shit
-  aleria_th: "https://api.th.aleria.com",
-  aleria_thx: "http://87.120.213.28:8000",
-  aleria_thxl: "http://87.120.213.29:8000",
-  aleria_code: "http://87.120.213.30:8000",
 };
 
 function getOptionsByModel(
@@ -121,6 +109,7 @@ function getOptionsByModel(
         top_p: 0.8,
         repetition_penalty: 1.05,
         top_k: 20,
+        max_tokens: 8192,
       }),
     };
   }
@@ -153,7 +142,7 @@ export async function get({
   onToken?: (token: string, acc: string) => void;
   onAbort?: (acc: string) => void;
 }) {
-  const url = `${baseUrl[model] || process.env.API_URL!}/v1/chat/completions`;
+  const url = `${models[model].url || process.env.API_URL!}/v1/chat/completions`;
   let acc = "";
 
   try {

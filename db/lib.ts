@@ -2,7 +2,7 @@
 
 import { Model } from "./types";
 
-const models: Record<Model, { url: string; name: string }> = {
+export const models: Record<Model, { url: string; name: string }> = {
   aleria: { url: process.env.API_URL!, name: "aleria" },
   qwen2_5: {
     url: `https://api.r.aleria.com`,
@@ -25,11 +25,11 @@ const models: Record<Model, { url: string; name: string }> = {
     name: "aleria_thx",
   },
   aleria_thxl: {
-    url: `http://87.120.213.29:8000`,
+    url: "http://87.120.213.29:8000",
     name: "aleria_thxl",
   },
   aleria_code: {
-    url: `http://87.120.213.30:8000`,
+    url: "http://87.120.213.30:8000",
     name: "aleria_code",
   },
 };
