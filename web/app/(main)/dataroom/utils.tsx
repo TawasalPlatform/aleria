@@ -1,8 +1,18 @@
 import { type StrippedDoc } from "@aleria/db";
-import { parseableExtensions } from "@aleria/jobs/src/lib/parseable-extensions";
 import { BlobReader, BlobWriter, ZipReader, type Entry } from "@zip.js/zip.js";
 import flatten from "lodash/flatten";
 import path from "path";
+
+const parseableExtensions = [
+  ".pptx",
+  ".pdf",
+  ".docx",
+  ".doc",
+  ".txt",
+  ".html",
+  ".json",
+  ".msg",
+];
 
 export interface DocNode {
   doc: StrippedDoc;
