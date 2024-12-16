@@ -41,6 +41,9 @@ app.get("/", (c) => {
 app.route("/", routes);
 
 app.notFound((c) => {
+  if (c.req.path.startsWith("/api")) {
+    return c.json({ message: "not found" }, 404);
+  }
   return c.text("not found", 404);
 });
 

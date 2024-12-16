@@ -26,7 +26,7 @@ export default function Waitlist() {
           expect email with invitation in few days
         </Text>
         <SubmitButton
-          formAction={() => {
+          action={() => {
             signOut();
             router.replace("/auth/sign-in");
           }}

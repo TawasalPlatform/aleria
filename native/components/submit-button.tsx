@@ -7,8 +7,8 @@ import { useCallback, useState } from "react";
 export function SubmitButton({
   children,
   ...props
-}: ButtonProps & { formAction: () => Promise<unknown> }) {
-  const { action, pending } = useFormStatus(props.formAction);
+}: ButtonProps & { action: () => Promise<unknown> | void }) {
+  const { action, pending } = useActionStatus(props.action);
 
   return (
     <Button
@@ -17,22 +17,26 @@ export function SubmitButton({
       onPress={action}
       {...props}
     >
-      {pending ? <Loader2 className="animate-spin" /> : children}
+      {pending ? (
+        <Loader2 className="text-foreground animate-spin" />
+      ) : (
+        children
+      )}
     </Button>
   );
 }
 
-function useFormStatus(formAction: () => Promise<unknown>) {
+function useActionStatus(action: () => Promise<unknown> | void) {
   const [pending, setPending] = useState(false);
 
-  const action = useCallback(async () => {
+  const wrappedAction = useCallback(async () => {
     setPending(true);
-    await formAction();
+    await action();
     setPending(false);
-  }, [formAction]);
+  }, [action]);
 
   return {
-    action,
+    action: wrappedAction,
     pending,
   };
 }

@@ -1,6 +1,6 @@
 import { updateUserSettings } from "@/app/users/actions";
 import { HeaderTitle } from "@/components/header-title";
-import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import { getEnvironment, urls } from "@/lib/env";
 import { ChevronRight } from "@/lib/icons";
@@ -9,13 +9,20 @@ import { signOut } from "@/lib/session/actions";
 import { useSettings } from "@/lib/settings-provider";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { router } from "expo-router";
-import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { ReactNode, useState } from "react";
+import {
+  Alert,
+  Appearance,
+  Pressable,
+  TouchableOpacity,
+  View,
+  useColorScheme as useRNColorScheme,
+} from "react-native";
 import DeviceInfo from "react-native-device-info";
 
 export default function HomeScreen() {
   const session = getSession();
-  const { toggleColorScheme } = useColorScheme();
+  const { colorScheme, toggleColorScheme } = useColorScheme();
   const { settings, setSettings, voiceType, setVoiceType } = useSettings();
   const [debugCounter, setDebugCounter] = useState(0);
 
@@ -32,7 +39,7 @@ export default function HomeScreen() {
 
   return (
     <View className="flex h-full flex-col px-3">
-      <View className="mb-10 flex flex-row justify-between gap-2">
+      <View className="my-10 flex flex-row justify-between gap-2">
         <Pressable
           onPress={() => {
             setDebugCounter((c) => c + 1);
@@ -40,63 +47,108 @@ export default function HomeScreen() {
         >
           <HeaderTitle paths={[{ title: session?.user?.email ?? "Hello!" }]} />
         </Pressable>
-        <Button
-          size="sm"
-          variant="secondary"
-          onPress={() => {
-            signOut();
-            router.replace("/auth/sign-in");
-          }}
-        >
-          <Text>sign out</Text>
-        </Button>
       </View>
 
       <View className="flex gap-4">
-        {/* <Link
-          href="/settings/change-password"
-          className="text-foreground text-2xl font-semibold"
-        >
-          change password <ChevronRight />
-        </Link>
-        <Link
-          href="/settings/devices"
-          className="text-foreground text-2xl font-semibold"
-        >
-          devices <ChevronRight />
-        </Link> */}
-        <Text
-          className="text-2xl font-semibold"
-          onPress={() => toggleColorScheme()}
-        >
-          toggle theme <ChevronRight />
-        </Text>
+        <SettingsTitle title="voice" />
+        <SettingsItem
+          title="active"
+          value={
+            <Switch
+              checked={settings?.voiceActivated ?? true}
+              onCheckedChange={(v) => toggleVoice(v)}
+            />
+          }
+        />
 
-        <Text
-          className="text-2xl font-semibold"
-          onPress={() => toggleVoice(!settings?.voiceActivated)}
-        >
-          {settings?.voiceActivated ? "voice enabled" : "voice disabled"}
-          <ChevronRight />
-        </Text>
+        {settings?.voiceActivated && (
+          <SettingsItem
+            onClick={() => {
+              setVoiceType(voiceType === "male" ? "female" : "male");
+            }}
+            title="type"
+            value={voiceType}
+          />
+        )}
+        <SettingsTitle title="appearance" />
+        <SettingsItem
+          onClick={() => toggleColorScheme()}
+          title="theme"
+          value={colorScheme}
+        />
 
-        <Text
-          className="text-2xl font-semibold"
-          onPress={() => {
-            setVoiceType(voiceType === "male" ? "female" : "male");
+        <SettingsTitle title="account" />
+
+        <SettingsItem
+          title="logout"
+          value={<ChevronRight className="text-foreground" />}
+          onClick={() => {
+            Alert.alert("Logout", "Are you sure you want to logout?", [
+              {
+                text: "Cancel",
+                style: "cancel",
+              },
+              {
+                text: "Logout",
+                onPress: () => {
+                  signOut();
+                  router.replace("/auth/sign-in");
+                },
+              },
+            ]);
           }}
-        >
-          {`voice ${voiceType}`}
-          <ChevronRight />
-        </Text>
+        />
+
+        <SettingsItem
+          title="delete account"
+          value={<ChevronRight className="text-foreground" />}
+          onClick={() => router.navigate("/settings/delete-account")}
+        />
+
         {debugCounter > 5 && <DebugInfo />}
       </View>
     </View>
   );
 }
+
+const SettingsTitle = (props: { title: string }) => {
+  return <Text className="mt-2 text-2xl font-semibold">{props.title}</Text>;
+};
+
+const SettingsItem = (props: {
+  title: string;
+  value: ReactNode;
+  onClick?: () => void;
+}) => {
+  return (
+    <TouchableOpacity onPress={props.onClick}>
+      <View className="flex-row items-center justify-between">
+        <Text className="text-lg font-semibold" onPress={props.onClick}>
+          {props.title}
+        </Text>
+        <View className="flex-row items-center">
+          {typeof props.value === "string" ? (
+            <>
+              <Text className="text-lg">{props.value}</Text>
+              <ChevronRight className="text-foreground" />
+            </>
+          ) : (
+            props.value
+          )}
+        </View>
+      </View>
+      <View className="bg-red h-1 w-5" />
+    </TouchableOpacity>
+  );
+};
+
 const DebugInfo = () => {
   return (
     <>
+      <Text className="text-xl">Theme</Text>
+      <Text>nativewind: {useColorScheme().colorScheme}</Text>
+      <Text>appearance: {Appearance.getColorScheme()}</Text>
+      <Text>useColorScheme: {useRNColorScheme()}</Text>
       <Text>
         Environment: {getEnvironment()}
         {"\n\n"}

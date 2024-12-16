@@ -100,6 +100,13 @@ export default function RootLayout() {
             ),
           }}
         />
+        <Stack.Screen
+          name="settings/delete-account"
+          options={{
+            presentation: "modal",
+            headerShown: false,
+          }}
+        />
       </Stack>
     </DragndropContextProvider>
   );

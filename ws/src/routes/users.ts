@@ -1,4 +1,9 @@
-import { getUserSettings, updateUserSettings, UserSettings } from "@aleria/db";
+import {
+  deleteAccount,
+  getUserSettings,
+  updateUserSettings,
+  UserSettings,
+} from "@aleria/db";
 import { apiLogger } from "@aleria/ws/src/logger";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
@@ -34,4 +39,11 @@ export const users = new Hono()
         settings: res,
       });
     },
-  );
+  )
+  .post("/delete-account", async (c) => {
+    const user = c.var.user;
+
+    await deleteAccount(user.id);
+
+    return c.json({ message: "account deleted" }, 200);
+  });

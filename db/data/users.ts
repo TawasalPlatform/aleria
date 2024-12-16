@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { nanoid } from "nanoid";
 import { db, users, UserSettings, userSettings, usersToRoles } from "..";
 
 export function getUserByEmail(email: string) {
@@ -49,4 +50,17 @@ export async function updateUserSettings(
     .returning();
 
   return updatedSettings;
+}
+
+export async function deleteAccount(userID: string) {
+  const user = await db.query.users.findFirst({
+    where: eq(users.id, userID),
+  });
+  if (user?.password === "deleted") {
+    return;
+  }
+  await db
+    .update(users)
+    .set({ email: `deleted-${nanoid(7)}-${user?.email}`, password: "deleted" })
+    .where(eq(users.id, userID));
 }

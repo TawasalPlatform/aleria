@@ -11,6 +11,8 @@ npm-debug.*
 web-build/
 
 .env
+.env.local
+.env.*.local
 
 # macOS
 .DS_Store
