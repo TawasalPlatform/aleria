@@ -26,7 +26,7 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Allow microphone access to speak with aleria",
+        "NSMicrophoneUsageDescription": "You can send voice messages to aleria and she will talk to you back",
         "NSCameraUsageDescription": "Aleria can analyze and describe your photos",
         "NSPhotoLibraryUsageDescription": "Analyze what happens on pictures with aleria"
       }
