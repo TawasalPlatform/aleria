@@ -5,7 +5,7 @@ import {
   generateSessionToken,
 } from "@aleria/ws/src/routes/auth/session";
 import { getToken } from "@auth/core/jwt";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 const JWT_SECRET = process.env.AUTH_SECRET!; // Ensure this matches the secret used in Next-Auth
@@ -64,6 +64,7 @@ export async function GET(request: NextRequest) {
     setSessionTokenCookie(token, expiresAt);
 
     const cookieStore = cookies();
+    const [hostname] = headers().get("Host")!.split(":");
 
     cookieStore.set("authjs.session-token", "", {
       httpOnly: true,
@@ -71,6 +72,7 @@ export async function GET(request: NextRequest) {
       secure: process.env.NODE_ENV === "production",
       maxAge: 0,
       path: "/",
+      domain: `.${hostname}`,
     });
 
     cookieStore.set("__Secure-authjs.session-token", "", {
@@ -79,6 +81,7 @@ export async function GET(request: NextRequest) {
       secure: process.env.NODE_ENV === "production",
       maxAge: 0,
       path: "/",
+      domain: `.${hostname}`,
     });
 
     const originalUrl =

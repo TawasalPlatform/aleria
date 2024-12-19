@@ -1,8 +1,3 @@
-import { Hono } from "hono";
-import { logger } from "hono/logger";
-
-import { bearerAuth } from "hono/bearer-auth";
-
 import { User } from "@aleria/db";
 import { auth } from "@aleria/ws/src/routes/auth";
 import { validateSessionToken } from "@aleria/ws/src/routes/auth/session";
@@ -14,6 +9,10 @@ import { subscriptions } from "@aleria/ws/src/routes/subscriptions";
 import { users } from "@aleria/ws/src/routes/users";
 import { workspaces } from "@aleria/ws/src/routes/workspaces";
 import { HttpBindings } from "@hono/node-server/.";
+import { Hono } from "hono";
+import { bearerAuth } from "hono/bearer-auth";
+import { getCookie } from "hono/cookie";
+import { logger } from "hono/logger";
 
 declare module "hono" {
   interface ContextVariableMap {
@@ -54,6 +53,17 @@ const publicRoutes = new Set([
 app.use("/*", async (c, next) => {
   if (publicRoutes.has(c.req.path) || c.req.path.startsWith("/etisalat/v1")) {
     return await next();
+  }
+
+  if (c.req.header("Cookie")) {
+    const token = getCookie(c, "session");
+    if (token) {
+      const result = await validateSessionToken(token);
+      if (result.user && result.session) {
+        c.set("user", result.user);
+        return await next();
+      }
+    }
   }
 
   const bearer = bearerAuth({

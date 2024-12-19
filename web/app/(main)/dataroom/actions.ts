@@ -4,7 +4,6 @@ import "server-only";
 
 import { revalidateDataroomApp } from "@/app/(main)/notes/actions";
 import { getMe } from "@/app/actions";
-import { getPresignedUrl } from "@/app/minio";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
 import * as queries from "@aleria/db";
 import {
@@ -371,9 +370,6 @@ export async function syncDatabase(docId: string, userId: string) {
   }
 }
 
-export async function downloadFile(filePath: string | null) {
-  if (filePath) {
-    const url = await getPresignedUrl({ bucket: "docs", filePath });
-    redirect(url);
-  }
+export async function downloadFile(docId: string) {
+  redirect(`${process.env.WS_API_URL}/docs/doc/${docId}/download`);
 }

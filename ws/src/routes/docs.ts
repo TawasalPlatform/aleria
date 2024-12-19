@@ -18,7 +18,16 @@ import {
 import { apiLogger } from "@aleria/ws/src/logger";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
+import * as Minio from "minio";
 import { z } from "zod";
+
+export const minio = new Minio.Client({
+  endPoint: process.env.MINIO_ENDPOINT_URL ?? "localhost",
+  port: parseInt(process.env.MINIO_ENDPOINT_PORT!) || 9000,
+  useSSL: process.env.NODE_ENV === "development" ? false : false,
+  accessKey: process.env.MINIO_ACCESS_KEY!,
+  secretKey: process.env.MINIO_SECRET_KEY!,
+});
 
 const logger = apiLogger();
 
@@ -191,6 +200,18 @@ export const docs = new Hono()
       return c.json({ status: "ok", doc });
     },
   )
+
+  .get("/doc/:docId/download", async (c) => {
+    const user = c.var.user;
+    const { docId } = c.req.param();
+
+    const doc = await getDocById(docId);
+    if (!doc || doc.userId !== user.id)
+      return c.json({ status: "error", error: "Not Found" }, 404);
+
+    const url = await minio.presignedUrl("GET", "docs", doc.filePath);
+    return await fetch(url);
+  })
 
   .put(
     "/folder/:folderId/active",

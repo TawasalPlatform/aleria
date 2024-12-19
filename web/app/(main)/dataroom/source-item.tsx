@@ -165,7 +165,7 @@ function File({ node, chatId, userId }: Props) {
                         variant="ghost"
                         className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
                         onClick={() => {
-                          downloadFile(doc?.link);
+                          downloadFile(doc.id);
                         }}
                       >
                         <Download size={14} />
