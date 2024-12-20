@@ -371,5 +371,5 @@ export async function syncDatabase(docId: string, userId: string) {
 }
 
 export async function downloadFile(docId: string) {
-  redirect(`${process.env.WS_API_URL}/docs/doc/${docId}/download`);
+  redirect(`${process.env.NEXT_PUBLIC_WS_API_URL}/docs/doc/${docId}/download`);
 }
