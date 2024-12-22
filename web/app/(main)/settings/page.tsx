@@ -5,7 +5,7 @@ export default async function Settings() {
   const t = await translations();
   return (
     <main className="px-4 md:container">
-      <h3 className="mb-8 text-4xl font-semibold">{t.title}</h3>
+      <h3 className="mb-8 text-4xl font-semibold">{t.settings}</h3>
       <PasswordSettings />
     </main>
   );

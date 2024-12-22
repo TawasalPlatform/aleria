@@ -8,10 +8,10 @@ export function TryFeedBanner() {
   return (
     <section className="-ms-2 mb-6 rounded-sm px-3 py-2">
       <h1 className="mb-2 text-2xl font-semibold">
-        {t.format(t.tryFeedTitle, {
+        {t.format(t.tryFeed, {
           link: (
             <Link href="/feed" className="text-primary">
-              {t.title}
+              {t.tryFeedTitle}
             </Link>
           ),
         })}
