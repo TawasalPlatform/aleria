@@ -1,6 +1,5 @@
 import { updateUserSettings } from "@/app/users/actions";
 import { HeaderTitle } from "@/components/header-title";
-import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import { getEnvironment, urls } from "@/lib/env";
 import { ChevronRight } from "@/lib/icons";
@@ -51,30 +50,13 @@ export default function HomeScreen() {
 
       <View className="flex gap-4">
         <SettingsTitle title="voice" />
-        <SettingsItem
-          title="active"
-          value={
-            <Switch
-              checked={settings?.voiceActivated ?? true}
-              onCheckedChange={(v) => toggleVoice(v)}
-            />
-          }
-        />
 
-        {settings?.voiceActivated && (
-          <SettingsItem
-            onClick={() => {
-              setVoiceType(voiceType === "male" ? "female" : "male");
-            }}
-            title="type"
-            value={voiceType}
-          />
-        )}
-        <SettingsTitle title="appearance" />
         <SettingsItem
-          onClick={() => colorScheme.toggleColorScheme()}
-          title="theme"
-          value={colorScheme.setting}
+          onClick={() => {
+            setVoiceType(voiceType === "male" ? "female" : "male");
+          }}
+          title="type"
+          value={voiceType}
         />
 
         <SettingsTitle title="account" />

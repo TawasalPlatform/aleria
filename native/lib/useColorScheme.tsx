@@ -1,4 +1,5 @@
 import useStoredState from "@/hooks/useStoredState";
+import { useEffect } from "react";
 import { Appearance, useColorScheme as useNativeScheme } from "react-native";
 
 export function useColorScheme() {
@@ -7,6 +8,11 @@ export function useColorScheme() {
   >("colorScheme", "system");
 
   const nativeScheme = useNativeScheme();
+
+  useEffect(() => {
+    // resetting to system by default, since user might have changed it in the past
+    Appearance.setColorScheme(null);
+  }, []);
 
   return {
     setting: settingValue,
