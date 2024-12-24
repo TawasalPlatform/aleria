@@ -1,4 +1,4 @@
-import { FlatList, SafeAreaView, ScrollView, View } from "react-native";
+import { FlatList, SafeAreaView, View } from "react-native";
 
 // import Search from "@/app/(main)/dataroom/search";
 // import { Collab } from "@/components/collab";
@@ -129,7 +129,7 @@ function DocList({
             )} */}
         </View>
       </View>
-      <View className="w-full pb-4">
+      <View className="w-full flex-1 pb-4">
         <View className="bg-background top-0 z-10">
           <View className="mb-2 flex flex-col gap-2">
             <AddLink folder={chatDoc} onIngestUrls={onIngestUrls} />
@@ -251,21 +251,19 @@ export default function HomeScreen() {
     <SafeAreaView className="bg-background flex-1">
       <GestureHandlerRootView style={{ flex: 1 }}>
         <DragndropContextProvider>
-          <ScrollView className="flex-1">
-            <DocList
-              docList={docs}
-              onCreateFolder={handleCreateFolder}
-              user={session?.user}
-              onDeleteDoc={handleDeleteDoc}
-              onIngestUrls={handleIngestUrls}
-              onRenameDoc={handleRenameDoc}
-              onMoveDoc={handleMoveDoc}
-              onMoveFolder={handleMoveFolder}
-              onCreateDatabase={handleCreateDatabase}
-              onRefreshDatabase={handleRefreshDatabase}
-            />
-            <Drag />
-          </ScrollView>
+          <DocList
+            docList={docs}
+            onCreateFolder={handleCreateFolder}
+            user={session?.user}
+            onDeleteDoc={handleDeleteDoc}
+            onIngestUrls={handleIngestUrls}
+            onRenameDoc={handleRenameDoc}
+            onMoveDoc={handleMoveDoc}
+            onMoveFolder={handleMoveFolder}
+            onCreateDatabase={handleCreateDatabase}
+            onRefreshDatabase={handleRefreshDatabase}
+          />
+          <Drag />
         </DragndropContextProvider>
       </GestureHandlerRootView>
     </SafeAreaView>
