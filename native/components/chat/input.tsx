@@ -1,11 +1,10 @@
-import { ChevronRight, Image as ImageIcon, Mic, MicOff, X } from "@/lib/icons";
+import { ChevronRight, Image as ImageIcon, X } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { useSocket } from "@/socket/client";
 import { useHeaderHeight } from "@react-navigation/elements";
 import * as FileSystem from "expo-file-system";
-import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
-import { RefObject, useContext, useState } from "react";
+import { RefObject, useState } from "react";
 import {
   Image,
   KeyboardAvoidingView,
@@ -16,8 +15,6 @@ import {
   View,
 } from "react-native";
 import { Button } from "../ui/button";
-import { SpeechToTextContext } from "../voice";
-import { useTextToSpeech } from "../voice/tts";
 
 export const ChatInput = ({
   chatId,
@@ -53,11 +50,6 @@ export const ChatInput = ({
   const { socket } = useSocket();
   const [inputValue, setInputValue] = useState("");
   const [isFocused, setIsFocused] = useState(false);
-
-  const { startRecording, recording, stopRecording } =
-    useContext(SpeechToTextContext);
-
-  const { interrupted, setStop } = useTextToSpeech();
 
   const handleSend = async (value: string) => {
     if (!inputValue.trim() && images.length === 0) return;
@@ -95,20 +87,6 @@ export const ChatInput = ({
 
   const [height, setHeight] = useState(36);
 
-  const handleStartRecording = () => {
-    setStop(true);
-    interrupted.current = true;
-    startRecording();
-    Haptics.impactAsync();
-  };
-
-  const handleStopRecording = () => {
-    setStop(false);
-    interrupted.current = false;
-    stopRecording();
-    Haptics.notificationAsync();
-  };
-
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -137,7 +115,6 @@ export const ChatInput = ({
       <View
         className={cn(
           "border-input w-full flex-row items-end rounded-3xl border bg-transparent p-1.5",
-          recording && "items-center",
           isFocused && "border-primary",
           height < 40 && "rounded-full",
         )}
@@ -160,12 +137,10 @@ export const ChatInput = ({
             textAlignVertical="center"
             returnKeyType="send"
             blurOnSubmit={false}
-            placeholder={
-              recording ? "listening.." : "what do you want to share with me?"
-            }
+            placeholder="what do you want to share with me?"
             className={cn(
-              "placeholder:text-foreground text-foreground mb-1 w-auto flex-1 bg-transparent text-xl",
-              recording && "font-semibold",
+              "placeholder:text-muted-foreground/60 text-foreground w-auto flex-1 bg-transparent text-xl",
+              inputValue ? "mb-1" : "mb-1.5",
             )}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
@@ -178,27 +153,13 @@ export const ChatInput = ({
             }}
           />
 
-          {inputValue.length > 0 || images.length > 0 ? (
-            <Button
-              size="icon"
-              onPress={() => handleSend(inputValue)}
-              className="h-12 w-12 rounded-full"
-            >
-              <ChevronRight stroke="#000" size={20} />
-            </Button>
-          ) : (
-            <Button
-              size="icon"
-              className="h-12 w-12 rounded-full"
-              onPress={recording ? handleStopRecording : handleStartRecording}
-            >
-              {recording ? (
-                <MicOff className="text-slate-900" size={20} />
-              ) : (
-                <Mic className="text-slate-900" size={20} />
-              )}
-            </Button>
-          )}
+          <Button
+            size="icon"
+            onPress={() => handleSend(inputValue)}
+            className="h-12 w-12 rounded-full"
+          >
+            <ChevronRight stroke="#000" size={20} />
+          </Button>
         </View>
       </View>
     </KeyboardAvoidingView>
