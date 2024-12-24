@@ -10,7 +10,7 @@ import { useColorScheme } from "@/lib/useColorScheme";
 import { SocketProvider } from "@/socket/client";
 import { Theme, ThemeProvider } from "@react-navigation/native";
 import { PortalHost } from "@rn-primitives/portal";
-import { Slot, SplashScreen } from "expo-router";
+import { Slot } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as React from "react";
 import "react-native-reanimated";
@@ -26,9 +26,6 @@ const DARK_THEME: Theme = {
   dark: true,
   colors: NAV_THEME.dark,
 };
-
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
 
 export default function Root() {
   const { isDarkColorScheme } = useColorScheme();
