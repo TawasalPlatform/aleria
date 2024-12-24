@@ -1,12 +1,28 @@
-import { useColorScheme as useNativewindColorScheme } from "nativewind";
+import useStoredState from "@/hooks/useStoredState";
+import { Appearance, useColorScheme as useNativeScheme } from "react-native";
 
 export function useColorScheme() {
-  const { colorScheme, setColorScheme, toggleColorScheme } =
-    useNativewindColorScheme();
+  const [settingValue, setSetting] = useStoredState<
+    "light" | "dark" | "system"
+  >("colorScheme", "system");
+
+  const nativeScheme = useNativeScheme();
+
   return {
-    colorScheme: colorScheme ?? "dark",
-    isDarkColorScheme: colorScheme === "dark",
-    setColorScheme,
-    toggleColorScheme,
+    setting: settingValue,
+    colorScheme: nativeScheme ?? "dark",
+    isDarkColorScheme: nativeScheme === "dark",
+    toggleColorScheme: () => {
+      if (settingValue === "system") {
+        setSetting("light");
+        Appearance.setColorScheme("light");
+      } else if (settingValue === "light") {
+        setSetting("dark");
+        Appearance.setColorScheme("dark");
+      } else {
+        setSetting("system");
+        Appearance.setColorScheme(null);
+      }
+    },
   };
 }

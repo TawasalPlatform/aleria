@@ -9,7 +9,7 @@ import { signOut } from "@/lib/session/actions";
 import { useSettings } from "@/lib/settings-provider";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { router } from "expo-router";
-import { ReactNode, useState } from "react";
+import React, { ReactNode, useState } from "react";
 import {
   Alert,
   Appearance,
@@ -22,7 +22,7 @@ import DeviceInfo from "react-native-device-info";
 
 export default function HomeScreen() {
   const session = getSession();
-  const { colorScheme, toggleColorScheme } = useColorScheme();
+  const colorScheme = useColorScheme();
   const { settings, setSettings, voiceType, setVoiceType } = useSettings();
   const [debugCounter, setDebugCounter] = useState(0);
 
@@ -72,9 +72,9 @@ export default function HomeScreen() {
         )}
         <SettingsTitle title="appearance" />
         <SettingsItem
-          onClick={() => toggleColorScheme()}
+          onClick={() => colorScheme.toggleColorScheme()}
           title="theme"
-          value={colorScheme}
+          value={colorScheme.setting}
         />
 
         <SettingsTitle title="account" />
@@ -143,10 +143,12 @@ const SettingsItem = (props: {
 };
 
 const DebugInfo = () => {
+  const scheme = useColorScheme();
   return (
     <>
       <Text className="text-xl">Theme</Text>
-      <Text>nativewind: {useColorScheme().colorScheme}</Text>
+      <Text>appearance: {scheme.colorScheme}</Text>
+      <Text>setting: {scheme.setting}</Text>
       <Text>appearance: {Appearance.getColorScheme()}</Text>
       <Text>useColorScheme: {useRNColorScheme()}</Text>
       <Text>

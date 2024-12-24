@@ -8,7 +8,6 @@ import { urls } from "@/lib/env";
 import { UserSettingsProvider } from "@/lib/settings-provider";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { SocketProvider } from "@/socket/client";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Theme, ThemeProvider } from "@react-navigation/native";
 import { PortalHost } from "@rn-primitives/portal";
 import { Slot, SplashScreen } from "expo-router";
@@ -32,36 +31,7 @@ const DARK_THEME: Theme = {
 SplashScreen.preventAutoHideAsync();
 
 export default function Root() {
-  const { colorScheme, setColorScheme, isDarkColorScheme } = useColorScheme();
-  const [isColorSchemeLoaded, setIsColorSchemeLoaded] = React.useState(false);
-
-  React.useEffect(() => {
-    (async () => {
-      const theme = await AsyncStorage.getItem("theme");
-
-      if (!theme) {
-        AsyncStorage.setItem("theme", colorScheme);
-        setIsColorSchemeLoaded(true);
-        return;
-      }
-      const colorTheme = theme === "dark" ? "dark" : "light";
-
-      if (colorTheme !== colorScheme) {
-        setColorScheme(colorTheme);
-
-        setIsColorSchemeLoaded(true);
-        return;
-      }
-
-      setIsColorSchemeLoaded(true);
-    })().finally(() => {
-      SplashScreen.hideAsync();
-    });
-  }, []);
-
-  if (!isColorSchemeLoaded) {
-    return null;
-  }
+  const { isDarkColorScheme } = useColorScheme();
 
   return (
     <SafeAreaProvider>
