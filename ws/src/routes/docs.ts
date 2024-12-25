@@ -210,7 +210,17 @@ export const docs = new Hono()
       return c.json({ status: "error", error: "Not Found" }, 404);
 
     const url = await minio.presignedUrl("GET", "docs", doc.filePath);
-    return await fetch(url);
+    const response = await fetch(url);
+    if (!response.ok)
+      return c.json({ status: "error", error: "Failed to fetch file" }, 500);
+
+    c.header("Content-Disposition", `attachment; filename="${doc.name}"`);
+    c.header(
+      "Content-Type",
+      response.headers.get("Content-Type") || "application/octet-stream",
+    );
+
+    return c.body(response.body, 200);
   })
 
   .put(

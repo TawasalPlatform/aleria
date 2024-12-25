@@ -21,7 +21,6 @@ import { deleteObjectByName, getObjectByName } from "@aleria/upload/src/minio";
 import { and, count, desc, eq, like, ne } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 export async function ingestUrls(formData: FormData) {
   const urls = formData.getAll("urls") as string[];
@@ -368,8 +367,4 @@ export async function syncDatabase(docId: string, userId: string) {
   } catch (err) {
     console.log("error refreshing database");
   }
-}
-
-export async function downloadFile(docId: string) {
-  redirect(`${process.env.NEXT_PUBLIC_WS_API_URL}/docs/doc/${docId}/download`);
 }

@@ -1,7 +1,6 @@
 import {
   createNewFolder,
   deleteDocument,
-  downloadFile,
   editDocumentName,
   moveDirectory,
   moveDocument,
@@ -160,16 +159,12 @@ function File({ node, chatId, userId }: Props) {
                     </Button>
 
                     {doc.userId === userId && doc.kind === "file" && (
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                        onClick={() => {
-                          downloadFile(doc.id);
-                        }}
+                      <Link
+                        href={`${process.env.NEXT_PUBLIC_WS_API_URL}/docs/doc/${doc.id}/download`}
+                        className="hover:text-primary flex h-6 w-7 items-center justify-center rounded-full hover:bg-transparent"
                       >
                         <Download size={14} />
-                      </Button>
+                      </Link>
                     )}
 
                     <Alert
