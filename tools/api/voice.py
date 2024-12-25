@@ -120,7 +120,7 @@ async def listen(file: UploadFile):
 compute_type = "float16"  # change to "int8" if low on GPU mem (may reduce accuracy)
 device = "cuda"
 model = whisperx.load_model(
-    "large-v3",
+    "large-v3-turbo",
     device,
     compute_type=compute_type,
 )
