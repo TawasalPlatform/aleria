@@ -7,16 +7,10 @@ import { getSession } from "@/lib/session";
 import { signOut } from "@/lib/session/actions";
 import { useSettings } from "@/lib/settings-provider";
 import { useColorScheme } from "@/lib/useColorScheme";
+import { cn } from "@/lib/utils";
 import { router } from "expo-router";
 import React, { ReactNode, useState } from "react";
-import {
-  Alert,
-  Appearance,
-  Pressable,
-  TouchableOpacity,
-  View,
-  useColorScheme as useRNColorScheme,
-} from "react-native";
+import { Alert, Pressable, TouchableOpacity, View } from "react-native";
 import DeviceInfo from "react-native-device-info";
 
 export default function HomeScreen() {
@@ -85,8 +79,9 @@ export default function HomeScreen() {
           title="delete account"
           value={<ChevronRight className="text-foreground" />}
           onClick={() => router.navigate("/settings/delete-account")}
+          titleClassName="text-destructive"
         />
-
+        <Version />
         {debugCounter > 5 && <DebugInfo />}
       </View>
     </View>
@@ -100,12 +95,16 @@ const SettingsTitle = (props: { title: string }) => {
 const SettingsItem = (props: {
   title: string;
   value: ReactNode;
+  titleClassName?: string;
   onClick?: () => void;
 }) => {
   return (
     <TouchableOpacity onPress={props.onClick}>
       <View className="flex-row items-center justify-between">
-        <Text className="text-lg font-semibold" onPress={props.onClick}>
+        <Text
+          className={cn("text-lg font-semibold", props.titleClassName)}
+          onPress={props.onClick}
+        >
           {props.title}
         </Text>
         <View className="flex-row items-center">
@@ -124,22 +123,21 @@ const SettingsItem = (props: {
   );
 };
 
+const Version = () => {
+  return (
+    <Text className="text-muted-foreground text-center text-sm">
+      {DeviceInfo.getVersion()} ({DeviceInfo.getBuildNumber()})
+    </Text>
+  );
+};
+
 const DebugInfo = () => {
   const scheme = useColorScheme();
   return (
     <>
-      <Text className="text-xl">Theme</Text>
-      <Text>appearance: {scheme.colorScheme}</Text>
-      <Text>setting: {scheme.setting}</Text>
-      <Text>appearance: {Appearance.getColorScheme()}</Text>
-      <Text>useColorScheme: {useRNColorScheme()}</Text>
       <Text>
         Environment: {getEnvironment()}
         {"\n\n"}
-        Version: {DeviceInfo.getVersion()}
-        {"\n"}
-        Build Number: {DeviceInfo.getBuildNumber()}
-        {"\n"}
         Installer: {DeviceInfo.getInstallerPackageNameSync()}
         {"\n\n"}
         www: {urls().www}
