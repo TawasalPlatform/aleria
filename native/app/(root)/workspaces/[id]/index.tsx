@@ -80,7 +80,7 @@ function Menu({
   );
 }
 
-export default function HomeScreen() {
+export default function WorkspaceScreen() {
   const { id } = useLocalSearchParams() as { id: string };
   const [workspace, setWorkspace] = useState<
     (WorkspaceType & { steps: Step[] }[]) | any

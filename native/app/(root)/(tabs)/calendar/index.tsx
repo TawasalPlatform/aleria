@@ -23,11 +23,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import {
-  Gesture,
-  GestureDetector,
-  GestureHandlerRootView,
-} from "react-native-gesture-handler";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   runOnJS,
   useAnimatedStyle,
@@ -441,14 +437,12 @@ export default function HomePage() {
   };
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <View className="flex-1">
-        <Calendar
-          events={events}
-          onCreateEvent={handleCreateEvent}
-          onUpdateEvent={handleUpdateEvent}
-        />
-      </View>
-    </GestureHandlerRootView>
+    <View className="flex-1">
+      <Calendar
+        events={events}
+        onCreateEvent={handleCreateEvent}
+        onUpdateEvent={handleUpdateEvent}
+      />
+    </View>
   );
 }

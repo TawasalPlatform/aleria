@@ -1,13 +1,18 @@
 import { ChevronRight } from "@/lib/icons";
 import { PortalHost } from "@rn-primitives/portal";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FullWindowOverlay } from "react-native-screens";
 
 import { createWorkspace, getStrategies } from "@/app/workspaces/actions";
+import { Toolbar } from "@/components/toolbar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -16,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Text } from "@/components/ui/text";
+import { Textarea } from "@/components/ui/textarea";
 import { useTranslations } from "@/lib/i18n/provider";
 import { getSession } from "@/lib/session";
 import { WorkspaceStrategy } from "@aleria/db";
@@ -31,7 +37,6 @@ const WorkspaceCreationFlow = () => {
 
   const [pending, setPending] = useState(false);
   const [prompt, setPrompt] = useState("");
-  const [height, setHeight] = useState(70);
   const [strategies, setStrategies] = useState<WorkspaceStrategy[]>([]);
   const [selectedStrategy, setSelectedStrategy] = useState<
     { value: string; label: string } | undefined
@@ -69,9 +74,13 @@ const WorkspaceCreationFlow = () => {
 
   return (
     <SafeAreaView className="h-full" edges={["bottom"]}>
+      <Toolbar title={t.createWorkspace} className="px-3" />
       <View className="flex-1">
-        <View className="flex h-full flex-col items-center justify-center gap-2 pb-8">
-          {/* <Text>sosi hui</Text> */}
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          keyboardVerticalOffset={0}
+          className="flex h-full flex-col items-center justify-center gap-2 pb-8"
+        >
           {strategies.length > 0 && (
             <Select
               value={selectedStrategy}
@@ -102,24 +111,16 @@ const WorkspaceCreationFlow = () => {
               </SelectContent>
             </Select>
           )}
-          <Input
+          <Textarea
             className="border-0 text-center !text-4xl font-semibold"
             placeholder={t.slogan}
             value={prompt}
             onChangeText={setPrompt}
             multiline={true}
-            textAlignVertical="top"
-            onContentSizeChange={(event) => {
-              setHeight(event.nativeEvent.contentSize.height);
-            }}
-            //fix multiline start to jump if smaller
-            style={{
-              minHeight: 70,
-              height: Math.max(70, height),
-            }}
+            numberOfLines={2}
           />
 
-          <View className="pb-16">
+          <View>
             <Button
               size="lg"
               className="flex flex-row items-center justify-center rounded-full"
@@ -136,7 +137,7 @@ const WorkspaceCreationFlow = () => {
               )}
             </Button>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </View>
       <FullWindowOverlay>
         <PortalHost name={CUSTOM_PORTAL_HOST_NAME} />

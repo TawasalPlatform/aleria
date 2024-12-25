@@ -27,7 +27,6 @@ import { Database, FolderPlus } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { Chat, StrippedDoc, User } from "@aleria/db";
 import { useEffect, useState } from "react";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 type Props = {
   docList: StrippedDoc[];
@@ -131,7 +130,7 @@ function DocList({
       </View>
       <View className="w-full flex-1 pb-4">
         <View className="bg-background top-0 z-10">
-          <View className="mb-2 flex flex-col gap-2">
+          <View className="mb-2 flex flex-col gap-2 px-3">
             <AddLink folder={chatDoc} onIngestUrls={onIngestUrls} />
             {/* {docList.length > 0 && <Search />} */}
           </View>
@@ -249,23 +248,21 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView className="bg-background flex-1">
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <DragndropContextProvider>
-          <DocList
-            docList={docs}
-            onCreateFolder={handleCreateFolder}
-            user={session?.user}
-            onDeleteDoc={handleDeleteDoc}
-            onIngestUrls={handleIngestUrls}
-            onRenameDoc={handleRenameDoc}
-            onMoveDoc={handleMoveDoc}
-            onMoveFolder={handleMoveFolder}
-            onCreateDatabase={handleCreateDatabase}
-            onRefreshDatabase={handleRefreshDatabase}
-          />
-          <Drag />
-        </DragndropContextProvider>
-      </GestureHandlerRootView>
+      <DragndropContextProvider>
+        <DocList
+          docList={docs}
+          onCreateFolder={handleCreateFolder}
+          user={session?.user}
+          onDeleteDoc={handleDeleteDoc}
+          onIngestUrls={handleIngestUrls}
+          onRenameDoc={handleRenameDoc}
+          onMoveDoc={handleMoveDoc}
+          onMoveFolder={handleMoveFolder}
+          onCreateDatabase={handleCreateDatabase}
+          onRefreshDatabase={handleRefreshDatabase}
+        />
+        <Drag />
+      </DragndropContextProvider>
     </SafeAreaView>
   );
 }

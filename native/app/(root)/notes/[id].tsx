@@ -1,12 +1,13 @@
 import { getChat } from "@/app/chats/actions";
 import { get } from "@/app/messages/actions";
 import { Chat } from "@/components/chat";
+import { Toolbar } from "@/components/toolbar";
 import { Chat as ChatType, Message } from "@aleria/db";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function HomeScreen() {
+export default function NoteScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [messages, setMessages] = useState<Message[]>([]);
   const [chat, setChat] = useState<ChatType | undefined>();
@@ -20,18 +21,10 @@ export default function HomeScreen() {
     load();
   }, [id]);
 
-  if (chat) {
-    return (
-      <SafeAreaView className="h-full" edges={["bottom"]}>
-        <Stack.Screen
-          options={{
-            headerTitle: chat?.name as string,
-            headerBackTitle: "notes",
-          }}
-        />
-
-        <Chat chatId={id as string} initialMessages={messages} />
-      </SafeAreaView>
-    );
-  }
+  return (
+    <SafeAreaView className="h-full" edges={["bottom"]}>
+      <Toolbar title={chat?.name ?? ""} className="px-3" />
+      {chat && <Chat chatId={id as string} initialMessages={messages} />}
+    </SafeAreaView>
+  );
 }

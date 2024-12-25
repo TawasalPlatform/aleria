@@ -29,6 +29,7 @@
   "dataroom": "dataroom",
 
   "workspaces": "workspaces",
+  "createWorkspace": "create workspace",
   "addNewWorkspace": "add new workspace",
   "addStep": "add step",
   "reorder": "reorder",
@@ -48,6 +49,7 @@
   "withStrategy": "with strategy...",
   "button": "let's build",
   "goToPlan": "go to plan",
+  "addSources": "add sources",
   "addSourcesMessage": "add sources by drag and drop",
   "dragTitle": "drag sources here to add to context",
   "selectedTitle": "selected sources that can be used in context",

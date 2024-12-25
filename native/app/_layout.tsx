@@ -13,6 +13,7 @@ import { PortalHost } from "@rn-primitives/portal";
 import { Slot } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as React from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 export { ErrorBoundary } from "expo-router";
@@ -41,9 +42,11 @@ export default function Root() {
                   className={"bg-background flex-1"}
                   edges={["top"]}
                 >
-                  <StatusBar style={isDarkColorScheme ? "light" : "dark"} />
-                  <Slot />
-                  <PortalHost />
+                  <GestureHandlerRootView>
+                    <StatusBar style={isDarkColorScheme ? "light" : "dark"} />
+                    <Slot />
+                    <PortalHost />
+                  </GestureHandlerRootView>
                 </SafeAreaView>
               </UserSettingsProvider>
             </SpeechToTextProvider>

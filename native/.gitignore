@@ -34,3 +34,4 @@ ios
 # android build
 android
 *.aab
+*.apk

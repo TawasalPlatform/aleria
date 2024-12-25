@@ -8,7 +8,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 const inputClassName =
-  "border-0 bg-background text-md ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex w-full rounded-md px-3 focus-visible:outline-none";
+  "border-0 bg-background text-md ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex w-full rounded-md focus-visible:outline-none";
 
 export function AddLink({
   folder,

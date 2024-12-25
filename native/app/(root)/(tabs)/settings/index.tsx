@@ -32,15 +32,13 @@ export default function HomeScreen() {
 
   return (
     <View className="flex h-full flex-col px-3">
-      <View className="my-10 flex flex-row justify-between gap-2">
-        <Pressable
-          onPress={() => {
-            setDebugCounter((c) => c + 1);
-          }}
-        >
-          <HeaderTitle paths={[{ title: session?.user?.email ?? "Hello!" }]} />
-        </Pressable>
-      </View>
+      <Pressable
+        onPress={() => {
+          setDebugCounter((c) => c + 1);
+        }}
+      >
+        <HeaderTitle paths={[{ title: session?.user?.email ?? "Hello!" }]} />
+      </Pressable>
 
       <View className="flex gap-4">
         <SettingsTitle title="voice" />
@@ -132,7 +130,6 @@ const Version = () => {
 };
 
 const DebugInfo = () => {
-  const scheme = useColorScheme();
   return (
     <>
       <Text>

@@ -3,10 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Check } from "@/lib/icons";
 import React, { useRef, useState } from "react";
 import { Animated, TouchableOpacity, View } from "react-native";
-import {
-  GestureHandlerRootView,
-  Swipeable,
-} from "react-native-gesture-handler";
+import { Swipeable } from "react-native-gesture-handler";
 
 export type SwipeAction = {
   icon: React.ReactNode;
@@ -75,33 +72,31 @@ export const SwipeableListItem: React.FC<SwipeableListItemProps> = ({
   }
 
   return (
-    <GestureHandlerRootView>
-      <Swipeable
-        ref={swipeableRef}
-        renderRightActions={renderRightActions}
-        rightThreshold={40}
-        friction={2}
-      >
-        <View className="bg-background">
-          {isEditing && isEditable ? (
-            <View className="flex h-12 flex-row items-center gap-2">
-              <Input
-                value={value}
-                onChangeText={setValue}
-                autoFocus
-                className="bg-muted/50 !h-12 max-h-12 flex-1 rounded-md border-0 px-0 text-lg"
-              />
-              <Button size="icon" variant="ghost" onPress={handleUpdate}>
-                <Check size={18} stroke="#9999A1" />
-              </Button>
-            </View>
-          ) : (
-            <View className="flex h-12 max-h-12 min-h-12 w-full flex-row justify-between py-2">
-              {content}
-            </View>
-          )}
-        </View>
-      </Swipeable>
-    </GestureHandlerRootView>
+    <Swipeable
+      ref={swipeableRef}
+      renderRightActions={renderRightActions}
+      rightThreshold={40}
+      friction={2}
+    >
+      <View className="bg-background">
+        {isEditing && isEditable ? (
+          <View className="flex h-12 flex-row items-center gap-2">
+            <Input
+              value={value}
+              onChangeText={setValue}
+              autoFocus
+              className="bg-muted/50 !h-12 max-h-12 flex-1 rounded-md border-0 px-0 text-lg"
+            />
+            <Button size="icon" variant="ghost" onPress={handleUpdate}>
+              <Check size={18} stroke="#9999A1" />
+            </Button>
+          </View>
+        ) : (
+          <View className="flex h-12 max-h-12 min-h-12 w-full flex-row justify-between py-2">
+            {content}
+          </View>
+        )}
+      </View>
+    </Swipeable>
   );
 };

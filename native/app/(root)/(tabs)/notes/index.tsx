@@ -150,7 +150,7 @@ function ChatList({
   );
 }
 
-export default function HomeScreen() {
+export default function NotesScreen() {
   const [chats, setChats] = useState<Chat[] | undefined>(undefined);
 
   //fix to suspense

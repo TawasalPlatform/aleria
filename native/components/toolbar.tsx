@@ -1,16 +1,29 @@
 import { ChevronLeft } from "@/lib/icons";
+import { cn } from "@/lib/utils";
+import { LucideIcon } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
 import { HeaderTitle } from "./header-title";
 
-export function Toolbar(props: { onBack?: () => void; title: string }) {
+export function Toolbar(props: {
+  title?: string | null;
+  onBack?: () => void;
+  backIcon?: LucideIcon;
+  className?: string;
+}) {
+  const BackIcon = props.backIcon || ChevronLeft;
   return (
-    <View className="mb-2 mt-10 flex flex-row items-center gap-2">
+    <View
+      className={cn(
+        "flex flex-row items-center gap-3 pb-2 pt-4",
+        props.className,
+      )}
+    >
       {props.onBack && (
         <TouchableOpacity onPress={props.onBack}>
-          <ChevronLeft className="text-foreground" />
+          <BackIcon className="text-foreground mt-1.5" />
         </TouchableOpacity>
       )}
-      <HeaderTitle paths={[{ title: props.title }]} />
+      <HeaderTitle paths={[{ title: props.title ?? "" }]} />
     </View>
   );
 }

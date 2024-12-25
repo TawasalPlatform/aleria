@@ -104,7 +104,9 @@ export const ocrPdfPage = client.defineJob({
         );
       }
     } catch (err) {
-      await io.logger.debug(`error using ocr for page ${pageNumber} of ${fileName}`);
+      await io.logger.debug(
+        `error using ocr for page ${pageNumber} of ${fileName}`,
+      );
       return "";
     }
   },

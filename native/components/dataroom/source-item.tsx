@@ -16,10 +16,7 @@ import { Href, Link } from "expo-router";
 import { sortBy } from "lodash";
 import { useRef, useState } from "react";
 import { Animated, Text, TouchableOpacity, View } from "react-native";
-import {
-  GestureHandlerRootView,
-  Swipeable,
-} from "react-native-gesture-handler";
+import { Swipeable } from "react-native-gesture-handler";
 import { DragndropEndPoint, DragndropStartPoint } from "./dnd-context";
 import { Icon } from "./doc-icon";
 
@@ -139,84 +136,80 @@ function File({
   return (
     doc.name && (
       <DragndropStartPoint data={{ node }}>
-        <GestureHandlerRootView>
-          <Swipeable
-            ref={swipeableRef}
-            renderRightActions={renderRightActions}
-            rightThreshold={40}
-            friction={2}
+        <Swipeable
+          ref={swipeableRef}
+          renderRightActions={renderRightActions}
+          rightThreshold={40}
+          friction={2}
+        >
+          <View
+            className={cn(
+              "bg-background group flex justify-between rounded-md",
+            )}
           >
-            <View
-              className={cn(
-                "bg-background group flex justify-between rounded-md",
-              )}
-            >
-              <View className="flex w-full items-center">
-                {isEditing ? (
-                  <View className="h-12 flex-row items-center gap-2 px-1">
-                    <View className="pt-[2]">
-                      <Icon kind={doc.kind} runId={doc.runId} />
-                    </View>
-                    <Input
-                      defaultValue={
-                        doc.kind === "file" ? withoutExt! : doc?.name
-                      }
-                      onChangeText={(text) => setName(text)}
-                      autoFocus
-                      className="bg-muted/50 flex-1 rounded-md border-0 border-transparent px-0 text-lg leading-[1] ring-0 focus:border-transparent focus:ring-0"
-                    />
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onPress={updateName}
-                      className="h-7 w-7"
-                    >
-                      <Check size={18} stroke="#9999A1" />
-                    </Button>
+            <View className="flex w-full items-center">
+              {isEditing ? (
+                <View className="h-12 flex-row items-center gap-2 px-1">
+                  <View className="pt-[2]">
+                    <Icon kind={doc.kind} runId={doc.runId} />
                   </View>
-                ) : (
-                  <View className="flex h-12 w-full flex-row justify-between px-1 pt-[2]">
-                    <View className="flex-row items-center gap-2">
-                      <Icon kind={doc.kind} runId={doc.runId} />
-                      <Text className="text-foreground text-lg">
-                        {reducedName}
-                      </Text>
-                    </View>
-                    {preview && (
-                      <View className="flex flex-row items-center gap-2">
-                        {preview && !active && chatId && (
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="hover:text-primary h-7 w-7 rounded-full hover:bg-transparent"
-                            onPress={() =>
-                              onSetDocActive && onSetDocActive(doc.id, true)
-                            }
-                          >
-                            <Plus size={18} stroke="#9999A1" />
-                          </Button>
-                        )}
+                  <Input
+                    defaultValue={doc.kind === "file" ? withoutExt! : doc?.name}
+                    onChangeText={(text) => setName(text)}
+                    autoFocus
+                    className="bg-muted/50 flex-1 rounded-md border-0 border-transparent px-0 text-lg leading-[1] ring-0 focus:border-transparent focus:ring-0"
+                  />
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onPress={updateName}
+                    className="h-7 w-7"
+                  >
+                    <Check size={18} stroke="#9999A1" />
+                  </Button>
+                </View>
+              ) : (
+                <View className="flex h-12 w-full flex-row justify-between px-1 pt-[2]">
+                  <View className="flex-row items-center gap-2">
+                    <Icon kind={doc.kind} runId={doc.runId} />
+                    <Text className="text-foreground text-lg">
+                      {reducedName}
+                    </Text>
+                  </View>
+                  {preview && (
+                    <View className="flex flex-row items-center gap-2">
+                      {preview && !active && chatId && (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="hover:text-primary h-7 w-7 rounded-full hover:bg-transparent"
+                          onPress={() =>
+                            onSetDocActive && onSetDocActive(doc.id, true)
+                          }
+                        >
+                          <Plus size={18} stroke="#9999A1" />
+                        </Button>
+                      )}
 
-                        {preview && active && chatId && (
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="h-7 w-7 rounded-full hover:bg-transparent hover:text-red-500"
-                            onPress={() =>
-                              onSetDocActive && onSetDocActive(doc.id, false)
-                            }
-                          >
-                            <X size={18} stroke="#9999A1" />
-                          </Button>
-                        )}
-                      </View>
-                    )}
-                  </View>
-                )}
-              </View>
+                      {preview && active && chatId && (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7 rounded-full hover:bg-transparent hover:text-red-500"
+                          onPress={() =>
+                            onSetDocActive && onSetDocActive(doc.id, false)
+                          }
+                        >
+                          <X size={18} stroke="#9999A1" />
+                        </Button>
+                      )}
+                    </View>
+                  )}
+                </View>
+              )}
             </View>
-          </Swipeable>
-        </GestureHandlerRootView>
+          </View>
+        </Swipeable>
       </DragndropStartPoint>
       //   {!!doc.summary && (
       //     <PopoverContent
@@ -352,58 +345,47 @@ function Folder({
           }}
         >
           <Collapsible open={open} onOpenChange={setOpen}>
-            <GestureHandlerRootView>
-              <Swipeable
-                ref={swipeableRef}
-                renderRightActions={renderRightActions}
-                rightThreshold={40}
-                friction={2}
+            <Swipeable
+              ref={swipeableRef}
+              renderRightActions={renderRightActions}
+              rightThreshold={40}
+              friction={2}
+            >
+              <View
+                className={cn(
+                  "hover:bg-muted/50 hover:text-primary bg-background flex-row justify-between rounded-md",
+                )}
               >
-                <View
-                  className={cn(
-                    "hover:bg-muted/50 hover:text-primary bg-background flex-row justify-between rounded-md",
-                  )}
-                >
-                  <View className="flex w-full items-center">
-                    {isEditing ? (
-                      <View className="h-12 flex-row items-center gap-2 px-1">
-                        <View className="pt-[2]">
-                          <Icon kind={doc.kind} runId={doc.runId} />
-                        </View>
-                        <Input
-                          defaultValue={doc.name!}
-                          onChangeText={(text) => setName(text)}
-                          autoFocus
-                          className="bg-muted/50 flex-1 rounded-md border-0 border-transparent px-0 text-lg leading-[1] ring-0 focus:border-transparent focus:ring-0"
-                        />
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onPress={updateName}
-                        >
-                          <Check size={18} stroke="#9999A1" />
-                        </Button>
+                <View className="flex w-full items-center">
+                  {isEditing ? (
+                    <View className="h-12 flex-row items-center gap-2 px-1">
+                      <View className="pt-[2]">
+                        <Icon kind={doc.kind} runId={doc.runId} />
                       </View>
-                    ) : (
-                      <View className="flex h-12 w-full flex-row justify-between px-1 pt-[2]">
-                        <View className="flex-row items-center gap-2">
-                          <Icon
-                            kind={doc.kind}
-                            runId={doc.runId}
-                            isOpen={open}
-                          />
-                          <Link
-                            href={
-                              `/dataroom/${doc.id}` as Href<string | object>
-                            }
-                          >
-                            <Text className="text-foreground text-lg">
-                              {reducedName}
-                            </Text>
-                          </Link>
-                        </View>
-                        <View className="flex flex-row items-center gap-2">
-                          {/* {isShared && (
+                      <Input
+                        defaultValue={doc.name!}
+                        onChangeText={(text) => setName(text)}
+                        autoFocus
+                        className="bg-muted/50 flex-1 rounded-md border-0 border-transparent px-0 text-lg leading-[1] ring-0 focus:border-transparent focus:ring-0"
+                      />
+                      <Button size="icon" variant="ghost" onPress={updateName}>
+                        <Check size={18} stroke="#9999A1" />
+                      </Button>
+                    </View>
+                  ) : (
+                    <View className="flex h-12 w-full flex-row justify-between px-1 pt-[2]">
+                      <View className="flex-row items-center gap-2">
+                        <Icon kind={doc.kind} runId={doc.runId} isOpen={open} />
+                        <Link
+                          href={`/dataroom/${doc.id}` as Href<string | object>}
+                        >
+                          <Text className="text-foreground text-lg">
+                            {reducedName}
+                          </Text>
+                        </Link>
+                      </View>
+                      <View className="flex flex-row items-center gap-2">
+                        {/* {isShared && (
                           <Badge
                             className="mx-1 font-normal md:visible"
                             variant="outline"
@@ -411,56 +393,55 @@ function Folder({
                             <Text>shared</Text>
                           </Badge>
                         )} */}
-                          {preview && (
-                            <>
-                              {!active && chatId && (
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className="hover:text-primary h-7 w-7 rounded-full hover:bg-transparent"
-                                  onPress={() =>
-                                    onSetFolderActive &&
-                                    onSetFolderActive(doc.id, true)
-                                  }
-                                >
-                                  <Plus size={18} stroke="#9999A1" />
-                                </Button>
-                              )}
-
-                              {active && chatId && (
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className="h-7 w-7 rounded-full hover:bg-transparent hover:text-red-500"
-                                  onPress={() =>
-                                    onSetFolderActive &&
-                                    onSetFolderActive(doc.id, false)
-                                  }
-                                >
-                                  <X size={18} stroke="#9999A1" />
-                                </Button>
-                              )}
-                            </>
-                          )}
-                          <Button
-                            onPress={() => !isEditing && setOpen(!open)}
-                            className="h-7 w-7 rounded-full hover:bg-transparent"
-                            variant="ghost"
-                            size="icon"
-                          >
-                            {open ? (
-                              <ChevronUp size={16} stroke="#9999A1" />
-                            ) : (
-                              <ChevronDown size={16} stroke="#9999A1" />
+                        {preview && (
+                          <>
+                            {!active && chatId && (
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="hover:text-primary h-7 w-7 rounded-full hover:bg-transparent"
+                                onPress={() =>
+                                  onSetFolderActive &&
+                                  onSetFolderActive(doc.id, true)
+                                }
+                              >
+                                <Plus size={18} stroke="#9999A1" />
+                              </Button>
                             )}
-                          </Button>
-                        </View>
+
+                            {active && chatId && (
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="h-7 w-7 rounded-full hover:bg-transparent hover:text-red-500"
+                                onPress={() =>
+                                  onSetFolderActive &&
+                                  onSetFolderActive(doc.id, false)
+                                }
+                              >
+                                <X size={18} stroke="#9999A1" />
+                              </Button>
+                            )}
+                          </>
+                        )}
+                        <Button
+                          onPress={() => !isEditing && setOpen(!open)}
+                          className="h-7 w-7 rounded-full hover:bg-transparent"
+                          variant="ghost"
+                          size="icon"
+                        >
+                          {open ? (
+                            <ChevronUp size={16} stroke="#9999A1" />
+                          ) : (
+                            <ChevronDown size={16} stroke="#9999A1" />
+                          )}
+                        </Button>
                       </View>
-                    )}
-                  </View>
+                    </View>
+                  )}
                 </View>
-              </Swipeable>
-            </GestureHandlerRootView>
+              </View>
+            </Swipeable>
 
             <CollapsibleContent className="pl-4">
               {node.children &&
