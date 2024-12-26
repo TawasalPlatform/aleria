@@ -47,7 +47,7 @@ export function Templates({
               {
                 title: t.workspaces,
                 href: "/workspaces",
-                className: "text-muted-foreground inline-block mr-2 md:mr-0",
+                className: "text-foreground inline-block mr-2 md:mr-0",
               },
               {
                 title: t.templates,
