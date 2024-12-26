@@ -4,7 +4,6 @@ import {
   DataPoint,
   gridTheme,
   handleCopyPng,
-  InterlinkedParams,
   InterlinkedResult,
   InterlinkedTypes,
   loadingTitle,
@@ -24,6 +23,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import {
+  AgCartesianAxisOptions,
+  AgCartesianChartOptions,
+  AgNumberAxisOptions,
+} from "ag-charts-enterprise";
 import { AgCharts } from "ag-charts-react";
 import { AgGridReact } from "ag-grid-react";
 import {
@@ -67,10 +71,9 @@ function getArea(
     interpolation: {
       type: "smooth",
     },
-    stacked: stacked && (axesType?.[yKey] || defaultType) === "bar",
+    stacked,
   }));
 }
-
 export const generate_area_chart = ({
   content: { result, params, error },
   userId,
@@ -79,7 +82,17 @@ export const generate_area_chart = ({
 }: {
   content: {
     result: InterlinkedResult;
-    params: InterlinkedParams;
+    params: {
+      xKey: string;
+      title: string;
+      sqlQuery?: string;
+      chartOptions?: {
+        series: AreaSeriesItem[];
+        axes: AgCartesianAxisOptions[];
+        stacked: boolean;
+        type: InterlinkedTypes;
+      };
+    };
     error?: string;
   };
   userId: string;
@@ -93,15 +106,7 @@ export const generate_area_chart = ({
   const isLoading = !result && !error;
   const noData = result?.length === 0 || error;
 
-  const [options, setOptions] = useState({
-    data: result,
-    type: "area",
-    theme: useAGTheme(),
-    background: {
-      fill: "transparent",
-    },
-  });
-
+  const data = result;
   const [axesType, setAxesType] = useState<{
     [key: string]: InterlinkedTypes;
   }>({});
@@ -110,63 +115,113 @@ export const generate_area_chart = ({
     [key: string]: "right" | "left";
   }>({});
 
+  const [options, setOptions] = useState<
+    AgCartesianChartOptions & { type: InterlinkedTypes }
+  >({
+    data,
+    type: "area",
+    theme: useAGTheme(),
+    background: {
+      fill: "transparent",
+    },
+    axes: [
+      {
+        type: "category",
+        position: "bottom",
+      },
+      {
+        type: "number",
+        position: "left",
+      },
+    ],
+  });
+
   const [series, setSeries] = useState<AreaSeriesItem[]>(
-    getArea(result, params.xKey, options.type as InterlinkedTypes, stacked),
+    getArea(data, params.xKey, options.type as InterlinkedTypes, stacked),
   );
 
   useEffect(() => {
-    console.log(options);
+    if (params.chartOptions?.series && params.chartOptions?.axes) {
+      setSeries(params.chartOptions.series);
+      setOptions({ ...params.chartOptions, data });
+      setStacked(params.chartOptions.stacked);
+      setAxesPosition(
+        Object.fromEntries(
+          params.chartOptions.axes.flatMap(
+            (axis) =>
+              axis.keys?.map((key) => [
+                key,
+                axis.position as "right" | "left",
+              ]) ?? [],
+          ),
+        ),
+      );
+    }
+  }, []);
 
-    setOptions((prev: any) => ({
-      ...prev,
-      axes: [
-        {
-          type: "category",
-          position: "bottom",
-        },
-        //need to fix this and slice 1 idk why not working
-        {
-          type: "number",
-          position: axesPosition[Object.keys(axesPosition)[0]],
-          keys: [Object.keys(axesPosition)[0]],
-        },
-        ...Object.entries(axesPosition)
-          .slice(1)
-          .map(([key, position]) => ({
-            type: "number",
-            position,
-            keys: [key],
-          })),
-      ],
-    }));
-    changeChart(userId, id, name, options);
-  }, [axesPosition]);
+  const updateChartOptions = (newOptions: {
+    type?: InterlinkedTypes;
+    axesType?: { [key: string]: InterlinkedTypes };
+    axesPosition?: { [key: string]: "right" | "left" };
+    isStacked?: boolean;
+  }) => {
+    const {
+      type,
+      axesType: newAxesType,
+      axesPosition: newAxesPosition,
+      isStacked,
+    } = newOptions;
 
-  useEffect(() => {
     const newSeries = getArea(
       result,
       params.xKey,
-      options.type as InterlinkedTypes,
-      stacked,
-      axesType,
-      axesPosition,
+      (type || options.type) as InterlinkedTypes,
+      isStacked ?? stacked,
+      newAxesType || axesType,
+      newAxesPosition || axesPosition,
     );
+
+    const updatedOptions: AgCartesianChartOptions & { type: InterlinkedTypes } =
+      {
+        ...options,
+        ...(type && { type }),
+        series: newSeries,
+        axes: [
+          {
+            type: "category",
+            position: "bottom",
+          },
+          {
+            type: "number",
+            position:
+              newAxesPosition?.[Object.keys(newAxesPosition)[0]] || "left",
+            keys: [Object.keys(newAxesPosition || axesPosition)[0]],
+          },
+          ...Object.entries(newAxesPosition || axesPosition)
+            .slice(1)
+            .map(
+              ([key, position]) =>
+                ({
+                  type: "number",
+                  position,
+                  keys: [key],
+                }) as AgNumberAxisOptions,
+            ),
+        ],
+      };
+
+    setOptions({ ...updatedOptions, data: result });
     setSeries(newSeries);
-  }, [result, params.xKey, options.type, stacked, axesType, axesPosition]);
+    if (newAxesType) setAxesType(newAxesType);
+    if (newAxesPosition) setAxesPosition(newAxesPosition);
+    if (isStacked !== undefined) setStacked(isStacked);
 
-  const handleTypeChange = (newType: InterlinkedTypes) => {
-    setOptions((prev: any) => ({ ...prev, type: newType }));
-    setAxesType({});
-  };
-
-  const handleAxisPositionChange = (
-    key: string,
-    position: "right" | "left",
-  ) => {
-    setAxesPosition((prev) => ({
-      ...prev,
-      [key]: position,
-    }));
+    changeChart(userId, id, name, {
+      ...updatedOptions,
+      stacked: isStacked,
+      data: undefined,
+      theme: undefined,
+    });
   };
 
   if (isLoading || noData) {
@@ -227,10 +282,9 @@ export const generate_area_chart = ({
                           <DropdownMenuItem
                             className="flex gap-1"
                             onClick={() =>
-                              setAxesType((prev) => ({
-                                ...prev,
-                                [key]: "bar",
-                              }))
+                              updateChartOptions({
+                                axesType: { ...axesType, [key]: "bar" },
+                              })
                             }
                           >
                             <BarChart size={16} /> bar
@@ -238,10 +292,9 @@ export const generate_area_chart = ({
                           <DropdownMenuItem
                             className="flex gap-1"
                             onClick={() =>
-                              setAxesType((prev) => ({
-                                ...prev,
-                                [key]: "line",
-                              }))
+                              updateChartOptions({
+                                axesType: { ...axesType, [key]: "line" },
+                              })
                             }
                           >
                             <LineChart size={16} /> line
@@ -249,10 +302,9 @@ export const generate_area_chart = ({
                           <DropdownMenuItem
                             className="flex gap-1"
                             onClick={() =>
-                              setAxesType((prev) => ({
-                                ...prev,
-                                [key]: "area",
-                              }))
+                              updateChartOptions({
+                                axesType: { ...axesType, [key]: "area" },
+                              })
                             }
                           >
                             <AreaChart size={16} /> area
@@ -261,7 +313,12 @@ export const generate_area_chart = ({
                           <DropdownMenuItem
                             className="flex gap-1"
                             onClick={() =>
-                              handleAxisPositionChange(key, "right")
+                              updateChartOptions({
+                                axesPosition: {
+                                  ...axesPosition,
+                                  [key]: "right",
+                                },
+                              })
                             }
                           >
                             <AlignEndVertical size={16} /> right
@@ -269,7 +326,12 @@ export const generate_area_chart = ({
                           <DropdownMenuItem
                             className="flex gap-1"
                             onClick={() =>
-                              handleAxisPositionChange(key, "left")
+                              updateChartOptions({
+                                axesPosition: {
+                                  ...axesPosition,
+                                  [key]: "left",
+                                },
+                              })
                             }
                           >
                             <AlignStartVertical size={16} /> left
@@ -283,7 +345,7 @@ export const generate_area_chart = ({
           </DropdownMenu>
 
           <Button
-            onClick={() => handleTypeChange("bar")}
+            onClick={() => updateChartOptions({ type: "bar" })}
             variant="ghost-primary"
             className={cn(
               "group flex gap-1",
@@ -296,7 +358,7 @@ export const generate_area_chart = ({
             </span>
           </Button>
           <Button
-            onClick={() => handleTypeChange("line")}
+            onClick={() => updateChartOptions({ type: "line" })}
             variant="ghost-primary"
             className={cn(
               "group flex gap-1",
@@ -309,7 +371,7 @@ export const generate_area_chart = ({
             </span>
           </Button>
           <Button
-            onClick={() => handleTypeChange("area")}
+            onClick={() => updateChartOptions({ type: "area" })}
             variant="ghost-primary"
             className={cn(
               "group flex gap-1",
@@ -322,7 +384,7 @@ export const generate_area_chart = ({
             </span>
           </Button>
           <Button
-            onClick={() => handleTypeChange("waterfall")}
+            onClick={() => updateChartOptions({ type: "waterfall" })}
             variant="ghost-primary"
             className={cn(
               "group flex gap-1",
@@ -357,7 +419,7 @@ export const generate_area_chart = ({
           </Button>
           <Button
             className="group flex gap-1"
-            onClick={() => setStacked(!stacked)}
+            onClick={() => updateChartOptions({ isStacked: !stacked })}
             variant="ghost-primary"
           >
             <ChartColumnStacked size={16} />
