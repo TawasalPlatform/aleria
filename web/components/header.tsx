@@ -28,15 +28,10 @@ import { ExtendedWorkspace, Model, UserWithRoles } from "@aleria/db";
 import {
   BadgeAlert,
   BadgeCheck,
-  Ban,
-  ChevronRight,
-  GanttChart,
   LanguagesIcon,
-  Loader2,
   LogOut,
   Moon,
   MoreHorizontal,
-  Plus,
   Settings,
   SettingsIcon,
   Sun,
@@ -48,23 +43,7 @@ import { useTheme } from "next-themes";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Badge } from "./ui/badge";
 // import { Warning } from "../components/chat/warning";
-
-export const pendingBadge = (
-  <span className="relative ms-1 flex h-1.5 w-1.5 items-center justify-center">
-    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75"></span>
-    <span className="relative inline-flex h-1 w-1 rounded-full bg-blue-500"></span>
-  </span>
-);
-
-const IconByStatus = {
-  pending: pendingBadge,
-  planning: <GanttChart size={14} className="animate-pulse" />,
-  completed: <ChevronRight size={14} />,
-  failed: <Ban size={14} className="text-red-500" />,
-  executing: <Loader2 size={14} className="text-primary animate-spin" />,
-};
 
 const models: Partial<Record<Model, string>> = {
   aleria: "aleria",
@@ -277,6 +256,7 @@ export function Header({
 }) {
   const t = useTranslations();
   const pathname = usePathname();
+
   const [, domain] = user.email.split("@");
   const isWithLogo =
     domain === "adaa.gov.ae" ||
@@ -336,60 +316,19 @@ export function Header({
             </MenubarMenu>
           )}
 
+          <MenubarMenu></MenubarMenu>
+
           <MenubarMenu>
-            <MenubarTrigger
+            <MenubarLabel
               className={cn(
                 pathname.startsWith("/workspaces") && "text-primary",
               )}
+              asChild
             >
-              {t.workspaces}
-            </MenubarTrigger>
-            <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-96">
-              <MenubarItem asChild>
-                <Link href="/workspaces/create">
-                  <span className="me-3 text-center">
-                    <Plus size={16} />
-                  </span>
-                  {t.addNewWorkspace}
-                </Link>
-              </MenubarItem>
-
-              {workspaces.length > 0 && <MenubarSeparator />}
-
-              {workspaces.map((workspace) => {
-                const icon = workspace.status
-                  ? IconByStatus[workspace.status]
-                  : null;
-                const isShared = user.id !== workspace?.userId;
-
-                return (
-                  <MenubarItem key={workspace.id} asChild>
-                    <Link
-                      href={`/workspaces/${workspace.status === "pending" ? "sources/" : ""}${workspace.id}`}
-                      className={cn(
-                        pathname.startsWith(`/workspaces/${workspace.id}`) &&
-                          "text-primary",
-                        "flex items-center justify-between",
-                      )}
-                    >
-                      <div className="flex items-center">
-                        <span className="me-3 text-center">{icon}</span>
-                        {workspace.name}
-                      </div>
-                      {isShared && (
-                        <Badge
-                          className="mx-1 flex justify-end font-normal md:visible"
-                          variant="outline"
-                        >
-                          {t.shared}
-                        </Badge>
-                      )}
-                    </Link>
-                  </MenubarItem>
-                );
-              })}
-            </MenubarContent>
+              <Link href="/workspaces">{t.workspaces}</Link>
+            </MenubarLabel>
           </MenubarMenu>
+
           <MenubarMenu>
             <MenubarLabel
               className={cn(pathname.startsWith("/dataroom") && "text-primary")}

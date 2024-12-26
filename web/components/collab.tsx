@@ -39,7 +39,7 @@ function getEmailAbbreviation(email: string): string {
   return cleanedPart.substring(0, 2);
 }
 
-function getLinks(inviteToken: string): {
+export function getLinks(inviteToken: string): {
   joinLink: string;
   displayLink: string;
 } {

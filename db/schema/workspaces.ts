@@ -37,6 +37,7 @@ export const workspaces = pgTable("workspaces", {
   name: text("name").notNull(),
   prompt: text("prompt"),
   result: text("result"),
+  tldr: text("tldr"),
   status: text("status").$type<WorkspaceStatus>().default("pending"),
 
   strategyId: text("strategy_id"),
@@ -86,11 +87,19 @@ export const workspaceStrategies = pgTable("strategies", {
   id: text("id")
     .primaryKey()
     .notNull()
-    .$defaultFn(() => nanoid()),
+    .$defaultFn(() => nanoid(12)),
 
   userId: uuid("user_id").references(() => users.id),
   // save it in json, not like reference because workspace can be deleted
   steps: jsonb("plan").notNull().$type<GeneratedStep[]>(),
   name: text("name").notNull(),
   prompt: text("prompt").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+    .defaultNow()
+    .notNull()
+    .$onUpdate(() => sql`CURRENT_TIMESTAMP`),
+  isPinned: boolean("is_pinned").default(false),
 });

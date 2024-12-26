@@ -1,4 +1,4 @@
-import { count, desc, eq, isNull, or } from "drizzle-orm";
+import { count, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import {
   chats,
   db,
@@ -17,19 +17,30 @@ export type CreateWorkspacePayload = {
 };
 
 export const getWorkspaces = async (userId: string) => {
-  const userWorkspaces = (
-    await db
-      .select({ workspaces, userId: chats.userId })
-      .from(usersToChats)
-      .where(eq(usersToChats.userId, userId))
-      .innerJoin(workspaces, eq(workspaces.id, usersToChats.chatId))
-      .innerJoin(chats, eq(chats.id, usersToChats.chatId))
-      .orderBy(desc(workspaces.createdAt))
-  ).map(({ workspaces, userId }) => {
-    return { ...workspaces, userId };
-  });
+  const userWorkspaces = await db
+    .select({
+      workspaces,
+      userId: chats.userId,
+    })
+    .from(usersToChats)
+    .where(eq(usersToChats.userId, userId))
+    .innerJoin(workspaces, eq(workspaces.id, usersToChats.chatId))
+    .innerJoin(chats, eq(chats.id, usersToChats.chatId))
+    .orderBy(desc(workspaces.createdAt));
 
-  return [...userWorkspaces];
+  const workspaceIds = userWorkspaces.map((w) => w.workspaces.id);
+  const workspaceSteps = await db
+    .select()
+    .from(steps)
+    .where(inArray(steps.workspaceId, workspaceIds));
+
+  return userWorkspaces.map((workspace) => ({
+    ...workspace.workspaces,
+    userId: workspace.userId,
+    steps: workspaceSteps.filter(
+      (step) => step.workspaceId === workspace.workspaces.id,
+    ),
+  }));
 };
 
 export const getStrategies = async (userId: string) => {

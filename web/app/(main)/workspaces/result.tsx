@@ -53,18 +53,20 @@ export default function WorkspaceResult({
         </p>
 
         <div className="flex flex-col sm:flex-row sm:gap-2">
-          <Button
-            onClick={() => handleCopyClick("public", workspace.id)}
-            className="mb-2 w-full gap-1"
-          >
-            <Link size={18} /> copy public link
-          </Button>
+          {workspace.status === "completed" && (
+            <Button
+              onClick={() => handleCopyClick("public", workspace.id)}
+              className="mb-2 w-full gap-1"
+            >
+              <Link size={18} /> {t.copyPublicLink}
+            </Button>
+          )}
           <Button
             onClick={() => copyToClipboard(workspace.result!)}
             className="mb-2 w-full gap-1"
             variant="outline"
           >
-            <Copy size={18} /> copy result
+            <Copy size={18} /> {t.copyResult}
           </Button>
         </div>
         <div className="flex flex-col sm:flex-row sm:gap-2">

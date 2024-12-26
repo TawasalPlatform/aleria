@@ -14,7 +14,11 @@ import { db, workspaceStrategies } from "@aleria/db";
 import { eq, isNull, or } from "drizzle-orm";
 import { ChevronRight } from "lucide-react";
 
-export default async function CreateWorkspace() {
+export default async function CreateWorkspace({
+  searchParams,
+}: {
+  searchParams: { templateId?: string };
+}) {
   const t = await translations();
   const user = await getMe();
   const availableWorkspaces = await db.query.workspaceStrategies.findMany({
@@ -32,7 +36,10 @@ export default async function CreateWorkspace() {
       <section className="px-4 md:container">
         <div className="mx-auto flex w-full flex-col items-center gap-1 align-middle">
           {availableWorkspaces.length > 0 && (
-            <Select name="strategyId">
+            <Select
+              name="strategyId"
+              defaultValue={searchParams.templateId || "generic"}
+            >
               <SelectTrigger className="text-muted-foreground w-auto max-w-96 gap-1 border-none text-left focus:shadow-none focus:ring-0">
                 <SelectValue placeholder={t.withStrategy} />
               </SelectTrigger>

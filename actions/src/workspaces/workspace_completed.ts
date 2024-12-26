@@ -22,6 +22,16 @@ const getSummarizeSystemPrompt = (
 - First line must start with header in tag #
 `;
 
+const getTldrSystemPrompt = (
+  summary: string,
+) => `Create a summary for the following workspace result: ${summary}
+
+- Summarize the result in 2-3 sentences
+- Only focus on the most important and actionable points
+- Avoid introductions, explanations, or unnecessary details
+- Present the summary as a single paragraph
+`;
+
 type Params = {
   stepId?: string;
   step_id?: string;
@@ -79,11 +89,24 @@ export const workspace_completed = createAction<Params, Result>({
         0.1,
       );
 
+      const tldr = await generateCompletion(
+        [
+          {
+            role: "system",
+            content: getTldrSystemPrompt(
+              getContentWithoutFunctionCall(summary!),
+            ),
+          },
+        ],
+        0.1,
+      );
+
       const [updatedWs] = await db
         .update(workspaces)
         .set({
           status: "completed",
           result: getContentWithoutFunctionCall(summary!),
+          tldr: getContentWithoutFunctionCall(tldr!),
           executeEnd: new Date(Date.now()),
         })
         .where(eq(workspaces.id, chatId))
@@ -93,6 +116,7 @@ export const workspace_completed = createAction<Params, Result>({
         message: "workspace completed succesfully",
         name: updatedWs.name,
         summary: getContentWithoutFunctionCall(summary!),
+        tldr: getContentWithoutFunctionCall(tldr!),
         chatId: workspace?.id,
         plan: workspace?.steps,
         elapsedSeconds: differenceInSeconds(

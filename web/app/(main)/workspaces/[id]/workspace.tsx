@@ -95,11 +95,13 @@ export function Workspace({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onClick={() => handleCopyClick("public", workspace.id)}
-                >
-                  <LinkIcon size={16} className="mr-2" /> copy public link
-                </DropdownMenuItem>
+                {workspace.status === "completed" && (
+                  <DropdownMenuItem
+                    onClick={() => handleCopyClick("public", workspace.id)}
+                  >
+                    <LinkIcon size={16} className="mr-2" /> {t.copyPublicLink}
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                   <Alert
                     btn={
@@ -108,8 +110,8 @@ export function Workspace({
                         {t.saveAsStrategy}
                       </button>
                     }
-                    title="Do you want to save this plan as a Strategy?"
-                    desc="By that you will be able to reuse Strategy in future Workspaces"
+                    title={t.saveAsTemplateTitle}
+                    desc={t.saveAsTemplateDesc}
                     onAccept={async () => await makeStrategy(workspace.id)}
                   />
                 </DropdownMenuItem>
@@ -118,10 +120,10 @@ export function Workspace({
                     btn={
                       <button className="flex items-center">
                         <Trash2 size={16} className="mr-2" />
-                        delete workspace
+                        {t.deleteWorkspace}
                       </button>
                     }
-                    title="Do you really want to delete this workspace?"
+                    title={t.deleteWorkspaceTitle}
                     onAccept={async () => await deleteWorkspace(workspace.id)}
                   />
                 </DropdownMenuItem>

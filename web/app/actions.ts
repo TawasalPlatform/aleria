@@ -157,12 +157,12 @@ export async function getChat(
   }
 }
 
-export async function getChatsList(limit?: number) {
+export async function getChatsList(kind: ChatKind = "notes", limit?: number) {
   const user = await getMe();
 
   try {
     const chatList = await db.query.chats.findMany({
-      where: and(eq(chats.userId, user.id), eq(chats.kind, "notes")),
+      where: and(eq(chats.userId, user.id), eq(chats.kind, kind)),
       orderBy: [desc(chats.createdAt)],
       limit,
       with: {
@@ -177,7 +177,7 @@ export async function getChatsList(limit?: number) {
       await db
         .select({ chats })
         .from(usersToChats)
-        .where(and(eq(usersToChats.userId, user.id), eq(chats.kind, "notes")))
+        .where(and(eq(usersToChats.userId, user.id), eq(chats.kind, kind)))
         .innerJoin(chats, eq(chats.id, usersToChats.chatId))
     ).map(({ chats }) => chats);
 

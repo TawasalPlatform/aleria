@@ -19,8 +19,9 @@ import { useSocketOn } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
 import { Chat, User } from "@aleria/db";
 
-function useGroupByDateTitle(chats: Chat[]) {
+export function useGroupByDateTitle(chats: Chat[]) {
   const t = useTranslations();
+
   return groupBy(chats, (chat) => {
     return t.formatDate(chat.createdAt ?? "", "EEEE, MMMM d");
   });

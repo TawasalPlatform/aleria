@@ -1,16 +1,10 @@
-import bg from "@/public/aleria.svg";
-import Image from "next/image";
+import { getMe } from "@/app/actions";
+import { getWorkspacesWithChatList } from "./actions";
+import { Workspaces } from "./workspaces";
 
-export default async function Workspaces() {
-  return (
-    <div className="pwa:h-screen hidden min-h-screen w-full sm:h-full sm:overflow-scroll md:flex">
-      <Image
-        src={bg}
-        className="mx-auto select-none bg-center bg-no-repeat"
-        width={150}
-        height={150}
-        alt="bg"
-      />
-    </div>
-  );
+export default async function WorkspacesPage() {
+  const user = await getMe();
+  const workspaces = await getWorkspacesWithChatList(user.id);
+
+  return <Workspaces user={user} workspaces={workspaces} />;
 }

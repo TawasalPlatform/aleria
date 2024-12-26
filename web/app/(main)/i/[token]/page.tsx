@@ -1,46 +1,111 @@
 import { getMe } from "@/app/actions";
-import { ChatRoles, chats, db, usersToChats } from "@aleria/db";
+import {
+  ChatRoles,
+  chats,
+  db,
+  usersToChats,
+  workspaceStrategies,
+} from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { eq } from "drizzle-orm";
 import { verify } from "hono/jwt";
 import { redirect } from "next/navigation";
 
-export default async function Join({ params }: { params: { token: string } }) {
-  const user = await getMe();
+async function handleStrategyJoin(strategy: any, userId: string) {
+  if (strategy.userId === userId) {
+    return "/workspaces";
+  }
 
-  const secret = process.env.AUTH_SECRET!;
+  const [newStrategy] = await db
+    .insert(workspaceStrategies)
+    .values({
+      userId,
+      name: strategy.name,
+      prompt: strategy.prompt,
+      steps: strategy.steps,
+    })
+    .returning();
 
-  let id;
+  return `/workspaces/create?templateId=${newStrategy.id}`;
+}
 
+async function handleChatJoin(
+  chat: any,
+  role: ChatRoles,
+  userId: string,
+  email: string,
+) {
+  await db
+    .insert(usersToChats)
+    .values({
+      userId,
+      chatId: chat.id,
+      role,
+    })
+    .onConflictDoNothing();
+
+  await sendEvent(
+    {
+      event: "user_joined",
+      payload: {
+        userId,
+        email,
+        chatName: chat.name,
+        chatId: chat.id,
+      },
+      chatId: chat.id,
+      userId,
+    },
+    "chat",
+  );
+
+  return `/chats/${chat.id}`;
+}
+
+async function validateToken(token: string) {
   try {
-    const payload = await verify(params.token, secret);
+    const secret = process.env.AUTH_SECRET!;
+    const payload = await verify(token, secret);
     const chatId = payload.sub as string;
 
     const chat = await db.query.chats.findFirst({
       where: eq(chats.id, chatId),
     });
 
-    await db
-      .insert(usersToChats)
-      .values({ userId: user.id, chatId, role: payload.role as ChatRoles })
-      .onConflictDoNothing();
+    if (!chat) {
+      throw new Error("chat not found");
+    }
 
-    await sendEvent(
-      {
-        event: "user_joined",
-        payload: {
-          userId: user?.id,
-          email: user?.email,
-          chatName: chat?.name,
-          chatId: chat?.id,
-        },
-        chatId: chat?.id,
-        userId: user.id,
-      },
-      "chat",
-    );
+    return {
+      type: "chat" as const,
+      chat,
+      role: payload.role as ChatRoles,
+    };
+  } catch {
+    const strategy = await db.query.workspaceStrategies.findFirst({
+      where: eq(workspaceStrategies.id, token),
+    });
+    if (strategy) return { type: "strategy" as const, strategy };
+  }
+  throw new Error("invalid token");
+}
 
-    id = chatId;
+export default async function Join({ params }: { params: { token: string } }) {
+  let path;
+
+  try {
+    const user = await getMe();
+    const validation = await validateToken(params.token);
+
+    path =
+      validation.type === "strategy"
+        ? await handleStrategyJoin(validation.strategy, user.id)
+        : await handleChatJoin(
+            validation.chat,
+            validation.role,
+            user.id,
+            user.email,
+          );
   } catch (error) {
     return (
       <form className="flex min-h-screen flex-col items-center justify-center gap-4">
@@ -49,5 +114,5 @@ export default async function Join({ params }: { params: { token: string } }) {
     );
   }
 
-  redirect(`/chats/${id}`);
+  redirect(path);
 }

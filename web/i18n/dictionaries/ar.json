@@ -25,8 +25,17 @@
 
   "workspaces": "مساحات العمل",
   "addNewWorkspace": "إضافة مساحة عمل جديدة",
+  "completedIn": "تم الإنجاز في",
   "addStep": "إضافة خطوة",
   "saveAsStrategy": "حفظ كاستراتيجية",
+  "templates": "قوالب",
+  "useTemplate": "استخدم القالب",
+  "deleteWorkspace": "حذف المساحة العاملة",
+  "copyPublicLink": "نسخ الرابط العام",
+  "copyResult": "نسخ النتيجة",
+  "saveAsTemplateTitle": "هل تريد حفظ هذا الخطة كقالب؟",
+  "saveAsTemplateDesc": "بهذا ستتمكن من إعادة استخدام القالب في المساحات العاملة المستقبلية",
+  "deleteWorkspaceTitle": "هل تريد حقًا حذف هذه المساحة العاملة؟",
 
   "mail": "البريد الإلكتروني",
   "books": "الكتب",
