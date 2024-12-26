@@ -28,7 +28,7 @@ export default function WorkspaceResult({
 }) {
   const t = useTranslations();
   return (
-    <main className="flex flex-col px-4 pb-12 pt-20 md:container md:flex-row md:gap-10">
+    <main className="flex flex-col px-4 pb-12 md:container md:flex-row md:gap-10">
       <section className="mb-10 flex basis-2/3 flex-col items-center gap-2 overflow-x-auto">
         <MessageBox
           content={workspace.result || ""}

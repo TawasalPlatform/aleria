@@ -47,9 +47,9 @@ export function PinnedWorkspaces({ workspaces }: { workspaces: Workspace[] }) {
   return (
     <div className="scrollbar-hide h-full overflow-y-auto md:w-2/5">
       <header className="bg-background sticky top-0 z-10">
-        <HeaderTitle paths={[{ title: "pinned" }]} className="pb-2" />
+        <HeaderTitle paths={[{ title: "pinned" }]} className="mb-4" />
       </header>
-      <div className="scrollbar-hide mb-6 grid w-full grid-cols-1 gap-2 overflow-y-auto">
+      <div className="scrollbar-hide grid w-full grid-cols-1 gap-2 overflow-y-auto pb-10">
         {workspaces.map((workspace) => (
           <Link
             href={`/workspaces/${workspace.id}`}
@@ -71,8 +71,8 @@ export function PinnedWorkspaces({ workspaces }: { workspaces: Workspace[] }) {
                   <DropdownMenuTrigger asChild>
                     <Button
                       size="icon"
-                      variant="ghost-primary"
-                      className="hover:bg-background hover:text-primary"
+                      variant="ghost"
+                      className="hover:text-primary hover:bg-background h-7 w-7"
                     >
                       <MoreVertical size={18} />
                     </Button>
@@ -131,8 +131,12 @@ export function PinnedWorkspaces({ workspaces }: { workspaces: Workspace[] }) {
               </div>
             </div>
 
-            <p className="text-muted-foreground mb-1 line-clamp-2 text-sm">
+            <p className="text-muted-foreground mb-2 line-clamp-2 text-sm">
               {workspace.prompt}
+            </p>
+
+            <p className="text-muted-foreground mb-1 line-clamp-2 text-sm">
+              {workspace.tldr}
             </p>
           </Link>
         ))}

@@ -39,9 +39,9 @@ export function Templates({
   };
 
   return (
-    <main className="flex flex-col px-4 md:container md:h-full md:flex-row md:gap-2 md:px-4">
-      <div className="md:w-2/3">
-        <header className="flex flex-col justify-between md:flex-row">
+    <main className="flex h-[calc(100vh-40px)] flex-col overflow-hidden px-4 md:container md:flex-row md:gap-2 md:px-4">
+      <div className="flex h-full flex-col md:w-2/3">
+        <header className="bg-background sticky top-0 z-10 mb-2 flex flex-col justify-between md:flex-row">
           <HeaderTitle
             paths={[
               {
@@ -55,10 +55,9 @@ export function Templates({
                 className: "inline-block",
               },
             ]}
-            className="md:mb-6"
           />
           <Button
-            variant="ghost-primary"
+            variant="ghost"
             onClick={handleCreateWorkspace}
             className="gap-1"
           >
@@ -67,7 +66,7 @@ export function Templates({
           </Button>
         </header>
 
-        <div className="space-y-4 md:w-3/5">
+        <div className="scrollbar-hide overflow-y-auto pb-10 md:w-3/5">
           {pinnedTemplates.length > 0 && (
             <>
               <p className="text-muted-foreground mb-1 flex items-center gap-1 align-middle font-semibold text-yellow-500 md:flex md:px-0">

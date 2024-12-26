@@ -91,7 +91,7 @@ export function Workspaces({
           </Button>
         </header>
 
-        <div className="md:3/5 scrollbar-hide mb-6 flex flex-col gap-10 overflow-y-auto pb-10">
+        <div className="md:3/5 scrollbar-hide flex flex-col gap-10 overflow-y-auto pb-10">
           {groupedWorkspaces.map(
             (workspace) =>
               workspace && (
