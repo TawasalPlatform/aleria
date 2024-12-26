@@ -66,7 +66,7 @@ export function Workspaces({
   return (
     <main className="flex h-[calc(100vh-40px)] flex-col overflow-hidden px-4 md:container md:flex-row md:gap-2 md:px-4">
       <div className="flex h-full flex-col md:w-2/3">
-        <header className="bg-background sticky top-0 z-10 mb-6 flex flex-col justify-between md:flex-row">
+        <header className="bg-background sticky top-0 z-10 flex flex-col justify-between md:flex-row">
           <HeaderTitle
             paths={[
               {
@@ -77,7 +77,7 @@ export function Workspaces({
               {
                 title: t.templates,
                 href: "/workspaces/templates",
-                className: "text-muted-foreground inline-block",
+                className: "text-foreground inline-block",
               },
             ]}
           />

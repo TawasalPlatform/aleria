@@ -47,7 +47,7 @@ export function PinnedWorkspaces({ workspaces }: { workspaces: Workspace[] }) {
   return (
     <div className="scrollbar-hide h-full overflow-y-auto md:w-2/5">
       <header className="bg-background sticky top-0 z-10">
-        <HeaderTitle paths={[{ title: "pinned" }]} className="pb-6" />
+        <HeaderTitle paths={[{ title: "pinned" }]} className="pb-2" />
       </header>
       <div className="scrollbar-hide mb-6 grid w-full grid-cols-1 gap-2 overflow-y-auto">
         {workspaces.map((workspace) => (
