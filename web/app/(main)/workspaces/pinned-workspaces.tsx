@@ -45,11 +45,11 @@ export function PinnedWorkspaces({ workspaces }: { workspaces: Workspace[] }) {
   const t = useTranslations();
 
   return (
-    <div className="scrollbar-hide h-full overflow-y-auto md:w-2/5">
+    <div className="h-full overflow-y-auto md:w-2/5">
       <header className="bg-background sticky top-0 z-10">
         <HeaderTitle paths={[{ title: "pinned" }]} className="mb-4" />
       </header>
-      <div className="scrollbar-hide grid w-full grid-cols-1 gap-2 overflow-y-auto pb-10">
+      <div className="grid w-full grid-cols-1 gap-2 overflow-y-auto pb-10">
         {workspaces.map((workspace) => (
           <Link
             href={`/workspaces/${workspace.id}`}

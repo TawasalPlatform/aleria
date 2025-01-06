@@ -91,7 +91,7 @@ export function Workspaces({
           </Button>
         </header>
 
-        <div className="md:3/5 scrollbar-hide flex flex-col gap-10 overflow-y-auto pb-10">
+        <div className="md:3/5 flex flex-col gap-10 overflow-y-auto pb-10">
           {groupedWorkspaces.map(
             (workspace) =>
               workspace && (
@@ -185,7 +185,13 @@ const WorkspaceItem = ({
       {!workspace.result &&
         workspace.steps.length > 0 &&
         workspace.status !== "executing" && (
-          <Plan workspace={workspace} user={user} className="bg-transparent" />
+          <div className="flex flex-row">
+            <Plan
+              workspace={workspace}
+              user={user}
+              className="bg-transparent"
+            />
+          </div>
         )}
 
       {workspace.tldr && workspace.status === "completed" && (
