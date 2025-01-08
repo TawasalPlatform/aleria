@@ -24,6 +24,8 @@ import aleria from "@/public/aleria.svg";
 import adaa_gov_ae from "@/public/domains/adaa.gov.ae.svg";
 import aldar_com from "@/public/domains/aldar.com.svg";
 import irh_ae from "@/public/domains/irh.ae.svg";
+import masdar_ae from "@/public/domains/masdar.ae.svg";
+import rakez_com from "@/public/domains/rakez.com.svg";
 import { ExtendedWorkspace, Model, UserWithRoles } from "@aleria/db";
 import {
   BadgeAlert,
@@ -261,7 +263,9 @@ export function Header({
   const isWithLogo =
     domain === "adaa.gov.ae" ||
     user.email === "irh_demo@aleria.cloud" ||
-    domain === "aldar.com";
+    domain === "aldar.com" ||
+    domain === "masdar.ae" ||
+    domain === "rakez.com";
 
   return (
     <header className="bg-background fixed left-0 right-0 top-0 z-50">
@@ -522,6 +526,26 @@ export function Header({
             width={120}
             alt="irh.ae"
             className="mx-auto hidden md:block dark:invert"
+          />
+        )}
+
+        {domain === "masdar.ae" && (
+          <Image
+            src={masdar_ae}
+            height={31}
+            width={0}
+            alt="masdar.ae"
+            className="mx-auto hidden md:block"
+          />
+        )}
+
+        {domain === "rakez.com" && (
+          <Image
+            src={rakez_com}
+            height={31}
+            width={0}
+            alt="masdar.ae"
+            className="mx-auto hidden md:block"
           />
         )}
 
