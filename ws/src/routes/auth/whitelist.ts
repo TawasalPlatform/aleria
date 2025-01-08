@@ -11,6 +11,7 @@ export const whitelist = [
   "A.Taylor012@outlook.com",
   "syed.basar@ihcuae.com",
   "ai@aleria.cloud",
+  "egor@tawasal.ae",
   "hhh@aleria.cloud",
   "ep@aleria.cloud",
   "eric.leandri@gmail.com",
