@@ -90,6 +90,7 @@ export function Chat({
                           {["assistant", "reflection"].includes(role) && (
                             <AiMessage
                               rights={rights}
+                              kind={chat?.kind}
                               key={id}
                               {...message}
                               messages={messages}

@@ -6,6 +6,7 @@ import {
   handleCopyPng,
   InterlinkedTypes,
   loadingTitle,
+  transformData,
   useAGTheme,
 } from "@/app/(main)/fluid/chart-utils";
 import { LoaderOrTitle } from "@/app/(main)/fluid/loader-or-title";
@@ -78,6 +79,7 @@ export const generate_bar_chart = ({
   userId,
   name,
   id,
+  result: resultOverride,
 }: {
   content: {
     result: Result;
@@ -97,6 +99,7 @@ export const generate_bar_chart = ({
   userId: string;
   name: string;
   id: string;
+  result: Result;
 }) => {
   const [copied, setCopied] = useState<boolean>(false);
   const [withGrid, setWithGrid] = useState<boolean>(false);
@@ -104,8 +107,20 @@ export const generate_bar_chart = ({
 
   const isLoading = !result && !error;
   const noData = result?.length === 0 || error;
+  const theme = useAGTheme();
+  const axes: AgCartesianAxisOptions[] = [
+    {
+      type: "category",
+      position: "bottom",
+    },
+    {
+      type: "number",
+      position: "left",
+    },
+  ];
 
-  const data = result;
+  const data: Result = transformData(result);
+
   const [axesType, setAxesType] = useState<{
     [key: string]: InterlinkedTypes;
   }>({});
@@ -119,20 +134,11 @@ export const generate_bar_chart = ({
   >({
     data,
     type: "bar",
-    theme: useAGTheme(),
+    theme,
     background: {
       fill: "transparent",
     },
-    axes: [
-      {
-        type: "category",
-        position: "bottom",
-      },
-      {
-        type: "number",
-        position: "left",
-      },
-    ],
+    axes,
   });
 
   const [series, setSeries] = useState<BarSeriesItem[]>(
@@ -155,8 +161,21 @@ export const generate_bar_chart = ({
           ),
         ),
       );
+    } else {
+      setOptions({
+        data,
+        type: "bar",
+        theme,
+        background: {
+          fill: "transparent",
+        },
+        axes,
+      });
+      setSeries(
+        getBar(data, params.xKey, options.type as InterlinkedTypes, stacked),
+      );
     }
-  }, []);
+  }, [resultOverride]);
 
   const updateChartOptions = (newOptions: {
     type?: InterlinkedTypes;
@@ -172,7 +191,7 @@ export const generate_bar_chart = ({
     } = newOptions;
 
     const newSeries = getBar(
-      result,
+      data,
       params.xKey,
       (type || options.type) as InterlinkedTypes,
       isStacked ?? stacked,
@@ -194,7 +213,9 @@ export const generate_bar_chart = ({
             type: "number",
             position:
               newAxesPosition?.[Object.keys(newAxesPosition)[0]] || "left",
-            keys: [Object.keys(newAxesPosition || axesPosition)[0]],
+            keys: [Object.keys(newAxesPosition || axesPosition)[0]].map(
+              (key) => (key === "null" ? null : key) as any,
+            ),
           },
           ...Object.entries(newAxesPosition || axesPosition)
             .slice(1)
@@ -208,8 +229,7 @@ export const generate_bar_chart = ({
             ),
         ],
       };
-
-    setOptions({ ...updatedOptions, data: result });
+    setOptions({ ...updatedOptions, data });
     setSeries(newSeries);
     if (newAxesType) setAxesType(newAxesType);
     if (newAxesPosition) setAxesPosition(newAxesPosition);
@@ -233,12 +253,12 @@ export const generate_bar_chart = ({
     );
   }
 
-  const columnDefs = Object.keys(result[0]).map((key) => ({
+  const columnDefs = Object.keys(data[0]).map((key) => ({
     field: key,
     filter: true,
   }));
 
-  const isLotOfData = result.length > 30;
+  const isLotOfData = data.length > 30;
 
   function copy() {
     handleCopyPng(id);
@@ -260,7 +280,7 @@ export const generate_bar_chart = ({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-72" align="start">
-              {Object.keys(result[0]).map((key) => {
+              {Object.keys(data[0]).map((key) => {
                 if (key !== params.xKey)
                   return (
                     <DropdownMenuSub key={key}>
@@ -449,7 +469,7 @@ export const generate_bar_chart = ({
           <div className={cn(isLotOfData && "h-96")}>
             <AgGridReact
               theme={gridTheme}
-              rowData={result}
+              rowData={data}
               domLayout={isLotOfData ? "normal" : "autoHeight"}
               columnDefs={columnDefs}
             />

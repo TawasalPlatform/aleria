@@ -3,7 +3,7 @@
 import { MessageChunk } from "@/lib/chat/use-chat";
 import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
-import { ChatRoles, ExtendedMessage } from "@aleria/db";
+import { ChatKind, ChatRoles, ExtendedMessage } from "@aleria/db";
 import {
   Dispatch,
   SetStateAction,
@@ -33,7 +33,9 @@ import { PluggableList } from "react-markdown/lib";
 import { CodeBlock, Pre } from "@/components/chat/code-block";
 import { useTranslations } from "@/i18n/provider";
 
+import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRote";
 import { Button } from "@/components/ui/button";
+import { revalidate } from "@/lib/chat/revalidate";
 import { SelectContext } from "@/lib/chat/select";
 import { useModel } from "@/lib/model-context";
 import { cn } from "@/lib/utils";
@@ -81,6 +83,7 @@ function getContentWithoutFunctionCall(content: string) {
 
 export function AiMessage({
   role,
+  kind,
   content: initalContent,
   id,
   setMessages,
@@ -91,6 +94,7 @@ export function AiMessage({
   messages,
   setStreaming,
 }: ExtendedMessage & {
+  kind: ChatKind | undefined | null;
   messages: ExtendedMessage[];
   setStreaming: Dispatch<SetStateAction<boolean>>;
   setMessages: Dispatch<SetStateAction<ExtendedMessage[]>>;
@@ -120,8 +124,10 @@ export function AiMessage({
   useSocketOn(
     "message_stream-finish",
     (payload: ExtendedMessage) => {
-      if (payload.chatId === chatId || payload.chatId === null)
+      if (payload.chatId === chatId || payload.chatId === null) {
         setStreaming(false);
+        revalidate(`/${kindToRoute[kind as ChatKind]}/${payload.chatId}`);
+      }
     },
     [messages],
   );

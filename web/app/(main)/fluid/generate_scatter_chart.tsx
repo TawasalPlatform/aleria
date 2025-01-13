@@ -14,6 +14,7 @@ import {
   gridTheme,
   handleCopyPng,
   loadingTitle,
+  transformData,
   useAGTheme,
 } from "./chart-utils";
 
@@ -67,8 +68,10 @@ export const generate_scatter_chart = ({
   const isLoading = !result && !error;
   const noData = result?.length === 0 || error;
 
+  const data: DataPoint = transformData(result);
+
   const [options, setOptions] = useState({
-    data: result,
+    data,
     type: "bubble",
     theme: useAGTheme(),
     background: {
@@ -78,7 +81,7 @@ export const generate_scatter_chart = ({
 
   const [series, setSeries] = useState<ScatterSeriesItem[]>(
     getScatter(
-      result,
+      data,
       params.xKey,
       params.yKey,
       options.type as BubbleScatterTypes,
@@ -88,14 +91,14 @@ export const generate_scatter_chart = ({
   useEffect(() => {
     setOptions({
       ...options,
-      data: result,
+      data,
     });
   }, [result]);
 
   useEffect(() => {
     setSeries(
       getScatter(
-        result,
+        data,
         params.xKey,
         params.yKey,
         options.type as BubbleScatterTypes,
@@ -113,12 +116,12 @@ export const generate_scatter_chart = ({
     );
   }
 
-  const columnDefs = Object.keys(result[0]).map((key) => ({
+  const columnDefs = Object.keys(data[0]).map((key) => ({
     field: key,
     filter: true,
   }));
 
-  const isLotOfData = result.length > 30;
+  const isLotOfData = data.length > 30;
 
   function copy() {
     handleCopyPng(id);
@@ -206,7 +209,7 @@ export const generate_scatter_chart = ({
           <div className={cn(isLotOfData && "h-96")}>
             <AgGridReact
               theme={gridTheme}
-              rowData={result}
+              rowData={data}
               domLayout={isLotOfData ? "normal" : "autoHeight"}
               columnDefs={columnDefs}
             />

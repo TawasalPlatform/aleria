@@ -20,6 +20,7 @@ import {
   InterlinkedParams,
   InterlinkedTypes,
   loadingTitle,
+  transformData,
   useAGTheme,
 } from "./chart-utils";
 
@@ -66,8 +67,10 @@ export const generate_waterfall_chart = ({
   const isLoading = !result && !error;
   const noData = result?.length === 0 || error;
 
+  const data: DataPoint = transformData(result);
+
   const [options, setOptions] = useState({
-    data: result,
+    data,
     type: "waterfall",
     theme: useAGTheme(),
     background: {
@@ -76,19 +79,19 @@ export const generate_waterfall_chart = ({
   });
 
   const [series, setSeries] = useState<WaterfallSeriesItem[]>(
-    getWaterfallSeries(result, params.xKey, options.type as InterlinkedTypes),
+    getWaterfallSeries(data, params.xKey, options.type as InterlinkedTypes),
   );
 
   useEffect(() => {
     setOptions({
       ...options,
-      data: result,
+      data,
     });
   }, [result]);
 
   useEffect(() => {
     setSeries(
-      getWaterfallSeries(result, params.xKey, options.type as InterlinkedTypes),
+      getWaterfallSeries(data, params.xKey, options.type as InterlinkedTypes),
     );
   }, [result, params, options.type]);
 
@@ -102,12 +105,12 @@ export const generate_waterfall_chart = ({
     );
   }
 
-  const columnDefs = Object.keys(result[0]).map((key) => ({
+  const columnDefs = Object.keys(data[0]).map((key) => ({
     field: key,
     filter: true,
   }));
 
-  const isLotOfData = result.length > 30;
+  const isLotOfData = data.length > 30;
 
   function copy() {
     handleCopyPng(id);
@@ -225,7 +228,7 @@ export const generate_waterfall_chart = ({
           <div className={cn(isLotOfData && "h-96")}>
             <AgGridReact
               theme={gridTheme}
-              rowData={result}
+              rowData={data}
               domLayout={isLotOfData ? "normal" : "autoHeight"}
               columnDefs={columnDefs}
             />

@@ -119,3 +119,23 @@ export const gridTheme = themeQuartz.withPart(iconSetQuartzRegular).withParams({
   wrapperBorder: false,
   wrapperBorderRadius: "0px",
 });
+
+type DataObject = {
+  [key: string]: string | number;
+};
+
+export function transformData<T extends DataObject>(data?: T[] | null): T[] {
+  if (!data) return [];
+
+  return data.map((obj) => {
+    const [firstKey] = Object.keys(obj);
+    return {
+      [firstKey]: obj[firstKey],
+      ...Object.fromEntries(
+        Object.entries(obj)
+          .slice(1)
+          .map(([key, value]) => [key, Number(value)]),
+      ),
+    } as T;
+  });
+}

@@ -21,10 +21,10 @@ export const generate_bar_chart = createAction<Params, Result>({
 
   schema: {
     xKey: "string of x axis primary key (required)",
-    title: "short title of the chart",
-    connectionId: "id of database connection",
+    title: "short title of the chart (required)",
+    connectionId: "id of database connection (required)",
     sqlQuery:
-      "if you can retrieve data from database, pass sql query as param here",
+      "if you can retrieve data from database, pass sql query as param here (required)",
   },
 
   action: async function (payload) {
