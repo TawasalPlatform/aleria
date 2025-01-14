@@ -1,4 +1,4 @@
-import { db, messages } from "@aleria/db";
+import { db, generateCompletion, getUserById, messages } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
@@ -10,37 +10,6 @@ const pool = workerpool.pool({
   workerType: "thread",
   minWorkers: "max",
 });
-
-// TO-DO USE ONE FUNCTION FROM LIB
-// yeah lol
-export async function generateCompletionWorker(
-  messages: { role: string; content: string | null }[],
-  temperature: number = 0.1,
-  maxTokens: number = 4000,
-) {
-  const res = await fetch(`${process.env.API_URL}/v1/chat/completions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      messages: messages.map((message) => ({
-        content: message.content,
-        role: ["user", "assistant", "system"].includes(message.role)
-          ? message.role
-          : "tool",
-      })),
-      max_tokens: maxTokens,
-      temperature,
-      stream: false,
-      model: "aleria",
-    }),
-  });
-
-  const json = await res.json();
-
-  return json.choices[0].message.content as string;
-}
 
 const summarizeAudioTranscriptSystemPrompt = `
 You are an impartial observer, tasked with analyzing and summarizing conversations without direct interaction. Your role is to deduce insights and conclusions from the exchanges of others, relying solely on the information provided within the dialogues.
@@ -95,6 +64,7 @@ export const summarizeAudioTranscript = client.defineJob({
     await io.logger.debug("payload", payload);
 
     const { transcript, userId, chatId, title, id } = payload;
+    const user = await getUserById(userId);
 
     const historyMessages = [
       { role: "system", content: summarizeAudioTranscriptSystemPrompt },
@@ -103,7 +73,14 @@ export const summarizeAudioTranscript = client.defineJob({
 
     const summary = await io.runTask(
       `summarizing transcript`,
-      async () => await generateCompletionWorker(historyMessages),
+      async () =>
+        await pool.exec(generateCompletion, [
+          {
+            messages: historyMessages,
+            user,
+            origin: "summarize audio transcript",
+          },
+        ]),
       {
         retry: {
           limit: 3,

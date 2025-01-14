@@ -1,6 +1,5 @@
 // this should be a separate npm package named "common" - we have a lot of ts functions we reuse across repo, for now its here
-
-import { Model } from "./types";
+import { Model, User } from "./types";
 
 export const models: Record<Model, { url: string; name: string }> = {
   aleria: { url: process.env.API_URL!, name: "aleria" },
@@ -41,7 +40,10 @@ interface Message {
 
 interface CompletionRequest {
   messages: Message[];
-  model: Model;
+  origin?: string;
+  model?: Model;
+  user?: Partial<User>;
+  chatId?: string | null;
   max_tokens?: number;
   temperature?: number;
   top_p?: number;
@@ -55,6 +57,7 @@ interface CompletionRequest {
 
 export async function generateCompletion(request: CompletionRequest) {
   const model = request.model || "aleria";
+  const chatRoles = ["user", "assistant", "system"];
 
   try {
     const res = await fetch(`${models[model].url}/v1/chat/completions`, {
@@ -64,6 +67,10 @@ export async function generateCompletion(request: CompletionRequest) {
       },
       body: JSON.stringify({
         ...request,
+        messages: request.messages.map((message) => ({
+          content: message.content,
+          role: chatRoles.includes(message.role) ? message.role : "tool",
+        })),
         stream: request.stream ?? false,
         model: models[model].name,
       }),
@@ -75,7 +82,54 @@ export async function generateCompletion(request: CompletionRequest) {
 
     return json.choices[0].message.content as string;
   } catch (err) {
+    await sendCompletionReport({
+      message: `generate completion failed: ${err}`,
+      user: request?.user,
+      chatId: request?.chatId,
+      origin: request?.origin,
+    });
     console.error("Error generating completion: ", err);
+  }
+}
+
+export async function sendCompletionReport({
+  message,
+  user,
+  chatId,
+  origin,
+}: {
+  message: string;
+  user?: Partial<User>;
+  chatId?: string | null;
+  origin?: string;
+}) {
+  const formData = new FormData();
+
+  const link = chatId
+    ? `${process.env.PUBLIC_URL}/chats/${chatId}`
+    : `${process.env.PUBLIC_URL}/`;
+
+  formData.append("parse_mode", "Markdown");
+  formData.append("chat_id", "-85450");
+  formData.append(
+    "text",
+    `${message} \n user: ${user?.email} \n link: ${link} \n origin: ${origin}`,
+  );
+
+  try {
+    const response = await fetch(
+      `https://api.twl.ae/${process.env.TAWASAL_MONITORING_BOT_KEY}/sendMessage`,
+      {
+        headers: { accept: "application/json" },
+        method: "POST",
+        body: formData,
+      },
+    );
+    if (!response.ok) {
+      console.log(await response.text());
+    }
+  } catch (err) {
+    console.log(`error sending report to tawasal completion bot: ${err}`);
   }
 }
 

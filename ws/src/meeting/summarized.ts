@@ -6,7 +6,7 @@ type Payload = {
   id: string;
   userId: string;
   title: string;
-  summary: string;
+  summary?: string;
 };
 
 export const onMeetingSummarized = async ({

@@ -217,7 +217,7 @@ export interface ServerToClientEvents {
     id: string;
     userId: string;
     title: string;
-    summary: string;
+    summary?: string;
     chatId: string;
   }) => void;
   dataroom_open: (payload: {

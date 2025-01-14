@@ -8,11 +8,13 @@ export function getUserByEmail(email: string) {
   });
 }
 
-export function getUserById(id: string) {
-  return db.query.users.findFirst({
-    where: eq(users.id, id),
-    columns: { createdAt: true, email: true, id: true, updatedAt: true },
-  });
+export function getUserById(id?: string | null) {
+  if (id) {
+    return db.query.users.findFirst({
+      where: eq(users.id, id),
+      columns: { createdAt: true, email: true, id: true, updatedAt: true },
+    });
+  }
 }
 
 export function getUserSettings(id?: string) {

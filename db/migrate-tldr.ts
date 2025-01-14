@@ -1,5 +1,4 @@
-import { db, workspaces } from "@aleria/db";
-import { generateCompletion } from "@aleria/web/lib/generate-completion";
+import { db, generateCompletion, workspaces } from "@aleria/db";
 import { eq } from "drizzle-orm";
 
 function getContentWithoutFunctionCall(content: string) {
@@ -28,8 +27,8 @@ export async function up() {
 
   for (const workspace of completedWorkspaces) {
     if (workspace.result) {
-      const tldr = await generateCompletion(
-        [
+      const tldr = await generateCompletion({
+        messages: [
           {
             role: "system",
             content: getTldrSystemPrompt(
@@ -37,8 +36,8 @@ export async function up() {
             ),
           },
         ],
-        0.1,
-      );
+        temperature: 0.1,
+      });
 
       await db
         .update(workspaces)

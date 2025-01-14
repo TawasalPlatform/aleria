@@ -1,6 +1,11 @@
 // don't touch
-import { sendCompletionReport } from "@/lib/report";
-import { extractChinese, models, User, type Model } from "@aleria/db";
+import {
+  extractChinese,
+  models,
+  sendCompletionReport,
+  User,
+  type Model,
+} from "@aleria/db";
 import { wsLogger } from "@aleria/ws/src/logger";
 
 const logger = wsLogger();
@@ -143,7 +148,7 @@ export async function get({
   onStart?: (controller: AbortController) => void;
   onToken?: (token: string, acc: string) => void;
   onAbort?: (acc: string) => void;
-  user?: User;
+  user?: Partial<User>;
 }) {
   const url = `${models[model].url || process.env.API_URL!}/v1/chat/completions`;
   let acc = "";
@@ -215,6 +220,7 @@ export async function get({
       message: `generate completion failed: ${error}`,
       user,
       chatId,
+      origin: "chat",
     });
 
     logger.error("cannot fetch response", { error });

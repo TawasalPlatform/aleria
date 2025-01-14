@@ -3,6 +3,7 @@ import {
   chats,
   db,
   generateCompletion,
+  getUserById,
   Step,
   steps,
   usersToChats,
@@ -78,6 +79,7 @@ export async function createWorkspace(payload: CreateWorkspacePayload) {
     throw new Error("You do not have access to this strategy.");
   }
 
+  const user = await getUserById(userId);
   const messages = [
     {
       role: "system",
@@ -98,7 +100,12 @@ export async function createWorkspace(payload: CreateWorkspacePayload) {
     },
   ];
 
-  const title = await generateCompletion({ messages, model: "qwen2_5" });
+  const title = await generateCompletion({
+    messages,
+    model: "qwen2_5",
+    user,
+    origin: "generate workspace title",
+  });
 
   return db.transaction(async (tx) => {
     const [workspace] = await tx

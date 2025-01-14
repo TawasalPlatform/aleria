@@ -1,14 +1,14 @@
 import { createAction } from "@aleria/actions/src/utils/create";
 import {
   db,
+  generateCompletion,
   getChat,
+  getUserById,
   getWorkspace,
   messages,
-  users,
   workspaces,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
-import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { differenceInSeconds } from "date-fns";
 import { eq } from "drizzle-orm";
 
@@ -82,13 +82,9 @@ export const workspace_completed = createAction<Params, Result>({
         where: eq(messages.chatId, chatId),
       });
 
-      const [user] = await db
-        .select({ email: users.email })
-        .from(users)
-        .where(eq(users.id, workspaceChat?.userId));
-
-      const summary = await generateCompletion(
-        [
+      const user = await getUserById(workspaceChat?.userId);
+      const summary = await generateCompletion({
+        messages: [
           ...wsMessages.map(({ content }) => ({
             content: content || "",
             role: "user",
@@ -98,13 +94,14 @@ export const workspace_completed = createAction<Params, Result>({
             content: getSummarizeSystemPrompt(workspace?.prompt || ""),
           },
         ],
-        0.1,
-        4000,
+        temperature: 0.1,
+        max_tokens: 4000,
         user,
-      );
+        origin: "generate workspace summary",
+      });
 
-      const tldr = await generateCompletion(
-        [
+      const tldr = await generateCompletion({
+        messages: [
           {
             role: "system",
             content: getTldrSystemPrompt(
@@ -112,10 +109,11 @@ export const workspace_completed = createAction<Params, Result>({
             ),
           },
         ],
-        0.1,
-        4000,
+        temperature: 0.1,
+        max_tokens: 4000,
         user,
-      );
+        origin: "generate workspace tldr",
+      });
 
       const [updatedWs] = await db
         .update(workspaces)

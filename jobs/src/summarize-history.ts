@@ -4,16 +4,16 @@ import {
 } from "@aleria/actions/src/system";
 import {
   db,
+  generateCompletion,
   getAllMessages,
   getAllSummaries,
   getMessagesByIds,
+  getUserById,
   Message,
   messages,
-  users,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
-import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
 import { eq, inArray, sql } from "drizzle-orm";
 import { chunk } from "lodash";
@@ -81,15 +81,18 @@ export const summarizeHistory = client.defineJob({
         userId,
       },
     });
-    const [user] = await db
-      .select({ email: users.email })
-      .from(users)
-      .where(eq(users.id, userId));
+    const user = await getUserById(userId);
 
     const summary = await io.runTask(
       `summarizing chat history`,
       async () =>
-        await generateCompletion(history as Message[], 0.1, 4000, user),
+        await generateCompletion({
+          messages: history as Message[],
+          temperature: 0.1,
+          max_tokens: 4000,
+          user,
+          origin: "summarize history",
+        }),
       {
         retry: {
           limit: 3,

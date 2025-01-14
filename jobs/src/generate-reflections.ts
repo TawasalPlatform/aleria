@@ -4,16 +4,15 @@ import {
 } from "@aleria/actions/src/system";
 import {
   db,
+  generateCompletion,
   getMessagesWithSummaries,
+  getUserById,
   Message,
   messages,
-  users,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
-import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
-import { eq } from "drizzle-orm";
 import { chunk } from "lodash";
 import z from "zod";
 
@@ -59,15 +58,18 @@ export const generateReflection = client.defineJob({
 
     const { messages: previousMessages, userId } = payload;
     const history = [...previousMessages, { role: "system", content: system }];
-    const [user] = await db
-      .select({ email: users.email })
-      .from(users)
-      .where(eq(users.id, userId));
+    const user = await getUserById(userId);
 
     const reflection = await io.runTask(
       `generating reflection`,
       async () =>
-        await generateCompletion(history as Message[], 0.1, 4000, user),
+        await generateCompletion({
+          messages: history as Message[],
+          temperature: 0.1,
+          max_tokens: 4000,
+          user,
+          origin: "generate reflection",
+        }),
       {
         retry: {
           limit: 3,
