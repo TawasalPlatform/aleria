@@ -46,13 +46,15 @@ export const summarizeLoadUrl = client.defineJob({
       const summary = await io.runTask(
         `summarizing load_url content`,
         async () =>
-          await generateCompletion({
-            messages: history as Message[],
-            temperature: 0.1,
-            max_tokens: 4000,
+          await generateCompletion(
+            {
+              messages: history as Message[],
+              temperature: 0.1,
+              max_tokens: 4000,
+            },
             user,
-            origin: "summarize load_url",
-          }),
+            "summarize load_url",
+          ),
         {
           retry: {
             limit: 3,

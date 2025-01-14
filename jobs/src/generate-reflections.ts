@@ -63,13 +63,15 @@ export const generateReflection = client.defineJob({
     const reflection = await io.runTask(
       `generating reflection`,
       async () =>
-        await generateCompletion({
-          messages: history as Message[],
-          temperature: 0.1,
-          max_tokens: 4000,
+        await generateCompletion(
+          {
+            messages: history as Message[],
+            temperature: 0.1,
+            max_tokens: 4000,
+          },
           user,
-          origin: "generate reflection",
-        }),
+          "generate reflection",
+        ),
       {
         retry: {
           limit: 3,

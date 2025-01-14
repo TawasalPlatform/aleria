@@ -77,9 +77,9 @@ export const summarizeAudioTranscript = client.defineJob({
         await pool.exec(generateCompletion, [
           {
             messages: historyMessages,
-            user,
-            origin: "summarize audio transcript",
           },
+          user,
+          "summarize audio transcript",
         ]),
       {
         retry: {

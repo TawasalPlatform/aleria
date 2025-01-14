@@ -83,37 +83,41 @@ export const workspace_completed = createAction<Params, Result>({
       });
 
       const user = await getUserById(workspaceChat?.userId);
-      const summary = await generateCompletion({
-        messages: [
-          ...wsMessages.map(({ content }) => ({
-            content: content || "",
-            role: "user",
-          })),
-          {
-            role: "system",
-            content: getSummarizeSystemPrompt(workspace?.prompt || ""),
-          },
-        ],
-        temperature: 0.1,
-        max_tokens: 4000,
+      const summary = await generateCompletion(
+        {
+          messages: [
+            ...wsMessages.map(({ content }) => ({
+              content: content || "",
+              role: "user",
+            })),
+            {
+              role: "system",
+              content: getSummarizeSystemPrompt(workspace?.prompt || ""),
+            },
+          ],
+          temperature: 0.1,
+          max_tokens: 4000,
+        },
         user,
-        origin: "generate workspace summary",
-      });
+        "generate workspace summary",
+      );
 
-      const tldr = await generateCompletion({
-        messages: [
-          {
-            role: "system",
-            content: getTldrSystemPrompt(
-              getContentWithoutFunctionCall(summary!),
-            ),
-          },
-        ],
-        temperature: 0.1,
-        max_tokens: 4000,
+      const tldr = await generateCompletion(
+        {
+          messages: [
+            {
+              role: "system",
+              content: getTldrSystemPrompt(
+                getContentWithoutFunctionCall(summary!),
+              ),
+            },
+          ],
+          temperature: 0.1,
+          max_tokens: 4000,
+        },
         user,
-        origin: "generate workspace tldr",
-      });
+        "generate workspace tldr",
+      );
 
       const [updatedWs] = await db
         .update(workspaces)
@@ -152,7 +156,7 @@ export const workspace_completed = createAction<Params, Result>({
       };
     } catch (error: any) {
       return {
-        error: `error while compleating workspace: ${error.message}`,
+        error: `error while completing workspace: ${error.message}`,
         instructions: "",
       };
     }

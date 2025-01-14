@@ -100,12 +100,14 @@ export async function createWorkspace(payload: CreateWorkspacePayload) {
     },
   ];
 
-  const title = await generateCompletion({
-    messages,
-    model: "qwen2_5",
+  const title = await generateCompletion(
+    {
+      messages,
+      model: "qwen2_5",
+    },
     user,
-    origin: "generate workspace title",
-  });
+    "generate workspace title",
+  );
 
   return db.transaction(async (tx) => {
     const [workspace] = await tx

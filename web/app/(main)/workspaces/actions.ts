@@ -98,12 +98,14 @@ export async function createWorkspace(formData: FormData) {
         },
       ];
 
-      const title = await generateCompletion({
-        messages,
-        model: "qwen2_5",
+      const title = await generateCompletion(
+        {
+          messages,
+          model: "qwen2_5",
+        },
         user,
-        origin: "generate workspace title",
-      });
+        "generate workspace title",
+      );
 
       const [workspace] = await tx
         .insert(workspaces)

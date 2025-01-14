@@ -72,13 +72,15 @@ export const create_workspace = createAction<Params, Result>({
       ];
 
       const user = await getUserById(userId);
-      const title = await generateCompletion({
-        messages,
-        temperature: 0.1,
-        max_tokens: 1000,
+      const title = await generateCompletion(
+        {
+          messages,
+          temperature: 0.1,
+          max_tokens: 1000,
+        },
         user,
-        origin: "generate workspace title",
-      });
+        "generate workspace title",
+      );
 
       const { id } = await db.transaction(async (tx) => {
         const [workspace] = await tx

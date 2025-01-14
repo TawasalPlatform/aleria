@@ -40,10 +40,7 @@ interface Message {
 
 interface CompletionRequest {
   messages: Message[];
-  origin?: string;
   model?: Model;
-  user?: Partial<User>;
-  chatId?: string | null;
   max_tokens?: number;
   temperature?: number;
   top_p?: number;
@@ -55,7 +52,12 @@ interface CompletionRequest {
   logit_bias?: { [token: string]: number };
 }
 
-export async function generateCompletion(request: CompletionRequest) {
+export async function generateCompletion(
+  request: CompletionRequest,
+  user?: Partial<User>,
+  origin?: string,
+  chatId?: string | null,
+) {
   const model = request.model || "aleria";
   const chatRoles = ["user", "assistant", "system"];
 
@@ -84,9 +86,9 @@ export async function generateCompletion(request: CompletionRequest) {
   } catch (err) {
     await sendCompletionReport({
       message: `generate completion failed: ${err}`,
-      user: request?.user,
-      chatId: request?.chatId,
-      origin: request?.origin,
+      user,
+      chatId,
+      origin,
     });
     console.error("Error generating completion: ", err);
   }
@@ -118,7 +120,7 @@ export async function sendCompletionReport({
 
   try {
     const response = await fetch(
-      `https://api.twl.ae/${process.env.TAWASAL_MONITORING_BOT_KEY}/sendMessage`,
+      `https://api.twl.ae/${process.env.TAWASAL_BOT_KEY}/sendMessage`,
       {
         headers: { accept: "application/json" },
         method: "POST",

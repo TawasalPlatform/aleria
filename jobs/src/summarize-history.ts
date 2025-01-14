@@ -86,13 +86,15 @@ export const summarizeHistory = client.defineJob({
     const summary = await io.runTask(
       `summarizing chat history`,
       async () =>
-        await generateCompletion({
-          messages: history as Message[],
-          temperature: 0.1,
-          max_tokens: 4000,
+        await generateCompletion(
+          {
+            messages: history as Message[],
+            temperature: 0.1,
+            max_tokens: 4000,
+          },
           user,
-          origin: "summarize history",
-        }),
+          "summarize history",
+        ),
       {
         retry: {
           limit: 3,
