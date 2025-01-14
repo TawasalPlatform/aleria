@@ -17,8 +17,8 @@ import { useTextToSpeech } from "../voice/tts";
 const chatRoles = ["user", "assistant", "reflection"];
 
 const DateBadge = (props: { date: string }) => (
-  <View className="bg-muted/30 mt-4 flex max-w-[90vw] items-center self-center rounded-lg px-4 py-1">
-    <Text className="text-muted-foreground/50 text-sm">{props.date}</Text>
+  <View className="bg-muted/30 mt-4 flex max-w-[90vw] items-center self-center rounded-full px-4 py-1">
+    <Text className="text-muted-foreground/50">{props.date}</Text>
   </View>
 );
 

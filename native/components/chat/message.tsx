@@ -75,11 +75,11 @@ export function Message({
         )}
         <View
           className={cn(
-            "bg-primary flex max-w-[90vw] flex-col place-self-end overflow-x-auto whitespace-pre-wrap rounded-3xl px-3 py-2",
+            "bg-primary flex max-w-[90vw] flex-col place-self-end overflow-x-auto whitespace-pre-wrap rounded-3xl px-4 py-3",
             isCollab && "bg-blue-400 text-blue-900",
           )}
         >
-          <Text className="text-primary-foreground text-lg leading-6">
+          <Text className="text-primary-foreground text-xl leading-6">
             {message.content}
           </Text>
         </View>
@@ -94,5 +94,6 @@ export function Message({
       </Text>
     );
   }
+
   return null;
 }

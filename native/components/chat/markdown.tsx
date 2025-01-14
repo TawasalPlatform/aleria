@@ -6,7 +6,7 @@ export const rules: MarkdownProps["rules"] = {
     <Text
       key={node.key}
       style={[inheritedStyles, styles.text]}
-      className="prose prose-slate dark:prose-invert text-lg"
+      className="text-xl leading-8"
     >
       {node.content}
     </Text>
