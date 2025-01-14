@@ -51,9 +51,11 @@ async function getStrategy(strategyId?: string | null) {
 export async function createPlan({
   payload,
   userId,
+  user,
 }: {
   payload: Payload;
   userId: string;
+  user?: Partial<User>;
 }) {
   const { workspaceId, prompt, model } = payload;
 
@@ -101,6 +103,7 @@ export async function createPlan({
     userId,
     chatId: workspaceId,
     model,
+    user,
     onToken: (token, acc) => {
       emit("workspace_plan_stream-chunk", {
         workspaceId,
@@ -137,7 +140,7 @@ export async function createPlan({
 
 export const onPlan =
   (user: User, ulogger: Logger) => async (payload: Payload) =>
-    await createPlan({ payload, userId: user.id });
+    await createPlan({ payload, userId: user.id, user });
 
 type ExecutePayload = {
   userId: string;

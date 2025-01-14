@@ -3,13 +3,7 @@ import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { nanoid } from "nanoid";
-import workerpool from "workerpool";
 import z from "zod";
-
-const pool = workerpool.pool({
-  workerType: "thread",
-  minWorkers: "max",
-});
 
 const summarizeAudioTranscriptSystemPrompt = `
 You are an impartial observer, tasked with analyzing and summarizing conversations without direct interaction. Your role is to deduce insights and conclusions from the exchanges of others, relying solely on the information provided within the dialogues.
@@ -74,13 +68,13 @@ export const summarizeAudioTranscript = client.defineJob({
     const summary = await io.runTask(
       `summarizing transcript`,
       async () =>
-        await pool.exec(generateCompletion, [
+        await generateCompletion(
           {
             messages: historyMessages,
           },
           user,
           "summarize audio transcript",
-        ]),
+        ),
       {
         retry: {
           limit: 3,
