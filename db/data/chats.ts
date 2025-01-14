@@ -129,10 +129,12 @@ export function updateName(chatId: string, name: string) {
   });
 }
 
-export const getChat = async (chatId: string) => {
-  return await db.query.chats.findFirst({
-    where: eq(chats.id, chatId),
-  });
+export const getChat = async (chatId: string | null) => {
+  if (chatId) {
+    return await db.query.chats.findFirst({
+      where: eq(chats.id, chatId),
+    });
+  }
 };
 
 export async function updateChatToken(

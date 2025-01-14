@@ -1,7 +1,8 @@
 import { createAction } from "@aleria/actions/src/utils/create";
-import { chats, db, usersToChats, workspaces } from "@aleria/db";
+import { chats, db, users, usersToChats, workspaces } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
+import { eq } from "drizzle-orm";
 
 type Params = {
   prompt: string;
@@ -65,7 +66,12 @@ export const create_workspace = createAction<Params, Result>({
         },
       ];
 
-      const title = await generateCompletion(messages, 0.1, 1000);
+      const [user] = await db
+        .select({ email: users.email })
+        .from(users)
+        .where(eq(users.id, userId));
+
+      const title = await generateCompletion(messages, 0.1, 1000, user);
 
       const { id } = await db.transaction(async (tx) => {
         const [workspace] = await tx

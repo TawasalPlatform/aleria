@@ -1,7 +1,11 @@
+import { User } from "@aleria/db";
+import { sendCompletionReport } from "./report";
+
 export async function generateCompletion(
   messages: { role: string; content: string | null }[],
   temperature: number = 0.1,
   maxTokens: number = 4000,
+  user?: Partial<User>,
 ) {
   try {
     const chatRoles = ["user", "assistant", "system"];
@@ -26,6 +30,10 @@ export async function generateCompletion(
     const json = await res.json();
     return json.choices[0].message.content as string;
   } catch (err) {
+    await sendCompletionReport({
+      message: `generate completion failed: ${err}`,
+      user,
+    });
     console.log("error generating completion: ", err);
   }
 }

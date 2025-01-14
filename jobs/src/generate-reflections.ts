@@ -2,11 +2,18 @@ import {
   getCurrentDate,
   getSystemPrompt as getSystem,
 } from "@aleria/actions/src/system";
-import { db, getMessagesWithSummaries, Message, messages } from "@aleria/db";
+import {
+  db,
+  getMessagesWithSummaries,
+  Message,
+  messages,
+  users,
+} from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
+import { eq } from "drizzle-orm";
 import { chunk } from "lodash";
 import z from "zod";
 
@@ -52,10 +59,15 @@ export const generateReflection = client.defineJob({
 
     const { messages: previousMessages, userId } = payload;
     const history = [...previousMessages, { role: "system", content: system }];
+    const [user] = await db
+      .select({ email: users.email })
+      .from(users)
+      .where(eq(users.id, userId));
 
     const reflection = await io.runTask(
       `generating reflection`,
-      async () => await generateCompletion(history as Message[]),
+      async () =>
+        await generateCompletion(history as Message[], 0.1, 4000, user),
       {
         retry: {
           limit: 3,

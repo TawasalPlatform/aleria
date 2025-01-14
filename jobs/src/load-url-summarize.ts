@@ -1,5 +1,5 @@
 import { getSystemPrompt as getSystem } from "@aleria/actions/src/system";
-import { db, Message, messages } from "@aleria/db";
+import { db, Message, messages, users } from "@aleria/db";
 import { safeParseJson } from "@aleria/jobs/src/lib/utils";
 import { client } from "@aleria/jobs/src/trigger";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
@@ -32,6 +32,11 @@ export const summarizeLoadUrl = client.defineJob({
       where: eq(messages.id, messageId),
     });
 
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, message?.userId || ""));
+
     const parsedMessage = safeParseJson(message?.content || "");
 
     if (!parsedMessage.result.error) {
@@ -39,7 +44,8 @@ export const summarizeLoadUrl = client.defineJob({
 
       const summary = await io.runTask(
         `summarizing load_url content`,
-        async () => await generateCompletion(history as Message[]),
+        async () =>
+          await generateCompletion(history as Message[], 0.1, 4000, user),
         {
           retry: {
             limit: 3,

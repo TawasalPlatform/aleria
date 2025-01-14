@@ -9,6 +9,7 @@ import {
   getMessagesByIds,
   Message,
   messages,
+  users,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
@@ -80,10 +81,15 @@ export const summarizeHistory = client.defineJob({
         userId,
       },
     });
+    const [user] = await db
+      .select({ email: users.email })
+      .from(users)
+      .where(eq(users.id, userId));
 
     const summary = await io.runTask(
       `summarizing chat history`,
-      async () => await generateCompletion(history as Message[]),
+      async () =>
+        await generateCompletion(history as Message[], 0.1, 4000, user),
       {
         retry: {
           limit: 3,

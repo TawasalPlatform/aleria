@@ -1,5 +1,12 @@
 import { createAction } from "@aleria/actions/src/utils/create";
-import { db, getChat, getWorkspace, messages, workspaces } from "@aleria/db";
+import {
+  db,
+  getChat,
+  getWorkspace,
+  messages,
+  users,
+  workspaces,
+} from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { generateCompletion } from "@aleria/web/lib/generate-completion";
 import { differenceInSeconds } from "date-fns";
@@ -75,6 +82,11 @@ export const workspace_completed = createAction<Params, Result>({
         where: eq(messages.chatId, chatId),
       });
 
+      const [user] = await db
+        .select({ email: users.email })
+        .from(users)
+        .where(eq(users.id, workspaceChat?.userId));
+
       const summary = await generateCompletion(
         [
           ...wsMessages.map(({ content }) => ({
@@ -87,6 +99,8 @@ export const workspace_completed = createAction<Params, Result>({
           },
         ],
         0.1,
+        4000,
+        user,
       );
 
       const tldr = await generateCompletion(
@@ -99,6 +113,8 @@ export const workspace_completed = createAction<Params, Result>({
           },
         ],
         0.1,
+        4000,
+        user,
       );
 
       const [updatedWs] = await db

@@ -152,6 +152,7 @@ export async function sendMessage(request: Request) {
     chatId,
     userId: user.id,
     model,
+    user,
     onStart: async (controller) => {
       emit("message_stream-started", { chatId, id: responseMessageId });
       if (socket) {
@@ -246,6 +247,7 @@ export async function sendMessage(request: Request) {
             },
             chatId,
             userId: user.id,
+            user,
             model,
             onStart: async (controller) => {
               emit("message_stream-started", { chatId, id: summaryId });
