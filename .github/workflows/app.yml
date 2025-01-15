@@ -1,0 +1,68 @@
+name: app
+
+on:
+  workflow_dispatch:
+    platform:
+      type: choice
+      description: Platform to build for
+      default: both
+      options:
+        - android
+        - ios
+
+jobs:
+  build:
+    runs-on: ${{ inputs.platform == 'android' && 'ubuntu-latest' || 'macos-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Installing dependencies
+        run: cd native && bun i
+        shell: bash
+
+      - name: EAS setup
+        uses: expo/expo-github-action@v7
+        with:
+          token: ${{ secrets.EAS_EXPO_TOKEN }}
+          expo-version: latest
+          eas-version: latest
+
+      - name: Running build step
+        run: cd native && bun build:${{ inputs.platform }}
+        shell: bash
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-file
+          path: native/build-${{ inputs.platform }}
+
+  submit:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-file
+          path: native
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: EAS setup
+        uses: expo/expo-github-action@v7
+        with:
+          token: ${{ secrets.EAS_EXPO_TOKEN }}
+          expo-version: latest
+          eas-version: latest
+
+      - name: Installing dependencies
+        run: cd native && bun i
+        shell: bash
+
+      - name: Submitting to App Store
+        run: cd native && bun submit:${{ inputs.platform }}
+        shell: bash

@@ -12,10 +12,10 @@
     "test": "jest --watchAll",
     "lint": "expo lint",
     "build:ts": "bun tsc",
-    "build:ios": "bun x eas-cli@latest build --platform ios --local",
-    "build:android": "bun x eas-cli@latest build --platform android --local",
-    "submit:ios": "bun x eas-cli@latest submit --platform ios",
-    "submit:android": "bun x eas-cli@latest submit --platform android"
+    "build:ios": "bun x eas-cli@latest build --platform=ios --local --output=build-ios --non-interactive",
+    "build:android": "bun x eas-cli@latest build --platform=android --local --output=build-android",
+    "submit:ios": "bun x eas-cli@latest submit --platform=ios --path=build-ios",
+    "submit:android": "bun x eas-cli@latest submit --platform=android --path=build-android"
   },
   "jest": {
     "preset": "jest-expo"

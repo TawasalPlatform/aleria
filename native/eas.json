@@ -28,7 +28,8 @@
         "serviceAccountKeyPath": "serviceAccount.json"
       },
       "ios": {
-        "appleTeamId": "6ZHN76RYD6"
+        "appleTeamId": "6ZHN76RYD6",
+        "ascAppId": "6738992687"
       }
     }
   }
