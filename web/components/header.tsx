@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import aleria from "@/public/aleria.svg";
 import adaa_gov_ae from "@/public/domains/adaa.gov.ae.svg";
 import aldar_com from "@/public/domains/aldar.com.svg";
+import diwan_gov_ae from "@/public/domains/diwan.gov.ae.webp";
 import irh_ae from "@/public/domains/irh.ae.svg";
 import masdar_ae from "@/public/domains/masdar.ae.svg";
 import rakez_com from "@/public/domains/rakez.com.svg";
@@ -265,7 +266,8 @@ export function Header({
     user.email === "irh_demo@aleria.cloud" ||
     domain === "aldar.com" ||
     domain === "masdar.ae" ||
-    domain === "rakez.com";
+    domain === "rakez.com" ||
+    domain === "diwan.gov.ae";
 
   return (
     <header className="bg-background fixed left-0 right-0 top-0 z-50">
@@ -544,7 +546,17 @@ export function Header({
             src={rakez_com}
             height={31}
             width={0}
-            alt="masdar.ae"
+            alt="rakez.com"
+            className="mx-auto hidden md:block"
+          />
+        )}
+
+        {domain === "diwan.gov.ae" && (
+          <Image
+            src={diwan_gov_ae}
+            height={31}
+            width={0}
+            alt="diwan.gov.ae"
             className="mx-auto hidden md:block"
           />
         )}
