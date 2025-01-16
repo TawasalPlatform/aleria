@@ -134,7 +134,10 @@ export function transformData<T extends DataObject>(data?: T[] | null): T[] {
       ...Object.fromEntries(
         Object.entries(obj)
           .slice(1)
-          .map(([key, value]) => [key, Number(value)]),
+          .map(([key, value]) => [
+            key,
+            isNaN(Number(value)) ? value : Number(value),
+          ]),
       ),
     } as T;
   });
