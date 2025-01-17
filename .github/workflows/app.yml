@@ -1,14 +1,14 @@
-name: app
+name: App Build and Submit
 
 on:
   workflow_dispatch:
-    platform:
-      type: choice
-      description: Platform to build for
-      default: both
-      options:
-        - android
-        - ios
+    inputs:
+      platform:
+        type: choice
+        description: Platform to build for
+        options:
+          - android
+          - ios
 
 jobs:
   build:
