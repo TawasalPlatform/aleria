@@ -1,3 +1,4 @@
+import { report } from "@aleria/db";
 import "@aleria/jobs/src/jobs";
 import generic from "@aleria/jobs/src/routes";
 import email from "@aleria/jobs/src/routes/email";
@@ -12,9 +13,6 @@ import { createMiddleware } from "@trigger.dev/hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger as honoLogger } from "hono/logger";
-
-import "@aleria/jobs/src/jobs";
-import { report } from "../../db/report";
 
 const logger = createLogger("jobs");
 const app = new Hono();

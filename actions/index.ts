@@ -1,4 +1,4 @@
-import { report } from "@aleria/db/report";
+import { report } from "@aleria/db";
 import { createLogger } from "@aleria/ws/logger";
 import { serve } from "@hono/node-server";
 import * as fs from "fs";

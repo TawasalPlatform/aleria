@@ -1,6 +1,8 @@
 // this should be a separate npm package named "common" - we have a lot of ts functions we reuse across repo, for now its here
-import { report } from "./report";
+import { sendCompletionReport } from "./report";
 import { Model, User } from "./types";
+
+export { report, sendCompletionReport } from "./report";
 
 export const models: Record<Model, { url: string; name: string }> = {
   aleria: { url: process.env.API_URL!, name: "aleria" },
@@ -86,13 +88,12 @@ export async function generateCompletion(
     return json.choices[0].message.content as string;
   } catch (err: any) {
     if (err.name !== "AbortError") {
-      await report(
-        `generate completion failed: ${err} \n user: ${user?.email} \n link: ${
-          chatId
-            ? `${process.env.PUBLIC_URL}/chats/${chatId}`
-            : `${process.env.PUBLIC_URL}/`
-        } \n origin: ${origin}`,
-      );
+      await sendCompletionReport({
+        message: `generate completion failed: ${err}`,
+        user,
+        chatId,
+        origin,
+      });
     }
     console.error("Error generating completion: ", err);
   }

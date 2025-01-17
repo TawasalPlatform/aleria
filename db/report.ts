@@ -1,3 +1,25 @@
+import { User } from "./types";
+
+export async function sendCompletionReport({
+  message,
+  user,
+  chatId,
+  origin,
+}: {
+  message: string;
+  user?: Partial<User>;
+  chatId?: string | null;
+  origin?: string;
+}) {
+  const link = chatId
+    ? `${process.env.PUBLIC_URL}/chats/${chatId}`
+    : `${process.env.PUBLIC_URL}/`;
+
+  return report(
+    `${message} \n user: ${user?.email} \n link: ${link} \n origin: ${origin}`,
+  );
+}
+
 export async function report(text: string) {
   const formData = new FormData();
 
