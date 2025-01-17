@@ -49,7 +49,7 @@ export const auth = new Hono()
     if (roles.length === 0) {
       await sendReport({
         message: `🫵🤣 Tried to login, not whitelisted: ${email}`,
-        host,
+        host: host || c.req.header("Host"),
       });
     }
 

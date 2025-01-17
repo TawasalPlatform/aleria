@@ -41,7 +41,12 @@ export async function sendReport({
     );
 
     if (!response.ok) {
-      console.log(await response.text());
+      console.warn("report not ok", {
+        message,
+        host,
+        status: response.status,
+        res: await response.text(),
+      });
     }
   } catch (err) {
     console.log(`error sending report to tawasal bot: ${err}`);
