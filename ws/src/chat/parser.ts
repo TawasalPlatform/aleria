@@ -214,14 +214,14 @@ export async function get({
   } catch (error: any) {
     if (error.name === "AbortError" && onAbort) {
       onAbort(acc);
+    } else {
+      await sendCompletionReport({
+        message: `generate completion failed: ${error}`,
+        user,
+        chatId,
+        origin: "chat",
+      });
     }
-
-    await sendCompletionReport({
-      message: `generate completion failed: ${error}`,
-      user,
-      chatId,
-      origin: "chat",
-    });
 
     logger.error("cannot fetch response", { error });
   } finally {

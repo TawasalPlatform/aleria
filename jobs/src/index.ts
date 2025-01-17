@@ -11,11 +11,16 @@ import { serve } from "@hono/node-server";
 import { createMiddleware } from "@trigger.dev/hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { logger as honoLogger } from "hono/logger";
 
 import "@aleria/jobs/src/jobs";
+import { report } from "../../db/report";
 
 const logger = createLogger("jobs");
 const app = new Hono();
+
+app.use(honoLogger());
+
 //@ts-ignore
 app.use("/api/trigger", createMiddleware(client));
 
@@ -29,6 +34,7 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 app.get("/", (c) => {
+  throw new Error("test error");
   return c.text("jobs ok");
 });
 
@@ -36,9 +42,9 @@ app.notFound((c) => {
   return c.text("not found", 404);
 });
 
-app.onError((err, c) => {
-  console.error("global error", err);
-
+app.onError(async (err, c) => {
+  logger.error("global error", err);
+  await report(`jobs crashed: ${err}\npath: ${c.req.url}`);
   return c.text("internal error", 500);
 });
 

@@ -1,15 +1,17 @@
-import { Hono } from "hono";
-
+import { report } from "@aleria/db/report";
+import { createLogger } from "@aleria/ws/logger";
 import { serve } from "@hono/node-server";
 import * as fs from "fs";
+import { Hono } from "hono";
 import { cors } from "hono/cors";
-
-import { createLogger } from "@aleria/ws/logger";
 import { Data } from "hono/dist/types/context";
+import { logger as honoLogger } from "hono/logger";
 import actions, { Action } from "./src";
 
 const logger = createLogger("actions");
 const app = new Hono();
+
+app.use(honoLogger());
 
 app.use(
   "*",
@@ -27,9 +29,9 @@ app.notFound((c) => {
   return c.text("not found", 404);
 });
 
-app.onError((err, c) => {
+app.onError(async (err, c) => {
   logger.error("global error", err);
-
+  await report(`actions crashed: ${err}\npath: ${c.req.url}`);
   return c.text("internal error", 500);
 });
 
