@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import aleria from "@/public/aleria.svg";
 import adaa_gov_ae from "@/public/domains/adaa.gov.ae.svg";
 import aldar_com from "@/public/domains/aldar.com.svg";
-import diwan_gov_ae from "@/public/domains/diwan.gov.ae.webp";
+import diwan_gov_ae from "@/public/domains/diwan.gov.ae.svg";
 import irh_ae from "@/public/domains/irh.ae.svg";
 import masdar_ae from "@/public/domains/masdar.ae.svg";
 import rakez_com from "@/public/domains/rakez.com.svg";
