@@ -32,7 +32,6 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 app.get("/", (c) => {
-  throw new Error("test error");
   return c.text("jobs ok");
 });
 
