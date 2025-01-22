@@ -55,6 +55,27 @@ interface CompletionRequest {
   logit_bias?: { [token: string]: number };
 }
 
+export async function tokenizeMessages(request: CompletionRequest) {
+  const model = request.model || "aleria";
+  const prompt = request.messages.map((message) => message.content).join(" ");
+
+  const response = await fetch(`${models[model].url}/tokenize`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: models[model].name,
+      prompt,
+      add_special_tokens: true,
+    }),
+  });
+
+  const { count, max_model_len } = await response.json();
+
+  return { count, max_model_len };
+}
+
 export async function generateCompletion(
   request: CompletionRequest,
   user?: Partial<User>,

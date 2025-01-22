@@ -78,6 +78,22 @@ export const workspace_completed = createAction<Params, Result>({
         };
       }
 
+      const [{ status }] = await db
+        .update(workspaces)
+        .set({
+          status: "completed",
+        })
+        .where(eq(workspaces.id, chatId))
+        .returning();
+
+      // in case of running workspace_completed multiple times
+      if (workspace.status === "completed" && status === "completed") {
+        return {
+          error: "workspace already completed",
+          instructions: "stop executing actions",
+        };
+      }
+
       const wsMessages = await db.query.messages.findMany({
         where: eq(messages.chatId, chatId),
       });
@@ -122,7 +138,6 @@ export const workspace_completed = createAction<Params, Result>({
       const [updatedWs] = await db
         .update(workspaces)
         .set({
-          status: "completed",
           result: getContentWithoutFunctionCall(summary!),
           tldr: getContentWithoutFunctionCall(tldr!),
           executeEnd: new Date(Date.now()),

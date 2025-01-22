@@ -11,6 +11,8 @@ import {
   getUserById,
   Message,
   messages,
+  sendCompletionReport,
+  tokenizeMessages,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
@@ -19,6 +21,8 @@ import { eq, inArray, sql } from "drizzle-orm";
 import { chunk } from "lodash";
 import { nanoid } from "nanoid";
 import z from "zod";
+
+const MAX_TOKENS = 8000;
 
 const getSystemPrompt = () => {
   return `${getSystem()}
@@ -63,17 +67,7 @@ export const summarizeHistory = client.defineJob({
     const system = getSystemPrompt();
 
     const { messages: previousMessages, userId, chatId } = payload;
-    const id = nanoid();
-    const history = [...previousMessages, { role: "system", content: system }];
-    const messageIds = previousMessages.map(({ id }) => id);
-
-    await db.insert(messages).values({
-      id,
-      role: "summary",
-      chatId,
-      userId,
-      content: JSON.stringify({ content: null, messageIds: messageIds }),
-    });
+    const user = await getUserById(userId);
 
     await sendEvent({
       event: "memory_updated",
@@ -81,20 +75,75 @@ export const summarizeHistory = client.defineJob({
         userId,
       },
     });
-    const user = await getUserById(userId);
 
-    const summary = await io.runTask(
-      `summarizing chat history`,
-      async () =>
-        await generateCompletion(
+    const batches = await io.runTask("get messages batches", async () => {
+      const { count, max_model_len } = await tokenizeMessages({
+        messages: [...previousMessages, { role: "system", content: system }],
+      });
+
+      if (count <= max_model_len - MAX_TOKENS) {
+        return [
           {
-            messages: history as Message[],
-            temperature: 0.1,
-            max_tokens: 4000,
+            messages: previousMessages,
+            id: nanoid(),
+            messageIds: previousMessages.map(({ id }) => id),
           },
-          user,
-          "summarize history",
-        ),
+        ];
+      }
+
+      const batchSize = Math.floor(
+        (previousMessages.length * (max_model_len - MAX_TOKENS)) / (count * 2),
+      );
+
+      const chunks = chunk(previousMessages, batchSize);
+
+      return chunks.map((messages) => ({
+        messages,
+        id: nanoid(),
+        messageIds: messages.map(({ id }) => id),
+      }));
+    });
+
+    await io.runTask("create initial summaries", async () => {
+      for (const batch of batches) {
+        await db.insert(messages).values({
+          id: batch.id,
+          role: "summary",
+          chatId,
+          userId,
+          content: JSON.stringify({
+            content: null,
+            messageIds: batch.messageIds,
+          }),
+        });
+      }
+    });
+
+    const summaries = await io.runTask(
+      `summarize chat history`,
+      async () => {
+        return await Promise.all(
+          batches.map(async (batch) => {
+            const summary = await generateCompletion(
+              {
+                messages: [
+                  ...batch.messages,
+                  { role: "system", content: system },
+                ] as Message[],
+                temperature: 0.1,
+                max_tokens: 4000,
+              },
+              user,
+              "summarize history batch",
+            );
+            return {
+              id: batch.id,
+              summary,
+              messageIds: batch.messageIds,
+            };
+          }),
+        );
+      },
       {
         retry: {
           limit: 3,
@@ -104,29 +153,41 @@ export const summarizeHistory = client.defineJob({
       },
     );
 
-    if (!summary || summary === "") {
+    if (
+      !summaries ||
+      summaries.length === 0 ||
+      summaries.some((s) => !s.summary)
+    ) {
+      await sendCompletionReport({
+        message: "can't summarize history",
+        user,
+        chatId,
+        origin,
+      });
       throw new Error("can't summarize history");
     }
 
     await io.runTask(`update db`, async () => {
-      await db
-        .update(messages)
-        .set({ role: sql.raw(`CONCAT(role, '_summarized')`) })
-        .where(inArray(messages.id, messageIds));
+      for (const { messageIds, summary, id } of summaries) {
+        await db
+          .update(messages)
+          .set({ role: sql.raw(`CONCAT(role, '_summarized')`) })
+          .where(inArray(messages.id, messageIds));
 
-      return await db
-        .update(messages)
-        .set({
-          role: "summary",
-          content: JSON.stringify({
-            content: summary,
-            messageIds: messageIds,
-            isExpanded: false,
-          }),
-          chatId,
-          userId,
-        })
-        .where(eq(messages.id, id));
+        await db
+          .update(messages)
+          .set({
+            role: "summary",
+            content: JSON.stringify({
+              content: summary,
+              messageIds,
+              isExpanded: false,
+            }),
+            chatId,
+            userId,
+          })
+          .where(eq(messages.id, id));
+      }
     });
 
     await sendEvent({
