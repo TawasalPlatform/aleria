@@ -162,7 +162,7 @@ export const summarizeHistory = client.defineJob({
         message: "can't summarize history",
         user,
         chatId,
-        origin,
+        origin: "summarize history",
       });
       throw new Error("can't summarize history");
     }
