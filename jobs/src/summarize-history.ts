@@ -155,8 +155,6 @@ export const summarizeHistory = client.defineJob({
       },
     );
 
-    await io.logger.debug("summaries", summaries);
-
     if (
       !summaries ||
       summaries.length === 0 ||

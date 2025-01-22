@@ -93,10 +93,12 @@ export async function generateCompletion(
       },
       body: JSON.stringify({
         ...request,
-        messages: request.messages.map((message) => ({
-          content: message.content,
-          role: chatRoles.includes(message.role) ? message.role : "tool",
-        })),
+        messages: request.messages
+          .filter((message) => message.content !== null)
+          .map((message) => ({
+            content: message.content,
+            role: chatRoles.includes(message.role) ? message.role : "tool",
+          })),
         stream: request.stream ?? false,
         model: models[model].name,
       }),
