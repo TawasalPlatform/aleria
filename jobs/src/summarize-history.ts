@@ -1,7 +1,4 @@
-import {
-  getCurrentDate,
-  getSystemPrompt as getSystem,
-} from "@aleria/actions/src/system";
+import { getSystemPrompt as getSystem } from "@aleria/actions/src/system";
 import {
   db,
   generateCompletion,
@@ -38,7 +35,7 @@ You prefer to use clauses instead of complete sentences. Do not answer any quest
 – If you see other roles, it is actions called or events happened
 – Reflectia as we, don't distinct as user, ai, assistant and etc, only we, us, etc
 – This reflectia will be used in feed with your companion to keep dialogue
-- Current date is ${getCurrentDate()};
+– This is summarize for future you, so better to do it in way that you will remember and recall later with all details
 `;
 };
 
