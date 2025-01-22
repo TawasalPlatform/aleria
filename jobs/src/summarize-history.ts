@@ -45,7 +45,7 @@ You prefer to use clauses instead of complete sentences. Do not answer any quest
 export const summarizeHistory = client.defineJob({
   id: "summarize-history",
   name: "summarize history in feed",
-  version: "4.0.0",
+  version: "4.0.1",
   trigger: invokeTrigger({
     schema: z.object({
       messages: z
@@ -76,11 +76,16 @@ export const summarizeHistory = client.defineJob({
       },
     });
 
-    const batches = await io.runTask("get messages batches", async () => {
-      const { count, max_model_len } = await tokenizeMessages({
-        messages: [...previousMessages, { role: "system", content: system }],
-      });
+    const { count, max_model_len } = await io.runTask(
+      "get count and max_model_len of messages",
+      async () => {
+        return await tokenizeMessages({
+          messages: [...previousMessages, { role: "system", content: system }],
+        });
+      },
+    );
 
+    const batches = await io.runTask("get messages batches", async () => {
       if (count <= max_model_len - MAX_TOKENS) {
         return [
           {
@@ -104,7 +109,7 @@ export const summarizeHistory = client.defineJob({
       }));
     });
 
-    await io.runTask("create initial summaries", async () => {
+    await io.runTask("create placeholders", async () => {
       for (const batch of batches) {
         await db.insert(messages).values({
           id: batch.id,
@@ -159,11 +164,12 @@ export const summarizeHistory = client.defineJob({
       summaries.some((s) => !s.summary)
     ) {
       await sendCompletionReport({
-        message: "can't summarize history",
+        message: "empty summaries returned",
         user,
         chatId,
         origin: "summarize history",
       });
+
       throw new Error("can't summarize history");
     }
 
