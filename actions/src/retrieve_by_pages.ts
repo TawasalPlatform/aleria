@@ -1,4 +1,4 @@
-import { getDocIds } from "@/retrieve";
+import { getDocIds } from "@aleria/actions/src/retrieve";
 import { Shot, createAction } from "@aleria/actions/src/utils/create";
 import { getExample } from "@aleria/actions/src/utils/getExample";
 import { ulogger } from "@aleria/actions/src/utils/logger";
