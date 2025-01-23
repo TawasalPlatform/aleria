@@ -4,7 +4,20 @@ import { Chat } from "@/components/chat";
 import { Hints } from "@/components/chat/hints";
 import { SelectProvider } from "@/lib/chat/select";
 import { getAppDocs, getChatMessages, getChats } from "@aleria/db";
+import { Metadata } from "next";
 import { Upload } from "../upload";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { id: string };
+}): Promise<Metadata> {
+  const chat = await getChat(params.id);
+
+  return {
+    title: `${chat.name} @ aleria`,
+  };
+}
 
 export default async function DataroomApp({
   params,

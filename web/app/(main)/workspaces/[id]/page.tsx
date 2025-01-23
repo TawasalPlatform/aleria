@@ -7,6 +7,19 @@ import {
   getChats,
   getWorkspace,
 } from "@aleria/db";
+import { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { id: string };
+}): Promise<Metadata> {
+  const chat = await getChat(params.id);
+
+  return {
+    title: `${chat.name} @ aleria`,
+  };
+}
 
 export default async function WorkspacePage({
   params: { id: workspaceId },

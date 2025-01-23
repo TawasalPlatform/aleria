@@ -3,6 +3,19 @@ import { getChat, getMe, getWorkspacesList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
 import { getChatMessages, getChats } from "@aleria/db";
+import { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { id: string };
+}): Promise<Metadata> {
+  const chat = await getChat(params.id);
+
+  return {
+    title: `${chat.name} @ aleria`,
+  };
+}
 
 export default async function ChatPage({ params }: { params: { id: string } }) {
   const user = await getMe();
