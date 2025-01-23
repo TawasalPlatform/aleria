@@ -5,7 +5,6 @@ import React, {
   PropsWithChildren,
   useCallback,
   useContext,
-  useEffect,
   useState,
 } from "react";
 import { Socket, io } from "socket.io-client";
@@ -25,9 +24,10 @@ export const SocketProvider = ({
   const [isConnected, setIsConnected] = useState(false);
   const [transport, setTransport] = useState("N/A");
   const [socket, setSocket] = useState<SocketClient>();
+
   const session = getSession();
 
-  useEffect(() => {
+  const connect = useCallback(() => {
     if (!session?.token) {
       console.log(url + " cannot start socket without session token", {
         data: session,
@@ -73,7 +73,9 @@ export const SocketProvider = ({
       socket.off("connect", onConnect);
       socket.off("disconnect", onDisconnect);
     };
-  }, [session?.user?.id]);
+  }, [session, url]);
+
+  useFocusEffect(connect);
 
   return (
     <SocketContext.Provider value={{ isConnected, socket, transport }}>
