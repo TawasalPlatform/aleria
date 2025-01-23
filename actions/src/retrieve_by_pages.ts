@@ -1,8 +1,9 @@
+import { getDocIds } from "@/retrieve";
 import { Shot, createAction } from "@aleria/actions/src/utils/create";
 import { getExample } from "@aleria/actions/src/utils/getExample";
 import { ulogger } from "@aleria/actions/src/utils/logger";
 import { db, docs } from "@aleria/db";
-import { and, eq, like, or } from "drizzle-orm";
+import { and, eq, inArray, like, or } from "drizzle-orm";
 
 type Params = {
   docId: string;
@@ -59,6 +60,7 @@ function getQueryParams(
     docId?: string;
     docName?: string;
   },
+  docIds?: string[],
 ) {
   const pages = Array.from({ length: to - from + 1 }, (_, i) => from + i);
   const filters = pages.map((page) => like(docs.name, `${page} page of%`));
@@ -67,6 +69,7 @@ function getQueryParams(
     return and(
       like(docs.name, `%${docName}`),
       eq(docs.kind, "chunk"),
+      inArray(docs.id, docIds!),
       or(...filters),
     );
   }
@@ -75,6 +78,7 @@ function getQueryParams(
     return and(
       eq(docs.parentDocId, docId),
       eq(docs.kind, "chunk"),
+      inArray(docs.id, docIds!),
       or(...filters),
     );
   }
@@ -107,7 +111,8 @@ export const retrieve_by_pages = createAction<Params, Result[]>({
           const nFrom = Number(from);
           const nTo = Number(to);
 
-          const queryParams = getQueryParams(nFrom, nTo, params);
+          const docIds = await getDocIds(userId, chatId);
+          const queryParams = getQueryParams(nFrom, nTo, params, docIds);
 
           const result = (await db.query.docs.findMany({
             where: queryParams,
