@@ -41,18 +41,22 @@ app.post("/", async (c) => {
   const basePath = formData.get("basePath") as string;
   const files = formData.getAll("files") as File[];
   const chatId = formData.get("chatId") as string;
+  const title = formData.get("title") as string;
 
-  console.log(userId, basePath, chatId, files);
+  console.log(userId, basePath, chatId, files, title);
+
+  function getFileName(file: File, title?: string) {
+    if (title) return title;
+    return file.name.startsWith("/") ? file.name.slice(1) : file.name;
+  }
 
   try {
     await Promise.all(
       files.map(async (file) => {
         const splittedName = file.name.split("/");
-        const name = splittedName.slice(-1)[0];
+        const name = title ? title : splittedName.slice(-1)[0];
 
-        const fileName = file.name.startsWith("/")
-          ? file.name.slice(1)
-          : file.name;
+        const fileName = getFileName(file, title);
 
         const path = basePath
           ? `${basePath}/${fileName}`
