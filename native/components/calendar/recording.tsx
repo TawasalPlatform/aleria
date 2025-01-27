@@ -24,7 +24,7 @@ interface AudioWaveformProps {
   barColor?: string;
 }
 
-const AudioWaveform = ({
+export const AudioWaveform = ({
   analysisData,
   height,
   barWidth,

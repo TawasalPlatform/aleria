@@ -17,13 +17,10 @@ import { useEffect, useState } from "react";
 import { FlatList, SafeAreaView, View } from "react-native";
 
 function useGroupByDateTitle(workspaces: Workspace[]) {
+  const t = useTranslations();
   return groupBy(workspaces, (workspace) => {
     const cleanTimestamp = workspace.createdAt; //.split("+")[0].replace(" ", "T");
-    return new Date(cleanTimestamp).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      weekday: "long",
-    });
+    return t.formatDate(new Date(cleanTimestamp), "EEEE, MMM d");
   });
 }
 
@@ -91,7 +88,7 @@ function WorkspaceList({
                         href={
                           `/workspaces/${workspace.id}` as Href<string | object>
                         }
-                        className="text-foreground mt-[2] line-clamp-1 flex-1 text-ellipsis text-lg"
+                        className="text-foreground mt-[2] line-clamp-1 flex-1 text-ellipsis text-left text-lg"
                       >
                         {workspace.name}
                       </Link>

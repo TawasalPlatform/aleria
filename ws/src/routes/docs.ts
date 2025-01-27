@@ -220,7 +220,8 @@ export const docs = new Hono()
       response.headers.get("Content-Type") || "application/octet-stream",
     );
 
-    return c.body(response.body, 200);
+    //fix me any
+    return c.body(response.body as any, 200);
   })
 
   .put(

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { ChevronRight, FileIcon } from "@/lib/icons";
+import { ChevronForward, FileIcon } from "@/lib/icons";
 import { sortBy } from "lodash";
 import { View } from "react-native";
 import { LoaderOrTitle } from "./loader-or-title";
@@ -33,7 +33,7 @@ export const retrieve_by_pages = ({
       <LoaderOrTitle
         isLoading={isLoading}
         loadingTitle={loadingTitle}
-        resultIcon={ChevronRight}
+        resultIcon={ChevronForward}
         error={error}
       />
 

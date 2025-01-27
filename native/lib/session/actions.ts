@@ -4,6 +4,7 @@ import { setSession } from ".";
 import { api } from "../hono-client";
 
 export const signIn = async (email: string, password: string) => {
+  //@ts-ignore idk idc fixme
   const res = await api().auth.login.$post({ json: { email, password } });
 
   if (res.status === 200) {
@@ -30,6 +31,7 @@ export const signIn = async (email: string, password: string) => {
 };
 
 export const signUp = async (email: string, password: string) => {
+  //@ts-ignore idk idc fixme
   const res = await api().auth.signup.$post({ json: { email, password } });
   if (res.status === 200) {
     await signIn(email, password);

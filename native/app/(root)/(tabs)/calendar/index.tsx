@@ -3,13 +3,12 @@ import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useTranslations } from "@/lib/i18n/provider";
-import { ChevronLeft, ChevronRight } from "@/lib/icons";
+import { ChevronBackwards, ChevronForward } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import {
   addDays,
   addHours,
   addWeeks,
-  format,
   isSameDay,
   isToday,
   startOfWeek,
@@ -267,7 +266,7 @@ function Calendar({ events, onCreateEvent, onUpdateEvent }: CalendarProps) {
               className="hover:bg-background hover:text-primary"
               onPress={handlePrevWeek}
             >
-              <ChevronLeft className="text-foreground" size={18} />
+              <ChevronBackwards className="text-foreground" size={18} />
             </Button>
             <Button
               variant="ghost"
@@ -292,7 +291,7 @@ function Calendar({ events, onCreateEvent, onUpdateEvent }: CalendarProps) {
               className="hover:bg-background hover:text-primary"
               onPress={handleNextWeek}
             >
-              <ChevronRight className="text-foreground" size={18} />
+              <ChevronForward className="text-foreground" size={18} />
             </Button>
           </View>
         </View>
@@ -304,7 +303,7 @@ function Calendar({ events, onCreateEvent, onUpdateEvent }: CalendarProps) {
               className="flex flex-col items-center justify-center"
             >
               <Text className="text-muted-foreground/50 mb-1 text-xs">
-                {format(day, "E")}
+                {t.formatDate(day, "E")}
               </Text>
               <Button
                 key={day.toISOString()}
@@ -325,7 +324,7 @@ function Calendar({ events, onCreateEvent, onUpdateEvent }: CalendarProps) {
                     isToday(day) && "text-primary",
                   )}
                 >
-                  {format(day, "d")}
+                  {t.formatDate(day, "d")}
                 </Text>
               </Button>
             </View>
@@ -373,7 +372,7 @@ function Calendar({ events, onCreateEvent, onUpdateEvent }: CalendarProps) {
                 >
                   <View className="absolute -left-10 z-10 rounded bg-red-500/90 px-1 py-0.5">
                     <Text className="text-xs font-medium text-white">
-                      {format(new Date(), "HH:mm")}
+                      {t.formatDate(new Date(), "HH:mm")}
                     </Text>
                   </View>
                   <View className="absolute left-0 right-0 h-[1px] bg-red-500/90" />

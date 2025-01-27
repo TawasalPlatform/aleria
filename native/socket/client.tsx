@@ -25,9 +25,9 @@ export const SocketProvider = ({
   const [transport, setTransport] = useState("N/A");
   const [socket, setSocket] = useState<SocketClient>();
 
-  const session = getSession();
-
   const connect = useCallback(() => {
+    const session = getSession();
+
     if (!session?.token) {
       console.log(url + " cannot start socket without session token", {
         data: session,
@@ -73,7 +73,7 @@ export const SocketProvider = ({
       socket.off("connect", onConnect);
       socket.off("disconnect", onDisconnect);
     };
-  }, [session, url]);
+  }, []);
 
   useFocusEffect(connect);
 
@@ -105,7 +105,7 @@ export const useSocketOn = <Event extends keyof ServerToClientEvents>(
 
 export const useSocket = () => {
   const context = useContext(SocketContext);
-
+  
   return {
     ...context,
   };

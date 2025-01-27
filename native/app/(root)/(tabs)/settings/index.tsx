@@ -2,20 +2,35 @@ import { updateUserSettings } from "@/app/users/actions";
 import { HeaderTitle } from "@/components/header-title";
 import { Text } from "@/components/ui/text";
 import { getEnvironment, urls } from "@/lib/env";
-import { ChevronRight } from "@/lib/icons";
+import { useTranslations } from "@/lib/i18n/provider";
+import {
+  getLanguageSettings,
+  languages,
+  setLanguageSettings,
+} from "@/lib/i18n/settings";
+import { ChevronForward } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { signOut } from "@/lib/session/actions";
 import { useSettings } from "@/lib/settings-provider";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { cn } from "@/lib/utils";
+import { reloadAppAsync } from "expo";
 import { router } from "expo-router";
 import React, { ReactNode, useState } from "react";
-import { Alert, Pressable, TouchableOpacity, View } from "react-native";
+import {
+  Alert,
+  I18nManager,
+  Pressable,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import DeviceInfo from "react-native-device-info";
 
 export default function HomeScreen() {
+  const t = useTranslations();
   const session = getSession();
   const colorScheme = useColorScheme();
+  const languageSettings = getLanguageSettings();
   const { settings, setSettings, voiceType, setVoiceType } = useSettings();
   const [debugCounter, setDebugCounter] = useState(0);
 
@@ -41,29 +56,59 @@ export default function HomeScreen() {
       </Pressable>
 
       <View className="flex gap-4">
-        <SettingsTitle title="voice" />
+        <SettingsTitle title={t.voice} />
 
         <SettingsItem
           onClick={() => {
             setVoiceType(voiceType === "male" ? "female" : "male");
           }}
-          title="type"
+          title={t.type}
           value={voiceType}
         />
 
-        <SettingsTitle title="account" />
+        <SettingsTitle title={t.languageSettingsTitle} />
 
         <SettingsItem
-          title="logout"
-          value={<ChevronRight className="text-foreground" />}
+          title={t.interface}
+          value={
+            (languageSettings?.lang &&
+              languages[languageSettings?.lang]?.name) ??
+            t.system
+          }
           onClick={() => {
-            Alert.alert("Logout", "Are you sure you want to logout?", [
+            const oldLang = languageSettings?.lang;
+            const newLang = oldLang === "en" ? "ar" : "en";
+            setLanguageSettings({
+              lang: newLang,
+            });
+            const oldRTL = oldLang && languages[oldLang].isRTL;
+            const newRTL = newLang && languages[newLang].isRTL;
+            if (oldRTL !== newRTL) {
+              if (languages[newLang].isRTL) {
+                I18nManager.forceRTL(true);
+                I18nManager.allowRTL(true);
+              } else {
+                I18nManager.forceRTL(false);
+                I18nManager.allowRTL(false);
+              }
+              reloadAppAsync();
+            }
+          }}
+        />
+
+        <SettingsTitle title={t.account} />
+
+        <SettingsItem
+          title={t.logout}
+          value={<ChevronForward className="text-foreground" />}
+          onClick={() => {
+            Alert.alert(t.logout, t.logoutQuestion, [
               {
-                text: "Cancel",
+                text: t.cancel,
                 style: "cancel",
               },
               {
-                text: "Logout",
+                text: t.logout,
                 onPress: () => {
                   signOut();
                   router.replace("/auth/sign-in");
@@ -74,8 +119,8 @@ export default function HomeScreen() {
         />
 
         <SettingsItem
-          title="delete account"
-          value={<ChevronRight className="text-foreground" />}
+          title={t.deleteAccount}
+          value={<ChevronForward className="text-foreground" />}
           onClick={() => router.navigate("/settings/delete-account")}
           titleClassName="text-destructive"
         />
@@ -109,7 +154,7 @@ const SettingsItem = (props: {
           {typeof props.value === "string" ? (
             <>
               <Text className="text-lg">{props.value}</Text>
-              <ChevronRight className="text-foreground" />
+              <ChevronForward className="text-foreground" />
             </>
           ) : (
             props.value
@@ -146,6 +191,8 @@ const DebugInfo = () => {
         upload: {urls().upload}
         {"\n"}
         jobs: {urls().jobs}
+        {"\n"}
+        jobs: {urls().orb}
         {"\n"}
       </Text>
     </>

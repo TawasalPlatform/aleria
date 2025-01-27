@@ -29,7 +29,7 @@ export const SpeechToTextContext = createContext<ISTT>({
   isConnected: false,
 });
 
-const getTranscript = async (fileUri: string, context?: string) => {
+export const getTranscript = async (fileUri: string, context?: string) => {
   const formData = new FormData();
 
   // Use the file URI directly in the FormData object

@@ -41,17 +41,14 @@ app.use(
   }),
 );
 
-const publicRoutes = new Set([
-  "/",
-  "/auth/login",
-  "/auth/signup",
-  "/auth/etisalat",
-  "/send-event-chat",
-  "/send-event-user",
-]);
+const publicRoutes = new Set(["/", "/send-event-chat", "/send-event-user"]);
 
 app.use("/*", async (c, next) => {
-  if (publicRoutes.has(c.req.path) || c.req.path.startsWith("/etisalat/v1")) {
+  if (
+    publicRoutes.has(c.req.path) ||
+    c.req.path.startsWith("/etisalat/v1") ||
+    c.req.path.startsWith("/auth")
+  ) {
     return await next();
   }
 

@@ -157,5 +157,32 @@
   "transcribed": "transcribed",
   "sendingError": "uploading file: {error}",
   "relatedNews": "related news",
-  "agenda": "agenda"
+  "agenda": "agenda",
+
+  "you": "you",
+  "orb": "orb",
+  "languageSettingsTitle": "language",
+  "voice": "voice",
+  "female": "female",
+  "male": "male",
+  "interface": "interface",
+  "system": "System",
+  "account": "account",
+  "logoutQuestion": "are you sure you want to logout?",
+  "type": "type",
+  "loginTitle": "login into aleria",
+  "loginActionTitle": "sign in with email",
+  "loginSecondaryTitle": "don't have an account? sign up",
+  "email": "email",
+  "password": "password",
+  "signupTitle": "sign up to aleria",
+  "signupActionTitle": "sign up with email",
+  "signupSecondaryTitle": "have an account? sign in",
+
+  "deleteAccount": "delete account",
+  "accountDeleteReason": "reason (optional)",
+  "deleteAccountDescription": "This action is irreversible, your account will be deleted immediately without option to restore your data.\n\nOnly proceed if you understand the consequences.\n\nYou can leave a feedback on why you are deleting your account.",
+  "accountDeleteIDontLike": "I don't like the app",
+  "accountDeleteExpensive": "It's too expensive",
+  "accountDeleteOther": "Other"
 }

@@ -1,4 +1,4 @@
-import { ChevronLeft } from "@/lib/icons";
+import { ChevronBackwards } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { LucideIcon } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
@@ -10,7 +10,7 @@ export function Toolbar(props: {
   backIcon?: LucideIcon;
   className?: string;
 }) {
-  const BackIcon = props.backIcon || ChevronLeft;
+  const BackIcon = props.backIcon || ChevronBackwards;
   return (
     <View
       className={cn(

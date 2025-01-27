@@ -6,10 +6,10 @@ const translations = {
   ar,
 } as const;
 
-export const getTranslation = (lang: string) => {
-  return translations["en"];
+export const getTranslation = (lang: UserLanguage) => {
+  return translations[lang];
 };
 
-export type Translations = Awaited<ReturnType<typeof getTranslation>>;
+export type Translations = ReturnType<typeof getTranslation>;
 
 export type UserLanguage = keyof typeof translations;

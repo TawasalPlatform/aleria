@@ -38,7 +38,7 @@ function getOptionsByModel(
       ...base,
       body: JSON.stringify({
         ...base.body,
-        model: "Qwen/Qwen2.5-72B-Instruct",
+        model: models[model].name,
         temperature: 0.7,
         top_p: 0.8,
         repetition_penalty: 1.05,
@@ -52,7 +52,7 @@ function getOptionsByModel(
       ...base,
       body: JSON.stringify({
         ...base.body,
-        model: "aleria",
+        model: models[model].name,
         temperature: 0.7,
         top_p: 0.8,
         repetition_penalty: 1.05,
@@ -66,7 +66,7 @@ function getOptionsByModel(
       ...base,
       body: JSON.stringify({
         ...base.body,
-        model: "aleria",
+        model: models[model].name,
         temperature: 0.7,
         top_p: 0.8,
         repetition_penalty: 1.05,
@@ -83,7 +83,7 @@ function getOptionsByModel(
       },
       body: JSON.stringify({
         ...base.body,
-        model: "meta-llama/Llama-3.1-405B-Instruct-FP8",
+        model: models[model].name,
         max_tokens: 4096,
         stop: '["<|eot_id|>"]',
       }),

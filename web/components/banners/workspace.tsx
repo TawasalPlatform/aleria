@@ -19,8 +19,8 @@ export default function WorkspaceBanner() {
       <Card className="bg-background w-full max-w-[900px]">
         <CardHeader className="flex flex-col items-center justify-between gap-2 py-3 align-middle md:flex-row md:gap-0">
           <h1 className="text-2xl">
-            This was built with <br className="block sm:hidden" />
-            <span className="text-primary">Aleria Workspace</span>
+            this was built in <br className="block sm:hidden" />
+            <span className="text-primary">aleria workspace</span>
           </h1>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button

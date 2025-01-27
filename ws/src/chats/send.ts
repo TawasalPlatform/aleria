@@ -2,6 +2,7 @@ import {
   getChatMessages,
   getFeed,
   getUserById,
+  getUserSettings,
   upsertMessage,
   type ChatKind,
   type Model,
@@ -66,6 +67,7 @@ export async function sendMessage(request: Request) {
 
   const ulogger = wsLogger(user) as Logger;
   const incomingMessageId = request.id || nanoid();
+  const settings = await getUserSettings(user.id);
 
   const emit = (eventName: keyof ServerToClientEvents, payload?: any) => {
     // if (teamId) {
@@ -125,6 +127,7 @@ export async function sendMessage(request: Request) {
     chatId,
     userId: user.id,
     model,
+    voiceLang: settings?.voiceLang,
   });
 
   const responseMessageId = nanoid();
@@ -169,6 +172,8 @@ export async function sendMessage(request: Request) {
         userId: user.id,
         token,
         acc,
+        voiceType: settings?.voiceType,
+        voiceLang: settings?.voiceLang,
         role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
       });
     },
@@ -265,6 +270,8 @@ export async function sendMessage(request: Request) {
                 userId: user.id,
                 token,
                 acc,
+                voiceType: settings?.voiceType,
+                voiceLang: settings?.voiceLang,
                 role: model.startsWith("aleria_th")
                   ? "assistant_th"
                   : "assistant",

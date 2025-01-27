@@ -3,10 +3,10 @@ import { FormatDistanceToNowStrictOptions } from "date-fns";
 import { isObject } from "lodash";
 import React, { ReactNode } from "react";
 import { formatDate, formatDistanceToNowStrict } from "./dates";
-import { translations } from "./settings";
+import { getLanguageSettings, translations } from "./settings";
 
 export const useTranslations = () => {
-  const language = "en";
+  const language = getLanguageSettings()?.lang ?? "en";
   const t = translations();
 
   return {

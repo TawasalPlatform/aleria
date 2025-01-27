@@ -2,6 +2,8 @@ import { get_calendar_events } from "@aleria/actions/src/calendar/get_calendar_e
 import { get_current_precise_time } from "@aleria/actions/src/calendar/get_current_precise_time";
 import { new_calendar_event } from "@aleria/actions/src/calendar/new_calendar_event";
 import { update_calendar_event } from "@aleria/actions/src/calendar/update_calendar_event";
+import { change_voice_lang } from "@aleria/actions/src/change_voice_lang";
+import { change_voice_type } from "@aleria/actions/src/change_voice_type";
 import { list_files } from "@aleria/actions/src/dataroom/list_files";
 import { generate_image } from "@aleria/actions/src/generate_image";
 import { generate_video } from "@aleria/actions/src/generate_video";
@@ -60,6 +62,8 @@ export async function getCalendarActionsPrompt(chatId: string) {
     get_calendar_events.definition,
     new_calendar_event.definition,
     update_calendar_event.definition,
+    change_voice_type.definition,
+    change_voice_lang.definition,
   ];
 
   const separator = "\n\n";

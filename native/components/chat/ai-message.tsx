@@ -5,11 +5,13 @@ import { View } from "react-native";
 import Markdown from "react-native-markdown-display";
 import { rules } from "./markdown";
 
-function getContentWithoutFunctionCall(content: string) {
+export function getContentWithoutFunctionCall(content: string) {
   const pattern = /<func[\s\S]*/;
 
   return content.replace(pattern, "");
 }
+
+export const sentenceRegex = /[^.!?]*[.!?]/g;
 
 export function AiMessage({
   message,

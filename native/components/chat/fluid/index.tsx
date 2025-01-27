@@ -1,6 +1,6 @@
 import { Text } from "@/components/ui/text";
 import {
-  ChevronRight,
+  ChevronForward,
   Database,
   File,
   Hammer,
@@ -15,21 +15,24 @@ import { get_calendar_events, new_calendar_event } from "./calendar";
 import { create_workspace } from "./create_workspace";
 import { draft_email } from "./draft_email";
 import { email } from "./email";
-// import { generate_chart } from "./generate_chart";
+import { generate_line_chart } from "./generate_line_chart";
 import { generate_image } from "./generate_image";
 import { get_emails } from "./get_emails";
 import { list_files } from "./list_files";
+import { generate_bar_chart } from "./generate_bar_chart";
+import { generate_area_chart } from "./generate_area_chart";
+import { generate_pie_chart } from "./generate_pie_chart";
 import { load_url } from "./load_url";
 import { MeetingSummary as meeting_summary } from "./meeting_summary";
 import { retrieve } from "./retrieve";
 import { retrieve_by_pages } from "./retrieve_by_pages";
 import { search } from "./search";
+import { sql_query } from "./sql_query";
 import { summary } from "./summary";
 import { user_attachments } from "./user_attachments";
 import { vision } from "./vision";
 import { wolfram } from "./wolfram";
 import { workspace_completed } from "./workspace_completed";
-// import { sql_query } from "./sql_query";
 
 const eventClassName =
   " bg-muted/30 w-max group max-w-[90vw]  flex flex-row gap-1 items-center  rounded-3xl px-3 py-2 ";
@@ -69,7 +72,10 @@ export const user_joined = ({
     <Text className={eventTextClassName}>
       User <Text className="px-1">{email}</Text> joined {chatName}
     </Text>
-    <ChevronRight className="text-primary hidden group-hover:block" size={20} />
+    <ChevronForward
+      className="text-primary hidden group-hover:block"
+      size={20}
+    />
   </View>
   // </Link>
 );
@@ -109,7 +115,7 @@ export const sqlconnection_created = ({
     <View className={eventClassName}>
       <Database className="text-muted-foreground/50 mr-1 shrink-0" size={14} />
       <Text className={eventTextClassName}>Database connection created</Text>
-      <ChevronRight
+      <ChevronForward
         className="text-primary hidden group-hover:block"
         size={20}
       />
@@ -138,6 +144,10 @@ const components = {
   email,
   // generate_chart ,
   generate_image,
+  generate_line_chart,
+  generate_bar_chart,
+  generate_area_chart,
+  generate_pie_chart,
   get_emails,
   list_files,
   load_url,
@@ -157,7 +167,7 @@ const components = {
   workspace_plan,
   workspace_updated,
   sqlconnection_created,
-  // sql_query ,
+  sql_query,
 };
 
 export function Fluid(props: ActionProps) {

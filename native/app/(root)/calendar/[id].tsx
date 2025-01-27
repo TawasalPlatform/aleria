@@ -13,7 +13,6 @@ import { useTranslations } from "@/lib/i18n/provider";
 import { UserPlus2 } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { Chat as ChatType, Message } from "@aleria/db";
-import { format, formatDistanceToNowStrict } from "date-fns";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -63,7 +62,7 @@ export default function EventModal() {
         <Stack.Screen
           options={{
             headerTitle: chat?.name as string,
-            headerBackTitle: "dataroom",
+            headerBackTitle: t.dataroom,
           }}
         />
         {event && session?.user.id && (
@@ -79,9 +78,9 @@ export default function EventModal() {
                 />
                 {event && (
                   <Text className="text-muted-foreground text-sm font-normal">
-                    {format(new Date(event.startAt), "HH:mm")} {t.to}{" "}
-                    {format(new Date(event.endAt), "HH:mm")},{" "}
-                    {formatDistanceToNowStrict(new Date(event.startAt), {
+                    {t.formatDate(new Date(event.startAt), "HH:mm")} {t.to}{" "}
+                    {t.formatDate(new Date(event.endAt), "HH:mm")},{" "}
+                    {t.formatDistanceToNowStrict(new Date(event.startAt), {
                       addSuffix: true,
                     })}
                   </Text>
@@ -122,7 +121,11 @@ export default function EventModal() {
               </Hints>
             )}
             {messages && messages.length > 0 && (
-              <Chat chatId={id as string} initialMessages={messages} />
+              <Chat
+                chatId={id as string}
+                initialMessages={messages}
+                chatKind={chat?.kind}
+              />
             )}
           </View>
         )}

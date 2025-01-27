@@ -1,4 +1,4 @@
-import { ChevronRight } from "@/lib/icons";
+import { ChevronForward } from "@/lib/icons";
 import { PortalHost } from "@rn-primitives/portal";
 import React, { useEffect, useState } from "react";
 import {
@@ -132,7 +132,7 @@ const WorkspaceCreationFlow = () => {
               ) : (
                 <>
                   <Text className="mr-2">{t.button}</Text>
-                  <ChevronRight color="#11181C" size={18} />
+                  <ChevronForward color="#11181C" size={18} />
                 </>
               )}
             </Button>

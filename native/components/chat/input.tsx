@@ -1,4 +1,5 @@
-import { ChevronRight, Image as ImageIcon, X } from "@/lib/icons";
+import { useTranslations } from "@/lib/i18n/provider";
+import { ChevronForward, Image as ImageIcon, X } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { useSocket } from "@/socket/client";
 import { useHeaderHeight } from "@react-navigation/elements";
@@ -19,8 +20,10 @@ import { Button } from "../ui/button";
 export const ChatInput = ({
   chatId,
   scrollViewRef,
+  chatKind,
 }: {
   chatId?: string;
+  chatKind?: string | null;
   scrollViewRef: RefObject<ScrollView>;
 }) => {
   const [images, setImages] = useState<string[]>([]);
@@ -53,7 +56,6 @@ export const ChatInput = ({
 
   const handleSend = async (value: string) => {
     if (!inputValue.trim() && images.length === 0) return;
-
     const baseUrl = process.env.EXPO_PUBLIC_UPLOAD_URL;
 
     const attachments = await Promise.all(
@@ -72,26 +74,30 @@ export const ChatInput = ({
     );
     const payload = {
       chatId,
-      model: "aleria",
+      model: "aleria_voice",
       content: value,
+      chatKind,
       role: "user",
       attachments,
     };
+
     if (scrollViewRef.current) {
       scrollViewRef.current.scrollToEnd({ animated: false });
     }
+
     socket?.emit("message_send", payload);
     setInputValue("");
     setImages([]);
   };
 
   const [height, setHeight] = useState(36);
-
+  const t = useTranslations();
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={
-        (headerHeight > 0 ? headerHeight + 6 : headerHeight) + 70
+        (headerHeight > 0 ? headerHeight + 6 : headerHeight) +
+        (chatId ? 74 : 130)
       }
       className="bg-bacground my-2 flex w-full flex-col items-start gap-2 px-2"
     >
@@ -103,7 +109,7 @@ export const ChatInput = ({
                 <Image className="h-20 w-20 rounded-xl" source={{ uri }} />
                 <Pressable
                   onPress={() => handleRemoveImage(uri)}
-                  className="bg-foreground/50 absolute right-1 top-1 rounded-full p-1"
+                  className="bg-foreground/50 absolute left-1 top-1 rounded-full p-1"
                 >
                   <X size={16} className="text-white" />
                 </Pressable>
@@ -137,9 +143,9 @@ export const ChatInput = ({
             textAlignVertical="center"
             returnKeyType="send"
             blurOnSubmit={false}
-            placeholder="what do you want to share with me?"
+            placeholder={t.sendPlaceholder}
             className={cn(
-              "placeholder:text-muted-foreground/60 text-foreground w-auto flex-1 bg-transparent text-xl",
+              "placeholder:text-muted-foreground/60 text-foreground max-h-96 w-auto flex-1 bg-transparent text-lg",
               inputValue ? "mb-1" : "mb-1.5",
             )}
             onFocus={() => setIsFocused(true)}
@@ -158,7 +164,7 @@ export const ChatInput = ({
             onPress={() => handleSend(inputValue)}
             className="h-12 w-12 rounded-full"
           >
-            <ChevronRight stroke="#000" size={20} />
+            <ChevronForward stroke="#000" size={20} />
           </Button>
         </View>
       </View>

@@ -13,7 +13,7 @@ const Text = React.forwardRef<TextRef, SlottableTextProps>(
     return (
       <Component
         className={cn(
-          "text-foreground web:select-text text-base",
+          "text-foreground web:select-text text-left text-base",
           textClass,
           className,
         )}

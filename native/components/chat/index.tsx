@@ -12,7 +12,6 @@ import {
   ScrollView,
   View,
 } from "react-native";
-import { useTextToSpeech } from "../voice/tts";
 
 const chatRoles = ["user", "assistant", "reflection"];
 
@@ -79,7 +78,6 @@ export const useChat = ({
   const { socket } = useSocket();
   const [messages, setMessages] = useState(initialMessages);
   const [isStreaming, setStreaming] = useState<boolean>(false);
-  const { lastMessageId } = useTextToSpeech();
 
   useEffect(() => {
     setMessages(initialMessages);
@@ -93,7 +91,6 @@ export const useChat = ({
   useSocketOn(
     "message_new",
     (message) => {
-      lastMessageId.current = message.id;
       if (message.chatId === chatId || (feed && message.chatId === null)) {
         const messageToUpdateIndex = messages.findIndex(
           (msg) => msg.id === message.id,
@@ -132,10 +129,12 @@ export const Chat = ({
   chatId,
   initialMessages,
   feed,
+  chatKind,
 }: {
   chatId?: string;
   initialMessages: ExtendedMessage[];
   feed?: boolean;
+  chatKind?: string | null;
 }) => {
   const session = getSession();
 
@@ -164,7 +163,7 @@ export const Chat = ({
           }
         }}
       >
-        <View className="flex-1 gap-4">
+        <View className="flex-1 gap-2">
           {groupMessages(messages)
             .reverse()
             .map((item, i) => {
@@ -191,9 +190,11 @@ export const Chat = ({
             })}
         </View>
       </ScrollView>
-      <ChatInput scrollViewRef={scrollViewRef} chatId={chatId} />
+      <ChatInput
+        scrollViewRef={scrollViewRef}
+        chatId={chatId}
+        chatKind={chatKind}
+      />
     </>
   );
 };
-
-const ItemSeparator = () => <View className="h-2" />;

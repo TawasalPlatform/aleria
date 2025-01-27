@@ -8,6 +8,7 @@
     "@aleria/upload": "*",
     "@aleria/web": "*",
     "@aleria/ws": "*",
+    "@aleria/orb": "*",
     "ag-charts-enterprise": "^10.3.3",
     "ag-charts-react": "^10.3.3",
     "ag-grid-enterprise": "^32.3.3",
@@ -47,7 +48,8 @@
     "web",
     "ws",
     "actions",
-    "upload"
+    "upload",
+    "orb"
   ],
   "simple-git-hooks": {
     "pre-commit": "npx pretty-quick --staged"

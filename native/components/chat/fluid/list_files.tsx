@@ -1,5 +1,5 @@
 import { Text } from "@/components/ui/text";
-import { ChevronRight } from "@/lib/icons";
+import { ChevronForward } from "@/lib/icons";
 import { View } from "react-native";
 import { LoaderOrTitle } from "./loader-or-title";
 
@@ -18,7 +18,7 @@ export const list_files = ({
   if (error) {
     return (
       <View className="flex flex-row items-center">
-        <ChevronRight size={20} color={"#b91c1c"} />
+        <ChevronForward size={20} color={"#b91c1c"} />
         <Text className="font-semibold text-red-700">
           Error fetching files list: {error}
         </Text>
@@ -30,7 +30,7 @@ export const list_files = ({
     return (
       <View className="flex flex-row items-center">
         <Text className="font-semibold">
-          <ChevronRight size={20} /> There are no uploaded files:
+          <ChevronForward size={20} /> There are no uploaded files:
         </Text>
       </View>
     );

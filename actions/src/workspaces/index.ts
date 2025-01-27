@@ -15,6 +15,8 @@ import { generate_scatter_chart } from "@aleria/actions/src/generate_scatter_cha
 import { generate_waterfall_chart } from "@aleria/actions/src/generate_waterfall_chart";
 import { getActionsRules } from "@aleria/actions/src/index";
 import { draft_email } from "@aleria/actions/src/mail/draft_email";
+import { change_voice_type } from "@aleria/actions/src/change_voice_type";
+import { change_voice_lang } from "@aleria/actions/src/change_voice_lang";
 
 import { load_url } from "@aleria/actions/src/load_url";
 import { retrieve } from "@aleria/actions/src/retrieve";
@@ -39,6 +41,8 @@ export async function getWorkspaceActionPrompt(chatId: string) {
     load_url.definition,
     draft_email.definition,
     get_current_precise_time.definition,
+    change_voice_type.definition,
+    change_voice_lang.definition,
     get_calendar_events.definition,
     new_calendar_event.definition,
     update_calendar_event.definition,

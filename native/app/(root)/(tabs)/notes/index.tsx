@@ -9,6 +9,7 @@ import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";
 import { Text } from "@/components/ui/text";
+import { useTranslations } from "@/lib/i18n/provider";
 import { Pen, Plus, Star, StarOff, X } from "@/lib/icons";
 import { Chat } from "@aleria/db";
 import { Link, router } from "expo-router";
@@ -17,13 +18,10 @@ import { useEffect, useState } from "react";
 import { FlatList, SafeAreaView, View } from "react-native";
 
 function useGroupByDateTitle(chats: Chat[]) {
+  const t = useTranslations();
   return groupBy(chats, (chat) => {
     const cleanTimestamp = chat.createdAt.split("+")[0].replace(" ", "T");
-    return new Date(cleanTimestamp).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      weekday: "long",
-    });
+    return t.formatDate(cleanTimestamp, "EEEE, MMM d");
   });
 }
 
@@ -40,6 +38,7 @@ function ChatList({
   onUpdateName: (chatId: string, name: string) => Promise<void>;
   onPin: (chatId: string) => Promise<void>;
 }) {
+  const t = useTranslations();
   const groupedChats = useGroupByDateTitle(
     chats?.filter(({ isPinned }) => !isPinned),
   );
@@ -53,7 +52,7 @@ function ChatList({
         <HeaderTitle
           paths={[
             {
-              title: "notes",
+              title: t.notes,
             },
           ]}
         />
@@ -73,7 +72,7 @@ function ChatList({
                   <>
                     <Star stroke="#eab308" size={20} />
                     <Text className="text-lg font-semibold text-yellow-500">
-                      pinned
+                      {t.pinned}
                     </Text>
                   </>
                 ) : (
@@ -124,7 +123,7 @@ function ChatList({
                     content={
                       <Link
                         href={`/notes/${chat.id}`}
-                        className="text-foreground mt-[2] line-clamp-1 flex-1 text-ellipsis text-lg"
+                        className="text-foreground mt-[2] line-clamp-1 flex-1 text-ellipsis text-left text-lg"
                       >
                         {chat.name}
                       </Link>
@@ -151,6 +150,7 @@ function ChatList({
 }
 
 export default function NotesScreen() {
+  const t = useTranslations();
   const [chats, setChats] = useState<Chat[] | undefined>(undefined);
 
   //fix to suspense
@@ -201,7 +201,7 @@ export default function NotesScreen() {
 
   const handleCreateChat = async () => {
     try {
-      const newChat = await createChat("new note");
+      const newChat = await createChat(t.newNote);
       setChats((current) => (current ? [newChat, ...current] : [newChat]));
       router.push(`/notes/${newChat.id}`);
     } catch (error) {

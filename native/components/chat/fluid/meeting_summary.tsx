@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 
 import { Text } from "@/components/ui/text";
-import { CalendarCheck, ChevronRight } from "@/lib/icons";
+import { CalendarCheck, ChevronForward } from "@/lib/icons";
 import { Pressable } from "react-native";
 
 const eventClassName =
@@ -23,7 +23,7 @@ export const MeetingSummary = ({
       <Text className="text-muted-foreground/50">
         Meeting {title} has been summarized
       </Text>
-      <ChevronRight className="text-primary" size={20} />
+      <ChevronForward className="text-primary" size={20} />
     </Pressable>
   );
 };

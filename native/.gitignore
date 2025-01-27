@@ -29,9 +29,11 @@ serviceAccount.json
 
 # ios build
 ios
+build-ios
 *.ipa
 
 # android build
 android
+build-android
 *.aab
 *.apk

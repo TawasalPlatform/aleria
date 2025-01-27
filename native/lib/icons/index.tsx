@@ -8,9 +8,12 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  CircleIcon,
   Cloud,
   Copy,
   Database,
+  Eye,
+  EyeOff,
   File,
   FileIcon,
   Folder,
@@ -24,12 +27,16 @@ import {
   Link,
   Link2,
   Loader2,
+  LucideIcon,
+  LucideProps,
   Mail,
   Mic,
   MicOff,
   PauseIcon,
   Pen,
   Pencil,
+  Phone,
+  PhoneOff,
   Play,
   Plus,
   Podcast,
@@ -43,16 +50,20 @@ import {
   Undo2,
   UploadIcon,
   User,
+  User2,
   UserCheck2,
   UserPlus,
   UserPlus2,
   X,
 } from "lucide-react-native";
+import { ReactElement } from "react";
+import { I18nManager } from "react-native";
 import { iconWithClassName } from "./iconWithClassName";
 
 iconWithClassName(ChevronDown);
 iconWithClassName(ChevronUp);
 iconWithClassName(Check);
+iconWithClassName(CircleIcon);
 iconWithClassName(Database);
 iconWithClassName(FolderPlus);
 iconWithClassName(Pen);
@@ -79,12 +90,15 @@ iconWithClassName(Calendar);
 iconWithClassName(Send);
 iconWithClassName(PauseIcon);
 iconWithClassName(Play);
+iconWithClassName(Phone);
+iconWithClassName(PhoneOff);
 iconWithClassName(UserPlus2);
 iconWithClassName(Link2);
 iconWithClassName(StarOff);
 iconWithClassName(Star);
 iconWithClassName(ChevronLeft);
 iconWithClassName(User);
+iconWithClassName(User2);
 iconWithClassName(Pencil);
 iconWithClassName(GemIcon);
 iconWithClassName(Copy);
@@ -98,6 +112,14 @@ iconWithClassName(Undo2);
 iconWithClassName(Podcast);
 iconWithClassName(GalleryHorizontalEnd);
 iconWithClassName(ChartNoAxesGantt);
+iconWithClassName(Eye);
+iconWithClassName(EyeOff);
+
+export const ChevronForward: Icon = (props: LucideProps) =>
+  I18nManager.isRTL ? <ChevronLeft {...props} /> : <ChevronRight {...props} />;
+
+export const ChevronBackwards: Icon = (props: LucideProps) =>
+  I18nManager.isRTL ? <ChevronRight {...props} /> : <ChevronLeft {...props} />;
 
 export {
   AlertCircle,
@@ -109,9 +131,12 @@ export {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  CircleIcon,
   Cloud,
   Copy,
   Database,
+  Eye,
+  EyeOff,
   File,
   FileIcon,
   Folder,
@@ -131,6 +156,8 @@ export {
   PauseIcon,
   Pen,
   Pencil,
+  Phone,
+  PhoneOff,
   Play,
   Plus,
   Podcast,
@@ -144,6 +171,7 @@ export {
   Undo2,
   UploadIcon,
   User,
+  User2,
   UserCheck2,
   UserPlus,
   UserPlus2,
@@ -151,3 +179,4 @@ export {
 } from "lucide-react-native";
 
 export { LucideProps } from "lucide-react-native";
+export type Icon = ((props: LucideProps) => ReactElement) | LucideIcon;

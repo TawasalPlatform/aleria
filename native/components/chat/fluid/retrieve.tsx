@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { ChevronRight, FileIcon } from "@/lib/icons";
+import { ChevronForward, FileIcon } from "@/lib/icons";
 import _ from "lodash";
 import { View } from "react-native";
 import { LoaderOrTitle } from "./loader-or-title";
@@ -39,7 +39,7 @@ export const retrieve = ({
   if (error) {
     return (
       <Text className="flex items-center font-semibold text-red-700">
-        <ChevronRight size={20} />
+        <ChevronForward size={20} />
         retrieval action returned error:
         {error?.message}
       </Text>
@@ -52,7 +52,7 @@ export const retrieve = ({
         isLoading={isLoading}
         loadingTitle={loadingTitle}
         resultTitle={resultTitle}
-        resultIcon={ChevronRight}
+        resultIcon={ChevronForward}
       />
 
       {result?.files && (

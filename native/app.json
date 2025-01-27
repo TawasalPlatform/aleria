@@ -2,7 +2,7 @@
   "expo": {
     "name": "aleria",
     "slug": "aleria",
-    "version": "1.0.3",
+    "version": "1.2.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "myapp",
@@ -59,7 +59,8 @@
       "expo-av",
       "expo-font",
       "expo-secure-store",
-      "expo-image-picker"
+      "expo-image-picker",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true

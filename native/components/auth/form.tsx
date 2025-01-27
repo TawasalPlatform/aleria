@@ -1,3 +1,4 @@
+import { SecretInput } from "@/components/secret-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
@@ -8,6 +9,7 @@ import { Alert, Pressable, TouchableOpacity, View } from "react-native";
 
 // @ts-ignore
 import Logo from "@/assets/images/aleria.svg";
+import { useTranslations } from "@/lib/i18n/provider";
 
 export default function AuthForm(props: {
   authAction: (email: string, password: string) => Promise<unknown>;
@@ -16,10 +18,10 @@ export default function AuthForm(props: {
   secondaryTitle: string;
   secondaryAction: () => void;
 }) {
+  const t = useTranslations();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string>();
-
   const [count, setCount] = useState(0);
 
   return (
@@ -37,25 +39,27 @@ export default function AuthForm(props: {
         }}
       >
         <View className="flex flex-row items-center justify-center gap-2 pb-4">
-          <Logo height={32} width={32} />
-          <TextLogo height={40} width={92} />
+          <Logo height={47} width={53} />
+          <TextLogo height={47} width={156} />
         </View>
       </Pressable>
-      <Text className="text-center text-lg">{props.title}</Text>
       <Input
+        className="rounded-xl"
         keyboardType="email-address"
         autoCapitalize="none"
-        placeholder="email"
+        placeholder={t.email}
         value={email}
         onChangeText={(text) => setEmail(text)}
       />
-      <Input
-        placeholder="password"
+      <SecretInput
+        className="rounded-xl"
+        placeholder={t.password}
         value={password}
-        secureTextEntry
-        onChangeText={(text) => setPassword(text)}
+        onChangeText={(text: string) => setPassword(text)}
       />
+      <Text className="text-muted-foreground self-end">forgot password?</Text>
       <Button
+        className="mt-3 rounded-xl"
         onPress={async () => {
           setError(undefined);
           try {

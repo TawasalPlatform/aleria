@@ -39,6 +39,9 @@ export const urls = () => {
     stt: prod
       ? process.env.EXPO_PUBLIC_STT_URL!
       : process.env.EXPO_PUBLIC_STAGE_STT_URL!,
+    orb: prod
+      ? process.env.EXPO_PUBLIC_ORB_URL!
+      : process.env.EXPO_PUBLIC_STAGE_ORB_URL!,
   };
 };
 

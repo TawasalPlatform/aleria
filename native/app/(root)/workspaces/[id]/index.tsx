@@ -21,8 +21,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 // import { Alert } from "@/components/chat/alert";
 // import { Collab } from "@/components/collab";
 // import { SelectProvider } from "@/lib/chat/select";
-import { getChatDocs } from "@/app/chats/actions";
+import { getChat, getChatDocs } from "@/app/chats/actions";
 import Sources from "@/components/workspaces/sources";
+import { useTranslations } from "@/lib/i18n/provider";
 import { useSocketOn } from "@/socket/client";
 import WorkspaceResult from "./result";
 
@@ -81,12 +82,21 @@ function Menu({
 }
 
 export default function WorkspaceScreen() {
+  const t = useTranslations();
   const { id } = useLocalSearchParams() as { id: string };
   const [workspace, setWorkspace] = useState<
     (WorkspaceType & { steps: Step[] }[]) | any
   >();
   const [sources, setSources] = useState<StrippedDoc[] | undefined>([]);
   const [messages, setMessages] = useState<ExtendedMessage[]>([]);
+  const [chat, setChat] = useState<ChatType | undefined>();
+
+  useEffect(() => {
+    async function load() {
+      setChat(await getChat(id));
+    }
+    load();
+  }, [id]);
 
   useEffect(() => {
     async function load() {
@@ -129,7 +139,7 @@ export default function WorkspaceScreen() {
         <Stack.Screen
           options={{
             headerTitle: workspace?.name,
-            headerBackTitle: "workspaces",
+            headerBackTitle: t.workspaces,
           }}
         />
         <View className="mb-2 flex w-full flex-col justify-center px-3">
@@ -139,7 +149,7 @@ export default function WorkspaceScreen() {
           </ScrollView>
         </View>
         {workspace.status === "executing" && (
-          <Chat chatId={id} initialMessages={messages} />
+          <Chat chatId={id} initialMessages={messages} chatKind={chat?.kind} />
         )}
       </SafeAreaView>
     );

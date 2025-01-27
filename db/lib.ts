@@ -6,6 +6,10 @@ export { report, sendCompletionReport } from "./report";
 
 export const models: Record<Model, { url: string; name: string }> = {
   aleria: { url: process.env.API_URL!, name: "aleria" },
+  aleria_voice: {
+    url: `http://87.120.213.30:8000`,
+    name: "aleria_voice",
+  },
   qwen2_5: {
     url: `https://api.r.aleria.com`,
     name: "Qwen/Qwen2.5-72B-Instruct",
@@ -13,10 +17,6 @@ export const models: Record<Model, { url: string; name: string }> = {
   llama: {
     url: `https://api.w.aleria.com`,
     name: "meta-llama/Llama-3.1-405B-Instruct-FP8",
-  },
-  aleria_voice: {
-    url: process.env.API_URL!,
-    name: "aleria",
   },
   aleria_th: {
     url: `https://api.th.aleria.com`,

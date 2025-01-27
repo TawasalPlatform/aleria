@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useTranslations } from "@/lib/i18n/provider";
-import { ChevronRight } from "@/lib/icons";
+import { ChevronForward } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { StrippedDoc } from "@aleria/db";
 import { useState } from "react";
@@ -38,7 +38,7 @@ export function AddLink({
           }}
           className="pl-1 pr-0 hover:bg-transparent"
         >
-          <ChevronRight className="text-foreground" size={16} />
+          <ChevronForward className="text-foreground" size={16} />
         </Button>
       </View>
     </View>

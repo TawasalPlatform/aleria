@@ -1,14 +1,14 @@
 import { Text } from "@/components/ui/text";
-import { Check, ChevronRight, LucideProps } from "@/lib/icons";
+import { Check, ChevronForward, Icon, Loader2 } from "@/lib/icons";
 import { cn } from "@/lib/utils";
-import { ForwardRefExoticComponent, ReactNode } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ReactNode } from "react";
+import { View } from "react-native";
 
 type Props = {
   isLoading?: boolean;
   loadingTitle: ReactNode;
   resultTitle?: ReactNode;
-  resultIcon?: ForwardRefExoticComponent<LucideProps> | null;
+  resultIcon?: Icon | null;
   resultClassName?: string;
   error?: string;
 };
@@ -22,13 +22,13 @@ export function LoaderOrTitle({
   error,
 }: Props) {
   const className = cn(
-    "flex flex-row gap-1 items-center text-lg whitespace-pre-wrap max-w-[90vw]",
+    "flex flex-row gap-1 items-center whitespace-pre-wrap max-w-[90vw]",
     !isLoading && "text-primary",
     !error && isLoading && "text-orange-500 animate-pulse",
     error && "text-muted-foreground",
   );
   const textClassName = cn(
-    "text-lg whitespace-pre-wrap",
+    "text-xl whitespace-pre-wrap",
     !isLoading && "text-primary",
     !error && isLoading && "text-orange-500 animate-pulse",
     error && "text-muted-foreground",
@@ -39,7 +39,7 @@ export function LoaderOrTitle({
   if (error) {
     return (
       <View className={className}>
-        <ChevronRight size={20} className="shrink-0" />
+        <ChevronForward size={20} className="shrink-0" />
         {/* {error} */}
         <Text className={textClassName}>
           Error occured while performing action
@@ -51,7 +51,9 @@ export function LoaderOrTitle({
   if (!error && isLoading) {
     return (
       <View className={className}>
-        <ActivityIndicator size={20} className="shrink-0 text-orange-500" />
+        <View className="animate-spin">
+          <Loader2 size={20} className="shrink-0 text-orange-500" />
+        </View>
         <Text className={textClassName}>{loadingTitle}</Text>
       </View>
     );

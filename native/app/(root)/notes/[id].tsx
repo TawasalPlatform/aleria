@@ -24,7 +24,13 @@ export default function NoteScreen() {
   return (
     <SafeAreaView className="h-full" edges={["bottom"]}>
       <Toolbar title={chat?.name ?? ""} className="px-3" />
-      {chat && <Chat chatId={id as string} initialMessages={messages} />}
+      {chat && (
+        <Chat
+          chatId={id as string}
+          initialMessages={messages}
+          chatKind={chat?.kind}
+        />
+      )}
     </SafeAreaView>
   );
 }

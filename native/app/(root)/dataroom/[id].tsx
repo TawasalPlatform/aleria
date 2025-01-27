@@ -25,7 +25,11 @@ export default function DataroomScreen() {
     return (
       <SafeAreaView className="h-full" edges={["bottom"]}>
         <Toolbar title={chat?.name} className="px-3" />
-        <Chat chatId={id as string} initialMessages={messages} />
+        <Chat
+          chatId={id as string}
+          initialMessages={messages}
+          chatKind={chat?.kind}
+        />
       </SafeAreaView>
     );
   }

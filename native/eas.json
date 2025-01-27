@@ -3,16 +3,10 @@
     "appVersionSource": "remote"
   },
   "build": {
-    "development": {
-      "env": {
-        "APP_ENV": "development"
-      }
-    },
+    "development": {},
     "production": {
       "autoIncrement": true,
-      "env": {
-        "APP_ENV": "production"
-      }
+      "environment": "production"
     },
     "preview": {
       "distribution": "internal",

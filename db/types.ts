@@ -153,6 +153,8 @@ export type MessageChunk = {
   token: string;
   userId: string;
   role: string;
+  voiceType?: string;
+  voiceLang?: string;
 };
 
 export interface SocketData {

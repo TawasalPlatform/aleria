@@ -69,9 +69,44 @@ export async function saveWavToFile(
   return `file://${path}`;
 }
 
-function arrayBufferToBase64(buffer: ArrayBuffer) {
+export function arrayBufferToBase64(buffer: ArrayBuffer) {
   let binary = "";
   const bytes = new Uint8Array(buffer);
   bytes.forEach((b) => (binary += String.fromCharCode(b)));
   return btoa(binary);
 }
+
+export function uint8ArrayToBase64(uint8Array: Uint8Array) {
+  let binaryString = "";
+  uint8Array.forEach((b) => (binaryString += String.fromCharCode(b)));
+  return btoa(binaryString);
+}
+
+export function float32ArrayToBase64(float32Array: Float32Array): string {
+  const buffer = float32Array.buffer;
+
+  let binaryString = "";
+  const bytes = new Uint8Array(buffer);
+  bytes.forEach((b) => (binaryString += String.fromCharCode(b)));
+
+  return btoa(binaryString);
+}
+
+export const calculateConsecutiveSilence = (dataPoints: any[]): number => {
+  let consecutiveSilence = 0;
+  let isCurrentSilent = false;
+
+  for (const dataPoint of dataPoints) {
+    if (dataPoint.silent) {
+      if (!isCurrentSilent) {
+        consecutiveSilence = 0;
+        isCurrentSilent = true;
+      }
+      consecutiveSilence += dataPoint.endTime - dataPoint.startTime;
+    } else {
+      isCurrentSilent = false;
+    }
+  }
+  console.log("consecutiveSilence: ", consecutiveSilence);
+  return consecutiveSilence;
+};

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Text } from "@/components/ui/text";
 import { useTranslations } from "@/lib/i18n/provider";
-import { Check, ChevronRight } from "@/lib/icons";
+import { Check, ChevronForward } from "@/lib/icons";
 import { ActivityIndicator, View } from "react-native";
 import Markdown from "react-native-markdown-display";
 import { rules } from "../markdown";
@@ -88,7 +88,7 @@ const DraftEmail = ({
 
       {error && (
         <Text className="flex items-center font-semibold text-red-700">
-          <ChevronRight size={20} />
+          <ChevronForward size={20} />
           {t.format(t.error, { error: error?.message })}
         </Text>
       )}

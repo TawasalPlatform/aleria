@@ -111,6 +111,17 @@ services:
     depends_on:
       - aleria-db
 
+  orb:
+    restart: always
+    build:
+      context: .
+      dockerfile: ./orb/Dockerfile
+    env_file:
+      - .env
+    # ports:
+    #   - 10.100.213.11:3132:3132
+    network_mode: host
+
   ###
   ### ACTIONS
   ###

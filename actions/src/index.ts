@@ -2,6 +2,8 @@ import { get_calendar_events } from "@aleria/actions/src/calendar/get_calendar_e
 import { get_current_precise_time } from "@aleria/actions/src/calendar/get_current_precise_time";
 import { new_calendar_event } from "@aleria/actions/src/calendar/new_calendar_event";
 import { update_calendar_event } from "@aleria/actions/src/calendar/update_calendar_event";
+import { change_voice_type } from "@aleria/actions/src/change_voice_type";
+import { change_voice_lang } from "@aleria/actions/src/change_voice_lang";
 import { copy_file } from "@aleria/actions/src/dataroom/copy_file";
 import { create_folder } from "@aleria/actions/src/dataroom/create_folder";
 import { delete_file } from "@aleria/actions/src/dataroom/delete_file";
@@ -58,6 +60,8 @@ const actions = {
   generate_sankey_chart,
   generate_scatter_chart,
   generate_waterfall_chart,
+  change_voice_type,
+  change_voice_lang,
   get_emails,
   send_email,
   copy_file,
@@ -101,6 +105,8 @@ export async function getActionsSystemPrompt() {
     retrieve_by_pages.definition,
     load_url.definition,
     list_files.definition,
+    change_voice_type.definition,
+    change_voice_lang.definition,
     get_current_precise_time.definition,
     get_calendar_events.definition,
     new_calendar_event.definition,

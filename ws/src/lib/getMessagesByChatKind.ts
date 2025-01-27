@@ -21,6 +21,7 @@ type BaseRequest = {
   chatId: string | null;
   userId: string;
   model: Model;
+  voiceLang?: string | null;
 };
 
 const appsActionsPrompts = {
@@ -82,7 +83,7 @@ function clearMessages(messages: ChatMessage[], model: Model) {
 }
 
 export async function getMessagesByChatKind(req: BaseRequest) {
-  const { chatKind, chatId, message, userId, attachments, model } = req;
+  const { chatKind, chatId, message, userId, attachments, model, voiceLang } = req;
   const { content, role } = message;
 
   const actions = await getActionsByAppOrModel({
@@ -92,7 +93,7 @@ export async function getMessagesByChatKind(req: BaseRequest) {
     model,
   });
 
-  const systemPrompt = getSystemPrompt(model);
+  const systemPrompt = getSystemPrompt(model, voiceLang);
   const actionsWithSystem = `${actions}\n\n\n<rules>\n${systemPrompt}\n</rules>`;
 
   const system = {

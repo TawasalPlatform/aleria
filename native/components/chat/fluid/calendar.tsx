@@ -1,5 +1,6 @@
 import { Text } from "@/components/ui/text";
-import { Calendar, ChevronRight } from "@/lib/icons";
+import { useTranslations } from "@/lib/i18n/provider";
+import { Calendar, ChevronForward } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { Event } from "@aleria/db";
 import { format, formatDistanceToNowStrict } from "date-fns";
@@ -51,7 +52,7 @@ function CalendarEvent({ size, content: { result, error } }: Props) {
   if (error) {
     return (
       <View className="flex flex-row items-center">
-        <ChevronRight color={"#b91c1c"} size={20} className="mr-1" />
+        <ChevronForward color={"#b91c1c"} size={20} className="mr-1" />
         <Text className="font-semibold text-red-700">
           create event action returned error
         </Text>
@@ -60,13 +61,11 @@ function CalendarEvent({ size, content: { result, error } }: Props) {
   }
 }
 
-function groupByDateTitle(events: EventParams[]) {
+function useGroupByDateTitle(events: EventParams[]) {
+  const t = useTranslations();
+
   return groupBy(events, (event) => {
-    return new Date(event?.startAt ?? "").toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      weekday: "short",
-    });
+    return t.formatDate(new Date(event?.startAt ?? ""), "EEEE, MMM d");
   });
 }
 
@@ -96,7 +95,7 @@ function GetCalendarEvents({
     error?: string;
   };
 }) {
-  const groupedEvents = groupByDateTitle(result ?? []);
+  const groupedEvents = useGroupByDateTitle(result ?? []);
   const { title: resultTitle, className: resultClassName } = getResultTitle(
     result,
     error,

@@ -8,7 +8,7 @@ import Markdown from "react-native-markdown-display";
 import { Fluid } from "./fluid";
 import { rules } from "./markdown";
 
-function getContentWithoutFunctionCall(content: string) {
+export function getContentWithoutFunctionCall(content: string) {
   const pattern = /<func[\s\S]*/;
 
   return content.replace(pattern, "");
@@ -75,11 +75,11 @@ export function Message({
         )}
         <View
           className={cn(
-            "bg-primary flex max-w-[90vw] flex-col place-self-end overflow-x-auto whitespace-pre-wrap rounded-3xl px-4 py-3",
+            "bg-primary flex max-w-[90vw] flex-col place-self-end overflow-x-auto whitespace-pre-wrap rounded-3xl px-3 py-2",
             isCollab && "bg-blue-400 text-blue-900",
           )}
         >
-          <Text className="text-primary-foreground text-xl leading-6">
+          <Text className="text-primary-foreground text-xl leading-8">
             {message.content}
           </Text>
         </View>

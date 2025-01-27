@@ -58,22 +58,22 @@ export function Upload({
     const baseUrl = process.env.EXPO_PUBLIC_UPLOAD_URL;
 
     try {
-      const uploadOptions = {
-        uploadType: FileSystem.FileSystemUploadType.MULTIPART,
-        fieldName: "files",
-        parameters: {
-          userId,
-          ...(basePath && { basePath }),
-          ...(chatId && { chatId }),
-        },
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      };
-
-      const uploadPromises = files.map((file) =>
-        FileSystem.uploadAsync(baseUrl!, file.uri, uploadOptions),
-      );
+      const uploadPromises = files.map((file) => {
+        const uploadOptions = {
+          uploadType: FileSystem.FileSystemUploadType.MULTIPART,
+          fieldName: "files",
+          parameters: {
+            userId,
+            ...(basePath && { basePath }),
+            ...(chatId && { chatId }),
+            title: file.name,
+          },
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        };
+        return FileSystem.uploadAsync(baseUrl!, file.uri, uploadOptions);
+      });
 
       const results = await Promise.all(uploadPromises);
       return results;
@@ -87,7 +87,7 @@ export function Upload({
     selectedFiles: DocumentPickerResult,
   ) => {
     if (!selectedFiles.assets) {
-      console.error("no files selected");
+      console.log("no files selected");
       return;
     }
 

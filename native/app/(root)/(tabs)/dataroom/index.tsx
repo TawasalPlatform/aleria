@@ -23,8 +23,10 @@ import { Upload } from "@/components/dataroom/upload";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { transformToHierarchy } from "@/lib/dataroom/utils";
+import { useTranslations } from "@/lib/i18n/provider";
 import { Database, FolderPlus } from "@/lib/icons";
 import { getSession } from "@/lib/session";
+import { useSocketOn } from "@/socket/client";
 import { Chat, StrippedDoc, User } from "@aleria/db";
 import { useEffect, useState } from "react";
 
@@ -55,24 +57,11 @@ function DocList({
   onCreateDatabase,
   onRefreshDatabase,
 }: Props) {
+  const t = useTranslations();
   // const searchParams = useSearchParams();
   // const params = new URLSearchParams(searchParams);
 
   const chatDoc = docList?.find(({ id }) => id === chat?.id);
-  // const folderContent = chat?.id
-  //   ? docList.filter(({ id }) => id !== chat?.id)
-  //   : docList;
-
-  // const filteredDocs = () => {
-  //  const search = params.get("search")?.toLowerCase();
-  //   if (search) {
-  //     return folderContent.filter(({ name }) =>
-  //       name?.toLowerCase()?.includes(search),
-  //     );
-  //   } else {
-  //     return folderContent;
-  //   }
-  // };
 
   return (
     <>
@@ -80,7 +69,7 @@ function DocList({
         <HeaderTitle
           paths={[
             {
-              title: "dataroom",
+              title: t.dataroom,
             },
           ]}
           className="flex-1"
@@ -245,6 +234,10 @@ export default function HomeScreen() {
   const handleRefreshDatabase = async (docId: string) => {
     await refreshDatabase(docId);
   };
+
+  useSocketOn("dataroom_uploaded", async () => {
+    setDocs((await getDocs()) || []);
+  });
 
   return (
     <SafeAreaView className="bg-background flex-1">

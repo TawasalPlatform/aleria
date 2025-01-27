@@ -94,6 +94,8 @@ export const userSettings = pgTable("user_settings", {
 
   lang: varchar("lang").default("en"),
   voiceActivated: boolean("voice_activated").default(false),
+  voiceType: text("voice_type").default("female-01"),
+  voiceLang: text("voice_lang").default("default"),
 });
 
 export const rolesRelations = relations(userRoles, ({ many }) => ({

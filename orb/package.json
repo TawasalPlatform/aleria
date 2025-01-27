@@ -1,0 +1,24 @@
+{
+  "name": "@aleria/orb",
+  "scripts": {
+    "dev": "tsx watch --env-file=../.env ./src/index.ts",
+    "start": "tsx --env-file=../.env ./src/index.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.7",
+    "@roamhq/wrtc": "^0.8.0",
+    "dotenv": "^16.4.7",
+    "hono": "^4.6.16",
+    "node-wav": "^0.0.2",
+    "node-web-audio-api": "^1.0.1",
+    "onnxruntime-node": "^1.20.1",
+    "socket.io-client": "^4.8.1",
+    "tsx": "^4.19.2"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node-wav": "^0.0.3",
+    "prettier": "^3.4.2"
+  }
+}

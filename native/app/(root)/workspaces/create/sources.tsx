@@ -1,5 +1,5 @@
 import { getChatDocs } from "@/app/chats/actions";
-import { ChevronRight } from "@/lib/icons";
+import { ChevronForward } from "@/lib/icons";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
@@ -219,7 +219,7 @@ export default function Sources({ userId, viewOnly }: Props) {
         onPress={handlePlanWorkspace}
       >
         <Text className="mr-2">{t.goToPlan}</Text>
-        <ChevronRight color="#11181C" size={18} />
+        <ChevronForward color="#11181C" size={18} />
       </Button>
     </SafeAreaView>
   );

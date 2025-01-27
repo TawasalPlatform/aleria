@@ -12,6 +12,7 @@ import { sendReport } from "@aleria/ws/src/routes/auth/report";
 import {
   createSession,
   generateSessionToken,
+  validateSessionToken,
 } from "@aleria/ws/src/routes/auth/session";
 import { domainWhitelist } from "@aleria/ws/src/routes/auth/whitelist";
 import { zValidator } from "@hono/zod-validator";
@@ -30,6 +31,15 @@ const schema = z.object({
 });
 
 export const auth = new Hono()
+
+  .get("/validate/:token", async (c) => {
+    const { token } = c.req.param();
+
+    const result = await validateSessionToken(token);
+    if (!result.user) return c.json({ error: "token invalid" }, 403);
+
+    return c.json(result, 200);
+  })
 
   .post("/login", zValidator("json", schema), async (c) => {
     const { email, password, host, ip, agent } = c.req.valid("json");

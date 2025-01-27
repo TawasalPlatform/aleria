@@ -1,6 +1,6 @@
 import { Text } from "@/components/ui/text";
 import { useTranslations } from "@/lib/i18n/provider";
-import { ChevronRight } from "@/lib/icons";
+import { ChevronForward } from "@/lib/icons";
 import { memo } from "react";
 import {
   FlatList,
@@ -93,7 +93,7 @@ export const search = memo(
     if (error) {
       return (
         <Text className="flex items-center font-semibold text-red-700">
-          <ChevronRight size={20} className="me-1" /> {t.error}
+          <ChevronForward size={20} className="me-1" /> {t.error}
         </Text>
       );
     }

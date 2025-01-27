@@ -99,6 +99,8 @@ async function auth(socket: SocketClient, next: Function) {
       return next();
     }
 
+    console.log("auth error", result);
+
     return next(new Error("unauthorized"));
   } catch (e) {
     console.log("auth error", e);

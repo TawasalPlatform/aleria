@@ -1,13 +1,10 @@
 // import "@aleria/web/app/globals.css"; // fix it, need to use it
 import "@/app/globals.css";
 import SpeechToTextProvider from "@/components/voice";
-import TextToSpeechProvider from "@/components/voice/tts";
 
 import { NAV_THEME } from "@/constants/Colors";
-import { urls } from "@/lib/env";
 import { UserSettingsProvider } from "@/lib/settings-provider";
 import { useColorScheme } from "@/lib/useColorScheme";
-import { SocketProvider } from "@/socket/client";
 import { Theme, ThemeProvider } from "@react-navigation/native";
 import { PortalHost } from "@rn-primitives/portal";
 import { Slot } from "expo-router";
@@ -34,24 +31,17 @@ export default function Root() {
   return (
     <SafeAreaProvider>
       <ThemeProvider value={isDarkColorScheme ? DARK_THEME : LIGHT_THEME}>
-        <SocketProvider url={urls().ws}>
-          <TextToSpeechProvider>
-            <SpeechToTextProvider>
-              <UserSettingsProvider>
-                <SafeAreaView
-                  className={"bg-background flex-1"}
-                  edges={["top"]}
-                >
-                  <GestureHandlerRootView>
-                    <StatusBar style={isDarkColorScheme ? "light" : "dark"} />
-                    <Slot />
-                    <PortalHost />
-                  </GestureHandlerRootView>
-                </SafeAreaView>
-              </UserSettingsProvider>
-            </SpeechToTextProvider>
-          </TextToSpeechProvider>
-        </SocketProvider>
+        <SpeechToTextProvider>
+          <UserSettingsProvider>
+            <SafeAreaView className={"bg-background flex-1"} edges={["top"]}>
+              <GestureHandlerRootView>
+                <StatusBar style={isDarkColorScheme ? "light" : "dark"} />
+                <Slot />
+                <PortalHost />
+              </GestureHandlerRootView>
+            </SafeAreaView>
+          </UserSettingsProvider>
+        </SpeechToTextProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
