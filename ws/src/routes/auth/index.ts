@@ -211,12 +211,14 @@ ${process.env.NEXT_PUBLIC_WS_API_URL}/auth/reset/${token}
       c.req.header("User-Agent"),
       c.var.bindings.incoming.socket.remoteAddress,
     );
+    const [hostname] = c.req.header("Host")!.split(":");
     setCookie(c, "session", sessionToken, {
       httpOnly: true,
-      sameSite: "Lax",
+      sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       expires: expiresAt,
       path: "/",
+      domain: `.${hostname}`,
     });
 
     await db.delete(resetTokens).where(eq(resetTokens.userId, user.userId));
