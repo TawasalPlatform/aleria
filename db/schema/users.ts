@@ -34,6 +34,8 @@ export const users = pgTable("users", {
 
   email: varchar("email", { length: 64 }).notNull().unique(),
   password: varchar("password", { length: 64 }).notNull(),
+
+  name: varchar("name", { length: 64 }),
 });
 
 export const usersRelations = relations(users, ({ many, one }) => ({

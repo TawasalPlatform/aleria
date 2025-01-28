@@ -12,7 +12,13 @@ export function getUserById(id?: string | null) {
   if (id) {
     return db.query.users.findFirst({
       where: eq(users.id, id),
-      columns: { createdAt: true, email: true, id: true, updatedAt: true },
+      columns: {
+        createdAt: true,
+        email: true,
+        id: true,
+        name: true,
+        updatedAt: true,
+      },
     });
   }
 }

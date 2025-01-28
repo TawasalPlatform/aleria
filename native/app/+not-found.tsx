@@ -1,8 +1,13 @@
 import { Text } from "@/components/ui/text";
-import { Link, Stack } from "expo-router";
+import { Link, Stack, usePathname } from "expo-router";
+import { useEffect } from "react";
 import { View } from "react-native";
 
 export default function NotFoundScreen() {
+  const path = usePathname();
+  useEffect(() => {
+    console.log("not found", { path });
+  }, []);
   return (
     <>
       <Stack.Screen options={{ title: "Oops!" }} />

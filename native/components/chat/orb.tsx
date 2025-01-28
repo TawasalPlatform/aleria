@@ -148,7 +148,7 @@ export function Orb() {
     <Button
       onPress={isConnected ? disconnect : connect}
       className={cn(
-        "absolute left-3 top-10 z-20 h-12 w-12 rounded-full",
+        "absolute right-2 top-7 z-20 h-12 w-12 rounded-full",
         isConnected ? "bg-primary" : "bg-muted-foreground",
       )}
     />
