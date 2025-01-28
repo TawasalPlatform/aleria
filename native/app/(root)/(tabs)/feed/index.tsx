@@ -1,22 +1,25 @@
 import { get } from "@/app/messages/actions";
 import { Chat } from "@/components/chat";
 import { Orb } from "@/components/chat/orb";
-import { Toolbar } from "@/components/toolbar";
 import { getSession } from "@/lib/session";
 import { Message } from "@aleria/db";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 
 function FeedHeader() {
   const session = getSession();
   const name = session?.user?.name;
   return (
-    <Toolbar
-      className="px-2"
-      title={name ? `Hi, ${name}!` : "Greetings!"}
-      onTitlePress={() => router.navigate("/settings")}
-    />
+    <View className="flex-row items-center justify-between px-2 py-1">
+      <Text
+        className="text-primary text-4xl font-black"
+        onPress={() => router.navigate("/settings")}
+      >
+        {name ? `hi, ${name}!` : "greetings!"}
+      </Text>
+      <Orb />
+    </View>
   );
 }
 
@@ -35,7 +38,6 @@ export default function OrbScreen() {
     <View className="flex flex-col">
       <View className="h-full">
         <FeedHeader />
-        <Orb />
         <Chat initialMessages={messages} feed />
       </View>
     </View>

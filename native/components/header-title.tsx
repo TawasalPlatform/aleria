@@ -22,7 +22,7 @@ export function HeaderTitle({ paths, className }: Props) {
       {href ? (
         typeof href === "string" ? (
           <Link
-            href={href}
+            href={href ?? ""}
             className={cn("text-primary", titleClassName, pathClassName)}
           >
             {title}

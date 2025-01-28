@@ -97,7 +97,7 @@ export const ChatInput = ({
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={
         (headerHeight > 0 ? headerHeight + 6 : headerHeight) +
-        (chatId ? 74 : 130)
+        (chatId ? 74 : 68)
       }
       className="bg-bacground my-2 flex w-full flex-col items-start gap-2 px-2"
     >

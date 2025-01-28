@@ -143,11 +143,7 @@ export function useOrb(props?: { chatId?: string }) {
 export function Orb() {
   const { connect, disconnect, isConnected } = useOrb();
   return (
-    <View
-      className={cn(
-        "absolute right-2 top-7 z-20 h-16 w-16 overflow-hidden rounded-full",
-      )}
-    >
+    <View className={cn("h-16 w-16 overflow-hidden rounded-full")}>
       <TouchableOpacity onPress={isConnected ? disconnect : connect}>
         <OrbAnimation status={isConnected ? "play" : "idle"} />
       </TouchableOpacity>
