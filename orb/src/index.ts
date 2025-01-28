@@ -225,8 +225,8 @@ app.post("/connect", async (c) => {
               onSpeechEnded: async (audioBuffer) => {
                 userIsSpeaking = false;
                 emitter.emit("user-speaking-end");
-                const transcript = await getTextFromVoice(audioBuffer);
-                if (transcript) messageSend(transcript, completionWs);
+                const transcript = await getTextFromVoice(USER_ID, audioBuffer);
+                if (transcript) messageSend(USER_ID, transcript, completionWs);
               },
             },
           ).finally(() => {
