@@ -52,18 +52,12 @@ export function messageSend(content: string, ws: Socket) {
   });
 }
 
-export function getVoice(text: string, ws: Socket, voice: string) {
-  // const resp = await fetch(process.env.TTS_URL! + "/audio_long_http", {
-  //   method: "POST",
-  //   headers: { "Content-Type": "application/json" },
-  //   body: JSON.stringify({
-  //     text: result,
-  //   }),
-  // });
-  // console.log({ resp });
-  // const audio = await resp.arrayBuffer();
-  // console.log("emitting", { audio });
-
+export function getVoice(
+  userId: string,
+  text: string,
+  ws: Socket,
+  voice: string,
+) {
   console.log(`getVoice: `, text);
   if (!text) {
     console.log("empty getVoice text!");
@@ -72,6 +66,7 @@ export function getVoice(text: string, ws: Socket, voice: string) {
   ws.emit(
     "audio_long",
     JSON.stringify({
+      msgid: userId,
       text,
       voice: voice || "female-01",
     }),

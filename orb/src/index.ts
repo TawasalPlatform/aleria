@@ -121,6 +121,7 @@ app.post("/connect", async (c) => {
             console.log("splittedSentence", splittedSentence);
             for (const chunk of splittedSentence) {
               getVoice(
+                validaton.user.id,
                 chunk,
                 payload.voiceLang === "multilang" ? multilangTtsWs : ttsWs,
                 payload.voiceType,
@@ -129,6 +130,7 @@ app.post("/connect", async (c) => {
           } else {
             console.log("sentence", sentence);
             getVoice(
+              validaton.user.id,
               getContentWithoutFunctionCall(sentence),
               payload.voiceLang === "multilang" ? multilangTtsWs : ttsWs,
               payload.voiceType,
@@ -163,6 +165,13 @@ app.post("/connect", async (c) => {
       ordered: true,
       maxRetransmits: 3,
     });
+    const datachannelSend = (data: string) => {
+      try {
+        datachannel.send(data);
+      } catch (e) {
+        console.error("datachannel.send", data, e);
+      }
+    };
 
     pc.onconnectionstatechange = (event) => {
       console.log("onconnectionstatechange", pc.connectionState);
@@ -229,23 +238,23 @@ app.post("/connect", async (c) => {
       let playQueue: { buffer: Buffer; byteLength: number }[] = [];
       let playing = false;
 
-      ttsWs.on("audio", async (data) => {
+      ttsWs.on(`audio:${validaton.user.id}`, async (data) => {
         if (userIsSpeaking) {
           console.log("userIsSpeaking, skipping audio response");
           return;
         }
         playQueue.push(data);
         console.log(`added to queue ${playQueue.length}`);
-        startPlaying();
+        await startPlaying();
       });
-      multilangTtsWs.on("audio", async (data) => {
+      multilangTtsWs.on(`audio:${validaton.user.id}`, async (data) => {
         if (userIsSpeaking) {
           console.log("userIsSpeaking, skipping audio response");
           return;
         }
         playQueue.push(data);
         console.log(`added to queue ${playQueue.length}`);
-        startPlaying();
+        await startPlaying();
       });
       async function startPlaying() {
         if (playing) {
@@ -314,17 +323,15 @@ app.post("/connect", async (c) => {
       console.error("datachannel error", event);
     };
     emitter.on("aleria-speaking-start", () =>
-      datachannel.send("aleria-speaking-start"),
+      datachannelSend("aleria-speaking-start"),
     );
     emitter.on("aleria-speaking-end", () =>
-      datachannel.send("aleria-speaking-end"),
+      datachannelSend("aleria-speaking-end"),
     );
     emitter.on("user-speaking-start", () =>
-      datachannel.send("user-speaking-start"),
+      datachannelSend("user-speaking-start"),
     );
-    emitter.on("user-speaking-end", () =>
-      datachannel.send("user-speaking-end"),
-    );
+    emitter.on("user-speaking-end", () => datachannelSend("user-speaking-end"));
 
     await pc.setRemoteDescription(remoteDesc);
     const answer = await pc.createAnswer();
