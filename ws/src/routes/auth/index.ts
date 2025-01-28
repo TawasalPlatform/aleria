@@ -184,7 +184,7 @@ export const auth = new Hono()
 
 use the link below to set up a new password for your account
 
-${process.env.WS_API_URL}/auth/reset/${token}
+${process.env.NEXT_PUBLIC_WS_API_URL}/auth/reset/${token}
           `.trim(),
           },
         });
