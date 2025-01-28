@@ -19,7 +19,7 @@ import path from "path";
 import { Socket, io } from "socket.io-client";
 import { EventEmitter } from "stream";
 
-const selfIP = process.env.ORB_PUBLIC_IP || "0.0.0.0";
+const selfIP = process.env.ORB_PUBLIC_IP || "127.0.0.1";
 
 console.log({
   STT_URL: process.env.STT_URL,
@@ -45,8 +45,6 @@ app.use(
     origin: "*",
   }),
 );
-
-const connections = new Map<string, RTCPeerConnection>();
 
 app.get("/", async (c) => {
   const filePath = path.resolve(__dirname, "index.html");
@@ -75,7 +73,7 @@ app.post("/connect", async (c) => {
     const ttsWs = io(process.env.TTS_URL, {
       transports: ["websocket"],
     });
-    ttsWs.on("connect", () => onConnect(USER_ID + " ttsWs", completionWs));
+    ttsWs.on("connect", () => onConnect(USER_ID + " ttsWs", ttsWs));
     ttsWs.on("connect_error", (err) => {
       console.log(USER_ID, "ttsWs err", err);
     });
@@ -84,7 +82,7 @@ app.post("/connect", async (c) => {
       transports: ["websocket"],
     });
     multilangTtsWs.on("connect", () =>
-      onConnect(USER_ID + " multilangTtsWs", completionWs),
+      onConnect(USER_ID + " multilangTtsWs", multilangTtsWs),
     );
     multilangTtsWs.on("connect_error", (err) => {
       console.log(USER_ID, "multilangTtsWs err", err);
@@ -106,8 +104,6 @@ app.post("/connect", async (c) => {
     let accumulator = "";
     let userIsSpeaking = false;
     completionWs.on("message_stream-chunk", (payload) => {
-      // console.log(USER_ID, "message_stream-chunk", { payload });
-
       if (userIsSpeaking) return;
       if (USER_ID !== payload.userId) return;
 
@@ -166,7 +162,6 @@ app.post("/connect", async (c) => {
     const pc = new RTCPeerConnection({
       iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
     });
-    connections.set(USER_ID, pc);
     const datachannel = pc.createDataChannel("data", {
       id: 0,
       negotiated: true,
@@ -184,7 +179,6 @@ app.post("/connect", async (c) => {
     pc.onconnectionstatechange = (event) => {
       console.log(USER_ID, "onconnectionstatechange", pc.connectionState);
       if (["disconnected", "failed"].includes(pc.connectionState)) {
-        connections.delete(USER_ID);
         pc.close();
         completionWs.close();
         ttsWs.close();
