@@ -65,26 +65,27 @@ app.post("/connect", async (c) => {
       `${process.env.COMPLETION_URL}/auth/validate/${token}`,
     );
     if (!validatonRes.ok) return c.json({ error: "token invalid" }, 403);
-    const validaton = await validatonRes.json();
+    const validation = await validatonRes.json();
+    const USER_ID = validation.user.id;
 
     const chunkHandler = getChunkHandler(vad);
 
     const ttsWs = io(process.env.TTS_URL, {
       transports: ["websocket"],
     });
-    ttsWs.on("connect", () => onConnect("ttsWs", completionWs));
+    ttsWs.on("connect", () => onConnect(USER_ID + " ttsWs", completionWs));
     ttsWs.on("connect_error", (err) => {
-      console.log("ttsWs err", err);
+      console.log(USER_ID, "ttsWs err", err);
     });
 
     const multilangTtsWs = io(process.env.MULTILANG_TTS_URL, {
       transports: ["websocket"],
     });
     multilangTtsWs.on("connect", () =>
-      onConnect("multilangTtsWs", completionWs),
+      onConnect(USER_ID + " multilangTtsWs", completionWs),
     );
     multilangTtsWs.on("connect_error", (err) => {
-      console.log("multilangTtsWs err", err);
+      console.log(USER_ID, "multilangTtsWs err", err);
     });
 
     const completionWs = io(process.env.COMPLETION_URL, {
@@ -92,17 +93,21 @@ app.post("/connect", async (c) => {
       extraHeaders: { Authorization: `Bearer ${token}` },
       tryAllTransports: true,
     });
-    completionWs.on("connect", () => onConnect("completion", completionWs));
+    completionWs.on("connect", () =>
+      onConnect(USER_ID + " completion", completionWs),
+    );
     completionWs.on("connect_error", (err) => {
-      console.log("completionWs err", err);
+      console.log(USER_ID, "completionWs err", err);
     });
 
     const emitter = new EventEmitter();
     let accumulator = "";
     let userIsSpeaking = false;
     completionWs.on("message_stream-chunk", (payload) => {
+      console.log(USER_ID, "message_stream-chunk", { payload });
+
       if (userIsSpeaking) return;
-      if (validaton.user.id !== payload.userId) return;
+      if (USER_ID !== payload.userId) return;
 
       const chunk = payload.token;
       const sentenceRegex = /[^.!?]*[.!?]/g;
@@ -121,7 +126,7 @@ app.post("/connect", async (c) => {
             console.log("splittedSentence", splittedSentence);
             for (const chunk of splittedSentence) {
               getVoice(
-                validaton.user.id,
+                USER_ID,
                 chunk,
                 payload.voiceLang === "multilang" ? multilangTtsWs : ttsWs,
                 payload.voiceType,
@@ -130,7 +135,7 @@ app.post("/connect", async (c) => {
           } else {
             console.log("sentence", sentence);
             getVoice(
-              validaton.user.id,
+              USER_ID,
               getContentWithoutFunctionCall(sentence),
               payload.voiceLang === "multilang" ? multilangTtsWs : ttsWs,
               payload.voiceType,
@@ -142,11 +147,11 @@ app.post("/connect", async (c) => {
     });
 
     completionWs.on("message_stream-finish", (p) => {
-      console.log("message finished", p.content);
+      console.log(USER_ID, "message finished", p.content);
     });
 
     function interrupt() {
-      console.log("interrupting completion");
+      console.log(USER_ID, "interrupting completion");
       completionWs.emit("stop_stream");
       accumulator = "";
       userIsSpeaking = true;
@@ -169,12 +174,12 @@ app.post("/connect", async (c) => {
       try {
         datachannel.send(data);
       } catch (e) {
-        console.error("datachannel.send", data, e);
+        console.error(USER_ID, "datachannel.send", data, e);
       }
     };
 
     pc.onconnectionstatechange = (event) => {
-      console.log("onconnectionstatechange", pc.connectionState);
+      console.log(USER_ID, "onconnectionstatechange", pc.connectionState);
       if (["disconnected", "failed"].includes(pc.connectionState)) {
         pc.close();
         completionWs.close();
@@ -238,22 +243,22 @@ app.post("/connect", async (c) => {
       let playQueue: { buffer: Buffer; byteLength: number }[] = [];
       let playing = false;
 
-      ttsWs.on(`audio:${validaton.user.id}`, async (data) => {
+      ttsWs.on(`audio:${USER_ID}`, async (data) => {
         if (userIsSpeaking) {
-          console.log("userIsSpeaking, skipping audio response");
+          console.log(USER_ID, "userIsSpeaking, skipping audio response");
           return;
         }
         playQueue.push(data);
-        console.log(`added to queue ${playQueue.length}`);
+        console.log(USER_ID, `added to queue ${playQueue.length}`);
         await startPlaying();
       });
-      multilangTtsWs.on(`audio:${validaton.user.id}`, async (data) => {
+      multilangTtsWs.on(`audio:${USER_ID}`, async (data) => {
         if (userIsSpeaking) {
-          console.log("userIsSpeaking, skipping audio response");
+          console.log(USER_ID, "userIsSpeaking, skipping audio response");
           return;
         }
         playQueue.push(data);
-        console.log(`added to queue ${playQueue.length}`);
+        console.log(USER_ID, `added to queue ${playQueue.length}`);
         await startPlaying();
       });
       async function startPlaying() {
@@ -271,6 +276,7 @@ app.post("/connect", async (c) => {
           const audio = playQueue.shift()!;
 
           console.log(
+            USER_ID,
             `sending audio to track ${audio.byteLength} bytes. item ${playingIndex}, ${playQueue.length} in a queue`,
           );
           const floats = new Float32Array(audio.buffer);
@@ -299,7 +305,7 @@ app.post("/connect", async (c) => {
 
             await new Promise((resolve) => setTimeout(resolve, 10));
             if (userIsSpeaking) {
-              console.log("user is speaking, interrupting");
+              console.log(USER_ID, "user is speaking, interrupting");
               playQueue = [];
               break;
             }
@@ -311,16 +317,16 @@ app.post("/connect", async (c) => {
     };
 
     datachannel.onopen = (event) => {
-      console.log("datachannel opened", event);
+      console.log(USER_ID, "datachannel opened", event);
     };
     datachannel.onclose = (event) => {
-      console.log("datachannel closed", event);
+      console.log(USER_ID, "datachannel closed", event);
     };
     datachannel.onmessage = (event) => {
-      console.log("datachannel message", event);
+      console.log(USER_ID, "datachannel message", event);
     };
     datachannel.onerror = (event) => {
-      console.error("datachannel error", event);
+      console.error(USER_ID, "datachannel error", event);
     };
     emitter.on("aleria-speaking-start", () =>
       datachannelSend("aleria-speaking-start"),
