@@ -46,6 +46,8 @@ app.use(
   }),
 );
 
+const connections = new Map<string, RTCPeerConnection>();
+
 app.get("/", async (c) => {
   const filePath = path.resolve(__dirname, "index.html");
   const fileContent = await fs.promises.readFile(filePath, "utf-8");
@@ -104,7 +106,7 @@ app.post("/connect", async (c) => {
     let accumulator = "";
     let userIsSpeaking = false;
     completionWs.on("message_stream-chunk", (payload) => {
-      console.log(USER_ID, "message_stream-chunk", { payload });
+      // console.log(USER_ID, "message_stream-chunk", { payload });
 
       if (userIsSpeaking) return;
       if (USER_ID !== payload.userId) return;
@@ -164,6 +166,7 @@ app.post("/connect", async (c) => {
     const pc = new RTCPeerConnection({
       iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
     });
+    connections.set(USER_ID, pc);
     const datachannel = pc.createDataChannel("data", {
       id: 0,
       negotiated: true,
@@ -181,6 +184,7 @@ app.post("/connect", async (c) => {
     pc.onconnectionstatechange = (event) => {
       console.log(USER_ID, "onconnectionstatechange", pc.connectionState);
       if (["disconnected", "failed"].includes(pc.connectionState)) {
+        connections.delete(USER_ID);
         pc.close();
         completionWs.close();
         ttsWs.close();
