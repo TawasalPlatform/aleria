@@ -17,8 +17,9 @@ import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import path from "path";
 import { Socket, io } from "socket.io-client";
+import { EventEmitter } from "stream";
 
-const selfIP = process.env.ORB_PUBLIC_IP || "0.0.0.0";
+const selfIP = process.env.ORB_PUBLIC_IP || "127.0.0.1";
 
 console.log({
   STT_URL: process.env.STT_URL,
@@ -53,54 +54,59 @@ app.get("/", async (c) => {
 
 app.post("/connect", async (c) => {
   try {
-    let userIsSpeaking = false;
-
     const vad = await createVadSession();
     if (!vad) return c.json({ error: "vad session not initialized" }, 500);
 
     const token = c.req.header("Authorization")?.split("Bearer ")[1];
     if (!token) return c.json({ error: "no auth token" }, 403);
+    console.log({ token });
 
     const validatonRes = await fetch(
       `${process.env.COMPLETION_URL}/auth/validate/${token}`,
     );
-
-    console.log({ token });
-
     if (!validatonRes.ok) return c.json({ error: "token invalid" }, 403);
-
-    const validaton = await validatonRes.json();
+    const validation = await validatonRes.json();
+    const USER_ID = validation.user.id;
 
     const chunkHandler = getChunkHandler(vad);
 
     const ttsWs = io(process.env.TTS_URL, {
       transports: ["websocket"],
     });
+    ttsWs.on("connect", () => onConnect(USER_ID + " ttsWs", ttsWs));
+    ttsWs.on("connect_error", (err) => {
+      console.log(USER_ID, "ttsWs err", err);
+    });
 
     const multilangTtsWs = io(process.env.MULTILANG_TTS_URL, {
       transports: ["websocket"],
     });
-
-    console.log({ auth: token });
+    multilangTtsWs.on("connect", () =>
+      onConnect(USER_ID + " multilangTtsWs", multilangTtsWs),
+    );
+    multilangTtsWs.on("connect_error", (err) => {
+      console.log(USER_ID, "multilangTtsWs err", err);
+    });
 
     const completionWs = io(process.env.COMPLETION_URL, {
       transports: ["websocket", "polling"],
-      extraHeaders: { Authorization: c.req.header("Authorization")! },
+      extraHeaders: { Authorization: `Bearer ${token}` },
       tryAllTransports: true,
     });
-    completionWs.on("connect", () => onConnect("completion", completionWs));
+    completionWs.on("connect", () =>
+      onConnect(USER_ID + " completion", completionWs),
+    );
     completionWs.on("connect_error", (err) => {
-      console.log("completionWs err", err);
+      console.log(USER_ID, "completionWs err", err);
     });
 
+    const emitter = new EventEmitter();
     let accumulator = "";
+    let userIsSpeaking = false;
     completionWs.on("message_stream-chunk", (payload) => {
-      if (userIsSpeaking) {
-        return;
-      }
-      if (validaton.user.id !== payload.userId) {
-        return;
-      }
+      if (userIsSpeaking) return;
+      if (USER_ID !== payload.userId) return;
+
       const chunk = payload.token;
       const sentenceRegex = /[^.!?]*[.!?]/g;
 
@@ -118,17 +124,19 @@ app.post("/connect", async (c) => {
             console.log("splittedSentence", splittedSentence);
             for (const chunk of splittedSentence) {
               getVoice(
+                USER_ID,
                 chunk,
-                payload?.voiceLang === "multilang" ? multilangTtsWs : ttsWs,
-                payload?.voiceType,
+                payload.voiceLang === "multilang" ? multilangTtsWs : ttsWs,
+                payload.voiceType,
               );
             }
           } else {
             console.log("sentence", sentence);
             getVoice(
+              USER_ID,
               getContentWithoutFunctionCall(sentence),
-              payload?.voiceLang === "multilang" ? multilangTtsWs : ttsWs,
-              payload?.voiceType,
+              payload.voiceLang === "multilang" ? multilangTtsWs : ttsWs,
+              payload.voiceType,
             );
           }
           accumulator = accumulator.replace(sentence, "");
@@ -137,14 +145,15 @@ app.post("/connect", async (c) => {
     });
 
     completionWs.on("message_stream-finish", (p) => {
-      console.log("message finished", p.content);
+      console.log(USER_ID, "message finished", p.content);
     });
 
     function interrupt() {
-      console.log("interrupting completion");
+      console.log(USER_ID, "interrupting completion");
       completionWs.emit("stop_stream");
       accumulator = "";
       userIsSpeaking = true;
+      emitter.emit("user-speaking-start");
     }
 
     const { sdp } = await c.req.json();
@@ -153,14 +162,28 @@ app.post("/connect", async (c) => {
     const pc = new RTCPeerConnection({
       iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
     });
+    const datachannel = pc.createDataChannel("data", {
+      id: 0,
+      negotiated: true,
+      ordered: true,
+      maxRetransmits: 3,
+    });
+    const datachannelSend = (data: string) => {
+      try {
+        datachannel.send(data);
+      } catch (e) {
+        console.error(USER_ID, "datachannel.send", data, e);
+      }
+    };
 
     pc.onconnectionstatechange = (event) => {
-      console.log("onconnectionstatechange", pc.connectionState);
+      console.log(USER_ID, "onconnectionstatechange", pc.connectionState);
       if (["disconnected", "failed"].includes(pc.connectionState)) {
         pc.close();
         completionWs.close();
         ttsWs.close();
         multilangTtsWs.close();
+        vad.release();
       }
     };
 
@@ -199,8 +222,9 @@ app.post("/connect", async (c) => {
               },
               onSpeechEnded: async (audioBuffer) => {
                 userIsSpeaking = false;
-                const transcript = await getTextFromVoice(audioBuffer);
-                if (transcript) messageSend(transcript, completionWs);
+                emitter.emit("user-speaking-end");
+                const transcript = await getTextFromVoice(USER_ID, audioBuffer);
+                if (transcript) messageSend(USER_ID, transcript, completionWs);
               },
             },
           ).finally(() => {
@@ -217,23 +241,23 @@ app.post("/connect", async (c) => {
       let playQueue: { buffer: Buffer; byteLength: number }[] = [];
       let playing = false;
 
-      ttsWs.on("audio", async (data) => {
+      ttsWs.on(`audio:${USER_ID}`, async (data) => {
         if (userIsSpeaking) {
-          console.log("userIsSpeaking, skipping audio response");
+          console.log(USER_ID, "userIsSpeaking, skipping audio response");
           return;
         }
         playQueue.push(data);
-        console.log(`added to queue ${playQueue.length}`);
-        startPlaying();
+        console.log(USER_ID, `added to queue ${playQueue.length}`);
+        await startPlaying();
       });
-      multilangTtsWs.on("audio", async (data) => {
+      multilangTtsWs.on(`audio:${USER_ID}`, async (data) => {
         if (userIsSpeaking) {
-          console.log("userIsSpeaking, skipping audio response");
+          console.log(USER_ID, "userIsSpeaking, skipping audio response");
           return;
         }
         playQueue.push(data);
-        console.log(`added to queue ${playQueue.length}`);
-        startPlaying();
+        console.log(USER_ID, `added to queue ${playQueue.length}`);
+        await startPlaying();
       });
       async function startPlaying() {
         if (playing) {
@@ -241,6 +265,8 @@ app.post("/connect", async (c) => {
         }
 
         playing = true;
+        emitter.emit("aleria-speaking-start");
+
         let playingIndex = 0;
         while (playQueue.length) {
           playingIndex++;
@@ -248,6 +274,7 @@ app.post("/connect", async (c) => {
           const audio = playQueue.shift()!;
 
           console.log(
+            USER_ID,
             `sending audio to track ${audio.byteLength} bytes. item ${playingIndex}, ${playQueue.length} in a queue`,
           );
           const floats = new Float32Array(audio.buffer);
@@ -276,28 +303,39 @@ app.post("/connect", async (c) => {
 
             await new Promise((resolve) => setTimeout(resolve, 10));
             if (userIsSpeaking) {
-              console.log("user is speaking, interrupting");
+              console.log(USER_ID, "user is speaking, interrupting");
               playQueue = [];
               break;
             }
           }
         }
         playing = false;
+        emitter.emit("aleria-speaking-end");
       }
     };
 
-    pc.ondatachannel = ({ channel }) => {
-      channel.onopen = (event) => {
-        console.log("datachannel opened", event);
-        channel.send("Hello from server");
-      };
-      channel.onclose = (event) => {
-        console.log("datachannel closed", event);
-      };
-      channel.onmessage = (event) => {
-        console.log("datachannel message", event);
-      };
+    datachannel.onopen = (event) => {
+      console.log(USER_ID, "datachannel opened", event);
     };
+    datachannel.onclose = (event) => {
+      console.log(USER_ID, "datachannel closed", event);
+    };
+    datachannel.onmessage = (event) => {
+      console.log(USER_ID, "datachannel message", event);
+    };
+    datachannel.onerror = (event) => {
+      console.error(USER_ID, "datachannel error", event);
+    };
+    emitter.on("aleria-speaking-start", () =>
+      datachannelSend("aleria-speaking-start"),
+    );
+    emitter.on("aleria-speaking-end", () =>
+      datachannelSend("aleria-speaking-end"),
+    );
+    emitter.on("user-speaking-start", () =>
+      datachannelSend("user-speaking-start"),
+    );
+    emitter.on("user-speaking-end", () => datachannelSend("user-speaking-end"));
 
     await pc.setRemoteDescription(remoteDesc);
     const answer = await pc.createAnswer();

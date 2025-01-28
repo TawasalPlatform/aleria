@@ -15,12 +15,6 @@ export const config = {
   submitUserSpeechOnPause: false,
 };
 
-const resampler = new Resampler({
-  nativeSampleRate: 48000,
-  targetSampleRate: 16000, // VAD models expect 16kHz
-  targetFrameSize: 512, // Ensure this matches the frameSamples in config
-});
-
 function getNewState() {
   const zeroes = Array(2 * 128).fill(0);
   return new Tensor("float32", zeroes, [2, 1, 128]);
@@ -42,12 +36,17 @@ export function getChunkHandler(vad: InferenceSession): (
     onSpeechEnded: (buffer: Buffer) => Promise<void>;
   },
 ) => Promise<void> {
-  let _state = getNewState();
-  let speechBuffer: { frame: Float32Array; isSpeech: boolean }[] = [];
+  const resampler = new Resampler({
+    nativeSampleRate: 48000,
+    targetSampleRate: 16000, // VAD models expect 16kHz
+    targetFrameSize: 512, // Ensure this matches the frameSamples in config
+  });
   const counters: { redemption: number; speechFrame: number } = {
     redemption: 0,
     speechFrame: 0,
   };
+  let _state = getNewState();
+  let speechBuffer: { frame: Float32Array; isSpeech: boolean }[] = [];
 
   return async (data, callbacks) => {
     const float32Buffer = Float32Array.from(data.samples).map(

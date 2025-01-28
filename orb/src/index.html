@@ -2,17 +2,18 @@
 <html>
   <body>
     <button id="startBtn">ALERIA KMS</button>
+    <br />
+    <br />
     <audio id="audioPlayer" controls autoplay></audio>
+    <br />
+    <br />
+    <textarea id="token">bsi6mgen24zixrqrs7hhg3xfaqpqa76h</textarea>
 
     <script>
-      // PROD
-      // const bearerToken = `uoamo52m5h2ga2ugko5orcrr32oojqjb`;
-
-      // STAGE
-      const bearerToken = `bsi6mgen24zixrqrs7hhg3xfaqpqa76h`;
-
       async function startStreaming() {
-        // ORDER VERY IMPORTANT!!!
+        const bearerToken = document.getElementById("token").value;
+        console.log({ bearerToken });
+
         try {
           const pc = new RTCPeerConnection({
             iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
@@ -21,6 +22,24 @@
             console.log({ event });
             const audioPlayer = document.getElementById("audioPlayer");
             audioPlayer.srcObject = event.streams[0];
+          };
+          const datachannel = pc.createDataChannel("data", {
+            id: 0,
+            negotiated: true,
+            ordered: true,
+            maxRetransmits: 3,
+          });
+          datachannel.onopen = (event) => {
+            console.log("datachannel opened", event);
+          };
+          datachannel.onclose = (event) => {
+            console.log("datachannel closed", event);
+          };
+          datachannel.onmessage = (event) => {
+            console.log("datachannel message", event);
+          };
+          datachannel.onerror = (event) => {
+            console.error("datachannel error", event);
           };
 
           const stream = await navigator.mediaDevices.getUserMedia({
@@ -54,11 +73,11 @@
 
           console.log({ pc });
 
-          const response = await fetch("https://orb.stage.aleria.com/connect", {
+          const response = await fetch(`${window.location.origin}/connect`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${bearerToken}`,
+              Authorization: `Bearer ${document.getElementById("token").value}`,
             },
             body: JSON.stringify({ sdp: pc.localDescription }),
           });

@@ -1,11 +1,13 @@
 import { ChevronBackwards } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { LucideIcon } from "lucide-react-native";
+import { ReactNode } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { HeaderTitle } from "./header-title";
 
 export function Toolbar(props: {
-  title?: string | null;
+  title?: ReactNode;
+  onTitlePress?: () => void;
   onBack?: () => void;
   backIcon?: LucideIcon;
   className?: string;
@@ -23,7 +25,9 @@ export function Toolbar(props: {
           <BackIcon className="text-foreground mt-1.5" />
         </TouchableOpacity>
       )}
-      <HeaderTitle paths={[{ title: props.title ?? "" }]} />
+      <HeaderTitle
+        paths={[{ title: props.title ?? "", href: props.onTitlePress }]}
+      />
     </View>
   );
 }

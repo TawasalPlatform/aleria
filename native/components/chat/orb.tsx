@@ -1,24 +1,22 @@
+import { urls } from "@/lib/env";
+import { getSession } from "@/lib/session";
+import { cn } from "@/lib/utils";
+import { Audio } from "expo-av";
 import React, {
   PropsWithChildren,
   useCallback,
   useContext,
   useState,
 } from "react";
-
+import { View } from "react-native";
+import { TouchableOpacity } from "react-native-gesture-handler";
 import InCallManager from "react-native-incall-manager";
-
-import { Audio } from "expo-av";
-
 import {
   MediaStream,
   RTCPeerConnection,
   mediaDevices,
 } from "react-native-webrtc";
-
-import { Button } from "@/components/ui/button";
-import { urls } from "@/lib/env";
-import { getSession } from "@/lib/session";
-import { cn } from "@/lib/utils";
+import { OrbAnimation } from "../voice/orb-animation";
 
 const OrbContext = React.createContext<{
   isConnected: boolean;
@@ -145,12 +143,10 @@ export function useOrb(props?: { chatId?: string }) {
 export function Orb() {
   const { connect, disconnect, isConnected } = useOrb();
   return (
-    <Button
-      onPress={isConnected ? disconnect : connect}
-      className={cn(
-        "absolute left-3 top-10 z-20 h-12 w-12 rounded-full",
-        isConnected ? "bg-primary" : "bg-muted-foreground",
-      )}
-    />
+    <View className={cn("h-16 w-16 overflow-hidden rounded-full")}>
+      <TouchableOpacity onPress={isConnected ? disconnect : connect}>
+        <OrbAnimation status={isConnected ? "play" : "idle"} />
+      </TouchableOpacity>
+    </View>
   );
 }

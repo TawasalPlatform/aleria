@@ -1,5 +1,5 @@
 import { updateUserSettings } from "@/app/users/actions";
-import { HeaderTitle } from "@/components/header-title";
+import { Toolbar } from "@/components/toolbar";
 import { Text } from "@/components/ui/text";
 import { getEnvironment, urls } from "@/lib/env";
 import { useTranslations } from "@/lib/i18n/provider";
@@ -46,13 +46,13 @@ export default function HomeScreen() {
   };
 
   return (
-    <View className="flex h-full flex-col px-3">
+    <View className="flex h-full flex-col px-2">
       <Pressable
         onPress={() => {
           setDebugCounter((c) => c + 1);
         }}
       >
-        <HeaderTitle paths={[{ title: session?.user?.email ?? "Hello!" }]} />
+        <Toolbar title={t.settings} />
       </Pressable>
 
       <View className="flex gap-4">
@@ -192,7 +192,7 @@ const DebugInfo = () => {
         {"\n"}
         jobs: {urls().jobs}
         {"\n"}
-        jobs: {urls().orb}
+        orb: {urls().orb}
         {"\n"}
       </Text>
     </>
