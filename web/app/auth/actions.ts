@@ -145,7 +145,7 @@ export async function changePassword(
         .set({ password: hash })
         .where(eq(users.id, dbUser.id)); // i am shaking rn
 
-      return { status: "success", message: "Password changed" };
+      redirect("/");
     }
     return { status: "error", message: "Invalid credentials" };
   } catch (error) {
@@ -163,5 +163,5 @@ export async function forgotPassword(
     json: { email },
   });
 
-  return { status: "success", message: "Password reset email sent" };
+  return { status: "success", message: "email with link sent to " + email };
 }

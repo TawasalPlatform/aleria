@@ -16,13 +16,13 @@ export default function Forgot() {
     <div className="w-full lg:p-8">
       <div className="mx-auto flex w-full max-w-[350px] flex-col justify-center space-y-3">
         <h1 className="text-center text-2xl font-semibold tracking-tight md:block">
-          enter email to reset password
+          reset password
         </h1>
         <form action={forgot}>
           <div className="grid gap-3">
             <div className="grid gap-2">
               <Label className="sr-only" htmlFor="email">
-                Email
+                email
               </Label>
               <Input
                 name="email"
