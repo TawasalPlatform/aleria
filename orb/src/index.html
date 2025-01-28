@@ -10,14 +10,10 @@
     <textarea id="token">bsi6mgen24zixrqrs7hhg3xfaqpqa76h</textarea>
 
     <script>
-      // PROD
-      // const bearerToken = `uoamo52m5h2ga2ugko5orcrr32oojqjb`;
-
-      // STAGE
-      const bearerToken = document.getElementById("token").value;
-      console.log({ bearerToken });
-
       async function startStreaming() {
+        const bearerToken = document.getElementById("token").value;
+        console.log({ bearerToken });
+
         try {
           const pc = new RTCPeerConnection({
             iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
