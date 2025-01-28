@@ -188,9 +188,9 @@ ${process.env.NEXT_PUBLIC_WS_API_URL}/auth/reset/${token}
           `.trim(),
           },
         });
+        return c.json({ message: "ok" }, 200);
       }
-
-      return c.json({ message: "ok" }, 200);
+      return c.json({ message: "no such user" }, 403);
     },
   )
 
@@ -214,7 +214,6 @@ ${process.env.NEXT_PUBLIC_WS_API_URL}/auth/reset/${token}
 
     const [url] = c.req.header("Host")!.split(":");
     const hostname = url.split(".").slice(-2).join(".");
-    console.debug("hostname:", hostname);
 
     setCookie(c, "session", sessionToken, {
       httpOnly: true,

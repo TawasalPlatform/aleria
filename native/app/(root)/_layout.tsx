@@ -8,7 +8,7 @@ import "react-native-reanimated";
 
 export default function RootLayout() {
   const session = getSession();
-
+  
   if (!session) {
     console.log("redirecting to signin");
     return <Redirect href="/auth/sign-in" />;
