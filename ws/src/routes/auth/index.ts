@@ -211,7 +211,11 @@ ${process.env.NEXT_PUBLIC_WS_API_URL}/auth/reset/${token}
       c.req.header("User-Agent"),
       c.var.bindings.incoming.socket.remoteAddress,
     );
-    const [hostname] = c.req.header("Host")!.split(":");
+
+    const [url] = c.req.header("Host")!.split(":");
+    const hostname = url.split(".").slice(-2).join(".");
+    console.debug("hostname:", hostname);
+
     setCookie(c, "session", sessionToken, {
       httpOnly: true,
       sameSite: "lax",
