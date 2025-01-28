@@ -2,17 +2,22 @@
 <html>
   <body>
     <button id="startBtn">ALERIA KMS</button>
+    <br />
+    <br />
     <audio id="audioPlayer" controls autoplay></audio>
+    <br />
+    <br />
+    <textarea id="token">bsi6mgen24zixrqrs7hhg3xfaqpqa76h</textarea>
 
     <script>
       // PROD
       // const bearerToken = `uoamo52m5h2ga2ugko5orcrr32oojqjb`;
 
       // STAGE
-      const bearerToken = `bsi6mgen24zixrqrs7hhg3xfaqpqa76h`;
+      const bearerToken = document.getElementById("token").value;
+      console.log({ bearerToken });
 
       async function startStreaming() {
-        // ORDER VERY IMPORTANT!!!
         try {
           const pc = new RTCPeerConnection({
             iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
@@ -76,7 +81,7 @@
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${bearerToken}`,
+              Authorization: `Bearer ${document.getElementById("token").value}`,
             },
             body: JSON.stringify({ sdp: pc.localDescription }),
           });
