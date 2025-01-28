@@ -68,3 +68,25 @@ export const apiKeys = pgTable("api_keys", {
     .defaultNow()
     .notNull(),
 });
+
+export const resetTokens = pgTable(
+  "reset_tokens",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id)
+      .primaryKey(),
+    token: text("token").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true })
+      .$defaultFn(() => new Date(Date.now() + 48 * 60 * 60 * 1000))
+      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => {
+    return {
+      tokenIndex: index("resetTokensIndex").on(table.token),
+    };
+  },
+);

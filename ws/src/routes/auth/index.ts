@@ -3,11 +3,13 @@ import {
   getDomains,
   getUserByEmail,
   getUserRoles,
+  nanoid,
+  resetTokens,
   userRoles,
   users,
   usersToRoles,
 } from "@aleria/db";
-
+import { sendEmail } from "@aleria/jobs/src/email-sender";
 import { sendReport } from "@aleria/ws/src/routes/auth/report";
 import {
   createSession,
@@ -16,8 +18,8 @@ import {
 } from "@aleria/ws/src/routes/auth/session";
 import { domainWhitelist } from "@aleria/ws/src/routes/auth/whitelist";
 import { zValidator } from "@hono/zod-validator";
-
 import { compareSync, genSaltSync, hashSync } from "bcrypt-ts";
+import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { setCookie } from "hono/cookie";
 import { z } from "zod";
@@ -141,6 +143,87 @@ export const auth = new Hono()
     } catch (error) {
       return c.json({ message: "internal server error" }, 500);
     }
+  })
+
+  .post(
+    "/reset",
+    zValidator(
+      "json",
+      z.object({
+        email: z.string().email().toLowerCase(),
+      }),
+    ),
+    async (c) => {
+      const { email } = c.req.valid("json");
+
+      const dbUser = await getUserByEmail(email.trim().toLowerCase());
+      if (dbUser) {
+        const token = nanoid(48);
+        await db
+          .insert(resetTokens)
+          .values({
+            userId: dbUser.id,
+            token,
+          })
+          .onConflictDoUpdate({
+            target: resetTokens.userId,
+            set: {
+              token,
+              createdAt: new Date(),
+              expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000),
+            },
+          });
+
+        await sendEmail({
+          service: "resend",
+          payload: {
+            from: "aleria <aleria@aleria.com>",
+            to: [dbUser.email],
+            subject: "Aleria Password Reset",
+            text: `
+We received a request to reset your password.
+
+Use the link below to set up a new password for your account.
+If you did not request to reset your password please ignore this email.
+
+${process.env.WS_API_URL}/auth/reset/${token}
+          `.trim(),
+          },
+        });
+      }
+
+      return c.json({ message: "ok" }, 200);
+    },
+  )
+
+  .get("/reset/:token", async (c) => {
+    const { token } = c.req.param();
+
+    const user = await db.query.resetTokens.findFirst({
+      where: eq(resetTokens.token, token),
+    });
+    if (!user || user.expiresAt <= new Date()) {
+      return c.redirect(`${process.env.PUBLIC_URL}/auth/forgot`);
+    }
+
+    const sessionToken = generateSessionToken();
+    const { expiresAt } = await createSession(
+      sessionToken,
+      user.userId,
+      c.req.header("User-Agent"),
+      c.var.bindings.incoming.socket.remoteAddress,
+    );
+    setCookie(c, "session", sessionToken, {
+      httpOnly: true,
+      sameSite: "Lax",
+      secure: process.env.NODE_ENV === "production",
+      expires: expiresAt,
+      path: "/",
+    });
+
+    await db.delete(resetTokens).where(eq(resetTokens.userId, user.userId));
+
+    return c.redirect(`${process.env.PUBLIC_URL}/settings`);
   })
 
   .post(

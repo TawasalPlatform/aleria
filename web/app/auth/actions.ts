@@ -6,7 +6,7 @@ import logger from "@/lib/logger";
 import { db, getUserByEmail, users } from "@aleria/db";
 import { invalidateSession } from "@aleria/ws/src/routes/auth/session";
 
-import { compare, genSaltSync, hashSync } from "bcrypt-ts";
+import { genSaltSync, hashSync } from "bcrypt-ts";
 import { eq } from "drizzle-orm";
 import { isRedirectError } from "next/dist/client/components/redirect";
 import { headers } from "next/headers";
@@ -132,28 +132,36 @@ export async function changePassword(
   formData: FormData,
 ) {
   const user = await getMe();
-  const password = formData.get("password") as string;
   const newPassword = formData.get("new-password") as string;
   try {
     const dbUser = await getUserByEmail(user.email);
 
     if (dbUser) {
-      const passwordsMatch = await compare(password, dbUser.password);
+      const salt = genSaltSync(10);
+      const hash = hashSync(newPassword, salt);
 
-      if (passwordsMatch) {
-        const salt = genSaltSync(10);
-        const hash = hashSync(newPassword, salt);
+      await db
+        .update(users)
+        .set({ password: hash })
+        .where(eq(users.id, dbUser.id)); // i am shaking rn
 
-        await db
-          .update(users)
-          .set({ password: hash })
-          .where(eq(users.id, dbUser.id)); // i am shaking rn
-
-        return { status: "success", message: "Password changed" };
-      }
+      return { status: "success", message: "Password changed" };
     }
     return { status: "error", message: "Invalid credentials" };
   } catch (error) {
     throw error;
   }
+}
+
+export async function forgotPassword(
+  previousState: { status: string; message: string },
+  formData: FormData,
+) {
+  const email = formData.get("email") as string;
+
+  await api().auth.reset.$post({
+    json: { email },
+  });
+
+  return { status: "success", message: "Password reset email sent" };
 }

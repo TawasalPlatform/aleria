@@ -37,7 +37,7 @@ export function AuthForm({
 
   return (
     <div className="w-full lg:p-8">
-      <div className="mx-auto flex w-full max-w-[350px] flex-col justify-center space-y-6">
+      <div className="mx-auto flex w-full max-w-[350px] flex-col justify-center space-y-3">
         <Link
           href="/"
           className="flex items-center gap-3 place-self-center py-2 text-center text-lg font-bold md:hidden"
@@ -92,6 +92,9 @@ export function AuthForm({
             )}
           </div>
         </form>
+        <Button variant="link" asChild>
+          <Link href={`/auth/forgot`}>forgot password?</Link>
+        </Button>
         <Button variant="link" asChild>
           <Link href={`/auth/${secondaryLink}`}>{secondaryAction}</Link>
         </Button>
