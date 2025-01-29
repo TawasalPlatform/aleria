@@ -55,6 +55,7 @@ import {
   UserPlus,
   UserPlus2,
   X,
+  Zap,
 } from "lucide-react-native";
 import { ReactElement } from "react";
 import { I18nManager } from "react-native";
@@ -114,6 +115,7 @@ iconWithClassName(GalleryHorizontalEnd);
 iconWithClassName(ChartNoAxesGantt);
 iconWithClassName(Eye);
 iconWithClassName(EyeOff);
+iconWithClassName(Zap);
 
 export const ChevronForward: Icon = (props: LucideProps) =>
   I18nManager.isRTL ? <ChevronLeft {...props} /> : <ChevronRight {...props} />;
@@ -176,6 +178,7 @@ export {
   UserPlus,
   UserPlus2,
   X,
+  Zap,
 } from "lucide-react-native";
 
 export { LucideProps } from "lucide-react-native";

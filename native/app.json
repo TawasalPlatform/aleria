@@ -60,7 +60,13 @@
       "expo-font",
       "expo-secure-store",
       "expo-image-picker",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-font",
+        {
+          "fonts": ["./assets/fonts/Cinzel_400Regular.ttf"]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

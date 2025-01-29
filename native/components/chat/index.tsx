@@ -2,6 +2,7 @@ import { AiMessage } from "@/components/chat/ai-message";
 import { ChatInput } from "@/components/chat/input";
 import { Message } from "@/components/chat/message";
 import { Text } from "@/components/ui/text";
+import { Zap } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { useSocket, useSocketOn } from "@/socket/client";
 import { ExtendedMessage } from "@aleria/db";
@@ -15,10 +16,16 @@ import {
 
 const chatRoles = ["user", "assistant", "reflection"];
 
-const DateBadge = (props: { date: string }) => (
-  <View className="bg-muted/30 mt-4 flex max-w-[90vw] items-center self-center rounded-full px-4 py-1">
-    <Text className="text-muted-foreground/50">{props.date}</Text>
-  </View>
+const DateBadge = ({ date }: { date: string }) => (
+  <Text className="text-foreground text-3xl font-extrabold uppercase">
+    {date === "today" && (
+      <>
+        <Zap className="fill-primary stroke-0" />
+        &nbsp;
+      </>
+    )}
+    {date}
+  </Text>
 );
 
 export function groupMessages(messages: ExtendedMessage[]) {
@@ -37,15 +44,16 @@ export function groupMessages(messages: ExtendedMessage[]) {
         return "today";
       }
 
-      return messageDate.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
+      return messageDate.toLocaleDateString("en-GB", {
+        month: "2-digit",
+        day: "2-digit",
         weekday: "long",
       });
     } else {
       return "today";
     }
   }
+
   return messages
     ?.reduce(
       (acc, message, index) => {
