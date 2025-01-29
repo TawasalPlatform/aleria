@@ -5,7 +5,7 @@ import { getSession } from "@/lib/session";
 import { Message } from "@aleria/db";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ImageBackground, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 function FeedHeader() {
   const session = getSession();
@@ -35,15 +35,11 @@ export default function OrbScreen() {
   }, []);
 
   return (
-    <ImageBackground
-      className="flex flex-1 flex-col"
-      source={require("@/assets/images/bg.png")}
-      resizeMode="cover"
-    >
+    <View className="flex flex-1 flex-col">
       <View className="h-full">
         <FeedHeader />
         <Chat initialMessages={messages} feed />
       </View>
-    </ImageBackground>
+    </View>
   );
 }
