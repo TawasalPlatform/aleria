@@ -10,7 +10,6 @@ import { headers } from "next/headers";
 export async function approveUser(target: User, formData: FormData) {
   const plan = formData.get("plan") as string;
   const quantity = formData.get("quantity") as string;
-  console.log("approved user with sub: ", plan, quantity);
 
   const [subscription] = await addSubscription(
     target.email,
@@ -21,7 +20,9 @@ export async function approveUser(target: User, formData: FormData) {
   await sendInvite(target.email, inviteLink, plan);
 
   const me = await getMe();
-  await sendReport(`✅ approved ${target.email} by ${me.email}`);
+  await sendReport(
+    `✅ approved ${target.email} with subscription ${subscription.planId} and ${subscription.quantity} members by ${me.email}`,
+  );
   revalidatePath(`/manage/${target.email}`);
 }
 

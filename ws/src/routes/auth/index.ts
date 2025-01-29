@@ -6,10 +6,11 @@ import {
   getUserRoles,
   getUserTeams,
   initTeamUser,
-  teams,
-  updateUserPassword,
   nanoid,
   resetTokens,
+  subscriptions,
+  teams,
+  updateUserPassword,
   userRoles,
   users,
   userSettings,
@@ -26,8 +27,7 @@ import {
 import { zValidator } from "@hono/zod-validator";
 
 import { compareSync, genSaltSync, hashSync } from "bcrypt-ts";
-import { inArray } from "drizzle-orm";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { Hono } from "hono";
 import { setCookie } from "hono/cookie";
 import { z } from "zod";
@@ -243,6 +243,11 @@ if you didn't request this, ignore this email.
     async (c) => {
       const { email, password, host, subscriptionId } = c.req.valid("json");
       const team = await getTeamBySub(subscriptionId);
+      const [subscription] = await db
+        .select()
+        .from(subscriptions)
+        .where(eq(subscriptions.id, subscriptionId));
+
       await db
         .insert(userRoles)
         .values([{ role: "whitelisted" }, { role: "etisalat" }])
@@ -283,7 +288,7 @@ if you didn't request this, ignore this email.
           );
 
           await sendReport({
-            message: `✅🔴 subscription sign up: ${email}`,
+            message: `✅🔴 new user ${email} joined team ${team.name} with ${subscription.planId} subscription`,
             user,
             host,
           });
@@ -326,7 +331,7 @@ if you didn't request this, ignore this email.
             );
 
             await sendReport({
-              message: `✅🔴 subscription sign up: ${email}`,
+              message: `✅🔴 new user ${email} joined team ${team.name} with ${subscription.planId} subscription`,
               user: newUser,
               host,
             });
@@ -379,7 +384,7 @@ if you didn't request this, ignore this email.
         );
 
         await sendReport({
-          message: `✅🔴 subscription sign up: ${email}`,
+          message: `✅🔴 ${subscription.planId} subscription activated by ${email} for ${subscription.quantity} members`,
           user: user,
           host,
         });
