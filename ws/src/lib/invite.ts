@@ -10,7 +10,7 @@ export async function sendInvite(email: string, link: string, plan: string) {
   await resend.emails.send({
     from: "aleria <aleria@aleria.cloud>",
     to: [email],
-    subject: "Aleria subscription",
+    subject: "welcome to aleria",
     html: content,
   });
 }
