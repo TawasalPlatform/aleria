@@ -64,6 +64,29 @@ export function TryFeedBanner() {
             {t.learnsCaresAboutYou}
           </li>
         </ul>
+        <ul className="flex flex-col gap-2">
+          <p className="text-muted-foreground font-semibold">{t.notes}</p>
+          <li className="flex items-center gap-1 align-middle">
+            <Check size={14} className="text-primary" />
+            {t.justChat}
+          </li>
+          <li className="flex items-center gap-1 align-middle">
+            <Check size={14} className="text-primary" />
+            {t.searchOnline}
+          </li>
+          <li className="flex items-center gap-1 align-middle">
+            <Check size={14} className="text-primary" />
+            {t.fluidInterfaceOnlyForSearch}
+          </li>
+          <li className="flex items-center gap-1 align-middle">
+            <Check size={14} className="text-primary" />
+            {t.generateImage}
+          </li>
+          <li className="flex items-center gap-1 align-middle">
+            <Check size={14} className="text-primary" />
+            {t.pinnedNotes}
+          </li>
+        </ul>
       </div>
     </section>
   );

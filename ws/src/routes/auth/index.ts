@@ -187,14 +187,14 @@ export const auth = new Hono()
           payload: {
             from: "aleria <aleria@aleria.com>",
             to: [dbUser.email],
-            subject: "Aleria Password Reset",
+            subject: "aleria password reset",
             text: `
-You requested a password reset.
+you requested a password reset.
 
-Click the link below to set a new password:
+click the link below to set a new password:
 ${process.env.NEXT_PUBLIC_WS_API_URL}/auth/reset/${token}
 
-If you didn't request this, ignore this email.
+if you didn't request this, ignore this email.
           `.trim(),
           },
         });
