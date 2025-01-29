@@ -5,13 +5,10 @@ import Search from "@/app/(main)/dataroom/search";
 import { SourceSelector } from "@/app/(main)/dataroom/sources-selector";
 import { Upload } from "@/app/(main)/dataroom/upload";
 import { transformToHierarchy } from "@/app/(main)/dataroom/utils";
-import {
-  revalidateChatDataroom,
-  revalidateWsSources,
-} from "@/app/(main)/notes/actions";
-import { useLocalStorage } from "@/components/connecting";
+import { revalidateWsSources } from "@/app/(main)/notes/actions";
 import { Dropzone } from "@/components/ui/dropzone";
 import { useTranslations } from "@/i18n/provider";
+import { useSettings } from "@/lib/settings-provider";
 import { useSocketOn } from "@/lib/socket/client";
 import { StrippedDoc } from "@aleria/db";
 import { filter } from "lodash";
@@ -39,26 +36,17 @@ export function Sources({
   const t = useTranslations();
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
-  const localStorage = useLocalStorage();
-  const baseIp = localStorage?.getItem("baseIp");
-
-  const triggerUrl = baseIp
-    ? `http://${baseIp}:3030`
-    : process.env.NEXT_PUBLIC_TRIGGER_API_URL!;
+  const { storageLimit, settings } = useSettings();
+  const isStorageExceeded =
+    Number(settings?.storageUsed) >= Number(storageLimit);
 
   useSocketOn("dataroom_uploaded", () => {
-    if (chatId) {
-      revalidateChatDataroom(chatId);
-    }
     if (workspaceId) {
       revalidateWsSources(workspaceId);
     }
   });
 
   useSocketOn("dataroom_summarized", () => {
-    if (chatId) {
-      revalidateChatDataroom(chatId);
-    }
     if (workspaceId) {
       revalidateWsSources(workspaceId);
     }
@@ -97,14 +85,16 @@ export function Sources({
               </p>
             </header>
 
-            <Upload
-              size="sm"
-              className="hover:bg-secondary/40 mb-2"
-              labelClassName="justify-start"
-              userId={userId}
-            >
-              upload files
-            </Upload>
+            {!isStorageExceeded && (
+              <Upload
+                size="sm"
+                className="hover:bg-secondary/40 mb-2"
+                labelClassName="justify-start"
+                userId={userId}
+              >
+                upload files
+              </Upload>
+            )}
 
             {docList.length > 0 && (
               <div className="mb-2">

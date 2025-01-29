@@ -154,41 +154,8 @@ function filterSystemFiles({ filename }: { filename: string }) {
 //   return flatten(final);
 // }
 
-export async function upload(
-  files: File[],
-  userId: string,
-  basePath?: string | undefined | null,
-  chatId?: string | undefined,
-) {
-  const formData = new FormData();
-
-  formData.append("userId", userId);
-
-  if (basePath) formData.append("basePath", basePath);
-  if (chatId) formData.append("chatId", chatId);
-
-  for (const file of files) {
-    formData.append("files", file);
-    console.log(file);
-  }
-
-  try {
-    const baseUrl = process.env.EXPO_PUBLIC_UPLOAD_URL;
-
-    const response = await fetch(baseUrl!, {
-      method: "POST",
-      body: formData,
-      headers: {
-        Accept: "application/json",
-      },
-    });
-
-    const json = await response.json();
-
-    return json;
-  } catch (err) {
-    console.error(`error uploading file: ${err}`);
-
-    throw err;
+export function bytesToMb(bytes: number | undefined) {
+  if (bytes) {
+    return Number((bytes / (1024 * 1024)).toFixed(2));
   }
 }

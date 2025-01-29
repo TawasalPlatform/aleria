@@ -5,7 +5,6 @@ import { useTranslations } from "@/i18n/provider";
 import { revalidate } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
-import { ExtendedEvent } from "@aleria/db";
 import { useParentSize } from "@cutting/use-get-parent-size";
 import { PauseIcon, Play, Podcast, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -56,12 +55,10 @@ const useCustomAudioRecorder = (config?: {
 export const Recording = ({
   chatId,
   userId,
-  event,
   className,
 }: {
   chatId: string;
   userId: string;
-  event: ExtendedEvent;
   className?: string;
 }) => {
   const t = useTranslations();
@@ -138,7 +135,7 @@ export const Recording = ({
     if (data.chatId === chatId) {
       setStatus("transcribed");
       try {
-        await revalidate(`/calendar/[eventId]`);
+        await revalidate(`/calendar/${chatId}`);
       } catch (error) {
         console.error("Failed to revalidate:", error);
       }

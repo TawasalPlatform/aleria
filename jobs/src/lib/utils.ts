@@ -87,3 +87,9 @@ export function bufferToStream(buffer: Buffer) {
 
   return stream;
 }
+
+export function bytesToMb(bytes: number | undefined) {
+  if (bytes) {
+    return Math.ceil(Number((bytes / (1024 * 1024)).toFixed(2)));
+  }
+}

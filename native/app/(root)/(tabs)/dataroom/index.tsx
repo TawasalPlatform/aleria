@@ -1,5 +1,4 @@
-import { FlatList, SafeAreaView, View } from "react-native";
-
+import { FlatList, SafeAreaView, Text, View } from "react-native";
 // import Search from "@/app/(main)/dataroom/search";
 // import { Collab } from "@/components/collab";
 import {
@@ -22,11 +21,13 @@ import { SourceItem } from "@/components/dataroom/source-item";
 import { Upload } from "@/components/dataroom/upload";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { transformToHierarchy } from "@/lib/dataroom/utils";
 import { useTranslations } from "@/lib/i18n/provider";
 import { Database, FolderPlus } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { useSocketOn } from "@/socket/client";
+import { useSettings } from "@/lib/settings-provider";
 import { Chat, StrippedDoc, User } from "@aleria/db";
 import { useEffect, useState } from "react";
 
@@ -62,6 +63,28 @@ function DocList({
   // const params = new URLSearchParams(searchParams);
 
   const chatDoc = docList?.find(({ id }) => id === chat?.id);
+  const { storage, subscription, storageLimit } = useSettings();
+  // const folderContent = chat?.id
+  //   ? docList.filter(({ id }) => id !== chat?.id)
+  //   : docList;
+
+  // const filteredDocs = () => {
+  //  const search = params.get("search")?.toLowerCase();
+  //   if (search) {
+  //     return folderContent.filter(({ name }) =>
+  //       name?.toLowerCase()?.includes(search),
+  //     );
+  //   } else {
+  //     return folderContent;
+  //   }
+  // };
+
+  function formatStorage(storage: number) {
+    if (storage < 0) return `0 MB`;
+    return storage > 500
+      ? `${(storage / 1024).toFixed(2)} GB`
+      : `${storage} MB`;
+  }
 
   return (
     <>
@@ -79,16 +102,19 @@ function DocList({
             userId={user?.id}
             basePath={chatDoc?.filePath}
             chatId={chat?.id}
+            disabled={(storage && storage < 0) as boolean}
           />
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hover:bg-inherit"
-            onPress={() => onCreateDatabase(chatDoc?.filePath, chatDoc?.id)}
-          >
-            <Database className="text-foreground" size={18} />
-          </Button>
+          {subscription !== "lite" && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hover:bg-inherit"
+              onPress={() => onCreateDatabase(chatDoc?.filePath, chatDoc?.id)}
+            >
+              <Database className="text-foreground" size={18} />
+            </Button>
+          )}
 
           <Button
             variant="ghost"
@@ -124,6 +150,18 @@ function DocList({
             {/* {docList.length > 0 && <Search />} */}
           </View>
         </View>
+
+        {subscription && storage && storageLimit && (
+          <View className="my-2 flex-row items-center gap-2 px-3">
+            <Progress
+              className="text-primary flex-1"
+              value={((storageLimit - storage) / storageLimit) * 100}
+            />
+            <Text className="text-foreground">
+              {formatStorage(storage)} left
+            </Text>
+          </View>
+        )}
 
         <FlatList
           data={transformToHierarchy(

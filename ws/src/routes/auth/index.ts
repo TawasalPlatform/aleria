@@ -1,13 +1,20 @@
 import {
   db,
-  getDomains,
+  getAvailableSlots,
+  getTeamBySub,
   getUserByEmail,
   getUserRoles,
+  getUserTeams,
+  initTeamUser,
+  teams,
+  updateUserPassword,
   nanoid,
   resetTokens,
   userRoles,
   users,
+  userSettings,
   usersToRoles,
+  usersToTeams,
 } from "@aleria/db";
 import { sendEmail } from "@aleria/jobs/src/email-sender";
 import { sendReport } from "@aleria/ws/src/routes/auth/report";
@@ -16,9 +23,10 @@ import {
   generateSessionToken,
   validateSessionToken,
 } from "@aleria/ws/src/routes/auth/session";
-import { domainWhitelist } from "@aleria/ws/src/routes/auth/whitelist";
 import { zValidator } from "@hono/zod-validator";
+
 import { compareSync, genSaltSync, hashSync } from "bcrypt-ts";
+import { inArray } from "drizzle-orm";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { setCookie } from "hono/cookie";
@@ -30,6 +38,12 @@ const schema = z.object({
   host: z.string().nullable().optional(),
   ip: z.string().nullable().optional(),
   agent: z.string().nullable().optional(),
+});
+
+const onboardingSchema = z.object({
+  emails: z.string().email().array(),
+  userId: z.string(),
+  teamId: z.string(),
 });
 
 export const auth = new Hono()
@@ -96,25 +110,19 @@ export const auth = new Hono()
     const salt = genSaltSync(10);
     const hash = hashSync(password, salt);
 
-    const domain = email.split("@")[1];
-
     if (!process.env.NEXT_PUBLIC_FEATURE_NO_WHITELIST) {
-      const domains = (await getDomains()).concat(domainWhitelist);
+      const [user] = await db
+        .insert(users)
+        .values({ email, password: hash })
+        .returning();
 
-      if (!domains.includes(domain)) {
-        const [user] = await db
-          .insert(users)
-          .values({ email, password: hash })
-          .returning();
+      await sendReport({
+        message: `❓ new waitlist request: ${email}`,
+        user,
+        host,
+      });
 
-        await sendReport({
-          message: `❓ new waitlist request: ${email}`,
-          user,
-          host,
-        });
-
-        return c.json({ message: "waitlist request submitted" }, 200);
-      }
+      return c.json({ message: "waitlist request submitted" }, 200);
     }
 
     try {
@@ -179,12 +187,14 @@ export const auth = new Hono()
           payload: {
             from: "aleria <aleria@aleria.com>",
             to: [dbUser.email],
-            subject: "aleria password reset",
-            text: `you requested reset of your password
+            subject: "Aleria Password Reset",
+            text: `
+You requested a password reset.
 
-use the link below to set up a new password for your account
-
+Click the link below to set a new password:
 ${process.env.NEXT_PUBLIC_WS_API_URL}/auth/reset/${token}
+
+If you didn't request this, ignore this email.
           `.trim(),
           },
         });
@@ -224,8 +234,6 @@ ${process.env.NEXT_PUBLIC_WS_API_URL}/auth/reset/${token}
       domain: `.${hostname}`,
     });
 
-    await db.delete(resetTokens).where(eq(resetTokens.userId, user.userId));
-
     return c.redirect(`${process.env.PUBLIC_URL}/settings`);
   })
 
@@ -234,72 +242,233 @@ ${process.env.NEXT_PUBLIC_WS_API_URL}/auth/reset/${token}
     zValidator("json", schema.extend({ subscriptionId: z.string() })),
     async (c) => {
       const { email, password, host, subscriptionId } = c.req.valid("json");
+      const team = await getTeamBySub(subscriptionId);
+      await db
+        .insert(userRoles)
+        .values([{ role: "whitelisted" }, { role: "etisalat" }])
+        .onConflictDoNothing({ target: userRoles.role });
 
-      let user = await getUserByEmail(email);
+      if (team) {
+        const user = await getUserByEmail(email);
+        // user already exists - add to team
+        if (user) {
+          // check if user has access to team
+          const userTeams = (await getUserTeams(user.id))?.map(({ id }) => id);
+          if (!userTeams?.includes(team.id)) {
+            return c.json({ message: "unauthorized" }, 401);
+          }
+          // just in case
+          if (user.password) {
+            const passwordsMatch = compareSync(password, user.password);
+            if (!passwordsMatch) {
+              return c.json({ message: "unauthorized" }, 401);
+            }
+          }
+          // set password instead of null
+          const salt = genSaltSync(10);
+          const hash = hashSync(password, salt);
 
-      if (!user) {
-        const salt = genSaltSync(10);
-        const hash = hashSync(password, salt);
+          await updateUserPassword(hash, user.id);
+          await initTeamUser(user.id, team.id);
 
-        const [newUser] = await db
-          .insert(users)
-          .values({ email, password: hash })
-          .returning();
+          const roles = await getUserRoles(user.id);
+          const token = generateSessionToken();
+          const userAgent = c.req.header("User-Agent");
+          const ipAddress = c.var.bindings.incoming.socket.remoteAddress;
+          const session = await createSession(
+            token,
+            user.id,
+            userAgent,
+            ipAddress,
+          );
 
-        user = newUser;
+          await sendReport({
+            message: `✅🔴 subscription sign up: ${email}`,
+            user,
+            host,
+          });
 
-        await db
-          .insert(userRoles)
-          .values([{ role: "whitelisted" }, { role: "etisalat" }])
-          .onConflictDoNothing({ target: userRoles.role });
+          setCookie(c, "session", token);
+          return c.json(
+            {
+              user: { ...user, password: undefined },
+              token,
+              expiresAt: session.expiresAt,
+              roles: roles.map(({ role }) => role),
+            },
+            200,
+          );
+        }
 
-        await db.insert(usersToRoles).values([
-          {
-            userId: newUser.id,
-            role: "whitelisted",
-          },
-          {
-            userId: newUser.id,
-            role: "etisalat",
-          },
-        ]);
+        if (!user) {
+          const availableSlots = await getAvailableSlots(subscriptionId);
+          if (availableSlots && availableSlots > 0) {
+            // add new user to team only if available slots
+            const salt = genSaltSync(10);
+            const hash = hashSync(password, salt);
 
-        await sendReport({
-          message: `✅🔴 e& sign up: ${email}`,
-          user: newUser,
-          host,
-        });
-      }
+            const [newUser] = await db
+              .insert(users)
+              .values({ email, password: hash })
+              .returning();
 
-      const passwordsMatch = compareSync(password, user.password);
-      if (!passwordsMatch) {
-        return c.json({ message: "unauthorized" }, 401);
-      }
+            await initTeamUser(newUser.id, team.id);
+            const roles = await getUserRoles(newUser.id);
 
-      const roles = await getUserRoles(user.id);
-      if (roles.length === 0) {
-        await sendReport({
-          message: `🫵🤣 Tried to login, not whitelisted: ${email}`,
-          host,
-        });
-        return c.json({ message: "forbidden" }, 403);
-      }
+            const token = generateSessionToken();
+            const userAgent = c.req.header("User-Agent");
+            const ipAddress = c.var.bindings.incoming.socket.remoteAddress;
+            const session = await createSession(
+              token,
+              newUser.id,
+              userAgent,
+              ipAddress,
+            );
 
-      const token = generateSessionToken();
-      const userAgent = c.req.header("User-Agent");
-      const ipAddress = c.var.bindings.incoming.socket.remoteAddress;
-      const session = await createSession(token, user.id, userAgent, ipAddress);
+            await sendReport({
+              message: `✅🔴 subscription sign up: ${email}`,
+              user: newUser,
+              host,
+            });
 
-      setCookie(c, "session", token);
+            setCookie(c, "session", token);
+            return c.json(
+              {
+                user: { ...newUser, password: undefined },
+                token,
+                expiresAt: session.expiresAt,
+                roles: roles.map(({ role }) => role),
+              },
+              200,
+            );
+          } else {
+            await sendReport({
+              message: `🫵🤣 Tried to login, no free slots in the team: ${email}`,
+              host,
+            });
+            return c.json({ message: "error" }, 402);
+          }
+        }
+      } else {
+        // create owner account
+        // check if owner was already registered and approved
+        let user = await getUserByEmail(email);
+        if (!user) {
+          const salt = genSaltSync(10);
+          const hash = hashSync(password, salt);
 
-      return c.json(
-        {
-          user: { ...user, password: undefined },
+          const [newUser] = await db
+            .insert(users)
+            .values({ email, password: hash })
+            .returning()
+            .onConflictDoNothing();
+          user = newUser;
+        }
+
+        await initTeamUser(user.id);
+
+        const roles = await getUserRoles(user.id);
+        const token = generateSessionToken();
+        const userAgent = c.req.header("User-Agent");
+        const ipAddress = c.var.bindings.incoming.socket.remoteAddress;
+        const session = await createSession(
           token,
-          expiresAt: session.expiresAt,
-          roles: roles.map(({ role }) => role),
-        },
-        200,
-      );
+          user.id,
+          userAgent,
+          ipAddress,
+        );
+
+        await sendReport({
+          message: `✅🔴 subscription sign up: ${email}`,
+          user: user,
+          host,
+        });
+
+        setCookie(c, "session", token);
+        return c.json(
+          {
+            user: { ...user, password: undefined },
+            token,
+            expiresAt: session.expiresAt,
+            roles: roles.map(({ role }) => role),
+          },
+          200,
+        );
+      }
     },
-  );
+  )
+
+  .post("/onboarding", zValidator("json", onboardingSchema), async (c) => {
+    const { emails, teamId, userId } = c.req.valid("json");
+
+    await db.transaction(async (tx) => {
+      await tx
+        .insert(usersToTeams)
+        .values({
+          teamId,
+          userId: userId,
+          role: "owner" as const,
+          active: true,
+        })
+        .onConflictDoUpdate({
+          target: [usersToTeams.userId, usersToTeams.teamId],
+          set: {
+            role: "owner",
+            active: true,
+          },
+        });
+
+      await tx
+        .insert(users)
+        .values(
+          emails.map((email) => ({
+            email,
+            password: "",
+          })),
+        )
+        .onConflictDoNothing();
+
+      const teamMembers = await tx
+        .select()
+        .from(users)
+        .where(inArray(users.email, emails));
+
+      await tx
+        .insert(userSettings)
+        .values(
+          teamMembers.map((member) => ({
+            userId: member.id,
+          })),
+        )
+        .onConflictDoNothing();
+
+      await tx
+        .insert(usersToTeams)
+        .values(
+          teamMembers.map((member) => ({
+            teamId,
+            userId: member.id,
+            role: "member" as const,
+            active: false,
+          })),
+        )
+        .onConflictDoNothing();
+    });
+
+    const [team] = await db.select().from(teams).where(eq(teams.id, teamId));
+    const joinLink = `${process.env.PUBLIC_URL}/onboarding/join/${team.inviteToken}`;
+
+    // emails.map(async (email) => {
+    //   await sendInvite(
+    //     email,
+    //     `You've been invited to join team ${team.name} in Aleria. Here is link to join team: ${joinLink}`,
+    //   );
+    // });
+
+    return c.json(
+      {
+        message: "success",
+      },
+      200,
+    );
+  });

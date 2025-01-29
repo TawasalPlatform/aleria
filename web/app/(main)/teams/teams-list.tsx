@@ -1,11 +1,9 @@
 "use client";
 
-import { createNewTeam } from "@/app/(main)/teams/actions";
-import { TeamCard } from "@/app/(main)/teams/team-card";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { HeaderTitle } from "@/components/header-title";
+import { useTranslations } from "@/i18n/provider";
 import { ExtendedTeam } from "@aleria/db";
-import { Plus, X } from "lucide-react";
+import { TeamCard } from "./team-card";
 
 export const TeamsList = ({
   teams,
@@ -16,64 +14,37 @@ export const TeamsList = ({
 }) => {
   const ownedTeams = teams?.filter(({ ownerId }) => ownerId === userId);
   const joinedTeams = teams?.filter(({ ownerId }) => ownerId !== userId);
+  const t = useTranslations();
 
   return (
     <>
-      <h1 className="mb-4 text-4xl">Teams</h1>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {joinedTeams?.length === 0 && <p>You haven't joined any teams yet</p>}
-        {joinedTeams?.map(({ id, name }) => {
-          return (
-            <Card
-              className="bg-background border-border/50 py-4 pl-4 pr-0"
-              key={id}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="flex flex-col">
-                    <span className="font-medium">{name}</span>
-                    <span className="text-muted-foreground text-sm">
-                      {name}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="hover:bg-background hover:text-destructive text-muted-foreground/50 rounded-full"
-                  >
-                    <X size={20} />
-                  </Button>
-                </div>
-              </div>
-            </Card>
-          );
+      <HeaderTitle
+        paths={[
+          {
+            title: t.joinedTeams,
+          },
+        ]}
+      />
+      <div className="grid gap-6 md:grid-cols-3">
+        {joinedTeams?.length === 0 && (
+          <p className="text-muted-foreground">{t.noJoinedTeams}</p>
+        )}
+        {joinedTeams?.map((team) => {
+          return <TeamCard key={team.id} userId={userId} team={team} />;
         })}
       </div>
 
-      <h1 className="mb-4 text-4xl">Owned Teams</h1>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {ownedTeams?.map(({ id, name, members }) => {
-          return (
-            <TeamCard
-              id={id}
-              name={name}
-              members={members}
-              key={id}
-              userId={userId}
-            />
-          );
+      <HeaderTitle
+        paths={[
+          {
+            title: t["owned teams"],
+          },
+        ]}
+      />
+      <div className="grid gap-6 md:grid-cols-3">
+        {ownedTeams?.map((team) => {
+          return <TeamCard key={team.id} team={team} userId={userId} />;
         })}
-        <Card
-          onClick={() => createNewTeam(userId, "New team")}
-          className="bg-background border-border/50 hover:bg-background hover:text-primary text-muted-foreground/50 flex justify-between px-4 py-6 hover:cursor-pointer"
-        >
-          <span className="font-medium">Create new team</span>
-          <Plus size={24} />
-        </Card>
       </div>
     </>
   );

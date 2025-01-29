@@ -5,19 +5,25 @@ import { AddLink } from "@/app/(main)/dataroom/add-link";
 import Search from "@/app/(main)/dataroom/search";
 import { SourceItem } from "@/app/(main)/dataroom/source-item";
 import { Upload } from "@/app/(main)/dataroom/upload";
-import { DocNode, transformToHierarchy } from "@/app/(main)/dataroom/utils";
+import {
+  DocNode,
+  formatStorage,
+  transformToHierarchy,
+} from "@/app/(main)/dataroom/utils";
 import { Collab } from "@/components/collab";
 import { useLocalStorage } from "@/components/connecting";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { useTranslations } from "@/i18n/provider";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
+import { useSettings } from "@/lib/settings-provider";
 import { useSocketOn } from "@/lib/socket/client";
 import { Chat, StrippedDoc, User } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
 import { fromPairs, groupBy, sortBy } from "lodash";
 import { Database, FolderPlus, Star, UserPlus2 } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Fragment } from "react";
 import { createDatabase } from "./actions";
 
@@ -54,9 +60,10 @@ function GroupByDateTitle(docNodes: DocNode[]) {
 export function Sources({ docList, chat, user }: Props) {
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
-  const router = useRouter();
-  const pathname = usePathname();
   const localStorage = useLocalStorage();
+  const { settings, storageLimit, subscription } = useSettings();
+  const isStorageExceeded =
+    Number(settings?.storageUsed) >= Number(storageLimit);
   const t = useTranslations();
 
   const chatDoc = docList.find(({ id }) => id === chat?.id);
@@ -82,13 +89,12 @@ export function Sources({ docList, chat, user }: Props) {
     revalidateDataroom();
   });
 
-  useSocketOn("chat_repinned", () => {
+  useSocketOn("file_deleted", async () => {
     revalidateDataroom();
   });
 
-  useSocketOn("open_file", (payload: { fileName: string }) => {
-    params.set("fileName", payload.fileName);
-    router.replace(`${pathname}?${params}`);
+  useSocketOn("chat_repinned", () => {
+    revalidateDataroom();
   });
 
   const filteredDocs = () => {
@@ -131,31 +137,48 @@ export function Sources({ docList, chat, user }: Props) {
             <HeaderTitle paths={paths} className="w-2/3 overflow-hidden" />
 
             <div className="flex flex-col gap-2 md:flex-row">
-              <Button
-                variant="secondary"
-                size="sm"
-                className="hover:bg-background hover:text-primary"
-                asChild
-              >
-                <Upload
-                  userId={user.id}
-                  basePath={chatDoc?.filePath}
-                  chatId={chat?.id}
+              {!!storageLimit && !!settings?.storageUsed && (
+                <div className="my-2 flex items-center gap-2 px-3">
+                  <Progress
+                    className="text-primary flex w-[200px] flex-1 self-center"
+                    value={(settings?.storageUsed / storageLimit) * 100}
+                  />
+                  <p className="text-muted-foreground text-sm">
+                    {formatStorage(storageLimit - settings?.storageUsed)}{" "}
+                    {t.left}
+                  </p>
+                </div>
+              )}
+              {!isStorageExceeded && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="hover:bg-background hover:text-primary"
+                  asChild
+                  disabled={isStorageExceeded}
                 >
-                  upload new file
-                </Upload>
-              </Button>
+                  <Upload
+                    userId={user.id}
+                    basePath={chatDoc?.filePath}
+                    chatId={chat?.id}
+                  >
+                    upload new file
+                  </Upload>
+                </Button>
+              )}
 
-              <Button
-                variant="secondary"
-                size="sm"
-                className="hover:bg-background hover:text-primary gap-2"
-                onClick={() =>
-                  createDatabase(user.id, chatDoc?.filePath, chat?.id)
-                }
-              >
-                <Database size={18} /> create database
-              </Button>
+              {subscription !== "lite" && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="hover:bg-background hover:text-primary gap-2"
+                  onClick={() =>
+                    createDatabase(user.id, chatDoc?.filePath, chat?.id)
+                  }
+                >
+                  <Database size={18} /> create database
+                </Button>
+              )}
 
               <Button
                 variant="secondary"
@@ -165,8 +188,8 @@ export function Sources({ docList, chat, user }: Props) {
                 }
                 className="hover:bg-background hover:text-primary gap-2"
               >
-                <FolderPlus size={18} className="sensitive-icon" /> create new
-                chat
+                <FolderPlus size={18} className="sensitive-icon" />{" "}
+                {t.createNewChat}
               </Button>
 
               {chatDoc?.id && chat?.usersToChats && user.id === chat.userId && (

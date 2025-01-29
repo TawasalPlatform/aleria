@@ -11,6 +11,7 @@ type Payload = {
   teamId?: string | undefined;
   model: Model;
   chatKind?: ChatKind | null;
+  subscription?: string;
 };
 
 export const onMessageReload =
@@ -19,7 +20,8 @@ export const onMessageReload =
     ulogger.debug("on message reload", payload);
 
     try {
-      const { chatId, messageId, model, teamId, chatKind } = payload;
+      const { chatId, messageId, model, teamId, chatKind, subscription } =
+        payload;
       const messages = await getMessages(chatId, user.id);
 
       if (messages) {
@@ -31,6 +33,7 @@ export const onMessageReload =
         );
 
         await replaceHistory(messages?.slice(lastUserMessageIndex + 1));
+        const retries = messages[lastUserMessageIndex]?.retries;
 
         sendMessage({
           chatId,
@@ -40,6 +43,7 @@ export const onMessageReload =
           model,
           user,
           id: messages[lastUserMessageIndex]?.id || nanoid(),
+          retries: subscription ? Number(retries) + 1 : 0,
           socket,
           chatKind,
         });

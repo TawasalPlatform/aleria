@@ -9,7 +9,7 @@ import "./globals.css";
 
 import { auth } from "@/auth";
 import { getTranslation } from "@/i18n";
-import { getUserSettings } from "@aleria/db";
+import { getUserSettings, getUserSubscription } from "@aleria/db";
 import { Cinzel } from "next/font/google";
 
 const key =
@@ -38,6 +38,7 @@ export default async function RootLayout({
   const session = await auth();
 
   const settings = await getUserSettings(session?.user?.id);
+  const subscription = await getUserSubscription(session?.user?.id);
   const translations = await getTranslation(settings?.lang ?? "en");
 
   return (
@@ -67,6 +68,7 @@ export default async function RootLayout({
           auth={session}
           settings={settings}
           translations={translations}
+          subscription={subscription}
         >
           {children}
         </Providers>

@@ -24,6 +24,23 @@ export default async function ChatPage({ params }: { params: { id: string } }) {
   const chatList = await getChats(user.id);
   const workspaces = await getWorkspacesList();
 
+  if (chat.name === "new note") {
+    const userMessage = initialMessages.find((msg) => msg.role === "user");
+    if (userMessage) {
+      await fetch(`${process.env.JOBS_API_URL}/rename-chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          messageId: userMessage.id,
+          chatId: chat.id,
+          userId: user.id,
+        }),
+      });
+    }
+  }
+
   return (
     <section className="bg-background z-10 flex grow flex-col md:static md:basis-3/4">
       <Header chat={chat} />

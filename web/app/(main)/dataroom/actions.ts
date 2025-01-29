@@ -9,7 +9,6 @@ import * as queries from "@aleria/db";
 import {
   chats,
   db,
-  deleteDoc,
   DocKind,
   docs,
   moveDoc,
@@ -17,7 +16,7 @@ import {
   updateName,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
-import { deleteObjectByName, getObjectByName } from "@aleria/upload/src/minio";
+import { getObjectByName } from "@aleria/upload/src/minio";
 import { and, count, desc, eq, like, ne } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { revalidatePath } from "next/cache";
@@ -223,27 +222,6 @@ export async function editDocumentName(
   }
 }
 
-export async function disableDownloadLink(
-  userId: string,
-  url: string | undefined,
-  messageId: string,
-) {
-  try {
-    if (url) {
-      await sendEvent({
-        event: "file_download",
-        payload: {
-          userId,
-          url,
-          messageId,
-        },
-      });
-    }
-  } catch (err) {
-    console.log("error disabling download link: ", { err });
-  }
-}
-
 export async function moveDocument(
   docId: string,
   filePath: string,
@@ -285,51 +263,13 @@ export async function deleteDocument(
   userId: string | undefined,
 ) {
   try {
-    if (userId) {
-      const parentDoc = await db.query.docs.findFirst({
-        where: eq(docs.id, docId),
-      });
-
-      const allDocs = await db.query.docs.findMany({
-        where: and(eq(docs.userId, userId), ne(docs.kind, "chunk")),
-        orderBy: desc(docs.createdAt),
-        columns: {
-          id: true,
-          name: true,
-          kind: true,
-          etag: true,
-          versionId: true,
-          runId: true,
-          userId: true,
-          parentDocId: true,
-          summary: true,
-          filePath: true,
-          createdAt: true,
-          updatedAt: true,
-        },
-      });
-
-      const childs = allDocs.filter((doc) =>
-        doc?.filePath.startsWith(`${parentDoc?.filePath}/`),
-      );
-
-      await deleteDoc(docId);
-
-      if (parentDoc?.link) {
-        await deleteObjectByName("docs", parentDoc.link);
-      }
-
-      await Promise.all(
-        childs?.map(async ({ id }) => {
-          await deleteDoc(id);
-        }),
-      );
-
-      if (chatId) {
-        await revalidateDataroomApp(chatId);
-      }
-      revalidateDataroom();
-    }
+    await sendEvent(
+      {
+        event: "delete_file",
+        payload: { docId, chatId, userId },
+      },
+      "chat",
+    );
   } catch (err) {
     console.log("error deleting document", { err });
   }

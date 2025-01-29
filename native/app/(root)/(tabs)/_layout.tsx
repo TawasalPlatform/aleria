@@ -7,6 +7,7 @@ import {
   GalleryHorizontalEnd,
   Pencil,
 } from "@/lib/icons";
+import { useSettings } from "@/lib/settings-provider";
 import { Tabs } from "expo-router";
 import React from "react";
 // @ts-ignore
@@ -14,6 +15,7 @@ import Logo from "../../../assets/images/aleria.svg";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const { subscription } = useSettings();
   const t = useTranslations();
 
   return (
@@ -60,6 +62,7 @@ export default function TabLayout() {
           title: t.calendar,
           tabBarIcon: ({ color }) => <Calendar size={18} stroke={color} />,
         }}
+        redirect={subscription === "lite" || subscription === "pro"}
       />
 
       <Tabs.Screen

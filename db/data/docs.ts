@@ -11,6 +11,7 @@ import {
   docs,
   docsToChats,
   updateName,
+  userSettings,
   usersToChats,
   type StrippedDoc,
 } from "..";
@@ -28,6 +29,7 @@ export async function getChatDocs(
         versionId: docs.versionId,
         runId: docs.runId,
         userId: docs.userId,
+        size: docs.size,
         parentDocId: docs.parentDocId,
         summary: docs.summary,
         filePath: docs.filePath,
@@ -56,6 +58,7 @@ export async function getAllChatDocs(
         etag: docs.etag,
         versionId: docs.versionId,
         runId: docs.runId,
+        size: docs.size,
         userId: docs.userId,
         parentDocId: docs.parentDocId,
         summary: docs.summary,
@@ -93,6 +96,7 @@ export async function getUserDocs(
         etag: docs.etag,
         versionId: docs.versionId,
         runId: docs.runId,
+        size: docs.size,
         summary: docs.summary,
         filePath: docs.filePath,
         link: docs.link,
@@ -235,6 +239,7 @@ export async function getUserDocList(userId: string): Promise<StrippedDoc[]> {
       name: true,
       kind: true,
       etag: true,
+      size: true,
       versionId: true,
       summary: true,
       runId: true,
@@ -323,9 +328,11 @@ export async function deleteDoc(docId: string) {
       .set({ archived: true })
       .where(inArray(docs.id, nestedIds));
   }
+  const [target] = await db.select().from(docs).where(eq(docs.id, docId));
 
   await db.delete(docsToChats).where(eq(docsToChats.docId, docId));
   await db.update(docs).set({ archived: true }).where(eq(docs.id, docId));
+  await updateUserStorage(target.userId, target.size);
 }
 
 export async function renameDoc(docId: string, name: string, newPath: string) {
@@ -750,4 +757,18 @@ export async function getTableByConnection(docId: string) {
     .select()
     .from(docs)
     .where(and(eq(docs.parentDocId, docId), eq(docs.kind, "sqltable")));
+}
+
+export async function updateUserStorage(
+  userId?: string | null,
+  size?: number | null,
+) {
+  if (userId && size) {
+    await db
+      .update(userSettings)
+      .set({
+        storageUsed: sql`${userSettings.storageUsed} - ${size}`,
+      })
+      .where(eq(userSettings.userId, userId));
+  }
 }

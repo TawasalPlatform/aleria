@@ -1,6 +1,8 @@
 import {
   deleteAccount,
   getUserSettings,
+  getUserSubscription,
+  initUserSettings,
   updateUserSettings,
   UserSettings,
 } from "@aleria/db";
@@ -12,12 +14,26 @@ import { z } from "zod";
 const logger = apiLogger();
 
 export const users = new Hono()
+  .post("/settings", async (c) => {
+    const user = c.var.user;
+    const settings = await initUserSettings(user.id);
+    logger.debug("init user settings", { user });
+
+    return c.json({ status: "ok", settings });
+  })
   .get("/settings", async (c) => {
     const user = c.var.user;
-    const settings = await getUserSettings(user.id);
+    const settings = await getUserSettings(user?.id);
     logger.debug("get user settings", { user });
 
     return c.json({ status: "ok", settings }, 200);
+  })
+  .get("/subscription", async (c) => {
+    const user = c.var.user;
+    const subscription = await getUserSubscription(user?.id);
+    logger.debug("get user subcription", { user });
+
+    return c.json({ status: "ok", subscription });
   })
   .put(
     "/update",
