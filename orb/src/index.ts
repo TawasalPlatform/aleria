@@ -134,7 +134,7 @@ app.post("/connect", async (c) => {
         if (state.locked || state.inputBuffer.length < 3) return;
         state.locked = true;
 
-        await chunkHandler(
+        chunkHandler(
           { ...data, samples: concatInt16Arrays(state.inputBuffer) },
           {
             onSpeechStarted: () => {
@@ -161,10 +161,11 @@ app.post("/connect", async (c) => {
               });
             },
           },
-        );
+        ).finally(() => {
+          state.locked = false;
+        });
 
         state.inputBuffer = [];
-        state.locked = false;
       },
       () => {
         completionWS.close();

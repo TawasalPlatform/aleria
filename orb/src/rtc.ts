@@ -11,7 +11,7 @@ export async function createRTC(
   sdp: RTCSessionDescription,
   state: { outputBuffer: Buffer[]; isUserSpeaking: true },
   emitter: EventEmitter,
-  onVoice: (data: nonstandard.RTCAudioData) => Promise<void>,
+  onVoice: (data: nonstandard.RTCAudioData) => void,
   onClose: () => void,
 ): Promise<{
   pc: RTCPeerConnection;
