@@ -59,10 +59,7 @@ export function getVoice(
   voice: string,
 ) {
   console.log("getVoice:", text);
-  if (!text) {
-    console.error("empty getVoice text");
-    return;
-  }
+
   ws.emit(
     "audio_long",
     JSON.stringify({

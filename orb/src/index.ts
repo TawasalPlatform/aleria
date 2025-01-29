@@ -92,6 +92,11 @@ app.post("/connect", async (c) => {
             const splittedSentence = splitTextIntoChunks(sentence);
             console.log({ splittedSentence });
             for (const chunk of splittedSentence) {
+              if (!chunk) {
+                console.error("empty chunk");
+                return;
+              }
+
               getVoice(
                 state.currentTextChunkCounter++,
                 chunk,
