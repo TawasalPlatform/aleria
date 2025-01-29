@@ -4,7 +4,9 @@ import {
 } from "@/app/(main)/(internal)/manage/[userId]/actions";
 
 import { SubmitButton } from "@/components/submit-button";
-import { getUserById, getUserRoles } from "@aleria/db";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { getSubByOwner, getUserById } from "@aleria/db";
 
 export default async function Appove({
   params,
@@ -14,7 +16,7 @@ export default async function Appove({
   const userId = decodeURIComponent(params.userId);
 
   const target = await getUserById(userId);
-  const roles = (await getUserRoles(userId)).map(({ role }) => role);
+  const targetSub = await getSubByOwner(target?.email);
 
   if (!target) {
     return (
@@ -24,10 +26,48 @@ export default async function Appove({
     );
   }
 
-  if (!roles.includes("whitelisted")) {
+  if (!targetSub) {
     return (
       <form className="flex min-h-screen flex-col items-center justify-center gap-4">
         <h1 className="text-primary font-mono text-lg">{target.email}</h1>
+        <div className="flex items-center gap-2">
+          <RadioGroup name="plan" required className="flex overflow-y-auto p-1">
+            <div className="has-[input:checked]:ring-background flex items-center space-x-2 rounded-sm px-2 text-left align-middle text-xl has-[input:checked]:border-transparent has-[input:checked]:ring-2">
+              <RadioGroupItem className="text-xl" value="lite" />
+              <Label
+                htmlFor="lite"
+                className="w-full py-1 text-sm font-normal hover:cursor-pointer"
+              >
+                lite
+              </Label>
+            </div>
+            <div className="has-[input:checked]:ring-background flex items-center space-x-2 rounded-sm px-2 text-left align-middle text-xl has-[input:checked]:border-transparent has-[input:checked]:ring-2">
+              <RadioGroupItem className="text-xl" value="pro" />
+              <Label
+                htmlFor="pro"
+                className="w-full py-1 text-sm font-normal hover:cursor-pointer"
+              >
+                pro
+              </Label>
+            </div>
+          </RadioGroup>
+          <div className="flex items-center gap-2">
+            <Label
+              htmlFor="quantity"
+              className="w-full py-1 text-sm font-normal hover:cursor-pointer"
+            >
+              quantity
+            </Label>
+            <input
+              id="quantity"
+              name="quantity"
+              type="number"
+              min={1}
+              className="w-[60px] rounded-md border bg-transparent px-2 py-1 focus:outline-0"
+              required
+            />
+          </div>
+        </div>
         <SubmitButton
           formAction={approveUser.bind(null, target)}
           variant="ghost"
@@ -43,7 +83,8 @@ export default async function Appove({
   return (
     <form className="flex min-h-screen flex-col items-center justify-center gap-4">
       <h1 className="text-primary font-mono text-lg">
-        {target.email} approved
+        owner {target.email} with subscription {targetSub.planId} and{" "}
+        {targetSub.quantity} members approved
       </h1>
       <SubmitButton
         formAction={revokeUser.bind(null, target)}

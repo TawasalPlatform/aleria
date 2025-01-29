@@ -183,5 +183,13 @@
   "accountDeleteIDontLike": "لا أحب التطبيق",
   "accountDeleteExpensive": "إنه غالي جداً",
   "accountDeleteOther": "آخر",
-  "accountDeleteReason": "السبب (اختياري)"
+  "accountDeleteReason": "السبب (اختياري)",
+
+  "workspacesNotIncluded": "لم يتم تضمين مساحات العمل في الخطة الحالية",
+  "inCurrentPlan": "في الخطة الحالية",
+  "automaticCreation": "الإنشاء التلقائي",
+  "automaticExecution": "التنفيذ التلقائي",
+  "realtimeCollaboration": "التعاون في الوقت الفعلي",
+  "strategiesManagement": "إدارة الاستراتيجيات",
+  "tablesHandling": "معالجة الجداول المتقدمة"
 }

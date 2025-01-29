@@ -18,6 +18,7 @@ import {
 import { useTranslations } from "@/i18n/provider";
 import { setLanguage } from "@/i18n/settings";
 import { useModel } from "@/lib/model-context";
+import { useSettings } from "@/lib/settings-provider";
 import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
 import aleria from "@/public/aleria.svg";
@@ -259,6 +260,7 @@ export function Header({
 }) {
   const t = useTranslations();
   const pathname = usePathname();
+  const { subscription } = useSettings();
 
   const [, domain] = user.email.split("@");
   const isWithLogo =
@@ -322,8 +324,6 @@ export function Header({
             </MenubarMenu>
           )}
 
-          <MenubarMenu></MenubarMenu>
-
           <MenubarMenu>
             <MenubarLabel
               className={cn(
@@ -343,17 +343,19 @@ export function Header({
               <Link href="/dataroom">{t.dataroom}</Link>
             </MenubarLabel>
           </MenubarMenu>
-          <MenubarMenu>
-            <MenubarLabel
-              className={cn(
-                "hidden sm:block",
-                pathname.startsWith("/calendar") && "text-primary",
-              )}
-              asChild
-            >
-              <Link href="/calendar">{t.calendar}</Link>
-            </MenubarLabel>
-          </MenubarMenu>
+          {subscription !== "lite" && subscription !== "pro" && (
+            <MenubarMenu>
+              <MenubarLabel
+                className={cn(
+                  "hidden sm:block",
+                  pathname.startsWith("/calendar") && "text-primary",
+                )}
+                asChild
+              >
+                <Link href="/calendar">{t.calendar}</Link>
+              </MenubarLabel>
+            </MenubarMenu>
+          )}
           {/* todo: release mail */}
           {/* <MenubarMenu>
             <MenubarLabel

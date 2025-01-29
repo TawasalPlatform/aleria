@@ -57,7 +57,6 @@ app.post("/", async (c) => {
         const name = title ? title : splittedName.slice(-1)[0];
 
         const fileName = getFileName(file, title);
-
         const path = basePath
           ? `${basePath}/${fileName}`
           : `${userId}/${fileName}`;
@@ -88,6 +87,7 @@ app.post("/", async (c) => {
           etag: entry.etag,
           versionId: entry.versionId,
           kind: entry.kind,
+          size: file.size,
         });
       }),
     );

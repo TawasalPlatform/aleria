@@ -6,8 +6,8 @@ import {
   ChartNoAxesGantt,
   GalleryHorizontalEnd,
   Pencil,
-  User2,
 } from "@/lib/icons";
+import { useSettings } from "@/lib/settings-provider";
 import { Tabs } from "expo-router";
 import React from "react";
 // @ts-ignore
@@ -15,6 +15,7 @@ import Logo from "../../../assets/images/aleria.svg";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const { subscription } = useSettings();
   const t = useTranslations();
 
   return (
@@ -23,22 +24,12 @@ export default function TabLayout() {
         tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
         headerShown: false,
       }}
-      initialRouteName="index"
+      initialRouteName="feed/index"
     >
       <Tabs.Screen
         name="workspaces/index"
         options={{
-          title: "feed",
-          tabBarIcon: ({ color }) => (
-            <ChartNoAxesGantt size={18} stroke={color} />
-          ),
-        }}
-      />
-
-      <Tabs.Screen
-        name="dataroom/index"
-        options={{
-          title: "workspaces",
+          title: t.workspaces,
           tabBarIcon: ({ color }) => (
             <GalleryHorizontalEnd size={18} stroke={color} />
           ),
@@ -46,7 +37,17 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
-        name="index"
+        name="dataroom/index"
+        options={{
+          title: t.dataroom,
+          tabBarIcon: ({ color }) => (
+            <ChartNoAxesGantt size={18} stroke={color} />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="feed/index"
         options={{
           title: "aleria",
           tabBarIcon: ({ color }) => (
@@ -58,24 +59,17 @@ export default function TabLayout() {
       <Tabs.Screen
         name="calendar/index"
         options={{
-          title: "calendar",
+          title: t.calendar,
           tabBarIcon: ({ color }) => <Calendar size={18} stroke={color} />,
         }}
+        redirect={subscription === "lite" || subscription === "pro"}
       />
 
       <Tabs.Screen
         name="notes/index"
         options={{
-          title: "notes",
+          title: t.notes,
           tabBarIcon: ({ color }) => <Pencil size={18} stroke={color} />,
-        }}
-      />
-
-      <Tabs.Screen
-        name="settings/index"
-        options={{
-          title: "me",
-          tabBarIcon: ({ color }) => <User2 size={18} stroke={color} />,
         }}
       />
     </Tabs>

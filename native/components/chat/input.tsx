@@ -1,3 +1,5 @@
+import { ChevronRight, Image as ImageIcon, X } from "@/lib/icons";
+import { useSettings } from "@/lib/settings-provider";
 import { useTranslations } from "@/lib/i18n/provider";
 import { ChevronForward, Image as ImageIcon, X } from "@/lib/icons";
 import { cn } from "@/lib/utils";
@@ -52,6 +54,7 @@ export const ChatInput = ({
   const headerHeight = useHeaderHeight();
   const { socket } = useSocket();
   const [inputValue, setInputValue] = useState("");
+  const { messagesRemained, setRemainedMessages, subscription } = useSettings();
   const [isFocused, setIsFocused] = useState(false);
 
   const handleSend = async (value: string) => {
@@ -78,6 +81,7 @@ export const ChatInput = ({
       content: value,
       chatKind,
       role: "user",
+      subscription,
       attachments,
     };
 
@@ -86,20 +90,30 @@ export const ChatInput = ({
     }
 
     socket?.emit("message_send", payload);
+
+    if (messagesRemained !== null) {
+      setRemainedMessages(messagesRemained - 1);
+    }
     setInputValue("");
     setImages([]);
   };
 
   const [height, setHeight] = useState(36);
   const t = useTranslations();
+
+  const isDisabled = messagesRemained !== null && messagesRemained <= 0;
+  const placeholder = isDisabled
+    ? "you've shared enough for now!"
+    : "what do you want to share with me?";
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={
         (headerHeight > 0 ? headerHeight + 6 : headerHeight) +
-        (chatId ? 74 : 130)
+        (chatId ? 74 : 68)
       }
-      className="bg-bacground my-2 flex w-full flex-col items-start gap-2 px-2"
+      className="bg-background my-2 flex w-full flex-col items-start gap-2 px-2"
     >
       {images.length > 0 && (
         <ScrollView horizontal>
@@ -126,16 +140,20 @@ export const ChatInput = ({
         )}
       >
         <View className="flex-1 flex-row items-end">
-          <Button
-            variant="ghost"
-            size="icon"
-            onPress={handleSelectImage}
-            className="h-12 w-12 rounded-full"
-          >
-            <ImageIcon className="text-muted-foreground" size={20} />
-          </Button>
+          {!subscription && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onPress={handleSelectImage}
+              disabled={isDisabled}
+              className="h-12 w-12 rounded-full"
+            >
+              <ImageIcon className="text-muted-foreground" size={20} />
+            </Button>
+          )}
 
           <TextInput
+            editable={!isDisabled}
             value={inputValue}
             onChangeText={(value) => setInputValue(value)}
             onSubmitEditing={() => handleSend(inputValue)}
@@ -161,6 +179,7 @@ export const ChatInput = ({
 
           <Button
             size="icon"
+            disabled={isDisabled}
             onPress={() => handleSend(inputValue)}
             className="h-12 w-12 rounded-full"
           >

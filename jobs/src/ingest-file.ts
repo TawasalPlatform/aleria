@@ -1,15 +1,16 @@
-import { chats, db, docs } from "@aleria/db";
+import { chats, db, docs, getUserSubscription, userSettings } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { createDocsEmbeddings } from "@aleria/jobs/src/create-docs-embeddings";
 import { parseableExtensions } from "@aleria/jobs/src/lib/parseable-extensions";
 import { parseFile } from "@aleria/jobs/src/parse-file-by-ext";
 import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { chunk } from "lodash";
 import { nanoid } from "nanoid";
 import path from "path";
 import z from "zod";
+import { bytesToMb } from "./lib/utils";
 
 export const ingestFile = client.defineJob({
   id: "ingest-file",
@@ -25,6 +26,7 @@ export const ingestFile = client.defineJob({
       versionId: z.string().nullable(),
       kind: z.string(),
       parentDocId: z.string().nullable().optional(),
+      size: z.number().optional(),
     }),
   }),
   run: async (payload, io, ctx) => {
@@ -37,6 +39,7 @@ export const ingestFile = client.defineJob({
       versionId,
       kind,
       parentDocId,
+      size,
     } = payload;
 
     const ext = path.parse(payload.filePath).ext.toLowerCase();
@@ -97,6 +100,7 @@ export const ingestFile = client.defineJob({
           kind: kind as any,
           versionId,
           etag,
+          size: bytesToMb(size),
           name,
           userId,
           link: filePath,
@@ -128,6 +132,19 @@ export const ingestFile = client.defineJob({
 
     if (!parseableExtensions.includes(ext)) {
       throw Error("we can process only " + parseableExtensions.join(", "));
+    }
+
+    //update user's limits
+    const subscription = await getUserSubscription(userId);
+    if (size && subscription) {
+      await io.runTask(`update user's limits ${id}`, async () => {
+        await db
+          .update(userSettings)
+          .set({
+            storageUsed: sql`${userSettings.storageUsed} + ${bytesToMb(size)}`,
+          })
+          .where(eq(userSettings.userId, userId));
+      });
     }
 
     await io.runTask(

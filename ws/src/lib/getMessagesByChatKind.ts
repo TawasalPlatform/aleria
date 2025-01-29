@@ -4,6 +4,10 @@ import { getCalendarActionsPrompt } from "@aleria/actions/src/calendar";
 import { getDataroomActionsPrompt } from "@aleria/actions/src/dataroom";
 import { getMailActionsPrompt } from "@aleria/actions/src/mail";
 import { getNotesActionPrompt } from "@aleria/actions/src/notes";
+import {
+  getLiteActionsPrompt,
+  getProActionsPrompt,
+} from "@aleria/actions/src/subscriptions";
 import { getSystemPrompt } from "@aleria/actions/src/system";
 import { getWorkspaceActionPrompt } from "@aleria/actions/src/workspaces";
 import type { ChatKind, Model } from "@aleria/db";
@@ -22,7 +26,10 @@ type BaseRequest = {
   userId: string;
   model: Model;
   voiceLang?: string | null;
+  subscription?: string;
 };
+
+type Subscription = "lite" | "pro";
 
 const appsActionsPrompts = {
   dataroom: getDataroomActionsPrompt,
@@ -34,23 +41,30 @@ const appsActionsPrompts = {
   default: getActionsSystemPrompt,
 };
 
-async function getActionsByAppOrModel({
-  userId,
+const subsActionsPrompts = {
+  lite: getLiteActionsPrompt,
+  pro: getProActionsPrompt,
+};
+
+async function getActionsByAppOrSub({
   chatKind = null,
   chatId = null,
+  subscription = null,
   model,
 }: {
-  userId: string;
   chatKind?: ChatKind | null;
   chatId?: string | null;
+  subscription?: string | null;
   model: Model;
 }) {
+  if (model === "aleria_th") {
+    return;
+  }
+  if (subscription) {
+    return await subsActionsPrompts[subscription as Subscription]();
+  }
   if (chatId && chatKind) {
     return await appsActionsPrompts[chatKind](chatId);
-  }
-
-  if (model.startsWith("aleria_th")) {
-    return;
   }
 
   return await appsActionsPrompts.default();
@@ -83,13 +97,13 @@ function clearMessages(messages: ChatMessage[], model: Model) {
 }
 
 export async function getMessagesByChatKind(req: BaseRequest) {
-  const { chatKind, chatId, message, userId, attachments, model, voiceLang } = req;
+  const { chatKind, chatId, message, attachments, model, subscription, voiceLang } = req;
   const { content, role } = message;
 
-  const actions = await getActionsByAppOrModel({
-    userId,
+  const actions = await getActionsByAppOrSub({
     chatKind,
     chatId,
+    subscription,
     model,
   });
 

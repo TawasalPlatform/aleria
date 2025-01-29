@@ -21,6 +21,14 @@ export function useChatEvents() {
     }
   });
 
+  useSocketOn("chat_name_updated", async (payload) => {
+    if (payload.name) {
+      logger.log("update chat name with payload: ", payload);
+
+      revalidateChat(payload.chatId);
+    }
+  });
+
   useSocketOn("chat_deleted", async (payload) => {
     logger.log("delete chat event with payload: ", payload);
 

@@ -3,7 +3,7 @@
 import { getMe } from "@/app/actions";
 import logger from "@/lib/logger";
 
-import { db, getUserByEmail, users } from "@aleria/db";
+import { db, getUserByEmail, resetTokens, users } from "@aleria/db";
 import { invalidateSession } from "@aleria/ws/src/routes/auth/session";
 
 import { genSaltSync, hashSync } from "bcrypt-ts";
@@ -140,10 +140,14 @@ export async function changePassword(
       const salt = genSaltSync(10);
       const hash = hashSync(newPassword, salt);
 
-      await db
-        .update(users)
-        .set({ password: hash })
-        .where(eq(users.id, dbUser.id)); // i am shaking rn
+      await db.transaction(async (tx) => {
+        await tx
+          .update(users)
+          .set({ password: hash })
+          .where(eq(users.id, dbUser.id));
+
+        await tx.delete(resetTokens).where(eq(resetTokens.userId, dbUser.id));
+      });
 
       redirect("/");
     }

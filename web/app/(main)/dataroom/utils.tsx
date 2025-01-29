@@ -135,27 +135,44 @@ function filterSystemFiles({ filename }: { filename: string }) {
   return !filename.includes("__MACOSX") && !filename.includes(".DS_Store");
 }
 
-export async function unzip(file: File, prefix?: string): Promise<Entry[]> {
-  const reader = new ZipReader(new BlobReader(file));
-  const entries = await reader.getEntries({ filenameEncoding: "utf8" });
-  const cleaned = entries.filter(filterOnlyAllowed).filter(filterSystemFiles);
+export function bytesToMb(bytes: number) {
+  return Number((bytes / (1024 * 1024)).toFixed(2));
+}
 
-  const prefixed = cleaned.map((entry) => {
-    return {
-      ...entry,
-      filename: getFileNameWithPrefix(entry.filename, prefix),
-    };
-  });
+export async function unzip(
+  file: File,
+  prefix?: string,
+  limit?: number,
+): Promise<Entry[]> {
+  let accumulatedSize = 0;
 
-  const final = await Promise.all(
-    prefixed.map(async (entry) => {
-      if (entry.filename.endsWith(".zip")) {
-        return unzip(await entryToFile(entry), entry.filename);
-      }
+  async function unzipEntry(file: File, prefix?: string): Promise<Entry[]> {
+    const reader = new ZipReader(new BlobReader(file));
+    const entries = await reader.getEntries({ filenameEncoding: "utf8" });
+    const cleaned = entries.filter(filterOnlyAllowed).filter(filterSystemFiles);
 
-      return entry;
-    }),
-  );
+    const prefixed = cleaned.map((entry) => {
+      return {
+        ...entry,
+        filename: getFileNameWithPrefix(entry.filename, prefix),
+      };
+    });
+
+    const final = await Promise.all(
+      prefixed.map(async (entry) => {
+        if (limit && accumulatedSize >= limit) {
+          return [];
+        }
+        if (entry.filename.endsWith(".zip")) {
+          return unzipEntry(await entryToFile(entry), entry.filename);
+        }
+        accumulatedSize += bytesToMb(entry.uncompressedSize);
+        return entry;
+      }),
+    );
+    return flatten(final);
+  }
+  const final = await unzipEntry(file, prefix);
 
   return flatten(final);
 }
@@ -200,4 +217,9 @@ export async function upload(
 
     throw err;
   }
+}
+
+export function formatStorage(storage: number) {
+  if (storage < 0) return `0 MB`;
+  return storage > 500 ? `${(storage / 1024).toFixed(2)} GB` : `${storage} MB`;
 }

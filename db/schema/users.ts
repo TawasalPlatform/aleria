@@ -1,6 +1,7 @@
 import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  integer,
   jsonb,
   pgTable,
   primaryKey,
@@ -34,6 +35,8 @@ export const users = pgTable("users", {
 
   email: varchar("email", { length: 64 }).notNull().unique(),
   password: varchar("password", { length: 64 }).notNull(),
+
+  name: varchar("name", { length: 64 }),
 });
 
 export const usersRelations = relations(users, ({ many, one }) => ({
@@ -96,6 +99,8 @@ export const userSettings = pgTable("user_settings", {
   voiceActivated: boolean("voice_activated").default(false),
   voiceType: text("voice_type").default("female-01"),
   voiceLang: text("voice_lang").default("default"),
+  messagesUsed: integer("messages_used").default(0),
+  storageUsed: integer("storage_used").default(0),
 });
 
 export const rolesRelations = relations(userRoles, ({ many }) => ({

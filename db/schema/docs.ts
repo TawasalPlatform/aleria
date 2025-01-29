@@ -1,6 +1,7 @@
 import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  integer,
   pgTable,
   primaryKey,
   text,
@@ -38,6 +39,7 @@ export const docs = pgTable("docs", {
   link: text("minio_path"),
   embedding: vector("embedding", { dimensions: 1024 }),
   archived: boolean("archived").notNull().default(false),
+  size: integer("size"),
 
   userId: uuid("user_id"),
   parentDocId: text("parent_doc_id").references((): AnyPgColumn => docs.id, {

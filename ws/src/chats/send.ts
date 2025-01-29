@@ -2,6 +2,7 @@ import {
   getChatMessages,
   getFeed,
   getUserById,
+  updateMessagesLimit,
   getUserSettings,
   upsertMessage,
   type ChatKind,
@@ -29,6 +30,8 @@ type Request = {
   user: User;
   socket?: SocketClient;
   attachments?: string[];
+  subscription?: string;
+  retries?: number;
 };
 
 export const onMessageSend =
@@ -61,8 +64,10 @@ export async function sendMessage(request: Request) {
     model = "aleria",
     chatKind,
     user,
+    subscription,
     socket,
     attachments,
+    retries,
   } = request;
 
   const ulogger = wsLogger(user) as Logger;
@@ -70,8 +75,6 @@ export async function sendMessage(request: Request) {
   const settings = await getUserSettings(user.id);
 
   const emit = (eventName: keyof ServerToClientEvents, payload?: any) => {
-    // if (teamId) {
-    //   io.to(`team-${payload.teamId}`).emit(eventName, payload);
     if (!chatId && !teamId) {
       io.to(`user-${user.id}`).emit(eventName, payload);
     } else {
@@ -79,6 +82,11 @@ export async function sendMessage(request: Request) {
       io.to(`chat-${chatId}`).emit(eventName, payload);
     }
   };
+
+  //update used messages in user's settings
+  if (subscription) {
+    await updateMessagesLimit(user.id);
+  }
 
   const [message] = await upsertMessage({
     id: incomingMessageId,
@@ -88,6 +96,7 @@ export async function sendMessage(request: Request) {
     content,
     teamId,
     model,
+    retries,
   });
 
   if (message.role === "user" && message.userId) {
@@ -105,6 +114,7 @@ export async function sendMessage(request: Request) {
       role: "user_attachments",
       userId: user.id,
       content: JSON.stringify({ attachments }),
+      retries,
       model,
     };
 
@@ -127,6 +137,7 @@ export async function sendMessage(request: Request) {
     chatId,
     userId: user.id,
     model,
+    subscription,
     voiceLang: settings?.voiceLang,
   });
 
@@ -139,6 +150,7 @@ export async function sendMessage(request: Request) {
     teamId,
     role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
     userId: user.id,
+    retries,
     model,
   };
 
@@ -184,6 +196,7 @@ export async function sendMessage(request: Request) {
         content: acc,
         chatId,
         teamId,
+        retries,
         role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
         userId: user.id,
         model,
@@ -208,6 +221,7 @@ export async function sendMessage(request: Request) {
         role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
         userId: user.id,
         model,
+        retries,
       };
 
       const [message] = await upsertMessage(responseMessage);
@@ -227,6 +241,7 @@ export async function sendMessage(request: Request) {
             role: "assistant",
             userId: user.id,
             model: model,
+            retries,
             timestamp: addMilliseconds(
               parseISO(message.timestamp),
               1,
@@ -284,6 +299,7 @@ export async function sendMessage(request: Request) {
                 content: acc,
                 chatId,
                 teamId,
+                retries,
                 role: model.startsWith("aleria_th")
                   ? "assistant_th"
                   : "assistant",
@@ -331,6 +347,7 @@ export async function sendMessage(request: Request) {
             }),
             teamId,
             chatId,
+            retries,
             role: name,
             userId: user.id,
             model,
@@ -383,6 +400,7 @@ export async function sendMessage(request: Request) {
                 error,
                 requestId: responseMessageId,
               }),
+              retries,
               role: name,
             });
 
@@ -399,6 +417,7 @@ export async function sendMessage(request: Request) {
         chatId,
         teamId,
         chatKind,
+        retries,
         role: "action_calls_finished",
         content: "",
         user,
@@ -413,6 +432,7 @@ export async function sendMessage(request: Request) {
         model,
         chatId,
         teamId,
+        retries,
         role: "error",
         content: JSON.stringify({
           error: String(error),

@@ -6,6 +6,7 @@ import { isDev, toggleEnvironment, urls } from "@/lib/env";
 import TextLogo from "@/lib/icons/TextLogo";
 import { useState } from "react";
 import { Alert, Pressable, TouchableOpacity, View } from "react-native";
+import { Link, router } from "expo-router";
 
 // @ts-ignore
 import Logo from "@/assets/images/aleria.svg";
@@ -57,7 +58,12 @@ export default function AuthForm(props: {
         value={password}
         onChangeText={(text: string) => setPassword(text)}
       />
-      <Text className="text-muted-foreground self-end">forgot password?</Text>
+      <Link
+        href={`/auth/forgot` as any}
+        className="text-muted-foreground self-end"
+      >
+        forgot password?
+      </Link>
       <Button
         className="mt-3 rounded-xl"
         onPress={async () => {

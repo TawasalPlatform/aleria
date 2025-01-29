@@ -5,6 +5,7 @@ export * from "./docs";
 export * from "./domains";
 export * from "./integrations";
 export * from "./messages";
+export * from "./subscriptions";
 export * from "./teams";
 export * from "./users";
 export * from "./workspaces";

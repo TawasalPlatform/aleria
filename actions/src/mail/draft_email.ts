@@ -64,7 +64,8 @@ export const draft_email = createAction<Params, Result>({
           subject: params.subject,
           bodyMarkdown: params.body_markdown,
         },
-        instructions: "do not repeat results of drafting an email, do not repeat email's content, user already has it in interface"
+        instructions:
+          "do not repeat results of drafting an email, do not repeat email's content, user already has it in interface",
       };
     } catch (error: any) {
       logger.error("error drafting email: ", { error });

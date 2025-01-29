@@ -5,7 +5,10 @@ import { AddLink } from "@/app/(main)/dataroom/add-link";
 import Search from "@/app/(main)/dataroom/search";
 import { SourceItem } from "@/app/(main)/dataroom/source-item";
 import { Upload } from "@/app/(main)/dataroom/upload";
-import { transformToHierarchy } from "@/app/(main)/dataroom/utils";
+import {
+  formatStorage,
+  transformToHierarchy,
+} from "@/app/(main)/dataroom/utils";
 import { Collab } from "@/components/collab";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
@@ -14,7 +17,10 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Progress } from "@/components/ui/progress";
+import { useTranslations } from "@/i18n/provider";
 import { revalidateDataroom } from "@/lib/chat/revalidate";
+import { useSettings } from "@/lib/settings-provider";
 import { useSocketOn } from "@/lib/socket/client";
 import { Chat, StrippedDoc, User } from "@aleria/db";
 import { Database, FolderPlus, Text, UserPlus2 } from "lucide-react";
@@ -31,6 +37,11 @@ export function Header({ docList, chat, user }: Props) {
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
   const pathname = usePathname();
+
+  const t = useTranslations();
+  const { subscription, storageLimit, settings } = useSettings();
+  const isStorageExceeded =
+    Number(settings?.storageUsed) >= Number(storageLimit);
 
   const chatDoc = docList.find(({ id }) => id === chat?.id);
   const folderContent = chat?.id
@@ -78,28 +89,44 @@ export function Header({ docList, chat, user }: Props) {
     <div className="bg-background border-b-muted sticky top-10 z-10 border-b pb-2">
       <div className="grid w-full grid-cols-3 items-center justify-between md:container md:px-0">
         <header className="flex items-center justify-start">
-          <Button
-            variant="ghost"
-            className="hover:bg-background hover:text-primary flex gap-1"
-            asChild
-          >
-            <Upload
-              userId={user.id}
-              basePath={chatDoc?.filePath}
-              chatId={chat?.id}
+          {subscription !== "lite" && (
+            <Button
+              variant="ghost"
+              className="hover:bg-background hover:text-primary flex gap-1"
+              onClick={() =>
+                createDatabase(user.id, chatDoc?.filePath, chat?.id)
+              }
             >
-              <p className="hidden md:block">upload</p>
-            </Upload>
-          </Button>
-
-          <Button
-            variant="ghost"
-            className="hover:bg-background hover:text-primary flex gap-1"
-            onClick={() => createDatabase(user.id, chatDoc?.filePath, chat?.id)}
-          >
-            <Database size={18} />
-            <p className="hidden md:block">new database</p>
-          </Button>
+              <Database size={18} />
+              <p className="hidden md:block">{t.newDatabase}</p>
+            </Button>
+          )}
+          {!isStorageExceeded && (
+            <Button
+              variant="ghost"
+              className="hover:bg-background hover:text-primary flex gap-1"
+              asChild
+            >
+              <Upload
+                userId={user.id}
+                basePath={chatDoc?.filePath}
+                chatId={chat?.id}
+              >
+                <p className="hidden md:block">{t.upload}</p>
+              </Upload>
+            </Button>
+          )}
+          {!!storageLimit && !!settings?.storageUsed && (
+            <div className="my-2 flex items-center gap-2 px-3">
+              <Progress
+                className="text-primary flex w-[150px] flex-1 self-center"
+                value={(settings?.storageUsed / storageLimit) * 100}
+              />
+              <p className="text-muted-foreground text-sm">
+                {formatStorage(storageLimit - settings?.storageUsed)} {t.left}
+              </p>
+            </div>
+          )}
         </header>
 
         <HeaderTitle paths={paths} className="text-center" />
@@ -111,9 +138,9 @@ export function Header({ docList, chat, user }: Props) {
                 variant="secondary"
                 className="text-primary hover:text-primary rounded-full"
               >
-                <Text size={18} className="sensitive-icon mr-1" />{" "}
-                {docList.length - 1}{" "}
-                <span className="ml-1 hidden sm:block">sources</span>
+                <Text size={18} className="sensitive-icon mr-1" />
+                {docList.length - 1}
+                <span className="ml-1 hidden sm:block">{t.sources}</span>
               </Button>
             </PopoverTrigger>
             <PopoverContent
@@ -134,7 +161,7 @@ export function Header({ docList, chat, user }: Props) {
                   className="text-muted-foreground hover:bg-background hover:text-primary place-self-start px-3"
                 >
                   <FolderPlus size={18} className="sensitive-icon mr-1" />{" "}
-                  create new folder
+                  {t.createNewChat}
                 </Button>
 
                 {transformToHierarchy(
@@ -160,7 +187,7 @@ export function Header({ docList, chat, user }: Props) {
                 className="hover:bg-muted/50 rounded-full hover:text-blue-500"
               >
                 <UserPlus2 size={18} className="mr-1" />
-                <p className="hidden md:block">invite</p>
+                <p className="hidden md:block">{t.invite}</p>
               </Button>
             </Collab>
           )}

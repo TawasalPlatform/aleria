@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useTranslations } from "@/i18n/provider";
 import logger from "@/lib/logger";
+import { useSettings } from "@/lib/settings-provider";
 import { cn } from "@/lib/utils";
 import { chunk, flatten } from "lodash";
 import { Loader2, UploadIcon } from "lucide-react";
@@ -22,7 +23,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { allowedFiles, entryToFile, unzip, upload } from "./utils";
+import { allowedFiles, bytesToMb, entryToFile, unzip, upload } from "./utils";
 
 export function Upload({
   userId,
@@ -42,6 +43,7 @@ export function Upload({
   const t = useTranslations();
   // @ts-expect-error idk how to fix
   const [queue, setQueue] = useState<{ [name]: "uploading" | "uploaded" }>({});
+  const { storageLimit, settings } = useSettings();
 
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>();
@@ -62,35 +64,41 @@ export function Upload({
     }
 
     const files = Array.from(event.target.files);
+    const filesSize = files
+      .map((file) => file.size)
+      .reduce((total, size) => total + size, 0);
+    const availableStorage =
+      Number(storageLimit) - Number(settings?.storageUsed);
 
-    const list = flatten(
-      await Promise.all(
-        files.map(async (file) => {
-          if (file.name.endsWith(".zip")) {
-            const unzipped = await unzip(file);
+    if (!availableStorage || bytesToMb(filesSize) <= availableStorage) {
+      const list = flatten(
+        await Promise.all(
+          files.map(async (file) => {
+            if (file.name.endsWith(".zip")) {
+              const unzipped = await unzip(file);
 
-            return await Promise.all(
-              unzipped.map(async (zipEntry) => await entryToFile(zipEntry)),
-            );
-          }
+              return await Promise.all(
+                unzipped.map(async (zipEntry) => await entryToFile(zipEntry)),
+              );
+            }
+            return file;
+          }),
+        ),
+      );
 
-          return file;
-        }),
-      ),
-    );
+      const chunks = chunk(list, 20);
 
-    const chunks = chunk(list, 20);
+      chunks.forEach(async (chunk) => {
+        chunk.forEach((entry) => updateQueue(entry.name, "uploading"));
 
-    chunks.forEach(async (chunk) => {
-      chunk.forEach((entry) => updateQueue(entry.name, "uploading"));
+        //userId this is totally unsafe
+        await upload(chunk, userId, basePath, chatId);
 
-      //userId this is totally unsafe
-      await upload(chunk, userId, basePath, chatId);
+        chunk.forEach((entry) => updateQueue(entry.name, "uploaded"));
 
-      chunk.forEach((entry) => updateQueue(entry.name, "uploaded"));
-
-      router.refresh();
-    });
+        router.refresh();
+      });
+    }
   };
 
   function getCounter(state?: string) {

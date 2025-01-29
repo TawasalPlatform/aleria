@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Translations, UserLanguage } from "@/i18n";
 import { LangProvider } from "@/i18n/provider";
 import { ModelProvider } from "@/lib/model-context";
+import { UserSettingsProvider } from "@/lib/settings-provider";
 import { SocketProvider } from "@/lib/socket/client";
 import { SessionValidationResult, UserSettings } from "@aleria/db";
 import { DirectionProvider } from "@radix-ui/react-direction";
@@ -18,11 +19,13 @@ export default function Providers({
   auth,
   settings,
   translations,
+  subscription,
 }: {
   children: ReactNode;
   translations: Translations;
   auth: SessionValidationResult | null;
   settings: UserSettings | null | undefined;
+  subscription?: string | null;
 }) {
   const localStorage = useLocalStorage();
   const baseIp = localStorage?.getItem("baseIp");
@@ -49,7 +52,12 @@ export default function Providers({
             <CustomDndProvider>
               <SocketProvider session={auth?.session}>
                 <ModelProvider savedModel={settings?.model}>
-                  {children}
+                  <UserSettingsProvider
+                    savedSettings={settings}
+                    subscription={subscription}
+                  >
+                    {children}
+                  </UserSettingsProvider>
                 </ModelProvider>
               </SocketProvider>
               <Toaster />
