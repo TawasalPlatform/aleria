@@ -179,12 +179,14 @@ export const auth = new Hono()
           payload: {
             from: "aleria <aleria@aleria.com>",
             to: [dbUser.email],
-            subject: "aleria password reset",
-            text: `you requested reset of your password
+            subject: "Aleria Password Reset",
+            text: `
+You requested a password reset.
 
-use the link below to set up a new password for your account
-
+Click the link below to set a new password:
 ${process.env.NEXT_PUBLIC_WS_API_URL}/auth/reset/${token}
+
+If you didn't request this, ignore this email.
           `.trim(),
           },
         });
@@ -224,8 +226,6 @@ ${process.env.NEXT_PUBLIC_WS_API_URL}/auth/reset/${token}
       path: "/",
       domain: `.${hostname}`,
     });
-
-    await db.delete(resetTokens).where(eq(resetTokens.userId, user.userId));
 
     return c.redirect(`${process.env.PUBLIC_URL}/settings`);
   })
