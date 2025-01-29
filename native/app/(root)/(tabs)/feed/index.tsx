@@ -16,7 +16,7 @@ function FeedHeader() {
         className="text-primary text-4xl font-black"
         onPress={() => router.navigate("/settings")}
       >
-        {name ? `hi, ${name}!` : "greetings!"}
+        {name ? `hi, ${name}` : "greetings"}!
       </Text>
       <Orb />
     </View>

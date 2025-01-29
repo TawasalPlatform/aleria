@@ -5,7 +5,7 @@ export const getLiteInvite = (email: string, link: string) => {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Welcome to Aleria</title>
+    <title>welcome to aleria</title>
   </head>
   <body
     style="
@@ -37,7 +37,7 @@ export const getLiteInvite = (email: string, link: string) => {
               line-height: 110%;
               text-transform: lowercase;
             "
-            >Welcome to</span
+            >welcome to</span
           >
           <span
             style="
@@ -50,7 +50,7 @@ export const getLiteInvite = (email: string, link: string) => {
               line-height: 110%;
               text-transform: lowercase;
             "
-            >Aleria</span
+            >aleria</span
           >
         </td>
       </tr>
@@ -67,7 +67,7 @@ export const getLiteInvite = (email: string, link: string) => {
               line-height: 160%; /* 22.4px */
               text-transform: lowercase;
             "
-            >Aleria is ai-powered operating system for business <br />
+            >aleria is ai operating system for business, <br />
             designed to solve complex business tasks</span
           >
         </td>
@@ -103,7 +103,7 @@ export const getLiteInvite = (email: string, link: string) => {
                     word-wrap: break-word;
                     text-decoration: none;
                   "
-                  >Dear ${email},</span
+                  >dear ${email},</span
                 >
               </td>
             </tr>
@@ -118,7 +118,7 @@ export const getLiteInvite = (email: string, link: string) => {
                     line-height: 22.4px;
                     word-wrap: break-word;
                   "
-                  >Welcome to Aleria! We are glad to have you on board.</span
+                  >welcome to aleria! we are glad to have you on board.</span
                 >
                 <br />
                 <span
@@ -130,7 +130,7 @@ export const getLiteInvite = (email: string, link: string) => {
                     line-height: 22.4px;
                     word-wrap: break-word;
                   "
-                  >Aleria simplifies your work by processing data, performing
+                  >aleria simplifies your work by processing data, performing
                   actions on your behalf, and enhancing collaboration.</span
                 >
               </td>
@@ -146,7 +146,7 @@ export const getLiteInvite = (email: string, link: string) => {
                     line-height: 21px;
                     word-wrap: break-word;
                   "
-                  >Let’s get you started with Aleria</span
+                  >let’s get you started with aleria</span
                 >
               </td>
             </tr>
@@ -174,7 +174,7 @@ export const getLiteInvite = (email: string, link: string) => {
                       word-wrap: break-word;
                     "
                   >
-                    Complete Onboarding
+                  complete onboarding →
                   </a>
                 </div>
               </td>
@@ -190,8 +190,7 @@ export const getLiteInvite = (email: string, link: string) => {
                     line-height: 38.4px;
                     word-wrap: break-word;
                   "
-                  >Aleria lite </span
-                >
+                  >aleria lite</span>
                 <span
                   style="
                     color: white;
@@ -201,7 +200,7 @@ export const getLiteInvite = (email: string, link: string) => {
                     line-height: 38.4px;
                     word-wrap: break-word;
                   "
-                  >Key Features</span
+                  > key features</span
                 >
               </td>
             </tr>
@@ -218,7 +217,7 @@ export const getLiteInvite = (email: string, link: string) => {
                         line-height: 30px;
                         word-wrap: break-word;
                       "
-                      >Work with files and URLs up to</span
+                      >work with files and URLs up to</span
                     >
                     <span
                       style="
@@ -229,7 +228,7 @@ export const getLiteInvite = (email: string, link: string) => {
                         line-height: 30px;
                         word-wrap: break-word;
                       "
-                      >10GB/user</span
+                      >5 Gb</span
                     >
                     <br />
                     <span
@@ -241,7 +240,7 @@ export const getLiteInvite = (email: string, link: string) => {
                         line-height: 30px;
                         word-wrap: break-word;
                       "
-                      >ONLINE</span
+                      >online</span
                     >
                     <span
                       style="
@@ -252,7 +251,7 @@ export const getLiteInvite = (email: string, link: string) => {
                         line-height: 30px;
                         word-wrap: break-word;
                       "
-                      >SEARCH</span
+                      >search</span
                     >
                     <br />
                     <span
@@ -264,7 +263,7 @@ export const getLiteInvite = (email: string, link: string) => {
                         line-height: 30px;
                         word-wrap: break-word;
                       "
-                      >Complex math</span
+                      >complex math</span
                     >
                     <span
                       style="
@@ -275,7 +274,7 @@ export const getLiteInvite = (email: string, link: string) => {
                         line-height: 30px;
                         word-wrap: break-word;
                       "
-                      >with Wolfram integration</span
+                      >with wolfram action</span
                     >
                     <br />
                     <span
@@ -287,7 +286,7 @@ export const getLiteInvite = (email: string, link: string) => {
                         line-height: 30px;
                         word-wrap: break-word;
                       "
-                      >Image generation</span
+                      >image generation</span
                     >
                     <br />
                     <span
@@ -310,7 +309,7 @@ export const getLiteInvite = (email: string, link: string) => {
                         line-height: 30px;
                         word-wrap: break-word;
                       "
-                      >in 3 hours / user</span
+                      >per 3 hours</span
                     >
                   </td>
                 </tr>
@@ -327,7 +326,7 @@ export const getLiteInvite = (email: string, link: string) => {
                     line-height: 38.4px;
                     word-wrap: break-word;
                   "
-                  >What you can expect from Aleria AI</span
+                  >what you can expect from aleria ai</span
                 >
               </td>
             </tr>
@@ -372,7 +371,7 @@ export const getLiteInvite = (email: string, link: string) => {
                                 margin-top: 5px;
                               "
                             >
-                              Efficient with data
+                              efficient with data
                             </div>
                           </td>
                         </tr>
@@ -409,7 +408,7 @@ export const getLiteInvite = (email: string, link: string) => {
                                 margin-top: 5px;
                               "
                             >
-                              Collaborative in real-time
+                            invite and collaborate
                             </div>
                           </td>
                         </tr>
@@ -461,7 +460,7 @@ export const getLiteInvite = (email: string, link: string) => {
                                     margin-top: 5px;
                                   "
                                 >
-                                  Secure by design
+                                  secure by design
                                 </div>
                               </td>
                             </tr>
@@ -512,19 +511,6 @@ export const getLiteInvite = (email: string, link: string) => {
                     <div
                       style="
                         color: rgba(255, 255, 255, 0.4);
-                        font-size: 12px;
-                        font-weight: 400;
-                        text-transform: lowercase;
-                        line-height: 14.4px;
-                        word-wrap: break-word;
-                      "
-                    >
-                      Thank you for choosing e&! Your journey towards smarter,
-                      more efficient operations begins now.
-                    </div>
-                    <div
-                      style="
-                        color: rgba(255, 255, 255, 0.4);
                         font-size: 11px;
                         font-weight: 400;
                         text-transform: lowercase;
@@ -533,39 +519,15 @@ export const getLiteInvite = (email: string, link: string) => {
                         padding: 10px 0px;
                       "
                     >
-                      For technical support, please contact us at
+                      for technical support, please contact us at
                       <a
                         href="mailto:support@Aleria.com"
                         style="
                           color: rgba(255, 255, 255, 0.4);
                           text-decoration: underline;
                         "
-                        >support@Aleria.com</a
+                        >support@aleria.com</a
                       >.<br />
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td style="padding: 0px 20px 20px 20px">
-                    <div
-                      style="
-                        color: rgba(255, 255, 255, 0.4);
-                        font-size: 12px;
-                        font-weight: 400;
-                        text-transform: lowercase;
-                        line-height: 14.4px;
-                        word-wrap: break-word;
-                      "
-                    >
-                      For billing support, call our toll-free number:
-                      <a
-                        href="tel:800-5800"
-                        style="
-                          color: rgba(255, 255, 255, 0.4);
-                          text-decoration: underline;
-                        "
-                        >800-5800</a
-                      >.
                     </div>
                   </td>
                 </tr>
@@ -587,7 +549,7 @@ export const getProInvite = (email: string, link: string) => {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Welcome to Aleria</title>
+    <title>welcome to aleria</title>
   </head>
   <body
     style="
@@ -619,7 +581,7 @@ export const getProInvite = (email: string, link: string) => {
               line-height: 110%;
               text-transform: lowercase;
             "
-            >Welcome to</span
+            >welcome to</span
           >
           <span
             style="
@@ -632,7 +594,7 @@ export const getProInvite = (email: string, link: string) => {
               line-height: 110%;
               text-transform: lowercase;
             "
-            >Aleria</span
+            >aleria</span
           >
         </td>
       </tr>
@@ -649,7 +611,7 @@ export const getProInvite = (email: string, link: string) => {
               line-height: 160%; /* 22.4px */
               text-transform: lowercase;
             "
-            >Aleria is ai-powered operating system for business <br />
+            >aleria is ai operating system for business, <br />
             designed to solve complex business tasks</span
           >
         </td>
@@ -690,7 +652,7 @@ export const getProInvite = (email: string, link: string) => {
                     word-wrap: break-word;
                     text-decoration: none;
                   "
-                  >Dear ${email},</span
+                  >dear ${email},</span
                 >
               </td>
             </tr>
@@ -705,8 +667,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 22.4px;
                     word-wrap: break-word;
                   "
-                  >Welcome to Aleria! We are glad to have you on board.</span
-                >
+                  >welcome to aleria! we are glad to have you on board.</span>
                 <br />
                 <span
                   style="
@@ -717,7 +678,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 22.4px;
                     word-wrap: break-word;
                   "
-                  >Aleria simplifies your work by processing data, performing
+                  >aleria simplifies your work by processing data, performing
                   actions on your behalf, and enhancing collaboration.</span
                 >
               </td>
@@ -733,7 +694,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 21px;
                     word-wrap: break-word;
                   "
-                  >Let’s get you started with Aleria</span
+                  >let’s get you started with aleria</span
                 >
               </td>
             </tr>
@@ -761,7 +722,7 @@ export const getProInvite = (email: string, link: string) => {
                       word-wrap: break-word;
                     "
                   >
-                    Complete Onboarding
+                  complete onboarding →
                   </a>
                 </div>
               </td>
@@ -777,8 +738,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 38.4px;
                     word-wrap: break-word;
                   "
-                  >Aleria pro </span
-                >
+                  >aleria pro</span>
                 <span
                   style="
                     color: white;
@@ -788,7 +748,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 38.4px;
                     word-wrap: break-word;
                   "
-                  >Key Features</span
+                  > key features</span
                 >
               </td>
             </tr>
@@ -803,7 +763,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 30px;
                     word-wrap: break-word;
                   "
-                  >Work with files and URLs up to</span
+                  >work with files and external links up to</span
                 >
                 <span
                   style="
@@ -814,7 +774,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 30px;
                     word-wrap: break-word;
                   "
-                  >50GB/user</span
+                  >25 Gb</span
                 >
                 <br />
                 <span
@@ -826,7 +786,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 30px;
                     word-wrap: break-word;
                   "
-                  >ONLINE</span
+                  >online</span
                 >
                 <span
                   style="
@@ -837,7 +797,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 30px;
                     word-wrap: break-word;
                   "
-                  >SEARCH</span
+                  >search</span
                 >
                 <br />
                 <span
@@ -849,7 +809,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 30px;
                     word-wrap: break-word;
                   "
-                  >Complex math</span
+                  >complex math</span
                 >
                 <span
                   style="
@@ -860,7 +820,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 30px;
                     word-wrap: break-word;
                   "
-                  >with Wolfram integration</span
+                  >with wolfram action</span
                 >
                 <br />
                 <span
@@ -872,7 +832,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 30px;
                     word-wrap: break-word;
                   "
-                  >Image generation</span
+                  >image generation</span
                 >
                 <br />
                 <span
@@ -884,7 +844,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 30px;
                     word-wrap: break-word;
                   "
-                  >unlimited messages</span
+                  >40 messages per 1 hour</span
                 >
                 <br />
                 <span
@@ -919,18 +879,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 30px;
                     word-wrap: break-word;
                   "
-                  >rich grid</span
-                >
-                <span
-                  style="
-                    color: rgba(255, 255, 255, 0.61);
-                    font-size: 14px;
-                    font-weight: 700;
-                    text-transform: lowercase;
-                    line-height: 30px;
-                    word-wrap: break-word;
-                  "
-                  >— charting and export options</span
+                  >rich grid tables and charts</span
                 >
               </td>
             </tr>
@@ -945,7 +894,7 @@ export const getProInvite = (email: string, link: string) => {
                     line-height: 38.4px;
                     word-wrap: break-word;
                   "
-                  >What you can expect from Aleria AI</span
+                  >what you can expect from aleria ai</span
                 >
               </td>
             </tr>
@@ -990,7 +939,7 @@ export const getProInvite = (email: string, link: string) => {
                                 margin-top: 5px;
                               "
                             >
-                              Efficient with data
+                            efficient with data
                             </div>
                           </td>
                         </tr>
@@ -1027,7 +976,7 @@ export const getProInvite = (email: string, link: string) => {
                                 margin-top: 5px;
                               "
                             >
-                              Collaborative in real-time
+                            invite and collaborate
                             </div>
                           </td>
                         </tr>
@@ -1079,7 +1028,7 @@ export const getProInvite = (email: string, link: string) => {
                                     margin-top: 5px;
                                   "
                                 >
-                                  Secure by design
+                                  secure by design
                                 </div>
                               </td>
                             </tr>
@@ -1112,7 +1061,7 @@ export const getProInvite = (email: string, link: string) => {
                                     margin-top: 5px;
                                   "
                                 >
-                                  Automated workspaces
+                                  automated workspaces
                                 </div>
                               </td>
                             </tr>
@@ -1127,19 +1076,6 @@ export const getProInvite = (email: string, link: string) => {
                     <div
                       style="
                         color: rgba(255, 255, 255, 0.4);
-                        font-size: 12px;
-                        font-weight: 400;
-                        text-transform: lowercase;
-                        line-height: 14.4px;
-                        word-wrap: break-word;
-                      "
-                    >
-                      Thank you for choosing e&! Your journey towards smarter,
-                      more efficient operations begins now.
-                    </div>
-                    <div
-                      style="
-                        color: rgba(255, 255, 255, 0.4);
                         font-size: 11px;
                         font-weight: 400;
                         text-transform: lowercase;
@@ -1148,39 +1084,15 @@ export const getProInvite = (email: string, link: string) => {
                         padding: 10px 0px;
                       "
                     >
-                      For technical support, please contact us at
+                      for technical support, please contact us at
                       <a
                         href="mailto:support@Aleria.com"
                         style="
                           color: rgba(255, 255, 255, 0.4);
                           text-decoration: underline;
                         "
-                        >support@Aleria.com</a
+                        >support@aleria.com</a
                       >.<br />
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td style="padding: 0px 20px 20px 20px">
-                    <div
-                      style="
-                        color: rgba(255, 255, 255, 0.4);
-                        font-size: 12px;
-                        font-weight: 400;
-                        text-transform: lowercase;
-                        line-height: 14.4px;
-                        word-wrap: break-word;
-                      "
-                    >
-                      For billing support, call our toll-free number:
-                      <a
-                        href="tel:800-5800"
-                        style="
-                          color: rgba(255, 255, 255, 0.4);
-                          text-decoration: underline;
-                        "
-                        >800-5800</a
-                      >.
                     </div>
                   </td>
                 </tr>

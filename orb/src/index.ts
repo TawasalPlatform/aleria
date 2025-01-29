@@ -1,3 +1,4 @@
+import { createRTC } from "@/rtc";
 import {
   concatInt16Arrays,
   getContentWithoutFunctionCall,
@@ -5,21 +6,14 @@ import {
 } from "@/utils";
 import { createVadSession, getChunkHandler } from "@/vad";
 import { getTextFromVoice, getVoice, messageSend } from "@/voice";
+import { connect } from "@/ws";
 import { serve } from "@hono/node-server";
-import {
-  RTCPeerConnection,
-  RTCSessionDescription,
-  nonstandard,
-} from "@roamhq/wrtc";
 import fs from "fs";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import path from "path";
-import { Socket, io } from "socket.io-client";
 import { EventEmitter } from "stream";
-
-const selfIP = process.env.ORB_PUBLIC_IP || "127.0.0.1";
 
 console.log({
   STT_URL: process.env.STT_URL,
@@ -28,13 +22,6 @@ console.log({
   COMPLETION_URL: process.env.COMPLETION_URL,
   ORB_PUBLIC_IP: process.env.ORB_PUBLIC_IP,
 });
-
-function onConnect(name: string, socket: Socket) {
-  console.log(name, "WS connected", socket.io.engine.transport.name);
-  socket.io.engine.on("upgrade", (transport) => {
-    console.log(name, "WS connected", transport.name);
-  });
-}
 
 const app = new Hono();
 
@@ -65,283 +52,166 @@ app.post("/connect", async (c) => {
       `${process.env.COMPLETION_URL}/auth/validate/${token}`,
     );
     if (!validatonRes.ok) return c.json({ error: "token invalid" }, 403);
-    const validation = await validatonRes.json();
-    const USER_ID = validation.user.id;
 
     const chunkHandler = getChunkHandler(vad);
 
-    const ttsWs = io(process.env.TTS_URL, {
-      transports: ["websocket"],
-    });
-    ttsWs.on("connect", () => onConnect(USER_ID + " ttsWs", ttsWs));
-    ttsWs.on("connect_error", (err) => {
-      console.log(USER_ID, "ttsWs err", err);
-    });
-
-    const multilangTtsWs = io(process.env.MULTILANG_TTS_URL, {
-      transports: ["websocket"],
-    });
-    multilangTtsWs.on("connect", () =>
-      onConnect(USER_ID + " multilangTtsWs", multilangTtsWs),
+    const ttsWS = connect(process.env.TTS_URL!, "TTS");
+    const multilangWS = connect(process.env.MULTILANG_TTS_URL!, "MULTILANG");
+    const completionWS = connect(
+      process.env.COMPLETION_URL!,
+      "COMPLETION",
+      token,
     );
-    multilangTtsWs.on("connect_error", (err) => {
-      console.log(USER_ID, "multilangTtsWs err", err);
-    });
 
-    const completionWs = io(process.env.COMPLETION_URL, {
-      transports: ["websocket", "polling"],
-      extraHeaders: { Authorization: `Bearer ${token}` },
-      tryAllTransports: true,
-    });
-    completionWs.on("connect", () =>
-      onConnect(USER_ID + " completion", completionWs),
-    );
-    completionWs.on("connect_error", (err) => {
-      console.log(USER_ID, "completionWs err", err);
-    });
+    const sentenceRegex = /[^.!?]*[.!?]/g;
+    const state = {
+      locked: false,
+      inputBuffer: [] as Int16Array[],
+      outputBuffer: [] as Buffer[],
+      accumulator: "",
+      currentTextChunkCounter: 0,
+      nextChunkIdToPlay: 0,
+      isUserSpeaking: false,
+    };
 
-    const emitter = new EventEmitter();
-    let accumulator = "";
-    let userIsSpeaking = false;
-    completionWs.on("message_stream-chunk", (payload) => {
-      if (userIsSpeaking) return;
-      if (USER_ID !== payload.userId) return;
+    completionWS.on("message_stream-chunk", (payload) => {
+      if (state.isUserSpeaking) return;
 
       const chunk = payload.token;
-      const sentenceRegex = /[^.!?]*[.!?]/g;
-
-      accumulator += chunk;
-      const sentences = accumulator.match(sentenceRegex);
+      state.accumulator += chunk;
+      const sentences = state.accumulator.match(sentenceRegex);
       if (sentences) {
         for (const sentence of sentences) {
           if (sentence.length <= 8) {
-            // const paddedSentence = ` \n\n\n\n\n${sentence}\n\n\n\n\n`;
-            // sendSentenceToProcessing(paddedSentence);
+            // TODO
           } else if (sentence.length >= 135) {
             const splittedSentence = splitTextIntoChunks(
               getContentWithoutFunctionCall(sentence),
             );
-            console.log("splittedSentence", splittedSentence);
+            console.log({ splittedSentence });
             for (const chunk of splittedSentence) {
               getVoice(
-                USER_ID,
+                state.currentTextChunkCounter++,
                 chunk,
-                payload.voiceLang === "multilang" ? multilangTtsWs : ttsWs,
+                payload.voiceLang === "multilang" ? multilangWS : ttsWS,
                 payload.voiceType,
               );
             }
           } else {
             console.log("sentence", sentence);
             getVoice(
-              USER_ID,
+              state.currentTextChunkCounter++,
               getContentWithoutFunctionCall(sentence),
-              payload.voiceLang === "multilang" ? multilangTtsWs : ttsWs,
+              payload.voiceLang === "multilang" ? multilangWS : ttsWS,
               payload.voiceType,
             );
           }
-          accumulator = accumulator.replace(sentence, "");
+          state.accumulator = state.accumulator.replace(sentence, "");
         }
       }
     });
 
-    completionWs.on("message_stream-finish", (p) => {
-      console.log(USER_ID, "message finished", p.content);
+    completionWS.on("message_stream-finish", ({ content }) => {
+      console.log("message_stream-finish", content);
     });
 
-    function interrupt() {
-      console.log(USER_ID, "interrupting completion");
-      completionWs.emit("stop_stream");
-      accumulator = "";
-      userIsSpeaking = true;
-      emitter.emit("user-speaking-start");
-    }
-
+    const emitter = new EventEmitter();
     const { sdp } = await c.req.json();
-    const remoteDesc = new RTCSessionDescription(sdp);
+    const { pc, dataChannelSend } = await createRTC(
+      sdp,
+      state as any,
+      emitter,
+      async (data) => {
+        state.inputBuffer.push(data.samples);
 
-    const pc = new RTCPeerConnection({
-      iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-    });
-    const datachannel = pc.createDataChannel("data", {
-      id: 0,
-      negotiated: true,
-      ordered: true,
-      maxRetransmits: 3,
-    });
-    const datachannelSend = (data: string) => {
-      try {
-        datachannel.send(data);
-      } catch (e) {
-        console.error(USER_ID, "datachannel.send", data, e);
-      }
-    };
+        if (state.locked || state.inputBuffer.length < 3) return;
+        state.locked = true;
 
-    pc.onconnectionstatechange = (event) => {
-      console.log(USER_ID, "onconnectionstatechange", pc.connectionState);
-      if (["disconnected", "failed"].includes(pc.connectionState)) {
-        pc.close();
-        completionWs.close();
-        ttsWs.close();
-        multilangTtsWs.close();
-        vad.release();
-      }
-    };
+        await chunkHandler(
+          { ...data, samples: concatInt16Arrays(state.inputBuffer) },
+          {
+            onSpeechStarted: () => {
+              state.accumulator = "";
+              state.isUserSpeaking = true;
 
-    const icePromise = new Promise<void>((resolve) => {
-      let ackTCP = false;
-      let ackUDP = false;
-      pc.onicecandidate = ({ candidate }) => {
-        // console.log({ candidate });
-        if (!candidate) {
-          resolve();
-          return;
-        }
+              completionWS.emit("stop_stream");
+              emitter.emit("user-speaking-start");
 
-        if (candidate.address === selfIP) {
-          if (candidate.protocol === "udp") ackUDP = true;
-          if (candidate.protocol === "tcp") ackTCP = true;
-        }
-        if (ackTCP && ackUDP) resolve();
-      };
-    });
+              pendingChunks.length = 0;
+              state.nextChunkIdToPlay = state.currentTextChunkCounter;
 
-    pc.ontrack = (event) => {
-      const sink = new nonstandard.RTCAudioSink(event.track);
-
-      let locked = false;
-      let accumulated: Int16Array[] = [];
-      sink.ondata = (data: nonstandard.RTCAudioData) => {
-        accumulated.push(data.samples);
-        if (accumulated.length >= 3 && !locked) {
-          locked = true;
-          chunkHandler(
-            { ...data, samples: concatInt16Arrays(accumulated) },
-            {
-              onSpeechStarted: () => {
-                interrupt();
-              },
-              onSpeechEnded: async (audioBuffer) => {
-                userIsSpeaking = false;
-                emitter.emit("user-speaking-end");
-                const transcript = await getTextFromVoice(USER_ID, audioBuffer);
-                if (transcript) messageSend(USER_ID, transcript, completionWs);
-              },
+              console.log("interrupting completion");
             },
-          ).finally(() => {
-            locked = false;
-          });
-          accumulated = [];
-        }
-      };
+            onSpeechEnded: async (audioBuffer) => {
+              state.isUserSpeaking = false;
+              emitter.emit("user-speaking-end");
 
-      const source = new nonstandard.RTCAudioSource();
-      const track = source.createTrack();
-      pc.addTrack(track, ...event.streams);
+              const transcript = await getTextFromVoice(audioBuffer);
+              if (transcript) messageSend(transcript, completionWS);
 
-      let playQueue: { buffer: Buffer; byteLength: number }[] = [];
-      let playing = false;
+              console.log({
+                currentTextChunkCounter: state.currentTextChunkCounter,
+              });
+            },
+          },
+        );
 
-      ttsWs.on(`audio:${USER_ID}`, async (data) => {
-        if (userIsSpeaking) {
-          console.log(USER_ID, "userIsSpeaking, skipping audio response");
-          return;
-        }
-        playQueue.push(data);
-        console.log(USER_ID, `added to queue ${playQueue.length}`);
-        await startPlaying();
-      });
-      multilangTtsWs.on(`audio:${USER_ID}`, async (data) => {
-        if (userIsSpeaking) {
-          console.log(USER_ID, "userIsSpeaking, skipping audio response");
-          return;
-        }
-        playQueue.push(data);
-        console.log(USER_ID, `added to queue ${playQueue.length}`);
-        await startPlaying();
-      });
-      async function startPlaying() {
-        if (playing) {
-          return;
-        }
+        state.inputBuffer = [];
+        state.locked = false;
+      },
+      () => {
+        completionWS.close();
+        ttsWS.close();
+        multilangWS.close();
+        vad.release();
+      },
+    );
 
-        playing = true;
-        emitter.emit("aleria-speaking-start");
+    const pendingChunks: { id: number; buffer: Buffer }[] = [];
+    const handleTTSChunk = (msgId: string, data: any) => {
+      if (state.isUserSpeaking) {
+        console.log("userIsSpeaking, skipping TTS chunk");
+        return;
+      }
 
-        let playingIndex = 0;
-        while (playQueue.length) {
-          playingIndex++;
+      const [, idStr] = msgId.split(":");
+      const id = Number(idStr);
 
-          const audio = playQueue.shift()!;
+      if (id < state.nextChunkIdToPlay) {
+        console.log("LATE CHUNK", id, "AFTER INTERRUPT");
+        return;
+      }
 
-          console.log(
-            USER_ID,
-            `sending audio to track ${audio.byteLength} bytes. item ${playingIndex}, ${playQueue.length} in a queue`,
-          );
-          const floats = new Float32Array(audio.buffer);
-          const ints = new Int16Array(floats.length);
-          for (let i = 0; i < floats.length; i++) {
-            ints[i] = Math.floor((floats[i] * 32768) / 2);
-          }
+      pendingChunks.push({ id, buffer: data.buffer });
+      pendingChunks.sort((a, b) => a.id - b.id);
 
-          const SAMPLE_RATE = 24000;
-          const FRAME_SIZE = SAMPLE_RATE / 100;
-          for (let idx = 0; idx < ints.length; idx += FRAME_SIZE) {
-            let slice = ints.slice(idx, idx + FRAME_SIZE);
-
-            if (slice.length !== FRAME_SIZE) {
-              slice = new Int16Array(
-                [...slice, ...new Int16Array(FRAME_SIZE - slice.length)].fill(
-                  0,
-                ),
-              );
-            }
-
-            source.onData({
-              samples: slice,
-              sampleRate: SAMPLE_RATE,
-            });
-
-            await new Promise((resolve) => setTimeout(resolve, 10));
-            if (userIsSpeaking) {
-              console.log(USER_ID, "user is speaking, interrupting");
-              playQueue = [];
-              break;
-            }
-          }
-        }
-        playing = false;
-        emitter.emit("aleria-speaking-end");
+      while (
+        pendingChunks.length &&
+        pendingChunks[0].id === state.nextChunkIdToPlay
+      ) {
+        const nextChunk = pendingChunks.shift()!;
+        state.outputBuffer.push(nextChunk.buffer);
+        state.nextChunkIdToPlay++;
       }
     };
 
-    datachannel.onopen = (event) => {
-      console.log(USER_ID, "datachannel opened", event);
-    };
-    datachannel.onclose = (event) => {
-      console.log(USER_ID, "datachannel closed", event);
-    };
-    datachannel.onmessage = (event) => {
-      console.log(USER_ID, "datachannel message", event);
-    };
-    datachannel.onerror = (event) => {
-      console.error(USER_ID, "datachannel error", event);
-    };
+    ttsWS.onAny((msgId, data) => {
+      handleTTSChunk(msgId, data);
+    });
+    multilangWS.onAny((msgId, data) => {
+      handleTTSChunk(msgId, data);
+    });
+
     emitter.on("aleria-speaking-start", () =>
-      datachannelSend("aleria-speaking-start"),
+      dataChannelSend("aleria-speaking-start"),
     );
     emitter.on("aleria-speaking-end", () =>
-      datachannelSend("aleria-speaking-end"),
+      dataChannelSend("aleria-speaking-end"),
     );
     emitter.on("user-speaking-start", () =>
-      datachannelSend("user-speaking-start"),
+      dataChannelSend("user-speaking-start"),
     );
-    emitter.on("user-speaking-end", () => datachannelSend("user-speaking-end"));
-
-    await pc.setRemoteDescription(remoteDesc);
-    const answer = await pc.createAnswer();
-    await pc.setLocalDescription(answer);
-
-    await icePromise;
+    emitter.on("user-speaking-end", () => dataChannelSend("user-speaking-end"));
 
     return c.json({ sdp: pc.localDescription });
   } catch (e) {

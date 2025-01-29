@@ -71,12 +71,12 @@ function ChatList({
                 {key === "pinned" ? (
                   <>
                     <Star stroke="#eab308" size={20} />
-                    <Text className="text-lg font-semibold text-yellow-500">
+                    <Text className="text-xl font-semibold text-yellow-500">
                       {t.pinned}
                     </Text>
                   </>
                 ) : (
-                  <Text className="text-muted-foreground text-lg font-semibold">
+                  <Text className="text-muted-foreground text-xl font-semibold">
                     {key}
                   </Text>
                 )}
@@ -123,7 +123,7 @@ function ChatList({
                     content={
                       <Link
                         href={`/notes/${chat.id}`}
-                        className="text-foreground mt-[2] line-clamp-1 flex-1 text-ellipsis text-left text-lg"
+                        className="text-foreground mt-[2] line-clamp-1 flex-1 text-ellipsis text-left text-xl"
                       >
                         {chat.name}
                       </Link>

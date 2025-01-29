@@ -157,7 +157,7 @@ function File({
                     defaultValue={doc.kind === "file" ? withoutExt! : doc?.name}
                     onChangeText={(text) => setName(text)}
                     autoFocus
-                    className="bg-muted/50 flex-1 rounded-md border-0 border-transparent px-0 text-lg leading-[1] ring-0 focus:border-transparent focus:ring-0"
+                    className="bg-muted/50 flex-1 rounded-md border-0 border-transparent px-0 text-xl leading-[1] ring-0 focus:border-transparent focus:ring-0"
                   />
                   <Button
                     size="icon"
@@ -172,7 +172,7 @@ function File({
                 <View className="flex h-12 w-full flex-row justify-between px-1 pt-[2]">
                   <View className="flex-row items-center gap-2">
                     <Icon kind={doc.kind} runId={doc.runId} />
-                    <Text className="text-foreground text-lg">
+                    <Text className="text-foreground text-xl">
                       {reducedName}
                     </Text>
                   </View>
@@ -366,7 +366,7 @@ function Folder({
                         defaultValue={doc.name!}
                         onChangeText={(text) => setName(text)}
                         autoFocus
-                        className="bg-muted/50 flex-1 rounded-md border-0 border-transparent px-0 text-lg leading-[1] ring-0 focus:border-transparent focus:ring-0"
+                        className="bg-muted/50 flex-1 rounded-md border-0 border-transparent px-0 text-xl leading-[1] ring-0 focus:border-transparent focus:ring-0"
                       />
                       <Button size="icon" variant="ghost" onPress={updateName}>
                         <Check size={18} stroke="#9999A1" />
@@ -379,7 +379,7 @@ function Folder({
                         <Link
                           href={`/dataroom/${doc.id}` as Href<string | object>}
                         >
-                          <Text className="text-foreground text-lg">
+                          <Text className="text-foreground text-xl">
                             {reducedName}
                           </Text>
                         </Link>

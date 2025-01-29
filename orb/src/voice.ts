@@ -24,26 +24,26 @@ const getTranscript = async (buffer: Buffer, context?: string) => {
   }
 };
 
-export async function getTextFromVoice(userId: string, buffer: Buffer) {
+export async function getTextFromVoice(buffer: Buffer) {
   try {
     const res = await getTranscript(buffer);
     if (res) {
-      console.log(userId, "transcript result", res);
+      console.log("transcript result", res);
       return res.result as string;
     } else {
       throw new Error(res);
     }
   } catch (err: any) {
-    console.error(userId, "failed to get transcription", err);
+    console.error("failed to get transcription", err);
   }
 }
 
-export function messageSend(userId: string, content: string, ws: Socket) {
+export function messageSend(content: string, ws: Socket) {
   if (!content) {
-    console.error(userId, "message_send halted, content empty");
+    console.error("message_send halted, content empty");
     return;
   }
-  console.log(userId, "message_send:", content);
+  console.log("message_send:", content);
   ws.emit("message_send", {
     chatId: null,
     model: "aleria_voice",
@@ -53,20 +53,20 @@ export function messageSend(userId: string, content: string, ws: Socket) {
 }
 
 export function getVoice(
-  userId: string,
+  msgId: number,
   text: string,
   ws: Socket,
   voice: string,
 ) {
-  console.log(userId, `getVoice: `, text);
+  console.log("getVoice:", text);
   if (!text) {
-    console.error(userId, "empty getVoice text!");
+    console.error("empty getVoice text");
     return;
   }
   ws.emit(
     "audio_long",
     JSON.stringify({
-      msgid: userId,
+      msgid: String(msgId),
       text,
       voice: voice || "female-01",
     }),

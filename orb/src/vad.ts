@@ -65,65 +65,70 @@ export function getChunkHandler(vad: InferenceSession): (
         sr: new Tensor("int64", [16000n]),
       };
 
-      const out = await vad.run(inputs);
+      let out;
+      try {
+        out = await vad.run(inputs);
+      } catch (e) {
+        console.error("vad.run", e);
+        continue;
+      }
+      if (!out) continue;
 
-      if (out) {
-        //@ts-ignore
-        _state = out["stateN"];
+      //@ts-ignore
+      _state = out["stateN"];
 
-        const [speechProb] = out["output"]?.data as unknown as [number];
-        const isSpeech = speechProb >= config.positiveSpeechThreshold;
+      const [speechProb] = out["output"]?.data as unknown as [number];
+      const isSpeech = speechProb >= config.positiveSpeechThreshold;
 
-        speechBuffer.push({
-          frame,
-          isSpeech,
-        });
+      speechBuffer.push({
+        frame,
+        isSpeech,
+      });
 
-        if (isSpeech) {
-          counters.speechFrame += 1;
-          counters.redemption = 0; // Reset redemption counter when speech is detected
-        }
+      if (isSpeech) {
+        counters.speechFrame += 1;
+        counters.redemption = 0; // Reset redemption counter when speech is detected
+      }
 
-        if (counters.speechFrame === config.minSpeechFrameCount) {
-          console.log("SPEECH DETECTED");
-          callbacks.onSpeechStarted();
-        }
+      if (counters.speechFrame === config.minSpeechFrameCount) {
+        console.log("SPEECH DETECTED");
+        callbacks.onSpeechStarted();
+      }
 
-        if (
-          speechProb < config.negativeSpeechThreshold &&
-          counters.speechFrame > 0
-        ) {
-          counters.redemption += 1;
+      if (
+        speechProb < config.negativeSpeechThreshold &&
+        counters.speechFrame > 0
+      ) {
+        counters.redemption += 1;
 
-          if (counters.redemption >= config.redemptionFrames) {
-            counters.redemption = 0;
-            counters.speechFrame = 0;
+        if (counters.redemption >= config.redemptionFrames) {
+          counters.redemption = 0;
+          counters.speechFrame = 0;
 
-            const speechFrameCount = speechBuffer.reduce((acc, item) => {
-              return acc + (item.isSpeech ? 1 : 0);
-            }, 0);
-            if (speechFrameCount >= config.minSpeechFrameCount) {
-              console.log("SPEECH ENDED");
+          const speechFrameCount = speechBuffer.reduce((acc, item) => {
+            return acc + (item.isSpeech ? 1 : 0);
+          }, 0);
+          if (speechFrameCount >= config.minSpeechFrameCount) {
+            console.log("SPEECH ENDED");
 
-              const merged = concatFloat32Arrays(
-                speechBuffer.map((elem) => elem.frame),
-              );
-              // @ts-ignore
-              const buff = wav.encode([merged], {
-                sampleRate: resampler.options.targetSampleRate,
-              });
-              callbacks.onSpeechEnded(buff);
-            } else {
-              console.log("VAD MISFIRE");
-            }
-            speechBuffer = [];
+            const merged = concatFloat32Arrays(
+              speechBuffer.map((elem) => elem.frame),
+            );
+            // @ts-ignore
+            const buff = wav.encode([merged], {
+              sampleRate: resampler.options.targetSampleRate,
+            });
+            callbacks.onSpeechEnded(buff);
+          } else {
+            console.log("VAD MISFIRE");
           }
+          speechBuffer = [];
         }
+      }
 
-        if (counters.speechFrame === 0) {
-          while (speechBuffer.length > config.preSpeechPadFrames) {
-            speechBuffer.shift();
-          }
+      if (counters.speechFrame === 0) {
+        while (speechBuffer.length > config.preSpeechPadFrames) {
+          speechBuffer.shift();
         }
       }
     }

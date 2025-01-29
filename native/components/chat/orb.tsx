@@ -2,6 +2,7 @@ import { urls } from "@/lib/env";
 import { getSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { Audio } from "expo-av";
+import * as Haptics from "expo-haptics";
 import React, {
   PropsWithChildren,
   useCallback,
@@ -33,6 +34,7 @@ export function OrbProvider({ children }: PropsWithChildren) {
   const session = getSession();
 
   const connect = useCallback(async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     InCallManager.start();
     InCallManager?.setForceSpeakerphoneOn(true);
 
@@ -71,9 +73,11 @@ export function OrbProvider({ children }: PropsWithChildren) {
       let datachannel = pc.createDataChannel("my_channel");
 
       datachannel.addEventListener("open", (event) => {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         setIsConnected(true);
       });
       datachannel.addEventListener("close", (event) => {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         setIsConnected(false);
       });
       datachannel.addEventListener("closing", (event) => {
@@ -119,6 +123,7 @@ export function OrbProvider({ children }: PropsWithChildren) {
   }, [permissionResponse, requestPermission, session]);
 
   const disconnect = useCallback(async () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     if (peerConnection) {
       peerConnection.getSenders().forEach((sender) => sender.track?.stop());
       peerConnection.close();

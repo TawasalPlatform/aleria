@@ -1,7 +1,6 @@
-import { ChevronRight, Image as ImageIcon, X } from "@/lib/icons";
-import { useSettings } from "@/lib/settings-provider";
 import { useTranslations } from "@/lib/i18n/provider";
 import { ChevronForward, Image as ImageIcon, X } from "@/lib/icons";
+import { useSettings } from "@/lib/settings-provider";
 import { cn } from "@/lib/utils";
 import { useSocket } from "@/socket/client";
 import { useHeaderHeight } from "@react-navigation/elements";

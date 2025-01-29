@@ -1,4 +1,12 @@
 import { Text } from "@/components/ui/text";
+import { Platform } from "react-native";
+
+const style = {
+  fontFamily: Platform.select({
+    android: "Cinzel_400Regular",
+    ios: "Cinzel-Regular",
+  }),
+};
 
 export function summary({
   content,
@@ -41,7 +49,10 @@ export function summary({
   // }
 
   return (
-    <Text className="text-muted-foreground dark:text-muted-foreground/50 font-cinzel mx-auto mb-4 min-w-full text-balance px-2 text-center text-xl">
+    <Text
+      className="text-muted-foreground font-cinzel mb-4 min-w-full text-balance text-xl"
+      style={style}
+    >
       {content.content}
     </Text>
   );

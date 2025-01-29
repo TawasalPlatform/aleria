@@ -1,12 +1,12 @@
 // import "@aleria/web/app/globals.css"; // fix it, need to use it
 import "@/app/globals.css";
 import SpeechToTextProvider from "@/components/voice";
-
 import { NAV_THEME } from "@/constants/Colors";
 import { UserSettingsProvider } from "@/lib/settings-provider";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { Theme, ThemeProvider } from "@react-navigation/native";
 import { PortalHost } from "@rn-primitives/portal";
+import { useFonts } from "expo-font";
 import { Slot } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as React from "react";
@@ -26,6 +26,10 @@ const DARK_THEME: Theme = {
 };
 
 export default function Root() {
+  useFonts({
+    Cinzel: require("../assets/fonts/Cinzel_400Regular.ttf"),
+  });
+
   const { isDarkColorScheme } = useColorScheme();
 
   return (
