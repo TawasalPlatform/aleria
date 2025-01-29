@@ -9,14 +9,20 @@ export const setLanguageSettings = async (
   settings: LanguageSettings | null,
 ) => {
   if (settings) {
-    return SecureStore.setItemAsync("language", JSON.stringify(settings));
+    return SecureStore.setItemAsync("language", JSON.stringify(settings), {
+      keychainAccessible: SecureStore.ALWAYS,
+    });
   } else {
-    return SecureStore.deleteItemAsync("language");
+    return SecureStore.deleteItemAsync("language", {
+      keychainAccessible: SecureStore.ALWAYS,
+    });
   }
 };
 
 export const getLanguageSettings = (): LanguageSettings | null => {
-  const value = SecureStore.getItem("language");
+  const value = SecureStore.getItem("language", {
+    keychainAccessible: SecureStore.ALWAYS,
+  });
   return value && JSON.parse(value);
 };
 

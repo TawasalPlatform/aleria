@@ -4,12 +4,18 @@ import DeviceInfo from "react-native-device-info";
 type Env = "prod" | "stage";
 
 export const getEnvironment = (): Env => {
-  return (SecureStore.getItem("env") as Env) || "prod";
+  return (
+    (SecureStore.getItem("env", {
+      keychainAccessible: SecureStore.ALWAYS,
+    }) as Env) || "prod"
+  );
 };
 
 export const toggleEnvironment = () => {
   const target = getEnvironment() === "prod" ? "stage" : "prod";
-  SecureStore.setItem("env", target);
+  SecureStore.setItem("env", target, {
+    keychainAccessible: SecureStore.ALWAYS,
+  });
   console.log(`Changing environment to ${target}`);
   return target;
 };
