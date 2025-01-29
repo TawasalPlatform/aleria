@@ -1,6 +1,7 @@
 import {
   db,
   getAvailableSlots,
+  getSubByOwner,
   getTeamBySub,
   getUserByEmail,
   getUserRoles,
@@ -70,6 +71,8 @@ export const auth = new Hono()
       return c.json({ message: "unauthorized" }, 401);
     }
 
+    const subscription = await getSubByOwner(user.email);
+
     const roles = await getUserRoles(user.id);
 
     if (roles.length === 0) {
@@ -85,7 +88,6 @@ export const auth = new Hono()
     const ipAddress = ip || c.var.bindings.incoming.socket.remoteAddress;
 
     const session = await createSession(token, user.id, userAgent, ipAddress);
-
     setCookie(c, "session", token);
 
     return c.json(
@@ -94,6 +96,7 @@ export const auth = new Hono()
         token,
         expiresAt: session.expiresAt,
         roles: roles.map(({ role }) => role),
+        subscriptionId: subscription?.id,
       },
       200,
     );

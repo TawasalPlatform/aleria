@@ -53,11 +53,14 @@ export async function signIn(
       });
 
       if (res.status === 200) {
-        const { token, expiresAt, roles } = await res.json();
+        const { token, expiresAt, roles, subscriptionId } = await res.json();
         setSessionTokenCookie(token, parseISO(expiresAt));
 
         if (roles.length < 1) {
           redirectTo = "/auth/waitlist";
+        }
+        if (roles.length < 1 && subscriptionId) {
+          redirectTo = `/onboarding/welcome/${subscriptionId}`;
         }
       } else {
         const { message } = await res.json();
