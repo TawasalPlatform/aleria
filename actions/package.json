@@ -21,7 +21,7 @@
     "@clickhouse/client": "^1.6.0",
     "@hono/node-server": "^1.13.2",
     "date-fns": "^4.1.0",
-    "hono": "^4.4.3",
+    "hono": "^4.6.16",
     "nanoid": "^5.0.7",
     "node-sql-parser": "^5.3.2",
     "playwright-chromium": "^1.45.1",

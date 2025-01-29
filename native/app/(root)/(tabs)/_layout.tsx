@@ -29,10 +29,16 @@ export default function TabLayout() {
       <Tabs.Screen
         name="workspaces/index"
         options={{
-          title: t.workspaces,
+          title: "workspaces",
           tabBarIcon: ({ color }) => (
             <GalleryHorizontalEnd size={18} stroke={color} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="templates/index"
+        options={{
+          tabBarButton: () => null,
         }}
       />
 

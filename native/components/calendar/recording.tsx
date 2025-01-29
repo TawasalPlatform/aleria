@@ -115,7 +115,7 @@ export default function Recording({
   const [recordingTime, setRecordingTime] = useState(0);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: ReturnType<typeof setInterval>;
     if (isRecording && !isPaused) {
       interval = setInterval(() => {
         setRecordingTime((prev) => prev + 1);

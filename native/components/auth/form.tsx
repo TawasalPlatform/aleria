@@ -4,9 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { isDev, toggleEnvironment, urls } from "@/lib/env";
 import TextLogo from "@/lib/icons/TextLogo";
+import { Link } from "expo-router";
 import { useState } from "react";
 import { Alert, Pressable, TouchableOpacity, View } from "react-native";
-import { Link, router } from "expo-router";
 
 // @ts-ignore
 import Logo from "@/assets/images/aleria.svg";

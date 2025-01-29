@@ -6,12 +6,16 @@ export default function useStoredState<T extends string = string>(
   defaultValue: T,
 ) {
   const [value, setValue] = useState<T>(
-    (SecureStore.getItem(key) as T) || defaultValue,
+    (SecureStore.getItem(key, {
+      keychainAccessible: SecureStore.ALWAYS,
+    }) as T) || defaultValue,
   );
 
   const setStoredValue = (newValue: T) => {
     setValue(newValue);
-    SecureStore.setItem(key, newValue);
+    SecureStore.setItem(key, newValue, {
+      keychainAccessible: SecureStore.ALWAYS,
+    });
   };
 
   return [value, setStoredValue] as const;

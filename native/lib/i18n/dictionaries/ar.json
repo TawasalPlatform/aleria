@@ -27,6 +27,8 @@
   "themeSystem": "نظام",
   "calendar": "التقويم",
   "dataroom": "غرفة البيانات",
+  "completedIn": "تم الإنجاز في",
+  "templates": "القوالب",
 
   "workspaces": "مساحات العمل",
   "createWorkspace": "إنشاء مساحة عمل",

@@ -3,7 +3,7 @@ import { Step } from "@aleria/db";
 
 export async function getWorkspaces() {
   const res = await api().workspaces.$get();
-  return (await res.json()).workspaces;
+  return (await res.json()).workspaces as any;
 }
 
 export async function getWorkspace(workspaceId: string) {
@@ -19,6 +19,13 @@ export async function createWorkspace(payload: {
 }) {
   const res = await api().workspaces.create.$post({ json: payload });
   return (await res.json()).workspace;
+}
+
+export async function pinWorkspace(workspaceId: string, isPinned: boolean) {
+  await api().workspaces[":workspaceId"].pin.$post({
+    param: { workspaceId },
+    json: { isPinned },
+  });
 }
 
 export async function deleteWorkspace(workspaceId: string) {
@@ -67,6 +74,19 @@ export async function revertWorkspace(workspaceId: string) {
 export async function getStrategies() {
   const res = await api().workspaces.strategies.$get();
   return (await res.json()).strategies;
+}
+
+export async function deleteStrategy(id: string) {
+  await api().workspaces.strategies[":id"].$delete({
+    param: { id },
+  });
+}
+
+export async function pinStrategy(id: string, isPinned: boolean) {
+  await api().workspaces.strategies[":id"].pin.$post({
+    param: { id },
+    json: { isPinned },
+  });
 }
 
 export async function makeStrategy(workspaceId: string) {

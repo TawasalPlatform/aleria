@@ -97,7 +97,15 @@ function clearMessages(messages: ChatMessage[], model: Model) {
 }
 
 export async function getMessagesByChatKind(req: BaseRequest) {
-  const { chatKind, chatId, message, attachments, model, subscription, voiceLang } = req;
+  const {
+    chatKind,
+    chatId,
+    message,
+    attachments,
+    model,
+    subscription,
+    voiceLang,
+  } = req;
   const { content, role } = message;
 
   const actions = await getActionsByAppOrSub({

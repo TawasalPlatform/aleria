@@ -35,7 +35,7 @@ export default function OrbScreen() {
   }, []);
 
   return (
-    <View className="flex flex-col">
+    <View className="flex flex-1 flex-col">
       <View className="h-full">
         <FeedHeader />
         <Chat initialMessages={messages} feed />

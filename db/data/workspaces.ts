@@ -1,9 +1,20 @@
-import { count, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  getTableColumns,
+  inArray,
+  isNull,
+  or,
+  sql,
+} from "drizzle-orm";
 import {
   chats,
   db,
   generateCompletion,
   getUserById,
+  messages,
   Step,
   steps,
   usersToChats,
@@ -44,6 +55,68 @@ export const getWorkspaces = async (userId: string) => {
   }));
 };
 
+export async function getWorkspacesWithChatList(userId: string) {
+  const workspacesWithChat = await db
+    .select({
+      ...getTableColumns(workspaces),
+      isPinned: chats.isPinned,
+      userId: chats.userId,
+    })
+    .from(usersToChats)
+    .where(eq(usersToChats.userId, userId))
+    .innerJoin(workspaces, eq(workspaces.id, usersToChats.chatId))
+    .innerJoin(chats, eq(chats.id, usersToChats.chatId))
+    .orderBy(desc(workspaces.createdAt));
+
+  const chatIdsSubquery = db
+    .select({ id: chats.id })
+    .from(chats)
+    .innerJoin(workspaces, eq(workspaces.id, chats.id))
+    .where(and(eq(chats.userId, userId), eq(workspaces.status, "executing")));
+
+  const latestTimestampSubquery = db
+    .select({
+      chatId: messages.chatId,
+      maxTimestamp: sql<string>`MAX(${messages.timestamp})`.as("maxTimestamp"),
+    })
+    .from(messages)
+    .where(eq(messages.role, "assistant"))
+    .groupBy(messages.chatId)
+    .as("latest_timestamps");
+
+  const result = await db
+    .select({
+      chatId: messages.chatId,
+      content: messages.content,
+    })
+    .from(messages)
+    .innerJoin(
+      latestTimestampSubquery,
+      and(
+        eq(messages.chatId, latestTimestampSubquery.chatId),
+        eq(messages.timestamp, latestTimestampSubquery.maxTimestamp),
+      ),
+    )
+    .where(
+      and(
+        eq(messages.role, "assistant"),
+        inArray(messages.chatId, chatIdsSubquery),
+      ),
+    );
+
+  const workspaceIds = workspacesWithChat.map((w) => w.id);
+  const workspaceSteps = await db
+    .select()
+    .from(steps)
+    .where(inArray(steps.workspaceId, workspaceIds));
+
+  return workspacesWithChat.map((workspace) => ({
+    ...workspace,
+    ...result.find((r) => r.chatId === workspace.id),
+    steps: workspaceSteps.filter((step) => step.workspaceId === workspace.id),
+  }));
+}
+
 export const getStrategies = async (userId: string) => {
   return await db.query.workspaceStrategies.findMany({
     where: or(
@@ -52,6 +125,21 @@ export const getStrategies = async (userId: string) => {
     ),
   });
 };
+
+export async function pinStrategy(id: string, isPinned: boolean) {
+  await db.transaction(async (tx) => {
+    await tx
+      .update(workspaceStrategies)
+      .set({ isPinned })
+      .where(eq(workspaceStrategies.id, id));
+  });
+}
+
+export async function deleteStrategy(id: string) {
+  await db.transaction(async (tx) => {
+    await tx.delete(workspaceStrategies).where(eq(workspaceStrategies.id, id));
+  });
+}
 
 export const getWorkspace = async (id: string) => {
   return db.query.workspaces.findFirst({
@@ -154,6 +242,12 @@ export async function deleteWorkspace(id: string) {
   return db.transaction(async (tx) => {
     await tx.delete(steps).where(eq(steps.workspaceId, id));
     await tx.delete(workspaces).where(eq(workspaces.id, id));
+  });
+}
+
+export async function pinWorkspace(id: string, isPinned: boolean) {
+  await db.transaction(async (tx) => {
+    await tx.update(chats).set({ isPinned }).where(eq(chats.id, id));
   });
 }
 

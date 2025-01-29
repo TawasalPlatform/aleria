@@ -26,8 +26,8 @@ import { transformToHierarchy } from "@/lib/dataroom/utils";
 import { useTranslations } from "@/lib/i18n/provider";
 import { Database, FolderPlus } from "@/lib/icons";
 import { getSession } from "@/lib/session";
-import { useSocketOn } from "@/socket/client";
 import { useSettings } from "@/lib/settings-provider";
+import { useSocketOn } from "@/socket/client";
 import { Chat, StrippedDoc, User } from "@aleria/db";
 import { useEffect, useState } from "react";
 

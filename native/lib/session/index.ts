@@ -6,14 +6,20 @@ type Session = { token: string; user: User; roles: string[] };
 
 export const setSession = async (session: Session | null) => {
   if (session) {
-    return SecureStore.setItemAsync("session", JSON.stringify(session));
+    return SecureStore.setItemAsync("session", JSON.stringify(session), {
+      keychainAccessible: SecureStore.ALWAYS,
+    });
   } else {
-    return SecureStore.deleteItemAsync("session");
+    return SecureStore.deleteItemAsync("session", {
+      keychainAccessible: SecureStore.ALWAYS,
+    });
   }
 };
 
 export const getSession = (): Session | null => {
-  const value = SecureStore.getItem("session");
+  const value = SecureStore.getItem("session", {
+    keychainAccessible: SecureStore.ALWAYS,
+  });
   return value && JSON.parse(value);
 };
 

@@ -27,6 +27,8 @@
   "themeSystem": "system",
   "calendar": "calendar",
   "dataroom": "dataroom",
+  "completedIn": "completed in",
+  "templates": "templates",
 
   "workspaces": "workspaces",
   "createWorkspace": "create workspace",

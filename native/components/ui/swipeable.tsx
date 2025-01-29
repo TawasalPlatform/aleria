@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Check } from "@/lib/icons";
+import { cn } from "@/lib/utils";
 import React, { useRef, useState } from "react";
 import { Animated, TouchableOpacity, View } from "react-native";
 import { Swipeable } from "react-native-gesture-handler";
@@ -19,6 +20,7 @@ type SwipeableListItemProps = {
   onUpdate?: (id: string, value: string) => Promise<void>;
   isEditing?: boolean;
   onEditStart?: () => void;
+  classNames?: string;
 };
 
 export const SwipeableListItem: React.FC<SwipeableListItemProps> = ({
@@ -30,6 +32,7 @@ export const SwipeableListItem: React.FC<SwipeableListItemProps> = ({
   onUpdate,
   isEditing,
   onEditStart,
+  classNames,
 }) => {
   const [value, setValue] = useState(initialValue);
   const swipeableRef = useRef<Swipeable>(null);
@@ -92,7 +95,13 @@ export const SwipeableListItem: React.FC<SwipeableListItemProps> = ({
             </Button>
           </View>
         ) : (
-          <View className="flex h-12 max-h-12 min-h-12 w-full flex-row justify-between py-2">
+          <View
+            className={cn(
+              !classNames
+                ? "flex h-12 max-h-12 min-h-12 w-full flex-row justify-between py-2"
+                : classNames,
+            )}
+          >
             {content}
           </View>
         )}
