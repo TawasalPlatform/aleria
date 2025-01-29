@@ -11,7 +11,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { FullWindowOverlay } from "react-native-screens";
 
 import { createWorkspace, getStrategies } from "@/app/workspaces/actions";
-import { Toolbar } from "@/components/toolbar";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -68,13 +67,15 @@ const WorkspaceCreationFlow = () => {
     setWorkspaceId(workspace.id);
 
     router.push({
-      pathname: "/workspaces/create/sources",
+      pathname: "/workspaces/create/[id]/sources",
+      params: {
+        id: workspace.id,
+      },
     });
   };
 
   return (
     <SafeAreaView className="h-full" edges={["bottom"]}>
-      <Toolbar title={t.createWorkspace} className="px-3" />
       <View className="flex-1">
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}

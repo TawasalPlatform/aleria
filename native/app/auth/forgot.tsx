@@ -23,12 +23,9 @@ export default function Forgot() {
             <View className="grid gap-2">
               <Text className="sr-only">{t.email}</Text>
               <Input
-                name="email-address"
                 className="rounded-xl"
                 id="email"
                 placeholder={t.email}
-                type="email"
-                minLength={1}
                 autoCapitalize="none"
                 value={email}
                 onChangeText={(text: string) => setEmail(text)}
@@ -44,7 +41,7 @@ export default function Forgot() {
                   if (res?.status === "success") {
                     setMessage(res?.message);
                   }
-                } catch (err) {
+                } catch (err: any) {
                   console.log("reset password err", err);
                   setError(err.message);
                 }

@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  Ban,
   Calendar,
   CalendarCheck,
   ChartNoAxesGantt,
@@ -21,6 +22,7 @@ import {
   FolderPlus,
   FunctionSquare,
   GalleryHorizontalEnd,
+  GanttChart,
   GemIcon,
   Hammer,
   Image,
@@ -115,6 +117,8 @@ iconWithClassName(GalleryHorizontalEnd);
 iconWithClassName(ChartNoAxesGantt);
 iconWithClassName(Eye);
 iconWithClassName(EyeOff);
+iconWithClassName(Ban);
+iconWithClassName(GanttChart);
 iconWithClassName(Zap);
 
 export const ChevronForward: Icon = (props: LucideProps) =>
@@ -125,6 +129,7 @@ export const ChevronBackwards: Icon = (props: LucideProps) =>
 
 export {
   AlertCircle,
+  Ban,
   Calendar,
   CalendarCheck,
   ChartNoAxesGantt,
@@ -146,6 +151,7 @@ export {
   FolderPlus,
   FunctionSquare,
   GalleryHorizontalEnd,
+  GanttChart,
   GemIcon,
   Hammer,
   Image,

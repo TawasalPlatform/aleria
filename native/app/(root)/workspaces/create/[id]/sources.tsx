@@ -41,7 +41,6 @@ export default function Sources({ userId, viewOnly }: Props) {
   const [activeDocs, setActiveDocs] = useState<StrippedDoc[]>([]);
   const { dragging } = useDragndrop();
   const { id: chatId } = useLocalSearchParams<{ id: string }>();
-  console.log(userId, viewOnly);
 
   //fix to suspense
   useEffect(() => {

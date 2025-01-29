@@ -2,17 +2,19 @@ import {
   addStep,
   createWorkspace,
   deleteStep,
+  deleteStrategy,
   deleteWorkspace,
   getStrategies,
   getWorkspace,
-  getWorkspaces,
+  getWorkspacesWithChatList,
   makeStrategy,
+  pinStrategy,
+  pinWorkspace,
   publishWorkspace,
   revertWorkspace,
   setSteps,
   Step,
   updateStep,
-  Workspace,
   type CreateWorkspacePayload,
 } from "@aleria/db";
 import { zValidator } from "@hono/zod-validator";
@@ -36,14 +38,35 @@ import {
 export const workspaces = new Hono()
   .get("/", async (c) => {
     const user = c.var.user;
-    const workspaces = await getWorkspaces(user.id);
-    return c.json<{ workspaces: Workspace[] }>({ workspaces }, 200);
+    const workspaces = await getWorkspacesWithChatList(user.id);
+    return c.json({ workspaces }, 200);
   })
   .get("/strategies", async (c) => {
     const user = c.var.user;
     const strategies = await getStrategies(user.id);
     return c.json({ strategies }, 200);
   })
+  .delete("/strategies/:id", async (c) => {
+    const id = c.req.param("id");
+    await deleteStrategy(id);
+    return c.json({ message: "Template deleted" }, 200);
+  })
+  .post(
+    "/strategies/:id/pin",
+    zValidator(
+      "json",
+      z.object({
+        isPinned: z.boolean(),
+      }),
+    ),
+    async (c) => {
+      const id = c.req.param("id");
+      const { isPinned } = await c.req.json();
+
+      await pinStrategy(id, isPinned);
+      return c.json({ message: "Template pinned" }, 200);
+    },
+  )
   .get("/:workspaceId", async (c) => {
     const id = c.req.param("workspaceId");
     const workspace = await getWorkspace(id);
@@ -74,6 +97,22 @@ export const workspaces = new Hono()
 
     return c.json({ message: "Workspace deleted" }, 200);
   })
+  .post(
+    "/:workspaceId/pin",
+    zValidator(
+      "json",
+      z.object({
+        isPinned: z.boolean(),
+      }),
+    ),
+    async (c) => {
+      const id = c.req.param("workspaceId");
+      const { isPinned } = await c.req.json();
+
+      await pinWorkspace(id, isPinned);
+      return c.json({ message: "Workspace pinned" }, 200);
+    },
+  )
   .post("/:workspaceId/steps", async (c) => {
     const workspaceId = c.req.param("workspaceId");
     const [step] = await addStep(workspaceId);

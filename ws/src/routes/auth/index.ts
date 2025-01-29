@@ -6,10 +6,10 @@ import {
   getUserRoles,
   getUserTeams,
   initTeamUser,
-  teams,
-  updateUserPassword,
   nanoid,
   resetTokens,
+  teams,
+  updateUserPassword,
   userRoles,
   users,
   userSettings,
@@ -26,8 +26,7 @@ import {
 import { zValidator } from "@hono/zod-validator";
 
 import { compareSync, genSaltSync, hashSync } from "bcrypt-ts";
-import { inArray } from "drizzle-orm";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { Hono } from "hono";
 import { setCookie } from "hono/cookie";
 import { z } from "zod";

@@ -3,9 +3,8 @@ import { getChat, getMe, getWorkspacesList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
 import { getAppDocs, getChatMessages, getChats } from "@aleria/db";
-import { Init } from "./init";
 import { Metadata } from "next";
-import { Upload } from "../upload";
+import { Init } from "./init";
 
 export async function generateMetadata({
   params,

@@ -10,7 +10,7 @@
     "@hono/zod-validator": "^0.4.1",
     "@oslojs/crypto": "^1.0.1",
     "@oslojs/encoding": "^1.1.0",
-    "hono": "^4.6.9",
+    "hono": "^4.6.16",
     "marked": "^14.1.2",
     "nanoid": "^5.0.4",
     "pg": "8.10.0",

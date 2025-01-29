@@ -8,7 +8,7 @@ import "react-native-reanimated";
 
 export default function RootLayout() {
   const session = getSession();
-  
+
   if (!session) {
     console.log("redirecting to signin");
     return <Redirect href="/auth/sign-in" />;
@@ -44,7 +44,16 @@ export default function RootLayout() {
             />
 
             <Stack.Screen
-              name="workspaces/create"
+              name="workspaces/create/[id]"
+              options={{
+                presentation: "formSheet",
+                animation: "slide_from_bottom",
+                headerShown: false,
+              }}
+            />
+
+            <Stack.Screen
+              name="workspaces/create/index"
               options={{
                 presentation: "formSheet",
                 animation: "slide_from_bottom",
