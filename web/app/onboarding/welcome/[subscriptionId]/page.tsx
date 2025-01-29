@@ -1,4 +1,4 @@
-import { Form } from "@/app/e&/welcome/[subscriptionId]/form";
+import { EtisalatAuthForm } from "@/app/onboarding/welcome/[subscriptionId]/form";
 import { db, subscriptions } from "@aleria/db";
 import { eq } from "drizzle-orm";
 
@@ -24,10 +24,10 @@ export default async function EtisalatWelcome({
       <h1 className="mb-4 text-3xl font-semibold">
         welcome to <span className="text-primary">aleria</span>
         <br />
-        with <span className="text-red-500">e&</span> subscription
+        with subscription
       </h1>
 
-      <Form email={sub.email} subscription={sub} />
+      <EtisalatAuthForm email={sub.email} subscription={sub} />
     </main>
   );
 }

@@ -3,12 +3,14 @@ import {
   getWorkspaces,
   makeStrategy,
 } from "@/app/workspaces/actions";
+import { LiteWorkspaceBanner } from "@/components/banners/workspaces-lite";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";
 import { Text } from "@/components/ui/text";
 import { useTranslations } from "@/lib/i18n/provider";
 import { GemIcon, Plus, X } from "@/lib/icons";
+import { useSettings } from "@/lib/settings-provider";
 import { useSocketOn } from "@/socket/client";
 import { Workspace } from "@aleria/db";
 import { Href, Link, router } from "expo-router";
@@ -36,8 +38,13 @@ function WorkspaceList({
   onMakeStrategy: (id: string) => Promise<void>;
 }) {
   const t = useTranslations();
+  const { subscription } = useSettings();
 
   const groupedWorkspaces = useGroupByDateTitle(workspaces);
+
+  if (subscription === "lite") {
+    return <LiteWorkspaceBanner />;
+  }
 
   return (
     <>

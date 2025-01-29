@@ -52,3 +52,15 @@ export const signUp = async (email: string, password: string) => {
 export const signOut = () => {
   return setSession(null);
 };
+
+export async function forgotPassword(email: string) {
+  try {
+    await api().auth.reset.$post({
+      json: { email },
+    });
+
+    return { status: "success", message: "email with link sent to " + email };
+  } catch (error) {
+    return { status: "error", error };
+  }
+}

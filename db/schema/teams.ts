@@ -20,6 +20,7 @@ export const teams = pgTable("teams", {
     .$onUpdate(() => sql`CURRENT_TIMESTAMP`),
 
   subscriptionsId: text("subscriptions_id"),
+  inviteToken: text("invite_token").$defaultFn(() => nanoid(16)),
 
   name: text("name"),
   ownerId: uuid("ownerId")

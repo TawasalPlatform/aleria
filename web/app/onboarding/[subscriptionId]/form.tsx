@@ -1,5 +1,5 @@
 import { createNewTeam } from "@/app/(main)/teams/actions";
-import { subscribeTeam } from "@/app/e&/[subscriptionId]/actions";
+import { subscribeTeam } from "@/app/onboarding/[subscriptionId]/actions";
 import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,7 +37,7 @@ export function Form({
   return (
     <form className="flex flex-col gap-2" action={submit}>
       <input type="hidden" name="userId" value={user.id} />
-      <input hidden name="subscriptionId" value={subscriptionId} />
+      <input type="hidden" name="subscriptionId" value={subscriptionId} />
 
       <RadioGroup name="teamId" required className="mb-4 overflow-y-auto p-1">
         {teams?.map(({ id, name }) => {

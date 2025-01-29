@@ -1,19 +1,26 @@
 "use server";
 
 import { getMe } from "@/app/actions";
-import { db, User, usersToRoles } from "@aleria/db";
+import { addSubscription, db, User, usersToRoles } from "@aleria/db";
+import { sendInvite } from "@aleria/ws/src/lib/invite";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 
-export async function approveUser(target: User) {
+export async function approveUser(target: User, formData: FormData) {
+  const plan = formData.get("plan") as string;
+  const quantity = formData.get("quantity") as string;
+  console.log("approved user with sub: ", plan, quantity);
+
+  const [subscription] = await addSubscription(
+    target.email,
+    plan,
+    Number(quantity),
+  );
+  const inviteLink = `${process.env.PUBLIC_URL}/onboarding/welcome/${subscription.id}`;
+  await sendInvite(target.email, inviteLink, plan);
+
   const me = await getMe();
-
-  await db
-    .insert(usersToRoles)
-    .values({ role: "whitelisted", userId: target.id })
-    .onConflictDoNothing();
-
   await sendReport(`✅ approved ${target.email} by ${me.email}`);
   revalidatePath(`/manage/${target.email}`);
 }

@@ -4,6 +4,7 @@ import generic from "@aleria/jobs/src/routes";
 import email from "@aleria/jobs/src/routes/email";
 import images from "@aleria/jobs/src/routes/images";
 import load_url from "@aleria/jobs/src/routes/load-url";
+import rename_chat from "@aleria/jobs/src/routes/rename-chat";
 import { summarize } from "@aleria/jobs/src/routes/summarize";
 import transcript from "@aleria/jobs/src/routes/transcript";
 import { client } from "@aleria/jobs/src/trigger";
@@ -51,6 +52,7 @@ app.route("/generic", generic);
 app.route("/images", images);
 app.route("/summarize-url", load_url);
 app.route("/email", email);
+app.route("/rename-chat", rename_chat);
 
 serve(
   {

@@ -1,6 +1,8 @@
 import { Button, ButtonProps } from "@/components/ui/button";
+import { bytesToMb } from "@/lib/dataroom/utils";
 import { useTranslations } from "@/lib/i18n/provider";
 import { UploadIcon } from "@/lib/icons";
+import { useSettings } from "@/lib/settings-provider";
 import { cn } from "@/lib/utils";
 import * as DocumentPicker from "expo-document-picker";
 import { DocumentPickerResult } from "expo-document-picker";
@@ -43,6 +45,7 @@ export function Upload({
   type Queue = { [name: string]: QueueState };
 
   const [queue, setQueue] = useState<Queue>({});
+  const { storage } = useSettings();
 
   function updateQueue(name: string | undefined, state: QueueState) {
     if (!name) return;
@@ -72,7 +75,11 @@ export function Upload({
             "Content-Type": "multipart/form-data",
           },
         };
-        return FileSystem.uploadAsync(baseUrl!, file.uri, uploadOptions);
+        if (storage === null || Number(bytesToMb(file?.size)) < storage) {
+          return FileSystem.uploadAsync(baseUrl!, file.uri, uploadOptions);
+        } else {
+          console.log("exceeded files volume limit");
+        }
       });
 
       const results = await Promise.all(uploadPromises);

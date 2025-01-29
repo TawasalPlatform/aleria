@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/provider";
 import { Attachment } from "@/lib/chat/use-chat";
 import { useModel } from "@/lib/model-context";
+import { useSettings } from "@/lib/settings-provider";
 import { useSocket } from "@/lib/socket/client";
 import { Chat } from "@aleria/db";
 import { ChevronDown, ChevronRight, ChevronUp, Pause, X } from "lucide-react";
@@ -30,19 +31,23 @@ export function Input({
   const { model } = useModel();
 
   const { socket } = useSocket();
-
+  const { messagesRemained, setRemainedMessages, subscription } = useSettings();
   const [attachments, setAttachments] = useState<Attachment[]>([]);
-
   const t = useTranslations();
 
   const { isBottom, isTop, scrollToBottom, scrollToTop } = useScroll({
     scrollToBottomOnMount: true,
   });
 
+  const isDisabled = messagesRemained !== null && messagesRemained <= 0;
+  const placeholder = isDisabled
+    ? "You've shared enough for now!"
+    : t.sendPlaceholder;
+
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (!inputValue.trim()) return;
+    if (!inputValue.trim() || isDisabled) return;
 
     if (textareaRef.current) {
       const payload = {
@@ -52,10 +57,16 @@ export function Input({
         content: inputValue,
         role: "user",
         chatKind: chat?.kind,
+        subscription,
         attachments: attachments.map(({ name }) => name),
       };
 
       socket?.emit("message_send", payload);
+
+      if (messagesRemained !== null) {
+        setRemainedMessages(messagesRemained - 1);
+      }
+
       scrollToBottom();
       setAttachments([]);
       setInputValue("");
@@ -127,20 +138,21 @@ export function Input({
             </div>
           )}
           <div className="flex w-full items-end pr-0.5">
-            {!process.env.NEXT_PUBLIC_FEATURE_NO_VL ? (
-              <Attach update={setAttachments} />
+            {!process.env.NEXT_PUBLIC_FEATURE_NO_VL && !subscription ? (
+              <Attach update={setAttachments} disabled={isDisabled} />
             ) : (
               <div className="w-5" />
             )}
             <AutoTextarea
               ref={textareaRef}
-              placeholder={t.sendPlaceholder}
+              placeholder={placeholder}
               className="placeholder:text-muted-foreground/60 w-full rounded-none border-none px-0"
               rows={1}
               autoFocus
               name="content"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
+              disabled={isDisabled}
             />
             {isStreaming ? (
               <Button
@@ -160,6 +172,7 @@ export function Input({
                 type="submit"
                 size="icon"
                 className="text-primary-foreground mb-1.5 h-9 w-9 shrink-0 rounded-full ltr:pl-0.5 rtl:pr-0.5"
+                disabled={isDisabled}
               >
                 <ChevronRight size={24} />
               </Button>

@@ -29,7 +29,6 @@ import { redirect } from "next/navigation";
 
 export async function getMe(): Promise<UserWithRoles> {
   const { user } = await auth();
-
   if (user) {
     if (
       !user.roles.includes("whitelisted") &&
@@ -39,7 +38,6 @@ export async function getMe(): Promise<UserWithRoles> {
     }
     return user;
   }
-
   redirect("/auth/sign-in");
 }
 

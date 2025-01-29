@@ -1,10 +1,10 @@
 import { getTeamsList } from "@/app/(main)/teams/actions";
 import { getMe } from "@/app/actions";
-import { Form } from "@/app/e&/[subscriptionId]/form";
+import { Form } from "@/app/onboarding/[subscriptionId]/form";
 import { db, subscriptions } from "@aleria/db";
 import { eq } from "drizzle-orm";
 
-export default async function EtisalatSubsriptions({
+export default async function EtisalatSubscriptions({
   params,
 }: {
   params: { subscriptionId: string };
@@ -31,7 +31,7 @@ export default async function EtisalatSubsriptions({
       <h1 className="mb-4 text-3xl font-semibold">
         {teams?.length === 0 ? <>create new team</> : <>choose team</>}
         <br />
-        for <span className="text-red-500">e&</span> subscription
+        for subscription
       </h1>
 
       <Form

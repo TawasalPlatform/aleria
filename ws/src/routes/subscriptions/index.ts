@@ -1,3 +1,4 @@
+import { sendInvite } from "@aleria/ws/src/lib/invite";
 import { Hono } from "hono";
 
 import {
@@ -45,12 +46,8 @@ export const subscriptions = new Hono()
         .values({ email: emailAddress, planId, quantity })
         .returning();
 
-      await resend.emails.send({
-        from: "aleria <aleria@aleria.cloud>",
-        to: [emailAddress],
-        subject: "welcome to aleria",
-        html: `<a href="${process.env.PUBLIC_URL}/e&/welcome/${subscription.id}">complete onboarding</a>`.toString(),
-      });
+      const inviteLink = `${process.env.PUBLIC_URL}/onboarding/welcome/${subscription.id}`;
+      await sendInvite(emailAddress, inviteLink, planId);
 
       return c.json({ subscriptionID: subscription.id }, 201);
     },

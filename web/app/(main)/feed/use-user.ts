@@ -94,12 +94,6 @@ export function useUserEvents(feed: boolean | undefined) {
       revalidateFeed();
     });
 
-    useSocketOn("dataroom_open", async (payload) => {
-      logger.log("dataroom app opened: ", { payload });
-
-      router.push("/dataroom");
-    });
-
     useSocketOn(
       "email_sent",
       async (payload: { to_email: string; chatId: string | null }) => {

@@ -98,6 +98,7 @@ export type Book = typeof books.$inferSelect;
 
 export type ExtendedTeam = Team & {
   members: User[] | undefined;
+  sub?: Subscription;
 };
 
 export type ExtendedWorkspace = Workspace & {
@@ -201,12 +202,18 @@ export interface ServerToClientEvents {
     model: Model;
   }) => Promise<void>;
 
+  chat_name_updated: (payload: {
+    userId: string;
+    chatId: string;
+    name?: string;
+  }) => Promise<void>;
+
   chat_cleared: (payload: {
     chatId?: string | null;
     ids: string[];
   }) => Promise<void>;
 
-  new_reflection: () => void;
+  new_reflection: (payload: { userId: string }) => void;
 
   chat_repinned: (payload: { userId: string; chatId: string }) => void;
 
@@ -222,16 +229,6 @@ export interface ServerToClientEvents {
     summary?: string;
     chatId: string;
   }) => void;
-  dataroom_open: (payload: {
-    actionParams: string;
-    userId: string;
-    chatId: string;
-  }) => void;
-  file_download: (payload: {
-    userId: string;
-    url: string;
-    messageId: string;
-  }) => void;
 
   dataroom_uploaded: (payload: {
     fileName: string | undefined | null;
@@ -245,6 +242,7 @@ export interface ServerToClientEvents {
     chatId?: string | null;
     userId?: string | null;
   }) => void;
+  file_deleted: (payload: { chatId?: string; userId?: string }) => void;
 
   connections_updated: (payload: { userId: string }) => void;
 
@@ -327,17 +325,15 @@ export interface ServerToClientEvents {
 
   file_copied: (payload: { chatId?: string }) => void;
   folder_created: (payload: { chatId?: string }) => void;
-  file_deleted: (payload: { chatId?: string }) => void;
   file_moved: (payload: { chatId?: string }) => void;
   file_renamed: (payload: { chatId?: string | undefined }) => void;
 
   revalidate: (path: string) => void;
 
   new_member: (payload: {
-    userId?: string;
-    email?: string;
-    team?: string | null;
-    teamId?: string;
+    userId: string;
+    email: string;
+    teamId: string;
   }) => void;
 
   "generate_book-chunk": ({
@@ -431,6 +427,11 @@ export interface ClientToServerEvents {
   }) => void;
 
   dataroom_sync_database: (payload: { id: string; userId: string }) => void;
+  delete_file: (payload: {
+    docId: string;
+    chatId: string | undefined;
+    userId: string | undefined;
+  }) => void;
 
   workspace_created: (payload: { userId: string }) => Promise<void>;
 

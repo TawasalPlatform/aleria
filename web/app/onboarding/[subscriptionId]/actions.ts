@@ -1,6 +1,6 @@
 "use server";
 
-import { db, subscriptions } from "@aleria/db";
+import { db, subscriptions, teams } from "@aleria/db";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 
@@ -11,5 +11,10 @@ export async function subscribeTeam(teamId: string, subscriptionId: string) {
     .where(eq(subscriptions.id, subscriptionId))
     .returning();
 
-  redirect(`/e&/${subscription.id}/success`);
+  await db
+    .update(teams)
+    .set({ subscriptionsId: subscriptionId })
+    .where(eq(teams.id, teamId));
+
+  redirect(`/onboarding/${subscription.id}/success`);
 }

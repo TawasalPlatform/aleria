@@ -38,6 +38,7 @@ import { Button } from "@/components/ui/button";
 import { revalidate } from "@/lib/chat/revalidate";
 import { SelectContext } from "@/lib/chat/select";
 import { useModel } from "@/lib/model-context";
+import { useSettings } from "@/lib/settings-provider";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import {
@@ -84,6 +85,7 @@ function getContentWithoutFunctionCall(content: string) {
 export function AiMessage({
   role,
   kind,
+  retries,
   content: initalContent,
   id,
   setMessages,
@@ -104,6 +106,7 @@ export function AiMessage({
 
   const { socket } = useSocket();
   const { model } = useModel();
+  const { subscription } = useSettings();
 
   const [content, setContent] = useState(
     getContentWithoutFunctionCall(initalContent || ""),
@@ -159,6 +162,7 @@ export function AiMessage({
         chatId,
         messageId: id,
         model,
+        subscription,
       };
 
       setMessages((oldMessages) => {
@@ -211,7 +215,6 @@ export function AiMessage({
       : chatList?.find(({ id }) => id === forwardedFromChatId)?.name;
 
   const isSelected = ids.includes(id);
-
   const forwardOriginLink =
     forwardedFromChatId === "feed" ? "/feed" : `/chats/${forwardedFromChatId}`;
   return (
@@ -277,7 +280,10 @@ export function AiMessage({
 
             {rights !== "read" && (
               <>
-                <DropdownMenuItem onClick={() => reload()}>
+                <DropdownMenuItem
+                  onClick={() => reload()}
+                  disabled={!!retries && retries >= 3}
+                >
                   <RefreshCcw size={14} className="me-2" />
                   {t.regenerate}
                 </DropdownMenuItem>

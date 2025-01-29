@@ -1,6 +1,14 @@
-import { eq } from "drizzle-orm";
-import { nanoid } from "nanoid";
-import { db, users, UserSettings, userSettings, usersToRoles } from "..";
+import { eq, sql } from "drizzle-orm";
+import {
+  db,
+  nanoid,
+  subscriptions,
+  users,
+  UserSettings,
+  userSettings,
+  usersToRoles,
+  usersToTeams,
+} from "..";
 
 export function getUserByEmail(email: string) {
   return db.query.users.findFirst({
@@ -23,13 +31,55 @@ export function getUserById(id?: string | null) {
   }
 }
 
-export function getUserSettings(id?: string) {
+export async function getUserSettings(id?: string) {
   if (id) {
-    return db.query.userSettings.findFirst({
+    return await db.query.userSettings.findFirst({
       where: eq(userSettings.userId, id),
     });
   }
   return null;
+}
+
+export async function initUserSettings(id?: string) {
+  if (id) {
+    const [settings] = await db
+      .insert(userSettings)
+      .values({ userId: id })
+      .onConflictDoNothing()
+      .returning();
+    return settings;
+  }
+  return null;
+}
+
+export async function updateMessagesLimit(id?: string) {
+  if (id) {
+    await db
+      .update(userSettings)
+      .set({ messagesUsed: sql`${userSettings.messagesUsed} + 1` })
+      .where(eq(userSettings.userId, id));
+  }
+}
+
+export async function getUserSubscription(id?: string) {
+  if (id) {
+    const [subscription] = (
+      await db
+        .select({ subscription: subscriptions.planId })
+        .from(usersToTeams)
+        .leftJoin(subscriptions, eq(subscriptions.teamId, usersToTeams.teamId))
+        .where(eq(usersToTeams.userId, id))
+    ).map(({ subscription }) => subscription);
+    return subscription;
+  }
+}
+
+export async function getLiteUsers() {
+  return await db
+    .select({ id: usersToTeams.userId })
+    .from(usersToTeams)
+    .rightJoin(subscriptions, eq(subscriptions.teamId, usersToTeams.teamId))
+    .where(eq(subscriptions.planId, "lite"));
 }
 
 export function getUserRoles(userId: string) {
@@ -71,4 +121,8 @@ export async function deleteAccount(userID: string) {
     .update(users)
     .set({ email: `deleted-${nanoid(7)}-${user?.email}`, password: "deleted" })
     .where(eq(users.id, userID));
+}
+
+export async function updateUserPassword(hash: string, userId: string) {
+  await db.update(users).set({ password: hash }).where(eq(users.id, userId));
 }

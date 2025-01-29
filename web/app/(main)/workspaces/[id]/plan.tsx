@@ -42,6 +42,7 @@ export function Plan({
 
   const [stream, setStream] = useState<string>("");
   const [isStreaming, setIsStreaming] = useState(false);
+  const [displayedSteps, setDisplayedSteps] = useState(workspace.steps);
 
   const onStreamChunk = (chunk: MessageChunk) => {
     if (workspace.id && chunk.workspaceId === workspace.id) {
@@ -59,6 +60,10 @@ export function Plan({
       setIsStreaming(false);
     }
   };
+
+  useEffect(() => {
+    setDisplayedSteps(workspace.steps);
+  }, [workspace.steps]);
 
   function execute() {
     if (workspace.id && workspace.steps.length > 0) {
@@ -117,35 +122,30 @@ export function Plan({
         </header>
 
         <div className="flex flex-col gap-px">
-          {/* plan streaming */}
-          {isStreaming &&
-            stream &&
-            parse(stream).map((step: GeneratedStep, i: number) => (
-              <StepCollapsible
-                {...step}
-                key={i}
-                stepId={i.toString()}
-                index={i}
-                isStreaming={isStreaming}
-                workspace={workspace}
-              />
-            ))}
+          {isStreaming && stream
+            ? parse(stream).map((step: GeneratedStep, i: number) => (
+                <StepCollapsible
+                  {...step}
+                  key={i}
+                  stepId={i.toString()}
+                  index={i}
+                  isStreaming={isStreaming}
+                  workspace={workspace}
+                />
+              ))
+            : displayedSteps.length > 1 &&
+              displayedSteps.map((step, i: number) => (
+                <StepCollapsible
+                  {...step}
+                  key={i}
+                  stepId={step.id}
+                  index={i}
+                  isStreaming={false}
+                  workspace={workspace}
+                />
+              ))}
 
-          {/* saved plan steps */}
-          {workspace.steps.length > 1 &&
-            !isStreaming &&
-            workspace.steps.map((step, i: number) => (
-              <StepCollapsible
-                {...step}
-                key={i}
-                stepId={step.id}
-                index={i}
-                isStreaming={isStreaming}
-                workspace={workspace}
-              />
-            ))}
-
-          {workspace.steps.length > 1 &&
+          {displayedSteps.length > 1 &&
             !workspace.result &&
             workspace.status !== "executing" &&
             !isStreaming && (
@@ -175,7 +175,7 @@ export function Plan({
                     )}
                   </Button>
 
-                  {workspace.steps.length > 1 && (
+                  {displayedSteps.length > 1 && (
                     <Button
                       onClick={execute}
                       size="icon"

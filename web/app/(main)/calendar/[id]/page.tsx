@@ -21,6 +21,7 @@ export default async function CalendarEvent({
   const event = await getCalendarEvent(params.id);
   const chat = await getChat(params.id);
   const messages = await getChatMessages(params.id);
+
   const docList = await getUserDocs(user.id);
   const chatDocs = await getChatDocs(params.id);
   const chatList = await getChats(user.id);
@@ -38,12 +39,7 @@ export default async function CalendarEvent({
 
       {messages.length === 0 && (
         <Hints className="w-2/4">
-          <Recording
-            key={params.id}
-            chatId={event.chatId}
-            userId={user.id}
-            event={event}
-          />
+          <Recording key={params.id} chatId={event.chatId} userId={user.id} />
         </Hints>
       )}
 

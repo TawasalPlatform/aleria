@@ -1,6 +1,6 @@
 "use server";
 
-import { createTeam, deleteMember, getUserTeams, renameTeam } from "@aleria/db";
+import { createTeam, deleteMember, getUserTeams } from "@aleria/db";
 import { revalidatePath } from "next/cache";
 
 export async function revalidateTeams() {
@@ -24,16 +24,6 @@ export async function createNewTeam(userId: string, name: string) {
     return team;
   } catch (err) {
     console.log("error getting teams list: ", { err });
-  }
-}
-
-export async function editTeamName(teamId: string, name: string) {
-  try {
-    await renameTeam(teamId, name);
-
-    revalidateTeams();
-  } catch (err) {
-    console.log("error saving new folder name: ", { err });
   }
 }
 

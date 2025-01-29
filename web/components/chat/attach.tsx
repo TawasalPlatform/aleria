@@ -13,6 +13,7 @@ import {
 import { Attachment } from "@/lib/chat/use-chat";
 import logger from "@/lib/logger";
 import useServerAction from "@/lib/useServerAction";
+import { cn } from "@/lib/utils";
 import { ImageIcon, Loader2 } from "lucide-react";
 import {
   ChangeEvent,
@@ -24,8 +25,10 @@ import {
 
 export function Attach({
   update,
+  disabled,
 }: {
   update: Dispatch<SetStateAction<Attachment[]>>;
+  disabled: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>();
   const [attach, isLoading] = useServerAction<FormData, string[]>(attachFiles);
@@ -62,9 +65,15 @@ export function Attach({
             <Button
               size="icon"
               variant="ghost"
-              className="hover:text-primary text-muted-foreground mb-1 shrink-0 rounded-full hover:bg-inherit"
+              className={cn(
+                "mb-1 shrink-0 rounded-full",
+                disabled
+                  ? "text-muted-foreground/50 hover:text-muted-foreground/50 hover:bg-background cursor-not-allowed"
+                  : "text-muted-foreground hover:text-primary hover:bg-inherit",
+              )}
               type="button"
               asChild
+              disabled={disabled}
             >
               {isLoading ? (
                 <Label>
@@ -91,6 +100,7 @@ export function Attach({
         onChange={handleFileChange}
         className="hidden"
         multiple
+        disabled={disabled}
         ref={inputRef as LegacyRef<HTMLInputElement> | undefined}
       />
     </>
