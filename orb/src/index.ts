@@ -80,7 +80,9 @@ app.post("/connect", async (c) => {
       const chunk = payload.token;
       state.accumulator += chunk;
 
-      const sentences = state.accumulator.match(sentenceRegex);
+      const sentences = getContentWithoutFunctionCall(state.accumulator).match(
+        sentenceRegex,
+      );
 
       if (sentences) {
         for (const sentence of sentences) {
@@ -97,7 +99,7 @@ app.post("/connect", async (c) => {
 
               getVoice(
                 state.currentTextChunkCounter++,
-                getContentWithoutFunctionCall(chunk),
+                chunk,
                 payload.voiceLang === "multilang" ? multilangWS : ttsWS,
                 payload.voiceType,
               );
@@ -106,7 +108,7 @@ app.post("/connect", async (c) => {
             console.log("sentence", sentence);
             getVoice(
               state.currentTextChunkCounter++,
-              getContentWithoutFunctionCall(sentence),
+              sentence,
               payload.voiceLang === "multilang" ? multilangWS : ttsWS,
               payload.voiceType,
             );
