@@ -39,11 +39,11 @@ type NewsResult = {
 
 export function TopStories({ news }: { news: NewsResult[] }) {
   return (
-    <View className="px-2">
+    <View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        className="-me-4 flex w-full gap-2 rounded-xl"
+        className="-mr-0 flex w-full gap-2"
         nestedScrollEnabled
         contentContainerStyle={{ gap: 8 }}
       >
@@ -55,7 +55,7 @@ export function TopStories({ news }: { news: NewsResult[] }) {
               // replace to basis
               style={{ width: 300 }}
             >
-              <View className="bg-muted/50 flex flex-row items-center gap-2 rounded-3xl px-3 py-2">
+              <View className="bg-ai-message flex flex-row items-center gap-2 rounded-3xl px-3 py-2">
                 {story?.thumbnail && story?.title && (
                   <Image
                     source={{ uri: story.thumbnail }}
@@ -64,10 +64,13 @@ export function TopStories({ news }: { news: NewsResult[] }) {
                   />
                 )}
                 <View className="flex flex-1 flex-col justify-between py-2 pe-2">
-                  <Text className="dark:text-primary mb-1" numberOfLines={2}>
+                  <Text
+                    className="dark:text-primary mb-1 text-lg"
+                    numberOfLines={2}
+                  >
                     {story?.title}
                   </Text>
-                  <Text className="text-muted-foreground/50 flex gap-1 text-xs">
+                  <Text className="text-muted-foreground/50 flex gap-1 text-base">
                     {story?.date}
                   </Text>
                 </View>

@@ -28,7 +28,7 @@ type Props = {
 function CalendarEvent({ size, content: { result, error } }: Props) {
   if (result?.startAt) {
     const className = cn(
-      "border-input inset-1 flex flex-row w-full items-center justify-between gap-1 overflow-y-auto rounded-2xl border px-3 py-3 ",
+      "bg-ai-message flex flex-row w-full items-center justify-between gap-1 overflow-y-auto rounded-2xl px-3 py-4",
       size === "condensed" && "py-1 border-0 px-0",
     );
 
@@ -38,7 +38,7 @@ function CalendarEvent({ size, content: { result, error } }: Props) {
           onPress={() => router.push(`/calendar/${result?.id}`)}
           className={className}
         >
-          <Text>{result.title}</Text>
+          <Text className="text-xl">{result.title}</Text>
           <Text className="text-muted-foreground text-xs">
             {formatDistanceToNowStrict(result.startAt, { addSuffix: true })}{" "}
             at&nbsp;

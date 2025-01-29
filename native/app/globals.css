@@ -25,6 +25,7 @@
     --ring: 120 100% 50%;
     --notification: 153 69 42%;
     --radius: 1rem;
+    --ai-message: 0 0% 98%;
   }
 
   .dark:root {
@@ -48,6 +49,7 @@
     --input: 240 3.7% 15.9%;
     --ring: 142.4 71.8% 29.2%;
     --notification: 153 69 42%;
+    --ai-message: 0 0% 7%;
   }
 }
 
