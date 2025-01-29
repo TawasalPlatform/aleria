@@ -79,15 +79,17 @@ app.post("/connect", async (c) => {
 
       const chunk = payload.token;
       state.accumulator += chunk;
-      const sentences = state.accumulator.match(sentenceRegex);
+
+      const sentences = getContentWithoutFunctionCall(state.accumulator).match(
+        sentenceRegex,
+      );
+
       if (sentences) {
         for (const sentence of sentences) {
           if (sentence.length <= 8) {
             // TODO
           } else if (sentence.length >= 135) {
-            const splittedSentence = splitTextIntoChunks(
-              getContentWithoutFunctionCall(sentence),
-            );
+            const splittedSentence = splitTextIntoChunks(sentence);
             console.log({ splittedSentence });
             for (const chunk of splittedSentence) {
               getVoice(
@@ -101,7 +103,7 @@ app.post("/connect", async (c) => {
             console.log("sentence", sentence);
             getVoice(
               state.currentTextChunkCounter++,
-              getContentWithoutFunctionCall(sentence),
+              sentence,
               payload.voiceLang === "multilang" ? multilangWS : ttsWS,
               payload.voiceType,
             );
@@ -112,7 +114,7 @@ app.post("/connect", async (c) => {
     });
 
     completionWS.on("message_stream-finish", ({ content }) => {
-      console.log("message_stream-finish", content);
+      console.log("\n", "message_stream-finish", content);
     });
 
     const emitter = new EventEmitter();
