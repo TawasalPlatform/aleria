@@ -128,7 +128,7 @@ app.post("/connect", async (c) => {
       sdp,
       state as any,
       emitter,
-      async (data) => {
+      (data) => {
         state.inputBuffer.push(data.samples);
 
         if (state.locked || state.inputBuffer.length < 3) return;
