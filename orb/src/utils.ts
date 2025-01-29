@@ -1,7 +1,28 @@
-export function getContentWithoutFunctionCall(content: string) {
-  const pattern = /<functioncall[^>]*>([\s\S]*?)<\/functioncall>/g;
+export function getContentWithoutFunctionCall(content: string): string {
+  // Pattern for opening tag without closing tag
+  const openingPattern = /<functioncall[^>]*>(.*)$/;
 
-  return content.replace(pattern, "");
+  // Pattern for closing tag without opening tag
+  const closingPattern = /^(.*?)<\/functioncall>/;
+
+  // Pattern for both opening and closing tags
+  const fullPattern = /<functioncall[^>]*>(.*?)<\/functioncall>/g;
+
+  // Function to replace content based on pattern
+  function replaceContent(substring: string, ...args: any[]): string {
+    return "";
+  }
+
+  // Replace content for opening tag without closing tag
+  content = content.replace(openingPattern, replaceContent);
+
+  // Replace content for closing tag without opening tag
+  content = content.replace(closingPattern, replaceContent);
+
+  // Replace content for both opening and closing tags
+  content = content.replace(fullPattern, replaceContent);
+
+  return content;
 }
 
 export function arrayBufferToBase64(buffer: ArrayBuffer) {
