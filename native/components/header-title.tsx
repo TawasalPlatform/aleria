@@ -21,7 +21,7 @@ export function HeaderTitle({ paths, className }: Props) {
       {paths.map(({ href, title, className: pathClassName }, index) => (
         <View
           className={cn("flex flex-row flex-wrap items-center", className)}
-          key={href?.toString()}
+          key={href?.toString() ?? `${index}`}
         >
           {href ? (
             typeof href === "string" ? (
