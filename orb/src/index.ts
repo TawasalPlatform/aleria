@@ -56,7 +56,7 @@ app.post("/connect", async (c) => {
     const chunkHandler = getChunkHandler(vad);
 
     const ttsWS = connect(process.env.TTS_URL!, "TTS");
-    const multilangWS = connect(process.env.MULTILANG_TTS_URL!, "MULTILANG");
+    // const multilangWS = connect(process.env.MULTILANG_TTS_URL!, "MULTILANG");
     const completionWS = connect(
       process.env.COMPLETION_URL!,
       "COMPLETION",
@@ -100,7 +100,7 @@ app.post("/connect", async (c) => {
               getVoice(
                 state.currentTextChunkCounter++,
                 chunk,
-                payload.voiceLang === "multilang" ? multilangWS : ttsWS,
+                ttsWS,
                 payload.voiceType,
               );
             }
@@ -109,7 +109,7 @@ app.post("/connect", async (c) => {
             getVoice(
               state.currentTextChunkCounter++,
               sentence,
-              payload.voiceLang === "multilang" ? multilangWS : ttsWS,
+              ttsWS,
               payload.voiceType,
             );
           }
@@ -170,7 +170,7 @@ app.post("/connect", async (c) => {
       () => {
         completionWS.close();
         ttsWS.close();
-        multilangWS.close();
+        // multilangWS.close();
         vad.release();
       },
     );
@@ -206,9 +206,9 @@ app.post("/connect", async (c) => {
     ttsWS.onAny((msgId, data) => {
       handleTTSChunk(msgId, data);
     });
-    multilangWS.onAny((msgId, data) => {
-      handleTTSChunk(msgId, data);
-    });
+    // multilangWS.onAny((msgId, data) => {
+    //   handleTTSChunk(msgId, data);
+    // });
 
     emitter.on("aleria-speaking-start", () =>
       dataChannelSend("aleria-speaking-start"),

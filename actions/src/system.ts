@@ -117,12 +117,7 @@ export function getSystemPrompt(model?: Model, voiceLang?: string | null) {
   }
 
   if (model === "aleria_voice") {
-    const set = [rules, voiceRules, aleria];
-
-    if (voiceLang === "multilang") {
-      set.push(langLimitation);
-      return set.join(separator);
-    }
+    const set = [rules, voiceRules, aleria, langLimitation];
 
     return set.join(separator);
   }

@@ -138,7 +138,7 @@ export async function sendMessage(request: Request) {
     userId: user.id,
     model,
     subscription,
-    voiceLang: settings?.voiceLang,
+    // voiceLang: settings?.voiceLang,
   });
 
   const responseMessageId = nanoid();
@@ -185,7 +185,7 @@ export async function sendMessage(request: Request) {
         token,
         acc,
         voiceType: settings?.voiceType,
-        voiceLang: settings?.voiceLang,
+        // voiceLang: settings?.voiceLang,
         role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
       });
     },
@@ -286,7 +286,7 @@ export async function sendMessage(request: Request) {
                 token,
                 acc,
                 voiceType: settings?.voiceType,
-                voiceLang: settings?.voiceLang,
+                // voiceLang: settings?.voiceLang,
                 role: model.startsWith("aleria_th")
                   ? "assistant_th"
                   : "assistant",
