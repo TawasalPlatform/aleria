@@ -10,6 +10,7 @@ import { Text } from "@/components/ui/text";
 import { useTranslations } from "@/lib/i18n/provider";
 import { Plus, Star, StarOff, X } from "@/lib/icons";
 import { WorkspaceStrategy } from "@aleria/db";
+import { useIsFocused } from "@react-navigation/native";
 import { Link, router } from "expo-router";
 import { groupBy } from "lodash";
 import { useEffect, useState } from "react";
@@ -125,13 +126,15 @@ export default function TemplatesScreen() {
     undefined,
   );
 
+  const isFocused = useIsFocused();
+
   useEffect(() => {
     async function load() {
       setTemplates(await getStrategies());
     }
 
     load();
-  }, []);
+  }, [isFocused]);
 
   const handleDeleteTemplate = async (id: string) => {
     await deleteStrategy(id);
@@ -173,9 +176,20 @@ export default function TemplatesScreen() {
               },
             ]}
           />
-          <Button variant="ghost" size="icon" onPress={handleCreateWorkspace}>
-            <Plus size={24} className="text-foreground" />
-          </Button>
+          <View className="flex-row">
+            <Button
+              onPress={() => {
+                router.push("/(root)/(tabs)/workspaces/pinned");
+              }}
+              variant="ghost"
+              size="icon"
+            >
+              <Star size={20} className="text-foreground" />
+            </Button>
+            <Button variant="ghost" size="icon" onPress={handleCreateWorkspace}>
+              <Plus size={24} className="text-foreground" />
+            </Button>
+          </View>
         </View>
         {templates && (
           <TemplateList

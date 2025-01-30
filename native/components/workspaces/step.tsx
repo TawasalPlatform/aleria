@@ -74,18 +74,18 @@ export function StepCollapsible({
         className="bg-background/50 flex w-full flex-row items-center justify-between gap-4"
       >
         <View className="flex flex-1 flex-row items-center">
-          <Text className="text-foreground mr-2 text-lg">{index + 1}.</Text>
+          <Text className="text-foreground mr-2 text-xl">{index + 1}.</Text>
 
           {isEditing ? (
             <Input
               value={stepName}
               onChangeText={setStepName}
-              className="bg-background flex-1 px-2 py-1 text-lg"
+              className="bg-background flex-1 px-2 py-1 text-xl"
               autoFocus
               placeholder="step name"
             />
           ) : (
-            <Text className="text-foreground text-lg" numberOfLines={1}>
+            <Text className="text-foreground text-xl" numberOfLines={1}>
               {stepName}
             </Text>
           )}

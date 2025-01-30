@@ -146,7 +146,6 @@ export default function Sources({ userId, viewOnly }: Props) {
                 chatId={chatId}
                 userId={userId}
                 onSetDocActive={handleSetDocActive}
-                onSetFolderActive={hadnleSetFolderActive}
                 preview
               />
             ))}
@@ -190,7 +189,6 @@ export default function Sources({ userId, viewOnly }: Props) {
                           chatId={chatId}
                           userId={userId}
                           onSetDocActive={handleSetDocActive}
-                          onSetFolderActive={hadnleSetFolderActive}
                           preview
                           active
                         />

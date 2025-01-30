@@ -30,6 +30,7 @@ import { useSettings } from "@/lib/settings-provider";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { useSocketOn } from "@/socket/client";
 import { Message, Step, User, Workspace } from "@aleria/db";
+import { useIsFocused } from "@react-navigation/native";
 import { formatDuration, intervalToDuration } from "date-fns";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
@@ -171,7 +172,7 @@ function WorkspaceItem({
                     pointerEvents="none"
                   />
 
-                  <View className="relative px-6 py-4">
+                  <View className="relative px-4">
                     <Markdown rules={rules}>
                       {getContentWithoutFunctionCall(workspace.content)}
                     </Markdown>
@@ -186,66 +187,6 @@ function WorkspaceItem({
         initialValue={workspace.name!}
       />
     </View>
-  );
-}
-
-function WorkspaceList({
-  workspaces,
-  onPin,
-  onDelete,
-  onMakeStrategy,
-}: {
-  workspaces: (Workspace &
-    Partial<Message> & { steps: Step[]; isPinned: boolean | null })[];
-  onPin: (id: string, isPinned: boolean) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
-  onMakeStrategy: (id: string) => Promise<void>;
-}) {
-  const t = useTranslations();
-  const session = getSession();
-
-  const pinnedWorkspaces = workspaces.filter(({ isPinned }) => !!isPinned);
-  const unpinnedWorkspaces = workspaces.filter(({ isPinned }) => !isPinned);
-
-  const sections = [
-    { title: "pinned", data: pinnedWorkspaces },
-    { title: "workspaces", data: unpinnedWorkspaces },
-  ].filter((section) => section.data.length > 0);
-
-  return (
-    <FlatList
-      className="flex-1"
-      data={sections}
-      renderItem={({ item: { title, data } }) => (
-        <View className="mb-6">
-          <View className="mb-1 flex flex-row items-center gap-1">
-            {title === "pinned" ? (
-              <>
-                <Star stroke="#eab308" size={20} />
-                <Text className="text-lg font-semibold text-yellow-500">
-                  {t.pinned}
-                </Text>
-              </>
-            ) : (
-              <Text className="text-muted-foreground text-lg font-semibold">
-                {t.workspaces}
-              </Text>
-            )}
-          </View>
-          {data.map((workspace) => (
-            <WorkspaceItem
-              key={workspace.id}
-              user={session?.user}
-              workspace={workspace}
-              onPin={onPin}
-              onDelete={onDelete}
-              onMakeStrategy={onMakeStrategy}
-            />
-          ))}
-        </View>
-      )}
-      keyExtractor={(item) => item.title}
-    />
   );
 }
 
@@ -266,15 +207,18 @@ export default function WorkspacesScreen() {
     (Workspace &
       Partial<Message> & { steps: Step[]; isPinned: boolean | null })[]
   >([]);
+  const unpinnedWorkspaces = workspaces.filter(({ isPinned }) => !isPinned);
+
   const session = getSession();
   const t = useTranslations();
+  const isFocused = useIsFocused();
 
   useEffect(() => {
     async function loadData() {
       setWorkspaces(await getWorkspaces());
     }
     loadData();
-  }, []);
+  }, [isFocused]);
 
   useSocketOn("workspace_created", async ({ userId }) => {
     setWorkspaces(await getWorkspaces());
@@ -312,6 +256,7 @@ export default function WorkspacesScreen() {
           : workspace,
       ),
     );
+    setWorkspaces(await getWorkspaces());
   };
 
   return (
@@ -332,16 +277,35 @@ export default function WorkspacesScreen() {
               },
             ]}
           />
-          <Button variant="ghost" size="icon" onPress={handleCreateWorkspace}>
-            <Plus size={24} className="text-foreground" />
-          </Button>
+          <View className="flex-row">
+            <Button
+              variant="ghost"
+              size="icon"
+              onPress={() => {
+                router.push("/(root)/(tabs)/workspaces/pinned");
+              }}
+            >
+              <Star size={20} className="text-foreground" />
+            </Button>
+            <Button variant="ghost" size="icon" onPress={handleCreateWorkspace}>
+              <Plus size={24} className="text-foreground" />
+            </Button>
+          </View>
         </View>
 
-        <WorkspaceList
-          workspaces={workspaces}
-          onPin={handlePin}
-          onDelete={handleDeleteWorkspace}
-          onMakeStrategy={handleMakeStrategy}
+        <FlatList
+          className="flex-1"
+          data={unpinnedWorkspaces}
+          renderItem={({ item: workspace }) => (
+            <WorkspaceItem
+              key={workspace.id}
+              user={session?.user}
+              workspace={workspace}
+              onPin={handlePin}
+              onDelete={handleDeleteWorkspace}
+              onMakeStrategy={handleMakeStrategy}
+            />
+          )}
         />
       </View>
     </SafeAreaView>

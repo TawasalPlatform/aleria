@@ -43,6 +43,13 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
+        name="workspaces/pinned"
+        options={{
+          tabBarButton: () => null,
+        }}
+      />
+
+      <Tabs.Screen
         name="dataroom/index"
         options={{
           title: t.dataroom,

@@ -32,7 +32,6 @@ type Props = {
   onMoveFolder?: (docId: string, docName: string | null, path: string) => void;
   onRefreshDatabase?: (docId: string) => void;
   onSetDocActive?: (docId: string, active: boolean) => void;
-  onSetFolderActive?: (docId: string, active: boolean) => void;
 };
 
 function File({
@@ -47,6 +46,7 @@ function File({
   onSetDocActive,
 }: Props) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [isActive, setIsActive] = useState<boolean>(false);
   const [updatedName, setName] = useState<string>("");
   const { doc } = node;
   const swipeableRef = useRef<Swipeable>(null);
@@ -183,11 +183,16 @@ function File({
                           size="icon"
                           variant="ghost"
                           className="hover:text-primary h-7 w-7 rounded-full hover:bg-transparent"
-                          onPress={() =>
-                            onSetDocActive && onSetDocActive(doc.id, true)
-                          }
+                          onPress={() => {
+                            setIsActive(true);
+                            onSetDocActive && onSetDocActive(doc.id, true);
+                          }}
                         >
-                          <Plus size={18} stroke="#9999A1" />
+                          {isActive ? (
+                            <Check size={18} className="text-primary" />
+                          ) : (
+                            <Plus size={18} stroke="#9999A1" />
+                          )}
                         </Button>
                       )}
 
@@ -249,7 +254,6 @@ function Folder({
   onMoveDoc,
   onMoveFolder,
   onRefreshDatabase,
-  onSetFolderActive,
   onSetDocActive,
 }: Props) {
   const { doc } = node;
@@ -393,7 +397,7 @@ function Folder({
                             <Text>shared</Text>
                           </Badge>
                         )} */}
-                        {preview && (
+                        {/* {preview && (
                           <>
                             {!active && chatId && (
                               <Button
@@ -423,7 +427,7 @@ function Folder({
                               </Button>
                             )}
                           </>
-                        )}
+                        )} */}
                         <Button
                           onPress={() => !isEditing && setOpen(!open)}
                           className="h-7 w-7 rounded-full hover:bg-transparent"
@@ -465,7 +469,6 @@ function Folder({
                     onMoveFolder={onMoveFolder}
                     onRefreshDatabase={onRefreshDatabase}
                     onSetDocActive={onSetDocActive}
-                    onSetFolderActive={onSetFolderActive}
                   />
                 ))}
             </CollapsibleContent>
@@ -488,7 +491,6 @@ export function SourceItem({
   onMoveFolder,
   onRefreshDatabase,
   onSetDocActive,
-  onSetFolderActive,
 }: Props) {
   const { doc } = node;
   switch (doc.kind) {
@@ -525,7 +527,6 @@ export function SourceItem({
           onMoveDoc={onMoveDoc}
           onMoveFolder={onMoveFolder}
           onRefreshDatabase={onRefreshDatabase}
-          onSetFolderActive={onSetFolderActive}
           onSetDocActive={onSetDocActive}
         />
       );

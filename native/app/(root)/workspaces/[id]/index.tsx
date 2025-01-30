@@ -14,7 +14,7 @@ import {
   User,
   Workspace as WorkspaceType,
 } from "@aleria/db";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { ScrollView, Share, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -22,6 +22,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 // import { Collab } from "@/components/collab";
 // import { SelectProvider } from "@/lib/chat/select";
 import { getChat, getChatDocs } from "@/app/chats/actions";
+import { Toolbar } from "@/components/toolbar";
 import Sources from "@/components/workspaces/sources";
 import { useTranslations } from "@/lib/i18n/provider";
 import { useSocketOn } from "@/socket/client";
@@ -136,18 +137,15 @@ export default function WorkspaceScreen() {
         className="h-full flex-col justify-center"
         edges={["bottom"]}
       >
-        <Stack.Screen
-          options={{
-            headerTitle: workspace?.name,
-            headerBackTitle: t.workspaces,
-          }}
-        />
+        <Toolbar title={chat?.name ?? ""} className="px-3" />
+
         <View className="mb-2 flex w-full flex-col justify-center px-3">
           <ScrollView>
             <Plan workspace={workspace} onExecute={onWorkspaceExecute} />
             {sources && <Sources sources={sources} />}
           </ScrollView>
         </View>
+
         {workspace.status === "executing" && (
           <Chat chatId={id} initialMessages={messages} chatKind={chat?.kind} />
         )}
