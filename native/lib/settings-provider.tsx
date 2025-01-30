@@ -3,7 +3,6 @@ import {
   getUserSubscription,
   initUserSettings,
 } from "@/app/users/actions";
-import useStoredState from "@/hooks/useStoredState";
 import { useSocketOn } from "@/socket/client";
 import { UserSettings } from "@aleria/db";
 import {
@@ -20,8 +19,6 @@ import { getSession } from "./session";
 interface SettingsContextType {
   settings?: Partial<UserSettings>;
   setSettings: (settings: Partial<UserSettings>) => void;
-  voiceType: "male" | "female";
-  setVoiceType: (type: "male" | "female") => void;
   subscription: string | null;
   storage: number | null;
   setStorage: Dispatch<SetStateAction<number | null>>;
@@ -40,10 +37,6 @@ export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [storage, setStorage] = useState<number | null>(null);
   const [storageLimit, setStorageLimit] = useState<number | null>(null);
   const [messagesRemained, setRemainedMessages] = useState<number | null>(null);
-  const [voiceType, setVoiceType] = useStoredState<"male" | "female">(
-    "voice_type",
-    "female",
-  );
 
   useEffect(() => {
     const getSubscription = async () => {
@@ -113,8 +106,6 @@ export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
       value={{
         settings,
         setSettings,
-        voiceType,
-        setVoiceType,
         subscription,
         storage,
         messagesRemained,

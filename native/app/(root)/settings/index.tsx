@@ -1,4 +1,3 @@
-import { updateUserSettings } from "@/app/users/actions";
 import { Toolbar } from "@/components/toolbar";
 import { Text } from "@/components/ui/text";
 import { getEnvironment, urls } from "@/lib/env";
@@ -31,19 +30,8 @@ export default function HomeScreen() {
   const session = getSession();
   const colorScheme = useColorScheme();
   const languageSettings = getLanguageSettings();
-  const { settings, setSettings, voiceType, setVoiceType } = useSettings();
+  const { settings, setSettings } = useSettings();
   const [debugCounter, setDebugCounter] = useState(0);
-
-  const toggleVoice = async (voiceActivated: boolean) => {
-    const updatedSettings = await updateUserSettings({
-      ...settings,
-      voiceActivated,
-    });
-
-    if (updatedSettings) {
-      setSettings(updatedSettings);
-    }
-  };
 
   return (
     <View className="flex h-full flex-col px-2">
@@ -56,16 +44,6 @@ export default function HomeScreen() {
       </Pressable>
 
       <View className="flex gap-4">
-        <SettingsTitle title={t.voice} />
-
-        <SettingsItem
-          onClick={() => {
-            setVoiceType(voiceType === "male" ? "female" : "male");
-          }}
-          title={t.type}
-          value={voiceType}
-        />
-
         <SettingsTitle title={t.languageSettingsTitle} />
 
         <SettingsItem
