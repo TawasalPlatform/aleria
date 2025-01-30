@@ -3,13 +3,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { isDev, toggleEnvironment, urls } from "@/lib/env";
-import TextLogo from "@/lib/icons/TextLogo";
 import { Link } from "expo-router";
 import { useState } from "react";
-import { Alert, Pressable, TouchableOpacity, View } from "react-native";
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  TouchableOpacity,
+} from "react-native";
+import { AleriaTextLogo } from "../../components/auth/logo";
 
 // @ts-ignore
-import Logo from "@/assets/images/aleria.svg";
 import { useTranslations } from "@/lib/i18n/provider";
 
 export default function AuthForm(props: {
@@ -26,7 +31,11 @@ export default function AuthForm(props: {
   const [count, setCount] = useState(0);
 
   return (
-    <View className="align-center flex-1 justify-center gap-2 px-4">
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={0}
+      className="align-center flex-1 justify-center gap-2 px-4"
+    >
       <Pressable
         delayLongPress={5}
         onPress={() => {
@@ -39,10 +48,7 @@ export default function AuthForm(props: {
           }
         }}
       >
-        <View className="flex flex-row items-center justify-center gap-2 pb-4">
-          <Logo height={47} width={53} />
-          <TextLogo height={47} width={156} />
-        </View>
+        <AleriaTextLogo />
       </Pressable>
       <Input
         className="rounded-xl"
@@ -58,10 +64,7 @@ export default function AuthForm(props: {
         value={password}
         onChangeText={(text: string) => setPassword(text)}
       />
-      <Link
-        href={`/auth/forgot` as any}
-        className="text-muted-foreground self-end"
-      >
+      <Link href={`/auth/forgot`} className="text-muted-foreground self-end">
         forgot password?
       </Link>
       <Button
@@ -85,7 +88,11 @@ export default function AuthForm(props: {
           {props.secondaryTitle}
         </Text>
       </TouchableOpacity>
-      {isDev() && <Text>{JSON.stringify(urls(), null, 2)}</Text>}
-    </View>
+      {isDev() && (
+        <Text className="absolute bottom-10 left-0">
+          {JSON.stringify(urls(), null, 2)}
+        </Text>
+      )}
+    </KeyboardAvoidingView>
   );
 }

@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { useTranslations } from "@/lib/i18n/provider";
 import { forgotPassword } from "@/lib/session/actions";
 import React, { useState } from "react";
-import { Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Forgot() {
@@ -14,9 +14,13 @@ export default function Forgot() {
 
   return (
     <SafeAreaView className="h-full" edges={["bottom"]}>
-      <View className="h-full w-full lg:p-8">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={0}
+        className="h-full w-full lg:p-8"
+      >
         <View className="mx-auto flex w-full max-w-[350px] flex-1 justify-center gap-2 space-y-3">
-          <Text className="text-center text-2xl font-semibold tracking-tight md:block">
+          <Text className="text-foreground text-center text-2xl font-semibold tracking-tight md:block">
             reset password
           </Text>
           <View className="grid gap-3">
@@ -61,7 +65,7 @@ export default function Forgot() {
             )}
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
