@@ -11,18 +11,19 @@ import {
   db,
   getWorkspaces,
   Model,
-  nanoid,
   UserSettings,
   userSettings,
   usersToChats,
   UserWithRoles,
 } from "@aleria/db";
 
+import { nanoid } from "nanoid";
+
+import { api } from "@/api-client";
 import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRote";
 import { auth } from "@/auth";
 import { uploadObjectStream } from "@aleria/upload/src/minio";
 import { and, desc, eq } from "drizzle-orm";
-import { sign } from "hono/jwt";
 import { sortBy } from "lodash";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -254,7 +255,38 @@ export async function setChatUserRole({
   revalidatePath(`/${chat.kind}/${chatId}`);
 }
 
-export async function generateInviteToken({
+export async function generateInviteToken(formData: FormData) {
+  const chatId = formData.get("chatId") as string;
+  const role = formData.get("inviteRole") as ChatRoles;
+
+  const res = await api().chats["invite-token"].$get({
+    query: { role, chatId },
+  });
+  if (res.ok) {
+    const { chat } = await res.json();
+
+    revalidatePath(`/${kindToRoute[chat?.kind as ChatKind]}/${chatId}`);
+  }
+}
+
+export async function removeChatUser({
+  userId,
+  chatId,
+}: {
+  userId: string;
+  chatId: string;
+}) {
+  const res = await api().chats[":chatId"][":userId"].$delete({
+    param: { userId, chatId },
+  });
+
+  if (res.ok) {
+    const chat = await res.json();
+    revalidatePath(`/${kindToRoute[chat.kind as ChatKind]}/${chatId}`);
+  }
+}
+
+export async function changeTokenRole({
   chatId,
   role,
 }: {
@@ -263,18 +295,9 @@ export async function generateInviteToken({
 }) {
   const user = await getMe();
 
-  const payload = {
-    sub: chatId,
-    role,
-    exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 30, // Token expires in 30 days
-  };
-
-  const secret = process.env.AUTH_SECRET!;
-  const token = await sign(payload, secret);
-
   const [chat] = await db
     .update(chats)
-    .set({ inviteToken: token })
+    .set({ inviteRole: role })
     .where(and(eq(chats.id, chatId), eq(chats.userId, user.id)))
     .returning();
 

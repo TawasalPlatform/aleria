@@ -2,7 +2,7 @@ import { relations, sql } from "drizzle-orm";
 import { boolean, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
 
-import { ChatKind } from "../types";
+import { ChatKind, ChatRoles } from "../types";
 import { docsToChats } from "./docs";
 import { messages } from "./messages";
 import { users, usersToChats } from "./users";
@@ -23,7 +23,9 @@ export const chats = pgTable("chats", {
   name: text("name"),
   kind: text("chat_kind").$type<ChatKind>(),
   isPinned: boolean("is_pinned").default(false),
-  inviteToken: text("invite_token"),
+
+  inviteToken: text("invite_token").$defaultFn(() => nanoid(12)),
+  inviteRole: text("invite_role").$type<ChatRoles>().default("chat").notNull(),
 
   userId: uuid("user_id"),
 });

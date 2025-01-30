@@ -27,17 +27,21 @@ export default async function ChatPage({ params }: { params: { id: string } }) {
   if (chat.name === "new note") {
     const userMessage = initialMessages.find((msg) => msg.role === "user");
     if (userMessage) {
-      await fetch(`${process.env.JOBS_API_URL}/rename-chat`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          messageId: userMessage.id,
-          chatId: chat.id,
-          userId: user.id,
-        }),
-      });
+      try {
+        await fetch(`${process.env.JOBS_API_URL}/rename-chat`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            messageId: userMessage.id,
+            chatId: chat.id,
+            userId: user.id,
+          }),
+        });
+      } catch (error) {
+        console.error("Failed to rename chat:", error);
+      }
     }
   }
 

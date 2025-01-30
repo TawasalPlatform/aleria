@@ -1,11 +1,10 @@
 import {
   Chat,
   ChatRoles,
+  chats as chatsSchema,
   db,
-  chats as dbChats,
   getChat,
   getChatDocs,
-  updateChatToken,
   usersToChats,
 } from "@aleria/db";
 import {
@@ -15,9 +14,11 @@ import {
   getChatsList,
   repinChat,
 } from "@aleria/ws/src/notes";
+import { zValidator } from "@hono/zod-validator";
 import { and, desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { sign } from "hono/jwt";
+import { nanoid } from "nanoid";
+import { z } from "zod";
 import { whitelist } from "./auth/whitelist";
 
 export const chats = new Hono()
@@ -27,6 +28,7 @@ export const chats = new Hono()
 
     return c.json({ chats }, 200);
   })
+
   .delete("/", async (c) => {
     const user = c.var.user;
     const chatId = c.req.query("chatId");
@@ -38,6 +40,7 @@ export const chats = new Hono()
       id: chatId,
     });
   })
+
   .post("/", async (c) => {
     const user = c.var.user;
     const name = c.req.query("name");
@@ -51,6 +54,7 @@ export const chats = new Hono()
       200,
     );
   })
+
   .put("/", async (c) => {
     const { name, chat: oldChat } = await c.req.json();
 
@@ -61,6 +65,7 @@ export const chats = new Hono()
       chat,
     });
   })
+
   .put("/pin", async (c) => {
     const user = c.var.user;
     const chatId = c.req.query("chatId");
@@ -69,24 +74,50 @@ export const chats = new Hono()
 
     return c.json({ message: "ok" }, 200);
   })
-  .get("/invite-token", async (c) => {
-    const user = c.var.user;
-    const role = c.req.query("role");
-    const chatId = c.req.query("chatId");
 
-    const payload = {
-      sub: chatId,
-      role,
-      exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 30, // Token expires in 30 days
-    };
+  .get(
+    "/invite-token",
+    zValidator("query", z.object({ role: z.string(), chatId: z.string() })),
+    async (c) => {
+      const user = c.var.user;
+      const { role, chatId } = c.req.valid("query");
 
-    const secret = process.env.AUTH_SECRET!;
-    const token = await sign(payload, secret);
+      const [chat] = await db
+        .update(chatsSchema)
+        .set({ inviteToken: nanoid(12), inviteRole: role as ChatRoles })
+        .where(
+          and(eq(chatsSchema.id, chatId!), eq(chatsSchema.userId, user.id)),
+        )
+        .returning();
 
-    const chat = await updateChatToken(chatId!, user.id, token);
+      return c.json({ chat }, 200);
+    },
+  )
 
-    return c.json({ chat }, 200);
-  })
+  .delete(
+    "/:chatId/:userId",
+    zValidator("param", z.object({ chatId: z.string(), userId: z.string() })),
+    async (c) => {
+      const user = c.var.user;
+      const { userId, chatId } = c.req.valid("param");
+
+      const chat = await db.query.chats.findFirst({
+        where: and(eq(chatsSchema.userId, user.id), eq(chatsSchema.id, chatId)),
+      });
+
+      if (!chat)
+        return c.json({ error: "you are not an owner of this chat" }, 403);
+
+      await db
+        .delete(usersToChats)
+        .where(
+          and(eq(usersToChats.userId, userId), eq(usersToChats.chatId, chatId)),
+        );
+
+      return c.json(chat, 200);
+    },
+  )
+
   .get("/:chatId", async (c) => {
     const chatId = c.req.param("chatId");
 
@@ -94,6 +125,7 @@ export const chats = new Hono()
 
     return c.json({ chat }, 200);
   })
+
   .get("/:chatId/active", async (c) => {
     const chatId = c.req.param("chatId");
 
@@ -101,12 +133,13 @@ export const chats = new Hono()
 
     return c.json({ docs }, 200);
   })
+
   .get("/rights/:chatId", async (c) => {
     const user = c.var.user;
     const chatId = c.req.param("chatId") as string;
 
     const chat = await db.query.chats.findFirst({
-      where: eq(dbChats.id, chatId),
+      where: eq(chatsSchema.id, chatId),
       with: {
         usersToChats: {
           orderBy: desc(usersToChats.userId),
@@ -137,6 +170,7 @@ export const chats = new Hono()
 
     return c.json({ message: "chat not found" }, 404);
   })
+
   .put("/user-role", async (c) => {
     const chatId = c.req.query("chatId");
     const userId = c.req.query("userId");

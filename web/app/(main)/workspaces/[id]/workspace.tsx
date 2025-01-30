@@ -63,78 +63,80 @@ export function Workspace({
 
   return (
     <main className="flex grow flex-col pt-12">
-      <header className="bg-background fixed left-0 right-0 top-10 z-10 flex w-full items-center justify-between px-4 align-middle md:container">
-        <HeaderTitle paths={paths} />
-        {user && chat.userId === user.id && (
-          <div className="-mr-2 flex gap-px">
-            {chat.usersToChats && (
-              <Collab
-                owner={user}
-                users={chat.usersToChats}
-                chat={chat}
-                asChild
-              >
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="rounded-full hover:bg-transparent hover:text-blue-500"
+      <header className="bg-background fixed left-0 right-0 top-10 z-10 border-b pb-2 align-middle">
+        <div className="flex w-full items-center justify-between px-4 md:container md:px-5">
+          <HeaderTitle paths={paths} />
+          {user && chat.userId === user.id && (
+            <div className="-mr-2 flex gap-px">
+              {chat.usersToChats && (
+                <Collab
+                  owner={user}
+                  users={chat.usersToChats}
+                  chat={chat}
+                  asChild
                 >
-                  <UserPlus2 size={18} />
-                </Button>
-              </Collab>
-            )}
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="hover:bg-background hover:text-primary"
-                >
-                  <MoreVertical size={18} />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {workspace.status === "completed" && (
-                  <DropdownMenuItem
-                    onClick={() => handleCopyClick("public", workspace.id)}
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="rounded-full hover:bg-transparent hover:text-blue-500"
                   >
-                    <LinkIcon size={16} className="mr-2" /> {t.copyPublicLink}
+                    <UserPlus2 size={18} />
+                  </Button>
+                </Collab>
+              )}
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="hover:bg-background hover:text-primary"
+                  >
+                    <MoreVertical size={18} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {workspace.status === "completed" && (
+                    <DropdownMenuItem
+                      onClick={() => handleCopyClick("public", workspace.id)}
+                    >
+                      <LinkIcon size={16} className="mr-2" /> {t.copyPublicLink}
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                    <Alert
+                      btn={
+                        <button className="flex items-center">
+                          <GemIcon size={16} className="mr-2" />
+                          {t.saveAsStrategy}
+                        </button>
+                      }
+                      title={t.saveAsTemplateTitle}
+                      desc={t.saveAsTemplateDesc}
+                      onAccept={async () => await makeStrategy(workspace.id)}
+                    />
                   </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                  <Alert
-                    btn={
-                      <button className="flex items-center">
-                        <GemIcon size={16} className="mr-2" />
-                        {t.saveAsStrategy}
-                      </button>
-                    }
-                    title={t.saveAsTemplateTitle}
-                    desc={t.saveAsTemplateDesc}
-                    onAccept={async () => await makeStrategy(workspace.id)}
-                  />
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                  <Alert
-                    btn={
-                      <button className="flex items-center">
-                        <Trash2 size={16} className="mr-2" />
-                        {t.deleteWorkspace}
-                      </button>
-                    }
-                    title={t.deleteWorkspaceTitle}
-                    onAccept={async () => await deleteWorkspace(workspace.id)}
-                  />
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        )}
+                  <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                    <Alert
+                      btn={
+                        <button className="flex items-center">
+                          <Trash2 size={16} className="mr-2" />
+                          {t.deleteWorkspace}
+                        </button>
+                      }
+                      title={t.deleteWorkspaceTitle}
+                      onAccept={async () => await deleteWorkspace(workspace.id)}
+                    />
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          )}
+        </div>
       </header>
 
       <div className="flex grow flex-col md:container md:flex-row md:gap-4">
-        <section className="sticky top-14 h-max w-full shrink-0 basis-1/3 flex-col px-4 md:sticky md:top-14 md:basis-1/3 md:px-0">
+        <section className="sticky top-14 h-max w-full shrink-0 basis-1/3 flex-col px-4 md:sticky md:top-24 md:basis-1/3 md:px-0">
           <Plan workspace={workspace} sources={sources} user={user} />
         </section>
         <section className="bg-background z-0 flex grow flex-col md:basis-2/3">

@@ -1,5 +1,6 @@
 import { getMe } from "@/app/actions";
 import {
+  Chat,
   ChatRoles,
   chats,
   db,
@@ -11,7 +12,10 @@ import { eq } from "drizzle-orm";
 import { verify } from "hono/jwt";
 import { redirect } from "next/navigation";
 
-async function handleStrategyJoin(strategy: any, userId: string) {
+async function handleStrategyJoin(
+  strategy: typeof workspaceStrategies.$inferSelect,
+  userId: string,
+) {
   if (strategy.userId === userId) {
     return "/workspaces";
   }
@@ -30,7 +34,7 @@ async function handleStrategyJoin(strategy: any, userId: string) {
 }
 
 async function handleChatJoin(
-  chat: any,
+  chat: Chat,
   role: ChatRoles,
   userId: string,
   email: string,
@@ -81,31 +85,38 @@ async function validateToken(token: string) {
       chat,
       role: payload.role as ChatRoles,
     };
-  } catch {
-    const strategy = await db.query.workspaceStrategies.findFirst({
-      where: eq(workspaceStrategies.id, token),
-    });
-    if (strategy) return { type: "strategy" as const, strategy };
+  } catch (e) {
+    console.log(e);
   }
   throw new Error("invalid token");
 }
 
 export default async function Join({ params }: { params: { token: string } }) {
   let path;
+  const user = await getMe();
 
   try {
-    const user = await getMe();
-    const validation = await validateToken(params.token);
+    const chat = await db.query.chats.findFirst({
+      where: eq(chats.inviteToken, params.token),
+    });
 
-    path =
-      validation.type === "strategy"
-        ? await handleStrategyJoin(validation.strategy, user.id)
-        : await handleChatJoin(
-            validation.chat,
-            validation.role,
-            user.id,
-            user.email,
-          );
+    const strategy = await db.query.workspaceStrategies.findFirst({
+      where: eq(workspaceStrategies.id, params.token),
+    });
+
+    if (chat?.id) {
+      path = await handleChatJoin(chat, chat.inviteRole, user.id, user.email);
+    } else if (strategy?.id) {
+      path = await handleStrategyJoin(strategy, user.id);
+    } else {
+      const validation = await validateToken(params.token);
+      path = await handleChatJoin(
+        validation.chat,
+        validation.role,
+        user.id,
+        user.email,
+      );
+    }
   } catch (error) {
     return (
       <form className="flex min-h-screen flex-col items-center justify-center gap-4">

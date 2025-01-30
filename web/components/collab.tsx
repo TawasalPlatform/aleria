@@ -1,7 +1,13 @@
 "use client";
 
 import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRote";
-import { generateInviteToken, setChatUserRole } from "@/app/actions";
+import {
+  changeTokenRole,
+  generateInviteToken,
+  removeChatUser,
+  setChatUserRole,
+} from "@/app/actions";
+import { SubmitButton } from "@/components/submit-button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,8 +28,8 @@ import { revalidate } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { copyToClipboard } from "@/lib/utils";
 import { Chat, ChatKind, ChatRoles, ChatUser, User } from "@aleria/db";
-import { Copy, RefreshCw } from "lucide-react";
-import { PropsWithChildren, useEffect } from "react";
+import { Copy, RefreshCw, X } from "lucide-react";
+import { PropsWithChildren } from "react";
 import { toast } from "sonner";
 
 type Props = {
@@ -68,16 +74,6 @@ export function Collab({
     toast.success(t.linkCopied);
   };
 
-  useEffect(() => {
-    if (!chat.inviteToken) {
-      async function generate() {
-        await generateInviteToken({ chatId: chat.id, role: "chat" });
-      }
-
-      generate();
-    }
-  }, []);
-
   useSocketOn("user_joined", (payload) => {
     revalidate(`/${kindToRoute[chat.kind as ChatKind]}/${payload.chatId}`);
   });
@@ -94,20 +90,23 @@ export function Collab({
       >
         <h2 className="text-lg font-semibold">{t.collabTitle}</h2>
 
-        <div className="flex items-center">
-          <p className="truncate font-mono text-blue-500">
+        <form className="flex items-center justify-between">
+          <input type="hidden" name="chatId" value={chat.id} />
+
+          <p className="line-clamp-1 font-mono text-blue-500">
             {displayLink.substring(0, 80)}
           </p>
           <Select
+            name="inviteRole"
             onValueChange={async (value) =>
-              await generateInviteToken({
+              await changeTokenRole({
                 chatId: chat.id,
                 role: value as ChatRoles,
               })
             }
             defaultValue="chat"
           >
-            <SelectTrigger className="border-none p-0.5 text-right focus:ring-transparent focus-visible:ring-0 focus-visible:ring-offset-0">
+            <SelectTrigger className="w-max flex-row-reverse gap-2 border-none p-0.5 text-right focus:ring-transparent focus-visible:ring-0 focus-visible:ring-offset-0">
               <SelectValue placeholder="Select" />
             </SelectTrigger>
             <SelectContent>
@@ -115,22 +114,26 @@ export function Collab({
               <SelectItem value="read">{t.readOnly}</SelectItem>
             </SelectContent>
           </Select>
-          <Button
-            size="icon"
-            variant="ghost"
-            className="shrink-0 hover:bg-transparent hover:text-blue-500"
-            onClick={handleCopyClick}
-          >
-            <Copy size={16} />
-          </Button>
-          <Button
-            size="icon"
-            variant="ghost"
-            className="text-muted-foreground shrink-0 hover:bg-transparent"
-          >
-            <RefreshCw size={16} />
-          </Button>
-        </div>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="shrink-0 hover:bg-transparent hover:text-blue-500"
+              onClick={handleCopyClick}
+            >
+              <Copy size={16} />
+            </Button>
+            <SubmitButton
+              size="icon"
+              variant="ghost"
+              className="text-muted-foreground shrink-0 hover:bg-transparent"
+              formAction={generateInviteToken}
+            >
+              <RefreshCw size={16} />
+            </SubmitButton>
+          </div>
+        </form>
         <Separator className="my-3" />
         <div className="space-y-2">
           <div className="grid gap-4">
@@ -150,7 +153,7 @@ export function Collab({
             {users.map(({ user, userId, role }) => (
               <div
                 key={userId}
-                className="flex items-center justify-between space-x-1 rtl:space-x-reverse"
+                className="group flex items-center justify-between space-x-1 rtl:space-x-reverse"
               >
                 <div className="flex items-center space-x-2 rtl:space-x-reverse">
                   <Avatar className="h-9 w-9">
@@ -164,24 +167,36 @@ export function Collab({
                     </p>
                   </div>
                 </div>
-                <Select
-                  onValueChange={async (value: ChatRoles) =>
-                    await setChatUserRole({
-                      chatId: chat.id,
-                      role: value,
-                      userId,
-                    })
-                  }
-                  value={role}
-                >
-                  <SelectTrigger className="flex w-auto gap-2 border-none p-0.5 focus:ring-transparent focus-visible:ring-0 focus-visible:ring-offset-0">
-                    <SelectValue placeholder="Select" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="chat">{t.canChat}</SelectItem>
-                    <SelectItem value="read">{t.readOnly}</SelectItem>
-                  </SelectContent>
-                </Select>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    className="invisible flex h-6 items-center gap-1.5 rounded-full hover:bg-transparent hover:text-red-500 group-hover:visible"
+                    onClick={async () =>
+                      await removeChatUser({ chatId: chat.id, userId })
+                    }
+                  >
+                    <X className="mt-0.5" size={18} /> remove
+                  </Button>
+
+                  <Select
+                    onValueChange={async (value: ChatRoles) =>
+                      await setChatUserRole({
+                        chatId: chat.id,
+                        role: value,
+                        userId,
+                      })
+                    }
+                    value={role}
+                  >
+                    <SelectTrigger className="flex w-auto flex-row-reverse gap-2 border-none p-0.5 focus:ring-transparent focus-visible:ring-0 focus-visible:ring-offset-0">
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="chat">{t.canChat}</SelectItem>
+                      <SelectItem value="read">{t.readOnly}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             ))}
           </div>
