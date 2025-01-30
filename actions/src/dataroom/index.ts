@@ -8,7 +8,6 @@ import { list_files } from "@aleria/actions/src/dataroom/list_files";
 import { move_file } from "@aleria/actions/src/dataroom/move_file";
 import { rename_file } from "@aleria/actions/src/dataroom/rename_file";
 // import { draft_email } from "@aleria/actions/src/draft_email";
-import { change_voice_lang } from "@aleria/actions/src/change_voice_lang";
 import { change_voice_type } from "@aleria/actions/src/change_voice_type";
 import { generate_area_chart } from "@aleria/actions/src/generate_area_chart";
 import { generate_bar_chart } from "@aleria/actions/src/generate_bar_chart";
@@ -76,7 +75,6 @@ export async function getDataroomActionsPrompt(chatId: string) {
     copy_file.definition,
     rename_file.definition,
     change_voice_type.definition,
-    change_voice_lang.definition,
     load_url.definition,
     generate_pie_chart.definition,
     generate_line_chart.definition,
