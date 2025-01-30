@@ -1,0 +1,1 @@
+ALTER TABLE "chats" ADD COLUMN "invite_role" text DEFAULT 'chat' NOT NULL;
