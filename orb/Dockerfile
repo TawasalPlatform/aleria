@@ -4,12 +4,9 @@ WORKDIR /app
 
 COPY . .
 
-RUN npm i
-
-EXPOSE 3132
-
 WORKDIR /app/orb
 
 RUN npm i
 
+EXPOSE 3132
 CMD npm run start

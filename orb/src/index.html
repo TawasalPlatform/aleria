@@ -1,46 +1,133 @@
 <!doctype html>
-<html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ALERIA ORB</title>
+    <style>
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+      table {
+        border-collapse: collapse;
+        text-align: center;
+      }
+      input {
+        min-width: 250px;
+      }
+      td {
+        text-align: center;
+        padding: 8px;
+      }
+    </style>
+  </head>
   <body>
-    <button id="startBtn">ALERIA KMS</button>
-    <br />
-    <br />
-    <audio id="audioPlayer" controls autoplay></audio>
-    <br />
-    <br />
-    <textarea id="token">mi5e6rtfkcshkkzpfpihqimjbobehbfx</textarea>
+    <table>
+      <tr>
+        <td colspan="2"><audio id="audioPlayer" controls autoplay></audio></td>
+      </tr>
+      <tr>
+        <td><label for="token">Token:</label></td>
+        <td>
+          <input
+            type="text"
+            id="token"
+            value="mi5e6rtfkcshkkzpfpihqimjbobehbfx"
+          />
+        </td>
+      </tr>
+      <tr>
+        <td><label for="turn-username">TURN Username:</label></td>
+        <td><input type="text" id="turn-username" value="" /></td>
+      </tr>
+      <tr>
+        <td><label for="turn-password">TURN Password:</label></td>
+        <td>
+          <input type="text" id="turn-password" value="" />
+        </td>
+      </tr>
+      <tr>
+        <td><label for="turn-active">Use TURN Server:</label></td>
+        <td><input type="checkbox" id="turn-active" name="turn-active" /></td>
+      </tr>
+      <tr>
+        <td></td>
+        <td><button id="connect">CONNECT</button></td>
+      </tr>
+      <tr>
+        <td></td>
+        <td><button id="restart">RESTART</button></td>
+      </tr>
+    </table>
 
     <script>
       async function startStreaming() {
-        const bearerToken = document.getElementById("token").value;
-        console.log({ bearerToken });
-
         try {
+          const bearerToken = document.getElementById("token").value;
+          const useTurn = document.getElementById("turn-active").checked;
+          const turnUsername = document.getElementById("turn-username").value;
+          const turnPassword = document.getElementById("turn-password").value;
+
+          console.log({ bearerToken, useTurn, turnUsername, turnPassword });
+
           const pc = new RTCPeerConnection({
-            iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+            iceServers: [
+              { urls: "stun:ice.aleria.com" },
+              useTurn
+                ? {
+                    urls: "turn:ice.aleria.com",
+                    username: turnUsername,
+                    credential: turnPassword,
+                  }
+                : undefined,
+            ].filter((srv) => !!srv),
+            iceTransportPolicy: "all",
+            iceCandidatePoolSize: 1,
           });
+
+          const icePromise = new Promise((resolve) => {
+            pc.onicegatheringstatechange = () => {
+              console.log({ iceState: pc.iceGatheringState });
+            };
+            let timeout;
+            pc.onicecandidate = ({ candidate }) => {
+              console.log({ candidate });
+              if (!candidate) {
+                console.log("last ICE candidate received");
+                resolve();
+                clearTimeout(timeout);
+                return;
+              }
+
+              clearTimeout(timeout);
+              timeout = setTimeout(resolve, 2000);
+            };
+          });
+
           pc.ontrack = (event) => {
             console.log({ event });
-            const audioPlayer = document.getElementById("audioPlayer");
-            audioPlayer.srcObject = event.streams[0];
+            document.getElementById("audioPlayer").srcObject = event.streams[0];
           };
+
           const datachannel = pc.createDataChannel("data", {
             id: 0,
             negotiated: true,
             ordered: true,
             maxRetransmits: 3,
           });
-          datachannel.onopen = (event) => {
-            console.log("datachannel opened", event);
-          };
-          datachannel.onclose = (event) => {
-            console.log("datachannel closed", event);
-          };
-          datachannel.onmessage = (event) => {
-            console.log("datachannel message", event);
-          };
-          datachannel.onerror = (event) => {
-            console.error("datachannel error", event);
-          };
+
+          datachannel.onopen = (event) =>
+            console.log("Datachannel opened", event);
+          datachannel.onclose = (event) =>
+            console.log("Datachannel closed", event);
+          datachannel.onmessage = (event) =>
+            console.log("Datachannel message", event);
+          datachannel.onerror = (event) =>
+            console.error("Datachannel error", event);
 
           const stream = await navigator.mediaDevices.getUserMedia({
             audio: {
@@ -49,6 +136,7 @@
               noiseSuppression: true,
             },
           });
+
           stream.getTracks().forEach((track) => {
             console.log({
               track,
@@ -61,35 +149,33 @@
 
           await pc.setLocalDescription(await pc.createOffer());
 
-          await new Promise((resolve) => {
-            pc.onicegatheringstatechange = () => {
-              console.log({ pc });
-              if (pc.iceGatheringState === "complete") {
-                console.log("ICE complete");
-                resolve();
-              }
-            };
-          });
-
-          console.log({ pc });
+          await icePromise;
 
           const response = await fetch(`${window.location.origin}/connect`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${document.getElementById("token").value}`,
+              Authorization: `Bearer ${bearerToken}`,
             },
             body: JSON.stringify({ sdp: pc.localDescription }),
           });
+
           const { sdp } = await response.json();
           console.log({ sdp });
           await pc.setRemoteDescription(sdp);
-        } catch (err) {
-          console.error("Error in startStreaming:", err);
+
+          document.getElementById("connect").textContent = "CONNECTED";
+        } catch (e) {
+          alert(e);
         }
       }
 
-      document.getElementById("startBtn").onclick = startStreaming;
+      document
+        .getElementById("connect")
+        .addEventListener("click", startStreaming);
+      document
+        .getElementById("restart")
+        .addEventListener("click", () => location.reload());
     </script>
   </body>
 </html>

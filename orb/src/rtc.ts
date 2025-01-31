@@ -5,7 +5,25 @@ import {
 } from "@roamhq/wrtc";
 import { EventEmitter } from "stream";
 
-const selfIP = process.env.ORB_PUBLIC_IP || "127.0.0.1";
+const stunAddr = process.env.STUN_ADDRESS || "stun:stun.l.google.com:19302";
+const turnAddr = process.env.TURN_ADDRESS;
+const turnUsername = process.env.TURN_USERNAME;
+const turnPassword = process.env.TURN_PASSWORD;
+if (turnAddr && !turnUsername) console.warn("NO TURN USERNAME");
+if (turnAddr && !turnPassword) console.warn("NO TURN PASSWORD");
+
+const iceServers = [
+  { urls: stunAddr },
+  turnAddr
+    ? {
+        urls: turnAddr,
+        username: turnUsername,
+        credential: turnPassword,
+      }
+    : undefined,
+].filter((ice) => !!ice);
+
+console.log({ iceServers });
 
 export async function createRTC(
   sdp: RTCSessionDescription,
@@ -18,7 +36,29 @@ export async function createRTC(
   dataChannelSend: (data: string) => void;
 }> {
   const pc = new RTCPeerConnection({
-    iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+    iceServers,
+    iceTransportPolicy: "all",
+    iceCandidatePoolSize: 1,
+  });
+  const icePromise = new Promise<void>((resolve) => {
+    pc.onicegatheringstatechange = () => {
+      console.log({ iceState: pc.iceGatheringState });
+      if (pc.iceGatheringState === "complete") resolve();
+    };
+
+    let timeout: ReturnType<typeof setTimeout>;
+    pc.onicecandidate = ({ candidate }) => {
+      // console.log({ candidate });
+      if (!candidate) {
+        console.log("last ICE candidate received");
+        clearTimeout(timeout);
+        resolve();
+        return;
+      }
+
+      clearTimeout(timeout);
+      timeout = setTimeout(resolve, 2000);
+    };
   });
 
   pc.ontrack = async (event) => {
@@ -99,7 +139,7 @@ export async function createRTC(
   };
 
   pc.onconnectionstatechange = (event) => {
-    console.log("onconnectionstatechange", pc.connectionState);
+    console.log("RTC state", pc.connectionState);
     if (["disconnected", "failed"].includes(pc.connectionState)) {
       dataChannel.close();
       pc.close();
@@ -107,27 +147,7 @@ export async function createRTC(
     }
   };
 
-  const remoteDesc = new RTCSessionDescription(sdp);
-
-  const icePromise = new Promise<void>((resolve) => {
-    let ackTCP = false;
-    let ackUDP = false;
-    pc.onicecandidate = ({ candidate }) => {
-      // console.log({ candidate });
-      if (!candidate) {
-        resolve();
-        return;
-      }
-
-      if (candidate.address === selfIP) {
-        if (candidate.protocol === "udp") ackUDP = true;
-        if (candidate.protocol === "tcp") ackTCP = true;
-      }
-      if (ackTCP && ackUDP) resolve();
-    };
-  });
-
-  await pc.setRemoteDescription(remoteDesc);
+  await pc.setRemoteDescription(new RTCSessionDescription(sdp));
   const answer = await pc.createAnswer();
   await pc.setLocalDescription(answer);
 

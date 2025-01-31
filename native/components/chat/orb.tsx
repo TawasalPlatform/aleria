@@ -13,9 +13,9 @@ import { View } from "react-native";
 import { TouchableOpacity } from "react-native-gesture-handler";
 import InCallManager from "react-native-incall-manager";
 import {
+  mediaDevices,
   MediaStream,
   RTCPeerConnection,
-  mediaDevices,
 } from "react-native-webrtc";
 import { OrbAnimation } from "../voice/orb-animation";
 
@@ -26,6 +26,12 @@ const OrbContext = React.createContext<{
 }>({ isConnected: false });
 
 export function OrbProvider({ children }: PropsWithChildren) {
+  const stunAddr =
+    process.env.EXPO_PUBLIC_STUN_ADDRESS || "stun:stun.l.google.com:19302";
+  const turnAddr = process.env.EXPO_PUBLIC_TURN_ADDRESS;
+  const turnUsername = process.env.EXPO_PUBLIC_TURN_USERNAME;
+  const turnPassword = process.env.EXPO_PUBLIC_TURN_PASSWORD;
+
   const [permissionResponse, requestPermission] = Audio.usePermissions();
   const [isConnected, setIsConnected] = useState(false);
   const [peerConnection, setPeerConnection] =
@@ -38,15 +44,23 @@ export function OrbProvider({ children }: PropsWithChildren) {
     InCallManager.start();
     InCallManager?.setForceSpeakerphoneOn(true);
 
-    let peerConstraints = {
+    const peerConstraints = {
       iceServers: [
         {
-          urls: "stun:stun.l.google.com:19302",
+          urls: stunAddr,
         },
-      ],
-    };
+        turnAddr
+          ? {
+              urls: turnAddr,
+              username: turnUsername,
+              credential: turnPassword,
+            }
+          : undefined,
+      ].filter((ice) => ice !== undefined) as RTCIceServer[],
+      iceTransportPolicy: "all",
+      iceCandidatePoolSize: 1,
+    } as const;
     let stream: MediaStream;
-    let isVoiceOnly = false;
     let mediaConstraints = {
       audio: {
         echoCancellation: true,
