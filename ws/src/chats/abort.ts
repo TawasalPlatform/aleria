@@ -1,4 +1,4 @@
-import { fetchControllers } from "@/chats/send";
+import { fetchControllers } from "@aleria/ws/src/chats/send";
 import { SocketClient } from "..";
 import { type Logger } from "../logger";
 import type { User } from "../socket";
