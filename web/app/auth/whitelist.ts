@@ -12,7 +12,6 @@ export const whitelist = [
   "syed.basar@ihcuae.com",
   "ai@aleria.cloud",
   "hhh@aleria.cloud",
-  "egor@tawasal.ae",
   "ep@aleria.cloud",
   "eric.leandri@gmail.com",
   "eric@aleria.cloud",
