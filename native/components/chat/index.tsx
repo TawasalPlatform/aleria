@@ -2,10 +2,12 @@ import { AiMessage } from "@/components/chat/ai-message";
 import { ChatInput } from "@/components/chat/input";
 import { Message } from "@/components/chat/message";
 import { Text } from "@/components/ui/text";
+import { useTranslations } from "@/lib/i18n/provider";
 import { Zap } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { useSocket, useSocketOn } from "@/socket/client";
 import { ExtendedMessage } from "@aleria/db";
+import { TZDate } from "@date-fns/tz";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   NativeScrollEvent,
@@ -16,24 +18,32 @@ import {
 
 const chatRoles = ["user", "assistant", "reflection"];
 
-const DateBadge = ({ date }: { date: string }) => (
-  <Text className="text-foreground text-3xl font-extrabold uppercase">
-    {date === "today" && (
-      <>
-        <Zap className="fill-primary stroke-0" />
-        &nbsp;
-      </>
-    )}
-    {date}
-  </Text>
-);
+const DateBadge = ({ date }: { date: string }) => {
+  const t = useTranslations();
+  return (
+    date && (
+      <Text className="text-foreground text-3xl font-extrabold uppercase">
+        {date &&
+          (date === "today" ? (
+            <>
+              <Zap className="fill-primary stroke-0" />
+              &nbsp;
+              {t.today}
+            </>
+          ) : (
+            t.formatDate(date, "EEEE, dd/MM")
+          ))}
+      </Text>
+    )
+  );
+};
 
 export function groupMessages(messages: ExtendedMessage[]) {
   function createTitle(message: ExtendedMessage): string {
     if ("timestamp" in message) {
-      const cleanTimestamp = message.timestamp.split("+")[0].replace(" ", "T");
-      const messageDate = new Date(cleanTimestamp);
-      const today = new Date();
+      const cleanTimestamp = message.timestamp.replace("+00", "Z");
+      const messageDate = new TZDate(cleanTimestamp);
+      const today = new TZDate();
 
       const isToday =
         messageDate.getFullYear() === today.getFullYear() &&
@@ -43,14 +53,9 @@ export function groupMessages(messages: ExtendedMessage[]) {
       if (isToday) {
         return "today";
       }
-
-      return messageDate.toLocaleDateString("en-GB", {
-        month: "2-digit",
-        day: "2-digit",
-        weekday: "long",
-      });
+      return messageDate.toDateString();
     } else {
-      return "today";
+      return "";
     }
   }
 
