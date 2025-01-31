@@ -58,24 +58,21 @@ export function groupMessages(messages: ExtendedMessage[]) {
     }
   }
 
-  return messages
-    ?.reduce(
-      (acc, message, index) => {
-        const title = createTitle(message);
-        const previousTitle =
-          index > 0 ? createTitle(messages[index - 1]) : null;
+  return messages?.reduce(
+    (acc, message, index) => {
+      const title = createTitle(message);
+      const previousTitle = index > 0 ? createTitle(messages[index - 1]) : null;
 
-        // Add the title only if it's different from the previous message's title
-        if (title !== previousTitle) {
-          acc.push(title);
-        }
+      // Add the title only if it's different from the previous message's title
+      if (title && previousTitle && title !== previousTitle) {
+        acc.push(title);
+      }
 
-        acc.push(message);
-        return acc;
-      },
-      [] as (ExtendedMessage | string)[],
-    )
-    .toReversed();
+      acc.push(message);
+      return acc;
+    },
+    [] as (ExtendedMessage | string)[],
+  );
 }
 
 export const useChat = ({
@@ -176,30 +173,28 @@ export const Chat = ({
         }}
       >
         <View className="flex-1 gap-2">
-          {groupMessages(messages)
-            .reverse()
-            .map((item, i) => {
-              if (typeof item === "string") {
-                return <DateBadge key={i} date={item} />;
-              }
+          {groupMessages(messages).map((item, i) => {
+            if (typeof item === "string") {
+              return <DateBadge key={i} date={item} />;
+            }
 
-              if (item.role === "assistant") {
-                return <AiMessage key={i} messages={messages} message={item} />;
-              } else {
-                const isCollab =
-                  !!item.user?.email && session?.user.email !== item.user.email;
+            if (item.role === "assistant") {
+              return <AiMessage key={i} messages={messages} message={item} />;
+            } else {
+              const isCollab =
+                !!item.user?.email && session?.user.email !== item.user.email;
 
-                return (
-                  <Message
-                    key={i}
-                    messages={messages}
-                    message={item}
-                    isCollab={isCollab}
-                    user={item?.user}
-                  />
-                );
-              }
-            })}
+              return (
+                <Message
+                  key={i}
+                  messages={messages}
+                  message={item}
+                  isCollab={isCollab}
+                  user={item?.user}
+                />
+              );
+            }
+          })}
         </View>
       </ScrollView>
       <ChatInput
