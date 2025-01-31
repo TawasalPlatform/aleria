@@ -1,5 +1,4 @@
 // don't touch
-import { fetchControllers } from "@/chats/send";
 import {
   extractChinese,
   models,
@@ -7,6 +6,7 @@ import {
   User,
   type Model,
 } from "@aleria/db";
+import { fetchControllers } from "@aleria/ws/src/chats/send";
 import { wsLogger } from "@aleria/ws/src/logger";
 
 const logger = wsLogger();
