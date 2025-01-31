@@ -28,7 +28,8 @@ import diwan_gov_ae from "@/public/domains/diwan.gov.ae.svg";
 import irh_ae from "@/public/domains/irh.ae.svg";
 import masdar_ae from "@/public/domains/masdar.ae.svg";
 import rakez_com from "@/public/domains/rakez.com.svg";
-import { ExtendedWorkspace, Model, UserWithRoles } from "@aleria/db";
+import { ExtendedWorkspace, Model, UserRoles, UserWithRoles } from "@aleria/db";
+import { Slot } from "@radix-ui/react-slot";
 import {
   BadgeAlert,
   BadgeCheck,
@@ -49,15 +50,43 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 // import { Warning } from "../components/chat/warning";
 
-const models: Partial<Record<Model, string>> = {
-  aleria: "aleria",
-  qwen2_5: "aleria medium",
-  llama: "aleria big (experimental)",
-  aleria_code: "aleria code (experimental)",
-  // fix: remove this shit
-  aleria_th: "aleria th (experimental)",
-  aleria_thx: "aleria thx (experimental)",
-  aleria_thxl: "aleria thxl (experimental)",
+const models: Partial<
+  Record<
+    Model,
+    { name: string; color: string; icon: JSX.Element; role?: UserRoles }
+  >
+> = {
+  aleria: {
+    name: "aleria",
+    color: "text-primary",
+    icon: <BadgeCheck size={16} className="text-primary" />,
+  },
+  qwen2_5: {
+    name: "aleria medium",
+    color: "text-green-700",
+    icon: <BadgeCheck size={16} className="text-green-700" />,
+  },
+  llama: {
+    name: "aleria big (experimental)",
+    color: "text-blue-500",
+    icon: <BadgeAlert size={16} className="text-blue-500" />,
+  },
+  aleria_th: {
+    name: "aleria th (experimental)",
+    color: "text-pink-400",
+    icon: <BadgeAlert size={16} className="text-pink-400" />,
+  },
+  aleria_thx: {
+    name: "aleria thx (experimental)",
+    color: "text-red-500",
+    icon: <BadgeAlert size={16} className="text-red-500" />,
+  },
+  aleria_exp: {
+    name: "aleria experimental",
+    color: "text-red-600",
+    icon: <BadgeAlert size={16} className="text-red-600" />,
+    role: "deepthinker",
+  },
 };
 
 const UserMenu = ({ user }: { user: UserWithRoles }) => {
@@ -72,18 +101,7 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
     <MenubarMenu>
       <MenubarTrigger disabled={isLoading} className="px-0">
         <div className="flex items-center gap-1 rounded-full">
-          {model === "qwen2_5" && (
-            <BadgeCheck size={16} className="me-1 text-green-700" />
-          )}
-          {model === "llama" && (
-            <BadgeAlert size={16} className="me-1 text-blue-500" />
-          )}
-          {model === "aleria_th" && (
-            <BadgeAlert size={16} className="me-1 text-pink-400" />
-          )}
-          {model.startsWith("aleria_thx") && (
-            <BadgeAlert size={16} className="me-1 text-red-500" />
-          )}
+          {models[model] && models[model].icon}
           <User2 className="md:hidden" size={18} />
           <span className="hidden md:inline-block">
             {isLoading ? (
@@ -129,83 +147,29 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
           <>
             <MenubarSub>
               <MenubarSubTrigger>
-                {model === "aleria" && (
-                  <BadgeCheck size={16} className="text-primary me-1" />
-                )}
-                {model === "aleria_code" && (
-                  <BadgeCheck size={16} className="me-1 text-orange-500" />
-                )}
-                {model === "qwen2_5" && (
-                  <BadgeCheck size={16} className="me-1 text-green-700" />
-                )}
-                {model === "llama" && (
-                  <BadgeAlert size={16} className="me-1 text-blue-500" />
-                )}
-                {model === "aleria_th" && (
-                  <BadgeAlert size={16} className="me-1 text-pink-400" />
-                )}
-                {model.startsWith("aleria_thx") && (
-                  <BadgeAlert size={16} className="me-1 text-red-500" />
-                )}
-                {models[model]}
+                <Slot className="me-1">
+                  {models[model] && models[model].icon}
+                </Slot>
+                {models[model] && models[model].name}
               </MenubarSubTrigger>
               <MenubarSubContent className="bg-background">
-                <MenubarItem
-                  onClick={() => setModel("aleria")}
-                  className={cn(model === "aleria" && "text-primary")}
-                >
-                  <BadgeCheck size={16} className="text-primary me-1" />
-                  {models.aleria}
-                </MenubarItem>
-
-                <MenubarItem
-                  onClick={() => setModel("qwen2_5")}
-                  className={cn(model === "qwen2_5" && "text-green-700")}
-                >
-                  <BadgeCheck size={16} className="me-1 text-green-700" />
-                  {models.qwen2_5}
-                </MenubarItem>
-                <MenubarItem
-                  onClick={() => setModel("llama")}
-                  className={cn(model === "llama" && "text-blue-500")}
-                >
-                  <BadgeAlert size={16} className="me-1 text-blue-500" />
-                  {models.llama}
-                </MenubarItem>
-
-                <MenubarItem
-                  onClick={() => setModel("aleria_code")}
-                  className={cn(model === "aleria_code" && "text-orange-500")}
-                >
-                  <BadgeAlert size={16} className="me-1 text-orange-500" />
-                  {models.aleria_code}
-                </MenubarItem>
-
-                <MenubarSeparator />
-
-                <MenubarItem
-                  onClick={() => setModel("aleria_th")}
-                  className={cn(model === "aleria_th" && "text-pink-400")}
-                >
-                  <BadgeAlert size={16} className="me-1 text-pink-400" />
-                  {models.aleria_th}
-                </MenubarItem>
-                <MenubarItem
-                  onClick={() => setModel("aleria_thx")}
-                  className={cn(model === "aleria_thx" && "text-red-500")}
-                >
-                  <BadgeAlert size={16} className="me-1 text-red-500" />
-                  {models.aleria_thx}
-                </MenubarItem>
-                {/* <MenubarItem
-                  onClick={() => setModel("aleria_thxl")}
-                  className={cn(model === "aleria_thxl" && "text-red-500")}
-                >
-                  <BadgeAlert size={16} className="me-1 text-red-500" />
-                  {models.aleria_thxl}
-                </MenubarItem> */}
+                {Object.entries(models).map(([name, config]) => {
+                  const shouldShow =
+                    !config.role || user.roles.includes(config.role);
+                  return shouldShow ? (
+                    <MenubarItem
+                      key={name}
+                      onClick={() => setModel(name as Model)}
+                      className={cn(model === name && config.color)}
+                    >
+                      <Slot className="me-1">{config.icon}</Slot>
+                      {config.name}
+                    </MenubarItem>
+                  ) : null;
+                })}
               </MenubarSubContent>
             </MenubarSub>
+
             <MenubarSeparator />
           </>
         )}
@@ -356,18 +320,6 @@ export function Header({
               </MenubarLabel>
             </MenubarMenu>
           )}
-          {/* todo: release mail */}
-          {/* <MenubarMenu>
-            <MenubarLabel
-              className={cn(
-                "hidden md:block",
-                pathname.startsWith("/mail") && "text-primary",
-              )}
-              asChild
-            >
-              <Link href="/mail">{t.mail}</Link>
-            </MenubarLabel>
-          </MenubarMenu> */}
           <MenubarMenu>
             <MenubarLabel
               className={cn(
@@ -379,47 +331,6 @@ export function Header({
               <Link href="/notes">{t.notes}</Link>
             </MenubarLabel>
           </MenubarMenu>
-
-          {/* {(whitelist.includes(user.email) || user.roles.includes("books")) && (
-            <MenubarMenu>
-              <MenubarTrigger
-                className={cn(
-                  "hidden sm:block",
-                  pathname.startsWith("/books") && "text-primary",
-                )}
-              >
-                {t.books}
-              </MenubarTrigger>
-              <MenubarContent className="bg-background scrollbar-hidden max-h-96 w-48 overflow-scroll md:w-96">
-                <MenubarItem asChild>
-                  <Link href="/books/create">
-                    <span className="me-3 text-center">
-                      <Plus size={16} />
-                    </span>
-                    {t.createBook}
-                  </Link>
-                </MenubarItem>
-
-                {books.length > 0 && <MenubarSeparator />}
-
-                {books.map((book) => {
-                  return (
-                    <MenubarItem key={book.id} asChild>
-                      <Link
-                        href={`/books/${book.id}`}
-                        className={cn(
-                          pathname.startsWith(`/books/${book.id}`) &&
-                            "text-primary",
-                        )}
-                      >
-                        {book.title}
-                      </Link>
-                    </MenubarItem>
-                  );
-                })}
-              </MenubarContent>
-            </MenubarMenu>
-          )} */}
 
           {/* /More menu */}
           <MenubarMenu>
@@ -441,16 +352,6 @@ export function Header({
                 </Link>
               </MenubarItem>
 
-              {/* todo: release mail xd we kinda did it */}
-              {/* <MenubarItem asChild>
-                <Link
-                  href={`/mail`}
-                  className={cn(pathname.startsWith(`/mail`) && "text-primary")}
-                >
-                  {t.mail}
-                </Link>
-              </MenubarItem> */}
-
               <MenubarItem asChild>
                 <Link
                   href={`/notes`}
@@ -461,44 +362,6 @@ export function Header({
                   {t.notes}
                 </Link>
               </MenubarItem>
-
-              {/* {whitelist.includes(user.email) && (
-                <MenubarSub>
-                  <MenubarSubTrigger>{t.books}</MenubarSubTrigger>
-                  <MenubarSubContent
-                    className="bg-background"
-                    sideOffset={-150}
-                    alignOffset={200}
-                  >
-                    <MenubarItem asChild>
-                      <Link href="/books/create">
-                        <span className="me-3 text-center">
-                          <Plus size={16} />
-                        </span>
-                        {t.createBook}
-                      </Link>
-                    </MenubarItem>
-
-                    {books.length > 0 && <MenubarSeparator />}
-
-                    {books.map((book) => {
-                      return (
-                        <MenubarItem key={book.id} asChild>
-                          <Link
-                            href={`/books/${book.id}`}
-                            className={cn(
-                              pathname.startsWith(`/books/${book.id}`) &&
-                                "text-primary",
-                            )}
-                          >
-                            {book.title}
-                          </Link>
-                        </MenubarItem>
-                      );
-                    })}
-                  </MenubarSubContent>
-                </MenubarSub>
-              )} */}
             </MenubarContent>
           </MenubarMenu>
         </Menubar>

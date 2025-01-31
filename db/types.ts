@@ -1,3 +1,4 @@
+import { models } from "@aleria/db/lib";
 import {
   attendees,
   books,
@@ -60,6 +61,7 @@ export type UserRoles =
   | "whitelisted"
   | "etisalat"
   | "superuser"
+  | "deepthinker"
   | "model_selector";
 export type TeamRoles = "owner" | "member";
 export type ChatRoles = "read" | "chat";
@@ -116,16 +118,7 @@ export type StrippedDoc = Omit<Doc, "embedding" | "rawData" | "archived"> & {
 export type StrippedDocWithoutPath = Omit<StrippedDoc, "filePath">;
 export type DocWithoutEmbedding = Omit<Doc, "embedding">;
 
-// fix: remove last shit
-export type Model =
-  | "aleria"
-  | "llama"
-  | "qwen2_5"
-  | "aleria_th"
-  | "aleria_thx"
-  | "aleria_thxl"
-  | "aleria_code"
-  | "aleria_voice";
+export type Model = keyof typeof models;
 
 export type ExtendedMessage = Message & {
   user?: {

@@ -4,7 +4,7 @@ import { Model, User } from "./types";
 
 export { report, sendCompletionReport } from "./report";
 
-export const models: Record<Model, { url: string; name: string }> = {
+export const models = {
   aleria: { url: process.env.API_URL!, name: "aleria" },
   aleria_voice: {
     url: `http://87.120.213.30:8000`,
@@ -34,7 +34,11 @@ export const models: Record<Model, { url: string; name: string }> = {
     url: "http://87.120.213.30:8000",
     name: "aleria_code",
   },
-};
+  aleria_exp: {
+    url: "http://176.56.207.17:8000",
+    name: "deepseek-ai/DeepSeek-R1",
+  },
+} as const;
 
 interface Message {
   role: string;

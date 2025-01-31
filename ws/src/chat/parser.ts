@@ -90,6 +90,20 @@ function getOptionsByModel(
     };
   }
 
+  if (model === "aleria_exp") {
+    return {
+      ...base,
+      headers: {
+        ...base.headers,
+      },
+      body: JSON.stringify({
+        ...base.body,
+        model: models[model].name,
+        max_tokens: 4096,
+      }),
+    };
+  }
+
   // fix: remove this shit // everytime we write this it ends up useful lol
   if (model.startsWith("aleria_th")) {
     return {
@@ -101,21 +115,6 @@ function getOptionsByModel(
         top_p: 0.8,
         repetition_penalty: 1,
         top_k: 20,
-      }),
-    };
-  }
-
-  if (model === "aleria_code") {
-    return {
-      ...base,
-      body: JSON.stringify({
-        ...base.body,
-        model,
-        temperature: 0.7,
-        top_p: 0.8,
-        repetition_penalty: 1.05,
-        top_k: 20,
-        max_tokens: 8192,
       }),
     };
   }
