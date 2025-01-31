@@ -38,7 +38,7 @@ export function AddLink({
           }}
           className="pl-1 pr-0 hover:bg-transparent"
         >
-          <ChevronForward className="text-foreground" size={16} />
+          <ChevronForward className="text-foreground" size={22} />
         </Button>
       </View>
     </View>

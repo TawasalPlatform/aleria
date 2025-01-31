@@ -23,7 +23,6 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 // import Search from "@/app/(main)/dataroom/search";
 // import { Collab } from "@/components/collab";
-import { Toolbar } from "@/components/toolbar";
 import { transformToHierarchy } from "@/lib/dataroom/utils";
 import { useTranslations } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
@@ -93,43 +92,25 @@ export default function Sources({ userId, viewOnly }: Props) {
 
   return (
     <SafeAreaView className="flex-1 items-center" edges={["bottom"]}>
-      <Toolbar
-        onBack={router.back}
-        title={t.addSources}
-        className="w-full px-3"
-      />
       <ScrollView>
         <View className="mb-2 flex w-full justify-between px-3 py-2">
           {!viewOnly && (
             <View className="flex">
-              <View className="flex pb-1">
-                <View className="mb-4">
-                  <Text className="mb-2 text-xl font-medium">{t.sources}</Text>
-                  <Text className="text-muted-foreground/50 text-md">
-                    {t.addSourcesMessage}
-                  </Text>
-                </View>
-
-                <Upload
-                  labelClassName="flex-row gap-2 items-center w-full text-lg"
-                  className="rounded-lg"
-                  userId={userId}
-                >
-                  <Text>{t.upload}</Text>
-                </Upload>
-              </View>
-
-              {/* {docList.length > 0 && (
-                  <View className="mb-2">
-                    <Search />
-                  </View>
-                )} */}
-
               {!viewOnly && (
                 <View className="mb-2">
                   <AddLink onIngestUrls={handleIngestUrls} />
                 </View>
               )}
+
+              <View className="-ml-4 flex pb-1">
+                <Upload
+                  labelClassName="flex-row gap-2 items-center w-full"
+                  className="rounded-lg"
+                  userId={userId}
+                >
+                  <Text className="text-xl">{t.upload}</Text>
+                </Upload>
+              </View>
             </View>
           )}
 

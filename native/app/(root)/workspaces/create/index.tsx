@@ -90,14 +90,14 @@ const WorkspaceCreationFlow = () => {
               <SelectTrigger className="w-auto max-w-[90vw] gap-1 border-0 p-0.5">
                 <SelectValue
                   className="text-foreground"
-                  placeholder="Create with Strategy"
+                  placeholder="with template..."
                 />
               </SelectTrigger>
               <SelectContent
                 className="max-w-[90vw]"
                 portalHost={CUSTOM_PORTAL_HOST_NAME}
               >
-                <SelectItem value="generic" label="Create with Strategy">
+                <SelectItem value="generic" label="with template...">
                   {t.withStrategy}
                 </SelectItem>
                 {strategies.map((strategy) => (

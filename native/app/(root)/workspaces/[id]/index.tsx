@@ -16,16 +16,18 @@ import {
 } from "@aleria/db";
 import { useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { ScrollView, Share, View } from "react-native";
+import { Share, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 // import { Alert } from "@/components/chat/alert";
 // import { Collab } from "@/components/collab";
 // import { SelectProvider } from "@/lib/chat/select";
 import { getChat, getChatDocs } from "@/app/chats/actions";
-import { Toolbar } from "@/components/toolbar";
+import { Text } from "@/components/ui/text";
 import Sources from "@/components/workspaces/sources";
 import { useTranslations } from "@/lib/i18n/provider";
 import { useSocketOn } from "@/socket/client";
+import * as Accordion from "@rn-primitives/accordion";
+import { Stack } from "expo-router";
 import WorkspaceResult from "./result";
 
 function Menu({
@@ -86,7 +88,7 @@ export default function WorkspaceScreen() {
   const t = useTranslations();
   const { id } = useLocalSearchParams() as { id: string };
   const [workspace, setWorkspace] = useState<
-    (WorkspaceType & { steps: Step[] }[]) | any
+    WorkspaceType & { steps: Step[] }[]
   >();
   const [sources, setSources] = useState<StrippedDoc[] | undefined>([]);
   const [messages, setMessages] = useState<ExtendedMessage[]>([]);
@@ -132,18 +134,41 @@ export default function WorkspaceScreen() {
   }
 
   if (workspace) {
-    return (
-      <SafeAreaView
-        className="h-full flex-col justify-center"
-        edges={["bottom"]}
-      >
-        <Toolbar title={chat?.name ?? ""} className="px-3" />
+    const isOpened = workspace?.status !== "executing";
 
-        <View className="mb-2 flex w-full flex-col justify-center px-3">
-          <ScrollView>
-            <Plan workspace={workspace} onExecute={onWorkspaceExecute} />
-            {sources && <Sources sources={sources} />}
-          </ScrollView>
+    return (
+      <SafeAreaView className="h-full flex-col" edges={["bottom"]}>
+        <Stack.Screen
+          options={{
+            headerTitle: workspace?.name as string,
+          }}
+        />
+
+        <View className="mb-2 flex w-full px-3">
+          <Accordion.Root
+            type="multiple"
+            collapsible
+            defaultValue={isOpened ? ["plan", "sources"] : []}
+          >
+            <Accordion.Item value="plan">
+              <Accordion.Trigger>
+                <Text className="mb-1 text-2xl font-medium">plan →</Text>
+              </Accordion.Trigger>
+              <Accordion.Content>
+                <Plan workspace={workspace} onExecute={onWorkspaceExecute} />
+              </Accordion.Content>
+            </Accordion.Item>
+            {sources && sources?.length > 0 && (
+              <Accordion.Item value="sources">
+                <Accordion.Trigger>
+                  <Text className="mb-1 text-2xl font-medium">sources</Text>
+                </Accordion.Trigger>
+                <Accordion.Content>
+                  <Sources sources={sources} />
+                </Accordion.Content>
+              </Accordion.Item>
+            )}
+          </Accordion.Root>
         </View>
 
         {workspace.status === "executing" && (

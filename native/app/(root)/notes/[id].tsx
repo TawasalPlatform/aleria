@@ -27,6 +27,7 @@ export default function NoteScreen() {
       <Stack.Screen
         options={{
           headerTitle: chat?.name as string,
+          // headerBlurEffect: "regular",
         }}
       />
       {chat && (

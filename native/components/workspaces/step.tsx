@@ -151,7 +151,7 @@ export function StepCollapsible({
           multiline
           numberOfLines={6}
           editable={isEditing}
-          className="bg-background flex !h-20 rounded-md p-2 text-lg"
+          className="bg-background flex !min-h-20 rounded-md p-2 text-xl leading-8"
           placeholder="step details"
         />
       </Animated.View>
