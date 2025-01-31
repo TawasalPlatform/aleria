@@ -1,7 +1,6 @@
 import React from "react";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 
-import { Text } from "@/components/ui/text";
 import { transformToHierarchy } from "@/lib/dataroom/utils";
 import { useTranslations } from "@/lib/i18n/provider";
 import { StrippedDoc } from "@aleria/db";
@@ -16,19 +15,14 @@ export default function Sources({ sources }: { sources: StrippedDoc[] }) {
     <DragndropContextProvider>
       <Accordion type="single" collapsible>
         <View className="border-none">
-          <TouchableOpacity className="flex-row items-center pr-3">
-            <Text className="mb-1 text-2xl font-medium">{t.sources}</Text>
-          </TouchableOpacity>
-          <View>
-            {transformToHierarchy(
-              sources.map((doc) => ({
-                ...doc,
-                filePath: doc.filePath.split("/").slice(1).join("/"),
-              })),
-            ).map((node, index) => (
-              <SourceItem key={index} node={node} preview />
-            ))}
-          </View>
+          {transformToHierarchy(
+            sources.map((doc) => ({
+              ...doc,
+              filePath: doc.filePath.split("/").slice(1).join("/"),
+            })),
+          ).map((node, index) => (
+            <SourceItem key={index} node={node} preview />
+          ))}
         </View>
       </Accordion>
     </DragndropContextProvider>

@@ -161,7 +161,7 @@ export default function WorkspaceScreen() {
             {sources && sources?.length > 0 && (
               <Accordion.Item value="sources">
                 <Accordion.Trigger>
-                  <Text className="mb-1 text-2xl font-medium">sources</Text>
+                  <Text className="mb-1 text-2xl font-medium">sources →</Text>
                 </Accordion.Trigger>
                 <Accordion.Content>
                   <Sources sources={sources} />
