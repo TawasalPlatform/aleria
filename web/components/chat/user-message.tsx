@@ -118,7 +118,6 @@ export function UserMessage({
         throw error;
       }
     }
-    setEditing(false);
   };
 
   const remove = async () => {

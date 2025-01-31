@@ -28,17 +28,19 @@ type Request = {
   additionalSysPrompt?: string;
   chatKind?: ChatKind | null;
   user: User;
-  socket?: SocketClient;
+  socket?: SocketClient; // deprecated
   attachments?: string[];
   subscription?: string;
   retries?: number;
 };
 
+export const fetchControllers = new Map<string, AbortController>();
+
 export const onMessageSend =
   (user: User, ulogger: Logger, socket: SocketClient) =>
   async (payload: any) => {
     try {
-      await sendMessage({ ...payload, userId: user.id, user, socket });
+      await sendMessage({ ...payload, userId: user.id, user });
     } catch (e) {
       ulogger.error(`message:send error:`, { e });
     }
@@ -65,7 +67,6 @@ export async function sendMessage(request: Request) {
     chatKind,
     user,
     subscription,
-    socket,
     attachments,
     retries,
   } = request;
@@ -170,11 +171,6 @@ export async function sendMessage(request: Request) {
     user,
     onStart: async (controller) => {
       emit("message_stream-started", { chatId, id: responseMessageId });
-      if (socket) {
-        socket.data.fetchControllers[
-          `${chatId || "feed"}:${responseMessageId}`
-        ] = controller;
-      }
     },
 
     onToken: (token, acc) => {
@@ -271,11 +267,6 @@ export async function sendMessage(request: Request) {
             model,
             onStart: async (controller) => {
               emit("message_stream-started", { chatId, id: summaryId });
-              if (socket) {
-                socket.data.fetchControllers[
-                  `${chatId || "feed"}:${summaryId}`
-                ] = controller;
-              }
             },
 
             onToken: (token, acc) => {
@@ -377,11 +368,10 @@ export async function sendMessage(request: Request) {
               },
             });
 
-            if (socket) {
-              socket.data.fetchControllers[
-                `${chatId || "feed"}:${actionMessageId}`
-              ] = controller;
-            }
+            fetchControllers.set(
+              `${chatId || "feed"}:${actionMessageId}`,
+              controller,
+            );
 
             const { result, instructions, error } = await response.json();
             ulogger.debug("action call result: ", {
@@ -408,6 +398,8 @@ export async function sendMessage(request: Request) {
           } catch (e) {
             ulogger.error("error occured sending action result", { e });
             throw e; // Re-throw the error
+          } finally {
+            fetchControllers.delete(`${chatId || "feed"}:${actionMessageId}`);
           }
         }),
       );
@@ -421,7 +413,6 @@ export async function sendMessage(request: Request) {
         role: "action_calls_finished",
         content: "",
         user,
-        socket,
       });
 
       ulogger.debug("executed actions in chat " + chatId, { calls });
@@ -438,10 +429,7 @@ export async function sendMessage(request: Request) {
           error: String(error),
         }),
         user,
-        socket,
       });
     }
-
-    console.log({ model, role });
   }
 }

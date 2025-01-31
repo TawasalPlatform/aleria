@@ -1,3 +1,4 @@
+import { fetchControllers } from "@/chats/send";
 import { SocketClient } from "..";
 import { type Logger } from "../logger";
 import type { User } from "../socket";
@@ -9,11 +10,10 @@ type Payload = {
 export const onAbort =
   (user: User, ulogger: Logger, socket: SocketClient) =>
   async (payload: Payload) => {
-    const controllers = socket.data.fetchControllers;
-
-    Object.keys(controllers).forEach((key) => {
+    // Iterate over the keys of the Map
+    for (const key of fetchControllers.keys()) {
       if (key.startsWith(`${payload?.chatId || "feed"}:`)) {
-        controllers[key].abort();
+        fetchControllers.get(key)?.abort();
       }
-    });
+    }
   };

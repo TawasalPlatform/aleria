@@ -1,4 +1,5 @@
 // don't touch
+import { fetchControllers } from "@/chats/send";
 import {
   extractChinese,
   models,
@@ -139,6 +140,7 @@ export async function get({
   onToken,
   onAbort,
   user,
+  responseMessageId,
 }: {
   body: Body;
   model: Model;
@@ -148,6 +150,7 @@ export async function get({
   onToken?: (token: string, acc: string) => void;
   onAbort?: (acc: string) => void;
   user?: Partial<User>;
+  responseMessageId?: string;
 }) {
   const url = `${models[model].url || process.env.API_URL!}/v1/chat/completions`;
   let acc = "";
@@ -174,6 +177,11 @@ export async function get({
     }
 
     if (onStart) onStart(controller);
+
+    fetchControllers.set(
+      `${chatId || "feed"}:${responseMessageId}`,
+      controller,
+    );
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -224,5 +232,6 @@ export async function get({
 
     logger.error("cannot fetch response", { error });
   } finally {
+    fetchControllers.delete(`${chatId || "feed"}:${responseMessageId}`);
   }
 }
