@@ -88,7 +88,7 @@ export default function WorkspaceScreen() {
   const t = useTranslations();
   const { id } = useLocalSearchParams() as { id: string };
   const [workspace, setWorkspace] = useState<
-    WorkspaceType & { steps: Step[] }[]
+    (WorkspaceType & { steps: Step[] }[]) | any
   >();
   const [sources, setSources] = useState<StrippedDoc[] | undefined>([]);
   const [messages, setMessages] = useState<ExtendedMessage[]>([]);
