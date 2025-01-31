@@ -23,16 +23,15 @@ const DateBadge = ({ date }: { date: string }) => {
   return (
     date && (
       <Text className="text-foreground text-3xl font-extrabold uppercase">
-        {date &&
-          (date === "today" ? (
-            <>
-              <Zap className="fill-primary stroke-0" />
-              &nbsp;
-              {t.today}
-            </>
-          ) : (
-            t.formatDate(date, "EEEE, dd/MM")
-          ))}
+        {date === "today" ? (
+          <>
+            <Zap className="fill-primary stroke-0" />
+            &nbsp;
+            {t.today}
+          </>
+        ) : (
+          t.formatDate(date, "EEEE, dd/MM")
+        )}
       </Text>
     )
   );
