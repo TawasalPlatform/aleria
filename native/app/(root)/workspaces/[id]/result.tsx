@@ -6,14 +6,13 @@ import {
 } from "@/app/workspaces/actions";
 import { rules } from "@/components/chat/markdown";
 import { Button } from "@/components/ui/button";
-import { Plan } from "@/components/workspaces/plan";
 import { useTranslations } from "@/lib/i18n/provider";
 import { Copy, GemIcon, Link2, Trash2, Undo2 } from "@/lib/icons";
 import { copyToClipboard } from "@/lib/utils";
 import { Step, Workspace } from "@aleria/db";
 import { formatDuration, intervalToDuration } from "date-fns";
 import * as Linking from "expo-linking";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import Markdown from "react-native-markdown-display";
@@ -67,23 +66,26 @@ export default function WorkspaceResult({ initialWorkspace, onRevert }: Props) {
 
   return (
     <ScrollView className="flex-1 px-2">
+      <Stack.Screen
+        options={{
+          headerTitle: workspace?.name as string,
+          headerBackTitle: t.workspaces,
+        }}
+      />
+
       <SafeAreaView className="py-2 pb-4" edges={["bottom"]}>
-        <Text className="text-muted-foreground mb-2 text-2xl">
+        <Text className="text-primary mb-2 text-xl">
           completed in{" "}
-          <Text className="text-primary">
-            {formatDuration(
-              intervalToDuration({
-                start: workspace.executeStart,
-                end: workspace.executeEnd,
-              }),
-              { format: ["minutes", "seconds"] },
-            )}
-          </Text>
+          {formatDuration(
+            intervalToDuration({
+              start: workspace.executeStart,
+              end: workspace.executeEnd,
+            }),
+            { format: ["minutes", "seconds"] },
+          )}
         </Text>
 
         <Markdown rules={rules}>{workspace.result || ""}</Markdown>
-
-        <Plan workspace={workspace} />
 
         <View className="flex-col gap-2">
           <Button

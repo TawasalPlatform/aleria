@@ -1,5 +1,4 @@
 import { SubmitButton } from "@/components/submit-button";
-import { Toolbar } from "@/components/toolbar";
 import {
   Select,
   SelectContent,
@@ -11,7 +10,7 @@ import {
 import { api } from "@/lib/hono-client";
 import { useTranslations } from "@/lib/i18n/provider";
 import { signOut } from "@/lib/session/actions";
-import { router } from "expo-router";
+import { router, Stack } from "expo-router";
 import React from "react";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -40,12 +39,20 @@ export default function DeleteAccount() {
 
   return (
     <View className="flex h-full flex-col gap-4 px-3">
-      <Toolbar title={t.deleteAccount} />
-      <Text className="text-foreground">{t.deleteAccountDescription}</Text>
+      <Stack.Screen
+        options={{
+          headerTitle: t.deleteAccount as string,
+        }}
+      />
+
+      <Text className="text-foreground text-xl">
+        {t.deleteAccountDescription}
+      </Text>
+
       <Select>
         <SelectTrigger className="w-full">
           <SelectValue
-            className="text-foreground native:text-lg text-sm"
+            className="text-muted-foreground native:text-lg text-sm"
             placeholder={t.accountDeleteReason}
           />
         </SelectTrigger>
@@ -60,8 +67,8 @@ export default function DeleteAccount() {
         </SelectContent>
       </Select>
       <View className="flex gap-4">
-        <SubmitButton variant="destructive" size="lg" action={deleteAccount}>
-          <Text className="text-lg text-white">{t.deleteAccount}</Text>
+        <SubmitButton variant="destructive" action={deleteAccount}>
+          <Text className="text-destructive-foreground">{t.deleteAccount}</Text>
         </SubmitButton>
       </View>
     </View>

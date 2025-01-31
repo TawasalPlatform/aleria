@@ -66,7 +66,6 @@ export default function RootLayout() {
               options={{
                 presentation: "formSheet",
                 animation: "slide_from_bottom",
-                headerShown: false,
               }}
             />
 
@@ -75,7 +74,6 @@ export default function RootLayout() {
               options={{
                 presentation: "formSheet",
                 animation: "slide_from_bottom",
-                headerShown: false,
               }}
             />
 
@@ -84,7 +82,6 @@ export default function RootLayout() {
               options={{
                 presentation: "formSheet",
                 animation: "slide_from_bottom",
-                headerShown: false,
               }}
             />
 
@@ -93,7 +90,6 @@ export default function RootLayout() {
               options={{
                 presentation: "formSheet",
                 animation: "slide_from_bottom",
-                headerShown: false,
               }}
             />
 
@@ -102,7 +98,6 @@ export default function RootLayout() {
               options={{
                 presentation: "formSheet",
                 animation: "slide_from_bottom",
-                headerShown: false,
               }}
             />
           </Stack>

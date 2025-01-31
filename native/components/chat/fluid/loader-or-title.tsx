@@ -42,7 +42,7 @@ export function LoaderOrTitle({
         <ChevronForward size={20} className="shrink-0" />
         {/* {error} */}
         <Text className={textClassName}>
-          Error occured while performing action
+          error occured while performing action
         </Text>
       </View>
     );

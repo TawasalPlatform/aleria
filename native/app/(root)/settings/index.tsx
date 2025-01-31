@@ -1,4 +1,3 @@
-import { Toolbar } from "@/components/toolbar";
 import { Text } from "@/components/ui/text";
 import { getEnvironment, urls } from "@/lib/env";
 import { useTranslations } from "@/lib/i18n/provider";
@@ -14,7 +13,7 @@ import { useSettings } from "@/lib/settings-provider";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { cn } from "@/lib/utils";
 import { reloadAppAsync } from "expo";
-import { router } from "expo-router";
+import { router, Stack } from "expo-router";
 import React, { ReactNode, useState } from "react";
 import {
   Alert,
@@ -35,19 +34,17 @@ export default function HomeScreen() {
 
   return (
     <View className="flex h-full flex-col px-2">
-      <Pressable
-        onPress={() => {
-          setDebugCounter((c) => c + 1);
+      <Stack.Screen
+        options={{
+          headerTitle: t.settings as string,
         }}
-      >
-        <Toolbar title={t.settings} />
-      </Pressable>
+      />
 
       <View className="flex gap-4">
-        <SettingsTitle title={t.languageSettingsTitle} />
+        <SettingsTitle title={t.interface} />
 
         <SettingsItem
-          title={t.interface}
+          title={t.languageSettingsTitle}
           value={
             (languageSettings?.lang &&
               languages[languageSettings?.lang]?.name) ??
@@ -102,7 +99,13 @@ export default function HomeScreen() {
           onClick={() => router.navigate("/settings/delete-account")}
           titleClassName="text-destructive"
         />
-        <Version />
+        <Pressable
+          onPress={() => {
+            setDebugCounter((c) => c + 1);
+          }}
+        >
+          <Version />
+        </Pressable>
         {debugCounter > 5 && <DebugInfo />}
       </View>
     </View>

@@ -36,7 +36,7 @@
   "addStep": "add step",
   "reorder": "reorder",
   "copyPublicLink": "copy public link",
-  "saveAsStrategy": "save as strategy",
+  "saveAsStrategy": "save as template",
 
   "mail": "mail",
   "books": "books",
@@ -183,7 +183,7 @@
 
   "deleteAccount": "delete account",
   "accountDeleteReason": "reason (optional)",
-  "deleteAccountDescription": "This action is irreversible, your account will be deleted immediately without option to restore your data.\n\nOnly proceed if you understand the consequences.\n\nYou can leave a feedback on why you are deleting your account.",
+  "deleteAccountDescription": "this action is irreversible, your account will be deleted immediately without option to restore your data\n\nonly proceed if you understand the consequences\n\nyou can leave a feedback on why you are deleting your account",
   "accountDeleteIDontLike": "I don't like the app",
   "accountDeleteExpensive": "It's too expensive",
   "accountDeleteOther": "Other",

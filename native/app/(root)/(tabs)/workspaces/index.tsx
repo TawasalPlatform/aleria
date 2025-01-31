@@ -15,7 +15,6 @@ import { Plan } from "@/components/workspaces/plan";
 import { useTranslations } from "@/lib/i18n/provider";
 import {
   Ban,
-  Check,
   ChevronRight,
   GanttChart,
   Link,
@@ -124,8 +123,7 @@ function WorkspaceItem({
               workspace.executeStart &&
               workspace.executeEnd && (
                 <View className="mt-1 flex-row items-center">
-                  <Check size={18} className="text-primary" />
-                  <Text className="text-primary ml-1 font-medium">
+                  <Text className="text-primary text-xl font-medium">
                     {t.completedIn}{" "}
                     {formatDuration(
                       intervalToDuration({
@@ -144,9 +142,9 @@ function WorkspaceItem({
                 <Plan workspace={workspace} />
               )}
             {workspace.tldr && workspace.status === "completed" && (
-              <View className="mt-2">
-                <Text className="text-base">{workspace.tldr}</Text>
-              </View>
+              <Text className="text-foreground mt-2 text-xl">
+                {workspace.tldr}
+              </Text>
             )}
 
             {workspace.content && (

@@ -1,13 +1,14 @@
 import { getChat } from "@/app/chats/actions";
 import { get } from "@/app/messages/actions";
 import { Chat } from "@/components/chat";
-import { Toolbar } from "@/components/toolbar";
+import { useTranslations } from "@/lib/i18n/provider";
 import { Chat as ChatType, Message } from "@aleria/db";
-import { useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function NoteScreen() {
+  const t = useTranslations();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [messages, setMessages] = useState<Message[]>([]);
   const [chat, setChat] = useState<ChatType | undefined>();
@@ -23,7 +24,11 @@ export default function NoteScreen() {
 
   return (
     <SafeAreaView className="h-full" edges={["bottom"]}>
-      <Toolbar title={chat?.name ?? ""} className="px-3" />
+      <Stack.Screen
+        options={{
+          headerTitle: chat?.name as string,
+        }}
+      />
       {chat && (
         <Chat
           chatId={id as string}

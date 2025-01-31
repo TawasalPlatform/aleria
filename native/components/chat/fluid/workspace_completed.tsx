@@ -51,17 +51,17 @@ const WorkspaceCompleted = ({
     ).replaceAll(" ", " ");
 
   const resultTitle = (
-    <Text className="text-primary">
+    <Text className="text-primary text-xl">
       Workspace "
       <Link href={`/workspaces/${result?.chatId}`}>
-        <Text className="text-primary">{result?.name}</Text>
+        <Text className="text-primary text-xl">{result?.name}</Text>
       </Link>
       " completed in {duration}
     </Text>
   );
 
   return (
-    <View className="flex w-full max-w-[90vw] flex-col gap-1 px-3">
+    <View className="flex w-full flex-col gap-1 px-3">
       <View>
         <Collapsible open={open}>
           <CollapsibleTrigger asChild>
@@ -79,7 +79,11 @@ const WorkspaceCompleted = ({
                 className="text-muted-foreground/50 hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
                 onPress={() => setOpen(!open)}
               >
-                {open ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                {open ? (
+                  <ChevronUp className="text-primary" size={20} />
+                ) : (
+                  <ChevronDown className="text-primary" size={20} />
+                )}
               </Button>
             </View>
           </CollapsibleTrigger>
@@ -88,8 +92,8 @@ const WorkspaceCompleted = ({
               {result?.plan &&
                 result.plan.map((step) => (
                   <View key={step.id}>
-                    <Text className="text-sm font-semibold">{step?.name}</Text>
-                    <Text className="text-muted-foreground text-sm">
+                    <Text className="text-xl font-semibold">{step?.name}</Text>
+                    <Text className="text-muted-foreground text-lg">
                       {step?.details}
                     </Text>
                   </View>
