@@ -20,7 +20,6 @@ console.log({
   TTS_URL: process.env.TTS_URL,
   MULTILANG_TTS_URL: process.env.MULTILANG_TTS_URL,
   COMPLETION_URL: process.env.COMPLETION_URL,
-  ORB_PUBLIC_IP: process.env.ORB_PUBLIC_IP,
 });
 
 const app = new Hono();
@@ -79,42 +78,41 @@ app.post("/connect", async (c) => {
 
       const chunk = payload.token;
       state.accumulator += chunk;
+      state.accumulator = getContentWithoutFunctionCall(state.accumulator);
 
-      const sentences = getContentWithoutFunctionCall(state.accumulator).match(
-        sentenceRegex,
-      );
+      const sentences = state.accumulator.match(sentenceRegex);
+      if (!sentences) return;
 
-      if (sentences) {
-        for (const sentence of sentences) {
-          if (sentence.length <= 8) {
-            // TODO
-          } else if (sentence.length >= 135) {
-            const splittedSentence = splitTextIntoChunks(sentence);
-            console.log({ splittedSentence });
-            for (const chunk of splittedSentence) {
-              if (!chunk) {
-                console.error("empty chunk");
-                return;
-              }
-
-              getVoice(
-                state.currentTextChunkCounter++,
-                chunk,
-                ttsWS,
-                payload.voiceType,
-              );
+      for (const sentence of sentences) {
+        if (sentence.length <= 8) {
+          // TODO
+        } else if (sentence.length >= 135) {
+          const splittedSentence = splitTextIntoChunks(sentence);
+          console.log({ splittedSentence });
+          for (const chunk of splittedSentence) {
+            if (!chunk) {
+              console.error("empty chunk");
+              return;
             }
-          } else {
-            console.log("sentence", sentence);
+
             getVoice(
               state.currentTextChunkCounter++,
-              sentence,
+              chunk,
               ttsWS,
               payload.voiceType,
             );
           }
-          state.accumulator = state.accumulator.replace(sentence, "");
+        } else {
+          getVoice(
+            state.currentTextChunkCounter++,
+            sentence,
+            ttsWS,
+            payload.voiceType,
+          );
         }
+
+        console.log({ accumulator: state.accumulator, sentence });
+        state.accumulator = state.accumulator.replace(sentence, "");
       }
     });
 
