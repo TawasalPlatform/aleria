@@ -60,6 +60,7 @@ export function OrbProvider({ children }: PropsWithChildren) {
       iceTransportPolicy: "all",
       iceCandidatePoolSize: 1,
     } as const;
+
     let stream: MediaStream;
     let mediaConstraints = {
       audio: {

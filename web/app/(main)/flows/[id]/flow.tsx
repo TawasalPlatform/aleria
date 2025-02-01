@@ -1,7 +1,6 @@
 "use client";
 
 import * as components from "@/app/(main)/fluid";
-import { Input } from "@/components/chat/input";
 import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
@@ -324,7 +323,6 @@ function LayoutFlow({
       >
         <MiniMap nodeStrokeWidth={3} zoomable pannable />
       </ReactFlow>
-      <Input chatId={chatId} isStreaming={isStreaming} stop={stop} />
     </>
   );
 }

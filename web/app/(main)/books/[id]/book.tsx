@@ -7,7 +7,7 @@ import {
   Chat as ChatType,
   ChatUser,
   Message,
-  User,
+  UserWithRoles,
   Workspace,
 } from "@aleria/db";
 import { createYooptaEditor } from "@yoopta/editor";
@@ -35,7 +35,7 @@ import { MoreVertical, Trash2 } from "lucide-react";
 type Props = {
   book: BookType;
   chat: ChatType & { rights: ChatRoles; usersToChats: ChatUser[] };
-  user: User;
+  user: UserWithRoles;
   messages: Message[];
   chatList?: ChatType[];
   workspaces?: Workspace[];
