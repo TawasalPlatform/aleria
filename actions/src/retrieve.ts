@@ -74,7 +74,8 @@ export const retrieve = createAction<Params, Result>({
 
   schema: {
     query: "(required) query, just plain query for search",
-    fileName: "(optional) name of file if you want to narrow search into",
+    fileName:
+      "(optional) exact name of file from 'Here is folder hierarchy' section, use only if you want to narrow search into this file. otherwise dont use.",
   },
 
   shots,
@@ -89,12 +90,16 @@ export const retrieve = createAction<Params, Result>({
         : undefined;
 
       if (!embedding) {
-        return { error: "Error retrieving docs", instructions: "" };
+        return { error: "no embedding for this query", instructions: "" };
       }
 
       const docIds = params?.fileName
         ? await getChunksByName(params.fileName, userId, chatId)
         : await getDocIds(userId, chatId);
+
+      if (!docIds && params?.fileName) {
+        throw Error("bad filename");
+      }
 
       logger.debug("retrieve → docids", {
         query: params.query,
@@ -114,7 +119,7 @@ export const retrieve = createAction<Params, Result>({
         },
       };
     } catch (error: any) {
-      logger.error("Error retrieving docs: ", { error });
+      logger.error("error retrieving docs: ", { error });
 
       return {
         error: error?.message,
