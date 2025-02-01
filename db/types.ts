@@ -62,6 +62,7 @@ export type UserRoles =
   | "etisalat"
   | "superuser"
   | "deepthinker"
+  | "orb"
   | "model_selector";
 export type TeamRoles = "owner" | "member";
 export type ChatRoles = "read" | "chat";

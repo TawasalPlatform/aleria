@@ -1,5 +1,6 @@
 "use client";
 
+import { OrbProvider } from "@/components/chat/orb";
 import { useLocalStorage } from "@/components/connecting";
 import CustomDndProvider from "@/components/dnd-provider";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -51,14 +52,16 @@ export default function Providers({
           <DirectionProvider dir={settings?.lang == "ar" ? "rtl" : "ltr"}>
             <CustomDndProvider>
               <SocketProvider session={auth?.session}>
-                <ModelProvider savedModel={settings?.model}>
-                  <UserSettingsProvider
-                    savedSettings={settings}
-                    subscription={subscription}
-                  >
-                    {children}
-                  </UserSettingsProvider>
-                </ModelProvider>
+                <OrbProvider session={auth?.session}>
+                  <ModelProvider savedModel={settings?.model}>
+                    <UserSettingsProvider
+                      savedSettings={settings}
+                      subscription={subscription}
+                    >
+                      {children}
+                    </UserSettingsProvider>
+                  </ModelProvider>
+                </OrbProvider>
               </SocketProvider>
               <Toaster />
             </CustomDndProvider>

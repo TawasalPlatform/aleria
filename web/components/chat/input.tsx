@@ -2,6 +2,7 @@
 
 import { Attach } from "@/components/chat/attach";
 import { AutoTextarea } from "@/components/chat/auto-textarea";
+import { Orb } from "@/components/chat/orb";
 import { useScroll } from "@/components/chat/use-scroll";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/provider";
@@ -9,7 +10,7 @@ import { Attachment } from "@/lib/chat/use-chat";
 import { useModel } from "@/lib/model-context";
 import { useSettings } from "@/lib/settings-provider";
 import { useSocket } from "@/lib/socket/client";
-import { Chat } from "@aleria/db";
+import { Chat, UserWithRoles } from "@aleria/db";
 import { ChevronDown, ChevronRight, ChevronUp, Pause, X } from "lucide-react";
 import Image from "next/image";
 import { FormEvent, useRef, useState } from "react";
@@ -19,10 +20,12 @@ export function Input({
   isStreaming,
   stop,
   chat,
+  user,
 }: {
   chatId?: string;
   isStreaming: boolean;
   stop: () => void;
+  user: UserWithRoles;
   chat?: Chat;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -143,6 +146,9 @@ export function Input({
             ) : (
               <div className="w-5" />
             )}
+
+            {user.roles.includes("orb") && <Orb />}
+
             <AutoTextarea
               ref={textareaRef}
               placeholder={placeholder}

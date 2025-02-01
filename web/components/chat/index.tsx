@@ -1,6 +1,6 @@
 "use client";
 
-import { ChatRoles, ExtendedMessage, User } from "@aleria/db";
+import { ChatRoles, ExtendedMessage, UserWithRoles } from "@aleria/db";
 
 import { Fragment, PropsWithChildren, useContext } from "react";
 
@@ -21,7 +21,7 @@ import { Chat as ChatType } from "@aleria/db";
 
 interface Props {
   initialMessages: ExtendedMessage[];
-  user: User;
+  user: UserWithRoles;
   chat?: ChatType;
   rights: ChatRoles;
   feed?: boolean;
@@ -123,6 +123,7 @@ export function Chat({
             <SelectPanel user={me} chat={chat} messages={messages} />
           ) : (
             <Input
+              user={me}
               chat={chat}
               isStreaming={isStreaming}
               chatId={chat?.id}
