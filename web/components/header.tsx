@@ -101,7 +101,7 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
     <MenubarMenu>
       <MenubarTrigger disabled={isLoading} className="px-0">
         <div className="flex items-center gap-1 rounded-full">
-          {models[model] && models[model].icon}
+          {models[model] && model !== "aleria" && models[model].icon}
           <User2 className="md:hidden" size={18} />
           <span className="hidden md:inline-block">
             {isLoading ? (
