@@ -158,6 +158,10 @@ export async function getChunksByName(
       const folderDocs = await getAppDocs(chatId);
       const [doc] = folderDocs.filter((doc) => doc.name === docName);
 
+      if (!doc?.id) {
+        throw Error("cant find doc by this filename");
+      }
+
       const chunks = (
         await db
           .select({ id: docs.id })
@@ -171,6 +175,10 @@ export async function getChunksByName(
     if (chat && chat.kind !== "dataroom") {
       const chatDocs = await getChatDocs(chatId);
       const [doc] = chatDocs.filter((doc) => doc.name === docName);
+
+      if (!doc?.id) {
+        throw Error("cant find doc by this filename");
+      }
 
       const chunks = (
         await db
