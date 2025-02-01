@@ -26,7 +26,13 @@ export function OrbProvider({
   children,
   session,
 }: PropsWithChildren<{ session?: (Session & { token: string }) | null }>) {
-  const stunAddr = "stun:stun.l.google.com:19302";
+  const stunAddr =
+    process.env.NEXT_PUBLIC_STUN_ADDRESS || "stun:stun.l.google.com:19302";
+
+  const turnAddr = process.env.NEXT_PUBLIC_TURN_ADDRESS;
+  const turnUsername = process.env.NEXT_PUBLIC_TURN_USERNAME;
+  const turnPassword = process.env.NEXT_PUBLIC_TURN_PASSWORD;
+
   const [isConnected, setIsConnected] = useState(false);
   const [peerConnection, setPeerConnection] =
     useState<RTCPeerConnection | null>(null);
@@ -34,10 +40,21 @@ export function OrbProvider({
 
   const connect = useCallback(async () => {
     const peerConstraints: RTCConfiguration = {
-      iceServers: [{ urls: stunAddr }],
+      iceServers: [
+        {
+          urls: stunAddr,
+        },
+        turnAddr
+          ? {
+              urls: turnAddr,
+              username: turnUsername,
+              credential: turnPassword,
+            }
+          : undefined,
+      ].filter((ice) => ice !== undefined) as RTCIceServer[],
       iceTransportPolicy: "all",
       iceCandidatePoolSize: 1,
-    };
+    } as const;
 
     try {
       const pc = new RTCPeerConnection(peerConstraints);
