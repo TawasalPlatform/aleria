@@ -156,7 +156,9 @@ export async function getChunksByName(
 
     if (chat && chat.kind === "dataroom") {
       const folderDocs = await getAppDocs(chatId);
-      const [doc] = folderDocs.filter((doc) => doc.name === docName);
+      const [doc] = folderDocs.filter((doc) =>
+        doc.name!.toLowerCase().includes(docName.toLowerCase()),
+      );
 
       if (!doc?.id) {
         throw Error("cant find doc by this filename");
