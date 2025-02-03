@@ -206,10 +206,10 @@ export const docs = new Hono()
     const { docId } = c.req.param();
 
     const doc = await getDocById(docId);
-    if (!doc || doc.userId !== user.id)
+    if (!doc || doc.userId !== user.id || !doc?.link)
       return c.json({ status: "error", error: "Not Found" }, 404);
 
-    const url = await minio.presignedUrl("GET", "docs", doc.filePath);
+    const url = await minio.presignedUrl("GET", "docs", doc.link);
     const response = await fetch(url);
     if (!response.ok)
       return c.json({ status: "error", error: "Failed to fetch file" }, 500);
