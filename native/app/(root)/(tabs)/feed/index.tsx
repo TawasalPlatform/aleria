@@ -80,7 +80,7 @@ export default function OrbScreen() {
     const listener = socket?.on("message_stream-finish", (m) => {
       if (m.chatId) return;
       setShouldAskPermissions(false);
-      socket.emit("message_create", {
+      socket.emit("message_send", {
         role: "app_notifications_permission",
         content: JSON.stringify({
           prompt:
