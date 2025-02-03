@@ -125,6 +125,16 @@ export const useChat = ({
     [messages],
   );
 
+  useSocketOn(
+    "message_removed",
+    async (message) => {
+      setMessages((oldMessages) =>
+        oldMessages.filter((msg) => msg.id !== message.id),
+      );
+    },
+    [],
+  );
+
   return {
     messages,
     setMessages,
