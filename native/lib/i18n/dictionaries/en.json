@@ -194,5 +194,12 @@
   "automaticExecution": "automatic execution",
   "realtimeCollaboration": "real-time collaboration",
   "strategiesManagement": "strategies management",
-  "tablesHandling": "advanced tables handling"
+  "tablesHandling": "advanced tables handling",
+
+  "notifications": "notifications",
+  "allowNotifications": "allow notifications",
+  "enabled": "enabled",
+  "disabled": "enabled",
+  "yes": "yes",
+  "no": "no"
 }

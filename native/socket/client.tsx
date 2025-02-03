@@ -58,6 +58,8 @@ export const SocketProvider = ({
       });
 
       setSocket(socket);
+
+      // socket.onAny((event, args) => console.log("onAny", event, args));
     }
 
     function onDisconnect() {
