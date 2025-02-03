@@ -10,6 +10,7 @@ import {
 import { ChatKind } from "@aleria/db";
 import { ComponentType } from "react";
 import { View } from "react-native";
+import { app_notifications_permission } from "./app_notifications_permission";
 import { audio_transcript } from "./audio_transcript";
 import { get_calendar_events, new_calendar_event } from "./calendar";
 import { create_workspace } from "./create_workspace";
@@ -168,6 +169,7 @@ const components = {
   workspace_updated,
   sqlconnection_created,
   sql_query,
+  app_notifications_permission,
 };
 
 export function Fluid(props: ActionProps) {
