@@ -2,7 +2,6 @@
 
 import { Attach } from "@/components/chat/attach";
 import { AutoTextarea } from "@/components/chat/auto-textarea";
-import { Orb } from "@/components/chat/orb";
 import { useScroll } from "@/components/chat/use-scroll";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/provider";
@@ -110,6 +109,7 @@ export function Input({
           <ChevronDown size={20} />
         </Button>
       )}
+
       <div className="bg-background w-full px-4 pb-6 pt-1 md:bg-transparent md:pb-4">
         <div className="focus-within:border-primary bg-background z-50 mx-auto mt-auto flex w-full max-w-prose flex-col items-center rounded-3xl border px-1">
           {attachments.length > 0 && (
@@ -146,8 +146,6 @@ export function Input({
             ) : (
               <div className="w-5" />
             )}
-
-            {user.roles.includes("orb") && <Orb />}
 
             <AutoTextarea
               ref={textareaRef}

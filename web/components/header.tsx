@@ -2,6 +2,7 @@
 
 import { signOut } from "@/app/auth/actions";
 import { whitelist } from "@/app/auth/whitelist";
+import { Orb } from "@/components/chat/orb";
 import { Connecting } from "@/components/connecting";
 import {
   Menubar,
@@ -243,24 +244,27 @@ export function Header({
           isWithLogo && "grid-cols-2 md:grid-cols-3",
         )}
       >
-        {!isWithLogo && (
-          <>
-            <Link
-              href="/feed"
-              className={cn(
-                "hidden md:inline-block",
-                "text-sm font-medium",
-                pathname === "/feed" && "text-primary",
-              )}
-            >
-              aleria
-            </Link>
-            <Link className="pl-4 md:hidden" href="/feed">
-              <Image src={aleria} height={20} width={20} alt="logo" />
-            </Link>
-          </>
-        )}
+        <div className="flex items-center gap-1">
+          {!isWithLogo && (
+            <>
+              <Link
+                href="/feed"
+                className={cn(
+                  "hidden md:inline-block",
+                  "text-sm font-medium",
+                  pathname === "/feed" && "text-primary",
+                )}
+              >
+                aleria
+              </Link>
+              <Link className="pl-4 md:hidden" href="/feed">
+                <Image src={aleria} height={20} width={20} alt="logo" />
+              </Link>
+            </>
+          )}
 
+          {user.roles.includes("orb") && <Orb />}
+        </div>
         <Menubar
           className={cn(
             "space-x-0 rounded-none border-none bg-transparent pl-0 text-center",

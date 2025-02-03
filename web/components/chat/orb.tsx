@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { Session } from "@aleria/db";
-import { LoaderPinwheel } from "lucide-react";
 import React, {
   PropsWithChildren,
   useCallback,
@@ -168,23 +167,22 @@ export function useOrb() {
   return { ...orbContext, audioRef };
 }
 
-export function Orb() {
+export function Orb({ className }: PropsWithChildren<{ className?: string }>) {
   const { connect, disconnect, isConnected, audioRef, isConnecting } = useOrb();
 
   return (
-    <div className="absolute bottom-10 left-10 flex items-center gap-2">
+    <>
       <Button
         variant="ghost-primary"
-        className="mb-1 h-10 w-10 rounded-full"
+        className={cn("rounded-full px-1.5", className)}
         onClick={isConnected ? disconnect : connect}
         disabled={isConnecting}
       >
-        <LoaderPinwheel
-          className={cn("shrink-0", isConnected && "text-primary animate-spin")}
-          size={20}
-        />
+        <p className={cn("font-semibold", isConnected && "text-primary")}>
+          orb
+        </p>
       </Button>
       <audio ref={audioRef} autoPlay controls className="hidden" />
-    </div>
+    </>
   );
 }

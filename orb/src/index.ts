@@ -81,12 +81,12 @@ app.post("/connect", async (c) => {
       state.accumulator = getContentWithoutFunctionCall(state.accumulator);
 
       const sentences = state.accumulator.match(sentenceRegex);
-      if (!sentences) return;
+      if (!sentences) {
+        return;
+      }
 
       for (const sentence of sentences) {
-        if (sentence.length <= 8) {
-          // TODO
-        } else if (sentence.length >= 135) {
+        if (sentence.length >= 135) {
           const splittedSentence = splitTextIntoChunks(sentence);
           console.log({ splittedSentence });
           for (const chunk of splittedSentence) {
