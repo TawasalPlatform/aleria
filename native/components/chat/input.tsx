@@ -76,7 +76,7 @@ export const ChatInput = ({
     );
     const payload = {
       chatId,
-      model: "aleria_voice",
+      model: "aleria",
       content: value,
       chatKind,
       role: "user",
