@@ -11,6 +11,7 @@ import {
   messages,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
+import { sendPushToUser } from "@aleria/jobs/src/push";
 import { client } from "@aleria/jobs/src/trigger";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
 import { chunk } from "lodash";
@@ -103,6 +104,11 @@ export const generateReflection = client.defineJob({
         userId,
         payload: { userId },
       });
+    });
+
+    await sendPushToUser.invokeAndWaitForCompletion("send push", {
+      userId,
+      message: reflection,
     });
   },
 });

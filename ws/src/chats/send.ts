@@ -13,6 +13,7 @@ import { get as getChat } from "@aleria/ws/src/chat/parser";
 import { extractActionCalls } from "@aleria/ws/src/lib/extracts";
 import { getMessagesByChatKind } from "@aleria/ws/src/lib/getMessagesByChatKind";
 import { wsLogger, type Logger } from "@aleria/ws/src/logger";
+import notifications from "@aleria/ws/src/notifications";
 import { addMilliseconds, parseISO } from "date-fns";
 import { nanoid } from "nanoid";
 import { SocketClient, io } from "../";
@@ -40,6 +41,8 @@ export const onMessageSend =
   (user: User, ulogger: Logger, socket: SocketClient) =>
   async (payload: any) => {
     try {
+      notifications.newMessage(payload, user);
+
       await sendMessage({ ...payload, userId: user.id, user });
     } catch (e) {
       ulogger.error(`message:send error:`, { e });

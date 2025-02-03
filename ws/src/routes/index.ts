@@ -5,6 +5,7 @@ import { calendar } from "@aleria/ws/src/routes/calendar";
 import { chats } from "@aleria/ws/src/routes/chats";
 import { docs } from "@aleria/ws/src/routes/docs";
 import { messages } from "@aleria/ws/src/routes/messages";
+import { notifications } from "@aleria/ws/src/routes/notifications";
 import { subscriptions } from "@aleria/ws/src/routes/subscriptions";
 import { users } from "@aleria/ws/src/routes/users";
 import { workspaces } from "@aleria/ws/src/routes/workspaces";
@@ -88,6 +89,7 @@ export const routes = app
   .route("/calendar", calendar)
   .route("/docs", docs)
   .route("/users", users)
+  .route("/notifications", notifications)
 
   .route("/etisalat/v1/subscriptions", subscriptions)
   .route("/etisalat/v1", emailsvalidation);

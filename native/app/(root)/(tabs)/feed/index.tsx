@@ -1,6 +1,7 @@
 import { get } from "@/app/messages/actions";
 import { Chat } from "@/components/chat";
 import { Orb } from "@/components/chat/orb";
+import { NotificationsHeader } from "@/components/notifications/header";
 import { getSession } from "@/lib/session";
 import { Message } from "@aleria/db";
 import { router } from "expo-router";
@@ -11,14 +12,18 @@ function FeedHeader() {
   const session = getSession();
   const name = session?.user?.name;
   return (
-    <View className="flex-row items-center justify-between px-2 py-1">
-      <Text
-        className="text-primary text-4xl font-black"
-        onPress={() => router.navigate("/settings")}
-      >
-        {name ? `hi, ${name}` : "greetings"}!
-      </Text>
-      <Orb />
+    <View>
+      <View className="flex-row items-center justify-between px-2 py-1">
+        <Text
+          className="text-primary text-4xl font-black"
+          onPress={() => router.navigate("/settings")}
+        >
+          {name ? `hi, ${name}` : "greetings"}!
+        </Text>
+        <Orb />
+      </View>
+
+      <NotificationsHeader />
     </View>
   );
 }

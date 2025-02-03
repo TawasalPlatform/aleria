@@ -1,6 +1,8 @@
 import {
   clickhouseRefreshConnection,
   ping,
+  sendPushToChat,
+  sendPushToUser,
   summarizeLoadUrl,
   transcriptAudio,
 } from "@aleria/jobs/src/jobs";
@@ -10,6 +12,8 @@ const jobs = {
   summarizeLoadUrl,
   ping,
   clickhouseRefreshConnection,
+  sendPushToChat,
+  sendPushToUser,
 };
 
 type Jobs = typeof jobs;

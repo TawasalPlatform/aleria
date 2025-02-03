@@ -7,6 +7,7 @@ import {
   docs,
   events,
   messages,
+  pushTokens,
   sessions,
   steps,
   subscriptions,
@@ -91,6 +92,8 @@ export interface ChatMessage {
 
 export type Message = typeof messages.$inferSelect;
 export type MessageInsert = typeof messages.$inferInsert;
+
+export type PushToken = typeof pushTokens.$inferSelect;
 
 export type Calendar = typeof calendars.$inferSelect;
 export type Event = typeof events.$inferSelect;
@@ -179,7 +182,10 @@ export interface InterServerEvents {
 
 export interface ServerToClientEvents {
   message_new: (payload: Message) => void;
-  message_send: (payload: any) => Promise<void>;
+  message_send: (payload: {
+    chatId?: string;
+    content: string;
+  }) => Promise<void>;
   "message_stream-started": (payload: { chatId?: string; id: string }) => void;
   "message_stream-chunk": (payload: MessageChunk) => void;
   "message_stream-finish": (payload: ExtendedMessage) => void;

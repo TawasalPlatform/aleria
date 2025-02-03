@@ -105,7 +105,7 @@ export const useSocketOn = <Event extends keyof ServerToClientEvents>(
 
 export const useSocket = () => {
   const context = useContext(SocketContext);
-  
+
   return {
     ...context,
   };

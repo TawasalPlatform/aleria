@@ -7,6 +7,7 @@ export * from "./docs";
 export * from "./domains";
 export * from "./email-integrations";
 export * from "./messages";
+export * from "./push_tokens";
 export * from "./subscriptions";
 export * from "./teams";
 export * from "./users";

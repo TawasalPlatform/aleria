@@ -56,7 +56,7 @@ export const generate_line_chart = ({
     );
   }
   return (
-    <View className="flex-row flex-1 h-[300px] max-w-[350px]">
+    <View className="h-[300px] max-w-[350px] flex-1 flex-row">
       <CartesianChart
         data={data}
         xKey={xKey as never}

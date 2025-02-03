@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 
 export default async function Login() {
   const cookieStore = await cookies();
-  console.log(cookieStore.getAll());
+  console.log("cookies on login", cookieStore.getAll());
   return (
     <AuthForm
       authAction={signIn}

@@ -47,7 +47,7 @@ export const sql_query = ({
             error.includes("overbroadly") && "text-orange-500",
           )}
         >
-          <ChevronForward size={20} className="mr-1 text-foreground" />
+          <ChevronForward size={20} className="text-foreground mr-1" />
           <Text>{title}</Text>
         </View>
         <View className="text-muted-foreground/50 pl-6 text-xs">

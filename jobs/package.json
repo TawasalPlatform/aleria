@@ -4,7 +4,8 @@
     "dev": "run-p dev:node dev:trigger",
     "dev:node": "cross-env NODE_ENV=develop tsx watch --env-file=../.env ./src/index.ts",
     "dev:trigger": "npx @trigger.dev/cli@2.3.18 dev -p 4444 --client-id=$(cat ../.env | grep TRIGGER_PROJECT_ID | cut -d'=' -f2) --env-file=../.env",
-    "start": "tsx --env-file=../.env ./src/index.ts"
+    "start": "tsx --env-file=../.env ./src/index.ts",
+    "test:push": "tsx ./test/push.ts"
   },
   "dependencies": {
     "@clickhouse/client": "^1.6.0",
@@ -13,6 +14,7 @@
     "@trigger.dev/hono": "^2.3.18",
     "@trigger.dev/sdk": "^2.3.18",
     "@xmldom/xmldom": "^0.8.10",
+    "apn": "^2.2.0",
     "cross-env": "^7.0.3",
     "date-fns": "^3.0.6",
     "dotenv": "^16.4.5",
