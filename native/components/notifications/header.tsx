@@ -1,11 +1,10 @@
-import { Button } from "@/components/ui/button";
-import { Text } from "@/components/ui/text";
 import { getDeviceId } from "@/lib/device";
 import { api } from "@/lib/hono-client";
+import { useSocket, useSocketOn } from "@/socket/client";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import React, { useEffect, useState } from "react";
-import { Platform, View } from "react-native";
+import { Platform } from "react-native";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -40,22 +39,34 @@ function handleRegistrationError(errorMessage: string) {
   throw new Error(errorMessage);
 }
 
-async function requestPermissions() {
-  if (Platform.OS === "android") {
-    Notifications.setNotificationChannelAsync("default", {
-      name: "default",
-      importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: "#FF231F7C",
-    });
-  }
+function useRequestPermissions() {
+  const { socket } = useSocket();
+  const requestPermissions = async () => {
+    if (Platform.OS === "android") {
+      Notifications.setNotificationChannelAsync("default", {
+        name: "default",
+        importance: Notifications.AndroidImportance.MAX,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: "#FF231F7C",
+      });
+    }
 
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  console.log("getPermissionsAsync", { existingStatus });
-  if (existingStatus !== "granted") {
-    const result = await Notifications.requestPermissionsAsync();
-    console.log("requestPermissionsAsync", { result });
-  }
+    const { status: existingStatus } =
+      await Notifications.getPermissionsAsync();
+    console.log("getPermissionsAsync", { existingStatus });
+    if (existingStatus !== "granted") {
+      const result = await Notifications.requestPermissionsAsync();
+      console.log("requestPermissionsAsync", { result });
+      if (!result.granted) {
+        socket?.emit("message_send", {
+          content: "User rejected push notification permission request.",
+          role: "application_event",
+        });
+      }
+    } else {
+    }
+  };
+  return requestPermissions;
 }
 
 console.log("deviceinfo", { Device });
@@ -78,52 +89,35 @@ async function registerPushToken(token: string, platform: string) {
 }
 
 export const NotificationsHeader = () => {
+  const { socket } = useSocket();
   const [status, setStatus] = useState("fetching");
+  const requestPermissions = useRequestPermissions();
 
   const updateStatus = async () => {
     try {
       const permission = await Notifications.getPermissionsAsync();
 
-      if (!permission.granted) {
-        if (permission.canAskAgain) {
-          setStatus("ask_permission");
-        } else {
-          setStatus("open_settings");
-        }
-      } else {
-        setStatus("granted");
-      }
+      const newStatus = permission.granted
+        ? "granted"
+        : permission.canAskAgain
+          ? "ask_permission"
+          : "open_settings";
 
+      setStatus(newStatus);
       const token = await Notifications.getDevicePushTokenAsync();
 
       if (permission.granted && token.data) {
         registerPushToken(token.data, token.type);
       }
+      return newStatus;
     } catch (e) {
       console.log("getDevicePushTokenAsync error", e);
     }
   };
-
+  useSocketOn("message_stream-finish", () => {});
   useEffect(() => {
     updateStatus();
   }, []);
-
-  if (status === "ask_permission") {
-    return (
-      <View className="bg-muted/50 m-2 flex flex-row items-center justify-between rounded-2xl p-3">
-        <Text className="text-foreground text-xl">
-          push notifications available
-        </Text>
-        <Button
-          onPress={() => {
-            requestPermissions().finally(updateStatus);
-          }}
-        >
-          <Text>allow</Text>
-        </Button>
-      </View>
-    );
-  }
 
   return <></>;
 };
