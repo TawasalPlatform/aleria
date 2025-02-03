@@ -14,11 +14,13 @@ import React, {
 
 const OrbContext = React.createContext<{
   isConnected: boolean;
+  isConnecting: boolean;
   connect?: () => void;
   disconnect?: () => void;
   remoteStream: MediaStream | null;
 }>({
   isConnected: false,
+  isConnecting: false,
   remoteStream: null,
 });
 
@@ -34,11 +36,20 @@ export function OrbProvider({
   const turnPassword = process.env.NEXT_PUBLIC_TURN_PASSWORD;
 
   const [isConnected, setIsConnected] = useState(false);
+  const [isConnecting, setIsConnecting] = useState(false);
+
   const [peerConnection, setPeerConnection] =
     useState<RTCPeerConnection | null>(null);
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
 
   const connect = useCallback(async () => {
+    console.log({ isConnecting });
+    if (isConnecting || isConnected || peerConnection) {
+      return;
+    }
+
+    setIsConnecting(true);
+
     const peerConstraints: RTCConfiguration = {
       iceServers: [
         {
@@ -92,8 +103,10 @@ export function OrbProvider({
       };
     } catch (err) {
       console.error("Connection error:", err);
+    } finally {
+      setIsConnecting(false);
     }
-  }, [session?.token]);
+  }, [session?.token, isConnecting, isConnected, peerConnection]);
 
   const negotiateConnection = async (pc: RTCPeerConnection, token?: string) => {
     await pc.setLocalDescription(await pc.createOffer());
@@ -135,7 +148,7 @@ export function OrbProvider({
 
   return (
     <OrbContext.Provider
-      value={{ isConnected, connect, disconnect, remoteStream }}
+      value={{ isConnected, connect, disconnect, remoteStream, isConnecting }}
     >
       {children}
     </OrbContext.Provider>
@@ -143,28 +156,28 @@ export function OrbProvider({
 }
 
 export function useOrb() {
-  const { isConnected, connect, disconnect, remoteStream } =
-    useContext(OrbContext);
+  const orbContext = useContext(OrbContext);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
-    if (audioRef.current && remoteStream) {
-      audioRef.current.srcObject = remoteStream;
+    if (audioRef.current && orbContext.remoteStream) {
+      audioRef.current.srcObject = orbContext.remoteStream;
     }
-  }, [remoteStream]);
+  }, [orbContext.remoteStream]);
 
-  return { isConnected, connect, disconnect, audioRef };
+  return { ...orbContext, audioRef };
 }
 
 export function Orb() {
-  const { connect, disconnect, isConnected, audioRef } = useOrb();
+  const { connect, disconnect, isConnected, audioRef, isConnecting } = useOrb();
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="absolute bottom-10 left-10 flex items-center gap-2">
       <Button
         variant="ghost-primary"
         className="mb-1 h-10 w-10 rounded-full"
         onClick={isConnected ? disconnect : connect}
+        disabled={isConnecting}
       >
         <LoaderPinwheel
           className={cn("shrink-0", isConnected && "text-primary animate-spin")}

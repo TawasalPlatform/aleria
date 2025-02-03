@@ -21,9 +21,10 @@ import { OrbAnimation } from "../voice/orb-animation";
 
 const OrbContext = React.createContext<{
   isConnected: boolean;
+  isConnecting: boolean;
   connect?: () => void;
   disconnect?: () => void;
-}>({ isConnected: false });
+}>({ isConnected: false, isConnecting: false });
 
 export function OrbProvider({ children }: PropsWithChildren) {
   const stunAddr =
@@ -34,12 +35,18 @@ export function OrbProvider({ children }: PropsWithChildren) {
 
   const [permissionResponse, requestPermission] = Audio.usePermissions();
   const [isConnected, setIsConnected] = useState(false);
+  const [isConnecting, setIsConnecting] = useState(false);
+
   const [peerConnection, setPeerConnection] =
     useState<RTCPeerConnection | null>(null);
 
   const session = getSession();
 
   const connect = useCallback(async () => {
+    if (isConnecting || isConnected || peerConnection) {
+      return;
+    }
+
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     InCallManager.start();
     InCallManager?.setForceSpeakerphoneOn(true);
@@ -71,6 +78,7 @@ export function OrbProvider({ children }: PropsWithChildren) {
     };
 
     try {
+      setIsConnecting(true);
       console.log("Requesting permission..", permissionResponse);
       if (permissionResponse?.status !== "granted") {
         console.log("Requesting permission..");
@@ -125,17 +133,22 @@ export function OrbProvider({ children }: PropsWithChildren) {
         const { sdp } = await response.json();
         console.log({ sdp });
         await pc.setRemoteDescription(sdp);
+        setPeerConnection(pc);
       } catch (err) {
         console.log(err, `${urls().orb}/connect`);
-        // Handle Errors
       }
-
-      setPeerConnection(pc);
     } catch (err) {
       console.log(err);
-      // Handle Error
+    } finally {
+      setIsConnecting(false);
     }
-  }, [permissionResponse, requestPermission, session]);
+  }, [
+    permissionResponse,
+    requestPermission,
+    session,
+    isConnecting,
+    isConnected,
+  ]);
 
   const disconnect = useCallback(async () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -148,23 +161,29 @@ export function OrbProvider({ children }: PropsWithChildren) {
   }, [peerConnection]);
 
   return (
-    <OrbContext.Provider value={{ isConnected, connect, disconnect }}>
+    <OrbContext.Provider
+      value={{ isConnected, isConnecting, connect, disconnect }}
+    >
       {children}
     </OrbContext.Provider>
   );
 }
 
 export function useOrb(props?: { chatId?: string }) {
-  const { isConnected, connect, disconnect } = useContext(OrbContext);
+  const orbContext = useContext(OrbContext);
 
-  return { isConnected, connect, disconnect };
+  return orbContext;
 }
 
 export function Orb() {
-  const { connect, disconnect, isConnected } = useOrb();
+  const { connect, disconnect, isConnected, isConnecting } = useOrb();
+
   return (
     <View className={cn("h-16 w-16 overflow-hidden rounded-full")}>
-      <TouchableOpacity onPress={isConnected ? disconnect : connect}>
+      <TouchableOpacity
+        onPress={isConnected ? disconnect : connect}
+        disabled={isConnecting}
+      >
         <OrbAnimation status={isConnected ? "play" : "idle"} />
       </TouchableOpacity>
     </View>
