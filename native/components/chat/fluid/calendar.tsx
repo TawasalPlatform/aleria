@@ -29,11 +29,11 @@ function CalendarEvent({ size, content: { result, error } }: Props) {
   if (result?.startAt) {
     const className = cn(
       "bg-ai-message flex flex-row w-full items-center justify-between gap-1 overflow-y-auto rounded-2xl px-3 py-4",
-      size === "condensed" && "py-1 border-0 px-0",
+      size === "condensed" && "py-1 border-0 px-4",
     );
 
     return (
-      <View className="flex flex-row items-center gap-2">
+      <View className="flex flex-row items-center">
         <Pressable
           onPress={() => router.push(`/calendar/${result?.id}`)}
           className={className}
@@ -112,11 +112,11 @@ function GetCalendarEvents({
 
       {Object.entries(groupedEvents).map(([date, events]) => {
         return (
-          <View>
+          <View key={date}>
             <Text className={cn("text-muted-foreground text-sm font-semibold")}>
               {date}
             </Text>
-            <View key={date} className={cn("mb-4")}>
+            <View key={date} className={cn("mb-2 gap-1")}>
               {events.map((event) => (
                 <View key={event.id}>
                   <CalendarEvent content={{ result: event }} size="condensed" />
