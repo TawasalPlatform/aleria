@@ -1,19 +1,10 @@
 import { sendInvite } from "@aleria/ws/src/lib/invite";
 import { Hono } from "hono";
 
-import {
-  db,
-  getUserByEmail,
-  subscriptions as subs,
-  teams,
-  usersToTeams,
-} from "@aleria/db";
+import { db, subscriptions as subs, teams, usersToTeams } from "@aleria/db";
 import { zValidator } from "@hono/zod-validator";
 import { and, count, eq } from "drizzle-orm";
-import { Resend } from "resend";
 import { z } from "zod";
-
-const resend = new Resend("re_FYicP8ec_PEv72Jkbk61JYuJ2K5QYjZVV");
 
 export const subscriptions = new Hono()
   .get("/:subscriptionID", async (c) => {
@@ -38,9 +29,6 @@ export const subscriptions = new Hono()
     ),
     async (c) => {
       const { emailAddress, planId, quantity } = c.req.valid("json");
-
-      const user = await getUserByEmail(emailAddress);
-
       const [subscription] = await db
         .insert(subs)
         .values({ email: emailAddress, planId, quantity })
@@ -69,7 +57,7 @@ export const subscriptions = new Hono()
       return c.json({ message: "Subscription is already canceled" }, 400);
     }
 
-    const [updatedSubscription] = await db
+    await db
       .update(subs)
       .set({ suspended: true })
       .where(eq(subs.id, subscriptionID))
@@ -104,7 +92,7 @@ export const subscriptions = new Hono()
         );
       }
 
-      const [updatedSubscription] = await db
+      await db
         .update(subs)
         .set({ suspended: false })
         .where(eq(subs.id, subscriptionID))
@@ -139,7 +127,7 @@ export const subscriptions = new Hono()
         return c.json({ message: "Subscription is already canceled" }, 400);
       }
 
-      const [updatedSubscription] = await db
+      await db
         .update(subs)
         .set({ canceled: true, cancelReason: reason })
         .where(eq(subs.id, subscriptionID))
@@ -198,7 +186,7 @@ export const subscriptions = new Hono()
       }
 
       if (isForce) {
-        const [updatedSubscription] = await db
+        await db
           .update(subs)
           .set({ quantity })
           .where(eq(subs.id, subscriptionID))
@@ -242,7 +230,7 @@ export const subscriptions = new Hono()
         );
       }
 
-      const [updatedSubscription] = await db
+      await db
         .update(subs)
         .set({ planId })
         .where(eq(subs.id, subscriptionID))
