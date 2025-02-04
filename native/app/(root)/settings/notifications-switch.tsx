@@ -7,15 +7,14 @@ import { useTranslations } from "@/lib/i18n/provider";
 import * as Notifications from "expo-notifications";
 import { useEffect, useState } from "react";
 import { Linking, Platform } from "react-native";
-import { SettingsItem } from ".";
 
 type NotificationsSettings = { enabled: boolean };
 
 export const setNotificationsSettings = async (
-  session: NotificationsSettings | null,
+  settings: NotificationsSettings | null,
 ) => {
-  if (session) {
-    return SecureStore.setItemAsync("notifications", JSON.stringify(session), {
+  if (settings) {
+    return SecureStore.setItemAsync("notifications", JSON.stringify(settings), {
       keychainAccessible: SecureStore.ALWAYS,
     });
   } else {
@@ -84,35 +83,30 @@ export const NotificationsSettingsItem = () => {
     }
     load();
   }, []);
-
+  console.log({ status, enabled });
   return (
-    <SettingsItem
-      title={t.notifications}
-      value={
-        <Switch
-          checked={status === "granted" && enabled}
-          onCheckedChange={async function (checked: boolean) {
-            if (checked) {
-              if (status === "open_settings") {
-                Linking.openSettings();
-                return;
-              }
-              const result = await Notifications.requestPermissionsAsync();
-              console.log("requestPermissionsAsync", { result });
-              if (result.granted) {
-                const token = await Notifications.getDevicePushTokenAsync();
-                registerPushToken(token.data);
-                setEnabled(true);
-              }
-            } else {
-              await unregisterPushToken();
-              setNotificationsSettings({ enabled: false });
-              setEnabled(false);
-            }
-          }}
-        />
-      }
-      onClick={() => {}}
+    <Switch
+      checked={status === "granted" && enabled}
+      onCheckedChange={async function (checked: boolean) {
+        if (checked) {
+          if (status === "open_settings") {
+            Linking.openSettings();
+            return;
+          }
+          const result = await Notifications.requestPermissionsAsync();
+          console.log("requestPermissionsAsync", { result });
+          if (result.granted) {
+            const token = await Notifications.getDevicePushTokenAsync();
+            registerPushToken(token.data);
+            setNotificationsSettings({ enabled: true });
+            setEnabled(true);
+          }
+        } else {
+          await unregisterPushToken();
+          setNotificationsSettings({ enabled: false });
+          setEnabled(false);
+        }
+      }}
     />
   );
 };
