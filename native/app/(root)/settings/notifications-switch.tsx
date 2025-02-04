@@ -68,22 +68,23 @@ export const NotificationsSettingsItem = () => {
     "granted" | "ask_permission" | "open_settings"
   >();
 
-  useEffect(() => {
-    async function load() {
-      const permission = await Notifications.getPermissionsAsync();
-      if (permission.granted) {
-        setStatus("granted");
+  async function updateStatus() {
+    const permission = await Notifications.getPermissionsAsync();
+    if (permission.granted) {
+      setStatus("granted");
+    } else {
+      if (permission.canAskAgain) {
+        setStatus("ask_permission");
       } else {
-        if (permission.canAskAgain) {
-          setStatus("ask_permission");
-        } else {
-          setStatus("open_settings");
-        }
+        setStatus("open_settings");
       }
     }
-    load();
+  }
+
+  useEffect(() => {
+    updateStatus();
   }, []);
-  console.log({ status, enabled });
+
   return (
     <Switch
       checked={status === "granted" && enabled}
@@ -97,6 +98,7 @@ export const NotificationsSettingsItem = () => {
           console.log("requestPermissionsAsync", { result });
           if (result.granted) {
             const token = await Notifications.getDevicePushTokenAsync();
+            console.log(token);
             registerPushToken(token.data);
             setNotificationsSettings({ enabled: true });
             setEnabled(true);
@@ -106,6 +108,7 @@ export const NotificationsSettingsItem = () => {
           setNotificationsSettings({ enabled: false });
           setEnabled(false);
         }
+        updateStatus();
       }}
     />
   );
