@@ -7,9 +7,7 @@ import {
   setLanguageSettings,
 } from "@/lib/i18n/settings";
 import { ChevronForward } from "@/lib/icons";
-import { getSession } from "@/lib/session";
 import { signOut } from "@/lib/session/actions";
-import { useColorScheme } from "@/lib/useColorScheme";
 import { cn } from "@/lib/utils";
 import { reloadAppAsync } from "expo";
 import { router, Stack } from "expo-router";
@@ -22,12 +20,10 @@ import {
   View,
 } from "react-native";
 import DeviceInfo from "react-native-device-info";
-import { NotificationsSettingsItem } from "./notificatioins-item";
+import { NotificationsSettingsItem } from "./notifications-switch";
 
-export default function HomeScreen() {
+export default function SettingsScreen() {
   const t = useTranslations();
-  const session = getSession();
-  const colorScheme = useColorScheme();
   const languageSettings = getLanguageSettings();
   const [debugCounter, setDebugCounter] = useState(0);
 
@@ -42,7 +38,10 @@ export default function HomeScreen() {
       <View className="flex gap-4">
         <SettingsTitle title={t.interface} />
 
-        <NotificationsSettingsItem />
+        <SettingsItem
+          title={t.notifications}
+          value={<NotificationsSettingsItem />}
+        />
 
         <SettingsItem
           title={t.languageSettingsTitle}

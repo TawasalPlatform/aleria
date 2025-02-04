@@ -193,5 +193,12 @@
   "automaticExecution": "التنفيذ التلقائي",
   "realtimeCollaboration": "التعاون في الوقت الفعلي",
   "strategiesManagement": "إدارة الاستراتيجيات",
-  "tablesHandling": "معالجة الجداول المتقدمة"
+  "tablesHandling": "معالجة الجداول المتقدمة",
+
+  "notifications": "الإشعارات",
+  "allowNotifications": "السماح بالإشعارات",
+  "enabled": "مفعل",
+  "disabled": "معطل",
+  "yes": "نعم",
+  "no": "لا"
 }
