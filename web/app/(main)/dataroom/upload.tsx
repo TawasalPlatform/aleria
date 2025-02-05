@@ -75,7 +75,7 @@ export function Upload({
         await Promise.all(
           files.map(async (file) => {
             if (file.name.endsWith(".zip")) {
-              const unzipped = await unzip(file);
+              const unzipped = await unzip(file, undefined, availableStorage);
 
               return await Promise.all(
                 unzipped.map(async (zipEntry) => await entryToFile(zipEntry)),
