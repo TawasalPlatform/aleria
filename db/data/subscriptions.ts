@@ -5,6 +5,7 @@ export async function addSubscription(
   email: string,
   plan: string,
   quantity: number,
+  source?: "e&" | "own",
 ) {
   const id = nanoid();
 
@@ -15,6 +16,7 @@ export async function addSubscription(
       planId: plan as any,
       quantity,
       email,
+      source,
     })
     .returning();
 }

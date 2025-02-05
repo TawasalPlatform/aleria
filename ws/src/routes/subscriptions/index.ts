@@ -5,6 +5,7 @@ import { db, subscriptions as subs, teams, usersToTeams } from "@aleria/db";
 import { zValidator } from "@hono/zod-validator";
 import { and, count, eq } from "drizzle-orm";
 import { z } from "zod";
+import { sendReport } from "../auth/report";
 
 export const subscriptions = new Hono()
   .get("/:subscriptionID", async (c) => {
@@ -31,11 +32,17 @@ export const subscriptions = new Hono()
       const { emailAddress, planId, quantity } = c.req.valid("json");
       const [subscription] = await db
         .insert(subs)
-        .values({ email: emailAddress, planId, quantity })
+        .values({ email: emailAddress, planId, quantity, source: "e&" })
         .returning();
 
       const inviteLink = `${process.env.PUBLIC_URL}/onboarding/welcome/${subscription.id}`;
       await sendInvite(emailAddress, inviteLink, planId);
+
+      const host = c.req.header("Host");
+      await sendReport({
+        message: `✅ new e& ${planId} subscription added for ${emailAddress} with ${quantity} members`,
+        host,
+      });
 
       return c.json({ subscriptionID: subscription.id }, 201);
     },
