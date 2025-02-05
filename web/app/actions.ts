@@ -140,7 +140,11 @@ export async function getChat(
           and(eq(usersToChats.userId, user.id), eq(usersToChats.chatId, id)),
         );
 
-      if (chat.userId === user.id || whitelist.includes(user.email)) {
+      if (
+        chat.userId === user.id ||
+        whitelist.includes(user.email) ||
+        user.roles.includes("superuser")
+      ) {
         return { ...chat, rights: "chat" };
       }
 
