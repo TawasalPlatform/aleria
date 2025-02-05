@@ -14,7 +14,7 @@ const deviceToken = process.argv[process.argv.length - 1];
 
 if (deviceToken.length != 160) {
   console.error(
-    `Your token seems to be invalid, it should be 64 characters. Your token is ${deviceToken.length}`,
+    `Your token seems to be invalid, it should be 160 characters. Your token is ${deviceToken.length}`,
   );
   process.exit();
 }
@@ -27,6 +27,10 @@ const envKeys = [
 ];
 if (
   envKeys
+    .map((k) => {
+      console.log(k + " " + process.env[k]);
+      return k;
+    })
     .filter((key) => !process.env[key])
     .map((k) => {
       console.error(

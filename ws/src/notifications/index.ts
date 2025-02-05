@@ -6,15 +6,17 @@ type Payload<T extends keyof SocketEvents> = Parameters<SocketEvents[T]>[0];
 
 const { sendPushToChat } = invoke;
 
+function newMessage(payload: Payload<"message_send">, user: User) {
+  console.log("notifications.newMessage");
+  if (payload.chatId) {
+    sendPushToChat({
+      message: `${user?.email?.split("@")[0] ?? ""}: ${payload.content.substring(0, 70)}`,
+      chatId: payload.chatId,
+      exceptUserId: user.id,
+    });
+  }
+}
+
 export default {
-  newMessage: (payload: Payload<"message_send">, user: User) => {
-    console.log("notifications.newMessage");
-    if (payload.chatId) {
-      sendPushToChat({
-        message: `${user?.email?.split("@")[0] ?? ""}: ${payload.content.substring(0, 70)}`,
-        chatId: payload.chatId,
-        exceptUserId: user.id,
-      });
-    }
-  },
+  newMessage,
 };

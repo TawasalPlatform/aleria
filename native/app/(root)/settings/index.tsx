@@ -7,10 +7,7 @@ import {
   setLanguageSettings,
 } from "@/lib/i18n/settings";
 import { ChevronForward } from "@/lib/icons";
-import { getSession } from "@/lib/session";
 import { signOut } from "@/lib/session/actions";
-import { useSettings } from "@/lib/settings-provider";
-import { useColorScheme } from "@/lib/useColorScheme";
 import { cn } from "@/lib/utils";
 import { reloadAppAsync } from "expo";
 import { router, Stack } from "expo-router";
@@ -23,13 +20,11 @@ import {
   View,
 } from "react-native";
 import DeviceInfo from "react-native-device-info";
+import { NotificationsSettingsItem } from "./notifications-switch";
 
-export default function HomeScreen() {
+export default function SettingsScreen() {
   const t = useTranslations();
-  const session = getSession();
-  const colorScheme = useColorScheme();
   const languageSettings = getLanguageSettings();
-  const { settings, setSettings } = useSettings();
   const [debugCounter, setDebugCounter] = useState(0);
 
   return (
@@ -42,6 +37,11 @@ export default function HomeScreen() {
 
       <View className="flex gap-4">
         <SettingsTitle title={t.interface} />
+
+        <SettingsItem
+          title={t.notifications}
+          value={<NotificationsSettingsItem />}
+        />
 
         <SettingsItem
           title={t.languageSettingsTitle}
@@ -116,7 +116,7 @@ const SettingsTitle = (props: { title: string }) => {
   return <Text className="mt-2 text-2xl font-semibold">{props.title}</Text>;
 };
 
-const SettingsItem = (props: {
+export const SettingsItem = (props: {
   title: string;
   value: ReactNode;
   titleClassName?: string;
