@@ -1,6 +1,7 @@
 import {
   approveUser,
-  revokeUser,
+  reactivateSubscription,
+  revokeSubscription,
 } from "@/app/(main)/(internal)/manage/[userId]/actions";
 
 import { SubmitButton } from "@/components/submit-button";
@@ -80,6 +81,25 @@ export default async function Appove({
     );
   }
 
+  if (targetSub.suspended) {
+    return (
+      <form className="flex min-h-screen flex-col items-center justify-center gap-4">
+        <h1 className="font-mono text-lg text-red-500">
+          subscription {targetSub.planId} with {targetSub.quantity} members
+          revoked from owner {target.email}
+        </h1>
+        <SubmitButton
+          formAction={reactivateSubscription.bind(null, targetSub)}
+          variant="ghost"
+          size="lg"
+          className="hover:text-primary hover:bg-transparent"
+        >
+          reactivate
+        </SubmitButton>
+      </form>
+    );
+  }
+
   return (
     <form className="flex min-h-screen flex-col items-center justify-center gap-4">
       <h1 className="text-primary font-mono text-lg">
@@ -87,7 +107,7 @@ export default async function Appove({
         {targetSub.quantity} members approved
       </h1>
       <SubmitButton
-        formAction={revokeUser.bind(null, target)}
+        formAction={revokeSubscription.bind(null, targetSub)}
         variant="ghost"
         size="lg"
         className="hover:bg-transparent hover:text-red-500"

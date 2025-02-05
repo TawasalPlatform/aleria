@@ -77,6 +77,8 @@ export async function signIn(
       switch (error.cause.code) {
         case 401:
           return { status: "error", message: "invalid credentials" };
+        case 402:
+          return { status: "error", message: error.message };
         case 403:
           return { status: "error", message: "you are in waitlist queue" };
         case 404:

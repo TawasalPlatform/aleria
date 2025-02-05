@@ -177,3 +177,15 @@ export async function getAvailableSlots(subscriptionId: string) {
 
   return team?.members && sub.quantity + 1 - team.members.length;
 }
+
+export async function getTeamMembers(teamId?: string) {
+  if (teamId) {
+    const members = (
+      await db
+        .select()
+        .from(usersToTeams)
+        .where(eq(usersToTeams.teamId, teamId))
+    ).map(({ userId }) => userId);
+    return members;
+  }
+}

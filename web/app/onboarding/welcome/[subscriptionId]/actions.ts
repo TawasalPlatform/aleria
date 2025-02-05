@@ -55,7 +55,7 @@ export async function etisalatAuth(
         case 401:
           return { status: "error", message: "invalid credentials" };
         case 402:
-          return { status: "error", message: "no available slots in the team" };
+          return { status: "error", message: error.message };
         case 403:
           return { status: "error", message: "you are in waitlist queue" };
         case 404:

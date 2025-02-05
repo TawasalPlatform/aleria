@@ -1,9 +1,9 @@
 "use server";
 
+import { etisalatApi } from "@/api-client";
 import { getMe } from "@/app/actions";
-import { addSubscription, db, User, usersToRoles } from "@aleria/db";
+import { addSubscription, Subscription, User } from "@aleria/db";
 import { sendInvite } from "@aleria/ws/src/lib/invite";
-import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 
@@ -27,11 +27,31 @@ export async function approveUser(target: User, formData: FormData) {
   revalidatePath(`/manage/${target.email}`);
 }
 
-export async function revokeUser(target: User) {
+export async function revokeSubscription(target: Subscription) {
   const me = await getMe();
-  await db.delete(usersToRoles).where(eq(usersToRoles.userId, target.id));
+  await etisalatApi().etisalat.v1.subscriptions[
+    ":subscriptionID"
+  ].suspend.$post({
+    param: { subscriptionID: target.id },
+  });
+  await sendReport(
+    `🅱️ revoked ${target.planId} subscription of ${target.email} by ${me.email}`,
+  );
+  revalidatePath(`/manage/${target.email}`);
+}
 
-  await sendReport(`🅱️ revoked ${target.email} by ${me.email}`);
+export async function reactivateSubscription(target: Subscription) {
+  const me = await getMe();
+
+  await etisalatApi().etisalat.v1.subscriptions[
+    ":subscriptionID"
+  ].reactivate.$post({
+    param: { subscriptionID: target.id },
+  });
+
+  await sendReport(
+    `✅ reactivated ${target.planId} subscription of ${target.email} by ${me.email}`,
+  );
   revalidatePath(`/manage/${target.email}`);
 }
 

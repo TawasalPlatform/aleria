@@ -13,3 +13,11 @@ export const api = () => {
 
   return client;
 };
+
+export const etisalatApi = () => {
+  const client = hc<RoutesType>(process.env.WS_API_URL!, {
+    headers: { Authorization: `${process.env.ETISALAT_API_KEY}` },
+  });
+
+  return client;
+};

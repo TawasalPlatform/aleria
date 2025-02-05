@@ -1,7 +1,14 @@
 import { sendInvite } from "@aleria/ws/src/lib/invite";
 import { Hono } from "hono";
 
-import { db, subscriptions as subs, teams, usersToTeams } from "@aleria/db";
+import {
+  db,
+  deactivateMembers,
+  reactivateMembers,
+  subscriptions as subs,
+  teams,
+  usersToTeams,
+} from "@aleria/db";
 import { zValidator } from "@hono/zod-validator";
 import { and, count, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -70,6 +77,8 @@ export const subscriptions = new Hono()
       .where(eq(subs.id, subscriptionID))
       .returning();
 
+    await deactivateMembers(subscriptionID);
+
     return c.json({ message: "Subscription successfully suspended" }, 200);
   })
 
@@ -105,6 +114,8 @@ export const subscriptions = new Hono()
         .where(eq(subs.id, subscriptionID))
         .returning();
 
+      await reactivateMembers(subscriptionID);
+
       return c.json({ message: "Subscription successfully reactivated" }, 200);
     },
   )
@@ -139,6 +150,8 @@ export const subscriptions = new Hono()
         .set({ canceled: true, cancelReason: reason })
         .where(eq(subs.id, subscriptionID))
         .returning();
+
+      await deactivateMembers(subscriptionID);
 
       return c.json({ message: "Subscription successfully canceled" }, 200);
     },

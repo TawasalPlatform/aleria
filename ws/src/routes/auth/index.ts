@@ -72,6 +72,12 @@ export const auth = new Hono()
     }
 
     const subscription = await getSubByOwner(user.email);
+    if (subscription && (subscription.suspended || subscription.canceled)) {
+      return c.json(
+        { message: "your subscription has been canceled or suspended" },
+        402,
+      );
+    }
 
     const roles = await getUserRoles(user.id);
 
@@ -192,12 +198,12 @@ export const auth = new Hono()
             to: [dbUser.email],
             subject: "aleria password reset",
             text: `
-you requested a password reset.
+              you requested a password reset.
 
-click the link below to set a new password:
-${process.env.NEXT_PUBLIC_WS_API_URL}/auth/reset/${token}
+              click the link below to set a new password:
+              ${process.env.NEXT_PUBLIC_WS_API_URL}/auth/reset/${token}
 
-if you didn't request this, ignore this email.
+              if you didn't request this, ignore this email.
           `.trim(),
           },
         });
@@ -255,6 +261,13 @@ if you didn't request this, ignore this email.
         .insert(userRoles)
         .values([{ role: "whitelisted" }, { role: "etisalat" }])
         .onConflictDoNothing({ target: userRoles.role });
+
+      if (subscription.suspended || subscription.canceled) {
+        return c.json(
+          { message: "your subscription has been canceled or suspended" },
+          402,
+        );
+      }
 
       if (team) {
         const user = await getUserByEmail(email);
@@ -354,7 +367,7 @@ if you didn't request this, ignore this email.
               message: `🫵🤣 Tried to login, no free slots in the team: ${email}`,
               host,
             });
-            return c.json({ message: "error" }, 402);
+            return c.json({ message: "no available slots in the team" }, 402);
           }
         }
       } else {
