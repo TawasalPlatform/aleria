@@ -20,7 +20,7 @@ const Progress = React.forwardRef<
     <ProgressPrimitive.Root
       ref={ref}
       className={cn(
-        "bg-secondary relative h-4 w-full overflow-hidden rounded-full",
+        "bg-primary/20 relative h-4 w-full overflow-hidden rounded-full",
         className,
       )}
       {...props}
@@ -71,7 +71,7 @@ function Indicator({
     <ProgressPrimitive.Indicator asChild>
       <Animated.View
         style={indicator}
-        className={cn("bg-foreground h-full", className)}
+        className={cn("bg-primary h-full", className)}
       />
     </ProgressPrimitive.Indicator>
   );

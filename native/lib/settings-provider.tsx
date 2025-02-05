@@ -18,10 +18,7 @@ import { getSession } from "./session";
 
 interface SettingsContextType {
   settings?: Partial<UserSettings>;
-  setSettings: (settings: Partial<UserSettings>) => void;
   subscription: string | null;
-  storage: number | null;
-  setStorage: Dispatch<SetStateAction<number | null>>;
   messagesRemained: number | null;
   storageLimit: number | null;
   setRemainedMessages: Dispatch<SetStateAction<number | null>>;
@@ -34,7 +31,6 @@ export const UserSettingsContext = createContext<SettingsContextType>(
 export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [settings, setSettings] = useState<Partial<UserSettings>>();
   const [subscription, setSubscription] = useState<string | null>(null);
-  const [storage, setStorage] = useState<number | null>(null);
   const [storageLimit, setStorageLimit] = useState<number | null>(null);
   const [messagesRemained, setRemainedMessages] = useState<number | null>(null);
 
@@ -71,27 +67,16 @@ export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    if (subscription === "lite" && settings?.storageUsed) {
-      setStorage(
-        Number(process.env.EXPO_PUBLIC_LITE_STORAGE_LIMIT) -
-          settings.storageUsed,
-      );
-      setStorageLimit(Number(process.env.EXPO_PUBLIC_LITE_STORAGE_LIMIT));
-    }
-    if (subscription === "pro" && settings?.storageUsed) {
-      setStorage(
-        Number(process.env.EXPO_PUBLIC_PRO_STORAGE_LIMIT) -
-          settings.storageUsed,
-      );
-      setStorageLimit(Number(process.env.EXPO_PUBLIC_PRO_STORAGE_LIMIT));
-    }
-  }, [settings, subscription]);
+    if (settings && subscription) {
+      const storageLimit =
+        subscription === "lite"
+          ? Number(process.env.EXPO_PUBLIC_LITE_STORAGE_LIMIT)
+          : Number(process.env.EXPO_PUBLIC_PRO_STORAGE_LIMIT);
 
-  useEffect(() => {
-    if (subscription === "lite" && settings?.messagesUsed) {
+      setStorageLimit(storageLimit);
       setRemainedMessages(
         Number(process.env.EXPO_PUBLIC_LITE_MESSAGES_LIMIT) -
-          settings.messagesUsed,
+          Number(settings.messagesUsed),
       );
     }
   }, [settings, subscription]);
@@ -105,13 +90,10 @@ export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
     <UserSettingsContext.Provider
       value={{
         settings,
-        setSettings,
         subscription,
-        storage,
         messagesRemained,
         setRemainedMessages,
         storageLimit,
-        setStorage,
       }}
     >
       {children}

@@ -82,6 +82,14 @@ export async function getLiteUsers() {
     .where(eq(subscriptions.planId, "lite"));
 }
 
+export async function getProUsers() {
+  return await db
+    .select({ id: usersToTeams.userId })
+    .from(usersToTeams)
+    .rightJoin(subscriptions, eq(subscriptions.teamId, usersToTeams.teamId))
+    .where(eq(subscriptions.planId, "pro"));
+}
+
 export function getUserRoles(userId: string) {
   return db.query.usersToRoles.findMany({
     where: eq(usersToRoles.userId, userId),

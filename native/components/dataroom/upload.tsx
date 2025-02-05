@@ -45,7 +45,8 @@ export function Upload({
   type Queue = { [name: string]: QueueState };
 
   const [queue, setQueue] = useState<Queue>({});
-  const { storage } = useSettings();
+  const { settings, storageLimit } = useSettings();
+  const availableStorage = Number(storageLimit) - Number(settings?.storageUsed);
 
   function updateQueue(name: string | undefined, state: QueueState) {
     if (!name) return;
@@ -75,7 +76,7 @@ export function Upload({
             "Content-Type": "multipart/form-data",
           },
         };
-        if (storage === null || Number(bytesToMb(file?.size)) < storage) {
+        if (!storageLimit || Number(bytesToMb(file?.size)) < availableStorage) {
           return FileSystem.uploadAsync(baseUrl!, file.uri, uploadOptions);
         } else {
           console.log("exceeded files volume limit");

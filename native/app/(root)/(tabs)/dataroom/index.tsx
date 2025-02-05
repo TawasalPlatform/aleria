@@ -63,10 +63,8 @@ function DocList({
   // const params = new URLSearchParams(searchParams);
 
   const chatDoc = docList?.find(({ id }) => id === chat?.id);
-  const { storage, subscription, storageLimit } = useSettings();
-  // const folderContent = chat?.id
-  //   ? docList.filter(({ id }) => id !== chat?.id)
-  //   : docList;
+  const { subscription, storageLimit, settings } = useSettings();
+  const availableStorage = Number(storageLimit) - Number(settings?.storageUsed);
 
   // const filteredDocs = () => {
   //  const search = params.get("search")?.toLowerCase();
@@ -102,7 +100,7 @@ function DocList({
             userId={user?.id}
             basePath={chatDoc?.filePath}
             chatId={chat?.id}
-            disabled={(storage && storage < 0) as boolean}
+            disabled={(availableStorage && availableStorage < 0) as boolean}
           />
 
           {subscription !== "lite" && (
@@ -151,14 +149,14 @@ function DocList({
           </View>
         </View>
 
-        {subscription && storage && storageLimit && (
+        {storageLimit && (
           <View className="my-2 flex-row items-center gap-2 px-3">
             <Progress
-              className="text-primary flex-1"
-              value={((storageLimit - storage) / storageLimit) * 100}
+              className="flex-1"
+              value={(Number(settings?.storageUsed) / storageLimit) * 100}
             />
             <Text className="text-foreground">
-              {formatStorage(storage)} left
+              {formatStorage(availableStorage)} left
             </Text>
           </View>
         )}

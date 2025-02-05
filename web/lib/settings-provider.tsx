@@ -41,15 +41,16 @@ export const UserSettingsProvider = ({
 
   useEffect(() => {
     if (settings && subscription) {
-      if (subscription === "lite") {
-        setStorageLimit(Number(process.env.NEXT_PUBLIC_LITE_STORAGE_LIMIT));
-        setRemainedMessages(
-          Number(process.env.NEXT_PUBLIC_LITE_MESSAGES_LIMIT) -
-            Number(settings.messagesUsed),
-        );
-      } else if (subscription === "pro") {
-        setStorageLimit(Number(process.env.NEXT_PUBLIC_PRO_STORAGE_LIMIT));
-      }
+      const storageLimit =
+        subscription === "lite"
+          ? Number(process.env.NEXT_PUBLIC_LITE_STORAGE_LIMIT)
+          : Number(process.env.NEXT_PUBLIC_PRO_STORAGE_LIMIT);
+
+      setStorageLimit(storageLimit);
+      setRemainedMessages(
+        Number(process.env.NEXT_PUBLIC_LITE_MESSAGES_LIMIT) -
+          Number(settings.messagesUsed),
+      );
     }
   }, [settings, subscription]);
 

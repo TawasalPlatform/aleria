@@ -70,7 +70,7 @@ export function Upload({
     const availableStorage =
       Number(storageLimit) - Number(settings?.storageUsed);
 
-    if (!availableStorage || bytesToMb(filesSize) <= availableStorage) {
+    if (!storageLimit || bytesToMb(filesSize) <= availableStorage) {
       const list = flatten(
         await Promise.all(
           files.map(async (file) => {
