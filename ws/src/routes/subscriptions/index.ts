@@ -79,6 +79,12 @@ export const subscriptions = new Hono()
 
     await deactivateMembers(subscriptionID);
 
+    const host = c.req.header("Host");
+    await sendReport({
+      message: `🔴 ${subscription.planId} subscription of ${subscription.email} with ${subscription.quantity} members has been suspended`,
+      host,
+    });
+
     return c.json({ message: "Subscription successfully suspended" }, 200);
   })
 
@@ -116,6 +122,12 @@ export const subscriptions = new Hono()
 
       await reactivateMembers(subscriptionID);
 
+      const host = c.req.header("Host");
+      await sendReport({
+        message: `✅ ${subscription.planId} subscription of ${subscription.email} with ${subscription.quantity} members has been reactivated`,
+        host,
+      });
+
       return c.json({ message: "Subscription successfully reactivated" }, 200);
     },
   )
@@ -152,6 +164,12 @@ export const subscriptions = new Hono()
         .returning();
 
       await deactivateMembers(subscriptionID);
+
+      const host = c.req.header("Host");
+      await sendReport({
+        message: `🔴 ${subscription.planId} subscription of ${subscription.email} with ${subscription.quantity} members has been canceled, reason: ${reason}`,
+        host,
+      });
 
       return c.json({ message: "Subscription successfully canceled" }, 200);
     },
@@ -212,6 +230,12 @@ export const subscriptions = new Hono()
           .where(eq(subs.id, subscriptionID))
           .returning();
 
+        const host = c.req.header("Host");
+        await sendReport({
+          message: `✅⬆️ ${subscription.planId} subscription of ${subscription.email} with ${subscription.quantity} members quantity has been updated to ${quantity}`,
+          host,
+        });
+
         return c.json(
           { message: "Subscription quantity successfully updated" },
           200,
@@ -255,6 +279,12 @@ export const subscriptions = new Hono()
         .set({ planId })
         .where(eq(subs.id, subscriptionID))
         .returning();
+
+      const host = c.req.header("Host");
+      await sendReport({
+        message: `✅⬆️ ${subscription.planId} subscription of ${subscription.email} with ${subscription.quantity} members has been updated to ${planId} plan`,
+        host,
+      });
 
       return c.json({ message: "Subscription plan successfully changed" }, 200);
     },
