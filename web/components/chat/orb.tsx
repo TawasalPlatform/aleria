@@ -1,6 +1,3 @@
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-
 import { Session } from "@aleria/db";
 import React, {
   PropsWithChildren,
@@ -10,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { OrbAnimation } from "./orb-animation";
 
 const OrbContext = React.createContext<{
   isConnected: boolean;
@@ -172,16 +170,13 @@ export function Orb({ className }: PropsWithChildren<{ className?: string }>) {
 
   return (
     <>
-      <Button
-        variant="ghost-primary"
-        className={cn("rounded-full px-1.5", className)}
+      <button
         onClick={isConnected ? disconnect : connect}
         disabled={isConnecting}
+        className="h-full w-full"
       >
-        <p className={cn("font-semibold", isConnected && "text-primary")}>
-          orb
-        </p>
-      </Button>
+        <OrbAnimation status={isConnected ? "play" : "idle"} />
+      </button>
       <audio ref={audioRef} autoPlay controls className="hidden" />
     </>
   );

@@ -244,7 +244,7 @@ export function Header({
           isWithLogo && "grid-cols-2 md:grid-cols-3",
         )}
       >
-        <div className="flex items-center gap-1">
+        <div className="relative flex items-center gap-1">
           {!isWithLogo && (
             <>
               <Link
@@ -262,8 +262,6 @@ export function Header({
               </Link>
             </>
           )}
-
-          {user.roles.includes("orb") && <Orb />}
         </div>
         <Menubar
           className={cn(
@@ -369,7 +367,13 @@ export function Header({
             </MenubarContent>
           </MenubarMenu>
         </Menubar>
-
+        {user.roles.includes("orb") && (
+          <div className="absolute -bottom-16 left-0 right-0">
+            <div className="mx-auto h-16 w-16">
+              <Orb />
+            </div>
+          </div>
+        )}
         {domain === "adaa.gov.ae" && (
           <Image
             src={adaa_gov_ae}
