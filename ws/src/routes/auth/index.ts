@@ -25,6 +25,7 @@ import {
   generateSessionToken,
   validateSessionToken,
 } from "@aleria/ws/src/routes/auth/session";
+import { sendJoinInvite } from "@aleria/ws/src/routes/subscriptions/invite";
 import { zValidator } from "@hono/zod-validator";
 
 import { compareSync, genSaltSync, hashSync } from "bcrypt-ts";
@@ -479,12 +480,9 @@ export const auth = new Hono()
     const [team] = await db.select().from(teams).where(eq(teams.id, teamId));
     const joinLink = `${process.env.PUBLIC_URL}/onboarding/join/${team.inviteToken}`;
 
-    // emails.map(async (email) => {
-    //   await sendInvite(
-    //     email,
-    //     `You've been invited to join team ${team.name} in Aleria. Here is link to join team: ${joinLink}`,
-    //   );
-    // });
+    emails.map(async (email) => {
+      await sendJoinInvite(email, joinLink, team?.name);
+    });
 
     return c.json(
       {
