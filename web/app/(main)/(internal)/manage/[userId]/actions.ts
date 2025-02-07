@@ -3,7 +3,7 @@
 import { etisalatApi } from "@/api-client";
 import { getMe } from "@/app/actions";
 import { addSubscription, Subscription, User } from "@aleria/db";
-import { sendInvite } from "@aleria/ws/src/lib/invite";
+import { sendInvite } from "@aleria/ws/src/routes/subscriptions/invite";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 

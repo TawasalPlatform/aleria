@@ -1,4 +1,4 @@
-import { sendInvite } from "@aleria/ws/src/lib/invite";
+import { sendInvite } from "@aleria/ws/src/routes/subscriptions/invite";
 import { Hono } from "hono";
 
 import {
