@@ -12,8 +12,12 @@ export default async function MainLayout({ children }: PropsWithChildren) {
   return (
     <div className="bg-background flex min-h-screen flex-col justify-between px-0 pt-10">
       <Header user={user} workspaces={workspaces} />
-      <Container />
-      <DragLayer />
+      {user.roles.includes("orb") && (
+        <>
+          <Container />
+          <DragLayer />
+        </>
+      )}
       {children}
     </div>
   );
