@@ -168,6 +168,12 @@ export function useOrb() {
 export function Orb({ className }: PropsWithChildren<{ className?: string }>) {
   const { connect, disconnect, isConnected, audioRef, isConnecting } = useOrb();
 
+  useSocketOn("go_to", async (payload) => {
+    console.log({ payload });
+
+    if (payload.address) push(`/${payload.address}`);
+  });
+
   return (
     <>
       <button

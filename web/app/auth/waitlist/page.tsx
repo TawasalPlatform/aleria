@@ -17,9 +17,7 @@ export default async function Waitlist() {
           we added <span className="text-primary">{user?.email}</span> in
           waitlist
         </h1>
-        <p className="mb-4 text-center">
-          expect email with invitation in few days
-        </p>
+        <p className="mb-4 text-center">expect email with invitation</p>
         <SubmitButton formAction={signOut} variant="link">
           logout
         </SubmitButton>

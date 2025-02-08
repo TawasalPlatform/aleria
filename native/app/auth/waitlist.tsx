@@ -22,9 +22,7 @@ export default function Waitlist() {
           </Text>{" "}
           to waitlist
         </Text>
-        <Text className="mb-4 text-center">
-          expect email with invitation in few days
-        </Text>
+        <Text className="mb-4 text-center">expect email with invitation</Text>
         <SubmitButton
           action={() => {
             signOut();

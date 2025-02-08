@@ -4,7 +4,6 @@ import {
   getTeamBySub,
   getTeamMembers,
   getUserByEmail,
-  nanoid,
   subscriptions,
   usersToRoles,
 } from "..";
@@ -15,12 +14,9 @@ export async function addSubscription(
   quantity: number,
   source?: "e&" | "own",
 ) {
-  const id = nanoid();
-
   return await db
     .insert(subscriptions)
     .values({
-      id,
       planId: plan as any,
       quantity,
       email,
