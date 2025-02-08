@@ -2,7 +2,6 @@
 
 import { signOut } from "@/app/auth/actions";
 import { whitelist } from "@/app/auth/whitelist";
-import { Orb } from "@/components/chat/orb";
 import { Connecting } from "@/components/connecting";
 import {
   Menubar,
@@ -367,13 +366,6 @@ export function Header({
             </MenubarContent>
           </MenubarMenu>
         </Menubar>
-        {user.roles.includes("orb") && (
-          <div className="absolute -bottom-16 left-0 right-0">
-            <div className="mx-auto h-16 w-16">
-              <Orb />
-            </div>
-          </div>
-        )}
         {domain === "adaa.gov.ae" && (
           <Image
             src={adaa_gov_ae}

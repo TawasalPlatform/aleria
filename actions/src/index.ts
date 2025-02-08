@@ -33,6 +33,7 @@ import { vision } from "@aleria/actions/src/vision";
 import { wolfram } from "@aleria/actions/src/wolfram";
 import { create_workspace } from "@aleria/actions/src/workspaces/create_workspace";
 import { workspace_completed } from "@aleria/actions/src/workspaces/workspace_completed";
+import { go_to } from "./go_to";
 
 const actions = {
   wolfram,
@@ -70,6 +71,7 @@ const actions = {
   vision,
   create_workspace,
   retrieve_answer_from_dataset,
+  go_to,
 } as const;
 
 export type Action = keyof typeof actions;
@@ -110,6 +112,7 @@ export async function getActionsSystemPrompt() {
     update_calendar_event.definition,
     vision.definition,
     create_workspace.definition,
+    go_to.definition,
   ];
 
   const separator = "\n\n";
