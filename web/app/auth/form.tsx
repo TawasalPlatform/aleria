@@ -92,9 +92,11 @@ export function AuthForm({
             )}
           </div>
         </form>
-        <Button variant="link" asChild>
-          <Link href={`/auth/forgot`}>forgot password?</Link>
-        </Button>
+        {formState?.status === "error" && (
+          <Button variant="link" asChild>
+            <Link href={`/auth/forgot`}>forgot password?</Link>
+          </Button>
+        )}
         <Button variant="link" asChild>
           <Link href={`/auth/${secondaryLink}`}>{secondaryAction}</Link>
         </Button>

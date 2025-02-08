@@ -378,6 +378,8 @@ export interface ServerToClientEvents {
     result?: string;
     chatId?: string;
   }) => void;
+
+  go_to: ({ address }: { address: string }) => Promise<void>;
 }
 
 export interface ClientToServerEvents {
@@ -491,4 +493,6 @@ export interface ClientToServerEvents {
     content: string;
     model: Model;
   }) => Promise<void>;
+
+  go_to: ({ address }: { address: string }) => Promise<void>;
 }

@@ -1,4 +1,9 @@
+"use client";
+
+import { ButtonProps } from "@/components/ui/button";
+import { useSocketOn } from "@/lib/socket/client";
 import { Session } from "@aleria/db";
+import { useRouter } from "next/navigation";
 import React, {
   PropsWithChildren,
   useCallback,
@@ -7,7 +12,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { OrbAnimation } from "./orb-animation";
+import { OrbAnimation } from "./animation";
 
 const OrbContext = React.createContext<{
   isConnected: boolean;
@@ -165,7 +170,12 @@ export function useOrb() {
   return { ...orbContext, audioRef };
 }
 
-export function Orb({ className }: PropsWithChildren<{ className?: string }>) {
+interface OrbProps extends ButtonProps {
+  isDragging: boolean;
+}
+
+export function Orb({ className, isDragging, ...props }: OrbProps) {
+  const { push } = useRouter();
   const { connect, disconnect, isConnected, audioRef, isConnecting } = useOrb();
 
   useSocketOn("go_to", async (payload) => {
@@ -174,14 +184,20 @@ export function Orb({ className }: PropsWithChildren<{ className?: string }>) {
     if (payload.address) push(`/${payload.address}`);
   });
 
+  console.log({ isConnected });
+
   return (
     <>
       <button
         onClick={isConnected ? disconnect : connect}
         disabled={isConnecting}
-        className="h-full w-full"
+        className="z-50 h-16 w-16"
+        {...props}
       >
-        <OrbAnimation status={isConnected ? "play" : "idle"} />
+        <OrbAnimation
+          isDragging={isDragging}
+          status={isConnected ? "play" : "idle"}
+        />
       </button>
       <audio ref={audioRef} autoPlay controls className="hidden" />
     </>

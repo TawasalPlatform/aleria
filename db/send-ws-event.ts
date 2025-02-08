@@ -13,6 +13,8 @@ export const sendEvent = async <Event extends keyof SocketEvents>(
   scope: "user" | "chat" = "user",
 ) => {
   try {
+    console.log({ body });
+
     const response = await fetch(
       `${process.env.WS_API_URL}/send-event-${scope}`,
       {

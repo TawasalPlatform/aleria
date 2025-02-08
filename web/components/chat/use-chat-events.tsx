@@ -12,6 +12,10 @@ import { toast } from "sonner";
 export function useChatEvents() {
   const { push } = useRouter();
 
+  useSocketOn("go_to", async (payload) => {
+    console.log({ payload });
+  });
+
   useSocketOn("chat_cleared", async (payload) => {
     if (payload?.chatId) {
       logger.log("clear history event with payload in chat: ", payload);

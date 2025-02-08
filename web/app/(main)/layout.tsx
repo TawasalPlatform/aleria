@@ -2,6 +2,8 @@ import { PropsWithChildren } from "react";
 
 import { getMe, getWorkspacesList } from "@/app/actions";
 import { Header } from "@/components/header";
+import { Container } from "@/components/orb/drag-container";
+import { DragLayer } from "@/components/orb/drag-layer";
 
 export default async function MainLayout({ children }: PropsWithChildren) {
   const user = await getMe();
@@ -10,6 +12,8 @@ export default async function MainLayout({ children }: PropsWithChildren) {
   return (
     <div className="bg-background flex min-h-screen flex-col justify-between px-0 pt-10">
       <Header user={user} workspaces={workspaces} />
+      <Container />
+      <DragLayer />
       {children}
     </div>
   );

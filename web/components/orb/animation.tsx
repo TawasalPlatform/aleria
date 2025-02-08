@@ -1,7 +1,7 @@
 "use-client";
 import type { AnimationItem, AnimationSegment } from "lottie-web";
 import { useEffect, useRef } from "react";
-import fullOrb from "./orb-full.json";
+import fullOrb from "./lottie.json";
 
 const totalLengthInSeconds = 40.5;
 const totalLengthInSegments = 1150; // even tho its 1213
@@ -9,7 +9,10 @@ const playingWindowInSeconds = 10.5;
 const playingWindowInSegments = [0, 318] as AnimationSegment; //totalLengthInSegments * (playingWindowInSeconds / totalLengthInSeconds);
 const idleWindowInSegments = [450, 750] as AnimationSegment;
 
-export const OrbAnimation = (props: { status: "play" | "idle" }) => {
+export const OrbAnimation = (props: {
+  status: "play" | "idle";
+  isDragging: boolean;
+}) => {
   const ref = useRef<AnimationItem>();
 
   function animate() {
@@ -70,16 +73,16 @@ export const OrbAnimation = (props: { status: "play" | "idle" }) => {
       ref.current?.destroy();
       ref.current = undefined;
     };
-  }, []);
+  }, [props.isDragging]);
 
   useEffect(() => {
     animate();
-  }, [props.status, ref]);
+  }, [props.status, ref.current]);
 
   return (
     <div>
       <div
-        className="pointer-events-none relative z-10 select-none overflow-hidden rounded-full"
+        className="pointer-events-none relative z-50 select-none overflow-hidden rounded-full"
         id="lottie-card-section-1"
       />
     </div>

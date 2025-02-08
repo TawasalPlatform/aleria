@@ -1,8 +1,8 @@
 "use client";
 
-import { OrbProvider } from "@/components/chat/orb";
 import { useLocalStorage } from "@/components/connecting";
 import CustomDndProvider from "@/components/dnd-provider";
+import { OrbProvider } from "@/components/orb";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Translations, UserLanguage } from "@/i18n";
 import { LangProvider } from "@/i18n/provider";
