@@ -5,7 +5,7 @@ import type { NextRequest } from "next/server";
 
 export const config = {
   matcher: [
-    "/((?!api/migrate-session|_next/static|_next/image|favicon.ico|robots.txt).*)",
+    "/((?!api/migrate-session|api/twl|_next/static|_next/image|favicon.ico|robots.txt).*)",
   ],
 };
 
