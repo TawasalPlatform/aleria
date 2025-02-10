@@ -5,7 +5,7 @@ import { ChatRoles, ExtendedMessage, UserWithRoles } from "@aleria/db";
 import { Fragment, PropsWithChildren, useContext } from "react";
 
 import { Fluid } from "@/components/chat/fluid";
-import { getLogo, Hints } from "@/components/chat/hints";
+import { Hints } from "@/components/chat/hints";
 import { Input } from "@/components/chat/input";
 import { useChat } from "@/components/chat/use-chat";
 import { groupMessages } from "@/lib/chat/group-messages";
@@ -77,7 +77,21 @@ export function Chat({
         )}
       >
         {!messages.length
-          ? children || <Hints logo={getLogo(me)} />
+          ? children || (
+              <Hints logo={null}>
+                {me.roles.includes("1ihc") && (
+                  <section className="max-w-[97vw]">
+                    <h1 className="leading-12 mb-4 flex basis-1/3 flex-col justify-end px-6 text-4xl font-light">
+                      Find everything
+                      <br /> you need within
+                      <br />{" "}
+                      <span className="font-semibold">the IHC universe</span>
+                    </h1>
+                    <OneIhc />
+                  </section>
+                )}
+              </Hints>
+            )
           : Object.entries(groupMessages(messages)).map(
               ([date, messages], i) => {
                 return (

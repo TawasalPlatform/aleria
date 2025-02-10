@@ -24,7 +24,7 @@ export function getLogo(user: UserWithRoles) {
 type Props = PropsWithChildren & {
   preview?: ReactNode;
   className?: string;
-  logo?: string | StaticImport;
+  logo?: string | StaticImport | null;
 };
 
 export function Hints({ children, className, logo = aleria }: Props) {
