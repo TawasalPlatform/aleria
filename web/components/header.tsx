@@ -313,7 +313,6 @@ export function Header({
             <MenubarMenu>
               <MenubarLabel
                 className={cn(
-                  "hidden sm:block",
                   pathname.startsWith("/calendar") && "text-primary",
                 )}
                 asChild
@@ -343,17 +342,6 @@ export function Header({
             </MenubarTrigger>
 
             <MenubarContent className="bg-background scrollbar-hidden z-10 max-h-96 w-48 overflow-scroll md:w-44">
-              <MenubarItem asChild>
-                <Link
-                  href={`/calendar`}
-                  className={cn(
-                    pathname.startsWith(`/calendar`) && "text-primary",
-                  )}
-                >
-                  {t.calendar}
-                </Link>
-              </MenubarItem>
-
               <MenubarItem asChild>
                 <Link
                   href={`/notes`}
