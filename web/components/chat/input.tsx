@@ -110,7 +110,7 @@ export function Input({
         </Button>
       )}
 
-      <div className="bg-background w-full px-4 pb-6 pt-1 md:bg-transparent md:pb-4">
+      <div className="bg-background w-full px-2 pb-6 pt-2 md:bg-transparent md:pb-4">
         <div className="focus-within:border-primary bg-background z-50 mx-auto mt-auto flex w-full max-w-prose flex-col items-center rounded-3xl border px-1">
           {attachments.length > 0 && (
             <div className="flex w-full items-center gap-2 px-2 pt-2">
@@ -150,7 +150,7 @@ export function Input({
             <AutoTextarea
               ref={textareaRef}
               placeholder={placeholder}
-              className="placeholder:text-muted-foreground/60 w-full rounded-none border-none px-0"
+              className="placeholder:text-muted-foreground/60 w-full rounded-none border-none bg-transparent px-0"
               rows={1}
               autoFocus
               name="content"
