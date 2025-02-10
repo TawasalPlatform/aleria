@@ -81,7 +81,7 @@ export function Chat({
               <Hints logo={null}>
                 {me.roles.includes("1ihc") && (
                   <section className="max-w-[97vw]">
-                    <h1 className="leading-12 mb-4 flex basis-1/3 flex-col justify-end px-6 text-4xl font-light">
+                    <h1 className="leading-12 mb-4 flex basis-1/3 flex-col justify-end px-3 text-4xl font-light">
                       Find everything
                       <br /> you need within
                       <br />{" "}
