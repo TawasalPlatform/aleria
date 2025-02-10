@@ -429,9 +429,11 @@ export function Header({
 
         <div className="flex w-full basis-1/3 justify-end pr-4 md:pr-0">
           <Connecting />
-          <Menubar className="items-end rounded-none border-none bg-transparent">
-            <UserMenu user={user} />
-          </Menubar>
+          {!user.roles.includes("1ihc") && (
+            <Menubar className="items-end rounded-none border-none bg-transparent">
+              <UserMenu user={user} />
+            </Menubar>
+          )}
         </div>
       </div>
     </header>
