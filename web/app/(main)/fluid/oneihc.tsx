@@ -2,7 +2,6 @@
 
 import ihcdots from "@/public/ihc-dots.png";
 import { chunk } from "lodash";
-import Link from "next/link";
 
 export const queries = [
   { query: "EV charging infrastructure providers" },
@@ -45,12 +44,7 @@ function Chip({
   className,
 }: React.PropsWithChildren<{ className?: string }>) {
   return (
-    <div
-      className={cn(
-        "bg-card rounded-full px-3 py-1 hover:opacity-70",
-        className,
-      )}
-    >
+    <div className={cn("bg-card rounded-full px-3 py-1", className)}>
       <span className="text-card-foreground">{children}</span>
     </div>
   );
@@ -94,9 +88,9 @@ export default function OneIhc() {
           >
             {queries.slice(0, 6).map(({ query }, i) => (
               <div className="mb-2" key={query}>
-                <Link href={`https://discover.1ihc.com/search/${query}`}>
+                <a href={`https://discover.1ihc.com/search/${query}`}>
                   <Chip>{query}</Chip>
-                </Link>
+                </a>
               </div>
             ))}
           </div>

@@ -5,7 +5,7 @@ import { ChatRoles, ExtendedMessage, UserWithRoles } from "@aleria/db";
 import { Fragment, PropsWithChildren, useContext } from "react";
 
 import { Fluid } from "@/components/chat/fluid";
-import { Hints } from "@/components/chat/hints";
+import { getLogo, Hints } from "@/components/chat/hints";
 import { Input } from "@/components/chat/input";
 import { useChat } from "@/components/chat/use-chat";
 import { groupMessages } from "@/lib/chat/group-messages";
@@ -23,9 +23,10 @@ import { Chat as ChatType } from "@aleria/db";
 interface Props {
   initialMessages: ExtendedMessage[];
   user: UserWithRoles;
-  chat?: ChatType;
   rights: ChatRoles;
+  chat?: ChatType;
   feed?: boolean;
+  hints?: JSX.Element;
 }
 
 const chatRoles = ["user", "assistant", "reflection", "assistant_th"];
@@ -57,6 +58,7 @@ export function Chat({
   user: me,
   rights,
   feed,
+  hints,
   children,
 }: PropsWithChildren<Props>) {
   const { messages, setMessages, setStreaming, isStreaming, stop } = useChat({
@@ -77,21 +79,7 @@ export function Chat({
         )}
       >
         {!messages.length
-          ? children || (
-              <Hints logo={null}>
-                {me.roles.includes("1ihc") && (
-                  <section className="max-w-[97vw]">
-                    <h1 className="leading-12 mb-4 flex basis-1/3 flex-col justify-end px-3 text-4xl font-light">
-                      Find everything
-                      <br /> you need within
-                      <br />{" "}
-                      <span className="font-semibold">the IHC universe</span>
-                    </h1>
-                    <OneIhc />
-                  </section>
-                )}
-              </Hints>
-            )
+          ? children || <Hints logo={getLogo(me)}>{hints}</Hints>
           : Object.entries(groupMessages(messages)).map(
               ([date, messages], i) => {
                 return (

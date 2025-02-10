@@ -30,7 +30,7 @@ type Props = PropsWithChildren & {
 export function Hints({ children, className, logo = aleria }: Props) {
   return (
     <div className={cn("animate-fadeIn m-auto flex flex-col", className)}>
-      {logo && (
+      {logo && !children && (
         <Image
           src={logo}
           className="mx-auto h-44 w-44 shrink-0 grow basis-72 select-none bg-center bg-no-repeat"
