@@ -5,11 +5,12 @@ import { ChatRoles, ExtendedMessage, UserWithRoles } from "@aleria/db";
 import { Fragment, PropsWithChildren, useContext } from "react";
 
 import { Fluid } from "@/components/chat/fluid";
-import { Hints } from "@/components/chat/hints";
+import { getLogo, Hints } from "@/components/chat/hints";
 import { Input } from "@/components/chat/input";
 import { useChat } from "@/components/chat/use-chat";
 import { groupMessages } from "@/lib/chat/group-messages";
 
+import OneIhc from "@/app/(main)/fluid/oneihc";
 import { AiMessage } from "@/components/chat/ai-message";
 import { SelectPanel } from "@/components/chat/select-panel";
 import { ThMessage } from "@/components/chat/th-message";
@@ -29,6 +30,27 @@ interface Props {
 
 const chatRoles = ["user", "assistant", "reflection", "assistant_th"];
 
+function DateTitle({ date, children }: PropsWithChildren<{ date: string }>) {
+  const t = useTranslations();
+
+  if (date === "today") {
+    return (
+      <>
+        <p className="text-foreground text-3xl font-extrabold uppercase">
+          {t.today}
+        </p>
+        {children}
+      </>
+    );
+  }
+
+  return (
+    <p className="text-foreground text-3xl font-extrabold uppercase">
+      {t.formatDate(date, "EEEE, MMM d")}
+    </p>
+  );
+}
+
 export function Chat({
   initialMessages,
   chat,
@@ -37,7 +59,6 @@ export function Chat({
   feed,
   children,
 }: PropsWithChildren<Props>) {
-  const t = useTranslations();
   const { messages, setMessages, setStreaming, isStreaming, stop } = useChat({
     initialMessages,
     chatId: chat?.id,
@@ -56,16 +77,14 @@ export function Chat({
         )}
       >
         {!messages.length
-          ? children || <Hints />
+          ? children || <Hints logo={getLogo(me)} />
           : Object.entries(groupMessages(messages)).map(
               ([date, messages], i) => {
                 return (
                   <Fragment key={date + i}>
-                    <p className="text-muted-foreground/50 bg-muted/30 mt-4 flex max-w-[655px] select-none items-center self-center rounded-lg px-4 py-1 text-sm">
-                      {date === "today"
-                        ? t.today
-                        : t.formatDate(date, "EEEE, MMM d")}
-                    </p>
+                    <DateTitle date={date}>
+                      {me.roles.includes("1ihc") && <OneIhc />}
+                    </DateTitle>
                     {messages.map((message) => {
                       const { content, id, role, user } = message;
 

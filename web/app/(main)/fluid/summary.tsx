@@ -40,32 +40,27 @@ export function summary({
   };
 
   const isLoading = !content;
-  const loadingTitle = `Summarizing ${messageIds?.length} messages...`;
+  const loadingTitle = `summarizing ${messageIds?.length} messages...`;
 
   if (isLoading) {
     return <LoaderOrTitle loadingTitle={loadingTitle} isLoading={isLoading} />;
   }
 
   return (
-    <div
-      className={cn(
-        "mx-auto mb-4 text-balance text-center",
-        !noContainer && "md:w-8/12",
-      )}
-    >
+    <div className={cn("mb-4 text-balance px-3", "md:w-8/12")}>
       <h4 className="text-muted-foreground dark:text-muted-foreground/50 font-cinzel min-w-full md:text-xl">
         <MessageBox content={content.content} />
       </h4>
       {isExpanded ? (
         <button
-          className="text-muted-foreground/40 hover:text-primary ml-3 text-xs"
+          className="text-muted-foreground/40 hover:text-primary text-center text-xs"
           onClick={handleShrink}
         >
           {t.format(t.shrinkMessages, { count: messageIds.length })}
         </button>
       ) : (
         <button
-          className="text-muted-foreground/40 hover:text-primary ml-3 text-xs"
+          className="text-muted-foreground/40 hover:text-primary text-xs"
           onClick={handleExpand}
         >
           {t.format(t.expandMessages, { count: messageIds.length })}

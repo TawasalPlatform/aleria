@@ -49,6 +49,12 @@
     --ring: 142.4 71.8% 29.2%;
     --notification: 153 69 42%;
   }
+
+  .oneihc {
+    --primary: 181 96% 53%;
+    --card: 190 100% 44%;
+    --card-foreground: 230 100% 25%;
+  }
 }
 
 @layer base {

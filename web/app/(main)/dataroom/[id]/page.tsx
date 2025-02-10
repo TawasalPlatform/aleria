@@ -37,7 +37,7 @@ export default async function DataroomApp({
     <main className="flex grow flex-col">
       <Header docList={docList} user={user} chat={chat} />
 
-      <Init docList={docList} userId={user.id} basePath={chatDoc?.filePath} />
+      <Init docList={docList} user={user} basePath={chatDoc?.filePath} />
 
       {docList.length > 1 && (
         <SelectProvider workspaces={workspaces} chatList={chatList}>

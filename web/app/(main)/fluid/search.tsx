@@ -101,7 +101,7 @@ export const search = memo(
                       href={source.link}
                       target="_blank"
                       key={source.link}
-                      className="hover:text-muted-foreground bg-muted/50 hover:bg-muted/40 flex cursor-pointer flex-col justify-between gap-2 rounded-lg px-4 py-3"
+                      className="hover:text-muted-foreground bg-muted/50 hover:bg-muted/40 flex cursor-pointer flex-col justify-between gap-2 rounded-lg px-3 py-2.5"
                       title={source.title}
                     >
                       <p className="dark:text-primary mb-1 truncate">

@@ -1,18 +1,18 @@
 "use client";
 
-import { Hints } from "@/components/chat/hints";
+import { getLogo, Hints } from "@/components/chat/hints";
 import { useTranslations } from "@/i18n/provider";
 import { useSettings } from "@/lib/settings-provider";
-import { StrippedDoc } from "@aleria/db";
+import { StrippedDoc, UserWithRoles } from "@aleria/db";
 import { Upload } from "../upload";
 
 export function Init({
   docList,
-  userId,
+  user,
   basePath,
 }: {
   docList: StrippedDoc[];
-  userId: string;
+  user: UserWithRoles;
   basePath?: string;
 }) {
   const t = useTranslations();
@@ -23,13 +23,13 @@ export function Init({
   return (
     <>
       {docList.length === 1 && (
-        <Hints className="w-2/4">
+        <Hints logo={getLogo(user)} className="w-2/4">
           <h2 className="mb-2 text-center text-2xl font-semibold">
             {t.startWithSources}
           </h2>
           <div className="flex justify-center">
             {!isStorageExceeded && (
-              <Upload userId={userId} basePath={basePath}>
+              <Upload userId={user.id} basePath={basePath}>
                 {t.uploadFiles}
               </Upload>
             )}

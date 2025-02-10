@@ -60,6 +60,7 @@ export type DocKind =
 
 export type UserRoles =
   | "whitelisted"
+  | "1ihc"
   | "etisalat"
   | "superuser"
   | "deepthinker"

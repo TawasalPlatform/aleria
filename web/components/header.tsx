@@ -2,6 +2,7 @@
 
 import { signOut } from "@/app/auth/actions";
 import { whitelist } from "@/app/auth/whitelist";
+import { getLogo } from "@/components/chat/hints";
 import { Connecting } from "@/components/connecting";
 import {
   Menubar,
@@ -257,7 +258,7 @@ export function Header({
                 aleria
               </Link>
               <Link className="pl-4 md:hidden" href="/feed">
-                <Image src={aleria} height={20} width={20} alt="logo" />
+                <Image src={getLogo(user)} height={20} width={20} alt="logo" />
               </Link>
             </>
           )}

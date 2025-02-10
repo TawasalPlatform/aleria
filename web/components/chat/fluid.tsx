@@ -93,6 +93,7 @@ export function Fluid(props: ActionProps) {
           ref={ref}
           id={id}
           className={cn(
+            "sm:-ml-3",
             isSelected &&
               "ds-selected ring-primary bg-primary/10 w-fit rounded-3xl opacity-70 ring-2",
           )}

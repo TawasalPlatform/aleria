@@ -22,7 +22,10 @@
     "pdfjs-dist": "^4.8.69",
     "react-pdf": "^9.1.0",
     "tsx": "^4.7.2",
-    "zod": "^3.23.8"
+    "zod": "^3.23.8",
+    "@tawasal/web": "0.0.7",
+    "@tawasal/react": "0.0.6",
+    "@tawasal/node": "0.0.3"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^7.1.0",

@@ -219,7 +219,7 @@ export function AiMessage({
     forwardedFromChatId === "feed" ? "/feed" : `/chats/${forwardedFromChatId}`;
   return (
     extractResponseWithoutActions(content || "").trim() && (
-      <div className="group flex gap-1">
+      <div className="group flex gap-1 sm:-ml-3">
         <div
           dir="auto"
           id={id}

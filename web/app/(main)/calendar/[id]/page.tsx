@@ -2,7 +2,7 @@ import { Header } from "@/app/(main)/calendar/[id]/header";
 import { Recording } from "@/app/(main)/calendar/[id]/recording";
 import { getChat, getMe, getWorkspacesList } from "@/app/actions";
 import { Chat } from "@/components/chat";
-import { Hints } from "@/components/chat/hints";
+import { getLogo, Hints } from "@/components/chat/hints";
 import { SelectProvider } from "@/lib/chat/select";
 import {
   getCalendarEvent,
@@ -38,7 +38,7 @@ export default async function CalendarEvent({
       />
 
       {messages.length === 0 && (
-        <Hints className="w-2/4">
+        <Hints logo={getLogo(user)} className="w-2/4">
           <Recording key={params.id} chatId={event.chatId} userId={user.id} />
         </Hints>
       )}
