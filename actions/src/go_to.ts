@@ -3,6 +3,7 @@ import { ulogger } from "@aleria/actions/src/utils/logger";
 import { sendEvent } from "@aleria/db/send-ws-event";
 
 type Params = {
+  userId: string;
   address: string;
 };
 
@@ -41,7 +42,7 @@ export const go_to = createAction<Params, Result>({
 
       return {
         error: error?.message,
-        instructions: null,
+        instructions: "something went wrong while changing page",
       };
     }
   },
