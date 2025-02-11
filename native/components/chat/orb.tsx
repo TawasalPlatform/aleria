@@ -3,6 +3,7 @@ import { getSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { Audio } from "expo-av";
 import * as Haptics from "expo-haptics";
+import { Mic, Volume2 } from "lucide-react-native";
 import React, {
   PropsWithChildren,
   useCallback,
@@ -22,9 +23,18 @@ import { OrbAnimation } from "../voice/orb-animation";
 const OrbContext = React.createContext<{
   isConnected: boolean;
   isConnecting: boolean;
+  isMuted: boolean;
+  isSpeaker: boolean;
   connect?: () => void;
   disconnect?: () => void;
-}>({ isConnected: false, isConnecting: false });
+  toggleMic?: () => void;
+  toggleSpeaker?: () => void;
+}>({
+  isConnected: false,
+  isConnecting: false,
+  isMuted: false,
+  isSpeaker: true,
+});
 
 export function OrbProvider({ children }: PropsWithChildren) {
   const stunAddr =
@@ -36,6 +46,9 @@ export function OrbProvider({ children }: PropsWithChildren) {
   const [permissionResponse, requestPermission] = Audio.usePermissions();
   const [isConnected, setIsConnected] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
+
+  const [isMuted, setIsMuted] = useState(false);
+  const [isSpeaker, setIsSpeaker] = useState(true);
 
   const [peerConnection, setPeerConnection] =
     useState<RTCPeerConnection | null>(null);
@@ -160,9 +173,35 @@ export function OrbProvider({ children }: PropsWithChildren) {
     }
   }, [peerConnection]);
 
+  const toggleMic = useCallback(() => {
+    if (isConnected) {
+      InCallManager.setMicrophoneMute(!isMuted);
+      setIsMuted(!isMuted);
+    }
+  }, [isConnected, isMuted]);
+
+  const toggleSpeaker = useCallback(() => {
+    if (isConnected) {
+      // stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+
+      //InCallManager.setForceSpeakerphoneOn doesnt work on ios, need to use track.enabled = false to mute
+      InCallManager.setForceSpeakerphoneOn(!isSpeaker);
+      setIsSpeaker(!isSpeaker);
+    }
+  }, [isConnected, isSpeaker]);
+
   return (
     <OrbContext.Provider
-      value={{ isConnected, isConnecting, connect, disconnect }}
+      value={{
+        isConnected,
+        isConnecting,
+        connect,
+        disconnect,
+        toggleMic,
+        toggleSpeaker,
+        isMuted,
+        isSpeaker,
+      }}
     >
       {children}
     </OrbContext.Provider>
@@ -176,16 +215,45 @@ export function useOrb(props?: { chatId?: string }) {
 }
 
 export function Orb() {
-  const { connect, disconnect, isConnected, isConnecting } = useOrb();
+  const {
+    connect,
+    disconnect,
+    isConnected,
+    isConnecting,
+    toggleMic,
+    toggleSpeaker,
+    isMuted,
+    isSpeaker,
+  } = useOrb();
 
   return (
-    <View className={cn("h-16 w-16 overflow-hidden rounded-full")}>
-      <TouchableOpacity
-        onPress={isConnected ? disconnect : connect}
-        disabled={isConnecting}
-      >
-        <OrbAnimation status={isConnected ? "play" : "idle"} />
-      </TouchableOpacity>
+    <View className="flex-row items-center">
+      {isConnected && (
+        <View className="mr-2 flex-row gap-4">
+          <TouchableOpacity onPress={toggleMic}>
+            <Mic
+              className={cn(
+                isMuted ? "stroke-muted-foreground" : "stroke-primary",
+              )}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={toggleSpeaker}>
+            <Volume2
+              className={cn(
+                isSpeaker ? "stroke-primary" : "stroke-muted-foreground",
+              )}
+            />
+          </TouchableOpacity>
+        </View>
+      )}
+      <View className={cn("h-16 w-16 overflow-hidden rounded-full")}>
+        <TouchableOpacity
+          onPress={isConnected ? disconnect : connect}
+          disabled={isConnecting}
+        >
+          <OrbAnimation status={isConnected ? "play" : "idle"} />
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
