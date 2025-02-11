@@ -1,9 +1,9 @@
 import { urls } from "@/lib/env";
+import { Mic, MicOff, Volume2 } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { Audio } from "expo-av";
 import * as Haptics from "expo-haptics";
-import { Mic, Volume2 } from "lucide-react-native";
 import React, {
   PropsWithChildren,
   useCallback,
@@ -170,21 +170,29 @@ export function OrbProvider({ children }: PropsWithChildren) {
       peerConnection.close();
       setPeerConnection(null);
       setIsConnected(false);
+      setIsMuted(false);
+      setIsSpeaker(true);
     }
   }, [peerConnection]);
 
   const toggleMic = useCallback(() => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     if (isConnected) {
-      InCallManager.setMicrophoneMute(!isMuted);
-      setIsMuted(!isMuted);
+      const shouldMute = !isMuted;
+      setIsMuted(shouldMute);
+      InCallManager.setMicrophoneMute(shouldMute);
+      peerConnection?.getSenders().forEach((sender) => {
+        const track = sender.track;
+        if (!track) return;
+        track.enabled = !shouldMute;
+        console.log(`audio track enabled=${track.enabled}`);
+      });
     }
   }, [isConnected, isMuted]);
 
   const toggleSpeaker = useCallback(() => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     if (isConnected) {
-      // stream.getTracks().forEach((track) => pc.addTrack(track, stream));
-
-      //InCallManager.setForceSpeakerphoneOn doesnt work on ios, need to use track.enabled = false to mute
       InCallManager.setForceSpeakerphoneOn(!isSpeaker);
       setIsSpeaker(!isSpeaker);
     }
@@ -229,13 +237,13 @@ export function Orb() {
   return (
     <View className="flex-row items-center">
       {isConnected && (
-        <View className="mr-2 flex-row gap-4">
+        <View className="mr-8 flex-row gap-6">
           <TouchableOpacity onPress={toggleMic}>
-            <Mic
-              className={cn(
-                isMuted ? "stroke-muted-foreground" : "stroke-primary",
-              )}
-            />
+            {isMuted ? (
+              <MicOff className={"text-destructive"} />
+            ) : (
+              <Mic className={"stroke-primary"} />
+            )}
           </TouchableOpacity>
           <TouchableOpacity onPress={toggleSpeaker}>
             <Volume2
