@@ -30,7 +30,6 @@ export default function RootLayout() {
               name="calendar/[id]"
               options={{
                 presentation: "formSheet",
-                animation: "slide_from_bottom",
                 headerShown: false,
               }}
             />
@@ -38,7 +37,6 @@ export default function RootLayout() {
               name="calendar/invite"
               options={{
                 presentation: "formSheet",
-                animation: "slide_from_bottom",
                 headerShown: false,
               }}
             />
@@ -47,7 +45,6 @@ export default function RootLayout() {
               name="workspaces/create/[id]"
               options={{
                 presentation: "formSheet",
-                animation: "slide_from_bottom",
                 headerShown: false,
               }}
             />
@@ -56,7 +53,6 @@ export default function RootLayout() {
               name="workspaces/create/index"
               options={{
                 presentation: "formSheet",
-                animation: "slide_from_bottom",
                 headerShown: false,
               }}
             />
@@ -65,7 +61,6 @@ export default function RootLayout() {
               name="dataroom/[id]"
               options={{
                 presentation: "formSheet",
-                animation: "slide_from_bottom",
               }}
             />
 
@@ -73,7 +68,6 @@ export default function RootLayout() {
               name="notes/[id]"
               options={{
                 presentation: "formSheet",
-                animation: "slide_from_bottom",
               }}
             />
 
@@ -81,7 +75,6 @@ export default function RootLayout() {
               name="workspaces/[id]/index"
               options={{
                 presentation: "formSheet",
-                animation: "slide_from_bottom",
               }}
             />
 
@@ -89,7 +82,6 @@ export default function RootLayout() {
               name="settings/index"
               options={{
                 presentation: "formSheet",
-                animation: "slide_from_bottom",
               }}
             />
 
@@ -97,7 +89,6 @@ export default function RootLayout() {
               name="settings/delete-account"
               options={{
                 presentation: "formSheet",
-                animation: "slide_from_bottom",
               }}
             />
           </Stack>

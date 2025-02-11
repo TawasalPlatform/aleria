@@ -7,7 +7,6 @@ import { Zap } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { useSocket, useSocketOn } from "@/socket/client";
 import { ExtendedMessage } from "@aleria/db";
-import { TZDate } from "@date-fns/tz";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   NativeScrollEvent,
@@ -40,9 +39,11 @@ const DateBadge = ({ date }: { date: string }) => {
 export function groupMessages(messages: ExtendedMessage[]) {
   function createTitle(message: ExtendedMessage): string {
     if ("timestamp" in message) {
-      const cleanTimestamp = message.timestamp.replace("+00", "Z");
-      const messageDate = new TZDate(cleanTimestamp);
-      const today = new TZDate();
+      const cleanTimestamp = message.timestamp
+        .replace(/\.\d+\+\d+/g, "Z")
+        .replace(" ", "T");
+      const today = new Date();
+      const messageDate = new Date(cleanTimestamp);
 
       const isToday =
         messageDate.getFullYear() === today.getFullYear() &&

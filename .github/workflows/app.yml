@@ -59,6 +59,11 @@ jobs:
           expo-version: latest
           eas-version: latest
 
+      - name: Setting up service account
+        run: echo '${{ secrets.EXPO_SERVICE_ACCOUNT }}' > native/serviceAccount.json
+        shell: bash
+        if: ${{ inputs.platform == 'android' }}
+
       - name: Installing dependencies
         run: cd native && bun i
         shell: bash

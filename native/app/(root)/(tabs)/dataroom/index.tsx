@@ -100,7 +100,7 @@ function DocList({
             userId={user?.id}
             basePath={chatDoc?.filePath}
             chatId={chat?.id}
-            disabled={(availableStorage && availableStorage < 0) as boolean}
+            disabled={!!(availableStorage && availableStorage < 0)}
           />
 
           {subscription !== "lite" && (
