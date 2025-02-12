@@ -386,6 +386,7 @@ export interface ServerToClientEvents {
 export interface ClientToServerEvents {
   stop_stream: (payload: { chatId?: string | null }) => void;
 
+  message_insert: (payload: MessageInsert) => void;
   message_send: (payload: MessageInsert) => void;
 
   message_edited: (payload: {

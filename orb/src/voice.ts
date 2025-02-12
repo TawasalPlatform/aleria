@@ -52,6 +52,20 @@ export function messageSend(content: string, ws: Socket) {
   });
 }
 
+export function messageInsert(content: string, ws: Socket) {
+  if (!content) {
+    console.error("message_insert halted, content empty");
+    return;
+  }
+  console.log("message_insert:", content);
+  ws.emit("message_insert", {
+    chatId: null,
+    model: "aleria_voice",
+    content,
+    role: "user",
+  });
+}
+
 export function getVoice(
   msgId: number,
   text: string,

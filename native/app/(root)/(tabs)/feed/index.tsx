@@ -14,7 +14,7 @@ function FeedHeader() {
     <View>
       <View className="flex-row items-center justify-between px-2 py-1">
         <Text
-          className="text-primary text-4xl font-black"
+          className="text-primary text-4xl font-extrabold"
           onPress={() => router.navigate("/settings")}
         >
           {name ? `hi, ${name}` : "greetings"}!

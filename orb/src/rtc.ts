@@ -30,6 +30,7 @@ export async function createRTC(
   state: { outputBuffer: Buffer[]; isUserSpeaking: true },
   emitter: EventEmitter,
   onVoice: (data: nonstandard.RTCAudioData) => void,
+  onDataChannel: (event: string, payload?: Record<string, any>) => void,
   onClose: () => void,
 ): Promise<{
   pc: RTCPeerConnection;
@@ -124,15 +125,17 @@ export async function createRTC(
   dataChannel.onclose = (event) => {
     console.log("datachannel closed", event);
   };
-  dataChannel.onmessage = (event) => {
-    console.log("datachannel message", event);
+  dataChannel.onmessage = (message) => {
+    const { event, payload } = JSON.parse(message.data);
+    console.log("datachannel message", message);
+    onDataChannel(event, payload);
   };
   dataChannel.onerror = (event) => {
     console.error("datachannel error", event);
   };
-  const dataChannelSend = (data: string) => {
+  const dataChannelSend = (event: string, payload?: object) => {
     try {
-      dataChannel.send(data);
+      dataChannel.send(JSON.stringify({ event, data: payload }));
     } catch (e) {
       console.error("dataChannel.send", e);
     }

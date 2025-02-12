@@ -57,6 +57,7 @@ import {
   UserPlus,
   UserPlus2,
   Volume2,
+  VolumeOff,
   X,
   Zap,
 } from "lucide-react-native";
@@ -122,6 +123,7 @@ iconWithClassName(Ban);
 iconWithClassName(GanttChart);
 iconWithClassName(Zap);
 iconWithClassName(Volume2);
+iconWithClassName(VolumeOff);
 
 export const ChevronForward: Icon = (props: LucideProps) =>
   I18nManager.isRTL ? <ChevronLeft {...props} /> : <ChevronRight {...props} />;
@@ -186,6 +188,7 @@ export {
   UserPlus,
   UserPlus2,
   Volume2,
+  VolumeOff,
   X,
   Zap,
 } from "lucide-react-native";

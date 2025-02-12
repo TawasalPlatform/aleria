@@ -1,5 +1,5 @@
 import { urls } from "@/lib/env";
-import { Mic, MicOff, Volume2 } from "@/lib/icons";
+import { Mic, MicOff, Volume2, VolumeOff } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { Audio } from "expo-av";
@@ -20,6 +20,8 @@ import {
 } from "react-native-webrtc";
 import { OrbAnimation } from "../voice/orb-animation";
 
+type RTCDataChannel = ReturnType<RTCPeerConnection["createDataChannel"]>;
+
 const OrbContext = React.createContext<{
   isConnected: boolean;
   isConnecting: boolean;
@@ -29,11 +31,14 @@ const OrbContext = React.createContext<{
   disconnect?: () => void;
   toggleMic?: () => void;
   toggleSpeaker?: () => void;
+  toggleOnlyListen?: () => void;
+  onlyListen: boolean;
 }>({
   isConnected: false,
   isConnecting: false,
   isMuted: false,
   isSpeaker: true,
+  onlyListen: false,
 });
 
 export function OrbProvider({ children }: PropsWithChildren) {
@@ -49,7 +54,9 @@ export function OrbProvider({ children }: PropsWithChildren) {
 
   const [isMuted, setIsMuted] = useState(false);
   const [isSpeaker, setIsSpeaker] = useState(true);
+  const [onlyListen, setOnlyListen] = useState(false);
 
+  const [datachannel, setDatachannel] = useState<RTCDataChannel>();
   const [peerConnection, setPeerConnection] =
     useState<RTCPeerConnection | null>(null);
 
@@ -106,26 +113,29 @@ export function OrbProvider({ children }: PropsWithChildren) {
       let pc = new RTCPeerConnection(peerConstraints);
 
       stream.getTracks().forEach((track) => pc.addTrack(track, stream));
-      let datachannel = pc.createDataChannel("my_channel");
+
+      const datachannel = pc.createDataChannel("data", {
+        id: 0,
+        negotiated: true,
+        ordered: true,
+        maxRetransmits: 3,
+      });
 
       datachannel.addEventListener("open", (event) => {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         setIsConnected(true);
+        setDatachannel(datachannel);
       });
       datachannel.addEventListener("close", (event) => {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         setIsConnected(false);
+        setDatachannel(undefined);
       });
       datachannel.addEventListener("closing", (event) => {
         setIsConnected(false);
       });
-      datachannel.addEventListener("message", (message) => {});
-
-      pc.addEventListener("datachannel", (event) => {
-        let datachannel = event.channel;
-
-        // Now you've got the datachannel.
-        // You can hookup and use the same events as above ^
+      datachannel.addEventListener("message", (message) => {
+        console.log("message received", message);
       });
 
       await pc.setLocalDescription(await pc.createOffer({}));
@@ -163,6 +173,10 @@ export function OrbProvider({ children }: PropsWithChildren) {
     isConnected,
   ]);
 
+  const sendMessage = async (event: string, payload?: object) => {
+    datachannel?.send(JSON.stringify({ event, payload }));
+  };
+
   const disconnect = useCallback(async () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     if (peerConnection) {
@@ -172,6 +186,7 @@ export function OrbProvider({ children }: PropsWithChildren) {
       setIsConnected(false);
       setIsMuted(false);
       setIsSpeaker(true);
+      setOnlyListen(true);
     }
   }, [peerConnection]);
 
@@ -193,10 +208,20 @@ export function OrbProvider({ children }: PropsWithChildren) {
   const toggleSpeaker = useCallback(() => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     if (isConnected) {
-      InCallManager.setForceSpeakerphoneOn(!isSpeaker);
-      setIsSpeaker(!isSpeaker);
+      const shouldSpeak = !isSpeaker;
+      InCallManager.setForceSpeakerphoneOn(shouldSpeak);
+      setIsSpeaker(shouldSpeak);
     }
-  }, [isConnected, isSpeaker]);
+  }, [isConnected, isSpeaker, datachannel]);
+
+  const toggleOnlyListen = useCallback(() => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    if (isConnected) {
+      const shouldOnlyListen = !onlyListen;
+      sendMessage("change-settings", { onlyListen: shouldOnlyListen });
+      setOnlyListen(shouldOnlyListen);
+    }
+  }, [isConnected, onlyListen, datachannel]);
 
   return (
     <OrbContext.Provider
@@ -207,8 +232,10 @@ export function OrbProvider({ children }: PropsWithChildren) {
         disconnect,
         toggleMic,
         toggleSpeaker,
+        toggleOnlyListen,
         isMuted,
         isSpeaker,
+        onlyListen,
       }}
     >
       {children}
@@ -230,8 +257,10 @@ export function Orb() {
     isConnecting,
     toggleMic,
     toggleSpeaker,
+    toggleOnlyListen,
     isMuted,
     isSpeaker,
+    onlyListen,
   } = useOrb();
 
   return (
@@ -240,17 +269,24 @@ export function Orb() {
         <View className="mr-8 flex-row gap-6">
           <TouchableOpacity onPress={toggleMic}>
             {isMuted ? (
-              <MicOff className={"text-destructive"} />
+              <MicOff className="stroke-muted-foreground" />
             ) : (
-              <Mic className={"stroke-primary"} />
+              <Mic className="stroke-primary" />
             )}
           </TouchableOpacity>
-          <TouchableOpacity onPress={toggleSpeaker}>
+          {/* <TouchableOpacity onPress={toggleSpeaker}>
             <Volume2
               className={cn(
                 isSpeaker ? "stroke-primary" : "stroke-muted-foreground",
               )}
             />
+          </TouchableOpacity> */}
+          <TouchableOpacity onPress={toggleOnlyListen}>
+            {onlyListen ? (
+              <VolumeOff className="stroke-muted-foreground" />
+            ) : (
+              <Volume2 className="stroke-primary" />
+            )}
           </TouchableOpacity>
         </View>
       )}

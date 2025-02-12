@@ -5,7 +5,12 @@ import {
   splitTextIntoChunks,
 } from "@/utils";
 import { createVadSession, getChunkHandler } from "@/vad";
-import { getTextFromVoice, getVoice, messageSend } from "@/voice";
+import {
+  getTextFromVoice,
+  getVoice,
+  messageInsert,
+  messageSend,
+} from "@/voice";
 import { connect } from "@/ws";
 import { serve } from "@hono/node-server";
 import fs from "fs";
@@ -71,6 +76,8 @@ app.post("/connect", async (c) => {
       currentTextChunkCounter: 0,
       nextChunkIdToPlay: 0,
       isUserSpeaking: false,
+
+      onlyListen: false,
     };
 
     completionWS.on("message_stream-chunk", (payload) => {
@@ -119,7 +126,6 @@ app.post("/connect", async (c) => {
     completionWS.on("message_stream-finish", ({ content }) => {
       console.log("\n", "message_stream-finish", content);
     });
-
     const emitter = new EventEmitter();
     const { sdp } = await c.req.json();
     const { pc, dataChannelSend } = await createRTC(
@@ -136,23 +142,22 @@ app.post("/connect", async (c) => {
           { ...data, samples: concatInt16Arrays(state.inputBuffer) },
           {
             onSpeechStarted: () => {
-              state.accumulator = "";
-              state.isUserSpeaking = true;
-
-              completionWS.emit("stop_stream");
               emitter.emit("user-speaking-start");
 
-              pendingChunks.length = 0;
-              state.nextChunkIdToPlay = state.currentTextChunkCounter;
-
-              console.log("interrupting completion");
+              interrupt();
             },
             onSpeechEnded: async (audioBuffer) => {
               state.isUserSpeaking = false;
               emitter.emit("user-speaking-end");
 
               const transcript = await getTextFromVoice(audioBuffer);
-              if (transcript) messageSend(transcript, completionWS);
+              if (transcript) {
+                if (state.onlyListen) {
+                  messageInsert(transcript, completionWS);
+                } else {
+                  messageSend(transcript, completionWS);
+                }
+              }
 
               console.log({
                 currentTextChunkCounter: state.currentTextChunkCounter,
@@ -165,6 +170,17 @@ app.post("/connect", async (c) => {
 
         state.inputBuffer = [];
       },
+      (event, data) => {
+        if (event === "change-settings") {
+          if (data?.onlyListen !== undefined) {
+            state.onlyListen = data?.onlyListen;
+            if (state.onlyListen) {
+              console.log("only listen mode enabled, interrupting");
+              interrupt();
+            }
+          }
+        }
+      },
       () => {
         completionWS.close();
         ttsWS.close();
@@ -172,6 +188,17 @@ app.post("/connect", async (c) => {
         vad.release();
       },
     );
+
+    const interrupt = () => {
+      console.log("interrupting completion");
+
+      state.accumulator = "";
+      state.isUserSpeaking = true;
+
+      completionWS.emit("stop_stream");
+      pendingChunks.length = 0;
+      state.nextChunkIdToPlay = state.currentTextChunkCounter;
+    };
 
     const pendingChunks: { id: number; buffer: Buffer }[] = [];
     const handleTTSChunk = (msgId: string, data: any) => {

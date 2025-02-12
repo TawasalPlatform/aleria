@@ -4,6 +4,7 @@ import { type SocketClient, type SocketServer } from "./index";
 import { onAbort } from "@aleria/ws/src/chats/abort";
 import { validateSessionToken } from "@aleria/ws/src/routes/auth/session";
 import { onBlockGenerate } from "./books/generate";
+import { onMessageInsert } from "./chats/insert";
 import { onMessageSend } from "./chats/send";
 import { wsLogger, type Logger } from "./logger";
 import { onChatCleared } from "./messages/clear";
@@ -41,6 +42,7 @@ function onConnection(socket: SocketClient) {
   socket.on("message_removed", onMessageRemoved(user, ulogger));
   socket.on("forward_messages", onForwardMessages(user, ulogger, socket));
   socket.on("chat_cleared", onChatCleared(user, ulogger));
+  socket.on("message_insert", onMessageInsert(user, ulogger, socket));
   socket.on("message_send", onMessageSend(user, ulogger, socket));
   socket.on("stop_stream", onAbort(user, ulogger, socket));
 
