@@ -14,6 +14,10 @@ import { z } from "zod";
 const logger = apiLogger();
 
 export const users = new Hono()
+  .get("/me", async (c) => {
+    const user = c.var.user;
+    return c.json({ status: "ok", user: { ...user, password: undefined } });
+  })
   .post("/settings", async (c) => {
     const user = c.var.user;
     const settings = await initUserSettings(user.id);

@@ -1,14 +1,14 @@
 import { get } from "@/app/messages/actions";
 import { Chat } from "@/components/chat";
 import { Orb } from "@/components/chat/orb";
-import { getSession } from "@/lib/session";
+import { useSession } from "@/lib/session/provider";
 import { Message } from "@aleria/db";
-import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 
 function FeedHeader() {
-  const session = getSession();
+  const session = useSession();
   const name = session?.user?.name;
   return (
     <View>
@@ -28,14 +28,16 @@ function FeedHeader() {
 export default function OrbScreen() {
   const [messages, setMessages] = useState<Message[]>([]);
 
-  useEffect(() => {
-    async function load() {
-      const messages = await get({});
-      setMessages(messages);
-    }
+  async function load() {
+    const messages = await get({});
+    setMessages(messages);
+  }
 
-    load();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, []),
+  );
 
   return (
     <View className="flex flex-1 flex-col">

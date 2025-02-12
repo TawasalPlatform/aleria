@@ -64,3 +64,13 @@ export async function forgotPassword(email: string) {
     return { status: "error", error };
   }
 }
+
+export async function getMe() {
+  try {
+    const res = await api().users.me.$get();
+    const { user } = await res.json();
+    return user;
+  } catch (error) {
+    throw error;
+  }
+}
