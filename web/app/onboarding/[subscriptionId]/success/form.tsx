@@ -18,7 +18,6 @@ export function TeamForm({ team, sub }: { team?: Team; sub: Subscription }) {
     setEmails(filtered);
   };
 
-  const isDisabled = emails.length === 0;
   return (
     <form action={completeOnboarding}>
       <h1 className="mb-4 text-center text-3xl font-semibold">
@@ -68,7 +67,9 @@ export function TeamForm({ team, sub }: { team?: Team; sub: Subscription }) {
             size="icon"
             type="button"
             variant="ghost"
-            disabled={newEmail?.length === 0 || emails.length >= sub.quantity}
+            disabled={
+              newEmail?.length === 0 || emails.length + 1 >= sub.quantity
+            }
             onClick={() => {
               if (newEmail !== sub.email && !emails.includes(newEmail)) {
                 setEmails([...emails, newEmail]);
@@ -82,13 +83,7 @@ export function TeamForm({ team, sub }: { team?: Team; sub: Subscription }) {
       </div>
 
       <div className="mt-2 flex w-full max-w-md flex-wrap justify-center">
-        <Button
-          className="w-full"
-          type="submit"
-          size="icon"
-          variant="default"
-          disabled={isDisabled}
-        >
+        <Button className="w-full" type="submit" size="icon" variant="default">
           {t.inviteToTeam}
           <ChevronRight className="h-4 w-4" />
         </Button>

@@ -31,7 +31,7 @@ export const TeamCard = ({
     setCopied(true);
   };
   const inviteAvailable =
-    Number(team.members?.length) - 1 < Number(team.sub?.quantity);
+    Number(team.members?.length) < Number(team.sub?.quantity);
 
   return (
     <Card className="bg-background">
@@ -48,7 +48,7 @@ export const TeamCard = ({
           {team?.members && (
             <div className="flex flex-col gap-3">
               <Label htmlFor="framework">
-                {t.members} {team.members?.length - 1}/
+                {t.members} {team.members?.length}/
                 <span className="text-primary">{team.sub?.quantity}</span>
               </Label>
               <div className="scrollbar-hide flex h-40 flex-col gap-3 overflow-y-scroll">

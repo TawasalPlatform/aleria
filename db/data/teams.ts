@@ -175,7 +175,7 @@ export async function getAvailableSlots(subscriptionId: string) {
     .from(subscriptions)
     .where(eq(subscriptions.id, subscriptionId));
 
-  return team?.members && sub.quantity + 1 - team.members.length;
+  return team?.members && sub.quantity - team.members.length;
 }
 
 export async function getTeamMembers(teamId?: string) {
