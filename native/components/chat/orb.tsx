@@ -269,7 +269,7 @@ export function Orb() {
         <View className="mr-8 flex-row gap-6">
           <TouchableOpacity onPress={toggleMic}>
             {isMuted ? (
-              <MicOff className="stroke-muted-foreground" />
+              <MicOff className="text-destructive" />
             ) : (
               <Mic className="stroke-primary" />
             )}
@@ -283,7 +283,7 @@ export function Orb() {
           </TouchableOpacity> */}
           <TouchableOpacity onPress={toggleOnlyListen}>
             {onlyListen ? (
-              <VolumeOff className="stroke-muted-foreground" />
+              <VolumeOff className="text-destructive" />
             ) : (
               <Volume2 className="stroke-primary" />
             )}
