@@ -63,6 +63,7 @@
   "readOnly": "read only",
   "newNote": "new note",
   "pinned": "pinned",
+  "unpinWorkspace": "unpin workspace",
   "inviteNewPeople": "invite new people",
 
   "linkCopied": "link copied",

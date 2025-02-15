@@ -211,6 +211,17 @@ export async function editStep(stepId: string, formData: FormData) {
   }
 }
 
+export async function deleteStep(stepId: string, workspaceId: string) {
+  try {
+    await db.delete(steps).where(eq(steps.id, stepId));
+
+    revalidatePath(`/workspaces/${workspaceId}`);
+  } catch (error) {
+    logger.error("error while deleting step: ", { error });
+    throw error;
+  }
+}
+
 export async function getWorkspacesWithChatList(userId: string) {
   const workspacesWithChat = await db
     .select({
@@ -271,17 +282,6 @@ export async function getWorkspacesWithChatList(userId: string) {
     ...result.find((r) => r.chatId === workspace.id),
     steps: workspaceSteps.filter((step) => step.workspaceId === workspace.id),
   }));
-}
-
-export async function deleteStep(stepId: string, workspaceId: string) {
-  try {
-    await db.delete(steps).where(eq(steps.id, stepId));
-
-    revalidatePath(`/workspaces/${workspaceId}`);
-  } catch (error) {
-    logger.error("error while deleting step: ", { error });
-    throw error;
-  }
 }
 
 export async function deleteWorkspace(id: string) {

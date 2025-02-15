@@ -1,5 +1,6 @@
 "use client";
 
+import { pinWorkspace } from "@/app/(main)/workspaces/actions";
 import { Alert } from "@/components/chat/alert";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ import {
   Link as LinkIcon,
   Loader2,
   MoreVertical,
+  StarOff,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
@@ -78,6 +80,15 @@ export function PinnedWorkspaces({ workspaces }: { workspaces: Workspace[] }) {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        await pinWorkspace(workspace.id, false);
+                      }}
+                    >
+                      <StarOff size={16} className="mr-2" />
+                      {t.unpinWorkspace}
+                    </DropdownMenuItem>
                     {workspace.status === "completed" && (
                       <DropdownMenuItem
                         onClick={(e) => {
