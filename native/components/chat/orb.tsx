@@ -10,7 +10,7 @@ import React, {
   useContext,
   useState,
 } from "react";
-import { View } from "react-native";
+import { NativeModules, View } from "react-native";
 import { TouchableOpacity } from "react-native-gesture-handler";
 import InCallManager from "react-native-incall-manager";
 import {
@@ -19,6 +19,14 @@ import {
   RTCPeerConnection,
 } from "react-native-webrtc";
 import { OrbAnimation } from "../voice/orb-animation";
+
+// adding listeners to silence debuging errors. well, maybe it will be usefull some time later too?
+NativeModules.InCallManager.addListener("Proximity", (...data: any[]) => {
+  console.log("Proximity", data);
+});
+NativeModules.InCallManager.addListener("WiredHeadset", (...data: any[]) => {
+  console.log("WiredHeadset", data);
+});
 
 type RTCDataChannel = ReturnType<RTCPeerConnection["createDataChannel"]>;
 
@@ -295,9 +303,22 @@ export function Orb() {
           onPress={isConnected ? disconnect : connect}
           disabled={isConnecting}
         >
+          {/* <SimpleLottieAnimation status={isConnected ? "play" : "idle"} /> */}
           <OrbAnimation status={isConnected ? "play" : "idle"} />
         </TouchableOpacity>
       </View>
     </View>
   );
 }
+
+// dont remove cause we need it to compare with the lottie sometimes
+const SimpleLottieAnimation = (props: { status: "play" | "idle" }) => {
+  return (
+    <View
+      className={cn(
+        "h-full w-full rounded-full",
+        props.status === "play" ? "bg-primary" : "bg-foreground/50",
+      )}
+    />
+  );
+};

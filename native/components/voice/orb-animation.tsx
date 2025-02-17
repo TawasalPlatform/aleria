@@ -13,7 +13,7 @@ export const OrbAnimation = (props: { status: "play" | "idle" }) => {
           toValue: 0.75,
           duration: 2500,
           easing: Easing.linear,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }).start((r) => {
           if (!r.finished) {
             console.log("aborted idle");
@@ -35,7 +35,7 @@ export const OrbAnimation = (props: { status: "play" | "idle" }) => {
           toValue: 0,
           duration: 2500,
           easing: Easing.linear,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }).start((r) => {
           if (!r.finished) {
             console.log("aborted play");
