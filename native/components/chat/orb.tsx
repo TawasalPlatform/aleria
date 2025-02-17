@@ -10,7 +10,7 @@ import React, {
   useContext,
   useState,
 } from "react";
-import { NativeModules, View } from "react-native";
+import { DeviceEventEmitter, View } from "react-native";
 import { TouchableOpacity } from "react-native-gesture-handler";
 import InCallManager from "react-native-incall-manager";
 import {
@@ -21,11 +21,11 @@ import {
 import { OrbAnimation } from "../voice/orb-animation";
 
 // adding listeners to silence debuging errors. well, maybe it will be usefull some time later too?
-NativeModules.InCallManager.addListener("Proximity", (...data: any[]) => {
-  console.log("Proximity", data);
+DeviceEventEmitter.addListener("Proximity", function (...args) {
+  console.log("Proximity", args);
 });
-NativeModules.InCallManager.addListener("WiredHeadset", (...data: any[]) => {
-  console.log("WiredHeadset", data);
+DeviceEventEmitter.addListener("WiredHeadset", function (...args) {
+  console.log("WiredHeadset", args);
 });
 
 type RTCDataChannel = ReturnType<RTCPeerConnection["createDataChannel"]>;
