@@ -18,7 +18,7 @@ export async function approveUser(target: User, formData: FormData) {
     "own",
   );
   const inviteLink = `${process.env.PUBLIC_URL}/onboarding/welcome/${subscription.id}`;
-  await sendInvite(target.email, inviteLink, plan);
+  await sendInvite(target.email, inviteLink, plan, "own");
 
   const me = await getMe();
   await sendReport(

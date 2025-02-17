@@ -3,12 +3,19 @@ import { getJoinInvite, getLiteInvite, getProInvite } from "./email";
 
 const resend = new Resend("re_FYicP8ec_PEv72Jkbk61JYuJ2K5QYjZVV");
 
-export async function sendInvite(email: string, link: string, plan: string) {
+export async function sendInvite(
+  email: string,
+  link: string,
+  plan: string,
+  source: string,
+) {
   const content =
-    plan === "lite" ? getLiteInvite(email, link) : getProInvite(email, link);
+    plan === "lite"
+      ? getLiteInvite(email, link, source)
+      : getProInvite(email, link, source);
 
   await resend.emails.send({
-    from: "aleria <aleria@aleria.cloud>",
+    from: "aleria <aleria@aleria.com>",
     to: [email],
     subject: "welcome to aleria",
     html: content,
@@ -23,7 +30,7 @@ export async function sendJoinInvite(
   const content = getJoinInvite(team, link);
 
   await resend.emails.send({
-    from: "aleria <aleria@aleria.cloud>",
+    from: "aleria <aleria@aleria.com>",
     to: [email],
     subject: "welcome to aleria",
     html: content,

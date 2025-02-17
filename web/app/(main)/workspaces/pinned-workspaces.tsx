@@ -45,9 +45,9 @@ export function PinnedWorkspaces({ workspaces }: { workspaces: Workspace[] }) {
   const t = useTranslations();
 
   return (
-    <div className="h-full overflow-y-auto md:w-2/5">
+    <div className="sticky top-[80px] order-first max-h-[50vh] w-full shrink-0 basis-1/3 flex-col overflow-scroll px-4 md:sticky md:top-24 md:order-last md:max-h-full md:basis-1/3">
       <header className="bg-background sticky top-0 z-10">
-        <HeaderTitle paths={[{ title: "pinned" }]} className="mb-4" />
+        <HeaderTitle paths={[{ title: t.pinnedWorkspaces }]} className="mb-4" />
       </header>
       <div className="grid w-full grid-cols-1 gap-2 overflow-y-auto pb-10">
         {workspaces.map((workspace) => (

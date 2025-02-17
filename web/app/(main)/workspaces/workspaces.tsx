@@ -64,51 +64,52 @@ export function Workspaces({
   });
 
   return (
-    <main className="flex h-[calc(100vh-40px)] flex-col overflow-hidden px-4 md:container md:flex-row md:gap-2 md:px-4">
-      <div className="flex h-full flex-col md:w-2/3">
-        <header className="bg-background sticky top-0 z-10 flex flex-row items-center justify-between">
-          <HeaderTitle
-            paths={[
-              {
-                title: t.workspaces,
-                href: "/workspaces",
-                className: "inline-block mr-2 md:mr-0",
-              },
-              {
-                title: t.templates,
-                href: "/workspaces/templates",
-                className: "text-foreground inline-block",
-              },
-            ]}
-          />
-          <Button
-            variant="ghost-primary"
-            onClick={handleCreateWorkspace}
-            className="gap-1"
-          >
-            <Plus size={20} />
-            {t.addNewWorkspace}
-          </Button>
-        </header>
-
-        <div className="md:3/5 flex flex-col gap-10 overflow-y-auto pb-10">
-          {groupedWorkspaces.map(
-            (workspace) =>
-              workspace && (
-                <WorkspaceItem
-                  key={workspace.id}
-                  user={user}
-                  workspace={workspace}
-                />
-              ),
-          )}
+    <div className="flex h-[calc(100vh-40px)] flex-col md:container md:gap-2 md:px-4">
+      <main className="flex grow flex-col gap-2 overflow-visible md:flex-row md:overflow-auto">
+        <div className="bg-background z-0 flex grow flex-col px-4 md:basis-2/3 md:px-0">
+          <header className="bg-background fixed top-[40px] z-10 flex flex-row items-center justify-between md:sticky md:top-0">
+            <HeaderTitle
+              paths={[
+                {
+                  title: t.workspaces,
+                  href: "/workspaces",
+                  className: "inline-block mr-2 md:mr-0",
+                },
+                {
+                  title: t.templates,
+                  href: "/workspaces/templates",
+                  className: "text-foreground inline-block",
+                },
+              ]}
+            />
+            <Button
+              variant="ghost-primary"
+              onClick={handleCreateWorkspace}
+              className="gap-1"
+            >
+              <Plus size={20} />
+              {t.addNewWorkspace}
+            </Button>
+          </header>
+          <div className="flex flex-col gap-10 overflow-y-auto pb-10 pt-2 md:pt-0">
+            {groupedWorkspaces.map(
+              (workspace) =>
+                workspace && (
+                  <WorkspaceItem
+                    key={workspace.id}
+                    user={user}
+                    workspace={workspace}
+                  />
+                ),
+            )}
+          </div>
         </div>
-      </div>
 
-      <div className="bg-muted/50 h-auto w-px" />
+        <div className="bg-muted/50 hidden h-auto w-px md:block" />
 
-      <PinnedWorkspaces workspaces={pinned} />
-    </main>
+        <PinnedWorkspaces workspaces={pinned} />
+      </main>
+    </div>
   );
 }
 
@@ -189,7 +190,7 @@ const WorkspaceItem = ({
             <Plan
               workspace={workspace}
               user={user}
-              className="bg-transparent"
+              className="w-full bg-transparent md:mx-2 md:w-1/3"
             />
           </div>
         )}

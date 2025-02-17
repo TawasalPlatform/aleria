@@ -39,66 +39,67 @@ export function Templates({
   };
 
   return (
-    <main className="flex h-[calc(100vh-40px)] flex-col overflow-hidden px-4 md:container md:flex-row md:gap-2 md:px-4">
-      <div className="flex h-full flex-col md:w-2/3">
-        <header className="bg-background sticky top-0 z-10 mb-2 flex flex-row items-center justify-between">
-          <HeaderTitle
-            paths={[
-              {
-                title: t.workspaces,
-                href: "/workspaces",
-                className: "text-foreground inline-block mr-2 md:mr-0",
-              },
-              {
-                title: t.templates,
-                href: "/workspaces/templates",
-                className: "inline-block",
-              },
-            ]}
-          />
-          <Button
-            variant="ghost"
-            onClick={handleCreateWorkspace}
-            className="gap-1"
-          >
-            <Plus size={20} />
-            {t.addNewWorkspace}
-          </Button>
-        </header>
+    <div className="flex h-[calc(100vh-40px)] flex-col md:container md:gap-2 md:px-4">
+      <main className="flex grow flex-col gap-2 overflow-visible md:flex-row md:overflow-auto">
+        <div className="bg-background z-0 flex grow flex-col px-4 md:basis-2/3 md:px-0">
+          <header className="bg-background fixed top-[40px] z-10 flex flex-row items-center justify-between md:sticky md:top-0">
+            <HeaderTitle
+              paths={[
+                {
+                  title: t.workspaces,
+                  href: "/workspaces",
+                  className: "text-foreground inline-block mr-2 md:mr-0",
+                },
+                {
+                  title: t.templates,
+                  href: "/workspaces/templates",
+                  className: "inline-block",
+                },
+              ]}
+            />
+            <Button
+              variant="ghost-primary"
+              onClick={handleCreateWorkspace}
+              className="gap-1"
+            >
+              <Plus size={20} />
+              {t.addNewWorkspace}
+            </Button>
+          </header>
+          <div className="flex flex-col gap-2 overflow-y-auto pb-10 pt-2 md:pt-0">
+            {pinnedTemplates.length > 0 && (
+              <>
+                <p className="text-muted-foreground mb-1 flex items-center gap-1 align-middle font-semibold text-yellow-500 md:flex md:px-0">
+                  <Star size={18} /> {t.pinned}
+                </p>
+                <div className="mb-6 flex-col gap-px px-4 md:flex md:px-2">
+                  {pinnedTemplates.map((template) => (
+                    <TemplateItem key={template.id} template={template} />
+                  ))}
+                </div>
+              </>
+            )}
 
-        <div className="scrollbar-hide overflow-y-auto pb-10 md:w-3/5">
-          {pinnedTemplates.length > 0 && (
-            <>
-              <p className="text-muted-foreground mb-1 flex items-center gap-1 align-middle font-semibold text-yellow-500 md:flex md:px-0">
-                <Star size={18} /> {t.pinned}
-              </p>
-              <div className="mb-6 flex-col gap-px px-4 md:flex md:px-2">
-                {pinnedTemplates.map((template) => (
-                  <TemplateItem key={template.id} template={template} />
-                ))}
-              </div>
-            </>
-          )}
-
-          {Object.entries(groupedTemplates).map(([date, templates]) => (
-            <Fragment key={date}>
-              <p className="text-muted-foreground mb-1 px-4 font-semibold md:flex md:px-0">
-                {date}
-              </p>
-              <div className="mb-6 flex-col gap-px px-4 md:flex md:px-2">
-                {templates.map((template) => (
-                  <TemplateItem key={template.id} template={template} />
-                ))}
-              </div>
-            </Fragment>
-          ))}
+            {Object.entries(groupedTemplates).map(([date, templates]) => (
+              <Fragment key={date}>
+                <p className="text-muted-foreground mb-1 px-4 font-semibold md:flex md:px-0">
+                  {date}
+                </p>
+                <div className="mb-6 flex-col gap-px px-4 md:flex md:px-2">
+                  {templates.map((template) => (
+                    <TemplateItem key={template.id} template={template} />
+                  ))}
+                </div>
+              </Fragment>
+            ))}
+          </div>
         </div>
-      </div>
 
-      <div className="bg-muted/50 h-auto w-px" />
+        <div className="bg-muted/50 hidden h-auto w-px md:block" />
 
-      <PinnedWorkspaces workspaces={pinnedWorkspaces} />
-    </main>
+        <PinnedWorkspaces workspaces={pinnedWorkspaces} />
+      </main>
+    </div>
   );
 }
 

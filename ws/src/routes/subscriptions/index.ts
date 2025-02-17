@@ -43,7 +43,7 @@ export const subscriptions = new Hono()
         .returning();
 
       const inviteLink = `${process.env.PUBLIC_URL}/onboarding/welcome/${subscription.id}`;
-      await sendInvite(emailAddress, inviteLink, planId);
+      await sendInvite(emailAddress, inviteLink, planId, "e&");
 
       const host = c.req.header("Host");
       await sendReport({
