@@ -4,6 +4,7 @@ import {
   chats,
   db,
   generateCompletion,
+  GeneratedStep,
   messages,
   Step,
   steps,
@@ -55,6 +56,14 @@ export async function createWorkspace(formData: FormData) {
       strategy,
     });
     throw new Error("You do not have access to this strategy.");
+  }
+
+  if (!strategy || strategy?.steps.length === 0) {
+    logger.error("User tried to use empty strategy.", {
+      user,
+      strategy,
+    });
+    throw new Error("You are trying to use empty strategy.");
   }
 
   const { id } = await db.transaction(async (tx) => {
@@ -112,7 +121,7 @@ export async function createWorkspace(formData: FormData) {
         .values({ name: title || prompt, prompt, strategyId })
         .returning({ id: workspaces.id });
 
-      if (strategy) {
+      if (strategy && strategy.steps.length > 0) {
         strategy?.steps?.map(async (step, i) => {
           await tx
             .insert(steps)
@@ -211,6 +220,17 @@ export async function editStep(stepId: string, formData: FormData) {
   }
 }
 
+export async function deleteStep(stepId: string, workspaceId: string) {
+  try {
+    await db.delete(steps).where(eq(steps.id, stepId));
+
+    revalidatePath(`/workspaces/${workspaceId}`);
+  } catch (error) {
+    logger.error("error while deleting step: ", { error });
+    throw error;
+  }
+}
+
 export async function getWorkspacesWithChatList(userId: string) {
   const workspacesWithChat = await db
     .select({
@@ -271,17 +291,6 @@ export async function getWorkspacesWithChatList(userId: string) {
     ...result.find((r) => r.chatId === workspace.id),
     steps: workspaceSteps.filter((step) => step.workspaceId === workspace.id),
   }));
-}
-
-export async function deleteStep(stepId: string, workspaceId: string) {
-  try {
-    await db.delete(steps).where(eq(steps.id, stepId));
-
-    revalidatePath(`/workspaces/${workspaceId}`);
-  } catch (error) {
-    logger.error("error while deleting step: ", { error });
-    throw error;
-  }
 }
 
 export async function deleteWorkspace(id: string) {
@@ -395,4 +404,15 @@ export async function publishWorkspace(id: string) {
     logger.error("error while publishing workspace: ", { error });
     throw error;
   }
+}
+
+export async function setTemplateSteps(id: string, newSteps: GeneratedStep[]) {
+  await db
+    .update(workspaceStrategies)
+    .set({
+      steps: newSteps,
+    })
+    .where(eq(workspaceStrategies.id, id));
+
+  revalidatePath("/workspaces/templates");
 }
