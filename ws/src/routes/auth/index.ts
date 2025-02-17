@@ -58,7 +58,12 @@ export async function createUser({
       .values({ userId: user.id })
       .onConflictDoNothing();
 
-    datalake.createUser(user.id);
+    datalake.createUser(user.id).catch((e) =>
+      sendReport({
+        message: `Cannot create datalake user for ${user.id} ${e.message}`,
+        host: `ws`,
+      }),
+    );
 
     return user;
   });

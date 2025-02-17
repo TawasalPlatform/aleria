@@ -140,7 +140,8 @@ export const convertCsvToTable = client.defineJob({
       payload;
     const doc = await getDocById(docId);
 
-    const sql = postgres(getConnectionString(tableId), {
+    const connection = getConnectionString(tableId);
+    const sql = postgres(connection, {
       prepare: false,
     });
 
