@@ -196,7 +196,7 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
         <MenubarSub>
           <MenubarSubTrigger>
             <LanguagesIcon size={16} className="sensitive-icon me-1" />
-            Language
+            language
           </MenubarSubTrigger>
           <MenubarSubContent className="bg-background">
             <MenubarItem onClick={() => setLanguage("en", pathname)}>

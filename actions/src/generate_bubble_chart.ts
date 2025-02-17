@@ -67,7 +67,7 @@ export const generate_bubble_chart = createAction<Params, Result>({
 
     logger.debug("payload", payload);
 
-    if (params.sqlQuery && params.connectionId) {
+    if (params.sqlQuery) {
       return await sqlQueryAction({
         ...payload,
         params: {

@@ -325,3 +325,12 @@ export async function publishWorkspace(id: string) {
     .set({ public: true })
     .where(eq(workspaces.id, id));
 }
+
+export async function renameWorkspace(id: string, name: string) {
+  console.debug({ id, name });
+  await db
+    .update(workspaces)
+    .set({ name })
+    .where(eq(workspaces.id, id))
+    .returning();
+}

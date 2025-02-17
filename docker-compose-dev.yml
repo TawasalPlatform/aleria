@@ -1,5 +1,5 @@
 services:
-  aleria-db:
+  db:
     image: pgvector/pgvector:pg16
     restart: always
     command: -c 'max_connections=1000' -c 'shared_buffers=1GB'
@@ -33,7 +33,7 @@ services:
       - aleria
 
   triggerdotdev:
-    image: ghcr.io/triggerdotdev/trigger.dev:latest
+    image: ghcr.io/triggerdotdev/trigger.dev:v2.2.39
     container_name: triggerdotdev
     restart: always
     env_file:
@@ -48,6 +48,16 @@ services:
     networks:
       - aleria
 
+  redis:
+    image: redis:${REDIS_IMAGE_TAG:-7}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    volumes:
+      - redis-data:/data
+    networks:
+      - aleria
+    ports:
+      - 127.0.0.1:6379:6379
+
   triggerdotdev-db:
     image: pgvector/pgvector:pg16
     restart: always
@@ -58,18 +68,6 @@ services:
       - POSTGRES_DB=${TRIGGER_POSTGRES_DB}
     volumes:
       - triggerdotdev_data:/var/lib/postgresql/data
-    networks:
-      - aleria
-
-  clickhouse:
-    image: clickhouse/clickhouse-server
-    restart: always
-    ports:
-      - 8123:8123
-    env_file:
-      - .env
-    volumes:
-      - clickhouse_data:/var/lib/clickhouse
     networks:
       - aleria
 
@@ -88,75 +86,13 @@ services:
       - aleria
     command: server --console-address ":9001" /data
 
-  # zitadel:
-  #   restart: "always"
-  #   networks:
-  #     - "zitadel"
-  #   image: "ghcr.io/zitadel/zitadel:latest"
-  #   command: 'start-from-init --masterkey "${ZITADEL_MASTERKEY}" --tlsMode disabled'
-  #   env_file:
-  #     - .env
-  #   depends_on:
-  #     zitadel-db:
-  #       condition: "service_healthy"
-  #   ports:
-  #     - "8080:8080"
-
-  # zitadel-db:
-  #   restart: "always"
-  #   image: postgres:16-alpine
-  #   environment:
-  #     - POSTGRES_USER=${ZITADEL_DATABASE_POSTGRES_ADMIN_USERNAME}
-  #     - POSTGRES_PASSWORD=${ZITADEL_DATABASE_POSTGRES_ADMIN_PASSWORD}
-  #     - POSTGRES_DB=${ZITADEL_DATABASE_POSTGRES_DATABASE}
-  #   networks:
-  #     - "zitadel"
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pg_isready", "-d", "zitadel", "-U", "postgres"]
-  #     interval: "10s"
-  #     timeout: "30s"
-  #     retries: 5
-  #     start_period: "20s"
-  #   ports:
-  #     - "5430:5432"
-
-  # metabase:
-  #   image: metabase/metabase:latest
-  #   volumes:
-  #     - /dev/urandom:/dev/random:ro
-  #   ports:
-  #     - 7777:3000
-  #   env_file:
-  #     - .env
-  #   networks:
-  #     - metabase
-  #     - aleria
-  #   healthcheck:
-  #     test: curl --fail -I http://localhost:3000/api/health || exit 1
-  #     interval: 15s
-  #     timeout: 5s
-  #     retries: 5
-
-  # metabase-db:
-  #   image: postgres:latest
-  #   environment:
-  #     - POSTGRES_USER=${MB_DB_USER}
-  #     - POSTGRES_PASSWORD=${MB_DB_PASS}
-  #     - POSTGRES_DB=${MB_DB_DBNAME}
-  #   networks:
-  #     - metabase
-
 volumes:
   db_data:
   datalake_data:
-  clickhouse_data:
   minio_data:
   triggerdotdev_data:
+  redis-data:
 
 networks:
   aleria:
-    driver: bridge
-  metabase:
-    driver: bridge
-  zitadel:
     driver: bridge

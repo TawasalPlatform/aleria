@@ -275,25 +275,6 @@ export async function deleteDocument(
   }
 }
 
-export async function createDatabase(
-  userId: string,
-  path?: string,
-  chatId?: string,
-) {
-  try {
-    await sendEvent(
-      {
-        event: "dataroom_create_database",
-        payload: { userId, defaultPath: path, chatId },
-        chatId,
-      },
-      "user",
-    );
-  } catch (err) {
-    console.log("error creating database");
-  }
-}
-
 export async function syncDatabase(docId: string, userId: string) {
   try {
     await sendEvent(

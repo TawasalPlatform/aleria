@@ -15,28 +15,41 @@ import { generate_sankey_chart } from "@aleria/actions/src/generate_sankey_chart
 import { generate_scatter_chart } from "@aleria/actions/src/generate_scatter_chart";
 import { generate_waterfall_chart } from "@aleria/actions/src/generate_waterfall_chart";
 import { getActionsRules } from "@aleria/actions/src/index";
-import { draft_email } from "@aleria/actions/src/mail/draft_email";
-
 import { load_url } from "@aleria/actions/src/load_url";
+import { draft_email } from "@aleria/actions/src/mail/draft_email";
 import { retrieve } from "@aleria/actions/src/retrieve";
 import { search } from "@aleria/actions/src/search";
 import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
 import { wolfram } from "@aleria/actions/src/wolfram";
 import { workspace_completed } from "@aleria/actions/src/workspaces/workspace_completed";
-import { getChatDocs } from "@aleria/db";
+import { getChatDocs, StrippedDoc } from "@aleria/db";
+import {
+  parseHierarchy,
+  transformToHierarchy,
+} from "@aleria/web/app/(main)/dataroom/utils";
+
+function getSources(docs: StrippedDoc[]) {
+  const hierarchy = transformToHierarchy(docs);
+
+  return `- Here is all sources in this workspace:
+  ${JSON.stringify(parseHierarchy(hierarchy), null, 2)};`;
+}
 
 export async function getWorkspaceActionPrompt(chatId: string) {
   const rules = getActionsRules();
   const docs = await getChatDocs(chatId);
-  const sqlSources = getSqlSources(docs);
+  const oldSqlSources = getSqlSources(docs);
+  const sources = getSources(docs);
 
   const set = [
+    sources,
     generate_image.definition,
     search.definition,
     wolfram.definition,
     list_files.definition,
     retrieve.definition,
     sql_query.definition,
+    oldSqlSources,
     load_url.definition,
     draft_email.definition,
     get_current_precise_time.definition,
@@ -55,7 +68,6 @@ export async function getWorkspaceActionPrompt(chatId: string) {
     generate_scatter_chart.definition,
     generate_waterfall_chart.definition,
     generate_radarArea_chart.definition,
-    sqlSources,
     rules,
   ];
 

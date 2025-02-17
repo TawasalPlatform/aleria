@@ -2,7 +2,6 @@ import { FlatList, SafeAreaView, Text, View } from "react-native";
 // import Search from "@/app/(main)/dataroom/search";
 // import { Collab } from "@/components/collab";
 import {
-  createDatabase,
   createFolder,
   deleteDoc,
   getDocs,
@@ -24,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { transformToHierarchy } from "@/lib/dataroom/utils";
 import { useTranslations } from "@/lib/i18n/provider";
-import { Database, FolderPlus } from "@/lib/icons";
+import { FolderPlus } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { useSettings } from "@/lib/settings-provider";
 import { useSocketOn } from "@/socket/client";
@@ -39,7 +38,6 @@ type Props = {
   onRenameDoc: (name: string, docId: string) => void;
   onMoveDoc: (docId: string, docName: string | null, path: string) => void;
   onMoveFolder: (docId: string, docName: string | null, path: string) => void;
-  onCreateDatabase: (path?: string, chatId?: string | null) => void;
   onRefreshDatabase: (docId: string) => void;
   chat?: Chat;
   user?: User;
@@ -55,7 +53,6 @@ function DocList({
   onRenameDoc,
   onMoveDoc,
   onMoveFolder,
-  onCreateDatabase,
   onRefreshDatabase,
 }: Props) {
   const t = useTranslations();
@@ -102,17 +99,6 @@ function DocList({
             chatId={chat?.id}
             disabled={!!(availableStorage && availableStorage < 0)}
           />
-
-          {subscription !== "lite" && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="hover:bg-inherit"
-              onPress={() => onCreateDatabase(chatDoc?.filePath, chatDoc?.id)}
-            >
-              <Database className="text-foreground" size={18} />
-            </Button>
-          )}
 
           <Button
             variant="ghost"
@@ -257,16 +243,6 @@ export default function HomeScreen() {
     }
   };
 
-  const handleCreateDatabase = async (
-    path?: string,
-    chatId?: string | null,
-  ) => {
-    const createdDb = await createDatabase(path, chatId);
-    if (createdDb) {
-      setDocs((current) => [...current, createdDb]);
-    }
-  };
-
   const handleRefreshDatabase = async (docId: string) => {
     await refreshDatabase(docId);
   };
@@ -287,7 +263,6 @@ export default function HomeScreen() {
           onRenameDoc={handleRenameDoc}
           onMoveDoc={handleMoveDoc}
           onMoveFolder={handleMoveFolder}
-          onCreateDatabase={handleCreateDatabase}
           onRefreshDatabase={handleRefreshDatabase}
         />
         <Drag />

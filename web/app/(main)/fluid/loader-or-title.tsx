@@ -5,7 +5,7 @@ import { ForwardRefExoticComponent, ReactNode } from "react";
 type Props = {
   isLoading?: boolean;
   loadingTitle: ReactNode;
-  resultTitle?: ReactNode;
+  resultTitle?: ReactNode | JSX.Element;
   resultIcon?: ForwardRefExoticComponent<LucideProps> | null;
   resultClassName?: string;
   error?: string;
@@ -20,7 +20,7 @@ export function LoaderOrTitle({
   error,
 }: Props) {
   const className = cn(
-    "flex gap-1 items-center align-middle text-lg whitespace-pre-wrap max-w-[655px]",
+    "px-3 flex gap-1 items-center align-middle text-lg whitespace-pre-wrap max-w-[655px]",
     !isLoading && "text-primary",
     !error && isLoading && "text-orange-500 animate-pulse",
     error && "text-muted-foreground",

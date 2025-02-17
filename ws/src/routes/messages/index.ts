@@ -33,25 +33,24 @@ export const messages = new Hono()
       "json",
       z.object({
         content: z.string(),
-        kind: z
-          .enum(["dataroom", "meeting", "workspace", "notes", "books", "mail"])
-          .nullable(),
-        model: z.enum([
-          "aleria",
-          "llama",
-          "qwen2_5",
-          "aleria_code",
-          "aleria_voice",
-          "aleria_th",
-          "aleria_thx",
-          "aleria_thxl",
-        ]),
+        model: z
+          .enum([
+            "aleria",
+            "llama",
+            "qwen2_5",
+            "aleria_code",
+            "aleria_voice",
+            "aleria_th",
+            "aleria_thx",
+            "aleria_thxl",
+          ])
+          .default("aleria"),
         attachments: z.string().array().optional(),
       }),
     ),
 
     async (c) => {
-      const { content, model, attachments, kind } = c.req.valid("json");
+      const { content, model, attachments } = c.req.valid("json");
       const { chatId } = c.req.param();
       const user = c.var.user;
 

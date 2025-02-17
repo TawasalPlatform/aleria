@@ -22,6 +22,7 @@
   "dataroom": "dataroom",
 
   "collabTitle": "invite new people",
+  "skipForNow": "skip for now",
 
   "workspaces": "workspaces",
   "addNewWorkspace": "add new workspace",
@@ -165,8 +166,9 @@
   "chooseTeam": "choose team",
   "subscriptionInvalidOrUsed": "subscription is not valid or already used",
   "for": "for",
+  "forTeam": "for team",
   "subscription": "subscription",
-  "successfullyActivated": "successfully activated for team",
+  "successfullyActivated": "successfully activated",
   "inviteToTeam": "invite to team",
   "subscriptionInvalid": "subscription is not valid",
   "welcomeTo": "welcome to",
@@ -174,6 +176,7 @@
   "password": "password",
   "me": "it's me",
   "joinTeam": "join team",
+  "team": "team",
   "left": "left",
   "uploadNew": "upload new file",
   "createDatabase": "create database",
@@ -185,7 +188,7 @@
   "copied": "copied",
   "invite": "invite",
   "joinedTeams": "joined teams",
-  "owned teams": "owned teams",
+  "yourTeams": "your teams",
   "noJoinedTeams": "you haven't joined any teams yet",
   "newDatabase": "new database",
   "uploadFiles": "upload files",
@@ -196,5 +199,14 @@
   "automaticExecution": "automatic execution",
   "realtimeCollaboration": "real-time collaboration",
   "strategiesManagement": "strategies management",
-  "tablesHandling": "advanced tables handling"
+  "tablesHandling": "advanced tables handling",
+
+  "aleriaTables": "aleria tables",
+  "oneTouchParsing": "one touch parsing",
+  "sqlQueries": "sql queries",
+  "dataVisualization": "data visualization",
+  "seamlessIntegration": "seamless integration",
+  "upgradeToPro": "upgrade to pro",
+  "sourcesFromDataroom": "sources from dataroom",
+  "selectedToUseInThisWorkspace": "selected to use in this workspace"
 }

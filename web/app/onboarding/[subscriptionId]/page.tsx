@@ -1,7 +1,6 @@
-import { getTeamsList } from "@/app/(main)/teams/actions";
 import { getMe } from "@/app/actions";
 import { Form } from "@/app/onboarding/[subscriptionId]/form";
-import { db, subscriptions } from "@aleria/db";
+import { db, getUserTeams, subscriptions } from "@aleria/db";
 import { eq } from "drizzle-orm";
 
 export default async function EtisalatSubscriptions({
@@ -23,15 +22,13 @@ export default async function EtisalatSubscriptions({
     );
   }
 
-  const teams = await getTeamsList(user.id);
+  const teams = await getUserTeams(user.id);
   const ownedTeams = teams?.filter(({ ownerId }) => ownerId === user.id);
 
   return (
     <main className="m-auto flex min-h-screen flex-col justify-center px-5 text-center md:container md:max-w-lg">
-      <h1 className="mb-4 text-3xl font-semibold">
+      <h1 className="text-3xl font-semibold">
         {teams?.length === 0 ? <>create new team</> : <>choose team</>}
-        <br />
-        for subscription
       </h1>
 
       <Form

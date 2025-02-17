@@ -5,8 +5,8 @@ import {
   chats,
   db,
   docs,
-  getAllChatDocs,
   getAppDocIds,
+  getChatDocsWithChunks,
   getChunksByName,
   getDocsByVector,
 } from "@aleria/db";
@@ -56,7 +56,7 @@ export async function getDocIds(
       return documents.map(({ id }) => id);
     }
 
-    const docs = await getAllChatDocs(chatId);
+    const docs = await getChatDocsWithChunks(chatId);
     return docs.map(({ id: docId }) => docId);
   }
 
@@ -70,7 +70,7 @@ export async function getDocIds(
 export const retrieve = createAction<Params, Result>({
   name: "retrieve",
   prompt:
-    "Use this function if user asks anything about contents in files or documents, this is function of search in them",
+    "use this function if user asks anything about contents in files or documents, this is function of search in them. this action call usable only for document files. for sql tables use only sql query.",
 
   schema: {
     query: "(required) query, just plain query for search",

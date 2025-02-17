@@ -60,7 +60,6 @@ export const summarizeHistory = client.defineJob({
     }),
   }),
   run: async (payload, io) => {
-    await io.logger.debug("payload", payload);
     const system = getSystemPrompt();
 
     const { messages: previousMessages, userId, chatId } = payload;
@@ -215,8 +214,6 @@ export const summarizeHistoryManually = client.defineJob({
     }),
   }),
   run: async (payload, io) => {
-    await io.logger.debug("payload", payload);
-
     const { userId, chatId, messageIds } = payload;
     const messages = (await getMessagesByIds(messageIds)) || [];
 

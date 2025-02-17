@@ -10,8 +10,10 @@ export async function revalidateNotes() {
   revalidatePath(`/notes`);
 }
 
-export async function revalidateDataroom() {
-  revalidatePath(`/dataroom`);
+export async function revalidateDataroom(id?: string) {
+  const path = id ? `/dataroom/${id}` : `/dataroom`;
+
+  revalidatePath(path);
 }
 
 export async function revalidateWorkspace(workspaceId: string) {

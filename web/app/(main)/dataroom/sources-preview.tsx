@@ -106,6 +106,8 @@ export function SourcePreview({ node, userId }: Props) {
       return <File node={node} userId={userId} />;
     case "folder":
       return <Folder node={node} userId={userId} />;
+    case "csv":
+      return <File node={node} userId={userId} />;
     case "chunk":
     case null:
       return;

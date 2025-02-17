@@ -28,7 +28,7 @@ type Props = {
 function CalendarEvent({ size, content: { result, error } }: Props) {
   if (result?.startAt) {
     const className = cn(
-      "bg-ai-message flex flex-row w-full items-center justify-between gap-1 overflow-y-auto rounded-2xl px-3 py-4",
+      "bg-muted/30 flex flex-row w-full items-center justify-between gap-1 overflow-y-auto rounded-2xl px-3 py-4",
       size === "condensed" && "py-1 border-0 px-4",
     );
 

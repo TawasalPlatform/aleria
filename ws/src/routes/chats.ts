@@ -1,7 +1,9 @@
+import { getDocs } from "@aleria/actions/src/dataroom/list_files";
 import {
   Chat,
   ChatRoles,
   chats as chatsSchema,
+  datalake,
   db,
   getChat,
   getChatDocs,
@@ -107,6 +109,14 @@ export const chats = new Hono()
 
       if (!chat)
         return c.json({ error: "you are not an owner of this chat" }, 403);
+
+      const tableIds = (await getDocs(userId, chatId))
+        .filter(({ kind }) => kind === "sqltable")
+        .map(({ id }) => id);
+
+      for (const id of tableIds) {
+        await datalake.revokeAccess(userId, id);
+      }
 
       await db
         .delete(usersToChats)

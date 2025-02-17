@@ -170,6 +170,16 @@ export async function getObjectByName({
   });
 }
 
+export async function getObjectStream({
+  bucket,
+  objectName,
+}: {
+  bucket: string;
+  objectName: string;
+}) {
+  return await minio.getObject(bucket, objectName);
+}
+
 export async function deleteObjectByName(bucket: string, objectName: string) {
   await minio.removeObject(bucket, objectName);
 }

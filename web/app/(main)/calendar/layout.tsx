@@ -7,7 +7,7 @@ export default async function CalendarLayout({ children }: PropsWithChildren) {
   const user = await getMe();
   const sub = await getUserSubscription(user.id);
 
-  if (sub) {
+  if (sub === "lite" || sub === "pro") {
     redirect("/");
   }
 

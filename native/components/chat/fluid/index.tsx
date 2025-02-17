@@ -14,6 +14,7 @@ import { app_notifications_permission } from "./app_notifications_permission";
 import { audio_transcript } from "./audio_transcript";
 import { get_calendar_events, new_calendar_event } from "./calendar";
 import { create_workspace } from "./create_workspace";
+import { csv_uploaded } from "./csv_uploaded";
 import { draft_email } from "./draft_email";
 import { email } from "./email";
 import { generate_area_chart } from "./generate_area_chart";
@@ -115,7 +116,7 @@ export const sqlconnection_created = ({
     // <Link href={`/chats/${chatId}`}>
     <View className={eventClassName}>
       <Database className="text-muted-foreground/50 mr-1 shrink-0" size={14} />
-      <Text className={eventTextClassName}>Database connection created</Text>
+      <Text className={eventTextClassName}>database connection created</Text>
       <ChevronForward
         className="text-primary hidden group-hover:block"
         size={20}
@@ -170,6 +171,9 @@ const components = {
   sqlconnection_created,
   sql_query,
   app_notifications_permission,
+  csv_uploaded,
+  // csv_converted,
+  // csv_error,
 };
 
 export function Fluid(props: ActionProps) {
@@ -192,6 +196,8 @@ export function Fluid(props: ActionProps) {
     const json = JSON.parse(content);
 
     const actions = components as Record<string, ComponentType<any>>;
+
+    // return <Text>{JSON.stringify(json, null, 2)}</Text>;
 
     if (actions[name]) {
       const Render = actions[name] as ComponentType<any>;

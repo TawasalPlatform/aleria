@@ -9,14 +9,12 @@ import { ChevronRight } from "lucide-react";
 
 async function submit(formData: FormData) {
   "use server";
-
-  const userId = formData.get("userId") as string;
   const teamId = formData.get("teamId") as string;
   const newTeamName = formData.get("newTeamName") as string | undefined;
   const subscriptionId = formData.get("subscriptionId") as string;
 
   if (!teamId && newTeamName) {
-    const team = await createNewTeam(userId, newTeamName);
+    const team = await createNewTeam(newTeamName);
     if (team) {
       await subscribeTeam(team.id, subscriptionId);
     }

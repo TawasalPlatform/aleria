@@ -17,7 +17,9 @@ export const subscriptions = pgTable("subscriptions", {
     .primaryKey()
     .notNull()
     .$defaultFn(() => nanoid(30)),
-  planId: text("plan").notNull().$type<"lite" | "pro">(),
+  planId: text("plan")
+    .notNull()
+    .$type<"lite" | "pro" | "enterprise" | "ultimate">(),
   email: varchar("email", { length: 255 }).notNull(),
 
   quantity: integer("quantity").notNull().default(1),

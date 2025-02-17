@@ -56,7 +56,7 @@ export const workspace_completed = ({
   );
 
   return (
-    <div className="flex w-full max-w-[655px] flex-col gap-1 px-3">
+    <div className="flex w-full max-w-[655px] flex-col gap-1">
       <div>
         <Collapsible open={open}>
           <CollapsibleTrigger asChild>

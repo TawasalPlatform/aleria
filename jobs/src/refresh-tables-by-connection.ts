@@ -6,8 +6,8 @@ import { and, eq } from "drizzle-orm";
 import postgres from "postgres";
 import { z } from "zod";
 
-export const clickhouseRefreshConnection = client.defineJob({
-  id: "clickhouse-refresh-connection",
+export const datalakeRefreshConnection = client.defineJob({
+  id: "datalake-refresh-connection",
   name: "refresh all tables on specificed database connection",
   version: "4.0.0",
   trigger: invokeTrigger({

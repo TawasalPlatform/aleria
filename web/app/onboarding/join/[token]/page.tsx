@@ -21,8 +21,6 @@ export default async function Join({ params }: { params: { token: string } }) {
       <main className="m-auto flex h-screen flex-col justify-center px-5 text-center md:container md:max-w-lg">
         <h1 className="mb-4 text-3xl font-semibold">
           welcome to <span className="text-primary">aleria</span>
-          <br />
-          with subscription
         </h1>
         <EtisalatAuthForm subscription={sub} teamId={team.id} />
       </main>

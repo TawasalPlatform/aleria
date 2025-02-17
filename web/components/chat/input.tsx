@@ -9,7 +9,7 @@ import { Attachment } from "@/lib/chat/use-chat";
 import { useModel } from "@/lib/model-context";
 import { useSettings } from "@/lib/settings-provider";
 import { useSocket } from "@/lib/socket/client";
-import { Chat, UserWithRoles } from "@aleria/db";
+import { Chat } from "@aleria/db";
 import { ChevronDown, ChevronRight, ChevronUp, Pause, X } from "lucide-react";
 import Image from "next/image";
 import { FormEvent, useRef, useState } from "react";
@@ -19,12 +19,10 @@ export function Input({
   isStreaming,
   stop,
   chat,
-  user,
 }: {
   chatId?: string;
   isStreaming: boolean;
   stop: () => void;
-  user: UserWithRoles;
   chat?: Chat;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -43,7 +41,7 @@ export function Input({
 
   const isDisabled = messagesRemained !== null && messagesRemained <= 0;
   const placeholder = isDisabled
-    ? "You've shared enough for now!"
+    ? "you've shared enough for now!"
     : t.sendPlaceholder;
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -59,7 +57,6 @@ export function Input({
         content: inputValue,
         role: "user",
         chatKind: chat?.kind,
-        subscription,
         attachments: attachments.map(({ name }) => name),
       };
 
@@ -141,8 +138,12 @@ export function Input({
             </div>
           )}
           <div className="flex w-full items-end pr-0.5">
-            {!process.env.NEXT_PUBLIC_FEATURE_NO_VL && !subscription ? (
-              <Attach update={setAttachments} disabled={isDisabled} />
+            {!process.env.NEXT_PUBLIC_FEATURE_NO_VL ? (
+              <Attach
+                update={setAttachments}
+                disabled={isDisabled}
+                chatId={chatId}
+              />
             ) : (
               <div className="w-5" />
             )}

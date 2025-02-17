@@ -54,7 +54,7 @@ export const generate_radarArea_chart = createAction<Params, Result>({
       };
     }
 
-    if (params.sqlQuery && params.connectionId) {
+    if (params.sqlQuery) {
       return await sqlQueryAction({
         ...payload,
         params: {

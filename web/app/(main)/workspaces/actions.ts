@@ -15,6 +15,7 @@ import {
 
 import logger from "@/lib/logger";
 
+import { api } from "@/api-client";
 import { getMe } from "@/app/actions";
 import {
   and,
@@ -58,7 +59,7 @@ export async function createWorkspace(formData: FormData) {
     throw new Error("You do not have access to this strategy.");
   }
 
-  if (!strategy || strategy?.steps.length === 0) {
+  if (strategy?.steps.length === 0) {
     logger.error("User tried to use empty strategy.", {
       user,
       strategy,
@@ -415,4 +416,14 @@ export async function setTemplateSteps(id: string, newSteps: GeneratedStep[]) {
     .where(eq(workspaceStrategies.id, id));
 
   revalidatePath("/workspaces/templates");
+}
+
+export async function renameWorkspace(name: string, id: string) {
+  const res = await api().workspaces[":workspaceId"].rename.$post({
+    param: { workspaceId: id },
+    json: { name },
+  });
+  if (res.ok) {
+    revalidatePath(`/workspaces/${id}`);
+  }
 }

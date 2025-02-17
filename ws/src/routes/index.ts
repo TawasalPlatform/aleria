@@ -7,6 +7,7 @@ import { docs } from "@aleria/ws/src/routes/docs";
 import { messages } from "@aleria/ws/src/routes/messages";
 import { notifications } from "@aleria/ws/src/routes/notifications";
 import { subscriptions } from "@aleria/ws/src/routes/subscriptions";
+import { teams } from "@aleria/ws/src/routes/teams";
 import { users } from "@aleria/ws/src/routes/users";
 import { workspaces } from "@aleria/ws/src/routes/workspaces";
 import { HttpBindings } from "@hono/node-server/.";
@@ -90,6 +91,7 @@ export const routes = app
   .route("/docs", docs)
   .route("/users", users)
   .route("/notifications", notifications)
+  .route("/teams", teams)
 
   .route("/etisalat/v1/subscriptions", subscriptions)
   .route("/etisalat/v1", emailsvalidation);

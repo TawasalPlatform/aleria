@@ -160,7 +160,7 @@ export const generate_sankey_chart = ({
         >
           <div className={cn(isLotOfData && "h-96")}>
             <AgGridReact
-              theme={gridTheme}
+              theme={gridTheme as any}
               rowData={result}
               domLayout={isLotOfData ? "normal" : "autoHeight"}
               columnDefs={columnDefs}

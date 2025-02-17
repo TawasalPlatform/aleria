@@ -45,7 +45,7 @@ export const generate_sankey_chart = createAction<Params, Result>({
 
     logger.debug("payload", payload);
 
-    if (params.sqlQuery && params.connectionId) {
+    if (params.sqlQuery) {
       const res = await sqlQueryAction({
         ...payload,
         params: {

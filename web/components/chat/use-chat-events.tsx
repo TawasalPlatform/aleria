@@ -101,6 +101,18 @@ export function useChatEvents() {
     }
   });
 
+  useSocketOn("csv_uploaded", async (payload) => {
+    if (payload?.chatId) {
+      revalidateDataroomApp(payload.chatId);
+    }
+  });
+
+  useSocketOn("csv_converted", async (payload) => {
+    if (payload?.chatId) {
+      revalidateDataroomApp(payload.chatId);
+    }
+  });
+
   useSocketOn("workspace_completed", async (payload) => {
     logger.log("completed workspace event with payload: ", { payload });
 

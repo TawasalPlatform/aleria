@@ -16,36 +16,33 @@ export async function getUserTeams(
   userId: string,
 ): Promise<ExtendedTeam[] | undefined> {
   try {
-    const result = (
+    const userTeams = (
       await db
         .select({
           team: teams,
+          sub: subscriptions,
         })
         .from(usersToTeams)
         .where(eq(usersToTeams.userId, userId))
         .innerJoin(teams, eq(usersToTeams.teamId, teams.id))
-    ).map(({ team }) => team);
+        .innerJoin(subscriptions, eq(usersToTeams.teamId, subscriptions.teamId))
+    ).map(({ team, sub }) => ({ ...team, sub }));
 
     return await Promise.all(
-      result.map(async (team) => {
-        const membersResult = (
+      userTeams.map(async (team) => {
+        const members = (
           await db
             .select({
-              usersList: users,
+              members: users,
             })
             .from(usersToTeams)
             .where(eq(usersToTeams.teamId, team.id))
             .innerJoin(users, eq(usersToTeams.userId, users.id))
-        ).map(({ usersList }) => usersList);
+        ).map(({ members }) => members);
 
-        const [sub] = await db
-          .select()
-          .from(subscriptions)
-          .where(eq(subscriptions.teamId, team.id));
         return {
           ...team,
-          members: membersResult,
-          sub,
+          members,
         };
       }),
     );

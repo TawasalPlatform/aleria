@@ -1,4 +1,5 @@
 import {
+  datalake,
   db,
   getAvailableSlots,
   getSubByOwner,
@@ -20,11 +21,13 @@ import {
 } from "@aleria/db";
 import { sendEmail } from "@aleria/jobs/src/email-sender";
 import { sendReport } from "@aleria/ws/src/routes/auth/report";
+
 import {
   createSession,
   generateSessionToken,
   validateSessionToken,
 } from "@aleria/ws/src/routes/auth/session";
+
 import { sendJoinInvite } from "@aleria/ws/src/routes/subscriptions/invite";
 import { zValidator } from "@hono/zod-validator";
 
@@ -33,6 +36,33 @@ import { eq, inArray } from "drizzle-orm";
 import { Hono } from "hono";
 import { setCookie } from "hono/cookie";
 import { z } from "zod";
+
+export async function createUser({
+  email,
+  password,
+}: {
+  email: string;
+  password: string;
+}) {
+  const salt = genSaltSync(10);
+  const hash = hashSync(password, salt);
+
+  return await db.transaction(async (tx) => {
+    const [user] = await tx
+      .insert(users)
+      .values({ email, password: hash })
+      .returning();
+
+    await tx
+      .insert(userSettings)
+      .values({ userId: user.id })
+      .onConflictDoNothing();
+
+    datalake.createUser(user.id);
+
+    return user;
+  });
+}
 
 const schema = z.object({
   email: z.string().email().toLowerCase(),
@@ -117,14 +147,8 @@ export const auth = new Hono()
       return c.json({ message: "email already registered" }, 409);
     }
 
-    const salt = genSaltSync(10);
-    const hash = hashSync(password, salt);
-
     if (!process.env.NEXT_PUBLIC_FEATURE_NO_WHITELIST) {
-      const [user] = await db
-        .insert(users)
-        .values({ email, password: hash })
-        .returning();
+      await createUser({ email, password });
 
       await sendReport({
         message: `❓ new waitlist request: ${email}`,
@@ -141,10 +165,7 @@ export const auth = new Hono()
         .values({ role: "whitelisted" })
         .onConflictDoNothing({ target: userRoles.role });
 
-      const [user] = await db
-        .insert(users)
-        .values({ email, password: hash })
-        .returning();
+      const user = await createUser({ email, password });
 
       await db.insert(usersToRoles).values({
         userId: user.id,
@@ -286,6 +307,7 @@ export const auth = new Hono()
               return c.json({ message: "unauthorized" }, 401);
             }
           }
+
           // set password instead of null
           const salt = genSaltSync(10);
           const hash = hashSync(password, salt);
@@ -325,14 +347,7 @@ export const auth = new Hono()
         if (!user) {
           const availableSlots = await getAvailableSlots(subscriptionId);
           if (availableSlots && availableSlots > 0) {
-            // add new user to team only if available slots
-            const salt = genSaltSync(10);
-            const hash = hashSync(password, salt);
-
-            const [newUser] = await db
-              .insert(users)
-              .values({ email, password: hash })
-              .returning();
+            const newUser = await createUser({ email, password });
 
             await initTeamUser(newUser.id, team.id);
             const roles = await getUserRoles(newUser.id);
@@ -376,14 +391,7 @@ export const auth = new Hono()
         // check if owner was already registered and approved
         let user = await getUserByEmail(email);
         if (!user) {
-          const salt = genSaltSync(10);
-          const hash = hashSync(password, salt);
-
-          const [newUser] = await db
-            .insert(users)
-            .values({ email, password: hash })
-            .returning()
-            .onConflictDoNothing();
+          const newUser = await createUser({ email, password });
           user = newUser;
         }
 

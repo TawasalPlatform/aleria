@@ -95,12 +95,14 @@ export function AiMessage({
   forwardedFromChatId,
   messages,
   setStreaming,
+  isStreaming,
 }: ExtendedMessage & {
   kind: ChatKind | undefined | null;
   messages: ExtendedMessage[];
   setStreaming: Dispatch<SetStateAction<boolean>>;
   setMessages: Dispatch<SetStateAction<ExtendedMessage[]>>;
   rights: ChatRoles;
+  isStreaming: boolean;
 }) {
   const t = useTranslations();
 
@@ -162,6 +164,7 @@ export function AiMessage({
         chatId,
         messageId: id,
         model,
+        chatKind: kind,
         subscription,
       };
 
@@ -225,7 +228,7 @@ export function AiMessage({
           id={id}
           ref={ref}
           className={cn(
-            "bg-muted/50 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
+            "bg-muted/30 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
             isSelected && "ds-selected ds-hover",
           )}
         >
@@ -239,7 +242,7 @@ export function AiMessage({
           )}
 
           <Markdown
-            className="prose prose-slate dark:prose-invert"
+            className={cn("prose prose-slate dark:prose-invert")}
             remarkPlugins={remarkPlugins}
             rehypePlugins={rehypePlugins}
             components={mdComponents}

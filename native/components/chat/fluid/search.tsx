@@ -55,7 +55,7 @@ export function TopStories({ news }: { news: NewsResult[] }) {
               // replace to basis
               style={{ width: 300 }}
             >
-              <View className="bg-ai-message flex flex-row items-center gap-2 rounded-3xl px-3 py-2">
+              <View className="bg-muted/30 flex flex-row items-center gap-2 rounded-3xl px-3 py-2">
                 {story?.thumbnail && story?.title && (
                   <Image
                     source={{ uri: story.thumbnail }}

@@ -72,6 +72,11 @@ export const UserSettingsProvider = ({
   useSocketOn("dataroom_uploaded", async () => {
     setSettings((await getUserSettings()) as UserSettings);
   });
+
+  useSocketOn("csv_uploaded", async () => {
+    setSettings((await getUserSettings()) as UserSettings);
+  });
+
   useSocketOn("file_deleted", async () => {
     setSettings((await getUserSettings()) as UserSettings);
   });

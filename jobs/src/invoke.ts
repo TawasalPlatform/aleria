@@ -1,5 +1,6 @@
 import {
-  clickhouseRefreshConnection,
+  datalakeRefreshConnection,
+  ingestCsv,
   ping,
   sendPushToChat,
   sendPushToUser,
@@ -11,9 +12,10 @@ const jobs = {
   transcriptAudio,
   summarizeLoadUrl,
   ping,
-  clickhouseRefreshConnection,
+  datalakeRefreshConnection,
   sendPushToChat,
   sendPushToUser,
+  ingestCsv,
 };
 
 type Jobs = typeof jobs;

@@ -57,7 +57,7 @@ export function Message({
 
   if (message.role === "reflection") {
     return (
-      <View className="bg-muted/20 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[90vw]">
+      <View className="bg-muted/30 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[90vw]">
         <Markdown rules={rules}>
           {getContentWithoutFunctionCall(message.content || "")}
         </Markdown>

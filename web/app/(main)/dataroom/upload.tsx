@@ -13,6 +13,7 @@ import { useTranslations } from "@/i18n/provider";
 import logger from "@/lib/logger";
 import { useSettings } from "@/lib/settings-provider";
 import { cn } from "@/lib/utils";
+import { archivesExts, documentsExts, tablesExts } from "@aleria/db/lib";
 import { chunk, flatten } from "lodash";
 import { Loader2, UploadIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -23,7 +24,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { allowedFiles, bytesToMb, entryToFile, unzip, upload } from "./utils";
+import { bytesToMb, entryToFile, unzip, upload } from "./utils";
 
 export function Upload({
   userId,
@@ -150,7 +151,7 @@ export function Upload({
         className={cn("hover:text-primary hover:bg-inherit", className)}
       >
         <Label
-          htmlFor="dataset"
+          htmlFor="dataroom-upload"
           className={cn(
             "flex cursor-pointer items-center gap-2",
             labelClassName,
@@ -161,9 +162,9 @@ export function Upload({
         </Label>
       </Button>
       <Input
-        id="dataset"
+        id="dataroom-upload"
         type="file"
-        accept={allowedFiles.join(", ")}
+        accept={[...tablesExts, ...documentsExts, ...archivesExts].join(", ")}
         onChange={handleDatasetFileChange}
         className="hidden"
         multiple

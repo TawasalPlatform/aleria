@@ -49,7 +49,7 @@ export function LiteWorkspaceBanner() {
             </li>
           </ul>
           <Button className="mr-auto mt-4 h-9 rounded-3xl py-1">
-            upgrade to pro
+            {t.upgradeToPro}
           </Button>
         </div>
       </div>

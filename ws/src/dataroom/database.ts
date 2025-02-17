@@ -1,67 +1,6 @@
-import { datalake, db, docs, messages, nanoid } from "@aleria/db";
+import { db, docs } from "@aleria/db";
 import invoke from "@aleria/jobs/src/invoke";
 import { and, eq } from "drizzle-orm";
-import { io } from "..";
-
-export const onDataroomCreateDatabase = async (payload: {
-  chatId: string | null | undefined;
-  userId: string;
-  defaultPath: string | null | undefined;
-}) => {
-  const { chatId, userId } = payload;
-  const id = nanoid(7);
-
-  const username = `user_${nanoid(7)}`;
-  const password = nanoid(32);
-  const database = `db_${nanoid(7)}`;
-
-  await datalake.createUser(username, password);
-  await datalake.createDatabase(database, username);
-  await datalake.grantAccess(database, username);
-
-  const name = `database connection ${database}`;
-
-  const path = payload?.defaultPath
-    ? `${payload.defaultPath}/${name}`
-    : `${payload?.userId}/${name}`;
-
-  const summary = datalake.getPublicConnectionString(
-    username,
-    password,
-    database,
-  );
-
-  const [createdDb] = await db
-    .insert(docs)
-    .values({
-      id,
-      name: name,
-      kind: "sqlconnection",
-      filePath: path,
-      userId,
-      summary,
-    })
-    .returning();
-
-  await db.insert(messages).values({
-    id: nanoid(),
-    chatId,
-    role: "sqlconnection_created",
-    content: JSON.stringify({ summary, chatId }),
-    userId,
-  });
-
-  await db.insert(messages).values({
-    id: nanoid(),
-    chatId: null,
-    role: "sqlconnection_created",
-    content: JSON.stringify({ summary, chatId }),
-    userId,
-  });
-
-  io.to(`user-${userId}`).emit("connections_updated", { userId });
-  return createdDb;
-};
 
 export const onDataroomSyncDatabase = async (payload: {
   id: string;
@@ -76,5 +15,5 @@ export const onDataroomSyncDatabase = async (payload: {
     return;
   }
 
-  invoke.clickhouseRefreshConnection({ docId: database.id });
+  invoke.datalakeRefreshConnection({ docId: database.id });
 };

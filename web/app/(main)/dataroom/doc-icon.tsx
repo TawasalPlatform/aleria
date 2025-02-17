@@ -8,6 +8,7 @@ import {
   File,
   Folder,
   FolderOpen,
+  Grid2x2X,
   Link,
   Table2,
 } from "lucide-react";
@@ -74,6 +75,10 @@ export function Icon({ runId, kind, isOpen }: Props) {
 
   if (kind === "file" && !runId) {
     return <File size={18} className="shrink-0" />;
+  }
+
+  if (kind === "csv") {
+    return <Grid2x2X size={18} className="shrink-0" />;
   }
 
   return <Cloud size={18} className="shrink-0 animate-pulse text-blue-500" />;

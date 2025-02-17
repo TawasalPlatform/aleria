@@ -3,18 +3,10 @@ import { Icon } from "@/app/(main)/dataroom/doc-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { copyToClipboard } from "@/lib/utils";
 import { sortBy } from "lodash";
-import { ChevronDown, ChevronUp, Copy, Plus, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { useDrag } from "react-dnd";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { buttonClassName, DocNode } from "./utils";
 
 interface DropResult {
@@ -52,71 +44,41 @@ function File({ node, chatId, active }: Props) {
 
   return (
     doc.name && (
-      <Popover>
-        <div className="hover:bg-muted/50 group flex justify-between rounded-md">
-          <div className="flex w-full items-center gap-1">
-            <div className="flex w-full justify-between">
-              <PopoverTrigger asChild>
-                <button className={buttonClassName} ref={drag as any}>
-                  <Icon kind={doc.kind} runId={doc.runId} />
-                  <span title={doc.name} className="line-clamp-1">
-                    {doc.name}
-                  </span>
-                </button>
-              </PopoverTrigger>
-              <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
-                {!active && chatId && (
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
-                    onClick={() =>
-                      setDocActive({ chatId, docId: doc.id }, true)
-                    }
-                  >
-                    <Plus size={18} />
-                  </Button>
-                )}
+      <div className="hover:bg-muted/50 group ml-5 flex justify-between rounded-md">
+        <div className="flex w-full items-center gap-1">
+          <div className="flex w-full justify-between">
+            <button className={buttonClassName} ref={drag as any}>
+              <Icon kind={doc.kind} runId={doc.runId} />
+              <span title={doc.name} className="line-clamp-1">
+                {doc.name}
+              </span>
+            </button>
+            <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
+              {!active && chatId && (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                  onClick={() => setDocActive({ chatId, docId: doc.id }, true)}
+                >
+                  <Plus size={18} />
+                </Button>
+              )}
 
-                {active && chatId && (
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
-                    onClick={() =>
-                      setDocActive({ chatId, docId: doc.id }, false)
-                    }
-                  >
-                    <X size={18} />
-                  </Button>
-                )}
-              </div>
+              {active && chatId && (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-6 w-7 rounded-full hover:bg-transparent hover:text-red-500"
+                  onClick={() => setDocActive({ chatId, docId: doc.id }, false)}
+                >
+                  <X size={18} />
+                </Button>
+              )}
             </div>
           </div>
         </div>
-        {!!doc.summary && (
-          <PopoverContent
-            className="relative max-h-96 overflow-scroll md:w-[28rem]"
-            align="start"
-          >
-            <Markdown
-              className="whitespace-pre-wrap"
-              remarkPlugins={[remarkGfm]}
-            >
-              {doc.summary}
-            </Markdown>
-
-            <Button
-              className="hover:text-primary bg-card hover:bg-card absolute right-0 top-2"
-              size="icon"
-              variant="ghost"
-              onClick={async () => await copyToClipboard(doc.summary!)}
-            >
-              <Copy size={16} />
-            </Button>
-          </PopoverContent>
-        )}
-      </Popover>
+      </div>
     )
   );
 }
@@ -262,6 +224,7 @@ export function SourceSelector({ node, chatId, userId, active }: Props) {
       return (
         <Folder node={node} chatId={chatId} userId={userId} active={active} />
       );
+    case "csv":
     case "chunk":
     case null:
       return;

@@ -1,4 +1,4 @@
-import { createChatName } from "@aleria/jobs/src/create_chat_name";
+import { createChatName } from "@aleria/jobs/src/create-chat-name";
 import "@aleria/jobs/src/jobs";
 
 import { Hono } from "hono";

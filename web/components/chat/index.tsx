@@ -1,24 +1,26 @@
 "use client";
 
-import { ChatRoles, ExtendedMessage, UserWithRoles } from "@aleria/db";
-
-import { Fragment, PropsWithChildren, useContext } from "react";
-
+import OneIhc from "@/app/(main)/fluid/oneihc";
+import { user_attachments as Attachments } from "@/app/(main)/fluid/user_attachments";
+import { AiMessage } from "@/components/chat/ai-message";
 import { Fluid } from "@/components/chat/fluid";
 import { getLogo, Hints } from "@/components/chat/hints";
 import { Input } from "@/components/chat/input";
-import { useChat } from "@/components/chat/use-chat";
-import { groupMessages } from "@/lib/chat/group-messages";
-
-import OneIhc from "@/app/(main)/fluid/oneihc";
-import { AiMessage } from "@/components/chat/ai-message";
 import { SelectPanel } from "@/components/chat/select-panel";
 import { ThMessage } from "@/components/chat/th-message";
+import { useChat } from "@/components/chat/use-chat";
 import { UserMessage } from "@/components/chat/user-message";
 import { useTranslations } from "@/i18n/provider";
+import { groupMessages } from "@/lib/chat/group-messages";
 import { SelectContext } from "@/lib/chat/select";
 import { cn } from "@/lib/utils";
-import { Chat as ChatType } from "@aleria/db";
+import {
+  ChatRoles,
+  Chat as ChatType,
+  ExtendedMessage,
+  UserWithRoles,
+} from "@aleria/db";
+import { Fragment, PropsWithChildren, useContext } from "react";
 
 interface Props {
   initialMessages: ExtendedMessage[];
@@ -37,7 +39,7 @@ function DateTitle({ date, children }: PropsWithChildren<{ date: string }>) {
   if (date === "today") {
     return (
       <>
-        <p className="text-foreground text-3xl font-extrabold uppercase">
+        <p className="text-foreground animate-in text-3xl font-extrabold uppercase">
           {t.today}
         </p>
         {children}
@@ -74,7 +76,7 @@ export function Chat({
       <div
         id="ds-area"
         className={cn(
-          "area flex h-full grow flex-col gap-3 px-2 pb-2 md:container md:px-5",
+          "area flex h-full grow flex-col gap-3 px-2 pb-2 pt-4 md:container md:px-5",
           isSelecting && "select-none",
         )}
       >
@@ -98,9 +100,18 @@ export function Chat({
                             <Fluid name={role} {...message} content={content} />
                           )}
 
+                          {["user_attachments"].includes(role) && (
+                            <Attachments
+                              attachments={
+                                JSON.parse(message.content!).attachments
+                              }
+                            />
+                          )}
+
                           {["user"].includes(role) && (
                             <UserMessage
                               rights={rights}
+                              kind={chat?.kind}
                               key={id}
                               {...message}
                               isCollab={isCollab}
@@ -117,6 +128,7 @@ export function Chat({
                               messages={messages}
                               setMessages={setMessages}
                               setStreaming={setStreaming}
+                              isStreaming={isStreaming}
                             />
                           )}
 
@@ -138,18 +150,20 @@ export function Chat({
               },
             )}
       </div>
+
       {rights !== "read" && (
         <>
           {isSelecting ? (
             <SelectPanel user={me} chat={chat} messages={messages} />
           ) : (
-            <Input
-              user={me}
-              chat={chat}
-              isStreaming={isStreaming}
-              chatId={chat?.id}
-              stop={stop}
-            />
+            (!feed || messages.length > 0) && (
+              <Input
+                chat={chat}
+                isStreaming={isStreaming}
+                chatId={chat?.id}
+                stop={stop}
+              />
+            )
           )}
         </>
       )}

@@ -23,6 +23,7 @@ import { sortBy } from "lodash";
 import {
   Check,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   Copy,
   Download,
@@ -97,8 +98,9 @@ function File({ node, chatId, userId }: Props) {
       <Popover>
         <div
           className={cn(
-            "hover:bg-muted/50 group flex justify-between rounded-md",
+            "hover:bg-muted/50 group ml-5 flex justify-between rounded-md",
             isEditing && "bg-muted/50",
+            doc.kind === "csv" && "text-orange-500",
           )}
         >
           <div className="flex w-full items-center gap-1.5">
@@ -134,8 +136,20 @@ function File({ node, chatId, userId }: Props) {
                     <span title={doc.name} className="line-clamp-1">
                       {doc.name}
                     </span>
+                    {doc.kind === "csv" && (
+                      <Button
+                        size="sm"
+                        className="ml-1 h-auto px-2 py-px"
+                        asChild
+                      >
+                        <Link href={`/csv/${doc.id}`}>
+                          convert to aleria table <ChevronRight size={18} />
+                        </Link>
+                      </Button>
+                    )}
                   </button>
                 </PopoverTrigger>
+
                 {doc.userId == userId && (
                   <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
                     {doc.kind == "sqlconnection" && (
@@ -188,7 +202,8 @@ function File({ node, chatId, userId }: Props) {
             )}
           </div>
         </div>
-        {!!doc.summary && (
+
+        {!!doc.summary && doc.kind !== "sqltable" && (
           <PopoverContent
             className="relative max-h-96 overflow-scroll md:w-[28rem]"
             align="start"
@@ -265,11 +280,12 @@ function Folder({ node, chatId, userId }: Props) {
         const canDrop = !isShared && item.doc.userId === userId;
         if (item.doc.kind === "folder" && canDrop) {
           moveDirectory(item.doc.id, doc.filePath, chatId, userId);
+          setOpen(true);
         }
-        if (item.doc.kind !== "folder") {
+        if (item.doc.kind !== "folder" && canDrop) {
           moveDocument(item.doc.id, doc.filePath, chatId);
+          setOpen(true);
         }
-        setOpen(true);
       },
       collect: (monitor) => ({
         isOver: !!monitor.isOver(),
@@ -399,7 +415,7 @@ function Folder({ node, chatId, userId }: Props) {
             onClick={() =>
               userId && createNewFolder(userId, doc.id, doc.filePath)
             }
-            className="text-muted-foreground hover:bg-background hover:text-primary gap-1.5 place-self-start px-1"
+            className="text-muted-foreground hover:bg-background hover:text-primary ml-5 gap-1.5 place-self-start px-1"
           >
             <FolderPlus size={18} className="sensitive-icon" /> create new
             folder
@@ -438,6 +454,8 @@ export function SourceItem({ node, chatId, userId }: Props) {
       return <File node={node} chatId={chatId} userId={userId} />;
     case "folder":
       return <Folder node={node} chatId={chatId} userId={userId} />;
+    case "csv":
+      return <File node={node} chatId={chatId} userId={userId} />;
     case "chunk":
     case null:
       return;

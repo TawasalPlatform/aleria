@@ -3,48 +3,71 @@ import postgres from "postgres";
 
 dotenv.config({ path: "../.env" });
 
-const connectionString = process.env.DATALAKE_DB_URL!;
+function getConnectionString() {
+  if (
+    process.env.DATALAKE_DB_HOST &&
+    process.env.DATALAKE_DB_PORT &&
+    process.env.DATALAKE_DB_NAME
+  ) {
+    return `postgresql://${process.env.DATALAKE_DB_USER}:${process.env.DATALAKE_DB_PASS}@${process.env.DATALAKE_DB_HOST}:${process.env.DATALAKE_DB_PORT}/${process.env.DATALAKE_DB_NAME}`;
+  }
 
-const client = postgres(connectionString, {
+  throw Error("no datalake envs");
+}
+
+export const sql = postgres(getConnectionString(), {
   prepare: false,
 });
 
-const command = async (query: string) => {
-  console.debug("querying postgres");
-  const result = await client.unsafe(`${query}`);
-  console.debug("querying postgres result", { result });
+export const createUser = async (userId: string) => {
+  const sanitizedUser = userId.replaceAll("-", "_");
+  sql`
+      DO
+      $$
+      BEGIN
+          IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = \'${sql.unsafe(sanitizedUser)}\') THEN
+              CREATE USER \"${sql.unsafe(sanitizedUser)}\" WITH PASSWORD \'${sql.unsafe(sanitizedUser)}\';
+          END IF;
+      END
+      $$;
+      `;
 };
 
-export const createUser = async (user: string, password: string) => {
-  const sanitizedUser = user.replaceAll("-", "_");
-  await command(`CREATE USER "${sanitizedUser}" WITH PASSWORD '${password}';`);
+export const grantAccess = async (userId: string, schema: string) => {
+  const dbUser = userId.replaceAll("-", "_");
+  const schemaName = schema.toLowerCase();
+
+  // grant usage on schema
+  await sql`GRANT USAGE ON SCHEMA \"${sql.unsafe(schemaName)}\" TO \"${sql.unsafe(dbUser)}\";`;
+
+  // grant all privileges on schema
+  await sql`GRANT ALL PRIVILEGES ON SCHEMA \"${sql.unsafe(schemaName)}\" TO \"${sql.unsafe(dbUser)}\";`;
+
+  await sql`GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA \"${sql.unsafe(schemaName)}\" TO \"${sql.unsafe(dbUser)}\";`;
 };
 
-export const createDatabase = async (database: string, owner: string) => {
-  await command(
-    `CREATE DATABASE "${database}" WITH OWNER "${owner}" ENCODING 'UTF8';`,
-  );
+export const revokeAccess = async (userId: string, schema: string) => {
+  const dbUser = userId.replaceAll("-", "_");
+  const schemaName = schema.toLowerCase();
+
+  // Revoke usage on schema
+  await sql`REVOKE USAGE ON SCHEMA \"${sql.unsafe(schemaName)}\" FROM \"${sql.unsafe(dbUser)}\";`;
+
+  // Revoke all privileges on schema
+  await sql`REVOKE ALL PRIVILEGES ON SCHEMA \"${sql.unsafe(schemaName)}\" FROM \"${sql.unsafe(dbUser)}\";`;
+
+  await sql`REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA \"${sql.unsafe(schemaName)}\" FROM \"${sql.unsafe(dbUser)}\";`;
 };
 
-export const grantAccess = async (database: string, user: string) => {
-  // Grant all privileges on the database
-  await command(`GRANT ALL PRIVILEGES ON DATABASE "${database}" TO "${user}";`);
+export const createSchema = async (name: string) => {
+  await sql`CREATE SCHEMA IF NOT EXISTS ${sql.unsafe(name)}`;
+};
 
-  // Grant all privileges on the public schema
-  await command(`GRANT ALL PRIVILEGES ON SCHEMA public TO "${user}";`);
-
-  // Grant usage on the public schema
-  await command(`GRANT USAGE ON SCHEMA public TO "${user}";`);
-
-  // Grant all privileges on all tables in the public schema
-  await command(
-    `GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO "${user}";`,
-  );
-
-  // Grant all privileges on all sequences in the public schema
-  await command(
-    `GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO "${user}";`,
-  );
+export const createTable = async (
+  sanitizedTableName: string,
+  formattedColumns: string,
+) => {
+  await sql`CREATE TABLE IF NOT EXISTS ${sql.unsafe(sanitizedTableName)} (${sql.unsafe(formattedColumns)})`;
 };
 
 export function getPublicConnectionString(
@@ -52,5 +75,7 @@ export function getPublicConnectionString(
   password: string,
   database: string,
 ) {
-  return `postgresql://${user}:${password}@piana.aleria.com:6942/${database}`;
+  return `postgresql://${user}:${password}@${process.env.DATALAKE_DB_HOST}:${process.env.DATALAKE_DB_PORT}/${database}`;
 }
+
+export default sql;

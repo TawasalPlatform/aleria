@@ -24,8 +24,6 @@ export const createMessagesEmbeddings = client.defineJob({
       .array(),
   }),
   run: async (payload, io) => {
-    await io.logger.debug("payload", payload);
-
     const contents = payload.map((i) => i.content);
 
     const embedding = await io.runTask(

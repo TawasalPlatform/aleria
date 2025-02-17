@@ -54,7 +54,6 @@ export const generateReflection = client.defineJob({
     }),
   }),
   run: async (payload, io) => {
-    await io.logger.debug("payload", payload);
     const system = getSystemPrompt();
 
     const { messages: previousMessages, userId } = payload;

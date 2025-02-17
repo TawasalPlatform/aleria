@@ -38,6 +38,7 @@ module.exports = {
         },
         muted: {
           DEFAULT: "hsl(var(--muted))",
+          aleria: "hsl(var(--muted-aleria))",
           foreground: "hsl(var(--muted-foreground))",
         },
         accent: {

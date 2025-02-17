@@ -3,6 +3,7 @@ import {
   getFeed,
   getUserById,
   getUserSettings,
+  getUserSubscription,
   updateMessagesLimit,
   upsertMessage,
   type ChatKind,
@@ -31,7 +32,6 @@ type Request = {
   user: User;
   socket?: SocketClient; // deprecated
   attachments?: string[];
-  subscription?: string;
   retries?: number;
 };
 
@@ -69,7 +69,6 @@ export async function sendMessage(request: Request) {
     model = "aleria",
     chatKind,
     user,
-    subscription,
     attachments,
     retries,
   } = request;
@@ -77,6 +76,7 @@ export async function sendMessage(request: Request) {
   const ulogger = wsLogger(user) as Logger;
   const incomingMessageId = request.id || nanoid();
   const settings = await getUserSettings(user.id);
+  const subscription = await getUserSubscription(user.id);
 
   const emit = (eventName: keyof ServerToClientEvents, payload?: any) => {
     if (!chatId && !teamId) {

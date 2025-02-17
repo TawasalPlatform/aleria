@@ -12,8 +12,6 @@ export const saveChunkedAudio = client.defineJob({
     }),
   }),
   run: async (payload, io) => {
-    await io.logger.debug("payload", { payload });
-
     const result = await io.runTask("", async () => {
       return "pong";
     });

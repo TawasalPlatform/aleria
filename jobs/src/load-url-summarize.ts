@@ -29,8 +29,6 @@ export const summarizeLoadUrl = client.defineJob({
     }),
   }),
   run: async (payload, io) => {
-    await io.logger.debug("payload", payload);
-
     const { messageId } = payload;
 
     const message = await db.query.messages.findFirst({

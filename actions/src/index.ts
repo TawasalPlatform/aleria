@@ -3,12 +3,7 @@ import { get_current_precise_time } from "@aleria/actions/src/calendar/get_curre
 import { new_calendar_event } from "@aleria/actions/src/calendar/new_calendar_event";
 import { update_calendar_event } from "@aleria/actions/src/calendar/update_calendar_event";
 import { change_voice_type } from "@aleria/actions/src/change_voice_type";
-import { copy_file } from "@aleria/actions/src/dataroom/copy_file";
-import { create_folder } from "@aleria/actions/src/dataroom/create_folder";
-import { delete_file } from "@aleria/actions/src/dataroom/delete_file";
 import { list_files } from "@aleria/actions/src/dataroom/list_files";
-import { move_file } from "@aleria/actions/src/dataroom/move_file";
-import { rename_file } from "@aleria/actions/src/dataroom/rename_file";
 import { generate_area_chart } from "@aleria/actions/src/generate_area_chart";
 import { generate_bar_chart } from "@aleria/actions/src/generate_bar_chart";
 import { generate_bubble_chart } from "@aleria/actions/src/generate_bubble_chart";
@@ -63,11 +58,6 @@ const actions = {
   change_voice_type,
   get_emails,
   send_email,
-  copy_file,
-  create_folder,
-  delete_file,
-  move_file,
-  rename_file,
   vision,
   create_workspace,
   retrieve_answer_from_dataset,
@@ -90,6 +80,7 @@ export const getActionsRules = () => {
 
   Your response is:`;
 };
+
 export async function getActionsSystemPrompt() {
   const rules = getActionsRules();
 

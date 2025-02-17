@@ -5,8 +5,8 @@ import {
   chats,
   db,
   docs,
-  getAllChatDocs,
   getAppDocIds,
+  getChatDocsWithChunks,
   getDocsByVectorWithoutMetadata,
 } from "@aleria/db";
 import { generateEmbedding } from "@aleria/web/lib/generate-embedding";
@@ -49,7 +49,7 @@ async function getDocIds(userId: string, chatId: string | undefined | null) {
       return documents.map(({ id }) => id);
     }
 
-    const docs = await getAllChatDocs(chatId);
+    const docs = await getChatDocsWithChunks(chatId);
     return docs.map(({ id: docId }) => docId);
   }
 

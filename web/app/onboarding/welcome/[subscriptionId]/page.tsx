@@ -23,8 +23,12 @@ export default async function EtisalatWelcome({
     <main className="m-auto flex h-screen flex-col justify-center px-5 text-center md:container md:max-w-lg">
       <h1 className="mb-4 text-3xl font-semibold">
         welcome to <span className="text-primary">aleria</span>
-        <br />
-        with subscription
+        {sub.source === "e&" && (
+          <>
+            <br />
+            with <span className="text-[#E00900]">e&</span> subscription
+          </>
+        )}
       </h1>
 
       <EtisalatAuthForm email={sub.email} subscription={sub} />

@@ -1,12 +1,12 @@
-import { serve } from "@hono/node-server";
-import { Hono } from "hono";
-
 import {
   type ClientToServerEvents,
   type InterServerEvents,
   type ServerToClientEvents,
   type SocketData,
 } from "@aleria/db";
+import { serve } from "@hono/node-server";
+import { Hono } from "hono";
+import { cors } from "hono/cors";
 
 import { wsLogger } from "@aleria/ws/src/logger";
 import { routes } from "@aleria/ws/src/routes";
@@ -30,6 +30,13 @@ export type SocketClient = Socket<
 >;
 
 const app = new Hono();
+app.use(
+  "*",
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  }),
+);
 
 // FIXME: use hono logger its much better
 const logger = wsLogger();

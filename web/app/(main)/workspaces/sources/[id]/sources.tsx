@@ -46,6 +46,18 @@ export function Sources({
     }
   });
 
+  useSocketOn("csv_uploaded", () => {
+    if (workspaceId) {
+      revalidateWsSources(workspaceId);
+    }
+  });
+
+  useSocketOn("csv_converted", () => {
+    if (workspaceId) {
+      revalidateWsSources(workspaceId);
+    }
+  });
+
   useSocketOn("dataroom_summarized", () => {
     if (workspaceId) {
       revalidateWsSources(workspaceId);
@@ -74,16 +86,13 @@ export function Sources({
   };
 
   return (
-    <section className="flex grow flex-col md:flex-row md:gap-4">
+    <section className="flex grow flex-col md:flex-row md:gap-8">
       {!viewOnly && (
         <div className="md:basis-1/3">
           <div className="pb-1">
-            <header className="mb-4">
-              <h2 className="mb-1 text-xl font-medium">{t.sources}</h2>
-              <p className="text-muted-foreground/50 text-xs">
-                {t.addSourcesMessage}
-              </p>
-            </header>
+            <h2 className="mb-1 text-xl font-medium">
+              {t.sourcesFromDataroom}
+            </h2>
 
             {!isStorageExceeded && (
               <Upload
@@ -109,7 +118,7 @@ export function Sources({
             )}
           </div>
 
-          <div className="overflow-y-auto pb-32">
+          <div className="-ml-6 overflow-y-auto pb-32">
             {transformToHierarchy(
               filteredDocs().map((doc) => ({
                 ...doc,
@@ -136,15 +145,10 @@ export function Sources({
           className="hover-none:hidden flex h-full flex-col pb-32"
           ref={drop as unknown as LegacyRef<HTMLDivElement>}
         >
-          <header className="mb-4">
-            <h2 className="mb-1 text-xl font-medium">
-              {viewOnly ? t.sources : t.selected}
-            </h2>
-            {!viewOnly && (
-              <p className="text-muted-foreground/50 text-xs">{t.selected}</p>
-            )}
-          </header>
-          <Dropzone className="grow" canDrop={canDrop && !viewOnly}>
+          <h2 className="mb-1 text-xl font-medium">
+            {viewOnly ? t.sources : t.selectedToUseInThisWorkspace}
+          </h2>
+          <Dropzone className="-ml-6 grow" canDrop={canDrop && !viewOnly}>
             {activeDocs?.length > 0
               ? transformToHierarchy(
                   activeDocs.map((doc) => ({

@@ -31,7 +31,6 @@ import {
   StarOff,
   X,
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useRef, useState } from "react";
 import { useDrag, useDrop } from "react-dnd";
@@ -93,7 +92,7 @@ export function Templates({
           <div className="flex flex-col gap-2 overflow-y-auto pb-10 pt-2 md:pt-0">
             {pinnedTemplates.length > 0 && (
               <>
-                <p className="text-muted-foreground mb-1 flex items-center gap-1 align-middle font-semibold text-yellow-500 md:flex md:px-0">
+                <p className="text-muted-foreground flex items-center gap-1 align-middle font-semibold text-yellow-500 md:flex md:px-0">
                   <Star size={18} /> {t.pinned}
                 </p>
                 <div className="mb-6 flex-col gap-px px-4 md:flex md:px-2">
@@ -106,7 +105,7 @@ export function Templates({
 
             {Object.entries(groupedTemplates).map(([date, templates]) => (
               <Fragment key={date}>
-                <p className="text-muted-foreground mb-1 px-4 font-semibold md:flex md:px-0">
+                <p className="text-muted-foreground px-4 font-semibold md:flex md:px-0">
                   {date}
                 </p>
                 <div className="mb-6 flex-col gap-px px-4 md:flex md:px-2">
@@ -142,28 +141,13 @@ function TemplateItem({ template }: { template: WorkspaceStrategy }) {
           hasSteps ? "hover:bg-muted/50" : "cursor-not-allowed opacity-50",
         )}
       >
-        <div className="flex-1">
-          {hasSteps ? (
-            <Link
-              href={`/workspaces/create?templateId=${template.id}`}
-              className="hover:text-primary block w-full"
-            >
-              <div className="block grow py-1.5">
-                <span className="text-sm">{template.name}</span>
-              </div>
-            </Link>
-          ) : (
-            <div className="block w-full py-1.5">
-              <span className="text-sm">{template.name}</span>
-            </div>
-          )}
-        </div>
+        <p className="block w-full py-1.5 text-xl">{template.name}</p>
 
         <div className="text-muted-foreground/50 flex items-center align-middle group-hover:visible md:invisible">
           <Button
-            variant="ghost"
+            variant="ghost-primary"
             size="sm"
-            className="opacity-0 hover:bg-transparent group-hover:opacity-100"
+            className="opacity-0 group-hover:opacity-100"
             onClick={() =>
               hasSteps &&
               router.push(`/workspaces/create?templateId=${template.id}`)
@@ -342,7 +326,7 @@ export function StepCollapsible({
         <CollapsibleTrigger ref={ref} asChild>
           <div
             className={cn(
-              "hover:bg-muted/50 group -mx-2 flex h-9 justify-between rounded-md px-2 text-sm",
+              "hover:bg-muted/50 group -mx-2 flex h-9 justify-between rounded-md px-2",
               isEditing && "bg-muted/50",
             )}
           >

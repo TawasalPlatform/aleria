@@ -73,8 +73,6 @@ export const transcriptAudio = client.defineJob({
     }),
   }),
   run: async (payload, io) => {
-    await io.logger.debug("payload", payload);
-
     const { chatId, userId } = payload;
 
     const event = await getCalendarEvent(chatId);

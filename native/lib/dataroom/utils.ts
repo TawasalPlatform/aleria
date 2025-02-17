@@ -1,22 +1,11 @@
 import { StrippedDoc } from "@aleria/db";
-import path from "path";
+// import { uploadableExts } from "@aleria/db/lib";
+// import path from "path";
 
 export interface DocNode {
   doc: StrippedDoc;
   children?: DocNode[];
 }
-
-export const allowedFiles = [
-  ".pptx",
-  ".pdf",
-  ".docx",
-  ".doc",
-  ".txt",
-  ".html",
-  ".json",
-  ".msg",
-  ".zip",
-];
 
 export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {
   const roots: DocNode[] = [];
@@ -119,15 +108,15 @@ export function getFileNameWithPrefix(fileName: string, prefix?: string) {
   return fileName;
 }
 
-function filterOnlyAllowed({ filename }: { filename: string }) {
-  const ext = path.parse(filename).ext.toLowerCase();
+// function filterOnlyAllowed({ filename }: { filename: string }) {
+//   const ext = path.parse(filename).ext.toLowerCase();
 
-  return allowedFiles.includes(ext);
-}
+//   return uploadableExts.includes(ext);
+// }
 
-function filterSystemFiles({ filename }: { filename: string }) {
-  return !filename.includes("__MACOSX") && !filename.includes(".DS_Store");
-}
+// function filterSystemFiles({ filename }: { filename: string }) {
+//   return !filename.includes("__MACOSX") && !filename.includes(".DS_Store");
+// }
 
 // export async function unzip(file: File, prefix?: string): Promise<Entry[]> {
 //   const reader = new ZipReader(new BlobReader(file));

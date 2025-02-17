@@ -71,11 +71,11 @@ const TableHead = React.forwardRef<
   TablePrimitive.HeadRef,
   TablePrimitive.HeadProps
 >(({ className, ...props }, ref) => (
-  <TextClassContext.Provider value="text-muted-foreground">
+  <TextClassContext.Provider value="text-green-500">
     <TablePrimitive.Head
       ref={ref}
       className={cn(
-        "h-12 justify-center px-4 text-left font-medium [&:has([role=checkbox])]:pr-0",
+        "bg-muted h-12 justify-center px-4 text-left font-medium [&:has([role=checkbox])]:pr-0",
         className,
       )}
       {...props}
@@ -88,11 +88,16 @@ const TableCell = React.forwardRef<
   TablePrimitive.CellRef,
   TablePrimitive.CellProps
 >(({ className, ...props }, ref) => (
-  <TablePrimitive.Cell
-    ref={ref}
-    className={cn("p-4 align-middle [&:has([role=checkbox])]:pr-0", className)}
-    {...props}
-  />
+  <TextClassContext.Provider value="text-green-500">
+    <TablePrimitive.Cell
+      ref={ref}
+      className={cn(
+        "text-foreground p-4 align-middle [&:has([role=checkbox])]:pr-0",
+        className,
+      )}
+      {...props}
+    />
+  </TextClassContext.Provider>
 ));
 TableCell.displayName = "TableCell";
 

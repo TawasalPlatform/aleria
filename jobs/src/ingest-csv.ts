@@ -1,0 +1,88 @@
+import { db, docs, nanoid } from "@aleria/db";
+import { sendEvent } from "@aleria/db/send-ws-event";
+import { client } from "@aleria/jobs/src/trigger";
+import { invokeTrigger } from "@trigger.dev/sdk";
+import { count, eq } from "drizzle-orm";
+import path from "path";
+import z from "zod";
+import { sendPushToUser } from "./push";
+
+async function getBasePathByChatId(chatId: string | undefined | null) {
+  if (chatId) {
+    const doc = await db.query.docs.findFirst({
+      where: eq(docs.id, chatId),
+    });
+
+    if (doc) {
+      if (doc.kind === "folder") return doc.filePath + "/";
+
+      return path.dirname(doc.filePath) + "/";
+    }
+
+    return "";
+  }
+
+  return "";
+}
+
+export const ingestCsv = client.defineJob({
+  id: "ingest-csv-file",
+  name: "ingest csv",
+  version: "1.0.1",
+  trigger: invokeTrigger({
+    schema: z.object({
+      userId: z.string(),
+      chatId: z.string().nullish(),
+      filePath: z.string(),
+      name: z.string(),
+    }),
+  }),
+  run: async (payload, io) => {
+    const { userId, name, chatId, filePath } = payload;
+
+    const basePath = await io.runTask(
+      "get basePath by chatId " + chatId,
+      async () => await getBasePathByChatId(chatId),
+    );
+
+    const [{ id: docId }] = await io.runTask("insert into docs", async () => {
+      let path = basePath + name;
+
+      const [{ docCount }] = await db
+        .select({ docCount: count() })
+        .from(docs)
+        .where(eq(docs.filePath, path));
+
+      if (docCount > 0) {
+        path += nanoid(6);
+      }
+
+      const res = await db
+        .insert(docs)
+        .values({
+          id: nanoid(),
+          name,
+          filePath: path,
+          link: filePath,
+          kind: "csv" as const,
+          userId,
+        })
+        .returning();
+
+      return res;
+    });
+
+    await io.runTask(`send event`, async () => {
+      await sendEvent({
+        event: "csv_uploaded",
+        userId,
+        payload: { userId, fileName: name, docId, chatId },
+      });
+    });
+
+    await sendPushToUser.invokeAndWaitForCompletion("send push", {
+      userId,
+      message: `file ${name} has been uploaded. transform to table?`,
+    });
+  },
+});

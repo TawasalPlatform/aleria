@@ -23,8 +23,6 @@ export const createChatName = client.defineJob({
     }),
   }),
   run: async (payload, io) => {
-    await io.logger.debug("payload", payload);
-
     const { messageId, userId, chatId } = payload;
     const user = await getUserById(userId);
     const message = await getMessageById(messageId);

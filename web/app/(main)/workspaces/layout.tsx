@@ -1,5 +1,5 @@
 import { getMe } from "@/app/actions";
-import { LiteWorkspaceBanner } from "@/components/banners/workspace-lite";
+import { LiteWorkspaceBanner } from "@/components/banners/try-workspaces";
 import { getUserSubscription } from "@aleria/db";
 import { PropsWithChildren } from "react";
 

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { cn, determineRows } from "@/lib/utils";
-import { ChatRoles, ExtendedMessage } from "@aleria/db";
+import { ChatKind, ChatRoles, ExtendedMessage } from "@aleria/db";
 import {
   Check,
   CheckCircle2,
@@ -45,10 +45,12 @@ export function UserMessage({
   timestamp,
   rights,
   forwardedFromChatId,
+  kind,
 }: ExtendedMessage & {
   isCollab?: boolean;
   setMessages: Dispatch<SetStateAction<ExtendedMessage[]>>;
   rights: ChatRoles;
+  kind?: ChatKind | null;
 }) {
   const { socket } = useSocket();
   const { model } = useModel();
@@ -102,6 +104,7 @@ export function UserMessage({
           chatId,
           content: editedContent,
           messageId: id,
+          chatKind: kind,
           model,
         };
 
@@ -251,12 +254,12 @@ export function UserMessage({
       </div>
 
       {editing && (
-        <div className="flex gap-2 ps-2">
+        <div className="flex gap-2 ps-2 pt-2">
           <Button
             onClick={handleSaveEdit}
             size="icon"
             variant="ghost"
-            className="hover:text-primary w-4 hover:bg-transparent group-hover:visible"
+            className="hover:text-primary h-4 w-4 hover:bg-transparent group-hover:visible"
           >
             <Check size={16} />
           </Button>
@@ -264,7 +267,7 @@ export function UserMessage({
             onClick={() => setEditing(false)}
             size="icon"
             variant="ghost"
-            className="hover:text-primary w-4 hover:bg-transparent group-hover:visible"
+            className="hover:text-primary h-4 w-4 hover:bg-transparent group-hover:visible"
           >
             <X size={16} />
           </Button>

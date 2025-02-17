@@ -7,6 +7,6 @@ export async function send(formData: FormData) {
 
   await api().messages[":chatId?"].$post({
     param: { chatId: undefined },
-    json: { content, kind: "notes", model: "aleria" },
+    json: { content, model: "aleria" },
   });
 }

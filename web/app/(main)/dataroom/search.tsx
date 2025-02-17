@@ -27,7 +27,7 @@ export default function Search({
 
   return (
     <div className={cn(inputClassName, "items-center", inputProps.className)}>
-      <SearchIcon size={16} className="text-muted-foreground" />
+      <SearchIcon size={18} className="text-muted-foreground" />
       <Input
         onChange={(e) => {
           debouncedHandleSearch(e.target.value);

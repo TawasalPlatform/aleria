@@ -10,10 +10,12 @@ export function Init({
   docList,
   user,
   basePath,
+  chatId,
 }: {
   docList: StrippedDoc[];
   user: UserWithRoles;
   basePath?: string;
+  chatId: string;
 }) {
   const t = useTranslations();
   const { settings, storageLimit } = useSettings();
@@ -29,7 +31,7 @@ export function Init({
           </h2>
           <div className="flex justify-center">
             {!isStorageExceeded && (
-              <Upload userId={user.id} basePath={basePath}>
+              <Upload userId={user.id} basePath={basePath} chatId={chatId}>
                 {t.uploadFiles}
               </Upload>
             )}

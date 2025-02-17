@@ -34,7 +34,7 @@ export async function getChatMessages(chatId?: string | null) {
         eq(messages.archived, false),
       ),
       orderBy: asc(messages.timestamp),
-      with: { user: true },
+      with: { user: { columns: { id: true, email: true, name: true } } },
     });
   } else {
     return [];

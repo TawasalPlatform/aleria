@@ -30,7 +30,7 @@ export const insert = async (
       format: "JSON",
     });
   } catch (e) {
-    console.error("[logger] Cannot insert log", log, e);
+    // console.error("[logger] Cannot insert log", log, e);
   }
 
   return { success: true };

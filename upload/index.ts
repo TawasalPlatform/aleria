@@ -1,10 +1,12 @@
 import { nanoid } from "@aleria/db";
+import { ingestCsv } from "@aleria/jobs/src/ingest-csv";
 import { ingestFile } from "@aleria/jobs/src/ingest-file";
 import { uploadObjectFile, uploadObjectStream } from "@aleria/upload/src/minio";
 import { createLogger } from "@aleria/ws/logger";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import path from "path";
 import workerpool from "workerpool";
 import audio from "./audio";
 
@@ -43,7 +45,7 @@ app.post("/", async (c) => {
   const chatId = formData.get("chatId") as string;
   const title = formData.get("title") as string;
 
-  console.log(userId, basePath, chatId, files, title);
+  console.log({ userId, basePath, chatId, files, title });
 
   function getFileName(file: File, title?: string) {
     if (title) return title;
@@ -56,8 +58,8 @@ app.post("/", async (c) => {
         const splittedName = file.name.split("/");
         const name = title ? title : splittedName.slice(-1)[0];
 
-        const fileName = getFileName(file, title);
-        const path = basePath
+        const fileName = `${nanoid(12)}-${getFileName(file, title)}`;
+        const filePath = basePath
           ? `${basePath}/${fileName}`
           : `${userId}/${fileName}`;
 
@@ -65,18 +67,31 @@ app.post("/", async (c) => {
           {
             bucket: "docs",
             file,
-            filePath: path,
+            filePath,
           },
         ]);
         logger.debug("pool", pool.stats());
 
-        const entry = { path, etag, versionId, name, kind: "file" };
+        const entry = { path: filePath, etag, versionId, name, kind: "file" };
+        const ext = path.parse(filePath).ext.toLowerCase();
 
         logger.info("file ready to ingest via minio", {
           userId,
           file,
           entry,
         });
+
+        if (ext === ".csv") {
+          await ingestCsv.invoke({
+            userId,
+            filePath,
+            chatId,
+
+            name: file.name,
+          });
+
+          return true;
+        }
 
         await ingestFile.invoke({
           userId,

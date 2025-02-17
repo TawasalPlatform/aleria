@@ -1,7 +1,6 @@
 "use client";
 
 import { createNewFolder } from "@/app/(main)/dataroom/actions";
-import { AddLink } from "@/app/(main)/dataroom/add-link";
 import Search from "@/app/(main)/dataroom/search";
 import { SourceItem } from "@/app/(main)/dataroom/source-item";
 import { Upload } from "@/app/(main)/dataroom/upload";
@@ -22,10 +21,8 @@ import { useSocketOn } from "@/lib/socket/client";
 import { Chat, StrippedDoc, User } from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
 import { fromPairs, groupBy, sortBy } from "lodash";
-import { Database, FolderPlus, Star, UserPlus2 } from "lucide-react";
+import { FolderPlus, Star, UserPlus2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { Fragment } from "react";
-import { createDatabase } from "./actions";
 
 type Props = {
   docList: StrippedDoc[];
@@ -76,6 +73,14 @@ export function Sources({ docList, chat, user }: Props) {
   const triggerUrl = baseIp
     ? `http://${baseIp}:3030`
     : process.env.NEXT_PUBLIC_TRIGGER_API_URL!;
+
+  useSocketOn("csv_uploaded", () => {
+    revalidateDataroom();
+  });
+
+  useSocketOn("csv_converted", () => {
+    revalidateDataroom();
+  });
 
   useSocketOn("dataroom_uploaded", () => {
     revalidateDataroom();
@@ -167,19 +172,6 @@ export function Sources({ docList, chat, user }: Props) {
                 </Button>
               )}
 
-              {subscription !== "lite" && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="hover:bg-background hover:text-primary gap-2"
-                  onClick={() =>
-                    createDatabase(user.id, chatDoc?.filePath, chat?.id)
-                  }
-                >
-                  <Database size={18} /> create database
-                </Button>
-              )}
-
               <Button
                 variant="secondary"
                 size="sm"
@@ -212,8 +204,7 @@ export function Sources({ docList, chat, user }: Props) {
           </header>
 
           <div className="bg-background top-0 z-10">
-            <div className="mb-2 flex flex-col gap-2">
-              <AddLink chatId={chat?.id} folder={chatDoc} />
+            <div className="-ml-4 mb-2 flex flex-col gap-2">
               {docList.length > 0 && <Search />}
             </div>
           </div>
@@ -224,7 +215,7 @@ export function Sources({ docList, chat, user }: Props) {
                 <p className="text-muted-foreground mb-1 flex items-center gap-1 align-middle font-semibold text-yellow-500 md:flex">
                   <Star size={18} /> {t.pinned}
                 </p>
-                <ul className="mb-6 flex-col gap-px md:flex">
+                <ul className="-ml-6 mb-6 flex-col gap-px md:flex">
                   {pinned.map((node, index) => (
                     <SourceItem
                       key={index}
@@ -236,13 +227,14 @@ export function Sources({ docList, chat, user }: Props) {
                 </ul>
               </>
             )}
+
             {Object.entries(groupedFolders).map(([date, docs]) => {
               return (
-                <Fragment key={date}>
-                  <p className="text-muted-foreground mb-1 font-semibold md:flex">
+                <div className="-ml-4" key={date}>
+                  <p className="text-muted-foreground mb-1 px-4 font-semibold md:flex">
                     {date}
                   </p>
-                  <ul className="mb-6 flex-col gap-px md:flex">
+                  <ul className="-ml-2 mb-6 flex-col gap-px md:flex">
                     <div className="flex flex-col gap-px">
                       {docs.map((node, index) => (
                         <SourceItem
@@ -254,7 +246,7 @@ export function Sources({ docList, chat, user }: Props) {
                       ))}
                     </div>
                   </ul>
-                </Fragment>
+                </div>
               );
             })}
           </div>

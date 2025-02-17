@@ -12,8 +12,6 @@ export const TeamsList = ({
   teams: ExtendedTeam[] | undefined;
   userId: string;
 }) => {
-  const ownedTeams = teams?.filter(({ ownerId }) => ownerId === userId);
-  const joinedTeams = teams?.filter(({ ownerId }) => ownerId !== userId);
   const t = useTranslations();
 
   return (
@@ -21,28 +19,14 @@ export const TeamsList = ({
       <HeaderTitle
         paths={[
           {
-            title: t.joinedTeams,
+            title: t.yourTeams,
           },
         ]}
+        className="mb-2"
       />
-      <div className="grid gap-6 md:grid-cols-3">
-        {joinedTeams?.length === 0 && (
-          <p className="text-muted-foreground">{t.noJoinedTeams}</p>
-        )}
-        {joinedTeams?.map((team) => {
-          return <TeamCard key={team.id} userId={userId} team={team} />;
-        })}
-      </div>
 
-      <HeaderTitle
-        paths={[
-          {
-            title: t["owned teams"],
-          },
-        ]}
-      />
       <div className="grid gap-6 md:grid-cols-3">
-        {ownedTeams?.map((team) => {
+        {teams?.map((team) => {
           return <TeamCard key={team.id} team={team} userId={userId} />;
         })}
       </div>

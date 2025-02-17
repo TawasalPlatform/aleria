@@ -26,7 +26,7 @@ type BaseRequest = {
   userId: string;
   model: Model;
   voiceLang?: string | null;
-  subscription?: string;
+  subscription?: string | null;
 };
 
 type Subscription = "lite" | "pro";

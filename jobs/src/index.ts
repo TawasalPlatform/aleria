@@ -7,6 +7,7 @@ import load_url from "@aleria/jobs/src/routes/load-url";
 import rename_chat from "@aleria/jobs/src/routes/rename-chat";
 import { summarize } from "@aleria/jobs/src/routes/summarize";
 import transcript from "@aleria/jobs/src/routes/transcript";
+import transform_csv from "@aleria/jobs/src/routes/transform-csv";
 import { client } from "@aleria/jobs/src/trigger";
 import { createLogger } from "@aleria/ws/logger";
 import { serve } from "@hono/node-server";
@@ -53,6 +54,7 @@ app.route("/images", images);
 app.route("/summarize-url", load_url);
 app.route("/email", email);
 app.route("/rename-chat", rename_chat);
+app.route("/transform-csv", transform_csv);
 
 serve(
   {

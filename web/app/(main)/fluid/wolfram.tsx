@@ -23,7 +23,7 @@ export const wolfram = ({
   const resultTitle = `used WolframAlpha for "${params?.query}"`;
 
   return (
-    <div className="flex max-w-[655px] flex-col gap-2 px-3">
+    <div className="flex max-w-[655px] flex-col gap-2">
       <LoaderOrTitle
         isLoading={isLoading}
         loadingTitle={loadingTitle}

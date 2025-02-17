@@ -35,33 +35,35 @@ export const sql_query = ({
   }, []);
 
   if (error) {
-    const title = error.includes("overbroadly")
-      ? "SQL query too broad, narrow request"
-      : error;
+    const title =
+      error.includes("overbroadly") && "SQL query too broad, narrow request";
 
     return (
       <View>
         <View
           className={cn(
-            "flex-row items-center text-lg font-semibold",
+            "flex-row items-center",
             error.includes("overbroadly") && "text-orange-500",
           )}
         >
-          <ChevronForward size={20} className="text-foreground mr-1" />
-          <Text>{title}</Text>
+          <ChevronForward size={20} className="mr-1 text-red-500" />
+          <Text className="text-2xl font-semibold text-red-500">
+            {title || "error in query, let's fix"}
+          </Text>
         </View>
-        <View className="text-muted-foreground/50 pl-6 text-xs">
-          <Text>{params.query}</Text>
+        <View className="pl-7 pr-4">
+          <Text className="text-muted-foreground text-xs">{params.query}</Text>
         </View>
       </View>
     );
   }
 
   const isLoading = !result;
-  const loadingTitle = `Retrieving from database..`;
-  const resultTitle = `Retrieved from database by SQL query`;
+  const loadingTitle = `retrieving from tables..`;
+  const resultTitle = `retrieved from tables`;
 
-  if (result) {
+  // fixme: show this block any time but table when have result
+  if (result && result.length > 0) {
     const columnDefs = Object.keys(result[0]).map((key, index) => {
       return {
         accessorKey: key,

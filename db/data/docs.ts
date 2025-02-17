@@ -1,4 +1,14 @@
-import { and, count, desc, eq, inArray, like, ne, or } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  getTableColumns,
+  inArray,
+  like,
+  ne,
+  or,
+} from "drizzle-orm";
 import { sql } from "drizzle-orm/sql/sql";
 import { flatten } from "lodash";
 import { nanoid } from "nanoid";
@@ -20,23 +30,10 @@ export async function getChatDocs(
   chatId: string | undefined | null,
 ): Promise<StrippedDoc[]> {
   if (chatId) {
+    const { embedding, rawData, archived, ...columns } = getTableColumns(docs);
+
     return await db
-      .select({
-        id: docs.id,
-        name: docs.name,
-        kind: docs.kind,
-        etag: docs.etag,
-        versionId: docs.versionId,
-        runId: docs.runId,
-        userId: docs.userId,
-        size: docs.size,
-        parentDocId: docs.parentDocId,
-        summary: docs.summary,
-        filePath: docs.filePath,
-        createdAt: docs.createdAt,
-        updatedAt: docs.updatedAt,
-        link: docs.link,
-      })
+      .select(columns)
       .from(docsToChats)
       .innerJoin(docs, eq(docsToChats.docId, docs.id))
       .where(and(eq(docsToChats.chatId, chatId), eq(docs.archived, false)))
@@ -46,27 +43,14 @@ export async function getChatDocs(
   }
 }
 
-export async function getAllChatDocs(
+export async function getChatDocsWithChunks(
   chatId: string | undefined | null,
 ): Promise<StrippedDoc[]> {
   if (chatId) {
+    const { embedding, rawData, archived, ...columns } = getTableColumns(docs);
+
     return await db
-      .select({
-        id: docs.id,
-        name: docs.name,
-        kind: docs.kind,
-        etag: docs.etag,
-        versionId: docs.versionId,
-        runId: docs.runId,
-        size: docs.size,
-        userId: docs.userId,
-        parentDocId: docs.parentDocId,
-        summary: docs.summary,
-        filePath: docs.filePath,
-        createdAt: docs.createdAt,
-        updatedAt: docs.updatedAt,
-        link: docs.link,
-      })
+      .select(columns)
       .from(docsToChats)
       .innerJoin(
         docs,
@@ -86,22 +70,11 @@ export async function getUserDocs(
   userId: string | undefined,
 ): Promise<StrippedDoc[]> {
   if (userId) {
+    const { embedding, rawData, archived, ...columns } = getTableColumns(docs);
+
     const userDocs = await db
       .select({
-        id: docs.id,
-        createdAt: docs.createdAt,
-        updatedAt: docs.updatedAt,
-        name: docs.name,
-        kind: docs.kind,
-        etag: docs.etag,
-        versionId: docs.versionId,
-        runId: docs.runId,
-        size: docs.size,
-        summary: docs.summary,
-        filePath: docs.filePath,
-        link: docs.link,
-        userId: docs.userId,
-        parentDocId: docs.parentDocId,
+        ...columns,
         isPinned: chats.isPinned,
       })
       .from(docs)
@@ -781,4 +754,11 @@ export async function updateUserStorage(
       })
       .where(eq(userSettings.userId, userId));
   }
+}
+
+export async function getDatabaseTables(databaseId: string) {
+  return await db
+    .select()
+    .from(docs)
+    .where(and(eq(docs.parentDocId, databaseId), eq(docs.kind, "sqltable")));
 }

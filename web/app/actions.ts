@@ -9,13 +9,17 @@ import {
   chats,
   ChatUser,
   db,
+  documentsExts,
   getWorkspaces,
+  imagesExts,
   Model,
+  tablesExts,
   UserSettings,
   userSettings,
   usersToChats,
   UserWithRoles,
 } from "@aleria/db";
+import path from "path";
 
 import { nanoid } from "nanoid";
 
@@ -42,32 +46,57 @@ export async function getMe(): Promise<UserWithRoles> {
   redirect("/auth/sign-in");
 }
 
+const uploadBaseUrl = process.env.NEXT_PUBLIC_UPLOAD_URL;
+
 export async function attachFiles(formData: FormData): Promise<string[]> {
   const user = await getMe();
   const files = formData.getAll("files") as File[];
+  const chatId = formData.get("chatId");
+
+  const attachments: string[] = [];
 
   try {
-    const attachments: string[] = [];
-
     await Promise.all(
       files.map(async (file) => {
-        const filePath = `${nanoid(32)}-${file.name}`;
+        const ext = path.extname(file.name);
 
-        await uploadObjectStream({
-          bucket: "images",
-          file,
-          filePath,
-        });
+        if (imagesExts.includes(ext)) {
+          const filePath = `${nanoid(32)}-${file.name}`;
 
-        attachments.push(
-          `${process.env.NEXT_PUBLIC_JOBS_API_URL}/images/${encodeURIComponent(filePath)}`,
-        );
+          await uploadObjectStream({
+            bucket: "images",
+            file: file,
+            filePath,
+          });
+
+          attachments.push(
+            `${process.env.NEXT_PUBLIC_JOBS_API_URL}/images/${encodeURIComponent(filePath)}`,
+          );
+        }
+
+        if (tablesExts.includes(ext) || documentsExts.includes(ext)) {
+          const body = new FormData();
+
+          body.append("files", file);
+          body.append("userId", user.id);
+          if (chatId) body.append("chatId", chatId!);
+
+          const response = await fetch(uploadBaseUrl!, {
+            method: "POST",
+            body: body,
+            headers: {
+              Accept: "application/json",
+            },
+          });
+
+          await response.json();
+        }
       }),
     );
 
     return attachments;
   } catch (error) {
-    console.error("Error: attaching files", { userId: user.id, error });
+    console.error("error attaching files", { userId: user.id, error });
   }
 
   return [];

@@ -93,3 +93,52 @@ export function bytesToMb(bytes: number | undefined) {
     return Math.ceil(Number((bytes / (1024 * 1024)).toFixed(2)));
   }
 }
+
+export function validateData(
+  rows: any[],
+  schema: { [key: string]: string },
+): string | null {
+  function isValidDate(value: string): boolean {
+    const datePattern =
+      /(\b[A-Za-z]+) (\d{1,2}), (\d{4}), (\d{1,2}:\d{2} [AP]M\b)/;
+    return datePattern.test(value);
+  }
+
+  function isValidNumeric(value: any): boolean {
+    return !isNaN(Number(value)) && isFinite(Number(value));
+  }
+
+  function isValidBoolean(value: any): boolean {
+    return typeof value === "boolean";
+  }
+
+  function isValidText(value: any): boolean {
+    return typeof value === "string";
+  }
+
+  const typeCheckers: { [key: string]: (value: any) => boolean } = {
+    text: isValidText,
+    numeric: isValidNumeric,
+    date: isValidDate,
+    boolean: isValidBoolean,
+  };
+
+  for (let row_index = 0; row_index < rows.length; row_index++) {
+    const row = rows[row_index];
+    for (const columnName in schema) {
+      const columnType = schema[columnName];
+      const value = row[columnName];
+
+      if (value === null || value === undefined) {
+        continue; // Skip if value is null or undefined
+      }
+
+      const checker = typeCheckers[columnType];
+      if (!checker(value)) {
+        return `value ${value} of row ${row_index} in column ${columnName}, cannot be casted to type ${columnType}`;
+      }
+    }
+  }
+
+  return null; // Return null if no errors are found
+}

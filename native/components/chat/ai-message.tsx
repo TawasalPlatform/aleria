@@ -36,7 +36,7 @@ export function AiMessage({
   );
 
   return (
-    <View className="bg-ai-message flex max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3">
+    <View className="bg-muted/30 flex max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3">
       <Markdown rules={rules}>{content}</Markdown>
     </View>
   );

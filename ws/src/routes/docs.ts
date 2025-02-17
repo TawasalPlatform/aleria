@@ -11,10 +11,7 @@ import {
   setDocActive,
   setFolderActive,
 } from "@aleria/db";
-import {
-  onDataroomCreateDatabase,
-  onDataroomSyncDatabase,
-} from "@aleria/ws/src/dataroom/database";
+import { onDataroomSyncDatabase } from "@aleria/ws/src/dataroom/database";
 import { apiLogger } from "@aleria/ws/src/logger";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
@@ -85,29 +82,6 @@ export const docs = new Hono()
       const ingestedUrls = await ingestUrls(urls, user.id, path);
 
       return c.json({ status: "ok", ingestedUrls }, 200);
-    },
-  )
-
-  .post(
-    "/database",
-    zValidator(
-      "json",
-      z.object({
-        chatId: z.string().optional().nullable(),
-        path: z.string().optional(),
-      }),
-    ),
-    async (c) => {
-      const user = c.var.user;
-      const { chatId, path } = c.req.valid("json");
-
-      const createdDb = await onDataroomCreateDatabase({
-        chatId,
-        userId: user.id,
-        defaultPath: path,
-      });
-
-      return c.json({ status: "ok", createdDb }, 200);
     },
   )
 

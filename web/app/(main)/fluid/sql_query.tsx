@@ -1,10 +1,16 @@
 "use client";
 
+import sqlFormatter from "@sqltools/formatter";
 import { useMemo, useState } from "react";
 
-import { GridReadyEvent, StatusPanelDef } from "ag-grid-community";
+import {
+  AllCommunityModule,
+  GridReadyEvent,
+  ModuleRegistry,
+  provideGlobalGridOptions,
+  StatusPanelDef,
+} from "ag-grid-community";
 import { LicenseManager } from "ag-grid-enterprise";
-
 import { AgGridReact } from "ag-grid-react";
 
 import {
@@ -14,8 +20,14 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, InfoIcon, TableIcon } from "lucide-react";
 import { LoaderOrTitle } from "./loader-or-title";
+
+// Register all community features
+ModuleRegistry.registerModules([AllCommunityModule]);
+
+// Mark all grids as using legacy themes
+provideGlobalGridOptions({ theme: "legacy" });
 
 export const QueryStatusPanel = ({ query }: { query: string }) => {
   return (
@@ -98,11 +110,12 @@ export const sql_query = ({
       <div>
         <p
           className={cn(
-            "flex items-center text-lg font-semibold",
+            "flex items-center text-lg font-semibold text-red-700",
             error.includes("overbroadly") && "text-orange-500",
           )}
         >
-          <ChevronRight size={20} className="mr-1" /> {title}
+          <ChevronRight size={20} className="mr-1" />{" "}
+          {title || "error in query, let's fix"}
         </p>
         <p className="text-muted-foreground/50 pl-6 text-xs">{params.query}</p>
       </div>
@@ -110,8 +123,25 @@ export const sql_query = ({
   }
 
   const isLoading = !result;
-  const loadingTitle = `Retrieving from database..`;
-  const resultTitle = `Retrieved from database by SQL query`;
+  const loadingTitle = `retrieving from tables..`;
+  const resultTitle = (
+    <Tooltip>
+      retrieved from tables
+      <TooltipTrigger asChild>
+        <InfoIcon
+          size={20}
+          className="text-muted-foreground/50 hover:text-primary ml-1"
+        />
+      </TooltipTrigger>
+      <TooltipContent
+        className="max-w-[48rem] overflow-scroll font-mono text-lg"
+        align="start"
+        side="bottom"
+      >
+        {sqlFormatter.format(params.query)}
+      </TooltipContent>
+    </Tooltip>
+  );
 
   return (
     <div className="flex w-full flex-col gap-3">
@@ -120,8 +150,10 @@ export const sql_query = ({
           isLoading={isLoading}
           loadingTitle={loadingTitle}
           resultTitle={resultTitle}
+          resultIcon={TableIcon}
         />
       )}
+
       {isLoading && (
         <p className="text-muted-foreground/50 pl-6 text-xs">{query}</p>
       )}
@@ -177,7 +209,7 @@ export const sql_query = ({
       {result && !result[0] && !isLoading && (
         <div>
           <p className="flex items-center text-lg font-semibold text-red-700">
-            <ChevronRight size={20} className="mr-1" /> No data returned
+            <ChevronRight size={20} className="mr-1" /> no data returned
           </p>
           <p className="text-muted-foreground/50 pl-6 text-xs">{query}</p>
         </div>

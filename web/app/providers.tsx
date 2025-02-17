@@ -15,6 +15,8 @@ import { TriggerProvider } from "@trigger.dev/react";
 import { ReactNode } from "react";
 import { Toaster } from "sonner";
 
+import { TooltipProvider } from "@/components/ui/tooltip";
+
 export default function Providers({
   children,
   auth,
@@ -50,21 +52,23 @@ export default function Providers({
           apiUrl={triggerUrl}
         >
           <DirectionProvider dir={settings?.lang == "ar" ? "rtl" : "ltr"}>
-            <CustomDndProvider>
-              <SocketProvider session={auth?.session}>
-                <OrbProvider session={auth?.session}>
-                  <ModelProvider savedModel={settings?.model}>
-                    <UserSettingsProvider
-                      savedSettings={settings}
-                      subscription={subscription}
-                    >
-                      {children}
-                    </UserSettingsProvider>
-                  </ModelProvider>
-                </OrbProvider>
-              </SocketProvider>
-              <Toaster />
-            </CustomDndProvider>
+            <TooltipProvider>
+              <CustomDndProvider>
+                <SocketProvider session={auth?.session}>
+                  <OrbProvider session={auth?.session}>
+                    <ModelProvider savedModel={settings?.model}>
+                      <UserSettingsProvider
+                        savedSettings={settings}
+                        subscription={subscription}
+                      >
+                        {children}
+                      </UserSettingsProvider>
+                    </ModelProvider>
+                  </OrbProvider>
+                </SocketProvider>
+                <Toaster />
+              </CustomDndProvider>
+            </TooltipProvider>
           </DirectionProvider>
         </TriggerProvider>
       </ThemeProvider>

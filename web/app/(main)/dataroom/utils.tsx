@@ -1,18 +1,8 @@
 import { type StrippedDoc } from "@aleria/db";
+import { uploadableExts } from "@aleria/db/lib";
 import { BlobReader, BlobWriter, ZipReader, type Entry } from "@zip.js/zip.js";
 import flatten from "lodash/flatten";
 import path from "path";
-
-const parseableExtensions = [
-  ".pptx",
-  ".pdf",
-  ".docx",
-  ".doc",
-  ".txt",
-  ".html",
-  ".json",
-  ".msg",
-];
 
 export interface DocNode {
   doc: StrippedDoc;
@@ -21,8 +11,6 @@ export interface DocNode {
 
 export const buttonClassName =
   "line-clamp-1 group relative flex w-full cursor-pointer items-center gap-1.5 rounded-sm pl-1 py-1.5 text-left";
-
-export const allowedFiles = [...parseableExtensions, ".zip"];
 
 export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {
   const roots: DocNode[] = [];
@@ -95,7 +83,7 @@ export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {
 export function parseHierarchy(hierarchy: DocNode[]) {
   function parseNode(node: DocNode) {
     const { doc, children } = node;
-    let result = `- ${doc.kind} ${doc.name}`;
+    let result = `- ${doc.kind} \`${doc.name}\``;
 
     if (children && children.length > 0) {
       const childrenStrings = children.map(parseNode).join("\n");
@@ -128,7 +116,7 @@ export function getFileNameWithPrefix(fileName: string, prefix?: string) {
 function filterOnlyAllowed({ filename }: { filename: string }) {
   const ext = path.parse(filename).ext.toLowerCase();
 
-  return allowedFiles.includes(ext);
+  return uploadableExts.includes(ext);
 }
 
 function filterSystemFiles({ filename }: { filename: string }) {
@@ -223,3 +211,20 @@ export function formatStorage(storage: number) {
   if (storage < 0) return `0 MB`;
   return storage > 500 ? `${(storage / 1024).toFixed(2)} GB` : `${storage} MB`;
 }
+
+export const transformTablesToNodes = (
+  metadata: string | null,
+): DocNode[] | undefined => {
+  if (metadata) {
+    const dataArr = JSON.parse(metadata);
+
+    return dataArr?.map((column: any) => ({
+      doc: {
+        name: column?.column_name,
+        kind: "column",
+        summary: column?.data_type,
+      },
+      children: [],
+    }));
+  }
+};

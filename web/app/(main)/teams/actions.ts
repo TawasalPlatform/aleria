@@ -1,38 +1,19 @@
 "use server";
 
-import { createTeam, deleteMember, getUserTeams } from "@aleria/db";
+import { api } from "@/api-client";
 import { revalidatePath } from "next/cache";
 
-export async function revalidateTeams() {
-  await revalidatePath("/me/teams");
-}
-
-export async function getTeamsList(userId: string) {
-  try {
-    return await getUserTeams(userId);
-  } catch (err) {
-    console.log("error getting teams list: ", { err });
-  }
-}
-
-export async function createNewTeam(userId: string, name: string) {
-  try {
-    const team = await createTeam(userId, name);
-
-    await revalidateTeams();
-
-    return team;
-  } catch (err) {
-    console.log("error getting teams list: ", { err });
-  }
+export async function createNewTeam(name: string) {
+  const res = await api().teams.create.$post({
+    json: { name },
+  });
+  const data = await res.json();
+  return data.team;
 }
 
 export async function deleteFromTeam(teamId: string, userId: string) {
-  try {
-    await deleteMember(teamId, userId);
-
-    revalidateTeams();
-  } catch (err) {
-    console.log("error deleting team member: ", { err });
-  }
+  await api().teams.member.$delete({
+    json: { teamId, userId },
+  });
+  revalidatePath("/me/teams");
 }

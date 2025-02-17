@@ -55,8 +55,6 @@ export const summarizeAudioTranscript = client.defineJob({
     }),
   }),
   run: async (payload, io) => {
-    await io.logger.debug("payload", payload);
-
     const { transcript, userId, chatId, title, id } = payload;
     const user = await getUserById(userId);
 

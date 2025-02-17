@@ -22,6 +22,7 @@
   "dataroom": "غرفة البيانات",
 
   "collabTitle": "دعوت أشخاص جدد",
+  "skipForNow": "تخطي الآن",
 
   "workspaces": "مساحات العمل",
   "addNewWorkspace": "إضافة مساحة عمل جديدة",
@@ -165,6 +166,7 @@
   "chooseTeam": "اختر الفريق",
   "subscriptionInvalidOrUsed": "الاشتراك غير صالح أو مستخدم بالفعل",
   "for": "لـ",
+  "forTeam": "للفريق",
   "subscription": "الاشتراك",
   "successfullyActivated": "تم تفعيلها بنجاح للفريق",
   "inviteToTeam": "دعوة إلى الفريق",
@@ -174,6 +176,7 @@
   "password": "كلمة السر",
   "me": "أنا",
   "joinTeam": "انضم إلى الفريق",
+  "team": "الفريق",
   "left": "يسار",
   "uploadNew": "تحميل ملف جديد",
   "createDatabase": "إنشاء قاعدة بيانات",
@@ -185,7 +188,7 @@
   "copied": "منسوخة",
   "invite": "دعوة",
   "joinedTeams": "انضم إلى الفرق",
-  "owned teams": "الفرق المملوكة",
+  "yourTeams": "فرقك",
   "noJoinedTeams": "لم تنضم إلى أي فرق بعد",
   "newDatabase": "قاعدة بيانات جديدة",
   "uploadFiles": "تحميل الملفات",
@@ -196,5 +199,14 @@
   "automaticExecution": "التنفيذ التلقائي",
   "realtimeCollaboration": "التعاون في الوقت الفعلي",
   "strategiesManagement": "إدارة الاستراتيجيات",
-  "tablesHandling": "معالجة الجداول المتقدمة"
+  "tablesHandling": "معالجة الجداول المتقدمة",
+
+  "aleriaTables": "جدول أليريا",
+  "oneTouchParsing": "التحليل بلمسة واحدة",
+  "sqlQueries": "استعلامات sql",
+  "dataVisualization": "تصور البيانات",
+  "seamlessIntegration": "التكامل السلس",
+  "upgradeToPro": "ترقية إلى محترف",
+  "sourcesFromDataroom": "المصادر من الداتاروم",
+  "selectedToUseInThisWorkspace": "المصادر المختارة للاستخدام في هذا الفضاء العامل"
 }

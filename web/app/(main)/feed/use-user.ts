@@ -14,6 +14,14 @@ export function useUserEvents(feed: boolean | undefined) {
       revalidateFeed();
     });
 
+    useSocketOn("csv_uploaded", () => {
+      revalidateFeed();
+    });
+
+    useSocketOn("csv_converted", () => {
+      revalidateFeed();
+    });
+
     useSocketOn("dataroom_uploaded", async (payload) => {
       logger.log("uploaded file event with payload: ", { payload });
 

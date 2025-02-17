@@ -208,7 +208,7 @@ export const generate_scatter_chart = ({
         >
           <div className={cn(isLotOfData && "h-96")}>
             <AgGridReact
-              theme={gridTheme}
+              theme={gridTheme as any}
               rowData={data}
               domLayout={isLotOfData ? "normal" : "autoHeight"}
               columnDefs={columnDefs}

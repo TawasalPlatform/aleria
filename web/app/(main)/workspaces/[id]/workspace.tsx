@@ -11,7 +11,11 @@ import {
   UserWithRoles,
 } from "@aleria/db";
 
-import { deleteWorkspace, makeStrategy } from "@/app/(main)/workspaces/actions";
+import {
+  deleteWorkspace,
+  makeStrategy,
+  renameWorkspace,
+} from "@/app/(main)/workspaces/actions";
 import { handleCopyClick } from "@/app/(main)/workspaces/copy-link";
 import { Chat } from "@/components/chat";
 import { Alert } from "@/components/chat/alert";
@@ -27,12 +31,15 @@ import {
 import { useTranslations } from "@/i18n/provider";
 import { SelectProvider } from "@/lib/chat/select";
 import {
+  Check,
   GemIcon,
   LinkIcon,
   MoreVertical,
+  Pen,
   Trash2,
   UserPlus2,
 } from "lucide-react";
+import { useState } from "react";
 
 export function Workspace({
   workspace,
@@ -51,7 +58,23 @@ export function Workspace({
   workspaces?: WorkspaceType[];
   chatList?: ChatType[];
 }) {
+  const [isEditing, setIsEditing] = useState<boolean>(false);
   const t = useTranslations();
+
+  function updateName(formData: FormData) {
+    const name = formData.get("name") as string;
+
+    if (name) {
+      renameWorkspace(name, workspace.id);
+    }
+    setIsEditing(false);
+  }
+
+  const handleEdit = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsEditing(true);
+  };
+
   const basePath = [
     {
       href: "/workspaces",
@@ -63,9 +86,46 @@ export function Workspace({
 
   return (
     <main className="flex grow flex-col pt-12">
-      <header className="bg-background fixed left-0 right-0 top-10 z-10 border-b pb-2 align-middle">
-        <div className="flex w-full items-center justify-between px-4 md:container md:px-5">
-          <HeaderTitle paths={paths} />
+      <header className="bg-background fixed left-0 right-0 top-10 z-10 pb-2 align-middle">
+        <div className="flex w-full items-center justify-between px-4 md:container md:px-4">
+          <div className="flex w-full items-center gap-1.5">
+            {isEditing ? (
+              <form
+                className="flex w-full items-center justify-between gap-2"
+                action={updateName}
+              >
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  className="line-clamp-1 w-full rounded-md bg-transparent py-1 text-xl font-semibold focus:outline-0 md:text-2xl"
+                  defaultValue={workspace?.name}
+                  autoFocus
+                />
+                <div className="text-muted-foreground flex items-center align-middle">
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent"
+                  >
+                    <Check size={14} />
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <div className="group flex w-full items-center justify-between gap-1.5">
+                <HeaderTitle paths={paths} />
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="hover:text-primary h-6 w-7 rounded-full hover:bg-transparent group-hover:visible md:invisible"
+                  onClick={(e) => handleEdit(e)}
+                >
+                  <Pen size={14} />
+                </Button>
+              </div>
+            )}
+          </div>
           {user && chat.userId === user.id && (
             <div className="-mr-2 flex gap-px">
               {chat.usersToChats && (
@@ -135,7 +195,7 @@ export function Workspace({
         </div>
       </header>
 
-      <div className="flex grow flex-col md:container md:flex-row md:gap-4">
+      <div className="flex grow flex-col md:container md:flex-row md:gap-4 md:px-4">
         <section className="sticky top-14 h-max w-full shrink-0 basis-1/3 flex-col px-4 md:sticky md:top-24 md:basis-1/3 md:px-0">
           <Plan workspace={workspace} sources={sources} user={user} />
         </section>

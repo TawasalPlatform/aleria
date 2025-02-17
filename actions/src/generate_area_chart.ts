@@ -40,7 +40,7 @@ export const generate_area_chart = createAction<Params, Result>({
 
     logger.debug("payload", payload);
 
-    if (params.sqlQuery && params.connectionId) {
+    if (params.sqlQuery) {
       return await sqlQueryAction({
         ...payload,
         params: {
@@ -52,7 +52,7 @@ export const generate_area_chart = createAction<Params, Result>({
     }
 
     return {
-      error: "no sql query and connectionId presented",
+      error: "no sql query or connectionId presented",
       instructions:
         "pass sql query and connectionId to retrive data for chart. if you don't have it – say user that you can create charts only when working with tables as sources",
     };

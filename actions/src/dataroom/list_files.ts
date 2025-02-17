@@ -15,7 +15,7 @@ type Params = {};
 
 type Result = StrippedDoc[] | StrippedDocWithoutPath[];
 
-async function getDocs(userId: string, chatId?: string) {
+export async function getDocs(userId: string, chatId?: string) {
   if (chatId) {
     const chat = await db.query.chats.findFirst({
       where: eq(chats.id, chatId),

@@ -35,7 +35,6 @@ export const downloadMessagesFromGmail = client.defineJob({
   }),
   run: async (payload, io) => {
     const { pageToken } = payload;
-    await io.logger.debug("payload", payload);
 
     const oAuth2Client = new google.auth.OAuth2({
       clientId: process.env.GOOGLE_CLIENT_ID,

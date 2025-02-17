@@ -94,24 +94,6 @@ export async function ingestUrls(urls: string[], path?: string) {
   }
 }
 
-export async function createDatabase(
-  path?: string,
-  chatId?: string | null,
-): Promise<StrippedDoc | undefined> {
-  try {
-    const res = await api().docs.database.$post({
-      json: { path, chatId },
-    });
-    if (!res.ok) {
-      throw new Error(`hono error: ${res.status}`);
-    }
-    const data = await res.json();
-    return data?.createdDb;
-  } catch (error) {
-    console.log("failed to create db connection", error);
-  }
-}
-
 export async function refreshDatabase(docId: string) {
   try {
     const res = await api().docs.doc[":docId"].refresh.$put({

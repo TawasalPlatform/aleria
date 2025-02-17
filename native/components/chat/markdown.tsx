@@ -11,6 +11,15 @@ export const rules: MarkdownProps["rules"] = {
       {node.content}
     </Text>
   ),
+  code_inline: (node, children, parent, styles, inheritedStyles = {}) => (
+    <Text
+      key={node.key}
+      style={[inheritedStyles, styles.text]}
+      className="prose bg-muted/50 prose-slate text-muted-foreground dark:prose-invert font-mono text-xl font-semibold"
+    >
+      {node.content}
+    </Text>
+  ),
   heading1: (node, children, parent, styles, inheritedStyles) => (
     <Text
       key={node.key}

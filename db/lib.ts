@@ -4,6 +4,18 @@ import { Model, User } from "./types";
 
 export { report, sendCompletionReport } from "./report";
 
+export const imagesExts = [".png", ".gif", ".jpg", ".jpeg"];
+export const tablesExts = [".csv"];
+export const documentsExts = [".pdf", ".docx", ".doc", ".txt", ".html"];
+export const archivesExts = [".zip"];
+export const uploadableExts = [
+  ...imagesExts,
+  ...tablesExts,
+  ...documentsExts,
+  ...archivesExts,
+];
+export const parseableExtensions = [...tablesExts, ...documentsExts];
+
 export const models = {
   aleria: { url: process.env.API_URL!, name: "aleria" },
   aleria_voice: {
@@ -157,3 +169,9 @@ export const generateEmbedding = async (
     throw e;
   }
 };
+
+export function sanitizeForPostgres(value?: string | null) {
+  return value
+    ? value.replace(/[-/() \[\]{}<>@#%&*+=.,;:?!|\\^`~]/g, "_")
+    : "_";
+}

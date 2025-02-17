@@ -11,6 +11,7 @@ import {
   pinStrategy,
   pinWorkspace,
   publishWorkspace,
+  renameWorkspace,
   revertWorkspace,
   setSteps,
   Step,
@@ -174,6 +175,21 @@ export const workspaces = new Hono()
     await revertWorkspace(id);
     return c.json({ message: "Workspace reverted" }, 200);
   })
+  .post(
+    "/:workspaceId/rename",
+    zValidator(
+      "json",
+      z.object({
+        name: z.string(),
+      }),
+    ),
+    async (c) => {
+      const id = c.req.param("workspaceId");
+      const { name } = await c.req.json();
+      await renameWorkspace(id, name);
+      return c.json({ message: "Workspace renamed" }, 200);
+    },
+  )
   .post("/:workspaceId/strategy", async (c) => {
     const id = c.req.param("workspaceId");
     const user = c.var.user;

@@ -118,7 +118,7 @@ export function Plan({
     >
       <div className={cn("bg-background z-0 flex flex-col", className)}>
         <header className="bg-background mb-1">
-          <h2 className="text-xl font-medium">Plan</h2>
+          <h2 className="text-xl font-medium">plan</h2>
         </header>
 
         <div className="flex flex-col gap-px">
@@ -197,7 +197,7 @@ export function Plan({
             <Accordion type="single" collapsible>
               <AccordionItem className="border-none" value="item-1">
                 <AccordionTrigger className="flex items-center pr-3 text-left align-middle hover:no-underline">
-                  <h2 className="mb-1 text-xl font-medium">Sources</h2>
+                  <h2 className="mb-1 text-xl font-medium">sources</h2>
                 </AccordionTrigger>
                 <AccordionContent>
                   {transformToHierarchy(

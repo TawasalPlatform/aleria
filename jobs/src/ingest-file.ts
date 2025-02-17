@@ -1,11 +1,11 @@
 import { chats, db, docs, getUserSubscription, userSettings } from "@aleria/db";
+import { parseableExtensions } from "@aleria/db/lib";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { createDocsEmbeddings } from "@aleria/jobs/src/create-docs-embeddings";
-import { parseableExtensions } from "@aleria/jobs/src/lib/parseable-extensions";
 import { parseFile } from "@aleria/jobs/src/parse-file-by-ext";
 import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
-import { eq, sql } from "drizzle-orm";
+import { count, eq, sql } from "drizzle-orm";
 import { chunk } from "lodash";
 import { nanoid } from "nanoid";
 import path from "path";
@@ -45,11 +45,27 @@ export const ingestFile = client.defineJob({
     const ext = path.parse(payload.filePath).ext.toLowerCase();
     await io.logger.debug("payload & ext", { payload, ext });
 
+    let basePath = await io.runTask(
+      "get basePath by chatId " + chatId,
+      async () => {
+        if (chatId) {
+          const doc = await db.query.docs.findFirst({
+            where: eq(docs.id, chatId),
+          });
+
+          if (doc) return doc.filePath + "/";
+
+          return "";
+        }
+
+        return "";
+      },
+    );
+
     await io.runTask(`create all nested folders and chats`, async () => {
       const segments = filePath.split("/").slice(1, -1);
 
       await io.logger.info("segments", { filePath, segments });
-      let basePath = `${userId}/`;
 
       for (const segment of segments) {
         basePath += segment;
@@ -91,12 +107,23 @@ export const ingestFile = client.defineJob({
       }
     });
 
-    const result = await io.runTask(`insert in db ${name}`, async () => {
-      const result = await db
+    const [result] = await io.runTask(`insert in db ${name}`, async () => {
+      let path = basePath + name;
+
+      const [{ docCount }] = await db
+        .select({ docCount: count() })
+        .from(docs)
+        .where(eq(docs.filePath, path));
+
+      if (docCount > 0) {
+        path += nanoid(6);
+      }
+
+      return await db
         .insert(docs)
         .values({
           id: nanoid(),
-          filePath,
+          filePath: path,
           kind: kind as any,
           versionId,
           etag,
@@ -107,16 +134,14 @@ export const ingestFile = client.defineJob({
           parentDocId: parentDocId || null,
         })
         .onConflictDoNothing()
-        .returning({ id: docs.id });
-
-      return result;
+        .returning();
     });
 
-    if (!result[0]) {
+    if (!result) {
       throw Error("already uploaded " + filePath);
     }
 
-    const { id } = result[0];
+    const { id } = result;
 
     if (kind === "file") {
       await io.runTask(

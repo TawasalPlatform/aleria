@@ -6,6 +6,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { SelectContext } from "@/lib/chat/select";
+import { useSettings } from "@/lib/settings-provider";
 import { cn } from "@/lib/utils";
 import { ChatKind } from "@aleria/db";
 import { useContext, useEffect, useRef } from "react";
@@ -52,6 +53,7 @@ export function Fluid(props: ActionProps) {
   } = props;
 
   const { ds, setSelecting, ids, setIds } = useContext(SelectContext);
+  const { subscription } = useSettings();
   const ref = useRef(null);
 
   useEffect(() => {
@@ -93,7 +95,7 @@ export function Fluid(props: ActionProps) {
           ref={ref}
           id={id}
           className={cn(
-            "sm:-ml-3",
+            "animate-in sm:-ml-3",
             isSelected &&
               "ds-selected ring-primary bg-primary/10 w-fit rounded-3xl opacity-70 ring-2",
           )}
@@ -107,6 +109,7 @@ export function Fluid(props: ActionProps) {
             feed={feed}
             chatKind={chatKind}
             content={json}
+            subscription={subscription}
           />
         </div>
       );

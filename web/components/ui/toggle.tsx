@@ -14,6 +14,8 @@ const toggleVariants = cva(
         default: "bg-transparent",
         outline:
           "border border-input bg-transparent hover:bg-accent hover:text-accent-foreground",
+        "ghost-outline-primary":
+          "bg-transparent rounded-sm data-[state=on]:bg-transparent data-[state=on]:text-primary hover:bg-muted/30",
       },
       size: {
         default: "h-10 px-3",

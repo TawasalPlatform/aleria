@@ -17,8 +17,6 @@ export const sendPushToDevice = client.defineJob({
     }),
   }),
   run: async (payload, io) => {
-    await io.logger.debug("payload", payload);
-
     const result = await sendPush(
       payload.deviceToken,
       undefined,
@@ -51,11 +49,14 @@ export const sendPushToUser = client.defineJob({
           })
         ).map((pt) => pt.token),
     );
-    await io.runTask(
-      `sending push to ${tokens.length} tokens`,
-      async () =>
-        await sendPush(tokens, undefined, payload.message, payload.payload),
-    );
+
+    if (tokens.length > 0) {
+      await io.runTask(
+        `sending push to ${tokens.length} tokens`,
+        async () =>
+          await sendPush(tokens, undefined, payload.message, payload.payload),
+      );
+    }
   },
 });
 
@@ -72,7 +73,6 @@ export const sendPushToChat = client.defineJob({
     }),
   }),
   run: async (payload, io) => {
-    await io.logger.debug("payload", payload);
     const chat = await io.runTask(`getting chat ${payload.chatId}`, () =>
       db.query.chats.findFirst({
         where: eq(chats.id, payload.chatId),
@@ -99,7 +99,7 @@ export const sendPushToChat = client.defineJob({
       .filter((id) => id !== payload.exceptUserId)
       .filter((id) => !!id) as string[];
 
-    io.logger.info("recepients", {
+    await io.logger.info("recepients", {
       recepientsIds,
       exceptUserId: payload.exceptUserId,
     });

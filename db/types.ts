@@ -56,7 +56,8 @@ export type DocKind =
   | "url"
   | "email_attachment"
   | "sqltable"
-  | "sqlconnection";
+  | "sqlconnection"
+  | "csv";
 
 export type UserRoles =
   | "whitelisted"
@@ -232,8 +233,8 @@ export interface ServerToClientEvents {
   }) => void;
 
   dataroom_uploaded: (payload: {
-    fileName: string | undefined | null;
-    files: string[];
+    fileName?: string | undefined | null;
+    files?: string[];
     chatId?: string | null;
     userId?: string | null;
   }) => void;
@@ -246,6 +247,12 @@ export interface ServerToClientEvents {
   file_deleted: (payload: { chatId?: string; userId?: string }) => void;
 
   connections_updated: (payload: { userId: string }) => void;
+  csv_error: (payload: {
+    userId: string;
+    error: string;
+    docId: string;
+    tableName: string;
+  }) => void;
 
   open_file: (payload: { fileName: string }) => void;
 
@@ -381,6 +388,20 @@ export interface ServerToClientEvents {
   }) => void;
 
   go_to: (payload: { userId: string; address: string }) => Promise<void>;
+
+  csv_uploaded: (payload: {
+    userId: string;
+    fileName: string;
+    docId: string;
+    chatId?: string | null;
+  }) => void;
+
+  csv_converted: (payload: {
+    userId: string;
+    fileName: string;
+    docId: string;
+    chatId?: string;
+  }) => void;
 }
 
 export interface ClientToServerEvents {

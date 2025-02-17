@@ -32,8 +32,8 @@ export const retrieve = ({
     (file) => `${file.name}-${file.path}`,
   );
   const isLoading = !result;
-  const loadingTitle = `Retrieving files by query ${params?.query}`;
-  const resultTitle = `Retrieved by query ${params?.query}:`;
+  const loadingTitle = `retrieving files by query ${params?.query}`;
+  const resultTitle = `retrieved by query ${params?.query}:`;
 
   if (error) {
     return (
