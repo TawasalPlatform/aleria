@@ -20,8 +20,8 @@ services:
   datalake:
     image: pgvector/pgvector:pg16
     restart: always
-    ports:
-      - 6942:5432
+    # ports:
+    #   - 6942:5432
     environment:
       - POSTGRES_USER=${DATALAKE_DB_USER}
       - POSTGRES_PASSWORD=${DATALAKE_DB_PASS}
