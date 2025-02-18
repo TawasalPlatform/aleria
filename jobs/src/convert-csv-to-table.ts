@@ -141,7 +141,7 @@ export const convertCsvToTable = client.defineJob({
     const link = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
 
     await report(
-      `convert csv to table failed on table "${tableName}" of user ${user?.email} \n link: ${link} \n error: ${error}`,
+      `convert csv to table failed on table \`${tableName}\` of user ${user?.email} \n link: ${link} \n error: ${error}`,
     );
   },
   run: async (payload, io) => {
