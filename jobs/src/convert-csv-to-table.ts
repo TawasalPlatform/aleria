@@ -137,9 +137,10 @@ export const convertCsvToTable = client.defineJob({
       userId,
     });
     const user = await getUserById(userId);
+    const doc = await getDocById(docId);
 
     await report(
-      `convert csv to table failed on table ${tableName} of user ${user?.email}, \n error: ${error}`,
+      `convert csv to table failed on table ${tableName} of user ${user?.email} \n link: ${doc?.link} \n error: ${error}`,
     );
   },
   run: async (payload, io) => {
