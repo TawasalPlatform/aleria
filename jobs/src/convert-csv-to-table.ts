@@ -129,6 +129,7 @@ export const convertCsvToTable = client.defineJob({
   }),
   onFailure: async (run) => {
     const { userId, docId, tableName } = run.invocation.payload;
+    const { organization, project, job } = run;
     const error = run.error.message;
 
     await sendEvent({
@@ -137,10 +138,10 @@ export const convertCsvToTable = client.defineJob({
       userId,
     });
     const user = await getUserById(userId);
-    const doc = await getDocById(docId);
+    const link = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
 
     await report(
-      `convert csv to table failed on table ${tableName} of user ${user?.email} \n link: ${doc?.link} \n error: ${error}`,
+      `convert csv to table failed on table "${tableName}" of user ${user?.email} \n link: ${link} \n error: ${error}`,
     );
   },
   run: async (payload, io) => {
