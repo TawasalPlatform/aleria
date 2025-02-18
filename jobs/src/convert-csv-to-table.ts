@@ -2,7 +2,9 @@ import {
   db,
   docs,
   getDocById,
+  getUserById,
   messages,
+  report,
   sanitizeForPostgres,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
@@ -134,6 +136,11 @@ export const convertCsvToTable = client.defineJob({
       payload: { userId, docId, tableName, error },
       userId,
     });
+    const user = await getUserById(userId);
+
+    await report(
+      `convert csv to table failed on table ${tableName} of user ${user?.email}, \n error: ${error}`,
+    );
   },
   run: async (payload, io) => {
     const { header, tableName, userId, docId, columns, delimiter, tableId } =
