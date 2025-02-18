@@ -7,14 +7,12 @@ import { Hono } from "hono";
 const transform_csv = new Hono();
 
 transform_csv.post("/", async (c) => {
-  const { userId, docId, header, tableName, columns, delimiter } =
-    await c.req.json();
+  const { userId, docId, tableName, columns, delimiter } = await c.req.json();
   const sub = await getUserSubscription(userId);
 
   if (sub !== "lite") {
     const jobRun = await convertCsvToTable.invoke({
       userId,
-      header,
       tableName,
       docId,
       columns,
