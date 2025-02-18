@@ -35,7 +35,7 @@ export function getSqlSources(docs: StrippedDoc[]) {
           .map((table) => `Table ${table.name} with schema:\n${table.summary}`)
           .join(", ");
 
-        return `Database with connection id ${doc.id} with tables:\n\n${tables}`;
+        return `Database with connection id ${doc.id}. USE THIS CONNECTION ID INSTEAD OF DATABASE NAME. with tables:\n\n${tables}`;
       }
       return null;
     })
@@ -135,7 +135,7 @@ export const sql_query = createAction<Params, Result>({
 
   schema: {
     connectionId:
-      "id of database connection or null if no connectionId provided",
+      "id of database connection or null if no connectionId provided. DO NOT USE DATABASE NAME, ONLY USE CONNECTION ID THAT IS PROVIDED WITH DATABASE",
     query: "your sql query",
   },
 
