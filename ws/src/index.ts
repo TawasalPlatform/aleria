@@ -33,7 +33,7 @@ const app = new Hono();
 app.use(
   "*",
   cors({
-    origin: process.env.PUBLIC_URL,
+    origin: [process.env.PUBLIC_URL!, "https://aleria.cloud"],
     credentials: true,
   }),
 );
