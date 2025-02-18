@@ -153,7 +153,7 @@ export const auth = new Hono()
     }
 
     if (!process.env.NEXT_PUBLIC_FEATURE_NO_WHITELIST) {
-      await createUser({ email, password });
+      const user = await createUser({ email, password });
 
       await sendReport({
         message: `❓ new waitlist request: ${email}`,
