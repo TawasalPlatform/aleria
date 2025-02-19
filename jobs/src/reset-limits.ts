@@ -13,15 +13,20 @@ export const resetLiteLimits = client.defineJob({
   run: async (payload, io) => {
     const userIds = await getLiteUsers();
     await io.logger.debug("resetting limits for users: ", { userIds });
+
     await io.runTask(`scheduled reset of limits for messages`, async () => {
-      userIds.map(async ({ id }) => {
-        if (id) {
-          await db
-            .update(userSettings)
-            .set({ messagesUsed: 0 })
-            .where(eq(userSettings.userId, id));
-        }
-      });
+      const updated = await Promise.all(
+        userIds.map(async ({ id }) => {
+          if (id) {
+            return await db
+              .update(userSettings)
+              .set({ messagesUsed: 0 })
+              .where(eq(userSettings.userId, id))
+              .returning();
+          }
+        }),
+      );
+      return updated as any;
     });
   },
 });
@@ -36,15 +41,20 @@ export const resetProLimits = client.defineJob({
   run: async (payload, io) => {
     const userIds = await getProUsers();
     await io.logger.debug("resetting limits for users: ", { userIds });
+
     await io.runTask(`scheduled reset of limits for messages`, async () => {
-      userIds.map(async ({ id }) => {
-        if (id) {
-          await db
-            .update(userSettings)
-            .set({ messagesUsed: 0 })
-            .where(eq(userSettings.userId, id));
-        }
-      });
+      const updated = await Promise.all(
+        userIds.map(async ({ id }) => {
+          if (id) {
+            return await db
+              .update(userSettings)
+              .set({ messagesUsed: 0 })
+              .where(eq(userSettings.userId, id))
+              .returning();
+          }
+        }),
+      );
+      return updated as any;
     });
   },
 });
