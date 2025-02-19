@@ -17,3 +17,4 @@ export * from "@aleria/jobs/src/summarize-audio-transcript";
 export * from "@aleria/jobs/src/summarize-history";
 export * from "@aleria/jobs/src/transcript-audio-file";
 export * from "@aleria/jobs/src/update-gmail-tokens";
+export * from "@aleria/jobs/src/send-onboarding-subscription-email";
