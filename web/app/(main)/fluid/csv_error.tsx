@@ -5,8 +5,8 @@ import Link from "next/link";
 export const csv_error = ({ docId }: { docId: string }) => (
   <div className="max-w-[665px]">
     <div className="-mr-4 flex items-center justify-between gap-2 px-3">
-      <h3 className="text-destructive text-2xl font-semibold">
-        csv converting errored
+      <h3 className="text-2xl font-semibold text-orange-500">
+        csv not converted because of issue
       </h3>
       <Button asChild variant="ghost-primary" className="text-primary">
         <Link href={`/csv/${docId}`}>

@@ -1,7 +1,6 @@
 "use client";
 
 import { SubmitButton } from "@/components/submit-button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -141,7 +140,7 @@ export default function Table({ doc }: { doc: StrippedDoc }) {
     if (csv) {
       // @ts-expect-error idk idc
       const parsed = parse(csv, {
-        header: params.get("header") ? false : true,
+        header: true,
         delimiter: params.get("delimiter")?.toString() || ",",
         dynamicTyping: true,
         skipEmptyLines: true,
@@ -191,29 +190,6 @@ export default function Table({ doc }: { doc: StrippedDoc }) {
     <section>
       <form action={transform}>
         <header className="mb-2 grid grid-cols-6">
-          <div>
-            <h4 className="text-muted-foreground mb-2 text-sm font-semibold">
-              first row is titles
-            </h4>
-
-            <label
-              htmlFor="header"
-              className="cursor:pointer flex items-center gap-1 text-sm font-medium leading-none peer-disabled:opacity-70"
-            >
-              <Checkbox
-                id="header"
-                name="header"
-                checked={!params.get("header")}
-                onClick={() => {
-                  params.get("header")
-                    ? params.delete("header")
-                    : params.set("header", "false");
-                  replace(`${pathname}?${params.toString()}`);
-                }}
-              />
-              yes
-            </label>
-          </div>
           <div>
             <h4 className="text-muted-foreground mb-1 text-sm font-semibold">
               separator

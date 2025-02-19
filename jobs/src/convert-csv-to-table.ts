@@ -31,20 +31,12 @@ const insertCsvRows = client.defineJob({
       docLink: z.string(),
       skipRows: z.number(),
       maxRows: z.number(),
-      header: z.boolean(),
       delimiter: z.string(),
     }),
   }),
   run: async (payload, io) => {
-    const {
-      tableName,
-      connection,
-      docLink,
-      header,
-      skipRows,
-      maxRows,
-      delimiter,
-    } = payload;
+    const { tableName, connection, docLink, skipRows, maxRows, delimiter } =
+      payload;
 
     const sql = postgres(connection, {
       prepare: false,
@@ -60,7 +52,7 @@ const insertCsvRows = client.defineJob({
 
       csv
         .parseStream(csvStream, {
-          headers: header,
+          headers: (hh) => hh.map((h) => h?.toLowerCase()),
           delimiter,
           maxRows,
           skipRows,
@@ -80,7 +72,6 @@ const insertCsvRows = client.defineJob({
 
 async function getRowCount(
   docLink: string | null = "",
-  header: boolean,
   delimiter: string,
 ): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -91,7 +82,7 @@ async function getRowCount(
       .then((csvStream) => {
         csv
           .parseStream(csvStream, {
-            headers: header,
+            headers: (hh) => hh.map((h) => h?.toLowerCase()),
             delimiter,
           })
           .on("data", () => null)
@@ -114,6 +105,15 @@ function getConnectionString(tableId: string) {
   }
 }
 
+function getFormattedColumnsForPostgres(columnsWithTypes: any) {
+  return Object.entries(columnsWithTypes)
+    .map(
+      ([column, type]: any) =>
+        `"${column.toLowerCase()}" ${type.toUpperCase()}`,
+    )
+    .join(", ");
+}
+
 export const convertCsvToTable = client.defineJob({
   id: "convert-csv-to-table",
   name: "convert-csv-to-table",
@@ -121,7 +121,6 @@ export const convertCsvToTable = client.defineJob({
   trigger: invokeTrigger({
     schema: z.object({
       userId: z.string(),
-      header: z.boolean(),
       tableName: z.string(),
       tableId: z.string(),
       docId: z.string(),
@@ -130,25 +129,25 @@ export const convertCsvToTable = client.defineJob({
     }),
   }),
   onFailure: async (run) => {
-    const { userId, docId, tableName } = run.invocation.payload;
+    const { userId, docId, tableName, columns } = run.invocation.payload;
     const { organization, project, job } = run;
     const error = run.error.message;
 
     await sendEvent({
       event: "csv_error",
-      payload: { userId, docId, tableName, error },
+      payload: { userId, docId, tableName, error, columns },
       userId,
     });
+
     const user = await getUserById(userId);
     const link = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
 
     await report(
-      `convert csv to table failed on table \`${tableName}\` of user ${user?.email} \n link: ${link} \n error: ${error}`,
+      `❓ convert csv to table failed on table \`${tableName}\` of user ${user?.email}\nerror: \`${error}\`\n\n${link}`,
     );
   },
   run: async (payload, io) => {
-    const { header, tableName, userId, docId, columns, delimiter, tableId } =
-      payload;
+    const { tableName, userId, docId, columns, delimiter, tableId } = payload;
     const doc = await getDocById(docId);
 
     const connection = getConnectionString(tableId);
@@ -163,11 +162,7 @@ export const convertCsvToTable = client.defineJob({
 
     const numberOfRows = await io.runTask(
       `parse csv with defined settings`,
-      async () => {
-        const rowsCount = await getRowCount(doc?.link, header, delimiter);
-
-        return rowsCount;
-      },
+      () => getRowCount(doc?.link, delimiter),
     );
 
     const sanitzedTableName = await io.runTask(`sanitzedTableName`, async () =>
@@ -183,9 +178,7 @@ export const convertCsvToTable = client.defineJob({
     );
 
     const formattedColumns = await io.runTask(`formattedColumns`, async () =>
-      Object.entries(columnsWithTypes)
-        .map(([column, type]: any) => `"${column}" ${type.toUpperCase()}`)
-        .join(", "),
+      getFormattedColumnsForPostgres(columnsWithTypes),
     );
 
     // sql`` dont work with create table, that's why unsafe
@@ -257,7 +250,6 @@ export const convertCsvToTable = client.defineJob({
           docLink: doc?.link!,
           skipRows: numberOfMaximumRows * chunkId,
           maxRows: numberOfMaximumRows,
-          header,
           delimiter,
         },
       );
