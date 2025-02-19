@@ -1,3 +1,4 @@
+import { getTeam } from "@/app/(main)/teams/data";
 import { Workspace } from "@/app/(main)/workspaces/[id]/workspace";
 import WorkspaceResult from "@/app/(main)/workspaces/result";
 import { getChat, getMe, getWorkspacesList } from "@/app/actions";
@@ -40,6 +41,8 @@ export default async function WorkspacePage({
   const chatList = await getChats(user.id);
   const workspaces = await getWorkspacesList();
 
+  const team = await getTeam();
+
   return (
     workspace &&
     chat && (
@@ -51,6 +54,7 @@ export default async function WorkspacePage({
         sources={sources}
         chatList={chatList}
         workspaces={workspaces}
+        members={team?.users}
       />
     )
   );

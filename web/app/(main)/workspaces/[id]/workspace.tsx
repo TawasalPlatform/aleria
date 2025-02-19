@@ -8,6 +8,7 @@ import {
   ExtendedMessage,
   Step,
   StrippedDoc,
+  User,
   UserWithRoles,
 } from "@aleria/db";
 
@@ -49,6 +50,7 @@ export function Workspace({
   user,
   chatList,
   workspaces,
+  members,
 }: {
   workspace: WorkspaceType & { steps: Step[] };
   sources: StrippedDoc[];
@@ -57,6 +59,7 @@ export function Workspace({
   messages: ExtendedMessage[];
   workspaces?: WorkspaceType[];
   chatList?: ChatType[];
+  members?: User[];
 }) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const t = useTranslations();
@@ -133,6 +136,7 @@ export function Workspace({
                   owner={user}
                   users={chat.usersToChats}
                   chat={chat}
+                  members={members}
                   asChild
                 >
                   <Button

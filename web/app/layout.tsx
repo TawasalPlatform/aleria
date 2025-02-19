@@ -41,8 +41,8 @@ export default async function RootLayout({
 }) {
   const session = await auth();
 
-  const settings = await getUserSettings(session?.user?.id);
-  const subscription = await getUserSubscription(session?.user?.id);
+  const settings = await getUserSettings(session.user?.id);
+  const subscription = await getUserSubscription(session.user?.id);
   const translations = await getTranslation(settings?.lang ?? "en");
 
   const { userId } = await getTawasal();

@@ -7,6 +7,8 @@ import {
   Hammer,
   UserCheck2,
   UserPlus,
+  UserPlus2,
+  UserX2,
 } from "lucide-react";
 import Link from "next/link";
 import { key } from "./chart-utils";
@@ -46,19 +48,25 @@ export { workspace_completed } from "./workspace_completed";
 AgChartsEnterprise.setLicenseKey(key);
 
 const eventClassName =
-  "text-muted-foreground/50 bg-muted/30 w-max group max-w-[96vw] line-clamp-1 text-ellipsis md:max-w-[655px] flex gap-1 items-center align-middle rounded-3xl px-3 py-2";
+  "text-muted-foreground/50 bg-muted/30 w-max hover:text-primary group max-w-[96vw] line-clamp-1 text-ellipsis md:max-w-[655px] inline-flex gap-1 items-center align-middle rounded-3xl px-3 py-2";
 
 export const dataroom_uploaded = ({ fileName }: { fileName: string }) => (
   <p className={eventClassName}>
-    <File className="text-muted-foreground/50 mr-1 shrink-0" size={14} /> File{" "}
-    {fileName} has been uploaded
+    <File
+      className="group-hover:text-primary text-muted-foreground/50 mr-1 shrink-0"
+      size={14}
+    />{" "}
+    file {fileName} has been uploaded
   </p>
 );
 
 export const dataroom_summarized = ({ fileName }: { fileName: string }) => (
   <p className={eventClassName}>
-    <File className="text-muted-foreground/50 mr-1 shrink-0" size={14} /> File{" "}
-    {fileName} has been summarized
+    <File
+      className="group-hover:text-primary text-muted-foreground/50 mr-1 shrink-0"
+      size={14}
+    />{" "}
+    file {fileName} has been summarized
   </p>
 );
 
@@ -72,10 +80,10 @@ export const meeting_summary = ({
   return (
     <Link href={`/calendar/${id}`} className={eventClassName}>
       <CalendarCheck
-        className="text-muted-foreground/50 mr-1 shrink-0"
+        className="group-hover:text-primary text-muted-foreground/50 mr-1 shrink-0"
         size={14}
       />{" "}
-      Meeting {title} has been summarized
+      meeting {title} has been summarized
       <ChevronRight
         className="text-primary hidden group-hover:block"
         size={20}
@@ -84,6 +92,40 @@ export const meeting_summary = ({
   );
 };
 
+export const collab_add = ({
+  chatName,
+  chatId,
+}: {
+  email: string;
+  chatName: string;
+  chatId: string;
+}) => (
+  <Link href={`/chats/${chatId}`} className={eventClassName}>
+    <UserPlus2
+      className="group-hover:text-primary text-muted-foreground/50 mr-1 shrink-0"
+      size={14}
+    />{" "}
+    you were added to <span className="line-clamp-1">{chatName}</span>
+    <ChevronRight className="text-primary hidden group-hover:block" size={20} />
+  </Link>
+);
+
+export const collab_kick = ({
+  chatName,
+}: {
+  email: string;
+  chatName: string;
+  chatId: string;
+}) => (
+  <p className={eventClassName}>
+    <UserX2
+      className="group-hover:text-primary text-muted-foreground/50 mr-1 shrink-0"
+      size={14}
+    />{" "}
+    you have been kicked from <span className="line-clamp-1">{chatName}</span>
+  </p>
+);
+
 export const user_joined = ({
   email,
   chatName,
@@ -91,11 +133,15 @@ export const user_joined = ({
 }: {
   email: string;
   chatName: string;
-  chatId?: string;
+  chatId: string;
 }) => (
   <Link href={`/chats/${chatId}`} className={eventClassName}>
-    <UserCheck2 className="text-muted-foreground/50 mr-1 shrink-0" size={14} />{" "}
-    User <span content="email=no px-1">{email}</span> joined {chatName}
+    <UserCheck2
+      className="group-hover:text-primary text-muted-foreground/50 mr-1 shrink-0"
+      size={14}
+    />{" "}
+    user <span content="email=no px-1">{email}</span> joined{" "}
+    <span className="line-clamp-1">{chatName}</span>
     <ChevronRight className="text-primary hidden group-hover:block" size={20} />
   </Link>
 );
@@ -107,18 +153,28 @@ export const new_member = ({
   email: string;
   team: string;
 }) => (
-  <p className={eventClassName}>
-    <UserPlus className="text-muted-foreground/50 mr-1 shrink-0" size={14} />{" "}
-    User {email} joined team {team}
-  </p>
+  <Link href={`/teams`} className={eventClassName}>
+    <UserPlus
+      className="group-hover:text-primary text-muted-foreground/50 mr-1 shrink-0"
+      size={14}
+    />{" "}
+    user {email} joined team {team}
+    <ChevronRight className="text-primary hidden group-hover:block" size={20} />
+  </Link>
 );
 
 export const workspace_plan = () => (
-  <Hammer className="text-muted-foreground/50 mr-1 shrink-0" size={14} />
+  <Hammer
+    className="group-hover:text-primary text-muted-foreground/50 mr-1 shrink-0"
+    size={14}
+  />
 );
 
 export const workspace_updated = () => (
-  <Hammer className="text-muted-foreground/50 mr-1 shrink-0" size={14} />
+  <Hammer
+    className="group-hover:text-primary text-muted-foreground/50 mr-1 shrink-0"
+    size={14}
+  />
 );
 
 export const sqlconnection_created = ({
@@ -130,8 +186,11 @@ export const sqlconnection_created = ({
 }) => {
   return (
     <Link href={`/chats/${chatId}`} className={eventClassName}>
-      <Database className="text-muted-foreground/50 mr-1 shrink-0" size={14} />{" "}
-      Database connection created
+      <Database
+        className="group-hover:text-primary text-muted-foreground/50 mr-1 shrink-0"
+        size={14}
+      />{" "}
+      database connection created
       <ChevronRight
         className="text-primary hidden group-hover:block"
         size={20}

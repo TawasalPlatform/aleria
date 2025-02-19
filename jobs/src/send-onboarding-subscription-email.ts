@@ -21,7 +21,7 @@ const sendOnboardingEmail = client.defineJob({
         .select()
         .from(subscriptions)
         .where(eq(subscriptions.id, subscriptionId));
-        
+
       const inviteLink = `${process.env.PUBLIC_URL}/onboarding/welcome/${subscription.id}`;
 
       await sendInvite(

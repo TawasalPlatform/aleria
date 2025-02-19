@@ -8,14 +8,13 @@ import { summarizeHistoryManually } from "@/app/(main)/notes/actions";
 import { ForwardMenu } from "@/components/chat/forward-menu";
 import { useTranslations } from "@/i18n/provider";
 import { SelectContext } from "@/lib/chat/select";
-import { DbOrClientMessage } from "@/lib/chat/use-chat";
 import { useSocket } from "@/lib/socket/client";
-import { Chat, User } from "@aleria/db";
+import { Chat, ExtendedMessage, User } from "@aleria/db";
 import { useContext } from "react";
 
 type Props = {
   user: User;
-  messages: DbOrClientMessage[];
+  messages: ExtendedMessage[];
   chat?: Chat;
 };
 

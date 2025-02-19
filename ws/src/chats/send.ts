@@ -11,6 +11,7 @@ import {
   type ServerToClientEvents,
 } from "@aleria/db";
 import { get as getChat } from "@aleria/ws/src/chat/parser";
+import { checkUserAccess } from "@aleria/ws/src/chats/access";
 import { extractActionCalls } from "@aleria/ws/src/lib/extracts";
 import { getMessagesByChatKind } from "@aleria/ws/src/lib/getMessagesByChatKind";
 import { wsLogger, type Logger } from "@aleria/ws/src/logger";
@@ -72,6 +73,8 @@ export async function sendMessage(request: Request) {
     attachments,
     retries,
   } = request;
+
+  if (chatId && !(await checkUserAccess({ chatId, userId: user.id }))) return;
 
   const ulogger = wsLogger(user) as Logger;
   const incomingMessageId = request.id || nanoid();
