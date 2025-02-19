@@ -14,8 +14,8 @@ export async function sendInvite(
       ? getLiteInvite(email, link, source)
       : getProInvite(email, link, source);
 
-  await resend.emails.send({
-    from: "aleria <aleria@aleria.com>",
+  return await resend.emails.send({
+    from: "aleria aleria@welcome.aleria.com",
     to: [email],
     subject: "welcome to aleria",
     html: content,
@@ -30,7 +30,7 @@ export async function sendJoinInvite(
   const content = getJoinInvite(team, link);
 
   await resend.emails.send({
-    from: "aleria <aleria@aleria.com>",
+    from: "aleria aleria@welcome.aleria.com",
     to: [email],
     subject: "welcome to aleria",
     html: content,
