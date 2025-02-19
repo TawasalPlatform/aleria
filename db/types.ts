@@ -252,6 +252,7 @@ export interface ServerToClientEvents {
     error: string;
     docId: string;
     tableName: string;
+    columns: string;
   }) => void;
 
   open_file: (payload: { fileName: string }) => void;

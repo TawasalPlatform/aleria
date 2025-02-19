@@ -103,6 +103,15 @@ function getConnectionString(tableId: string) {
   }
 }
 
+function getFormattedColumnsForPostgres(columnsWithTypes: any) {
+  return Object.entries(columnsWithTypes)
+    .map(
+      ([column, type]: any) =>
+        `"${column.toLowerCase()}" ${type.toUpperCase()}`,
+    )
+    .join(", ");
+}
+
 export const convertCsvToTable = client.defineJob({
   id: "convert-csv-to-table",
   name: "convert-csv-to-table",
@@ -118,20 +127,21 @@ export const convertCsvToTable = client.defineJob({
     }),
   }),
   onFailure: async (run) => {
-    const { userId, docId, tableName } = run.invocation.payload;
+    const { userId, docId, tableName, columns } = run.invocation.payload;
     const { organization, project, job } = run;
     const error = run.error.message;
 
     await sendEvent({
       event: "csv_error",
-      payload: { userId, docId, tableName, error },
+      payload: { userId, docId, tableName, error, columns },
       userId,
     });
+
     const user = await getUserById(userId);
     const link = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
 
     await report(
-      `convert csv to table failed on table \`${tableName}\` of user ${user?.email} \n link: ${link} \n error: ${error}`,
+      `❓ convert csv to table failed on table \`${tableName}\` of user ${user?.email}\nerror: \`${error}\`\n\n${link}`,
     );
   },
   run: async (payload, io) => {
@@ -166,12 +176,7 @@ export const convertCsvToTable = client.defineJob({
     );
 
     const formattedColumns = await io.runTask(`formattedColumns`, async () =>
-      Object.entries(columnsWithTypes)
-        .map(
-          ([column, type]: any) =>
-            `"${column.toLowerCase()}" ${type.toUpperCase()}`,
-        )
-        .join(", "),
+      getFormattedColumnsForPostgres(columnsWithTypes),
     );
 
     // sql`` dont work with create table, that's why unsafe
