@@ -20,10 +20,37 @@ import postgres from "postgres";
 import z from "zod";
 import { sendPushToUser } from "./push";
 
+function convertRow(
+  row: { [key: string]: string },
+  columnTypes: { [key: string]: string },
+): { [key: string]: any } {
+  const convertedRow: { [key: string]: any } = {};
+
+  Object.entries(row).forEach(([key, value]) => {
+    const type = columnTypes[key] || "text";
+
+    switch (type) {
+      case "numeric":
+        convertedRow[key] = value ? Number(value) : null;
+        break;
+      case "date":
+        convertedRow[key] = value ? new Date(value) : null;
+        break;
+      case "boolean":
+        convertedRow[key] = value.toLowerCase() === "true";
+        break;
+      default:
+        convertedRow[key] = value;
+    }
+  });
+
+  return convertedRow;
+}
+
 const insertCsvRows = client.defineJob({
   id: "insert-csv-rows-to-datalake",
   name: "insert-csv-rows-to-datalake",
-  version: "1.0.0",
+  version: "1.1.0",
   trigger: invokeTrigger({
     schema: z.object({
       tableName: z.string(),
@@ -32,11 +59,19 @@ const insertCsvRows = client.defineJob({
       skipRows: z.number(),
       maxRows: z.number(),
       delimiter: z.string(),
+      columns: z.any(),
     }),
   }),
   run: async (payload, io) => {
-    const { tableName, connection, docLink, skipRows, maxRows, delimiter } =
-      payload;
+    const {
+      tableName,
+      connection,
+      docLink,
+      columns,
+      skipRows,
+      maxRows,
+      delimiter,
+    } = payload;
 
     const sql = postgres(connection, {
       prepare: false,
@@ -60,7 +95,7 @@ const insertCsvRows = client.defineJob({
         .on("error", (error) => {
           throw Error(error.message);
         })
-        .on("data", (row) => data.push(row));
+        .on("data", (row) => data.push(convertRow(row, columns)));
     });
 
     await io.runTask(
@@ -112,6 +147,21 @@ function getFormattedColumnsForPostgres(columnsWithTypes: any) {
         `"${column.toLowerCase()}" ${type.toUpperCase()}`,
     )
     .join(", ");
+}
+
+type ColumnType = "text" | "numeric" | "date" | "boolean";
+
+interface ColumnTypes {
+  [key: string]: ColumnType;
+}
+
+function lowerCaseKeys(columnTypes: ColumnTypes): ColumnTypes {
+  return Object.fromEntries(
+    Object.entries(columnTypes).map(([key, value]) => [
+      key.toLowerCase(),
+      value,
+    ]),
+  ) as ColumnTypes;
 }
 
 export const convertCsvToTable = client.defineJob({
@@ -174,7 +224,7 @@ export const convertCsvToTable = client.defineJob({
     );
 
     const columnsWithTypes = await io.runTask(`columns with types`, async () =>
-      JSON.parse(columns),
+      lowerCaseKeys(JSON.parse(columns)),
     );
 
     const formattedColumns = await io.runTask(`formattedColumns`, async () =>
@@ -251,6 +301,7 @@ export const convertCsvToTable = client.defineJob({
           skipRows: numberOfMaximumRows * chunkId,
           maxRows: numberOfMaximumRows,
           delimiter,
+          columns: columnsWithTypes,
         },
       );
 
