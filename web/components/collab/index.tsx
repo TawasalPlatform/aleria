@@ -152,7 +152,7 @@ export function Collab({
 
         <Separator className="my-3" />
 
-        <div className="max-h-96 space-y-2">
+        <div className="max-h-96 space-y-2 overflow-y-scroll">
           <div className="grid gap-4">
             <div className="flex items-center justify-between space-x-1 rtl:space-x-reverse">
               <div className="flex items-center space-x-2 rtl:space-x-reverse">
