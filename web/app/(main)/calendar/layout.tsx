@@ -1,6 +1,6 @@
 import { getMe } from "@/app/actions";
+import { LiteCalendarBanner } from "@/components/banners/try-calendar";
 import { getUserSubscription } from "@aleria/db";
-import { redirect } from "next/navigation";
 import { PropsWithChildren } from "react";
 
 export default async function CalendarLayout({ children }: PropsWithChildren) {
@@ -8,7 +8,7 @@ export default async function CalendarLayout({ children }: PropsWithChildren) {
   const sub = await getUserSubscription(user.id);
 
   if (sub === "lite" || sub === "pro") {
-    redirect("/");
+    return <LiteCalendarBanner />;
   }
 
   return children;

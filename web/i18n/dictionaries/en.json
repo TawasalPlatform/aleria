@@ -208,5 +208,11 @@
   "seamlessIntegration": "seamless integration",
   "upgradeToPro": "upgrade to pro",
   "sourcesFromDataroom": "sources from dataroom",
-  "selectedToUseInThisWorkspace": "selected to use in this workspace"
+  "selectedToUseInThisWorkspace": "selected to use in this workspace",
+  "isNotIncluded": "is not included",
+  "eventManagement": "event management",
+  "liveMeetingRecording": "live meeting recording",
+  "meetingTranscriptions": "meeting transcriptions",
+  "eventSummarization": "event summarization",
+  "upgradeToEnterprise": "upgrade to enterprise"
 }

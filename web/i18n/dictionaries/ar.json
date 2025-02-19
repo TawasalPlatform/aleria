@@ -208,5 +208,11 @@
   "seamlessIntegration": "التكامل السلس",
   "upgradeToPro": "ترقية إلى محترف",
   "sourcesFromDataroom": "المصادر من الداتاروم",
-  "selectedToUseInThisWorkspace": "المصادر المختارة للاستخدام في هذا الفضاء العامل"
+  "selectedToUseInThisWorkspace": "المصادر المختارة للاستخدام في هذا الفضاء العامل",
+  "isNotIncluded": "غير مشمول",
+  "eventManagement": "إدارة الفعاليات",
+  "liveMeetingRecording": "تسجيل مباشر للاجتماع",
+  "meetingTranscriptions": "تدوين محاضر الاجتماعات",
+  "eventSummarization": "تلخيص الحدث",
+  "upgradeToEnterprise": "ترقية إلى مؤسسة"
 }

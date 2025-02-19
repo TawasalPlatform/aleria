@@ -309,18 +309,14 @@ export function Header({
               <Link href="/dataroom">{t.dataroom}</Link>
             </MenubarLabel>
           </MenubarMenu>
-          {subscription !== "lite" && subscription !== "pro" && (
-            <MenubarMenu>
-              <MenubarLabel
-                className={cn(
-                  pathname.startsWith("/calendar") && "text-primary",
-                )}
-                asChild
-              >
-                <Link href="/calendar">{t.calendar}</Link>
-              </MenubarLabel>
-            </MenubarMenu>
-          )}
+          <MenubarMenu>
+            <MenubarLabel
+              className={cn(pathname.startsWith("/calendar") && "text-primary")}
+              asChild
+            >
+              <Link href="/calendar">{t.calendar}</Link>
+            </MenubarLabel>
+          </MenubarMenu>
           <MenubarMenu>
             <MenubarLabel
               className={cn(
