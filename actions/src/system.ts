@@ -89,12 +89,12 @@ const restrictions = `<restrictions>
 
 const links = `<links_of_aleria>
   – main link is ${process.env.PUBLIC_URL}
-  – alpha version of ios app is testflight.apple.com/join/WGdY2BKh
-  – dataroom in https://${process.env.PUBLIC_URL}/dataroom
-  – workspaces in https://${process.env.PUBLIC_URL}/workspaces
-  – calendar in https://${process.env.PUBLIC_URL}/calendar
-  – notes in https://${process.env.PUBLIC_URL}/notes
-  – settings in https://${process.env.PUBLIC_URL}/settings
+  – alpha version of ios app is https://testflight.apple.com/join/WGdY2BKh
+  – dataroom in ${process.env.PUBLIC_URL}/dataroom
+  – workspaces in ${process.env.PUBLIC_URL}/workspaces
+  – calendar in ${process.env.PUBLIC_URL}/calendar
+  – notes in ${process.env.PUBLIC_URL}/notes
+  – settings in ${process.env.PUBLIC_URL}/settings
 </links_of_aleria>`;
 
 export const aleria = `- your name is aleria
