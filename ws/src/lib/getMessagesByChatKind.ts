@@ -29,7 +29,7 @@ type BaseRequest = {
   subscription?: string | null;
 };
 
-type Subscription = "lite" | "pro";
+type Subscription = "lite" | "pro" | "ultimate" | "enterprise";
 
 const appsActionsPrompts = {
   dataroom: getDataroomActionsPrompt,
@@ -44,6 +44,8 @@ const appsActionsPrompts = {
 const subsActionsPrompts = {
   lite: getLiteActionsPrompt,
   pro: getProActionsPrompt,
+  ultimate: getProActionsPrompt,
+  enterprise: getProActionsPrompt,
 };
 
 async function getActionsByAppOrSub({
