@@ -20,6 +20,7 @@ export async function checkUserAccess({
     where: and(
       eq(usersToChats.userId, userId),
       eq(usersToChats.chatId, chatId),
+      eq(usersToChats.role, "chat"),
     ),
   });
 
