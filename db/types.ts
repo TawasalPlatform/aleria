@@ -32,6 +32,7 @@ export type Menu =
   | "mail";
 
 export type Subscription = typeof subscriptions.$inferSelect;
+export type Plan = "lite" | "pro" | "enterprise" | "ultimate";
 
 export type Session = typeof sessions.$inferSelect;
 export type User = Omit<typeof users.$inferSelect, "password">;
