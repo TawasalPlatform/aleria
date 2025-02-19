@@ -46,7 +46,7 @@ export { workspace_completed } from "./workspace_completed";
 AgChartsEnterprise.setLicenseKey(key);
 
 const eventClassName =
-  "text-muted-foreground/50 bg-muted/30 w-max group max-w-[96vw] line-clamp-1 text-ellipsis md:max-w-[655px] flex gap-1 items-center align-middle rounded-3xl  px-3 py-2 text-sm";
+  "text-muted-foreground/50 bg-muted/30 w-max group max-w-[96vw] line-clamp-1 text-ellipsis md:max-w-[655px] flex gap-1 items-center align-middle rounded-3xl px-3 py-2";
 
 export const dataroom_uploaded = ({ fileName }: { fileName: string }) => (
   <p className={eventClassName}>
