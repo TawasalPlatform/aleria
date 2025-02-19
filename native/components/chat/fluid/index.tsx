@@ -7,6 +7,7 @@ import {
   UserCheck2,
   UserPlus,
 } from "@/lib/icons";
+import { useSettings } from "@/lib/settings-provider";
 import { ChatKind } from "@aleria/db";
 import { ComponentType } from "react";
 import { View } from "react-native";
@@ -187,14 +188,14 @@ export function Fluid(props: ActionProps) {
     feed,
     chatKind,
   } = props;
-
+  const { subscription } = useSettings();
+  
   if (!name || name === "system") return null;
   if (name.includes("_summarized")) return null;
   if (name.includes("_archived")) return null;
 
   try {
     const json = JSON.parse(content);
-
     const actions = components as Record<string, ComponentType<any>>;
 
     // return <Text>{JSON.stringify(json, null, 2)}</Text>;
@@ -212,6 +213,7 @@ export function Fluid(props: ActionProps) {
           feed={feed}
           chatKind={chatKind}
           content={json}
+          subscription={subscription}
         />
       );
     }

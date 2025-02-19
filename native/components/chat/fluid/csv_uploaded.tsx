@@ -7,10 +7,12 @@ export const csv_uploaded = ({
   fileName,
   docId,
   chatId,
+  subscription,
 }: {
   fileName: string;
   docId: string;
   chatId?: string;
+  subscription?: string;
 }) => {
   const href = chatId
     ? `${process.env.EXPO_PUBLIC_URL}/csv/${docId}?chatId=${chatId}`
@@ -27,11 +29,17 @@ export const csv_uploaded = ({
           csv is cool, but aleria table better
         </Text>
 
-        <Button variant="ghost" className="w-3/4" onPress={() => open()}>
-          <Text className="text-primary flex items-center justify-center text-4xl">
-            convert to aleria table{" "}
-            <ChevronRight className="text-primary" size={20} />
+        <Button
+          variant="ghost"
+          className="native:px-0 flex-row items-center justify-start px-0"
+          onPress={() => open()}
+        >
+          <Text className="text-primary text-4xl">
+            {subscription === "lite"
+              ? "upgrade to pro"
+              : "convert to aleria table"}{" "}
           </Text>
+          <ChevronRight className="text-primary" size={18} />
         </Button>
       </View>
 

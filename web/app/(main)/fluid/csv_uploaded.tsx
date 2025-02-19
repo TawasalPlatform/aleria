@@ -23,7 +23,11 @@ export const csv_uploaded = ({
         </h3>
 
         {subscription === "lite" ? (
-          <p>upgrade to pro to convert</p>
+          <Button asChild variant="ghost-primary" className="text-primary">
+            <span>
+              upgrade to pro <ChevronRight size={20} />
+            </span>
+          </Button>
         ) : (
           <Button asChild variant="ghost-primary" className="text-primary">
             <Link href={href}>
