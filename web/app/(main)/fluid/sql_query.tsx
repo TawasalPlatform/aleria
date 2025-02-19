@@ -103,22 +103,30 @@ export const sql_query = ({
   };
 
   if (error) {
-    const title =
-      error.includes("overbroadly") && "SQL query too broad, narrow request";
+    if (error.includes("overbroadly")) {
+      const title = "SQL query too broad, narrow request";
+
+      return (
+        <div>
+          <p
+            className={cn(
+              "flex items-center text-lg font-semibold text-red-700",
+              error.includes("overbroadly") && "text-orange-500",
+            )}
+          >
+            <ChevronRight size={20} className="mr-1" /> {title}
+          </p>
+          <p className="text-muted-foreground/50 pl-6 text-xs">
+            {params.query}
+          </p>
+        </div>
+      );
+    }
 
     return (
-      <div>
-        <p
-          className={cn(
-            "flex items-center text-lg font-semibold text-red-700",
-            error.includes("overbroadly") && "text-orange-500",
-          )}
-        >
-          <ChevronRight size={20} className="mr-1" />{" "}
-          {title || "error in query, let's fix"}
-        </p>
-        <p className="text-muted-foreground/50 pl-6 text-xs">{params.query}</p>
-      </div>
+      <p className="text-muted-foreground/50 pl-3 text-sm md:max-w-[665px]">
+        {params.query}
+      </p>
     );
   }
 
@@ -207,12 +215,9 @@ export const sql_query = ({
       )}
 
       {result && !result[0] && !isLoading && (
-        <div>
-          <p className="flex items-center text-lg font-semibold text-red-700">
-            <ChevronRight size={20} className="mr-1" /> no data returned
-          </p>
-          <p className="text-muted-foreground/50 pl-6 text-xs">{query}</p>
-        </div>
+        <p className="text-muted-foreground/50 pl-3 text-sm md:max-w-[665px]">
+          {params.query}
+        </p>
       )}
     </div>
   );
