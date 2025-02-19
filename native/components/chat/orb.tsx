@@ -75,6 +75,8 @@ export function OrbProvider({ children }: PropsWithChildren) {
       return;
     }
 
+    setIsConnecting(true);
+
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     InCallManager.start();
     InCallManager?.setForceSpeakerphoneOn(true);
@@ -106,7 +108,6 @@ export function OrbProvider({ children }: PropsWithChildren) {
     };
 
     try {
-      setIsConnecting(true);
       console.log("Requesting permission..", permissionResponse);
       if (permissionResponse?.status !== "granted") {
         console.log("Requesting permission..");
