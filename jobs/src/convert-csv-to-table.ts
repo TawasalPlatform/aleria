@@ -4,6 +4,7 @@ import {
   getDocById,
   getUserById,
   messages,
+  nanoid,
   report,
   sanitizeForPostgres,
 } from "@aleria/db";
@@ -12,8 +13,9 @@ import { client } from "@aleria/jobs/src/trigger";
 import { getObjectStream } from "@aleria/upload/src/minio";
 import * as csv from "@fast-csv/parse";
 import { invokeTrigger } from "@trigger.dev/sdk";
-import { and, sql as drizzleSql, eq, like } from "drizzle-orm";
+import { and, count, sql as drizzleSql, eq, like } from "drizzle-orm";
 import path from "path";
+
 import postgres from "postgres";
 import z from "zod";
 import { sendPushToUser } from "./push";
@@ -265,12 +267,21 @@ export const convertCsvToTable = client.defineJob({
 
     // insert table in db
     await io.runTask(`insert doc of ${sanitzedTableName}`, async () => {
-      const basePath = path.dirname(doc?.filePath!);
+      let docPath = `${path.dirname(doc?.filePath!)}/${sanitzedTableName}`;
+
+      const [{ docCount }] = await db
+        .select({ docCount: count() })
+        .from(docs)
+        .where(eq(docs.filePath, docPath));
+
+      if (docCount > 0) {
+        docPath += nanoid(6);
+      }
 
       return await db.insert(docs).values({
         id: tableId,
         name: `${sanitzedTableName}`,
-        filePath: `${basePath}/${sanitzedTableName}`,
+        filePath: docPath,
         kind: "sqltable" as const,
         userId: userId,
       });
