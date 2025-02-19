@@ -83,7 +83,7 @@ export function transformToHierarchy(docs: StrippedDoc[]): DocNode[] {
 export function parseHierarchy(hierarchy: DocNode[]) {
   function parseNode(node: DocNode) {
     const { doc, children } = node;
-    let result = `- ${doc.kind} \`${doc.name}\``;
+    let result = `- id: ${doc.id} kind: ${doc.kind} name: \`${doc.name}\``;
 
     if (children && children.length > 0) {
       const childrenStrings = children.map(parseNode).join("\n");

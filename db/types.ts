@@ -32,6 +32,7 @@ export type Menu =
   | "mail";
 
 export type Subscription = typeof subscriptions.$inferSelect;
+export type Plan = "lite" | "pro" | "enterprise" | "ultimate";
 
 export type Session = typeof sessions.$inferSelect;
 export type User = Omit<typeof users.$inferSelect, "password">;
@@ -85,6 +86,8 @@ export type Chat = typeof chats.$inferSelect & {
   rights?: ChatRoles;
 };
 
+export type Attachment = { preview: string; name: string };
+
 export type Role = "system" | "user" | "assistant" | "tool";
 
 export interface ChatMessage {
@@ -104,6 +107,7 @@ export type Attendee = typeof attendees.$inferSelect;
 export type Team = typeof teams.$inferSelect;
 export type Book = typeof books.$inferSelect;
 
+//fixme the type should contain userToTeams additional fields in members
 export type ExtendedTeam = Team & {
   members: User[] | undefined;
   sub?: Subscription;
@@ -263,6 +267,20 @@ export interface ServerToClientEvents {
     chatId?: string;
     chatName?: string | null;
   }) => void;
+
+  collab_add: (payload: {
+    email: string;
+    userId: string;
+    chatId: string;
+    chatName: string | null;
+  }) => void;
+
+  collab_kick: (payload: {
+    userId: string;
+    chatId: string;
+    chatName: string | null;
+  }) => void;
+
   memory_updated: (payload: { userId: string; status?: string }) => void;
 
   expand_history: (payload: {

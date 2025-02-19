@@ -18,6 +18,10 @@ export function useUserEvents(feed: boolean | undefined) {
       revalidateFeed();
     });
 
+    useSocketOn("collab_add", () => {
+      revalidateFeed();
+    });
+
     useSocketOn("csv_converted", () => {
       revalidateFeed();
     });

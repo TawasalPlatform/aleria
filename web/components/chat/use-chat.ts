@@ -20,7 +20,7 @@ export const useChat = ({
   const [messages, setMessages] = useState(initialMessages);
   const [isStreaming, setStreaming] = useState<boolean>(false);
 
-  useChatEvents();
+  useChatEvents({ chatId });
   useUserEvents(chatId ? false : true);
 
   useEffect(() => {

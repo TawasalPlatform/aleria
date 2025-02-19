@@ -80,7 +80,7 @@ export const io = new WebSocketServer<
 
 startSocket(io);
 
-// delete this somehow after or make better idk
+//fixme delete this somehow after or make better idk
 app.post("/send-event-user", async (c) => {
   const { event, payload } = await c.req.json();
 

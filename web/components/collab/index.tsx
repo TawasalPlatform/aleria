@@ -1,12 +1,15 @@
 "use client";
 
 import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRote";
+
 import {
+  addUserToChat,
   changeTokenRole,
   generateInviteToken,
   removeChatUser,
   setChatUserRole,
-} from "@/app/actions";
+} from "@/components/collab/actions";
+
 import { SubmitButton } from "@/components/submit-button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -15,6 +18,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+
 import {
   Select,
   SelectContent,
@@ -22,20 +26,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
 import { Separator } from "@/components/ui/separator";
 import { useTranslations } from "@/i18n/provider";
 import { revalidate } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import { copyToClipboard } from "@/lib/utils";
+
 import { Chat, ChatKind, ChatRoles, ChatUser, User } from "@aleria/db";
-import { Copy, RefreshCw, X } from "lucide-react";
-import { PropsWithChildren } from "react";
+
+import { Copy, PlusIcon, RefreshCw, X } from "lucide-react";
+import { PropsWithChildren, useMemo } from "react";
 import { toast } from "sonner";
 
 type Props = {
   chat: Chat;
   asChild?: boolean;
   users: ChatUser[];
+  members?: User[];
   owner: User;
 };
 
@@ -66,6 +74,7 @@ export function Collab({
   asChild,
   users,
   owner,
+  members,
 }: PropsWithChildren<Props>) {
   const t = useTranslations();
 
@@ -79,6 +88,12 @@ export function Collab({
   });
 
   const { joinLink, displayLink } = getLinks(chat.inviteToken!);
+
+  const filteredMembers = useMemo(() => {
+    return members?.filter(
+      ({ id }) => owner.id !== id && !users?.some((user) => user.userId === id),
+    );
+  }, [members, owner, users]);
 
   return (
     <Popover>
@@ -145,60 +160,97 @@ export function Collab({
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="text-muted-foreground text-sm">{owner.email}</p>
+                  <p className="text-sm">{owner.email}</p>
                 </div>
               </div>
               <p className="text-sm font-semibold">{t.owner}</p>
             </div>
-            {users.map(({ user, userId, role }) => (
-              <div
-                key={userId}
-                className="group flex items-center justify-between space-x-1 rtl:space-x-reverse"
-              >
-                <div className="flex items-center space-x-2 rtl:space-x-reverse">
-                  <Avatar className="h-9 w-9">
-                    <AvatarFallback>
-                      {getEmailAbbreviation(user.email)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="text-muted-foreground text-sm">
-                      {user.email}
-                    </p>
+            {users
+              ?.filter(({ userId }) => owner.id !== userId)
+              .map(({ user, userId, role }) => (
+                <div
+                  key={userId}
+                  className="group flex items-center justify-between space-x-1 rtl:space-x-reverse"
+                >
+                  <div className="flex items-center space-x-2 rtl:space-x-reverse">
+                    <Avatar className="h-9 w-9">
+                      <AvatarFallback>
+                        {getEmailAbbreviation(user.email)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="text-muted-foreground text-sm">
+                        {user.email}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      className="invisible flex h-6 items-center gap-1.5 rounded-full hover:bg-transparent hover:text-red-500 group-hover:visible"
+                      onClick={async () =>
+                        await removeChatUser({ chatId: chat.id, userId })
+                      }
+                    >
+                      <X className="mt-0.5" size={18} /> remove
+                    </Button>
+
+                    <Select
+                      onValueChange={async (value: ChatRoles) =>
+                        await setChatUserRole({
+                          chatId: chat.id,
+                          role: value,
+                          userId,
+                        })
+                      }
+                      value={role}
+                    >
+                      <SelectTrigger className="flex w-auto flex-row-reverse gap-2 border-none p-0.5 focus:ring-transparent focus-visible:ring-0 focus-visible:ring-offset-0">
+                        <SelectValue placeholder="Select" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="chat">{t.canChat}</SelectItem>
+                        <SelectItem value="read">{t.readOnly}</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    className="invisible flex h-6 items-center gap-1.5 rounded-full hover:bg-transparent hover:text-red-500 group-hover:visible"
-                    onClick={async () =>
-                      await removeChatUser({ chatId: chat.id, userId })
-                    }
+              ))}
+            {filteredMembers && filteredMembers.length > 0 && (
+              <>
+                <Separator />
+                {filteredMembers.map(({ id, email }) => (
+                  <div
+                    key={id}
+                    className="flex items-center justify-between space-x-1 rtl:space-x-reverse"
                   >
-                    <X className="mt-0.5" size={18} /> remove
-                  </Button>
+                    <div className="flex items-center space-x-2 rtl:space-x-reverse">
+                      <Avatar className="h-9 w-9">
+                        <AvatarFallback>
+                          {getEmailAbbreviation(email)}
+                        </AvatarFallback>
+                      </Avatar>
 
-                  <Select
-                    onValueChange={async (value: ChatRoles) =>
-                      await setChatUserRole({
-                        chatId: chat.id,
-                        role: value,
-                        userId,
-                      })
-                    }
-                    value={role}
-                  >
-                    <SelectTrigger className="flex w-auto flex-row-reverse gap-2 border-none p-0.5 focus:ring-transparent focus-visible:ring-0 focus-visible:ring-offset-0">
-                      <SelectValue placeholder="Select" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="chat">{t.canChat}</SelectItem>
-                      <SelectItem value="read">{t.readOnly}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            ))}
+                      <div>
+                        <p className="text-muted-foreground text-sm">{email}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        className="flex h-6 items-center gap-1.5 rounded-full pr-0 text-blue-500 hover:bg-transparent hover:text-blue-700"
+                        onClick={async () =>
+                          await addUserToChat({ chatId: chat.id, userId: id })
+                        }
+                      >
+                        <PlusIcon className="mt-0.5" size={18} /> add
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
           </div>
         </div>
       </PopoverContent>

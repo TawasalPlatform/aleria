@@ -10,6 +10,7 @@ import {
 
 import { teams } from "./teams";
 
+import { Plan } from "@aleria/db/types";
 import { nanoid } from "nanoid";
 
 export const subscriptions = pgTable("subscriptions", {
@@ -17,9 +18,7 @@ export const subscriptions = pgTable("subscriptions", {
     .primaryKey()
     .notNull()
     .$defaultFn(() => nanoid(30)),
-  planId: text("plan")
-    .notNull()
-    .$type<"lite" | "pro" | "enterprise" | "ultimate">(),
+  planId: text("plan").notNull().$type<Plan>(),
   email: varchar("email", { length: 255 }).notNull(),
 
   quantity: integer("quantity").notNull().default(1),

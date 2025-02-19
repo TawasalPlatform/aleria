@@ -24,9 +24,10 @@ type Props = {
   docList: StrippedDoc[];
   chat: Chat;
   user: User;
+  members?: User[];
 };
 
-export function Header({ docList, chat, user }: Props) {
+export function Header({ docList, chat, user, members }: Props) {
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
@@ -141,7 +142,13 @@ export function Header({ docList, chat, user }: Props) {
 
         <header className="flex items-center justify-end">
           {chatDoc?.id && chat?.usersToChats && user.id === chat.userId && (
-            <Collab owner={user} users={chat.usersToChats} chat={chat} asChild>
+            <Collab
+              owner={user}
+              members={members}
+              users={chat.usersToChats}
+              chat={chat}
+              asChild
+            >
               <Button
                 variant="ghost"
                 className="hover:bg-muted/50 rounded-full hover:text-blue-500"

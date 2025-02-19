@@ -27,6 +27,7 @@ export async function etisalatAuth(
     });
 
     if (res.status === 200) {
+      //fixme any
       const json: any = await res.json();
       setSessionTokenCookie(json.token, parseISO(json.expiresAt));
 

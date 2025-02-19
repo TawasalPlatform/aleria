@@ -32,11 +32,13 @@ function Item({
   isShared,
   isActive,
   user,
+  members,
 }: {
   chat: Chat;
   isShared: boolean;
   isActive: boolean;
   user: User;
+  members?: User[];
 }) {
   const t = useTranslations();
   const [edit, setEdit] = useState(false);
@@ -124,6 +126,7 @@ function Item({
                     owner={user}
                     users={chat.usersToChats}
                     chat={chat}
+                    members={members}
                     asChild
                   >
                     <Button
@@ -154,10 +157,12 @@ export default function Sidebar({
   chats,
   user,
   hidden,
+  members,
 }: {
   chats: Chat[];
   user: User;
   hidden?: boolean;
+  members?: User[];
 }) {
   const t = useTranslations();
   const groupedChats = useGroupByDateTitle(
@@ -211,6 +216,7 @@ export default function Sidebar({
           >
             {pinned.map((chat) => (
               <Item
+                members={members}
                 chat={chat}
                 key={chat.id}
                 isShared={user.id !== chat.userId}
@@ -242,6 +248,7 @@ export default function Sidebar({
                 (chat: Chat) =>
                   chat && (
                     <Item
+                      members={members}
                       chat={chat}
                       key={chat.id}
                       isShared={user.id !== chat.userId}

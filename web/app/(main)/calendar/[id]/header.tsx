@@ -14,9 +14,10 @@ type Props = {
   user: User;
   activeDocs: StrippedDoc[];
   docList: StrippedDoc[];
+  members?: User[];
 };
 
-export function Header({ event, chat, user, activeDocs, docList }: Props) {
+export function Header({ event, chat, user, members }: Props) {
   const t = useTranslations();
   const paths = [
     {
@@ -51,7 +52,13 @@ export function Header({ event, chat, user, activeDocs, docList }: Props) {
       </section> */}
         <div className="text-right">
           {chat?.id && chat?.usersToChats && user.id === chat.userId && (
-            <Collab owner={user} users={chat.usersToChats} chat={chat} asChild>
+            <Collab
+              owner={user}
+              users={chat.usersToChats}
+              chat={chat}
+              asChild
+              members={members}
+            >
               <Button
                 variant="ghost"
                 className="rounded-full hover:bg-transparent hover:text-blue-500"

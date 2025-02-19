@@ -1,9 +1,7 @@
-import { getDocs } from "@aleria/actions/src/dataroom/list_files";
 import {
   Chat,
   ChatRoles,
   chats as chatsSchema,
-  datalake,
   db,
   getChat,
   getChatDocs,
@@ -16,14 +14,18 @@ import {
   getChatsList,
   repinChat,
 } from "@aleria/ws/src/notes";
+import { whitelist } from "@aleria/ws/src/routes/auth/whitelist";
+import collab from "@aleria/ws/src/routes/chats/collab";
 import { zValidator } from "@hono/zod-validator";
 import { and, desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { nanoid } from "nanoid";
 import { z } from "zod";
-import { whitelist } from "./auth/whitelist";
 
 export const chats = new Hono()
+
+  .route("/:chatId/collab", collab)
+
   .get("/", async (c) => {
     const user = c.var.user;
     const chats = await getChatsList(user.id, 20);
@@ -93,38 +95,6 @@ export const chats = new Hono()
         .returning();
 
       return c.json({ chat }, 200);
-    },
-  )
-
-  .delete(
-    "/:chatId/:userId",
-    zValidator("param", z.object({ chatId: z.string(), userId: z.string() })),
-    async (c) => {
-      const user = c.var.user;
-      const { userId, chatId } = c.req.valid("param");
-
-      const chat = await db.query.chats.findFirst({
-        where: and(eq(chatsSchema.userId, user.id), eq(chatsSchema.id, chatId)),
-      });
-
-      if (!chat)
-        return c.json({ error: "you are not an owner of this chat" }, 403);
-
-      const tableIds = (await getDocs(userId, chatId))
-        .filter(({ kind }) => kind === "sqltable")
-        .map(({ id }) => id);
-
-      for (const id of tableIds) {
-        await datalake.revokeAccess(userId, id);
-      }
-
-      await db
-        .delete(usersToChats)
-        .where(
-          and(eq(usersToChats.userId, userId), eq(usersToChats.chatId, chatId)),
-        );
-
-      return c.json(chat, 200);
     },
   )
 

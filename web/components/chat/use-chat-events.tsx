@@ -9,11 +9,19 @@ import { useSocketOn } from "@/lib/socket/client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-export function useChatEvents() {
+export function useChatEvents({ chatId }: { chatId?: string }) {
   const { push } = useRouter();
 
   useSocketOn("go_to", async (payload) => {
     console.log({ payload });
+  });
+
+  useSocketOn("collab_kick", (payload) => {
+    revalidateFeed();
+
+    if (chatId === payload.chatId) {
+      push("/feed");
+    }
   });
 
   useSocketOn("chat_cleared", async (payload) => {

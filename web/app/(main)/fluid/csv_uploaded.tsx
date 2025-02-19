@@ -31,14 +31,14 @@ export const csv_uploaded = ({
         ) : (
           <Button asChild variant="ghost-primary" className="text-primary">
             <Link href={href}>
-              convert to aleria table <ChevronRight size={20} />
+              convert into aleria table <ChevronRight size={20} />
             </Link>
           </Button>
         )}
       </div>
 
       <p className="text-muted-foreground text-balance text-base">
-        convert {fileName} to aleria table to be able query it
+        convert {fileName} into aleria table to be able query it
       </p>
     </div>
   );

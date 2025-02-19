@@ -33,11 +33,16 @@ export function getUserById(id?: string | null) {
 
 export async function getUserSettings(id?: string) {
   if (id) {
-    return await db.query.userSettings.findFirst({
-      where: eq(userSettings.userId, id),
-    });
+    try {
+      const settings = await db.query.userSettings.findFirst({
+        where: eq(userSettings.userId, id),
+      });
+      return settings;
+    } catch (error) {
+      console.error("Error fetching user settings:", error);
+      return null;
+    }
   }
-  return null;
 }
 
 export async function initUserSettings(id?: string) {

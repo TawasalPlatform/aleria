@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 // import { Progress } from "@/components/ui/progress";
-import { Attachment } from "@/lib/chat/use-chat";
 import logger from "@/lib/logger";
 import { useSettings } from "@/lib/settings-provider";
 import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
+import { Attachment } from "@aleria/db";
 import { uploadableExts } from "@aleria/db/lib";
 import { Loader2, PaperclipIcon } from "lucide-react";
 import {

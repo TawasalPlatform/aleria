@@ -28,6 +28,7 @@ type Props = {
   docList: StrippedDoc[];
   chat?: Chat;
   user: User;
+  members?: User[];
 };
 
 function GroupByDateTitle(docNodes: DocNode[]) {
@@ -54,7 +55,7 @@ function GroupByDateTitle(docNodes: DocNode[]) {
   );
 }
 
-export function Sources({ docList, chat, user }: Props) {
+export function Sources({ docList, chat, user, members }: Props) {
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
   const localStorage = useLocalStorage();
@@ -189,6 +190,7 @@ export function Sources({ docList, chat, user }: Props) {
                   owner={user}
                   users={chat.usersToChats}
                   chat={chat}
+                  members={members}
                   asChild
                 >
                   <Button

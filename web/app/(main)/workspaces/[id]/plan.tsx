@@ -13,12 +13,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/i18n/provider";
 import { revalidateWorkspace } from "@/lib/chat/revalidate";
-import { MessageChunk } from "@/lib/chat/use-chat";
 import { useModel } from "@/lib/model-context";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
 import { Workspace } from "@/types/common";
-import { Step, StrippedDoc, User, type GeneratedStep } from "@aleria/db";
+import {
+  MessageChunk,
+  Step,
+  StrippedDoc,
+  User,
+  type GeneratedStep,
+} from "@aleria/db";
 import { TriggerProvider } from "@trigger.dev/react";
 import { Check, Loader2, Plus, RefreshCcw } from "lucide-react";
 import { parse } from "partial-json";

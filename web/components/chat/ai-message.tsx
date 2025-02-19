@@ -1,9 +1,8 @@
 "use client";
 
-import { MessageChunk } from "@/lib/chat/use-chat";
 import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
-import { ChatKind, ChatRoles, ExtendedMessage } from "@aleria/db";
+import { ChatKind, ChatRoles, ExtendedMessage, MessageChunk } from "@aleria/db";
 import {
   Dispatch,
   SetStateAction,

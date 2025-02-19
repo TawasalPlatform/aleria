@@ -1,4 +1,5 @@
 import { Header } from "@/app/(main)/dataroom/[id]/header";
+import { getTeam } from "@/app/(main)/teams/data";
 import { getChat, getMe, getWorkspacesList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
@@ -33,9 +34,11 @@ export default async function DataroomApp({
 
   const chatDoc = docList.find(({ id }) => id === chat?.id);
 
+  const team = await getTeam();
+
   return (
     <main className="flex grow flex-col">
-      <Header docList={docList} user={user} chat={chat} />
+      <Header docList={docList} user={user} chat={chat} members={team?.users} />
 
       <Init
         docList={docList}

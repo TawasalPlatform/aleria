@@ -1,5 +1,6 @@
 import { createTeam, deleteMember } from "@aleria/db";
 import { apiLogger } from "@aleria/ws/src/logger";
+import getTeam from "@aleria/ws/src/routes/teams/get-team";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -7,6 +8,9 @@ import { z } from "zod";
 const logger = apiLogger();
 
 export const teams = new Hono()
+
+  .route("/", getTeam)
+
   .post(
     "/create",
     zValidator(
