@@ -136,7 +136,7 @@ function File({ node, chatId, userId }: Props) {
                     <span title={doc.name} className="line-clamp-1">
                       {doc.name}
                     </span>
-                    {doc.kind === "csv" && (
+                    {doc.kind === "csv" && userId === doc.userId && (
                       <Button
                         size="sm"
                         className="ml-1 h-auto px-2 py-px"
