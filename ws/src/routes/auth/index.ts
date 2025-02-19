@@ -300,9 +300,9 @@ export const auth = new Hono()
         const user = await getUserByEmail(email);
         // user already exists - add to team
         if (user) {
-          // check if user has access to team
+          // check if user has access to team or has no teams
           const userTeams = (await getUserTeams(user.id))?.map(({ id }) => id);
-          if (!userTeams?.includes(team.id)) {
+          if (!userTeams?.includes(team.id) && userTeams?.length !== 0) {
             return c.json({ message: "unauthorized" }, 401);
           }
           // just in case
