@@ -40,7 +40,7 @@ function convertRow(
         convertedRow[key] = value.toLowerCase() === "true";
         break;
       default:
-        convertedRow[key] = value;
+        convertedRow[key] = value.trim();
     }
   });
 
@@ -87,7 +87,7 @@ const insertCsvRows = client.defineJob({
 
       csv
         .parseStream(csvStream, {
-          headers: (hh) => hh.map((h) => h?.toLowerCase()),
+          headers: (hh) => hh.map((h) => h?.toLowerCase().trim()),
           delimiter,
           maxRows,
           skipRows,
@@ -97,6 +97,8 @@ const insertCsvRows = client.defineJob({
         })
         .on("data", (row) => data.push(convertRow(row, columns)));
     });
+
+    await io.logger.debug("length", { length: data.length });
 
     await io.runTask(
       `insert into datalake`,
@@ -158,7 +160,7 @@ interface ColumnTypes {
 function lowerCaseKeys(columnTypes: ColumnTypes): ColumnTypes {
   return Object.fromEntries(
     Object.entries(columnTypes).map(([key, value]) => [
-      key.toLowerCase(),
+      key.toLowerCase().trim(),
       value,
     ]),
   ) as ColumnTypes;
