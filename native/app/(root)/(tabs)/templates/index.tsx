@@ -3,12 +3,14 @@ import {
   getStrategies,
   pinStrategy,
 } from "@/app/workspaces/actions";
+import { LiteWorkspaceBanner } from "@/components/banners/workspaces-lite";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";
 import { Text } from "@/components/ui/text";
 import { useTranslations } from "@/lib/i18n/provider";
 import { Plus, Star, StarOff, X } from "@/lib/icons";
+import { useSettings } from "@/lib/settings-provider";
 import { WorkspaceStrategy } from "@aleria/db";
 import { useIsFocused } from "@react-navigation/native";
 import { Link, router } from "expo-router";
@@ -34,10 +36,15 @@ function TemplateList({
   onPin: (id: string, isPinned: boolean) => Promise<void>;
 }) {
   const t = useTranslations();
+  const { subscription } = useSettings();
   const groupedTemplates = useGroupByDateTitle(
     templates?.filter(({ isPinned }) => !isPinned),
   );
   const pinned = templates?.filter(({ isPinned }) => !!isPinned);
+
+  if (subscription === "lite") {
+    return <LiteWorkspaceBanner />;
+  }
 
   return (
     <FlatList

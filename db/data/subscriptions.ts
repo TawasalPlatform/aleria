@@ -74,3 +74,21 @@ export async function reactivateMembers(subscriptionId: string) {
     });
   }
 }
+
+export async function getSubscription(subscriptionId: string) {
+  const [subscription] = await db
+    .select()
+    .from(subscriptions)
+    .where(eq(subscriptions.id, subscriptionId));
+  return subscription;
+}
+
+export async function updateSentEmailsCount(
+  subscriptionId: string,
+  count: number,
+) {
+  await db
+    .update(subscriptions)
+    .set({ emailsSentCount: count })
+    .where(eq(subscriptions.id, subscriptionId));
+}

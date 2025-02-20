@@ -4,10 +4,12 @@ import generic from "@aleria/jobs/src/routes";
 import email from "@aleria/jobs/src/routes/email";
 import images from "@aleria/jobs/src/routes/images";
 import load_url from "@aleria/jobs/src/routes/load-url";
+import onboarding from "@aleria/jobs/src/routes/onboarding";
 import rename_chat from "@aleria/jobs/src/routes/rename-chat";
 import { summarize } from "@aleria/jobs/src/routes/summarize";
 import transcript from "@aleria/jobs/src/routes/transcript";
 import transform_csv from "@aleria/jobs/src/routes/transform-csv";
+import update_email_status from "@aleria/jobs/src/routes/update-email-status";
 import { client } from "@aleria/jobs/src/trigger";
 import { createLogger } from "@aleria/ws/logger";
 import { serve } from "@hono/node-server";
@@ -55,6 +57,8 @@ app.route("/summarize-url", load_url);
 app.route("/email", email);
 app.route("/rename-chat", rename_chat);
 app.route("/transform-csv", transform_csv);
+app.route("/onboarding", onboarding);
+app.route("/update-email-status", update_email_status);
 
 serve(
   {
