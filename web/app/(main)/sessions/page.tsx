@@ -69,7 +69,7 @@ export default async function Devices() {
               <input type="hidden" value={session.id} name="sessionId" />
 
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
                   <BrowserIcon />
 
                   <div className="flex flex-col">
