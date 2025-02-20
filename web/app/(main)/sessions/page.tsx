@@ -2,10 +2,32 @@ import { api } from "@/api-client";
 import { getMe } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { db, sessions } from "@aleria/db";
+import {
+  SiFirefox,
+  SiGooglechrome,
+  SiOpera,
+  SiSafari,
+} from "@icons-pack/react-simple-icons";
 import { formatRelative } from "date-fns";
 import { eq } from "drizzle-orm";
+import { GlobeIcon } from "lucide-react";
 import { revalidatePath } from "next/cache";
 import { UAParser } from "ua-parser-js";
+
+const browserToIcons = {
+  Chrome: SiGooglechrome,
+  Chromium: SiGooglechrome,
+  Safari: SiSafari,
+  "Mobile Safari": SiSafari,
+  Firefox: SiFirefox,
+  Opera: SiOpera,
+};
+
+function isIpV4(ip: string) {
+  const regex =
+    /(([0-1]?[0-9]{1,2}\.)|(2[0-4][0-9]\.)|(25[0-5]\.)){3}(([0-1]?[0-9]{1,2})|(2[0-4][0-9])|(25[0-5]))/;
+  return regex.test(ip);
+}
 
 export default async function Devices() {
   const user = await getMe();
@@ -16,7 +38,7 @@ export default async function Devices() {
 
   async function terminate(formData: FormData) {
     "use server";
-    const sessionId = formData.get("sessionId");
+    const sessionId = formData.get("sessionId") as string;
 
     const res = await api().auth.terminate[":sessionId"].$delete({
       param: { sessionId },
@@ -35,6 +57,9 @@ export default async function Devices() {
         {sesions.map((session) => {
           const { os, browser } = UAParser(session.userAgent ?? undefined);
 
+          // @ts-ignore fuck this
+          const BrowserIcon = browserToIcons[browser.name] || GlobeIcon;
+
           return (
             <form
               className="bg-background border-border/50 py-4 pr-0"
@@ -45,13 +70,21 @@ export default async function Devices() {
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
+                  <BrowserIcon />
+
                   <div className="flex flex-col">
                     <span className="font-medium">
-                      {browser?.name || "unknown device"} {browser.version}
+                      {browser?.name || "unknown browser"}{" "}
+                      <span className="text-muted-foreground">
+                        @ {os.name} {os.version}
+                      </span>
                     </span>
-                    <span className="text-muted-foreground text-sm">
-                      {os.name} {os.version}
-                    </span>
+
+                    {isIpV4(session.ipAddress) && (
+                      <span className="text-muted-foreground text-sm">
+                        {session.ipAddress}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <div className="flex flex-col items-end">
