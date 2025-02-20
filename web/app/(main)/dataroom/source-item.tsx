@@ -191,7 +191,7 @@ function File({ node, chatId, userId }: Props) {
                           <X size={18} />
                         </Button>
                       }
-                      title="Do you want to delete this file?"
+                      title="do you want to delete this file?"
                       onAccept={async () =>
                         await deleteDocument(doc.id, chatId, userId)
                       }
