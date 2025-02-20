@@ -85,20 +85,21 @@ const insertCsvRows = client.defineJob({
         objectName: docLink,
       });
 
-      csv
-        .parseStream(csvStream, {
-          headers: (hh) => hh.map((h) => h?.toLowerCase().trim()),
-          delimiter,
-          maxRows,
-          skipRows,
-        })
-        .on("error", (error) => {
-          throw Error(error.message);
-        })
-        .on("data", (row) => data.push(convertRow(row, columns)));
+      await new Promise((resolve, reject) => {
+        csv
+          .parseStream(csvStream, {
+            headers: (hh) => hh.map((h) => h?.toLowerCase().trim()),
+            delimiter,
+            maxRows,
+            skipRows,
+          })
+          .on("error", (error) => reject(error))
+          .on("data", (row) => {
+            data.push(convertRow(row, columns));
+          })
+          .on("end", (count: number) => resolve(count));
+      });
     });
-
-    await io.logger.debug("length", { length: data.length });
 
     await io.runTask(
       `insert into datalake`,

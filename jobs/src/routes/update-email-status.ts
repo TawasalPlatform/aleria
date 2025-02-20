@@ -12,12 +12,12 @@ update_email_status.post("/onboarding", async (c) => {
 
   if (type === "email.delivery_delayed")
     await report(
-      `email delivery delayed for ${email} \n subscriptionId: ${sub?.id}`,
+      `email delivery delayed for ${email}\nsubscriptionId: \`${sub?.id}\``,
     );
 
   if (type === "email.bounced") {
     await report(
-      `email delivery bounced for ${email} \n subscriptionId: ${sub?.id} \n cause: ${data?.bounce?.message}`,
+      `❗️ email delivery bounced for ${email}\nsubscriptionId: \`${sub?.id}\`\n\ncause: ${data?.bounce?.message}`,
     );
   }
 
