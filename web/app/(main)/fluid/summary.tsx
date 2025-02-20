@@ -55,7 +55,7 @@ export function summary({
       </h4>
       {noteId ? (
         <Link href={`/notes/${noteId}`} className={className}>
-          {t.openNote}
+          {t.openThread}
         </Link>
       ) : isExpanded ? (
         <button className={className} onClick={handleShrink}>
