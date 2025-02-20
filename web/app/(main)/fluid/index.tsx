@@ -6,8 +6,8 @@ import {
   File,
   Hammer,
   UserCheck2,
-  UserPlus,
   UserPlus2,
+  Users2,
   UserX2,
 } from "lucide-react";
 import Link from "next/link";
@@ -154,7 +154,7 @@ export const new_member = ({
   team: string;
 }) => (
   <Link href={`/teams`} className={eventClassName}>
-    <UserPlus
+    <Users2
       className="group-hover:text-primary text-muted-foreground/50 mr-1 shrink-0"
       size={14}
     />{" "}
