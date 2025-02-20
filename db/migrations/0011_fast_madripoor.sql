@@ -1,0 +1,1 @@
+ALTER TABLE "subscriptions" ADD COLUMN "emails_sent_counter" integer DEFAULT 0;

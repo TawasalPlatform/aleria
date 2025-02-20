@@ -107,7 +107,7 @@ export function AiMessage({
 
   const { socket } = useSocket();
   const { model } = useModel();
-  const { plan: subscription } = useSettings();
+  const { plan } = useSettings();
 
   const [content, setContent] = useState(
     getContentWithoutFunctionCall(initalContent || ""),
@@ -164,7 +164,7 @@ export function AiMessage({
         messageId: id,
         model,
         chatKind: kind,
-        subscription,
+        plan,
       };
 
       setMessages((oldMessages) => {

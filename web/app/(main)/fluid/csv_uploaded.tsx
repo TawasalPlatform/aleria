@@ -6,12 +6,12 @@ export const csv_uploaded = ({
   fileName,
   docId,
   chatId,
-  subscription,
+  plan,
 }: {
   fileName: string;
   docId: string;
   chatId?: string;
-  subscription?: string;
+  plan?: string;
 }) => {
   const href = chatId ? `/csv/${docId}?chatId=${chatId}` : `/csv/${docId}`;
 
@@ -22,7 +22,7 @@ export const csv_uploaded = ({
           csv is cool, but aleria table better
         </h3>
 
-        {subscription === "lite" ? (
+        {plan === "lite" ? (
           <Button asChild variant="ghost-primary" className="text-primary">
             <span>
               upgrade to pro <ChevronRight size={20} />

@@ -79,7 +79,7 @@ export async function sendMessage(request: Request) {
   const ulogger = wsLogger(user) as Logger;
   const incomingMessageId = request.id || nanoid();
   const settings = await getUserSettings(user.id);
-  const subscription = await getUserPlan(user.id);
+  const plan = await getUserPlan(user.id);
 
   const emit = (eventName: keyof ServerToClientEvents, payload?: any) => {
     if (!chatId && !teamId) {
@@ -91,7 +91,7 @@ export async function sendMessage(request: Request) {
   };
 
   //update used messages in user's settings
-  if (subscription) {
+  if (plan) {
     await updateMessagesLimit(user.id);
   }
 
@@ -144,7 +144,7 @@ export async function sendMessage(request: Request) {
     chatId,
     userId: user.id,
     model,
-    subscription,
+    plan,
     // voiceLang: settings?.voiceLang,
   });
 

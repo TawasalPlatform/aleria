@@ -7,12 +7,12 @@ export const csv_uploaded = ({
   fileName,
   docId,
   chatId,
-  subscription,
+  plan,
 }: {
   fileName: string;
   docId: string;
   chatId?: string;
-  subscription?: string;
+  plan?: string;
 }) => {
   const href = chatId
     ? `${process.env.EXPO_PUBLIC_URL}/csv/${docId}?chatId=${chatId}`
@@ -35,9 +35,7 @@ export const csv_uploaded = ({
           onPress={() => open()}
         >
           <Text className="text-primary text-4xl">
-            {subscription === "lite"
-              ? "upgrade to pro"
-              : "convert to aleria table"}{" "}
+            {plan === "lite" ? "upgrade to pro" : "convert to aleria table"}{" "}
           </Text>
           <ChevronRight className="text-primary" size={18} />
         </Button>

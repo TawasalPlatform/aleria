@@ -27,7 +27,7 @@ type Request = {
   user: User;
   socket?: SocketClient; // deprecated
   attachments?: string[];
-  subscription?: string;
+  plan?: string;
   retries?: number;
 };
 
@@ -65,7 +65,7 @@ export async function insertMessage(request: Request) {
     model = "aleria",
     chatKind,
     user,
-    subscription,
+    plan,
     attachments,
     retries,
   } = request;
@@ -84,7 +84,7 @@ export async function insertMessage(request: Request) {
   };
 
   //update used messages in user's settings
-  if (subscription) {
+  if (plan) {
     await updateMessagesLimit(user.id);
   }
 

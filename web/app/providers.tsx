@@ -9,7 +9,7 @@ import { LangProvider } from "@/i18n/provider";
 import { ModelProvider } from "@/lib/model-context";
 import { UserSettingsProvider } from "@/lib/settings-provider";
 import { SocketProvider } from "@/lib/socket/client";
-import { SessionValidationResult, UserSettings } from "@aleria/db";
+import { Plan, SessionValidationResult, UserSettings } from "@aleria/db";
 import { DirectionProvider } from "@radix-ui/react-direction";
 import { TriggerProvider } from "@trigger.dev/react";
 import { ReactNode } from "react";
@@ -22,13 +22,13 @@ export default function Providers({
   auth,
   settings,
   translations,
-  subscription,
+  plan,
 }: {
   children: ReactNode;
   translations: Translations;
   auth: SessionValidationResult | null;
   settings: UserSettings | null | undefined;
-  subscription?: string | null;
+  plan?: Plan | null;
 }) {
   const localStorage = useLocalStorage();
   const baseIp = localStorage?.getItem("baseIp");
@@ -59,7 +59,7 @@ export default function Providers({
                     <ModelProvider savedModel={settings?.model}>
                       <UserSettingsProvider
                         savedSettings={settings}
-                        plan={subscription}
+                        plan={plan}
                       >
                         {children}
                       </UserSettingsProvider>

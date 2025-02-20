@@ -35,25 +35,32 @@ export const sql_query = ({
   }, []);
 
   if (error) {
-    const title =
-      error.includes("overbroadly") && "SQL query too broad, narrow request";
+    if (error.includes("overbroadly")) {
+      const title = "SQL query too broad, narrow request";
+
+      return (
+        <View>
+          <View
+            className={cn(
+              "flex-row items-center text-lg font-semibold text-red-700",
+              error.includes("overbroadly") && "text-orange-500",
+            )}
+          >
+            <ChevronForward size={20} className="mr-1" />
+            <Text className="text-2xl font-semibold text-red-500">{title}</Text>
+          </View>
+          <View className="pl-7 pr-4">
+            <Text className="text-muted-foreground text-xs">
+              {params.query}
+            </Text>
+          </View>
+        </View>
+      );
+    }
 
     return (
-      <View>
-        <View
-          className={cn(
-            "flex-row items-center",
-            error.includes("overbroadly") && "text-orange-500",
-          )}
-        >
-          <ChevronForward size={20} className="mr-1 text-red-500" />
-          <Text className="text-2xl font-semibold text-red-500">
-            {title || "error in query, let's fix"}
-          </Text>
-        </View>
-        <View className="pl-7 pr-4">
-          <Text className="text-muted-foreground text-xs">{params.query}</Text>
-        </View>
+      <View className="text-muted-foreground/50 pl-3 text-sm md:max-w-[665px]">
+        <Text>{params.query}</Text>
       </View>
     );
   }
@@ -89,6 +96,11 @@ export const sql_query = ({
         <View style={{ height: containerHeight, width: "100%" }}>
           <DataTable columns={columnDefs} data={result} />
         </View>
+        {result && !result[0] && !isLoading && (
+          <View className="text-muted-foreground/50 pl-3 text-sm md:max-w-[665px]">
+            <Text>{params.query}</Text>
+          </View>
+        )}
       </View>
     );
   }

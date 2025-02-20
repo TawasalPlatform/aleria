@@ -4,10 +4,12 @@ export async function sendReport({
   message,
   host,
   user,
+  jobLink,
 }: {
   message: string;
   user?: User;
   host?: string | null;
+  jobLink?: string | null;
 }) {
   const formData = new FormData();
   formData.append("parse_mode", "Markdown");
@@ -23,6 +25,22 @@ export async function sendReport({
             {
               text: "manage",
               url: `https://${host}/manage/${user.id}`,
+            },
+          ],
+        ],
+      }),
+    );
+  }
+
+  if (jobLink) {
+    formData.append(
+      "reply_markup",
+      JSON.stringify({
+        inline_keyboard: [
+          [
+            {
+              text: "check job",
+              url: jobLink,
             },
           ],
         ],
@@ -46,6 +64,7 @@ export async function sendReport({
         host,
         status: response.status,
         res: await response.text(),
+        jobLink,
       });
     }
   } catch (err) {

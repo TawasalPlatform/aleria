@@ -27,6 +27,10 @@
       "import": "./lib.ts",
       "require": "./lib.ts"
     },
+    "./limits": {
+      "import": "./limits.ts",
+      "require": "./limits.ts"
+    },
     "./send-ws-event": {
       "import": "./send-ws-event.ts",
       "require": "./send-ws-event.ts"

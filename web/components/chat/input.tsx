@@ -30,11 +30,7 @@ export function Input({
   const { model } = useModel();
 
   const { socket } = useSocket();
-  const {
-    messagesRemained,
-    setRemainedMessages,
-    plan: subscription,
-  } = useSettings();
+  const { messagesRemained, setRemainedMessages } = useSettings();
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const t = useTranslations();
 
@@ -43,6 +39,8 @@ export function Input({
   });
 
   const isDisabled = messagesRemained !== null && messagesRemained <= 0;
+
+  console.log({ messagesRemained });
   const placeholder = isDisabled
     ? "you've shared enough for now!"
     : t.sendPlaceholder;

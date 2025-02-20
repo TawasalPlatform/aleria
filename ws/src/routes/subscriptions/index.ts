@@ -1,4 +1,3 @@
-import { sendInvite } from "@aleria/ws/src/routes/subscriptions/invite";
 import { Hono } from "hono";
 
 import {
@@ -43,13 +42,23 @@ export const subscriptions = new Hono()
         .returning();
 
       const inviteLink = `${process.env.PUBLIC_URL}/onboarding/welcome/${subscription.id}`;
-      await sendInvite(emailAddress, inviteLink, planId, "e&");
 
-      const host = c.req.header("Host");
-      await sendReport({
-        message: `✅ new e& ${planId} subscription added for ${emailAddress} with ${quantity} members`,
-        host,
-      });
+      await fetch(
+        `${process.env.NEXT_PUBLIC_JOBS_API_URL}/onboarding/send-email`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            email: emailAddress,
+            inviteLink,
+            planId,
+            source: "e&",
+            subscriptionId: subscription.id,
+          }),
+          headers: {
+            Accept: "application/json",
+          },
+        },
+      );
 
       return c.json({ subscriptionID: subscription.id }, 201);
     },

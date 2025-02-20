@@ -62,7 +62,7 @@ function WorkspaceItem({
   onMakeStrategy: (id: string) => Promise<void>;
 }) {
   const t = useTranslations();
-  const { plan: subscription } = useSettings();
+  const { plan } = useSettings();
 
   const icon = workspace.status ? IconByStatus[workspace.status] : null;
   const isShared = user?.id !== workspace?.userId;
@@ -94,7 +94,7 @@ function WorkspaceItem({
     },
   ];
 
-  if (subscription === "lite") {
+  if (plan === "lite") {
     return <LiteWorkspaceBanner />;
   }
 

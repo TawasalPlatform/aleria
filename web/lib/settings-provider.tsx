@@ -1,7 +1,8 @@
 "use client";
 
 import { getUserSettings, initUserSettings } from "@/app/users/actions";
-import { limits, Plan, UserSettings } from "@aleria/db";
+import { Plan, UserSettings } from "@aleria/db";
+import { limits } from "@aleria/db/limits";
 import { useSocketOn } from "@aleria/web/lib/socket/client";
 import {
   createContext,

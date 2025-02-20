@@ -42,7 +42,7 @@ export default async function RootLayout({
   const session = await auth();
 
   const settings = await getUserSettings(session.user?.id);
-  const subscription = await getUserPlan(session.user?.id);
+  const plan = await getUserPlan(session.user?.id);
   const translations = await getTranslation(settings?.lang ?? "en");
 
   const { userId } = await getTawasal();
@@ -78,7 +78,7 @@ export default async function RootLayout({
           auth={session}
           settings={settings}
           translations={translations}
-          subscription={subscription}
+          plan={plan}
         >
           {children}
         </Providers>

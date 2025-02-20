@@ -53,11 +53,7 @@ export const ChatInput = ({
   const headerHeight = useHeaderHeight();
   const { socket } = useSocket();
   const [inputValue, setInputValue] = useState("");
-  const {
-    messagesRemained,
-    setRemainedMessages,
-    plan: subscription,
-  } = useSettings();
+  const { messagesRemained, setRemainedMessages, plan } = useSettings();
   const [isFocused, setIsFocused] = useState(false);
 
   const handleSend = async (value: string) => {
@@ -84,7 +80,7 @@ export const ChatInput = ({
       content: value,
       chatKind,
       role: "user",
-      subscription,
+      plan,
       attachments,
     };
 
@@ -143,7 +139,7 @@ export const ChatInput = ({
         )}
       >
         <View className="flex-1 flex-row items-end">
-          {!subscription && (
+          {!plan && (
             <Button
               variant="ghost"
               size="icon"

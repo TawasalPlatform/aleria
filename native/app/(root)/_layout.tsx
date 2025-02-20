@@ -5,7 +5,7 @@ import { getSession } from "@/lib/session";
 import { SessionProvider } from "@/lib/session/provider";
 import { SocketProvider } from "@/socket/client";
 import { Redirect, Stack } from "expo-router";
-import React from "react";
+
 import "react-native-reanimated";
 
 export default function RootLayout() {

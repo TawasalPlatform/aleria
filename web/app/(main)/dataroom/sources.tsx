@@ -59,7 +59,7 @@ export function Sources({ docList, chat, user, members }: Props) {
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
   const localStorage = useLocalStorage();
-  const { settings, storageLimit, plan: subscription } = useSettings();
+  const { settings, storageLimit, plan } = useSettings();
   const isStorageExceeded =
     Number(settings?.storageUsed) >= Number(storageLimit);
   const t = useTranslations();

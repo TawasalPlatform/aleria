@@ -33,6 +33,7 @@ export const subscriptions = pgTable("subscriptions", {
   canceled: boolean("canceled").default(false),
   cancelReason: text("cancel_reason").$type<"cease" | "cancel">(),
   source: text("source").$type<"e&" | "own">(),
+  emailsSentCount: integer("emails_sent_counter").default(0),
 
   createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
     .defaultNow()

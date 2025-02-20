@@ -60,7 +60,7 @@ function DocList({
   // const params = new URLSearchParams(searchParams);
 
   const chatDoc = docList?.find(({ id }) => id === chat?.id);
-  const { plan: subscription, storageLimit, settings } = useSettings();
+  const { plan, storageLimit, settings } = useSettings();
   const availableStorage = Number(storageLimit) - Number(settings?.storageUsed);
 
   // const filteredDocs = () => {

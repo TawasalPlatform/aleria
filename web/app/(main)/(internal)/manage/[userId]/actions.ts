@@ -3,7 +3,6 @@
 import { etisalatApi } from "@/api-client";
 import { getMe } from "@/app/actions";
 import { addSubscription, Subscription, User } from "@aleria/db";
-import { sendInvite } from "@aleria/ws/src/routes/subscriptions/invite";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 
@@ -18,12 +17,24 @@ export async function approveUser(target: User, formData: FormData) {
     "own",
   );
   const inviteLink = `${process.env.PUBLIC_URL}/onboarding/welcome/${subscription.id}`;
-  await sendInvite(target.email, inviteLink, plan, "own");
-
   const me = await getMe();
-  await sendReport(
-    `✅ approved ${target.email} with subscription ${subscription.planId} and ${subscription.quantity} members by ${me.email}`,
-  );
+
+  await fetch(`${process.env.NEXT_PUBLIC_JOBS_API_URL}/onboarding/send-email`, {
+    method: "POST",
+    body: JSON.stringify({
+      email: target.email,
+      inviteLink,
+      planId: plan,
+      source: "own",
+      me: me.email,
+      subscriptionId: subscription.id,
+      userId: target.id,
+    }),
+    headers: {
+      Accept: "application/json",
+    },
+  });
+
   revalidatePath(`/manage/${target.email}`);
 }
 

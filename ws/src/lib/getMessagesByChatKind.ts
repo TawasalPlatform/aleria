@@ -26,7 +26,7 @@ type BaseRequest = {
   userId: string;
   model: Model;
   voiceLang?: string | null;
-  subscription?: string | null;
+  plan?: string | null;
 };
 
 type Subscription = "lite" | "pro" | "ultimate" | "enterprise";
@@ -105,7 +105,7 @@ export async function getMessagesByChatKind(req: BaseRequest) {
     message,
     attachments,
     model,
-    subscription,
+    plan: subscription,
     voiceLang,
   } = req;
   const { content, role } = message;

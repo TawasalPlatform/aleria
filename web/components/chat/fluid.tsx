@@ -53,7 +53,7 @@ export function Fluid(props: ActionProps) {
   } = props;
 
   const { ds, setSelecting, ids, setIds } = useContext(SelectContext);
-  const { plan: subscription } = useSettings();
+  const { plan } = useSettings();
   const ref = useRef(null);
 
   useEffect(() => {
@@ -109,7 +109,7 @@ export function Fluid(props: ActionProps) {
             feed={feed}
             chatKind={chatKind}
             content={json}
-            subscription={subscription}
+            plan={plan}
           />
         </div>
       );
