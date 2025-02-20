@@ -1,30 +1,30 @@
 import { getMe } from "@/app/actions";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { db, sessions } from "@aleria/db";
 import { format, isToday } from "date-fns";
 import { eq } from "drizzle-orm";
-import { X } from "lucide-react";
 import { UAParser } from "ua-parser-js";
 
 export default async function Devices() {
   const user = await getMe();
 
-  const devices = await db.query.sessions.findMany({
+  const sesions = await db.query.sessions.findMany({
     where: eq(sessions.userId, user.id),
   });
 
   return (
-    <main className="px-4 md:container">
-      <h1 className="mb-4 text-4xl">Devices</h1>
+    <main className="md:container md:px-4">
+      <h1 className="line-clamp-1 text-xl font-semibold md:text-2xl">
+        sessions
+      </h1>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {devices.map((session) => {
+      <div className="grid gap-4 md:grid-cols-3">
+        {sesions.map((session) => {
           const { os, browser } = UAParser(session.userAgent ?? undefined);
 
           return (
-            <Card
-              className="bg-background border-border/50 py-4 pl-4 pr-0"
+            <div
+              className="bg-background border-border/50 py-4 pr-0"
               key={session.id}
             >
               <div className="flex items-center justify-between">
@@ -38,20 +38,18 @@ export default async function Devices() {
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col items-end">
                   <span className="text-muted-foreground text-sm">
                     {format(
                       session.lastUsed,
-                      !isToday(session.lastUsed) ? "HH:mm" : "d MMM, HH:mm",
+                      isToday(session.lastUsed) ? "HH:mm" : "d MMM, HH:mm",
                     )}
                   </span>
                   <Button
                     variant="ghost"
-                    size="icon"
-                    className="hover:bg-background hover:text-destructive text-muted-foreground/50 rounded-full"
+                    className="text-destructive hover:bg-background h-auto rounded-full p-0"
                   >
-                    <X size={20} />
-                    <span className="sr-only">Destroy session</span>
+                    <span className="">terminate session</span>
                   </Button>
                   {/* <Alert
                     btn={
@@ -69,7 +67,7 @@ export default async function Devices() {
                   /> */}
                 </div>
               </div>
-            </Card>
+            </div>
           );
         })}
       </div>

@@ -45,7 +45,7 @@
   "teams": "teams",
   "connecting": "connecting...",
   "settings": "settings",
-  "devices": "devices",
+  "sessions": "sessions",
   "logout": "logout",
   "slogan": "what will we build today?",
   "withStrategy": "with template...",
@@ -215,5 +215,6 @@
   "meetingTranscriptions": "meeting transcriptions",
   "eventSummarization": "event summarization",
   "upgradeToEnterprise": "upgrade to enterprise",
-  "openThread": "open thread →"
+  "openThread": "open thread →",
+  "projects": "projects"
 }
