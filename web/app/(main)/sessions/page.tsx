@@ -23,7 +23,7 @@ const browserToIcons = {
   Opera: SiOpera,
 };
 
-function isIpV4(ip: string) {
+function isIpV4(ip: string | null) {
   const regex =
     /(([0-1]?[0-9]{1,2}\.)|(2[0-4][0-9]\.)|(25[0-5]\.)){3}(([0-1]?[0-9]{1,2})|(2[0-4][0-9])|(25[0-5]))/;
   return regex.test(ip);
