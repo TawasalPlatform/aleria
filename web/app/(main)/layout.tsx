@@ -3,6 +3,11 @@ import { PropsWithChildren } from "react";
 import { getMe, getWorkspacesList } from "@/app/actions";
 import { Header } from "@/components/header";
 import { cn } from "@/lib/utils";
+import { setDefaultOptions } from "date-fns";
+import { enGB } from "date-fns/locale";
+
+setDefaultOptions({ locale: enGB });
+
 // import { Container } from "@/components/orb/drag-container";
 // import { DragLayer } from "@/components/orb/drag-layer";
 

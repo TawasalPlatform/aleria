@@ -1,8 +1,10 @@
+import { api } from "@/api-client";
 import { getMe } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { db, sessions } from "@aleria/db";
-import { format, isToday } from "date-fns";
+import { formatRelative } from "date-fns";
 import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { UAParser } from "ua-parser-js";
 
 export default async function Devices() {
@@ -11,6 +13,17 @@ export default async function Devices() {
   const sesions = await db.query.sessions.findMany({
     where: eq(sessions.userId, user.id),
   });
+
+  async function terminate(formData: FormData) {
+    "use server";
+    const sessionId = formData.get("sessionId");
+
+    const res = await api().auth.terminate[":sessionId"].$delete({
+      param: { sessionId },
+    });
+
+    if (res.ok) revalidatePath("/sessions");
+  }
 
   return (
     <main className="md:container md:px-4">
@@ -23,15 +36,18 @@ export default async function Devices() {
           const { os, browser } = UAParser(session.userAgent ?? undefined);
 
           return (
-            <div
+            <form
               className="bg-background border-border/50 py-4 pr-0"
               key={session.id}
+              action={terminate}
             >
+              <input type="hidden" value={session.id} name="sessionId" />
+
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <div className="flex flex-col">
                     <span className="font-medium">
-                      {browser?.name || "Unknown device"} {browser.version}
+                      {browser?.name || "unknown device"} {browser.version}
                     </span>
                     <span className="text-muted-foreground text-sm">
                       {os.name} {os.version}
@@ -40,16 +56,14 @@ export default async function Devices() {
                 </div>
                 <div className="flex flex-col items-end">
                   <span className="text-muted-foreground text-sm">
-                    {format(
-                      session.lastUsed,
-                      isToday(session.lastUsed) ? "HH:mm" : "d MMM, HH:mm",
-                    )}
+                    {formatRelative(new Date(session.lastUsed), new Date())}
                   </span>
                   <Button
                     variant="ghost"
                     className="text-destructive hover:bg-background h-auto rounded-full p-0"
+                    formAction={terminate}
                   >
-                    <span className="">terminate session</span>
+                    terminate session
                   </Button>
                   {/* <Alert
                     btn={
@@ -67,7 +81,7 @@ export default async function Devices() {
                   /> */}
                 </div>
               </div>
-            </div>
+            </form>
           );
         })}
       </div>

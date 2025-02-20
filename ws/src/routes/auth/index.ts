@@ -10,6 +10,7 @@ import {
   initTeamUser,
   nanoid,
   resetTokens,
+  sessions,
   subscriptions,
   teams,
   updateUserPassword,
@@ -185,6 +186,18 @@ export const auth = new Hono()
 
       return c.json({ message: "signed up" }, 200);
     } catch (error) {
+      return c.json({ message: "internal server error" }, 500);
+    }
+  })
+
+  .delete("/terminate/:sessionId", async (c) => {
+    const { sessionId } = c.req.param();
+
+    try {
+      await db.delete(sessions).where(eq(sessions.id, sessionId));
+
+      return c.json({ message: `deleted session ${sessionId}` }, 200);
+    } catch (e) {
       return c.json({ message: "internal server error" }, 500);
     }
   })

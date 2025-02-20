@@ -68,10 +68,12 @@ export async function validateSessionToken(
 
   if (Date.now() >= session.expiresAt.getTime() - 1000 * 60 * 60 * 24 * 15) {
     session.expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30);
+
     await db
       .update(sessions)
       .set({
         expiresAt: session.expiresAt,
+        lastUsed: new Date(),
       })
       .where(eq(sessions.id, session.id));
   }

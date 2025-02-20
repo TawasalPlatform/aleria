@@ -187,9 +187,9 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
           </Link>
         </MenubarItem>
         <MenubarItem asChild>
-          <Link href="/me/devices">
+          <Link href="/sessions">
             <TabletSmartphone size={16} className="me-1" />
-            {t.devices}
+            {t.sessions}
           </Link>
         </MenubarItem>
         <MenubarSeparator />
