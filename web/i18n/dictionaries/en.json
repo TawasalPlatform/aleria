@@ -214,5 +214,6 @@
   "liveMeetingRecording": "live meeting recording",
   "meetingTranscriptions": "meeting transcriptions",
   "eventSummarization": "event summarization",
-  "upgradeToEnterprise": "upgrade to enterprise"
+  "upgradeToEnterprise": "upgrade to enterprise",
+  "openNote": "open note →"
 }

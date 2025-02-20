@@ -1,5 +1,6 @@
 import { getSystemPrompt as getSystem } from "@aleria/actions/src/system";
 import {
+  chats,
   db,
   generateCompletion,
   getAllMessages,
@@ -14,10 +15,11 @@ import {
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
-import { eq, inArray, sql } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { chunk } from "lodash";
 import { nanoid } from "nanoid";
 import z from "zod";
+import { createChatName } from "./create-chat-name";
 
 const MAX_TOKENS = 8000;
 
@@ -41,7 +43,7 @@ You prefer to use clauses instead of complete sentences. Do not answer any quest
 
 export const summarizeHistory = client.defineJob({
   id: "summarize-history",
-  name: "summarize history in feed",
+  name: "summarize messages",
   version: "4.0.1",
   trigger: invokeTrigger({
     schema: z.object({
@@ -137,6 +139,7 @@ export const summarizeHistory = client.defineJob({
               user,
               "summarize history batch",
             );
+
             return {
               id: batch.id,
               summary,
@@ -171,9 +174,23 @@ export const summarizeHistory = client.defineJob({
 
     await io.runTask(`update db`, async () => {
       for (const { messageIds, summary, id } of summaries) {
+        const [{ id: noteId }] = await io.runTask(
+          `create new note`,
+          async () => {
+            return await db
+              .insert(chats)
+              .values({
+                name: "summary",
+                kind: "notes",
+                userId,
+              })
+              .returning({ id: chats.id });
+          },
+        );
+
         await db
           .update(messages)
-          .set({ role: sql.raw(`CONCAT(role, '_summarized')`) })
+          .set({ chatId: noteId })
           .where(inArray(messages.id, messageIds));
 
         await db
@@ -182,13 +199,21 @@ export const summarizeHistory = client.defineJob({
             role: "summary",
             content: JSON.stringify({
               content: summary,
-              messageIds,
+              noteId,
               isExpanded: false,
             }),
             chatId,
             userId,
           })
           .where(eq(messages.id, id));
+
+        await createChatName.invokeAndWaitForCompletion(
+          `create chat name for ${id}`,
+          {
+            chatId: noteId!,
+            content: summary,
+          },
+        );
       }
     });
 

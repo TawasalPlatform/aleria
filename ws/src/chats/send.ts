@@ -10,6 +10,7 @@ import {
   type Model,
   type ServerToClientEvents,
 } from "@aleria/db";
+import { createChatName } from "@aleria/jobs/src/create-chat-name";
 import { get as getChat } from "@aleria/ws/src/chat/parser";
 import { checkUserAccess } from "@aleria/ws/src/chats/access";
 import { extractActionCalls } from "@aleria/ws/src/lib/extracts";
@@ -90,10 +91,8 @@ export async function sendMessage(request: Request) {
     }
   };
 
-  //update used messages in user's settings
-  if (plan) {
-    await updateMessagesLimit(user.id);
-  }
+  // update used messages in user's settings
+  if (plan) await updateMessagesLimit(user.id);
 
   const [message] = await upsertMessage({
     id: incomingMessageId,
@@ -145,8 +144,11 @@ export async function sendMessage(request: Request) {
     userId: user.id,
     model,
     plan,
-    // voiceLang: settings?.voiceLang,
   });
+
+  if (messages.length === 1 && chatKind === "notes" && chatId) {
+    createChatName.invoke({ chatId });
+  }
 
   const responseMessageId = nanoid();
 
@@ -188,7 +190,6 @@ export async function sendMessage(request: Request) {
         token,
         acc,
         voiceType: settings?.voiceType,
-        // voiceLang: settings?.voiceLang,
         role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
       });
     },
@@ -285,7 +286,6 @@ export async function sendMessage(request: Request) {
                 token,
                 acc,
                 voiceType: settings?.voiceType,
-                // voiceLang: settings?.voiceLang,
                 role: model.startsWith("aleria_th")
                   ? "assistant_th"
                   : "assistant",

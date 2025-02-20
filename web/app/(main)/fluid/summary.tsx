@@ -3,25 +3,25 @@ import { MessageBox } from "@/app/(main)/workspaces/[id]/message-box";
 import { useTranslations } from "@/i18n/provider";
 import logger from "@/lib/logger";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 import { LoaderOrTitle } from "./loader-or-title";
 
 export function summary({
   content,
   userId,
   id,
-  noContainer,
 }: {
   content: {
     content: string;
     isExpanded: boolean;
     messageIds: string[];
+    noteId?: string;
   };
   userId: string;
   id: string;
-  noContainer?: boolean;
 }) {
   const t = useTranslations();
-  const { messageIds, isExpanded } = content;
+  const { messageIds, isExpanded, noteId } = content;
 
   const handleShrink = async () => {
     try {
@@ -39,30 +39,30 @@ export function summary({
     }
   };
 
-  const isLoading = !content;
+  const isLoading = !content.content;
   const loadingTitle = `summarizing ${messageIds?.length} messages...`;
 
   if (isLoading) {
     return <LoaderOrTitle loadingTitle={loadingTitle} isLoading={isLoading} />;
   }
 
+  const className = "text-muted-foreground/40 hover:text-primary";
+
   return (
     <div className={cn("mb-4 text-balance px-3", "md:w-8/12")}>
       <h4 className="text-muted-foreground dark:text-muted-foreground/50 font-cinzel min-w-full md:text-xl">
         <MessageBox content={content.content} />
       </h4>
-      {isExpanded ? (
-        <button
-          className="text-muted-foreground/40 hover:text-primary text-center text-xs"
-          onClick={handleShrink}
-        >
+      {noteId ? (
+        <Link href={`/notes/${noteId}`} className={className}>
+          {t.openNote}
+        </Link>
+      ) : isExpanded ? (
+        <button className={className} onClick={handleShrink}>
           {t.format(t.shrinkMessages, { count: messageIds.length })}
         </button>
       ) : (
-        <button
-          className="text-muted-foreground/40 hover:text-primary text-xs"
-          onClick={handleExpand}
-        >
+        <button className={className} onClick={handleExpand}>
           {t.format(t.expandMessages, { count: messageIds.length })}
         </button>
       )}

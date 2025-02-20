@@ -2,7 +2,7 @@ import {
   chats,
   db,
   generateCompletion,
-  getMessageById,
+  getChatMessages,
   getUserById,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
@@ -17,20 +17,21 @@ export const createChatName = client.defineJob({
   version: "1.0.0",
   trigger: invokeTrigger({
     schema: z.object({
-      messageId: z.string(),
       chatId: z.string(),
-      userId: z.string(),
+      content: z.string().optional(),
     }),
   }),
   run: async (payload, io) => {
-    const { messageId, userId, chatId } = payload;
-    const user = await getUserById(userId);
-    const message = await getMessageById(messageId);
+    const { chatId, content } = payload;
+    const messages = await getChatMessages(chatId);
+    const message = messages[0];
+    const { userId } = message;
+    const user = await getUserById(message?.userId);
 
     const historyMessages = [
       {
         role: "system",
-        content: `You are a highly skilled assistant who specializes in creating concise and clear titles for notes. Your task is to generate a title based on the first message in a note. The title should be succinct, capturing the essence of the message in a clear and engaging manner. DO NOT USE QUOTES AROUND YOUR ANSWER, DO NOT USE "" AT ALL.
+        content: `You are a highly skilled assistant who specializes in creating concise and clear titles for notes. Your task is to generate a title based on the user message. The title should be succinct, capturing the essence of the message in a clear and engaging manner. DO NOT USE QUOTES AROUND YOUR ANSWER, DO NOT USE "" AT ALL.
 
         Guidelines:
         1. Focus on creating a title that is clear and to the point.
@@ -62,9 +63,11 @@ export const createChatName = client.defineJob({
       },
       {
         role: "user",
-        content: message?.content!,
+        content: content || message?.content!,
       },
     ];
+
+    await io.logger.debug("history", historyMessages);
 
     const name = await io.runTask(
       `generating note title`,
@@ -97,7 +100,7 @@ export const createChatName = client.defineJob({
       {
         event: "chat_name_updated",
         chatId,
-        payload: { userId, chatId, name },
+        payload: { userId: userId!, chatId, name },
       },
       "chat",
     );

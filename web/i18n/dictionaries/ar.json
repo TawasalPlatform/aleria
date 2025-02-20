@@ -214,5 +214,6 @@
   "liveMeetingRecording": "تسجيل مباشر للاجتماع",
   "meetingTranscriptions": "تدوين محاضر الاجتماعات",
   "eventSummarization": "تلخيص الحدث",
-  "upgradeToEnterprise": "ترقية إلى مؤسسة"
+  "upgradeToEnterprise": "ترقية إلى مؤسسة",
+  "openNote": "افتح الملاحظة ←"
 }
