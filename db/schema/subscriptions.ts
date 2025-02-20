@@ -10,8 +10,8 @@ import {
 
 import { teams } from "./teams";
 
-import { Plan } from "@aleria/db/types";
 import { nanoid } from "nanoid";
+import { Plan } from "../types";
 
 export const subscriptions = pgTable("subscriptions", {
   id: text("id")
