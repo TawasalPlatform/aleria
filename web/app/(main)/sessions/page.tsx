@@ -23,7 +23,7 @@ const browserToIcons = {
   Opera: SiOpera,
 };
 
-function isIpV4(ip: string | null) {
+function isIpV4(ip: string) {
   const regex =
     /(([0-1]?[0-9]{1,2}\.)|(2[0-4][0-9]\.)|(25[0-5]\.)){3}(([0-1]?[0-9]{1,2})|(2[0-4][0-9])|(25[0-5]))/;
   return regex.test(ip);
@@ -80,7 +80,7 @@ export default async function Devices() {
                       </span>
                     </span>
 
-                    {isIpV4(session.ipAddress) && (
+                    {isIpV4(session.ipAddress!) && (
                       <span className="text-muted-foreground text-sm">
                         {session.ipAddress}
                       </span>
