@@ -1,4 +1,4 @@
-import { getUserSubscription, nanoid } from "@aleria/db";
+import { getUserPlan, nanoid } from "@aleria/db";
 import { convertCsvToTable } from "@aleria/jobs/src/convert-csv-to-table";
 import "@aleria/jobs/src/jobs";
 
@@ -8,9 +8,9 @@ const transform_csv = new Hono();
 
 transform_csv.post("/", async (c) => {
   const { userId, docId, tableName, columns, delimiter } = await c.req.json();
-  const sub = await getUserSubscription(userId);
+  const plan = await getUserPlan(userId);
 
-  if (sub !== "lite") {
+  if (plan !== "lite") {
     const jobRun = await convertCsvToTable.invoke({
       userId,
       tableName,
