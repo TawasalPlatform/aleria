@@ -4,13 +4,12 @@ import sqlFormatter from "@sqltools/formatter";
 import { useMemo, useState } from "react";
 
 import {
-  AllCommunityModule,
   GridReadyEvent,
   ModuleRegistry,
   provideGlobalGridOptions,
   StatusPanelDef,
 } from "ag-grid-community";
-import { LicenseManager } from "ag-grid-enterprise";
+import { AllEnterpriseModule, LicenseManager } from "ag-grid-enterprise";
 import { AgGridReact } from "ag-grid-react";
 
 import {
@@ -24,7 +23,7 @@ import { ChevronRight, InfoIcon, TableIcon } from "lucide-react";
 import { LoaderOrTitle } from "./loader-or-title";
 
 // Register all community features
-ModuleRegistry.registerModules([AllCommunityModule]);
+ModuleRegistry.registerModules([AllEnterpriseModule]);
 
 // Mark all grids as using legacy themes
 provideGlobalGridOptions({ theme: "legacy" });
@@ -78,16 +77,8 @@ export const sql_query = ({
   }>(() => {
     return {
       statusPanels: [
-        {
-          statusPanel: QueryStatusPanel,
-          statusPanelParams: { query: query },
-          align: "left",
-        },
-        { statusPanel: "agTotalAndFilteredRowCountComponent" },
-        { statusPanel: "agTotalRowCountComponent" },
-        { statusPanel: "agFilteredRowCountComponent" },
-        { statusPanel: "agSelectedRowCountComponent" },
-        { statusPanel: "agAggregationComponent" },
+        { statusPanel: "agTotalAndFilteredRowCountComponent", align: "left" },
+        { statusPanel: "agTotalRowCountComponent", align: "left" },
       ],
     };
   }, [query]);
@@ -171,16 +162,12 @@ export const sql_query = ({
           <AgGridReact
             className="ag-theme-custom"
             rowData={result}
-            rowSelection="multiple"
-            rowMultiSelectWithClick
             pagination
             enableCharts
-            enableRangeSelection
-            enableRangeHandle
+            cellSelection
             onGridReady={onGridReady}
             groupAllowUnbalanced
             statusBar={statusBar}
-            reactiveCustomComponents
             autoGroupColumnDef={{ filter: "agGroupColumnFilter" }}
             rowGroupPanelShow="always"
             paginationPageSize={20}
