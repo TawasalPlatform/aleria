@@ -10,7 +10,7 @@ export async function getUserSettings() {
 }
 
 export async function getUserSubscription() {
-  const res = await api().users.subscription.$get();
+  const res = await api().users.plan.$get();
   const data = await res.json();
   return data.subscription;
 }

@@ -30,7 +30,11 @@ export function Input({
   const { model } = useModel();
 
   const { socket } = useSocket();
-  const { messagesRemained, setRemainedMessages, subscription } = useSettings();
+  const {
+    messagesRemained,
+    setRemainedMessages,
+    plan: subscription,
+  } = useSettings();
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const t = useTranslations();
 

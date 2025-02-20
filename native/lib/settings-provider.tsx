@@ -1,10 +1,10 @@
 import {
+  getUserPlan,
   getUserSettings,
-  getUserSubscription,
   initUserSettings,
 } from "@/app/users/actions";
 import { useSocketOn } from "@/socket/client";
-import { UserSettings } from "@aleria/db";
+import { limits, Plan, UserSettings } from "@aleria/db";
 import {
   createContext,
   Dispatch,
@@ -18,7 +18,7 @@ import { getSession } from "./session";
 
 interface SettingsContextType {
   settings?: Partial<UserSettings>;
-  subscription: string | null;
+  plan: string | null;
   messagesRemained: number | null;
   storageLimit: number | null;
   setRemainedMessages: Dispatch<SetStateAction<number | null>>;
@@ -30,20 +30,21 @@ export const UserSettingsContext = createContext<SettingsContextType>(
 
 export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [settings, setSettings] = useState<Partial<UserSettings>>();
-  const [subscription, setSubscription] = useState<string | null>(null);
+  const [plan, setPlan] = useState<Plan | null>(null);
   const [storageLimit, setStorageLimit] = useState<number | null>(null);
   const [messagesRemained, setRemainedMessages] = useState<number | null>(null);
 
   useEffect(() => {
-    const getSubscription = async () => {
-      const subscription = await getUserSubscription();
-      if (subscription) {
-        setSubscription(subscription);
+    const getPlan = async () => {
+      const userPlan = await getUserPlan();
+      if (userPlan) {
+        setPlan(userPlan);
       }
     };
+
     const session = getSession();
     if (session) {
-      getSubscription();
+      getPlan();
     }
   }, []);
 
@@ -67,19 +68,14 @@ export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    if (settings && subscription) {
-      const storageLimit =
-        subscription === "lite"
-          ? Number(process.env.EXPO_PUBLIC_LITE_STORAGE_LIMIT)
-          : Number(process.env.EXPO_PUBLIC_PRO_STORAGE_LIMIT);
+    if (settings && plan) {
+      const storageLimit = limits[plan].storage;
+      const messagesLimit = limits[plan].messages;
 
       setStorageLimit(storageLimit);
-      setRemainedMessages(
-        Number(process.env.EXPO_PUBLIC_LITE_MESSAGES_LIMIT) -
-          Number(settings.messagesUsed),
-      );
+      setRemainedMessages(messagesLimit - Number(settings.messagesUsed));
     }
-  }, [settings, subscription]);
+  }, [settings, plan]);
 
   useSocketOn("dataroom_uploaded", async () => {
     const settings = (await getUserSettings()) as Partial<UserSettings>;
@@ -90,7 +86,7 @@ export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
     <UserSettingsContext.Provider
       value={{
         settings,
-        subscription,
+        plan,
         messagesRemained,
         setRemainedMessages,
         storageLimit,

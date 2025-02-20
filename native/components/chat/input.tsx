@@ -53,7 +53,11 @@ export const ChatInput = ({
   const headerHeight = useHeaderHeight();
   const { socket } = useSocket();
   const [inputValue, setInputValue] = useState("");
-  const { messagesRemained, setRemainedMessages, subscription } = useSettings();
+  const {
+    messagesRemained,
+    setRemainedMessages,
+    plan: subscription,
+  } = useSettings();
   const [isFocused, setIsFocused] = useState(false);
 
   const handleSend = async (value: string) => {

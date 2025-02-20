@@ -1,7 +1,7 @@
 "use client";
 
 import { getUserSettings, initUserSettings } from "@/app/users/actions";
-import { UserSettings } from "@aleria/db";
+import { limits, Plan, UserSettings } from "@aleria/db";
 import { useSocketOn } from "@aleria/web/lib/socket/client";
 import {
   createContext,
@@ -13,7 +13,7 @@ import {
 
 interface SettingsContextType {
   settings?: Partial<UserSettings> | null;
-  subscription?: string | null;
+  plan?: string | null;
   storageLimit?: number;
   messagesRemained: number | null;
   setRemainedMessages: (count: number) => void;
@@ -27,11 +27,11 @@ export const UserSettingsContext = createContext<SettingsContextType>({
 export const UserSettingsProvider = ({
   children,
   savedSettings,
-  subscription,
+  plan,
 }: {
   children: ReactNode;
   savedSettings?: UserSettings | null;
-  subscription?: string | null;
+  plan?: Plan | null;
 }) => {
   const [settings, setSettings] = useState<UserSettings | undefined | null>(
     savedSettings,
@@ -40,19 +40,14 @@ export const UserSettingsProvider = ({
   const [messagesRemained, setRemainedMessages] = useState<number | null>(null);
 
   useEffect(() => {
-    if (settings && subscription) {
-      const storageLimit =
-        subscription === "lite"
-          ? Number(process.env.NEXT_PUBLIC_LITE_STORAGE_LIMIT)
-          : Number(process.env.NEXT_PUBLIC_PRO_STORAGE_LIMIT);
+    if (settings && plan) {
+      const storageLimit = limits[plan].storage;
+      const messagesLimit = limits[plan].messages;
 
       setStorageLimit(storageLimit);
-      setRemainedMessages(
-        Number(process.env.NEXT_PUBLIC_LITE_MESSAGES_LIMIT) -
-          Number(settings.messagesUsed),
-      );
+      setRemainedMessages(messagesLimit - Number(settings.messagesUsed));
     }
-  }, [settings, subscription]);
+  }, [settings, plan]);
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -64,7 +59,7 @@ export const UserSettingsProvider = ({
         setSettings(initializedSettings);
       }
     };
-    if (subscription) {
+    if (plan) {
       loadSettings();
     }
   }, []);
@@ -85,7 +80,7 @@ export const UserSettingsProvider = ({
     <UserSettingsContext.Provider
       value={{
         settings,
-        subscription,
+        plan,
         storageLimit,
         messagesRemained,
         setRemainedMessages,

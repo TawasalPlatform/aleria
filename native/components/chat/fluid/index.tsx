@@ -188,7 +188,7 @@ export function Fluid(props: ActionProps) {
     feed,
     chatKind,
   } = props;
-  const { subscription } = useSettings();
+  const { plan: subscription } = useSettings();
 
   if (!name || name === "system") return null;
   if (name.includes("_summarized")) return null;

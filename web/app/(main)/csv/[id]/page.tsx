@@ -3,7 +3,7 @@ import { LiteTablesBanner } from "@/components/banners/try-tables";
 import { HeaderTitle } from "@/components/header-title";
 import {
   getDocById,
-  getUserSubscription,
+  getUserPlan,
   sanitizeForPostgres,
   StrippedDoc,
 } from "@aleria/db";
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default async function CsvPage({ params }: { params: { id: string } }) {
   const user = await getMe();
-  const sub = await getUserSubscription(user.id);
+  const sub = await getUserPlan(user.id);
 
   if (sub === "lite") {
     return <LiteTablesBanner />;

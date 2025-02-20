@@ -1,4 +1,4 @@
-import { chats, db, docs, getUserSubscription, userSettings } from "@aleria/db";
+import { chats, db, docs, getUserPlan, userSettings } from "@aleria/db";
 import { parseableExtensions } from "@aleria/db/lib";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { createDocsEmbeddings } from "@aleria/jobs/src/create-docs-embeddings";
@@ -160,7 +160,7 @@ export const ingestFile = client.defineJob({
     }
 
     //update user's limits
-    const subscription = await getUserSubscription(userId);
+    const subscription = await getUserPlan(userId);
     if (size && subscription) {
       await io.runTask(`update user's limits ${id}`, async () => {
         await db

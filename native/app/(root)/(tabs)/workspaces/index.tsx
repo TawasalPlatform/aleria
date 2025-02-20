@@ -61,7 +61,7 @@ function WorkspaceItem({
   onMakeStrategy: (id: string) => Promise<void>;
 }) {
   const t = useTranslations();
-  const { subscription } = useSettings();
+  const { plan: subscription } = useSettings();
 
   const icon = workspace.status ? IconByStatus[workspace.status] : null;
   const isShared = user?.id !== workspace?.userId;

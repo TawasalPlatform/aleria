@@ -2,8 +2,8 @@ import {
   getChatMessages,
   getFeed,
   getUserById,
+  getUserPlan,
   getUserSettings,
-  getUserSubscription,
   updateMessagesLimit,
   upsertMessage,
   type ChatKind,
@@ -79,7 +79,7 @@ export async function sendMessage(request: Request) {
   const ulogger = wsLogger(user) as Logger;
   const incomingMessageId = request.id || nanoid();
   const settings = await getUserSettings(user.id);
-  const subscription = await getUserSubscription(user.id);
+  const subscription = await getUserPlan(user.id);
 
   const emit = (eventName: keyof ServerToClientEvents, payload?: any) => {
     if (!chatId && !teamId) {

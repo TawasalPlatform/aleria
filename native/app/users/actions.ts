@@ -7,8 +7,8 @@ export async function getUserSettings() {
   return data.settings;
 }
 
-export async function getUserSubscription() {
-  const res = await api().users.subscription.$get();
+export async function getUserPlan() {
+  const res = await api().users.plan.$get();
   const data = await res.json();
   return data.subscription;
 }

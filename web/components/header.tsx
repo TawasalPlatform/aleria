@@ -225,7 +225,7 @@ export function Header({
 }) {
   const t = useTranslations();
   const pathname = usePathname();
-  const { subscription } = useSettings();
+  const { plan: subscription } = useSettings();
 
   const [, domain] = user.email.split("@");
   const isWithLogo =

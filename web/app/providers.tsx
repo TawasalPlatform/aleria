@@ -59,7 +59,7 @@ export default function Providers({
                     <ModelProvider savedModel={settings?.model}>
                       <UserSettingsProvider
                         savedSettings={settings}
-                        subscription={subscription}
+                        plan={subscription}
                       >
                         {children}
                       </UserSettingsProvider>

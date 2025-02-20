@@ -15,7 +15,7 @@ import Logo from "../../../assets/images/aleria.svg";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
-  const { subscription } = useSettings();
+  const { plan: subscription } = useSettings();
   const t = useTranslations();
 
   return (

@@ -31,7 +31,7 @@ export function Attach({
 }) {
   const inputRef = useRef<HTMLInputElement>();
   const [attach, isLoading] = useServerAction<FormData, string[]>(attachFiles);
-  const { subscription, storageLimit, settings } = useSettings();
+  const { plan: subscription, storageLimit, settings } = useSettings();
   const isStorageExceeded =
     Number(settings?.storageUsed) >= Number(storageLimit);
 

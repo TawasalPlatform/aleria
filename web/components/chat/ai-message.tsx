@@ -107,7 +107,7 @@ export function AiMessage({
 
   const { socket } = useSocket();
   const { model } = useModel();
-  const { subscription } = useSettings();
+  const { plan: subscription } = useSettings();
 
   const [content, setContent] = useState(
     getContentWithoutFunctionCall(initalContent || ""),

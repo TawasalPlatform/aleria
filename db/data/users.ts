@@ -66,16 +66,15 @@ export async function updateMessagesLimit(id?: string) {
   }
 }
 
-export async function getUserSubscription(id?: string) {
+export async function getUserPlan(id?: string) {
   if (id) {
-    const [subscription] = (
-      await db
-        .select({ subscription: subscriptions.planId })
-        .from(usersToTeams)
-        .leftJoin(subscriptions, eq(subscriptions.teamId, usersToTeams.teamId))
-        .where(eq(usersToTeams.userId, id))
-    ).map(({ subscription }) => subscription);
-    return subscription;
+    const [{ plan }] = await db
+      .select({ plan: subscriptions.planId })
+      .from(usersToTeams)
+      .leftJoin(subscriptions, eq(subscriptions.teamId, usersToTeams.teamId))
+      .where(eq(usersToTeams.userId, id));
+
+    return plan;
   }
 }
 

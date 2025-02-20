@@ -179,12 +179,12 @@ export async function getChat(
         return { ...chat, rights: access.role };
       }
     }
-
-    redirect("/");
   } catch (error) {
     logger.error("cannot get chat", { error });
     throw error;
   }
+
+  redirect("/");
 }
 
 export async function getChatsList(kind: ChatKind = "notes", limit?: number) {

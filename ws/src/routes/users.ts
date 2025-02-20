@@ -1,7 +1,7 @@
 import {
   deleteAccount,
+  getUserPlan,
   getUserSettings,
-  getUserSubscription,
   initUserSettings,
   updateUserSettings,
   UserSettings,
@@ -32,10 +32,10 @@ export const users = new Hono()
 
     return c.json({ status: "ok", settings }, 200);
   })
-  .get("/subscription", async (c) => {
+  .get("/plan", async (c) => {
     const user = c.var.user;
-    const subscription = await getUserSubscription(user?.id);
-    logger.debug("get user subcription", { user });
+    const subscription = await getUserPlan(user?.id);
+    logger.debug("get user plan", { user });
 
     return c.json({ status: "ok", subscription });
   })

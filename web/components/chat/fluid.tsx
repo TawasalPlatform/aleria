@@ -53,7 +53,7 @@ export function Fluid(props: ActionProps) {
   } = props;
 
   const { ds, setSelecting, ids, setIds } = useContext(SelectContext);
-  const { subscription } = useSettings();
+  const { plan: subscription } = useSettings();
   const ref = useRef(null);
 
   useEffect(() => {
