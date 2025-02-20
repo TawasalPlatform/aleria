@@ -68,7 +68,7 @@ export async function updateMessagesLimit(id?: string) {
 
 export async function getUserPlan(id?: string) {
   if (id) {
-    const [{ plan }] = await db
+    const [{ plan } = {}] = await db
       .select({ plan: subscriptions.planId })
       .from(usersToTeams)
       .leftJoin(subscriptions, eq(subscriptions.teamId, usersToTeams.teamId))
