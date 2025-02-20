@@ -1,4 +1,4 @@
-import { report } from "@aleria/db";
+import { getSubByOwner, report } from "@aleria/db";
 import "@aleria/jobs/src/jobs";
 
 import { Hono } from "hono";
@@ -8,13 +8,16 @@ const update_email_status = new Hono();
 update_email_status.post("/onboarding", async (c) => {
   const { type, data } = await c.req.json();
   const email = data?.to[0];
+  const sub = await getSubByOwner(email);
 
   if (type === "email.delivery_delayed")
-    await report(`email delivery delayed for ${email}`);
+    await report(
+      `email delivery delayed for ${email} \n subscriptionId: ${sub?.id}`,
+    );
 
   if (type === "email.bounced") {
     await report(
-      `email delivery bounced for ${email} \n cause: ${data?.bounce?.message}`,
+      `email delivery bounced for ${email} \n subscriptionId: ${sub?.id} \n cause: ${data?.bounce?.message}`,
     );
   }
 
