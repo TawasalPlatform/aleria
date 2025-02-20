@@ -48,7 +48,7 @@ export default async function Devices() {
   }
 
   return (
-    <main className="md:container md:px-4">
+    <main className="px-4 md:container md:px-4">
       <h1 className="line-clamp-1 text-xl font-semibold md:text-2xl">
         sessions
       </h1>
@@ -62,7 +62,7 @@ export default async function Devices() {
 
           return (
             <form
-              className="bg-background border-border/50 py-4 pr-0"
+              className="bg-background border-border/50 py-2 pr-0"
               key={session.id}
               action={terminate}
             >
