@@ -1,0 +1,1 @@
+ALTER TABLE "subscriptions" ADD COLUMN "email_bounced" boolean DEFAULT false;
