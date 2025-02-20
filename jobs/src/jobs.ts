@@ -1,4 +1,5 @@
 export * from "@aleria/jobs/src/create-chat-name";
+export * from "@aleria/jobs/src/delete-expired-sessions";
 export * from "@aleria/jobs/src/generate-reflections";
 export * from "@aleria/jobs/src/gmail-download-messages";
 export * from "@aleria/jobs/src/ingest-csv";
