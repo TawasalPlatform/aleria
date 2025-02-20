@@ -76,7 +76,7 @@ export default function OneIhc() {
   }, []);
 
   return (
-    <section className="border-primary/40 bg-card/5 relative flex flex-col rounded-lg border pt-4 sm:-ml-3">
+    <section className="border-primary/40 bg-card/5 relative flex flex-col rounded-lg border pt-4 md:-ml-3">
       <div
         ref={scrollContainerRef}
         className="scrollbar-hide z-10 flex w-full flex-wrap overflow-x-auto px-3"
