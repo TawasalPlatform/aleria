@@ -4,7 +4,9 @@ import {
   initUserSettings,
 } from "@/app/users/actions";
 import { useSocketOn } from "@/socket/client";
-import { limits, Plan, UserSettings } from "@aleria/db";
+import { Plan, UserSettings } from "@aleria/db";
+import { limits } from "@aleria/db/limits";
+
 import {
   createContext,
   Dispatch,
