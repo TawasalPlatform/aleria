@@ -72,10 +72,14 @@ export async function sendMessage(request: Request) {
     chatKind,
     user,
     attachments,
-    retries,
+    retries = 0,
   } = request;
 
-  if (chatId && !(await checkUserAccess({ chatId, userId: user.id }))) return;
+  if (
+    (chatId && !(await checkUserAccess({ chatId, userId: user.id }))) ||
+    retries >= 3
+  )
+    return;
 
   const ulogger = wsLogger(user) as Logger;
   const incomingMessageId = request.id || nanoid();
@@ -102,7 +106,6 @@ export async function sendMessage(request: Request) {
     content,
     teamId,
     model,
-    retries,
   });
 
   if (message.role === "user" && message.userId) {
@@ -120,7 +123,6 @@ export async function sendMessage(request: Request) {
       role: "user_attachments",
       userId: user.id,
       content: JSON.stringify({ attachments }),
-      retries,
       model,
     };
 
@@ -151,7 +153,6 @@ export async function sendMessage(request: Request) {
   }
 
   const responseMessageId = nanoid();
-
   const responseMessage = {
     id: responseMessageId,
     content: "",
@@ -159,7 +160,6 @@ export async function sendMessage(request: Request) {
     teamId,
     role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
     userId: user.id,
-    retries,
     model,
   };
 
@@ -200,7 +200,6 @@ export async function sendMessage(request: Request) {
         content: acc,
         chatId,
         teamId,
-        retries,
         role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
         userId: user.id,
         model,
@@ -225,7 +224,6 @@ export async function sendMessage(request: Request) {
         role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
         userId: user.id,
         model,
-        retries,
       };
 
       const [message] = await upsertMessage(responseMessage);
@@ -245,7 +243,6 @@ export async function sendMessage(request: Request) {
             role: "assistant",
             userId: user.id,
             model: model,
-            retries,
             timestamp: addMilliseconds(
               parseISO(message.timestamp),
               1,
@@ -298,7 +295,6 @@ export async function sendMessage(request: Request) {
                 content: acc,
                 chatId,
                 teamId,
-                retries,
                 role: model.startsWith("aleria_th")
                   ? "assistant_th"
                   : "assistant",
@@ -346,7 +342,6 @@ export async function sendMessage(request: Request) {
             }),
             teamId,
             chatId,
-            retries,
             role: name,
             userId: user.id,
             model,
@@ -398,7 +393,6 @@ export async function sendMessage(request: Request) {
                 error,
                 requestId: responseMessageId,
               }),
-              retries,
               role: name,
             });
 
@@ -417,7 +411,7 @@ export async function sendMessage(request: Request) {
         chatId,
         teamId,
         chatKind,
-        retries,
+        retries: retries + 1,
         role: "action_calls_finished",
         content: "",
         user,
@@ -431,8 +425,8 @@ export async function sendMessage(request: Request) {
         model,
         chatId,
         teamId,
-        retries,
         role: "error",
+        retries: retries + 1,
         content: JSON.stringify({
           error: String(error),
         }),

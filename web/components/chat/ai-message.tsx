@@ -82,9 +82,7 @@ function getContentWithoutFunctionCall(content: string) {
 }
 
 export function AiMessage({
-  role,
   kind,
-  retries,
   content: initalContent,
   id,
   setMessages,
@@ -94,7 +92,6 @@ export function AiMessage({
   forwardedFromChatId,
   messages,
   setStreaming,
-  isStreaming,
 }: ExtendedMessage & {
   kind: ChatKind | undefined | null;
   messages: ExtendedMessage[];
@@ -282,10 +279,7 @@ export function AiMessage({
 
             {rights !== "read" && (
               <>
-                <DropdownMenuItem
-                  onClick={() => reload()}
-                  disabled={!!retries && retries >= 3}
-                >
+                <DropdownMenuItem onClick={() => reload()}>
                   <RefreshCcw size={14} className="me-2" />
                   {t.regenerate}
                 </DropdownMenuItem>

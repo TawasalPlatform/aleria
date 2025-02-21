@@ -1,4 +1,4 @@
-import { ChatKind, Plan, replaceHistory, type Model } from "@aleria/db";
+import { ChatKind, replaceHistory, type Model } from "@aleria/db";
 import { getMessages, sendMessage } from "@aleria/ws/src/chats/send";
 import { SocketClient } from "@aleria/ws/src/index";
 import { nanoid } from "nanoid";
@@ -11,7 +11,6 @@ type Payload = {
   teamId?: string | undefined;
   model: Model;
   chatKind?: ChatKind | null;
-  plan?: Plan;
 };
 
 export const onMessageReload =
@@ -20,7 +19,7 @@ export const onMessageReload =
     ulogger.debug("on message reload", payload);
 
     try {
-      const { chatId, messageId, model, teamId, chatKind, plan } = payload;
+      const { chatId, messageId, model, teamId, chatKind } = payload;
       const messages = await getMessages(chatId, user.id);
 
       if (messages) {
@@ -32,7 +31,6 @@ export const onMessageReload =
         );
 
         await replaceHistory(messages?.slice(lastUserMessageIndex + 1));
-        const retries = messages[lastUserMessageIndex]?.retries;
 
         sendMessage({
           chatId,
@@ -42,7 +40,6 @@ export const onMessageReload =
           model,
           user,
           id: messages[lastUserMessageIndex]?.id || nanoid(),
-          retries: plan ? Number(retries) + 1 : 0,
           socket,
           chatKind,
         });

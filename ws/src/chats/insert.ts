@@ -9,7 +9,7 @@ import {
   type Model,
   type ServerToClientEvents,
 } from "@aleria/db";
-import { wsLogger, type Logger } from "@aleria/ws/src/logger";
+import { type Logger } from "@aleria/ws/src/logger";
 import notifications from "@aleria/ws/src/notifications";
 import { nanoid } from "nanoid";
 import { SocketClient, io } from "../";
@@ -28,7 +28,6 @@ type Request = {
   socket?: SocketClient; // deprecated
   attachments?: string[];
   plan?: string;
-  retries?: number;
 };
 
 export const fetchControllers = new Map<string, AbortController>();
@@ -63,14 +62,11 @@ export async function insertMessage(request: Request) {
     role = "user",
     teamId,
     model = "aleria",
-    chatKind,
     user,
     plan,
     attachments,
-    retries,
   } = request;
 
-  const ulogger = wsLogger(user) as Logger;
   const incomingMessageId = request.id || nanoid();
   const settings = await getUserSettings(user.id);
 
@@ -96,7 +92,6 @@ export async function insertMessage(request: Request) {
     content,
     teamId,
     model,
-    retries,
   });
 
   if (message.role === "user" && message.userId) {
@@ -114,7 +109,6 @@ export async function insertMessage(request: Request) {
       role: "user_attachments",
       userId: user.id,
       content: JSON.stringify({ attachments }),
-      retries,
       model,
     };
 
