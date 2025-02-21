@@ -52,7 +52,6 @@ export const messages = pgTable("messages", {
 
   model: text("model"),
 
-  retries: integer("retries").default(0),
   chatId: text("chat_id"),
   teamId: text("team_id"),
   userId: uuid("user_id"),
