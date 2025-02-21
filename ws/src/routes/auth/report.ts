@@ -15,7 +15,7 @@ export async function sendReport({
   formData.append("parse_mode", "Markdown");
   formData.append("chat_id", "-63758");
 
-  const text = host ? message + " from" + host : message;
+  const text = host ? message + " from " + host : message;
   formData.append("text", text);
 
   if (user) {
