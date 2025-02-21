@@ -74,7 +74,7 @@ export async function getUserPlan(id?: string) {
       .leftJoin(subscriptions, eq(subscriptions.teamId, usersToTeams.teamId))
       .where(eq(usersToTeams.userId, id));
 
-    return sub.plan;
+    return sub?.plan;
   }
 }
 
