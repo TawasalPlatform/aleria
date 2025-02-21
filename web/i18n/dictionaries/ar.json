@@ -3,6 +3,7 @@
   "from": "من",
   "to": "إلى",
   "sendPlaceholder": "ماذا تريد أن تشاركني به؟",
+  "sendPlaceholderLimitReached": "لقد شاركت بما يكفي الآن!",
   "description": "ولماذا تعتبر أليريا ذكاء اصطناعي تنفيذي",
   "edit": "تحرير",
   "copyText": "نسخ النص",

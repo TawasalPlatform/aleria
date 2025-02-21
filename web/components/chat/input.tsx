@@ -42,7 +42,7 @@ export function Input({
 
   console.log({ messagesRemained });
   const placeholder = isDisabled
-    ? "you've shared enough for now!"
+    ? t.sendPlaceholderLimitReached
     : t.sendPlaceholder;
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
