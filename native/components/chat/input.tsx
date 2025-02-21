@@ -6,6 +6,7 @@ import { useSocket } from "@/socket/client";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { RefObject, useState } from "react";
 import {
+  I18nManager,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -129,6 +130,7 @@ export const ChatInput = ({
             className={cn(
               "placeholder:text-muted-foreground/60 text-foreground max-h-96 w-auto flex-1 bg-transparent text-lg",
               inputValue ? "mb-1" : "mb-1.5",
+              I18nManager.isRTL ? "text-right" : "text-left",
             )}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}

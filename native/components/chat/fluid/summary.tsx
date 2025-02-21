@@ -1,5 +1,7 @@
 import { Text } from "@/components/ui/text";
-import { Platform } from "react-native";
+import { useTranslations } from "@/lib/i18n/provider";
+import { Link } from "expo-router";
+import { Platform, View } from "react-native";
 
 const style = {
   fontFamily: Platform.select({
@@ -15,6 +17,7 @@ export function summary({
   noContainer,
 }: {
   content: {
+    noteId?: string;
     content: string;
     isExpanded: boolean;
     messageIds: string[];
@@ -23,7 +26,8 @@ export function summary({
   id?: string;
   noContainer?: boolean;
 }) {
-  // const { messageIds, isExpanded } = content;
+  const t = useTranslations();
+  const { messageIds, isExpanded, noteId } = content;
 
   // const handleShrink = async () => {
   //   try {
@@ -48,30 +52,40 @@ export function summary({
   //   return <LoaderOrTitle loadingTitle={loadingTitle} isLoading={isLoading} />;
   // }
 
-  return (
-    <Text
-      className="text-muted-foreground font-cinzel mb-4 min-w-full text-balance text-xl"
-      style={style}
-    >
-      {content.content}
-    </Text>
-  );
+  const className =
+    "text-left text-lg text-muted-foreground/40 hover:text-primary";
 
-  {
-    /* {isExpanded ? (
-    <button
-      className="text-muted-foreground/40 hover:text-primary ml-3 text-xs"
-      onClick={handleShrink}
-    >
-      shrink {messageIds.length} messages
-    </button>
-  ) : (
-    <button
-      className="text-muted-foreground/40 hover:text-primary ml-3 text-xs"
-      onClick={handleExpand}
-    >
-      expand {messageIds.length} messages
-    </button>
-  )} */
-  }
+  return (
+    <View className="mb-4">
+      <Text
+        className="text-muted-foreground font-cinzel min-w-full text-balance text-xl"
+        style={style}
+      >
+        {content.content}
+      </Text>
+      {
+        noteId ? (
+          <Link href={`/notes/${noteId}`} className={className}>
+            {t.openThread}
+          </Link>
+        ) : null
+
+        // isExpanded ? (
+        //   <button
+        //     className="text-muted-foreground/40 hover:text-primary ml-3 text-xs"
+        //     onClick={handleShrink}
+        //   >
+        //     shrink {messageIds.length} messages
+        //   </button>
+        // ) : (
+        //   <button
+        //     className="text-muted-foreground/40 hover:text-primary ml-3 text-xs"
+        //     onClick={handleExpand}
+        //   >
+        //     expand {messageIds.length} messages
+        //   </button>
+        // )
+      }
+    </View>
+  );
 }

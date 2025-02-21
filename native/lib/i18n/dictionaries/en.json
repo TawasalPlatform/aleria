@@ -202,5 +202,7 @@
   "enabled": "enabled",
   "disabled": "disabled",
   "yes": "yes",
-  "no": "no"
+  "no": "no",
+
+  "openThread": "open thread →"
 }

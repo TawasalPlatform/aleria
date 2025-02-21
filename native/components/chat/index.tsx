@@ -24,7 +24,10 @@ const DateBadge = ({ date }: { date: string }) => {
       <Text className="text-foreground text-3xl font-extrabold uppercase">
         {date === "today" ? (
           <>
+            {/* zero width space, required by rtl */}
+            {"\u200B"}
             <Zap className="fill-primary stroke-0" />
+            {/* just a space */}
             &nbsp;
             {t.today}
           </>
@@ -172,7 +175,7 @@ export const Chat = ({
   return (
     <>
       <ScrollView
-        className="px-2"
+        contentContainerClassName="px-2"
         ref={scrollViewRef}
         onScroll={handleScroll}
         onContentSizeChange={() => {
