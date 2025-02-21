@@ -75,11 +75,8 @@ export async function sendMessage(request: Request) {
     retries = 0,
   } = request;
 
-  if (
-    (chatId && !(await checkUserAccess({ chatId, userId: user.id }))) ||
-    retries >= 3
-  )
-    return;
+  if (chatId && !(await checkUserAccess({ chatId, userId: user.id }))) return;
+  if (retries >= 3 && chatKind !== "workspace") return;
 
   const ulogger = wsLogger(user) as Logger;
   const incomingMessageId = request.id || nanoid();
