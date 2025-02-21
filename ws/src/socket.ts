@@ -1,4 +1,4 @@
-import { getChats, getUserTeams, getWorkspaces } from "@aleria/db";
+import { getChats, getUserTeams, getWorkflows } from "@aleria/db";
 import { type SocketClient, type SocketServer } from "./index";
 
 import { onAbort } from "@aleria/ws/src/chats/abort";
@@ -12,8 +12,8 @@ import { onMessageEdited } from "./messages/edit";
 import { onForwardMessages } from "./messages/forward";
 import { onMessageReload } from "./messages/reload";
 import { onMessageRemoved } from "./messages/remove";
-import { onExecute } from "./workspaces/execute";
-import { onPlan } from "./workspaces/plan";
+import { onExecute } from "./workflows/execute";
+import { onPlan } from "./workflows/plan";
 
 export type User = {
   id: string;
@@ -46,8 +46,8 @@ function onConnection(socket: SocketClient) {
   socket.on("message_send", onMessageSend(user, ulogger, socket));
   socket.on("stop_stream", onAbort(user, ulogger, socket));
 
-  socket.on("workspace_plan", onPlan(user, ulogger));
-  socket.on("workspace_execute", onExecute(user, ulogger, socket));
+  socket.on("workflow_plan", onPlan(user, ulogger));
+  socket.on("workflow_execute", onExecute(user, ulogger, socket));
 
   socket.on("generate_book_block", onBlockGenerate(user));
 
@@ -128,11 +128,11 @@ async function joinChannels(socket: SocketClient, next: Function) {
   socket.join(`user-${socket.data.userId}`);
 
   const chats = await getChats(socket.data.userId);
-  const workspaces = await getWorkspaces(socket.data.userId);
+  const workflows = await getWorkflows(socket.data.userId);
   const teams = await getUserTeams(socket.data.userId);
 
   chats.forEach((chat) => socket.join(`chat-${chat.id}`));
-  workspaces.forEach((workspace) => socket.join(`workspace-${workspace.id}`));
+  workflows.forEach((workflow) => socket.join(`workflow-${workflow.id}`));
   teams?.forEach((team) => socket.join(`team-${team.id}`));
 
   next();

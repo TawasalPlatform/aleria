@@ -15,7 +15,7 @@ export const go_to = createAction<Params, Result>({
     "use this function when you want to change user ui page. IMPORTANT: dont say you will do it, just straight use this action.",
 
   schema: {
-    address: "workspaces | dataroom | notes | calendar",
+    address: "workflows | dataroom | notes | calendar",
   },
 
   action: async function (payload) {

@@ -27,9 +27,9 @@ export default function TabLayout() {
       initialRouteName="feed/index"
     >
       <Tabs.Screen
-        name="workspaces/index"
+        name="workflows/index"
         options={{
-          title: "workspaces",
+          title: "workflows",
           tabBarIcon: ({ color }) => (
             <GalleryHorizontalEnd size={18} stroke={color} />
           ),
@@ -43,7 +43,7 @@ export default function TabLayout() {
       />
 
       <Tabs.Screen
-        name="workspaces/pinned"
+        name="workflows/pinned"
         options={{
           tabBarButton: () => null,
         }}

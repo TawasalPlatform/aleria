@@ -17,7 +17,7 @@ export const findChats = async (userId: string, limit?: number) => {
     .where(
       and(
         eq(chats.userId, userId),
-        notInArray(chats.kind, ["dataroom", "meeting", "workspace"]),
+        notInArray(chats.kind, ["dataroom", "meeting", "workflow"]),
       ),
     )
     .orderBy(desc(chats.createdAt));
@@ -30,7 +30,7 @@ export const findChats = async (userId: string, limit?: number) => {
       .where(
         and(
           eq(chats.userId, userId),
-          notInArray(chats.kind, ["dataroom", "meeting", "workspace"]),
+          notInArray(chats.kind, ["dataroom", "meeting", "workflow"]),
           eq(usersToChats.userId, userId),
         ),
       )

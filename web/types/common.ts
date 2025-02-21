@@ -1,8 +1,8 @@
-import { workspaces, type Message } from "@aleria/db";
+import { workflows, type Message } from "@aleria/db";
 
 export type { Message } from "@aleria/db";
 
-export type Workspace = typeof workspaces.$inferSelect;
+export type Workflow = typeof workflows.$inferSelect;
 
 export type Log = {
   id: string;

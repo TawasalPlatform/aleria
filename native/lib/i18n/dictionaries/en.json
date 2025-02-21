@@ -31,9 +31,9 @@
   "completedIn": "completed in",
   "templates": "templates",
 
-  "workspaces": "workspaces",
-  "createWorkspace": "create workspace",
-  "addNewWorkspace": "add new workspace",
+  "workflows": "workflows",
+  "createWorkflow": "create workflow",
+  "addNewWorkflow": "add new workflow",
   "addStep": "add step",
   "reorder": "reorder",
   "copyPublicLink": "copy public link",
@@ -189,7 +189,7 @@
   "accountDeleteExpensive": "It's too expensive",
   "accountDeleteOther": "Other",
 
-  "workspacesNotIncluded": "are not included",
+  "workflowsNotIncluded": "are not included",
   "inCurrentPlan": "in current plan",
   "automaticCreation": "automatic creation",
   "automaticExecution": "automatic execution",

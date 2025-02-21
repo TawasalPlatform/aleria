@@ -15,8 +15,8 @@ import {
   users,
   userSettings,
   usersToChats,
-  workspaces,
-  workspaceStrategies,
+  workflows,
+  workflowStrategies,
 } from "./schema";
 
 export type SessionValidationResult =
@@ -24,7 +24,7 @@ export type SessionValidationResult =
   | { session: null; user: null };
 
 export type Menu =
-  | "workspaces"
+  | "workflows"
   | "dataroom"
   | "calendar"
   | "notes"
@@ -46,7 +46,7 @@ export type UserWithRoles = User & {
 export type ChatKind =
   | "dataroom"
   | "meeting"
-  | "workspace"
+  | "workflow"
   | "notes"
   | "books"
   | "mail";
@@ -72,7 +72,7 @@ export type UserRoles =
 export type TeamRoles = "owner" | "member";
 export type ChatRoles = "read" | "chat";
 
-export type WorkspaceStatus =
+export type WorkflowStatus =
   | "pending"
   | "planning"
   | "completed"
@@ -114,7 +114,7 @@ export type ExtendedTeam = Team & {
   sub?: Subscription;
 };
 
-export type ExtendedWorkspace = Workspace & {
+export type ExtendedWorkflow = Workflow & {
   userId: string | null;
 };
 
@@ -144,17 +144,17 @@ export type GeneratedStep = {
 };
 export type Step = typeof steps.$inferSelect;
 
-export type Workspace = typeof workspaces.$inferSelect;
-export type WorkspaceWithSteps = Workspace & { steps: Step[] };
+export type Workflow = typeof workflows.$inferSelect;
+export type WorkflowWithSteps = Workflow & { steps: Step[] };
 
-export type WorkspaceStrategy = typeof workspaceStrategies.$inferSelect;
+export type WorkflowStrategy = typeof workflowStrategies.$inferSelect;
 export type DbOrGeneratedStep = Step | GeneratedStep;
 
 export type MessageChunk = {
   id: string;
   acc: string;
   chatId?: string;
-  workspaceId?: string;
+  workflowId?: string;
   token: string;
   userId: string;
   role: string;
@@ -306,48 +306,48 @@ export interface ServerToClientEvents {
     chatId: string | null;
   }) => void;
 
-  workspace_created: (payload: { userId: string }) => Promise<void>;
+  workflow_created: (payload: { userId: string }) => Promise<void>;
 
-  workspace_plan: (payload: { workspaceId: string; prompt: string }) => void;
+  workflow_plan: (payload: { workflowId: string; prompt: string }) => void;
 
-  workspace_plan_save: (payload: {
-    workspaceId: string;
+  workflow_plan_save: (payload: {
+    workflowId: string;
     steps: DbOrGeneratedStep[];
   }) => Promise<void>;
 
-  workspace_plan_saved: (payload: {
-    workspaceId: string;
+  workflow_plan_saved: (payload: {
+    workflowId: string;
     chatIds: string[];
   }) => Promise<void>;
 
-  workspace_execute: (payload: {
-    workspaceId: string;
+  workflow_execute: (payload: {
+    workflowId: string;
     chatId?: string;
   }) => Promise<void>;
 
-  workspace_summarize_step: (payload: {
-    workspaceId: string;
+  workflow_summarize_step: (payload: {
+    workflowId: string;
     chatId?: string;
   }) => Promise<void>;
 
-  workspace_result: (payload: { workspaceId: string }) => Promise<void>;
+  workflow_result: (payload: { workflowId: string }) => Promise<void>;
 
-  workspace_updated: () => void;
-  "workspace_result_stream-chunk": () => void;
-  "workspace_result_stream-finish": () => void;
-  "workspace_plan_stream-chunk": (payload: MessageChunk) => void;
-  "workspace_plan_stream-finish": (payload: {
-    workspaceId: string;
+  workflow_updated: () => void;
+  "workflow_result_stream-chunk": () => void;
+  "workflow_result_stream-finish": () => void;
+  "workflow_plan_stream-chunk": (payload: MessageChunk) => void;
+  "workflow_plan_stream-finish": (payload: {
+    workflowId: string;
     acc: string;
   }) => void;
 
-  workspace_revert: (payload: {
-    workspaceId: string;
+  workflow_revert: (payload: {
+    workflowId: string;
     stepId: string;
     messageId: string;
   }) => Promise<void>;
 
-  workspace_deleted: (payload: { userId: string }) => Promise<void>;
+  workflow_deleted: (payload: { userId: string }) => Promise<void>;
 
   stop_stream: () => void;
 
@@ -389,7 +389,7 @@ export interface ServerToClientEvents {
     chatId?: string;
   }) => void;
 
-  workspace_completed: ({
+  workflow_completed: ({
     prompt,
     title,
     userId,
@@ -478,52 +478,52 @@ export interface ClientToServerEvents {
     userId: string | undefined;
   }) => void;
 
-  workspace_created: (payload: { userId: string }) => Promise<void>;
+  workflow_created: (payload: { userId: string }) => Promise<void>;
 
-  workspace_execute: (payload: {
-    workspaceId: string;
+  workflow_execute: (payload: {
+    workflowId: string;
     chatId?: string;
     model: Model;
   }) => void;
 
-  workspace_plan_and_execute: ({
+  workflow_plan_and_execute: ({
     userId,
-    workspaceId,
+    workflowId,
     prompt,
     model,
   }: {
     userId: string;
-    workspaceId: string;
+    workflowId: string;
     prompt: string | null;
     model: Model;
   }) => void;
 
-  workspace_summarize_step: (payload: {
-    workspaceId: string;
+  workflow_summarize_step: (payload: {
+    workflowId: string;
     chatId?: string;
   }) => void;
 
-  workspace_plan: (payload: {
-    workspaceId: string;
+  workflow_plan: (payload: {
+    workflowId: string;
     prompt: string | null;
     model: Model;
   }) => Promise<void>;
 
-  workspace_plan_save: (payload: {
-    workspaceId: string;
+  workflow_plan_save: (payload: {
+    workflowId: string;
     steps: DbOrGeneratedStep[];
     strategy: string | null;
   }) => void;
 
-  workspace_result: (payload: { workspaceId: string }) => void;
+  workflow_result: (payload: { workflowId: string }) => void;
 
-  workspace_revert: (payload: {
-    workspaceId: string;
+  workflow_revert: (payload: {
+    workflowId: string;
     stepId: string;
     messageId: string;
   }) => Promise<void>;
 
-  workspace_deleted: (payload: { userId: string }) => Promise<void>;
+  workflow_deleted: (payload: { userId: string }) => Promise<void>;
 
   generate_book_block: ({
     chatId,

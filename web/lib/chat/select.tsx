@@ -1,6 +1,6 @@
 "use client";
 
-import { Chat, Workspace } from "@aleria/db";
+import { Chat, Workflow } from "@aleria/db";
 import DragSelect, { DSInputElement } from "dragselect";
 import {
   createContext,
@@ -22,7 +22,7 @@ export const SelectContext = createContext<{
   selectAction: (id: string | undefined, requestId: string) => void;
   deselectMsg: (id: string | undefined) => void;
   toggleMsg: (id: string | undefined) => void;
-  workspaces?: Workspace[];
+  workflows?: Workflow[];
   chatList?: Chat[];
   ds: DragSelect<DSInputElement> | undefined;
 }>({
@@ -37,19 +37,19 @@ export const SelectContext = createContext<{
   selectAction: () => {},
   deselectMsg: () => {},
   toggleMsg: () => {},
-  workspaces: [],
+  workflows: [],
   chatList: [],
   ds: undefined,
 });
 
 type Props = PropsWithChildren & {
-  workspaces?: Workspace[];
+  workflows?: Workflow[];
   chatList?: Chat[];
   onDelete?: (ids: string[] | undefined) => void;
 };
 
 export const SelectProvider = ({
-  workspaces,
+  workflows,
   children,
   chatList,
   onDelete,
@@ -167,7 +167,7 @@ export const SelectProvider = ({
         selectAction,
         deselectMsg,
         toggleMsg,
-        workspaces,
+        workflows,
         chatList,
         ds,
       }}

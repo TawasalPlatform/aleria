@@ -2,8 +2,8 @@ import {
   deleteStrategy,
   getStrategies,
   pinStrategy,
-} from "@/app/workspaces/actions";
-import { LiteWorkspaceBanner } from "@/components/banners/workspaces-lite";
+} from "@/app/workflows/actions";
+import { LiteWorkflowBanner } from "@/components/banners/workflows-lite";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";
@@ -11,14 +11,14 @@ import { Text } from "@/components/ui/text";
 import { useTranslations } from "@/lib/i18n/provider";
 import { Plus, Star, StarOff, X } from "@/lib/icons";
 import { useSettings } from "@/lib/settings-provider";
-import { WorkspaceStrategy } from "@aleria/db";
+import { WorkflowStrategy } from "@aleria/db";
 import { useIsFocused } from "@react-navigation/native";
 import { Link, router } from "expo-router";
 import { groupBy } from "lodash";
 import { useEffect, useState } from "react";
 import { FlatList, SafeAreaView, View } from "react-native";
 
-function useGroupByDateTitle(templates: WorkspaceStrategy[]) {
+function useGroupByDateTitle(templates: WorkflowStrategy[]) {
   const t = useTranslations();
   return groupBy(templates, (template) => {
     const cleanTimestamp = template.createdAt.split("+")[0].replace(" ", "T");
@@ -31,7 +31,7 @@ function TemplateList({
   onDeleteTemplate,
   onPin,
 }: {
-  templates: WorkspaceStrategy[];
+  templates: WorkflowStrategy[];
   onDeleteTemplate: (id: string) => Promise<void>;
   onPin: (id: string, isPinned: boolean) => Promise<void>;
 }) {
@@ -43,7 +43,7 @@ function TemplateList({
   const pinned = templates?.filter(({ isPinned }) => !!isPinned);
 
   if (plan === "lite") {
-    return <LiteWorkspaceBanner />;
+    return <LiteWorkflowBanner />;
   }
 
   return (
@@ -105,7 +105,7 @@ function TemplateList({
                   content={
                     <Link
                       href={{
-                        pathname: "/workspaces/create/[id]/create",
+                        pathname: "/workflows/create/[id]/create",
                         params: { id: template.id },
                       }}
                       className="text-foreground mt-[2] line-clamp-1 flex-1 text-ellipsis text-left text-lg"
@@ -129,7 +129,7 @@ function TemplateList({
 
 export default function TemplatesScreen() {
   const t = useTranslations();
-  const [templates, setTemplates] = useState<WorkspaceStrategy[] | undefined>(
+  const [templates, setTemplates] = useState<WorkflowStrategy[] | undefined>(
     undefined,
   );
 
@@ -161,8 +161,8 @@ export default function TemplatesScreen() {
     );
   };
 
-  const handleCreateWorkspace = () => {
-    router.push("/workspaces/create");
+  const handleCreateWorkflow = () => {
+    router.push("/workflows/create");
   };
 
   return (
@@ -172,8 +172,8 @@ export default function TemplatesScreen() {
           <HeaderTitle
             paths={[
               {
-                title: t.workspaces,
-                href: "/workspaces",
+                title: t.workflows,
+                href: "/workflows",
                 className: "text-foreground",
               },
               {
@@ -186,14 +186,14 @@ export default function TemplatesScreen() {
           <View className="flex-row">
             <Button
               onPress={() => {
-                router.push("/(root)/(tabs)/workspaces/pinned");
+                router.push("/(root)/(tabs)/workflows/pinned");
               }}
               variant="ghost"
               size="icon"
             >
               <Star size={20} className="text-foreground" />
             </Button>
-            <Button variant="ghost" size="icon" onPress={handleCreateWorkspace}>
+            <Button variant="ghost" size="icon" onPress={handleCreateWorkflow}>
               <Plus size={24} className="text-foreground" />
             </Button>
           </View>

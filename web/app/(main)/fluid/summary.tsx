@@ -1,5 +1,5 @@
 import { expandHistory, shrinkHistory } from "@/app/(main)/feed/actions";
-import { MessageBox } from "@/app/(main)/workspaces/[id]/message-box";
+import { MessageBox } from "@/app/(main)/workflows/[id]/message-box";
 import { useTranslations } from "@/i18n/provider";
 import logger from "@/lib/logger";
 import { cn } from "@/lib/utils";

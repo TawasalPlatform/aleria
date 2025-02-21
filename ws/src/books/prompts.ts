@@ -1,5 +1,5 @@
 import type { StrippedDoc } from "@aleria/db";
-import { getDocs } from "@aleria/ws/src/workspaces/prompts";
+import { getDocs } from "@aleria/ws/src/workflows/prompts";
 
 type Props = {
   prompt: string | null;

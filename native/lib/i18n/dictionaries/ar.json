@@ -31,9 +31,9 @@
   "completedIn": "تم الإنجاز في",
   "templates": "القوالب",
 
-  "workspaces": "مساحات العمل",
-  "createWorkspace": "إنشاء مساحة عمل",
-  "addNewWorkspace": "إضافة مساحة عمل جديدة",
+  "workflows": "مساحات العمل",
+  "createWorkflow": "إنشاء مساحة عمل",
+  "addNewWorkflow": "إضافة مساحة عمل جديدة",
   "addStep": "إضافة خطوة",
   "reorder": "إعادة ترتيب",
   "copyPublicLink": "نسخ الرابط العام",
@@ -188,7 +188,7 @@
   "accountDeleteOther": "آخر",
   "accountDeleteReason": "السبب (اختياري)",
 
-  "workspacesNotIncluded": "لم يتم تضمين مساحات العمل في الخطة الحالية",
+  "workflowsNotIncluded": "لم يتم تضمين مساحات العمل في الخطة الحالية",
   "inCurrentPlan": "في الخطة الحالية",
   "automaticCreation": "الإنشاء التلقائي",
   "automaticExecution": "التنفيذ التلقائي",

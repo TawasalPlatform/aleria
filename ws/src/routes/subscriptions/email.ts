@@ -852,7 +852,7 @@ export const getProInvite = (email: string, link: string, source: string) => {
                     line-height: 30px;
                     word-wrap: break-word;
                   "
-                  >workspaces</span
+                  >workflows</span
                 >
                 <br />
                 <span
@@ -1049,7 +1049,7 @@ export const getProInvite = (email: string, link: string, source: string) => {
                                     margin-top: 5px;
                                   "
                                 >
-                                  automated workspaces
+                                  automated workflows
                                 </div>
                               </td>
                             </tr>

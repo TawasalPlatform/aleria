@@ -121,8 +121,8 @@ export function useChatEvents({ chatId }: { chatId?: string }) {
     }
   });
 
-  useSocketOn("workspace_completed", async (payload) => {
-    logger.log("completed workspace event with payload: ", { payload });
+  useSocketOn("workflow_completed", async (payload) => {
+    logger.log("completed workflow event with payload: ", { payload });
 
     revalidateFeed();
   });

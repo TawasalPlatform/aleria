@@ -1,7 +1,7 @@
 import { Header } from "@/app/(main)/calendar/[id]/header";
 import { Recording } from "@/app/(main)/calendar/[id]/recording";
 import { getTeam } from "@/app/(main)/teams/data";
-import { getChat, getMe, getWorkspacesList } from "@/app/actions";
+import { getChat, getMe, getWorkflowsList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { getLogo, Hints } from "@/components/chat/hints";
 import { SelectProvider } from "@/lib/chat/select";
@@ -26,7 +26,7 @@ export default async function CalendarEvent({
   const docList = await getUserDocs(user.id);
   const chatDocs = await getChatDocs(params.id);
   const chatList = await getChats(user.id);
-  const workspaces = await getWorkspacesList();
+  const workflows = await getWorkflowsList();
 
   const team = await getTeam();
 
@@ -48,7 +48,7 @@ export default async function CalendarEvent({
       )}
 
       {messages && messages.length > 0 && chat && (
-        <SelectProvider workspaces={workspaces} chatList={chatList}>
+        <SelectProvider workflows={workflows} chatList={chatList}>
           <Chat
             rights={chat.rights}
             chat={chat}

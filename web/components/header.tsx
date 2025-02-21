@@ -29,7 +29,7 @@ import diwan_gov_ae from "@/public/domains/diwan.gov.ae.svg";
 import irh_ae from "@/public/domains/irh.ae.svg";
 import masdar_ae from "@/public/domains/masdar.ae.svg";
 import rakez_com from "@/public/domains/rakez.com.svg";
-import { ExtendedWorkspace, Model, UserRoles, UserWithRoles } from "@aleria/db";
+import { ExtendedWorkflow, Model, UserRoles, UserWithRoles } from "@aleria/db";
 import { Slot } from "@radix-ui/react-slot";
 import {
   BadgeAlert,
@@ -217,10 +217,9 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
 };
 
 export function Header({
-  workspaces,
   user,
 }: {
-  workspaces: ExtendedWorkspace[];
+  workflows: ExtendedWorkflow[];
   user: UserWithRoles;
 }) {
   const t = useTranslations();
@@ -291,33 +290,32 @@ export function Header({
           )}
 
           <MenubarMenu>
+            {/* <MenubarLabel
+              className={cn(pathname.startsWith("/projects") && "text-primary")}
+              asChild
+            >
+              <Link href="/projects">{t.projects}</Link>
+            </MenubarLabel> */}
             <MenubarLabel
               className={cn(
-                pathname.startsWith("/workspaces") && "text-primary",
+                pathname.startsWith("/workflows") && "text-primary",
               )}
               asChild
             >
-              <Link href="/workspaces">{t.workspaces}</Link>
+              <Link href="/workflows">{t.workflows}</Link>
             </MenubarLabel>
-          </MenubarMenu>
-
-          <MenubarMenu>
             <MenubarLabel
               className={cn(pathname.startsWith("/dataroom") && "text-primary")}
               asChild
             >
               <Link href="/dataroom">{t.dataroom}</Link>
             </MenubarLabel>
-          </MenubarMenu>
-          <MenubarMenu>
             <MenubarLabel
               className={cn(pathname.startsWith("/calendar") && "text-primary")}
               asChild
             >
               <Link href="/calendar">{t.calendar}</Link>
             </MenubarLabel>
-          </MenubarMenu>
-          <MenubarMenu>
             <MenubarLabel
               className={cn(
                 "hidden sm:block",

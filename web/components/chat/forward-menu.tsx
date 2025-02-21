@@ -30,7 +30,7 @@ type Props = {
 
 export const ForwardMenu = ({ email, chat, trigger }: Props) => {
   const t = useTranslations();
-  const { ids, cancel, workspaces, chatList } = useContext(SelectContext);
+  const { ids, cancel, workflows, chatList } = useContext(SelectContext);
   const { socket } = useSocket();
 
   const forward = (forwardTo: string | undefined) => {
@@ -61,24 +61,23 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
           <DropdownMenuItem onClick={() => forward("feed")}>
             feed
           </DropdownMenuItem>
-          {!!workspaces?.filter(
-            (workspace) => workspace?.status === "executing",
-          ).length && (
+          {!!workflows?.filter((workflow) => workflow?.status === "executing")
+            .length && (
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger>{t.workspaces}</DropdownMenuSubTrigger>
+              <DropdownMenuSubTrigger>{t.workflows}</DropdownMenuSubTrigger>
               <DropdownMenuPortal>
                 <DropdownMenuSubContent
                   className="max-h-screen overflow-y-scroll"
                   hideWhenDetached={false}
                 >
-                  {workspaces
-                    ?.filter((workspace) => workspace?.status === "executing")
-                    ?.map((workspace) => {
+                  {workflows
+                    ?.filter((workflow) => workflow?.status === "executing")
+                    ?.map((workflow) => {
                       return (
                         <DropdownMenuItem
-                          key={workspace?.id}
+                          key={workflow?.id}
                           className="flex max-w-[250px] items-center gap-2 overflow-x-hidden whitespace-nowrap"
-                          onClick={() => forward(workspace?.id)}
+                          onClick={() => forward(workflow?.id)}
                         >
                           <span className="text-center">
                             <Loader2
@@ -86,7 +85,7 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
                               className="text-primary min-w-max animate-spin"
                             />
                           </span>
-                          {workspace?.name?.slice(0, 30)}
+                          {workflow?.name?.slice(0, 30)}
                         </DropdownMenuItem>
                       );
                     })}

@@ -1,4 +1,4 @@
-import { Sources } from "@/app/(main)/workspaces/sources/[id]/sources";
+import { Sources } from "@/app/(main)/workflows/sources/[id]/sources";
 import { getMe } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { translations } from "@/i18n/settings";

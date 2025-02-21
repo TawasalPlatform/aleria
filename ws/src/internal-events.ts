@@ -32,8 +32,8 @@ import { onCsvError } from "@aleria/ws/src/user/csv-error";
 import { onEmail } from "@aleria/ws/src/user/email";
 import { onJoined } from "@aleria/ws/src/user/joined";
 import { onNewMember } from "@aleria/ws/src/user/new-member";
-import { onCompleted } from "@aleria/ws/src/workspaces/completed";
-import { onPlanAndExecute } from "@aleria/ws/src/workspaces/plan";
+import { onCompleted } from "@aleria/ws/src/workflows/completed";
+import { onPlanAndExecute } from "@aleria/ws/src/workflows/plan";
 
 // internal listeners
 emitter.on("dataroom_uploaded", onUploaded);
@@ -46,8 +46,8 @@ emitter.on("send_email", onEmail);
 emitter.on("new_member", onNewMember);
 emitter.on("chat_repinned", onChatRepinned);
 emitter.on("delete_chat", onChatDeleted);
-emitter.on("workspace_completed", onCompleted);
-emitter.on("workspace_plan_and_execute", onPlanAndExecute);
+emitter.on("workflow_completed", onCompleted);
+emitter.on("workflow_plan_and_execute", onPlanAndExecute);
 emitter.on("meeting_summarized", onMeetingSummarized);
 emitter.on("chart_changed", onChartChanged);
 emitter.on("dataroom_sync_database", onDataroomSyncDatabase);

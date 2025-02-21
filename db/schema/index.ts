@@ -11,4 +11,4 @@ export * from "./push_tokens";
 export * from "./subscriptions";
 export * from "./teams";
 export * from "./users";
-export * from "./workspaces";
+export * from "./workflows";

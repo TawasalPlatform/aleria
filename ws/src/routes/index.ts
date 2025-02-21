@@ -9,7 +9,7 @@ import { notifications } from "@aleria/ws/src/routes/notifications";
 import { subscriptions } from "@aleria/ws/src/routes/subscriptions";
 import { teams } from "@aleria/ws/src/routes/teams";
 import { users } from "@aleria/ws/src/routes/users";
-import { workspaces } from "@aleria/ws/src/routes/workspaces";
+import { workflows } from "@aleria/ws/src/routes/workflows";
 import { HttpBindings } from "@hono/node-server/.";
 import { Hono } from "hono";
 import { bearerAuth } from "hono/bearer-auth";
@@ -86,7 +86,7 @@ export const routes = app
   .route("/auth", auth)
   .route("/messages", messages)
   .route("/chats", chats)
-  .route("/workspaces", workspaces)
+  .route("/workflows", workflows)
   .route("/calendar", calendar)
   .route("/docs", docs)
   .route("/users", users)

@@ -45,7 +45,7 @@ export default function RootLayout() {
               />
 
               <Stack.Screen
-                name="workspaces/create/[id]"
+                name="workflows/create/[id]"
                 options={{
                   presentation: "formSheet",
                   headerShown: false,
@@ -53,7 +53,7 @@ export default function RootLayout() {
               />
 
               <Stack.Screen
-                name="workspaces/create/index"
+                name="workflows/create/index"
                 options={{
                   presentation: "formSheet",
                   headerShown: false,
@@ -75,7 +75,7 @@ export default function RootLayout() {
               />
 
               <Stack.Screen
-                name="workspaces/[id]/index"
+                name="workflows/[id]/index"
                 options={{
                   presentation: "formSheet",
                 }}

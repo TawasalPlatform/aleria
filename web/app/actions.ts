@@ -10,7 +10,7 @@ import {
   ChatUser,
   db,
   documentsExts,
-  getWorkspaces,
+  getWorkflows,
   imagesExts,
   Model,
   tablesExts,
@@ -218,13 +218,13 @@ export async function getChatsList(kind: ChatKind = "notes", limit?: number) {
   }
 }
 
-export async function getWorkspacesList() {
+export async function getWorkflowsList() {
   const user = await getMe();
 
   try {
-    const workspaceList = await getWorkspaces(user.id);
+    const workflowList = await getWorkflows(user.id);
 
-    return workspaceList;
+    return workflowList;
   } catch (error) {
     logger.log("cannot get chats list", { error });
     throw error;

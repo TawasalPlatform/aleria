@@ -32,7 +32,7 @@ import { PluggableList } from "react-markdown/lib";
 import { CodeBlock, Pre } from "@/components/chat/code-block";
 import { useTranslations } from "@/i18n/provider";
 
-import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRote";
+import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRoute";
 import { Button } from "@/components/ui/button";
 import { revalidate } from "@/lib/chat/revalidate";
 import { SelectContext } from "@/lib/chat/select";

@@ -1,5 +1,5 @@
 import { Hints } from "@/app/(main)/feed/hints";
-import { getMe, getWorkspacesList } from "@/app/actions";
+import { getMe, getWorkflowsList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
 import { getChats, getFeed } from "@aleria/db";
@@ -9,10 +9,10 @@ export default async function Feed() {
 
   const messages = await getFeed(user.id);
   const chatList = await getChats(user.id);
-  const workspaces = await getWorkspacesList();
+  const workflows = await getWorkflowsList();
 
   return (
-    <SelectProvider workspaces={workspaces} chatList={chatList}>
+    <SelectProvider workflows={workflows} chatList={chatList}>
       <Chat
         feed
         rights="chat"

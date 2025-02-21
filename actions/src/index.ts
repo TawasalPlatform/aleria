@@ -26,8 +26,8 @@ import { start_recording } from "@aleria/actions/src/start_recording";
 import { retrieve_answer_from_dataset } from "@aleria/actions/src/th/retrieve_answer_from_dataset";
 import { vision } from "@aleria/actions/src/vision";
 import { wolfram } from "@aleria/actions/src/wolfram";
-import { create_workspace } from "@aleria/actions/src/workspaces/create_workspace";
-import { workspace_completed } from "@aleria/actions/src/workspaces/workspace_completed";
+import { create_workflow } from "@aleria/actions/src/workflows/create_workflow";
+import { workflow_completed } from "@aleria/actions/src/workflows/workflow_completed";
 import { go_to } from "./go_to";
 
 const actions = {
@@ -45,7 +45,7 @@ const actions = {
   list_files,
   generate_image,
   draft_email,
-  workspace_completed,
+  workflow_completed,
   generate_pie_chart,
   generate_line_chart,
   generate_bar_chart,
@@ -59,7 +59,7 @@ const actions = {
   get_emails,
   send_email,
   vision,
-  create_workspace,
+  create_workflow,
   retrieve_answer_from_dataset,
   go_to,
 } as const;
@@ -102,7 +102,7 @@ export async function getActionsSystemPrompt() {
     new_calendar_event.definition,
     update_calendar_event.definition,
     vision.definition,
-    create_workspace.definition,
+    create_workflow.definition,
     go_to.definition,
   ];
 

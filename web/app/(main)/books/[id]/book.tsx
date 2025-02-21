@@ -8,7 +8,7 @@ import {
   ChatUser,
   Message,
   UserWithRoles,
-  Workspace,
+  Workflow,
 } from "@aleria/db";
 import { createYooptaEditor } from "@yoopta/editor";
 import { useEffect, useMemo, useState } from "react";
@@ -38,7 +38,7 @@ type Props = {
   user: UserWithRoles;
   messages: Message[];
   chatList?: ChatType[];
-  workspaces?: Workspace[];
+  workflows?: Workflow[];
 };
 
 export const Book = ({
@@ -47,7 +47,7 @@ export const Book = ({
   user,
   messages,
   chatList,
-  workspaces,
+  workflows,
 }: Props) => {
   const t = useTranslations();
   const editor = useMemo(() => createYooptaEditor(), []);
@@ -131,7 +131,7 @@ export const Book = ({
             <Separator className="my-2" />
             <h1 className="text-xl font-semibold md:text-2xl">Chat</h1>
           </div>
-          <SelectProvider workspaces={workspaces} chatList={chatList}>
+          <SelectProvider workflows={workflows} chatList={chatList}>
             <Chat
               rights={chat.rights}
               chat={chat}

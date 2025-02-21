@@ -1,4 +1,4 @@
-import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRote";
+import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRoute";
 import { getChat } from "@/app/actions";
 import { redirect } from "next/navigation";
 

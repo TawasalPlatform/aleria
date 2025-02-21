@@ -1,7 +1,7 @@
 "use client";
 
 import { getCompletion } from "@/app/(main)/(internal)/test/actions";
-import { MessageBox } from "@/app/(main)/workspaces/[id]/message-box";
+import { MessageBox } from "@/app/(main)/workflows/[id]/message-box";
 import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormState } from "react-dom";

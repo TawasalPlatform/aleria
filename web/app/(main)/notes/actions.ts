@@ -133,7 +133,7 @@ export async function revalidateChatDataroom(id: string) {
 }
 
 export async function revalidateWsSources(id: string) {
-  revalidatePath(`/workspaces/sources/${id}`);
+  revalidatePath(`/workflows/sources/${id}`);
 }
 
 export async function revalidateDataroomApp(appId: string) {

@@ -1,4 +1,4 @@
-import { Limits } from "@aleria/db/types";
+import { type Limits } from "./types";
 
 export const limits: Limits = {
   lite: {

@@ -16,8 +16,8 @@ export async function revalidateDataroom(id?: string) {
   revalidatePath(path);
 }
 
-export async function revalidateWorkspace(workspaceId: string) {
-  revalidatePath(`/workspaces/${workspaceId}`);
+export async function revalidateWorkflow(workflowId: string) {
+  revalidatePath(`/workflows/${workflowId}`);
 }
 
 export async function revalidateFeed() {

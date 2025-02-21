@@ -36,8 +36,8 @@ export function useUserEvents(feed: boolean | undefined) {
       revalidateFeed();
     });
 
-    useSocketOn("workspace_completed", async (payload) => {
-      logger.log("completed workspace event with payload: ", { payload });
+    useSocketOn("workflow_completed", async (payload) => {
+      logger.log("completed workflow event with payload: ", { payload });
 
       revalidateFeed();
     });
@@ -51,14 +51,14 @@ export function useUserEvents(feed: boolean | undefined) {
       },
     );
 
-    useSocketOn("workspace_plan", async (payload) => {
-      logger.log("workspace planned: ", { payload });
+    useSocketOn("workflow_plan", async (payload) => {
+      logger.log("workflow planned: ", { payload });
 
       revalidateFeed();
     });
 
-    useSocketOn("workspace_updated", async () => {
-      logger.log("updates in workspace: ", {});
+    useSocketOn("workflow_updated", async () => {
+      logger.log("updates in workflow: ", {});
 
       revalidateFeed();
     });
@@ -122,7 +122,7 @@ export function useUserEvents(feed: boolean | undefined) {
       revalidateFeed();
     });
 
-    useSocketOn("workspace_completed", async () => {
+    useSocketOn("workflow_completed", async () => {
       await revalidateFeed();
     });
 

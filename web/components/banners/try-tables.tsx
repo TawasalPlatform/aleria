@@ -22,7 +22,7 @@ export function LiteTablesBanner() {
       >
         <h1 className="mb-2 text-4xl font-semibold">
           <span className="text-primary">{t.aleriaTables}</span>{" "}
-          {t.workspacesNotIncluded} <br /> {t.inCurrentPlan}
+          {t.workflowsNotIncluded} <br /> {t.inCurrentPlan}
         </h1>
         <div className="flex flex-col gap-4">
           <p className="text-primary text-4xl font-semibold">

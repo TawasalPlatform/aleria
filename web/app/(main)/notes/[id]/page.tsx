@@ -1,5 +1,5 @@
 import { Header } from "@/app/(main)/notes/header";
-import { getChat, getMe, getWorkspacesList } from "@/app/actions";
+import { getChat, getMe, getWorkflowsList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
 import { getChatMessages, getChats } from "@aleria/db";
@@ -22,12 +22,12 @@ export default async function ChatPage({ params }: { params: { id: string } }) {
   const chat = await getChat(params.id);
   const initialMessages = await getChatMessages(params.id);
   const chatList = await getChats(user.id);
-  const workspaces = await getWorkspacesList();
+  const workflows = await getWorkflowsList();
 
   return (
     <section className="bg-background z-10 flex grow flex-col md:static md:basis-3/4">
       <Header chat={chat} />
-      <SelectProvider workspaces={workspaces} chatList={chatList}>
+      <SelectProvider workflows={workflows} chatList={chatList}>
         <Chat
           rights={chat.rights}
           chat={chat}

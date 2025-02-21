@@ -9,7 +9,7 @@ const questions = [
   "who are you?",
   "what can be done?",
   "why dataroom?",
-  "what is workspaces?",
+  "what is workflows?",
 ];
 
 export function Hints({ user }: { user: UserWithRoles }) {

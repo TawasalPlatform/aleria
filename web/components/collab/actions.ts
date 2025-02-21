@@ -1,7 +1,7 @@
 "use server";
 
 import { api } from "@/api-client";
-import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRote";
+import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRoute";
 import { getChat, getMe } from "@/app/actions";
 import { ChatKind, ChatRoles, chats, db, usersToChats } from "@aleria/db";
 import { and, eq } from "drizzle-orm";

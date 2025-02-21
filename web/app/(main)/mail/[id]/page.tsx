@@ -1,4 +1,4 @@
-import { getChat, getMe, getWorkspacesList } from "@/app/actions";
+import { getChat, getMe, getWorkflowsList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
 import {
@@ -34,7 +34,7 @@ export default async function MailApp(props: {
   const gmailAuthLink = await getGmailAuthLink();
 
   const initialMessages = await getChatMessages(props.params.id);
-  const workspaces = await getWorkspacesList();
+  const workflows = await getWorkflowsList();
 
   return (
     <main className="flex min-h-screen flex-col md:container md:h-full md:flex-row md:gap-4">
@@ -52,7 +52,7 @@ export default async function MailApp(props: {
       </div>
       <div className="bg-background z-0 flex grow flex-col md:basis-2/3">
         {chat && (
-          <SelectProvider workspaces={workspaces} chatList={chats}>
+          <SelectProvider workflows={workflows} chatList={chats}>
             <Chat
               rights={chat.rights}
               chat={chat}

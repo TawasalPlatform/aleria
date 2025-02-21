@@ -1,6 +1,6 @@
 import { PropsWithChildren } from "react";
 
-import { getMe, getWorkspacesList } from "@/app/actions";
+import { getMe, getWorkflowsList } from "@/app/actions";
 import { Header } from "@/components/header";
 import { cn } from "@/lib/utils";
 import { setDefaultOptions } from "date-fns";
@@ -13,7 +13,7 @@ setDefaultOptions({ locale: enGB });
 
 export default async function MainLayout({ children }: PropsWithChildren) {
   const user = await getMe();
-  const workspaces = await getWorkspacesList();
+  const workflows = await getWorkflowsList();
 
   return (
     <div
@@ -22,7 +22,7 @@ export default async function MainLayout({ children }: PropsWithChildren) {
         user.roles.includes("1ihc") && "oneihc",
       )}
     >
-      <Header user={user} workspaces={workspaces} />
+      <Header user={user} workflows={workflows} />
       {/* {user.roles.includes("orb") && (
         <>
           <Container />

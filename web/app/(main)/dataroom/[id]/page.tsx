@@ -1,6 +1,6 @@
 import { Header } from "@/app/(main)/dataroom/[id]/header";
 import { getTeam } from "@/app/(main)/teams/data";
-import { getChat, getMe, getWorkspacesList } from "@/app/actions";
+import { getChat, getMe, getWorkflowsList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
 import { getAppDocs, getChatMessages, getChats } from "@aleria/db";
@@ -30,7 +30,7 @@ export default async function DataroomApp({
 
   const docList = await getAppDocs(params.id);
   const chatList = await getChats(user.id);
-  const workspaces = await getWorkspacesList();
+  const workflows = await getWorkflowsList();
 
   const chatDoc = docList.find(({ id }) => id === chat?.id);
 
@@ -48,7 +48,7 @@ export default async function DataroomApp({
       />
 
       {docList.length > 1 && (
-        <SelectProvider workspaces={workspaces} chatList={chatList}>
+        <SelectProvider workflows={workflows} chatList={chatList}>
           <Chat
             rights={chat.rights}
             chat={chat}

@@ -89,7 +89,7 @@ export const userSettings = pgTable("user_settings", {
   menus: jsonb("menus")
     .notNull()
     .$type<[Menu, Menu, Menu, Menu, Menu, Menu]>()
-    .default(["workspaces", "dataroom", "calendar", "notes", "books", "mail"]),
+    .default(["workflows", "dataroom", "calendar", "notes", "books", "mail"]),
   userId: uuid("user_id")
     .primaryKey()
     .notNull()

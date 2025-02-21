@@ -15,7 +15,7 @@ import { key } from "./chart-utils";
 
 export { audio_transcript } from "./audio_transcript";
 export { get_calendar_events, new_calendar_event } from "./calendar";
-export { create_workspace } from "./create_workspace";
+export { create_workflow } from "./create_workflow";
 export { csv_converted } from "./csv_converted";
 export { csv_error } from "./csv_error";
 export { csv_uploaded } from "./csv_uploaded";
@@ -43,7 +43,7 @@ export { sql_query } from "./sql_query";
 export { summary } from "./summary";
 export { vision } from "./vision";
 export { wolfram } from "./wolfram";
-export { workspace_completed } from "./workspace_completed";
+export { workflow_completed } from "./workflow_completed";
 
 AgChartsEnterprise.setLicenseKey(key);
 
@@ -163,14 +163,14 @@ export const new_member = ({
   </Link>
 );
 
-export const workspace_plan = () => (
+export const workflow_plan = () => (
   <Hammer
     className="group-hover:text-primary text-muted-foreground/50 mr-1 shrink-0"
     size={14}
   />
 );
 
-export const workspace_updated = () => (
+export const workflow_updated = () => (
   <Hammer
     className="group-hover:text-primary text-muted-foreground/50 mr-1 shrink-0"
     size={14}

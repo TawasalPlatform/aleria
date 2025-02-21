@@ -14,7 +14,7 @@ import { View } from "react-native";
 import { app_notifications_permission } from "./app_notifications_permission";
 import { audio_transcript } from "./audio_transcript";
 import { get_calendar_events, new_calendar_event } from "./calendar";
-import { create_workspace } from "./create_workspace";
+import { create_workflow } from "./create_workflow";
 import { csv_uploaded } from "./csv_uploaded";
 import { draft_email } from "./draft_email";
 import { email } from "./email";
@@ -35,7 +35,7 @@ import { summary } from "./summary";
 import { user_attachments } from "./user_attachments";
 import { vision } from "./vision";
 import { wolfram } from "./wolfram";
-import { workspace_completed } from "./workspace_completed";
+import { workflow_completed } from "./workflow_completed";
 
 const eventClassName =
   " bg-muted/30 w-max group max-w-[90vw]  flex flex-row gap-1 items-center  rounded-3xl px-3 py-2 ";
@@ -98,11 +98,11 @@ export const new_member = ({
   </View>
 );
 
-export const workspace_plan = () => (
+export const workflow_plan = () => (
   <Hammer className="text-muted-foreground/50 mr-1 shrink-0" size={14} />
 );
 
-export const workspace_updated = () => (
+export const workflow_updated = () => (
   <Hammer className="text-muted-foreground/50 mr-1 shrink-0" size={14} />
 );
 
@@ -142,7 +142,7 @@ const components = {
   audio_transcript,
   get_calendar_events,
   new_calendar_event,
-  create_workspace,
+  create_workflow,
   draft_email,
   email,
   // generate_chart ,
@@ -162,13 +162,13 @@ const components = {
   user_attachments,
   vision,
   wolfram,
-  workspace_completed,
+  workflow_completed,
   dataroom_uploaded,
   dataroom_summarized,
   user_joined,
   new_member,
-  workspace_plan,
-  workspace_updated,
+  workflow_plan,
+  workflow_updated,
   sqlconnection_created,
   sql_query,
   app_notifications_permission,

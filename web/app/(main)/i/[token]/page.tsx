@@ -5,7 +5,7 @@ import {
   chats,
   db,
   usersToChats,
-  workspaceStrategies,
+  workflowStrategies,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { eq } from "drizzle-orm";
@@ -13,15 +13,15 @@ import { verify } from "hono/jwt";
 import { redirect } from "next/navigation";
 
 async function handleStrategyJoin(
-  strategy: typeof workspaceStrategies.$inferSelect,
+  strategy: typeof workflowStrategies.$inferSelect,
   userId: string,
 ) {
   if (strategy.userId === userId) {
-    return "/workspaces";
+    return "/workflows";
   }
 
   const [newStrategy] = await db
-    .insert(workspaceStrategies)
+    .insert(workflowStrategies)
     .values({
       userId,
       name: strategy.name,
@@ -30,7 +30,7 @@ async function handleStrategyJoin(
     })
     .returning();
 
-  return `/workspaces/create?templateId=${newStrategy.id}`;
+  return `/workflows/create?templateId=${newStrategy.id}`;
 }
 
 async function handleChatJoin(
@@ -100,8 +100,8 @@ export default async function Join({ params }: { params: { token: string } }) {
       where: eq(chats.inviteToken, params.token),
     });
 
-    const strategy = await db.query.workspaceStrategies.findFirst({
-      where: eq(workspaceStrategies.id, params.token),
+    const strategy = await db.query.workflowStrategies.findFirst({
+      where: eq(workflowStrategies.id, params.token),
     });
 
     if (chat?.id) {

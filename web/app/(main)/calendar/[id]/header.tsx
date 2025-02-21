@@ -1,5 +1,5 @@
 "use client";
-// import { Sources } from "@/app/(main)/workspaces/sources/[id]/sources";
+// import { Sources } from "@/app/(main)/workflows/sources/[id]/sources";
 import { Collab } from "@/components/collab";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";

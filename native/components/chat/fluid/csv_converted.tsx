@@ -30,12 +30,12 @@
 //           </Link>
 //         </Button>
 //         <Button variant="outline" asChild>
-//           <Link href="/workspaces" className="flex gap-1">
+//           <Link href="/workflows" className="flex gap-1">
 //             <GalleryHorizontalEndIcon
 //               className="text-muted-foreground"
 //               size={20}
 //             />{" "}
-//             run new workspace
+//             run new workflow
 //           </Link>
 //         </Button>
 //       </ul>

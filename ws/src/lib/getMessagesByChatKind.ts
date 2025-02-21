@@ -9,7 +9,7 @@ import {
   getProActionsPrompt,
 } from "@aleria/actions/src/subscriptions";
 import { getSystemPrompt } from "@aleria/actions/src/system";
-import { getWorkspaceActionPrompt } from "@aleria/actions/src/workspaces";
+import { getWorkflowActionPrompt } from "@aleria/actions/src/workflows";
 import type { ChatKind, Model } from "@aleria/db";
 
 type ChatMessage = {
@@ -34,7 +34,7 @@ type Subscription = "lite" | "pro" | "ultimate" | "enterprise";
 const appsActionsPrompts = {
   dataroom: getDataroomActionsPrompt,
   meeting: getCalendarActionsPrompt,
-  workspace: getWorkspaceActionPrompt,
+  workflow: getWorkflowActionPrompt,
   notes: getNotesActionPrompt,
   books: getBooksActionPrompt,
   mail: getMailActionsPrompt,

@@ -23,7 +23,7 @@ import { revalidatePath } from "next/cache";
 
 export async function ingestUrls(formData: FormData) {
   const urls = formData.getAll("urls") as string[];
-  const workspaceId = formData.get("workspaceId") as string;
+  const workflowId = formData.get("workflowId") as string;
   const defaultPath = formData.get("defaultPath") as string;
   const chatId = formData.get("chatId") as string;
 
@@ -57,7 +57,7 @@ export async function ingestUrls(formData: FormData) {
 
   formData.set("url", "");
 
-  revalidatePath(`/workspaces/sources/${workspaceId}`);
+  revalidatePath(`/workflows/sources/${workflowId}`);
 }
 
 // todo: move everything to ws
@@ -82,7 +82,7 @@ export async function setFolderActive({
 }) {
   await queries.setFolderActive(chatId, active, folderId);
 
-  revalidatePath(`/workspaces/sources/${chatId}`);
+  revalidatePath(`/workflows/sources/${chatId}`);
 }
 
 export async function clearActiveDocs(chatId: string) {
