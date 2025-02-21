@@ -40,7 +40,6 @@ export function Input({
 
   const isDisabled = messagesRemained !== null && messagesRemained <= 0;
 
-  console.log({ messagesRemained });
   const placeholder = isDisabled
     ? t.sendPlaceholderLimitReached
     : t.sendPlaceholder;
