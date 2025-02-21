@@ -1,11 +1,9 @@
 import { useTranslations } from "@/lib/i18n/provider";
-import { ChevronForward, Image as ImageIcon, X } from "@/lib/icons";
+import { ChevronForward, X } from "@/lib/icons";
 import { useSettings } from "@/lib/settings-provider";
 import { cn } from "@/lib/utils";
 import { useSocket } from "@/socket/client";
 import { useHeaderHeight } from "@react-navigation/elements";
-import * as FileSystem from "expo-file-system";
-import * as ImagePicker from "expo-image-picker";
 import { RefObject, useState } from "react";
 import {
   Image,
@@ -17,6 +15,7 @@ import {
   View,
 } from "react-native";
 import { Button } from "../ui/button";
+import { Attach } from "./attach";
 
 export const ChatInput = ({
   chatId,
@@ -27,28 +26,11 @@ export const ChatInput = ({
   chatKind?: string | null;
   scrollViewRef: RefObject<ScrollView>;
 }) => {
-  const [images, setImages] = useState<string[]>([]);
+  const [attachments, setAttachments] = useState<string[]>([]);
 
-  const handleSelectImage = async () => {
-    (async () => {
-      await ImagePicker.requestMediaLibraryPermissionsAsync();
-    })();
-    if (images.length >= 5) return;
-
-    let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsMultipleSelection: true,
-      selectionLimit: 5 - images.length,
-    });
-
-    if (!result.canceled) {
-      setImages([...images, ...result.assets.map((asset) => asset.uri)]);
-    }
-  };
-
-  const handleRemoveImage = (uri: string) => {
-    setImages((prevImages) => prevImages.filter((img) => img !== uri));
-  };
+  function handleRemoveImage(remove: string) {
+    setAttachments((prevImages) => prevImages.filter((att) => att !== remove));
+  }
 
   const headerHeight = useHeaderHeight();
   const { socket } = useSocket();
@@ -57,30 +39,14 @@ export const ChatInput = ({
   const [isFocused, setIsFocused] = useState(false);
 
   const handleSend = async (value: string) => {
-    if (!inputValue.trim() && images.length === 0) return;
-    const baseUrl = process.env.EXPO_PUBLIC_UPLOAD_URL;
+    if (!inputValue.trim() && attachments.length === 0) return;
 
-    const attachments = await Promise.all(
-      images.map(async (uri) => {
-        const response = await FileSystem.uploadAsync(
-          `${baseUrl}/attachment`,
-          uri,
-          {
-            uploadType: FileSystem.FileSystemUploadType.MULTIPART,
-            fieldName: "attachment",
-          },
-        );
-
-        return JSON.parse(response.body).result;
-      }),
-    );
     const payload = {
       chatId,
       model: "aleria",
       content: value,
       chatKind,
       role: "user",
-      plan,
       attachments,
     };
 
@@ -94,7 +60,7 @@ export const ChatInput = ({
       setRemainedMessages(messagesRemained - 1);
     }
     setInputValue("");
-    setImages([]);
+    setAttachments([]);
   };
 
   const [height, setHeight] = useState(36);
@@ -102,8 +68,8 @@ export const ChatInput = ({
 
   const isDisabled = messagesRemained !== null && messagesRemained <= 0;
   const placeholder = isDisabled
-    ? "you've shared enough for now!"
-    : "what do you want to share with me?";
+    ? t.sendPlaceholderLimitReached
+    : t.sendPlaceholder;
 
   return (
     <KeyboardAvoidingView
@@ -114,14 +80,17 @@ export const ChatInput = ({
       }
       className="bg-background my-2 flex w-full flex-col items-start gap-2 px-2"
     >
-      {images.length > 0 && (
+      {attachments.length > 0 && (
         <ScrollView horizontal>
           <View className="flex flex-row gap-2">
-            {images.map((uri, index) => (
-              <View key={index} className="relative">
-                <Image className="h-20 w-20 rounded-xl" source={{ uri }} />
+            {attachments.map((attachment, index) => (
+              <View key={index} className="relative h-20 w-20">
+                <Image
+                  className="h-20 w-20 rounded-xl"
+                  source={{ uri: attachment }}
+                />
                 <Pressable
-                  onPress={() => handleRemoveImage(uri)}
+                  onPress={() => handleRemoveImage(attachment)}
                   className="bg-foreground/50 absolute left-1 top-1 rounded-full p-1"
                 >
                   <X size={16} className="text-white" />
@@ -139,16 +108,12 @@ export const ChatInput = ({
         )}
       >
         <View className="flex-1 flex-row items-end">
-          {!plan && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onPress={handleSelectImage}
+          {plan === "ultimate" && (
+            <Attach
+              maxLimit={5 - attachments.length}
+              update={setAttachments}
               disabled={isDisabled}
-              className="h-12 w-12 rounded-full"
-            >
-              <ImageIcon className="text-muted-foreground" size={20} />
-            </Button>
+            />
           )}
 
           <TextInput
@@ -160,7 +125,7 @@ export const ChatInput = ({
             textAlignVertical="center"
             returnKeyType="send"
             blurOnSubmit={false}
-            placeholder={t.sendPlaceholder}
+            placeholder={placeholder}
             className={cn(
               "placeholder:text-muted-foreground/60 text-foreground max-h-96 w-auto flex-1 bg-transparent text-lg",
               inputValue ? "mb-1" : "mb-1.5",

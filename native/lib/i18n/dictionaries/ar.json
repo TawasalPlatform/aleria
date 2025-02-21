@@ -7,6 +7,7 @@
 
   "revert": "إعادة",
   "sendPlaceholder": "ماذا تريد أن تشاركني به؟",
+  "sendPlaceholderLimitReached": "لقد شاركت بما يكفي الآن!",
   "title": "ما هي أليريا v8",
   "description": "ولماذا تعتبر أليريا ذكاء اصطناعي تنفيذي",
   "edit": "تحرير",

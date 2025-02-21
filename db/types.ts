@@ -33,6 +33,7 @@ export type Menu =
 
 export type Subscription = typeof subscriptions.$inferSelect;
 export type Plan = "lite" | "pro" | "enterprise" | "ultimate";
+export type Limits = Record<Plan, { storage: number; messages: number }>;
 
 export type Session = typeof sessions.$inferSelect;
 export type User = Omit<typeof users.$inferSelect, "password">;

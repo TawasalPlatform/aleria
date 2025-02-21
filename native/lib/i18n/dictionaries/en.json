@@ -7,6 +7,7 @@
 
   "revert": "revert",
   "sendPlaceholder": "what do you want to share with me?",
+  "sendPlaceholderLimitReached": "you've shared enough for now!",
   "title": "what is aleria v8",
   "description": "and why aleria is executive level ai",
   "edit": "edit",

@@ -3,9 +3,9 @@ import {
   getUserSettings,
   initUserSettings,
 } from "@/app/users/actions";
+import { limits } from "@/lib/limits";
 import { useSocketOn } from "@/socket/client";
 import { Plan, UserSettings } from "@aleria/db";
-import { limits } from "@aleria/db/limits";
 
 import {
   createContext,

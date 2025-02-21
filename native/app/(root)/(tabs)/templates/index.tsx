@@ -36,13 +36,13 @@ function TemplateList({
   onPin: (id: string, isPinned: boolean) => Promise<void>;
 }) {
   const t = useTranslations();
-  const { subscription } = useSettings();
+  const { plan } = useSettings();
   const groupedTemplates = useGroupByDateTitle(
     templates?.filter(({ isPinned }) => !isPinned),
   );
   const pinned = templates?.filter(({ isPinned }) => !!isPinned);
 
-  if (subscription === "lite") {
+  if (plan === "lite") {
     return <LiteWorkspaceBanner />;
   }
 

@@ -1,6 +1,6 @@
-import { Plan } from "./types";
+import { Limits } from "@aleria/db/types";
 
-export const limits: Record<Plan, { storage: number; messages: number }> = {
+export const limits: Limits = {
   lite: {
     messages: Number(process.env.NEXT_PUBLIC_LITE_MESSAGES_LIMIT!),
     storage: Number(process.env.NEXT_PUBLIC_LITE_STORAGE_LIMIT!),
