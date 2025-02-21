@@ -102,7 +102,11 @@ export async function sendReport(message: string, user?: User) {
     );
 
     if (!response.ok) {
-      console.log(await response.text());
+      console.error("cannot send report", {
+        req: message,
+        res: await response.text(),
+        code: response.status,
+      });
     }
   } catch (err) {
     console.log(`error sending report to tawasal bot: ${err}`);

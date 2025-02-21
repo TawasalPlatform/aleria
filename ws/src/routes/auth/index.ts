@@ -412,7 +412,6 @@ export const auth = new Hono()
           const newUser = await createUser({ email, password });
           user = newUser;
         }
-
         await initTeamUser(user.id);
 
         const roles = await getUserRoles(user.id);
@@ -425,12 +424,6 @@ export const auth = new Hono()
           userAgent,
           ipAddress,
         );
-
-        await sendReport({
-          message: `✅🔴 ${subscription.planId} subscription activated by ${email} for ${subscription.quantity} members`,
-          user: user,
-          host,
-        });
 
         setCookie(c, "session", token);
         return c.json(

@@ -1,5 +1,7 @@
 "use server";
 
+import { sendReport } from "@/app/(main)/(internal)/manage/[userId]/actions";
+import { getMe } from "@/app/actions";
 import { db, subscriptions, teams } from "@aleria/db";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
@@ -10,11 +12,17 @@ export async function subscribeTeam(teamId: string, subscriptionId: string) {
     .set({ teamId })
     .where(eq(subscriptions.id, subscriptionId))
     .returning();
+  const user = await getMe();
 
   await db
     .update(teams)
     .set({ subscriptionsId: subscriptionId })
     .where(eq(teams.id, teamId));
+
+  await sendReport(
+    `✅🔴 ${subscription.planId} subscription activated by ${subscription.email} for ${subscription.quantity} members`,
+    user,
+  );
 
   redirect(`/onboarding/${subscription.id}/success`);
 }
