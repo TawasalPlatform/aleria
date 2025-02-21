@@ -135,7 +135,7 @@ function DocList({
           </View>
         </View>
 
-        {storageLimit && (
+        {storageLimit && storageLimit !== Infinity && (
           <View className="my-2 flex-row items-center gap-2 px-3">
             <Progress
               className="flex-1"
