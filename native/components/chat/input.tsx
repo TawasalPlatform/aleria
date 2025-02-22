@@ -109,13 +109,11 @@ export const ChatInput = ({
         )}
       >
         <View className="flex-1 flex-row items-end">
-          {plan === "ultimate" && (
-            <Attach
-              maxLimit={5 - attachments.length}
-              update={setAttachments}
-              disabled={isDisabled}
-            />
-          )}
+          <Attach
+            maxLimit={5 - attachments.length}
+            update={setAttachments}
+            disabled={isDisabled}
+          />
 
           <TextInput
             editable={!isDisabled}
