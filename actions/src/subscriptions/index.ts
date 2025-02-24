@@ -15,6 +15,7 @@ import { retrieve } from "@aleria/actions/src/retrieve";
 import { retrieve_by_pages } from "@aleria/actions/src/retrieve_by_pages";
 import { search } from "@aleria/actions/src/search";
 import { sql_query } from "@aleria/actions/src/sql_query";
+import { vision } from "@aleria/actions/src/vision";
 import { wolfram } from "@aleria/actions/src/wolfram";
 
 export const getActionsRules = () => {
@@ -36,6 +37,7 @@ export async function getLiteActionsPrompt() {
     generate_image.definition,
     search.definition,
     wolfram.definition,
+    vision.definition,
     retrieve.definition,
     retrieve_by_pages.definition,
     load_url.definition,
@@ -55,6 +57,7 @@ export async function getProActionsPrompt() {
   const set = [
     generate_image.definition,
     search.definition,
+    vision.definition,
     wolfram.definition,
     retrieve.definition,
     sql_query.definition,
