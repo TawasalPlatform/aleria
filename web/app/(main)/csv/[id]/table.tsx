@@ -128,9 +128,10 @@ export default function Table({ doc }: { doc: StrippedDoc }) {
 
   useEffect(() => {
     async function get() {
-      setCsv(
-        await fetch(fileUrl, { credentials: "include" }).then((r) => r.text()),
-      );
+      const res = await fetch(fileUrl, { credentials: "include" });
+      if (res.ok) {
+        setCsv(await res.text());
+      }
     }
 
     get();
@@ -184,7 +185,15 @@ export default function Table({ doc }: { doc: StrippedDoc }) {
     }
   });
 
-  if (!parsed) return null;
+  if (!parsed || !csv)
+    return (
+      <div>
+        <p className="flex items-center text-lg font-semibold text-orange-500">
+          <ChevronRight size={20} className="mr-1" /> couldn't open the selected
+          file
+        </p>
+      </div>
+    );
 
   return (
     <section>
