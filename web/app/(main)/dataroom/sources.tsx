@@ -143,18 +143,20 @@ export function Sources({ docList, chat, user, members }: Props) {
             <HeaderTitle paths={paths} className="w-2/3 overflow-hidden" />
 
             <div className="flex flex-col gap-2 md:flex-row">
-              {!!storageLimit && !!settings?.storageUsed && (
-                <div className="my-2 flex items-center gap-2 px-3">
-                  <Progress
-                    className="text-primary flex w-[200px] flex-1 self-center"
-                    value={(settings?.storageUsed / storageLimit) * 100}
-                  />
-                  <p className="text-muted-foreground text-sm">
-                    {formatStorage(storageLimit - settings?.storageUsed)}{" "}
-                    {t.left}
-                  </p>
-                </div>
-              )}
+              {!!storageLimit &&
+                !!settings?.storageUsed &&
+                storageLimit !== Infinity && (
+                  <div className="my-2 flex items-center gap-2 px-3">
+                    <Progress
+                      className="text-primary flex w-[200px] flex-1 self-center"
+                      value={(settings?.storageUsed / storageLimit) * 100}
+                    />
+                    <p className="text-muted-foreground text-sm">
+                      {formatStorage(storageLimit - settings?.storageUsed)}{" "}
+                      {t.left}
+                    </p>
+                  </div>
+                )}
               {!isStorageExceeded && (
                 <Button
                   variant="secondary"

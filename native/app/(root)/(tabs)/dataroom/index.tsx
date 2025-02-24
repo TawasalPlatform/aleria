@@ -135,17 +135,19 @@ function DocList({
           </View>
         </View>
 
-        {storageLimit && storageLimit !== Infinity && (
-          <View className="my-2 flex-row items-center gap-2 px-3">
-            <Progress
-              className="flex-1"
-              value={(Number(settings?.storageUsed) / storageLimit) * 100}
-            />
-            <Text className="text-foreground">
-              {formatStorage(availableStorage)} left
-            </Text>
-          </View>
-        )}
+        {!!storageLimit &&
+          !!settings?.storageUsed &&
+          storageLimit !== Infinity && (
+            <View className="my-2 flex-row items-center gap-2 px-3">
+              <Progress
+                className="flex-1"
+                value={(Number(settings?.storageUsed) / storageLimit) * 100}
+              />
+              <Text className="text-foreground">
+                {formatStorage(availableStorage)} left
+              </Text>
+            </View>
+          )}
 
         <FlatList
           data={transformToHierarchy(
