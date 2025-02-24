@@ -10,6 +10,7 @@ import { generate_radarArea_chart } from "@aleria/actions/src/generate_radarArea
 import { generate_sankey_chart } from "@aleria/actions/src/generate_sankey_chart";
 import { generate_scatter_chart } from "@aleria/actions/src/generate_scatter_chart";
 import { generate_waterfall_chart } from "@aleria/actions/src/generate_waterfall_chart";
+import { go_to } from "@aleria/actions/src/go_to";
 import { load_url } from "@aleria/actions/src/load_url";
 import { retrieve } from "@aleria/actions/src/retrieve";
 import { retrieve_by_pages } from "@aleria/actions/src/retrieve_by_pages";
@@ -17,6 +18,8 @@ import { search } from "@aleria/actions/src/search";
 import { sql_query } from "@aleria/actions/src/sql_query";
 import { vision } from "@aleria/actions/src/vision";
 import { wolfram } from "@aleria/actions/src/wolfram";
+import { create_workflow } from "@aleria/actions/src/workflows/create_workflow";
+import { workflow_completed } from "@aleria/actions/src/workflows/workflow_completed";
 
 export const getActionsRules = () => {
   return `Only generate function calls relevant to latest user question.
@@ -43,6 +46,8 @@ export async function getLiteActionsPrompt() {
     load_url.definition,
     list_files.definition,
     get_current_precise_time.definition,
+    go_to.definition,
+    vision.definition,
     rules,
   ];
 
@@ -74,6 +79,10 @@ export async function getProActionsPrompt() {
     load_url.definition,
     list_files.definition,
     get_current_precise_time.definition,
+    vision.definition,
+    create_workflow.definition,
+    workflow_completed.definition,
+    go_to.definition,
     rules,
   ];
 
