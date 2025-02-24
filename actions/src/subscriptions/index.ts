@@ -40,7 +40,6 @@ export async function getLiteActionsPrompt() {
     generate_image.definition,
     search.definition,
     wolfram.definition,
-    vision.definition,
     retrieve.definition,
     retrieve_by_pages.definition,
     load_url.definition,
@@ -62,7 +61,6 @@ export async function getProActionsPrompt() {
   const set = [
     generate_image.definition,
     search.definition,
-    vision.definition,
     wolfram.definition,
     retrieve.definition,
     sql_query.definition,
