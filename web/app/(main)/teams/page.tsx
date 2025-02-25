@@ -19,7 +19,7 @@ export default async function Teams() {
         <Subscriptions subscriptions={notActivatedSubscriptions} />
       )}
 
-      <TeamsList teams={teams} userId={user.id} />
+      <TeamsList teams={teams} />
     </main>
   );
 }

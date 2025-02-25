@@ -22,6 +22,7 @@ export default async function SubscriptionSuccess({
     );
   }
 
+  // @ts-expect-error fuck this really
   const isOwner = user.id === team.ownerId;
 
   const subscription = await db.query.subscriptions.findFirst({
