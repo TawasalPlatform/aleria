@@ -13,7 +13,6 @@ export default async function SubscriptionSuccess({
   const user = await getMe();
   const res = await api().teams[":id?"].$get({ param: { id: params.id } });
   const team = await res.json();
-  const isOwner = user.id === team.ownerId;
 
   if (!team) {
     return (
@@ -22,6 +21,8 @@ export default async function SubscriptionSuccess({
       </main>
     );
   }
+
+  const isOwner = user.id === team.ownerId;
 
   const subscription = await db.query.subscriptions.findFirst({
     where: eq(subscriptions.teamId, params.id),
