@@ -2,10 +2,10 @@
 
 import { api } from "@/api-client";
 import { getMe } from "@/app/actions";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 export async function completeOnboarding(formData: FormData) {
-  // idk don't wanna spam hidden inputs for each
   const emailStr = formData.get("emails") as string;
   const emails = emailStr.split(",");
   const teamId = formData.get("teamId") as string;
@@ -19,5 +19,5 @@ export async function completeOnboarding(formData: FormData) {
     json: { emails, teamId, userId: user.id },
   });
 
-  redirect("/auth/sign-in");
+  revalidatePath(`/teams/${teamId}`);
 }
