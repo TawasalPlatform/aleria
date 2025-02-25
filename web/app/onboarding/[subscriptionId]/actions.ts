@@ -14,15 +14,16 @@ export async function subscribeTeam(teamId: string, subscriptionId: string) {
     .returning();
   const user = await getMe();
 
-  await db
+  const [team] = await db
     .update(teams)
     .set({ subscriptionsId: subscriptionId })
-    .where(eq(teams.id, teamId));
+    .where(eq(teams.id, teamId))
+    .returning({ name: teams.name });
 
   await sendReport(
-    `✅🔴 ${subscription.planId} subscription activated by ${subscription.email} for ${subscription.quantity} members`,
+    `✅🔴 ${subscription.planId} subscription activated by ${subscription.email} for ${team?.name} team with ${subscription.quantity} members`,
     user,
   );
 
-  redirect(`/teams/${team.id}`);
+  redirect(`/teams/${teamId}`);
 }
