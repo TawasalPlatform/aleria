@@ -47,9 +47,15 @@ app.post("/", async (c) => {
 
   console.log({ userId, basePath, chatId, files, title });
 
-  function getFileName(file: File, title?: string) {
+  function getFileName(file: File, name: string, title?: string) {
     if (title) return title;
-    return file.name.startsWith("/") ? file.name.slice(1) : file.name;
+    const prepended = `${nanoid(12)}-${name}`;
+    const path = file.name.split("/").slice(0, -1).join("/");
+
+    const prependedPath = `${path}/${prepended}`;
+    return prependedPath.startsWith("/")
+      ? prependedPath.slice(1)
+      : prependedPath;
   }
 
   try {
@@ -58,7 +64,7 @@ app.post("/", async (c) => {
         const splittedName = file.name.split("/");
         const name = title ? title : splittedName.slice(-1)[0];
 
-        const fileName = `${nanoid(12)}-${getFileName(file, title)}`;
+        const fileName = `${getFileName(file, name, title)}`;
         const filePath = basePath
           ? `${basePath}/${fileName}`
           : `${userId}/${fileName}`;
