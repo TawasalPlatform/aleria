@@ -27,16 +27,18 @@ export default new Hono().get(
 
     if (id) {
       const team = await getTeamById(id);
-
       return c.json(team, 200);
     } else {
-      const [{ teamId }] = await db.query.usersToTeams.findMany({
+      const [{ teamId } = {}] = await db.query.usersToTeams.findMany({
         where: eq(usersToTeams.userId, user.id),
       });
 
-      const team = await getTeamById(teamId);
-
-      return c.json(team, 200);
+      if (teamId) {
+        const team = await getTeamById(teamId);
+        return c.json(team, 200);
+      } else {
+        return c.json({ message: "team not found" }, 404);
+      }
     }
   },
 );
