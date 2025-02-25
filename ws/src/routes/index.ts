@@ -1,4 +1,4 @@
-import { User } from "@aleria/db";
+import { User, UserWithRoles } from "@aleria/db";
 import { auth } from "@aleria/ws/src/routes/auth";
 import { validateSessionToken } from "@aleria/ws/src/routes/auth/session";
 import { calendar } from "@aleria/ws/src/routes/calendar";
@@ -56,10 +56,16 @@ app.use("/*", async (c, next) => {
 
   if (c.req.header("Cookie")) {
     const token = getCookie(c, "session");
+
     if (token) {
       const result = await validateSessionToken(token);
+
       if (result.user && result.session) {
-        c.set("user", result.user);
+        const { password, ...user } = result.user as UserWithRoles & {
+          password: string;
+        };
+        c.set("user", user);
+
         return await next();
       }
     }
@@ -68,10 +74,16 @@ app.use("/*", async (c, next) => {
   const bearer = bearerAuth({
     verifyToken: async (token, c) => {
       const result = await validateSessionToken(token);
+
       if (result.user && result.session) {
-        c.set("user", result.user);
+        const { password, ...user } = result.user as UserWithRoles & {
+          password: string;
+        };
+        c.set("user", user);
+
         return true;
       }
+
       return false;
     },
   });

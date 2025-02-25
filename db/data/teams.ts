@@ -206,19 +206,3 @@ export async function getTeamMembers(teamId?: string) {
     return members;
   }
 }
-
-export async function getTeamById(teamId: string) {
-  const team = await db.query.teams.findFirst({
-    where: eq(teams.id, teamId),
-    with: { users: { with: { user: { columns: { password: false } } } } },
-  });
-
-  return {
-    ...team,
-    users: team?.users.map(({ user, active, role }) => ({
-      ...user,
-      active,
-      role,
-    })),
-  };
-}

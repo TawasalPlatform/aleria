@@ -1,13 +1,16 @@
 import {
+  db,
   deleteAccount,
   getUserPlan,
   getUserSettings,
   initUserSettings,
+  subscriptions,
   updateUserSettings,
   UserSettings,
 } from "@aleria/db";
 import { apiLogger } from "@aleria/ws/src/logger";
 import { zValidator } from "@hono/zod-validator";
+import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -39,6 +42,20 @@ export const users = new Hono()
 
     return c.json({ status: "ok", subscription });
   })
+  .get("/subscriptions", async (c) => {
+    const user = c.var.user;
+
+    const res = await db
+      .select()
+      .from(subscriptions)
+      .where(eq(subscriptions.email, user.email));
+
+    return c.json({
+      status: "ok",
+      subscriptions: res,
+    });
+  })
+  .get("/subscriptions")
   .put(
     "/update",
     zValidator(

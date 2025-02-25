@@ -1,6 +1,22 @@
-import { db, getTeamById, usersToTeams } from "@aleria/db";
+import { db, teams, usersToTeams } from "@aleria/db";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
+
+export async function getTeamById(teamId: string) {
+  const team = await db.query.teams.findFirst({
+    where: eq(teams.id, teamId),
+    with: { users: { with: { user: { columns: { password: false } } } } },
+  });
+
+  return {
+    ...team,
+    users: team?.users.map(({ user, active, role }) => ({
+      ...user,
+      active,
+      role,
+    })),
+  };
+}
 
 export default new Hono().get(
   "/:id?",
@@ -11,6 +27,7 @@ export default new Hono().get(
 
     if (id) {
       const team = await getTeamById(id);
+
       return c.json(team, 200);
     } else {
       const [{ teamId }] = await db.query.usersToTeams.findMany({

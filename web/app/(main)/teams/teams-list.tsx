@@ -15,14 +15,13 @@ export const TeamsList = ({
   const t = useTranslations();
 
   return (
-    <>
+    <section>
       <HeaderTitle
         paths={[
           {
             title: t.yourTeams,
           },
         ]}
-        className="mb-2"
       />
 
       <div className="grid gap-12 md:grid-cols-3">
@@ -30,6 +29,6 @@ export const TeamsList = ({
           return <TeamCard key={team.id} team={team} userId={userId} />;
         })}
       </div>
-    </>
+    </section>
   );
 };
