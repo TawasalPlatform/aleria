@@ -1,7 +1,9 @@
 import { eq, sql } from "drizzle-orm";
 import {
   db,
+  limits,
   nanoid,
+  Plan,
   subscriptions,
   users,
   UserSettings,
@@ -66,16 +68,24 @@ export async function updateMessagesLimit(id?: string) {
   }
 }
 
-export async function getUserPlan(id?: string) {
+export async function getUserPlan(id?: string): Promise<Plan | null> {
   if (id) {
-    const [sub] = await db
+    const plans = await db
       .select({ plan: subscriptions.planId })
       .from(usersToTeams)
-      .leftJoin(subscriptions, eq(subscriptions.teamId, usersToTeams.teamId))
+      .innerJoin(subscriptions, eq(subscriptions.teamId, usersToTeams.teamId))
       .where(eq(usersToTeams.userId, id));
 
-    return sub?.plan;
+    //get most powerfull plan
+    const sortedPlans = plans.sort((a, b) => {
+      const planOrder = Object.keys(limits);
+      return planOrder.indexOf(b.plan) - planOrder.indexOf(a.plan);
+    });
+
+    return sortedPlans.length > 0 ? sortedPlans[0].plan : null;
   }
+
+  return null;
 }
 
 export async function getLiteUsers() {

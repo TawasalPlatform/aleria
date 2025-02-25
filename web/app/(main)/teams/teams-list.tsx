@@ -25,7 +25,7 @@ export const TeamsList = ({
         className="mb-2"
       />
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-12 md:grid-cols-3">
         {teams?.map((team) => {
           return <TeamCard key={team.id} team={team} userId={userId} />;
         })}

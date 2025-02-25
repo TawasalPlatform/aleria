@@ -1,12 +1,11 @@
-import { and, eq } from "drizzle-orm";
-import { nanoid } from "nanoid";
+import { and, eq, inArray } from "drizzle-orm";
 import {
   db,
-  deleteAccount,
   subscriptions,
   teams,
   users,
   userSettings,
+  usersToChats,
   usersToRoles,
   usersToTeams,
   type ExtendedTeam,
@@ -89,12 +88,9 @@ export async function createTeam(
   subscriptionsId?: string,
 ) {
   try {
-    const id = nanoid(7);
-
     const [team] = await db
       .insert(teams)
       .values({
-        id,
         name,
         ownerId: userId,
         subscriptionsId,
@@ -102,14 +98,37 @@ export async function createTeam(
       .returning();
 
     await db.insert(usersToTeams).values({
-      teamId: id,
+      teamId: team.id,
       userId,
+      role: "owner",
     });
 
     return team;
   } catch (err) {
     console.log("error creating new team: ", { err });
   }
+}
+
+export async function deleteFromTeamsChats(teamId: string, userId: string) {
+  const teamChats = (
+    await db
+      .select({
+        chatId: usersToChats.chatId,
+      })
+      .from(usersToTeams)
+      .leftJoin(usersToChats, eq(usersToChats.userId, usersToTeams.userId))
+      .where(eq(usersToTeams.teamId, teamId))
+  ).map(({ chatId }) => chatId);
+  const chatIds = teamChats.filter((id) => id !== null);
+
+  await db
+    .delete(usersToChats)
+    .where(
+      and(
+        eq(usersToChats.userId, userId),
+        inArray(usersToChats.chatId, chatIds),
+      ),
+    );
 }
 
 export async function deleteMember(teamId: string, userId: string) {
@@ -119,7 +138,8 @@ export async function deleteMember(teamId: string, userId: string) {
       .where(
         and(eq(usersToTeams.userId, userId), eq(usersToTeams.teamId, teamId)),
       );
-    await deleteAccount(userId);
+
+    await deleteFromTeamsChats(teamId, userId);
   } catch (err) {
     console.log("error deleting team member: ", { err });
   }
