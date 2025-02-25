@@ -24,5 +24,5 @@ export async function subscribeTeam(teamId: string, subscriptionId: string) {
     user,
   );
 
-  redirect(`/teams/${team.id}`);
+  redirect(`/teams/${teamId}`);
 }
