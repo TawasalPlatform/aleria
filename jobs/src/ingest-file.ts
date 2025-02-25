@@ -55,10 +55,10 @@ export const ingestFile = client.defineJob({
 
           if (doc) return doc.filePath + "/";
 
-          return "";
+          return `${userId}/`;
         }
 
-        return "";
+        return `${userId}/`;
       },
     );
 
