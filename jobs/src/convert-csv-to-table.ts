@@ -1,7 +1,6 @@
 import {
   db,
   docs,
-  getDocById,
   getUserById,
   messages,
   nanoid,
@@ -203,7 +202,7 @@ export const convertCsvToTable = client.defineJob({
   },
   run: async (payload, io) => {
     const { tableName, userId, docId, columns, delimiter, tableId } = payload;
-    const doc = await getDocById(docId);
+    const [doc] = await db.select().from(docs).where(eq(docs.id, docId));
 
     const connection = getConnectionString(tableId);
     const sql = postgres(connection, {
