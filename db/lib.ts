@@ -47,7 +47,7 @@ export const models = {
     name: "aleria_code",
   },
   aleria_exp: {
-    url: "http://176.56.207.17:8000",
+    url: "https://api.thx2.aleria.com",
     name: "deepseek-ai/DeepSeek-R1",
   },
 } as const;
