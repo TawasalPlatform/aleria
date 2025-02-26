@@ -105,6 +105,8 @@ const insertCsvRows = client.defineJob({
       `insert into datalake`,
       () => sql`insert into ${sql.unsafe(tableName)} ${sql(data)}`,
     );
+
+    await io.runTask(`close connection`, async () => await sql.end());
   },
 });
 
@@ -344,6 +346,8 @@ export const convertCsvToTable = client.defineJob({
           ),
         );
     });
+
+    await io.runTask(`close connection`, async () => await sql.end());
 
     await io.runTask(`archive original csv`, async () => {
       return await db

@@ -102,6 +102,7 @@ export async function action(payload: {
 
   try {
     const result = await sql.unsafe(decodedQuery);
+    await sql.end();
 
     if (result.length > 300) {
       return {
@@ -120,6 +121,7 @@ export async function action(payload: {
     };
   } catch (err: any) {
     logger.error("error performing sql query: ", { err });
+    await sql.end();
 
     return {
       error: `error performing sql query ${err}`,
