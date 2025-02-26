@@ -119,7 +119,7 @@ export async function deleteFromTeamsChats(teamId: string, userId: string) {
       .leftJoin(usersToChats, eq(usersToChats.userId, usersToTeams.userId))
       .where(eq(usersToTeams.teamId, teamId))
   ).map(({ chatId }) => chatId);
-  const chatIds = teamChats.filter((id) => id !== null);
+  const chatIds = teamChats.filter((id) => id !== null) as string[];
 
   await db
     .delete(usersToChats)
