@@ -7,7 +7,10 @@ import path from "path";
 import z from "zod";
 import { sendPushToUser } from "./push";
 
-async function getBasePathByChatId(chatId: string | undefined | null) {
+async function getBasePathByChatId(
+  chatId: string | undefined | null,
+  userId: string,
+) {
   if (chatId) {
     const doc = await db.query.docs.findFirst({
       where: eq(docs.id, chatId),
@@ -19,10 +22,10 @@ async function getBasePathByChatId(chatId: string | undefined | null) {
       return path.dirname(doc.filePath) + "/";
     }
 
-    return "";
+    return `${userId}/`;
   }
 
-  return "";
+  return `${userId}/`;
 }
 
 export const ingestCsv = client.defineJob({
@@ -42,7 +45,7 @@ export const ingestCsv = client.defineJob({
 
     const basePath = await io.runTask(
       "get basePath by chatId " + chatId,
-      async () => await getBasePathByChatId(chatId),
+      async () => await getBasePathByChatId(chatId, userId),
     );
 
     const [{ id: docId }] = await io.runTask("insert into docs", async () => {

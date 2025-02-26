@@ -217,5 +217,10 @@
   "meetingTranscriptions": "تدوين محاضر الاجتماعات",
   "eventSummarization": "تلخيص الحدث",
   "upgradeToEnterprise": "ترقية إلى مؤسسة",
-  "openThread": "فتح الخيط ←"
+  "openThread": "فتح الخيط ←",
+  "projects": "المشاريع",
+  "copyInviteLink": "نسخ رابط الدعوة",
+  "seatsAvailable": "المقاعد المتاحة",
+  "users": "المستخدمون",
+  "seats": "المقاعد"
 }

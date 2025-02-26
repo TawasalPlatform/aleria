@@ -218,5 +218,9 @@
   "eventSummarization": "event summarization",
   "upgradeToEnterprise": "upgrade to enterprise",
   "openThread": "open thread →",
-  "projects": "projects"
+  "projects": "projects",
+  "copyInviteLink": "copy invite link",
+  "seatsAvailable": "seats available",
+  "users": "users",
+  "seats": "seats"
 }
