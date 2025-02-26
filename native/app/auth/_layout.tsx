@@ -18,8 +18,7 @@ export default function Layout() {
       <Stack.Screen
         name="forgot"
         options={{
-          presentation: "formSheet",
-          animation: "slide_from_bottom",
+          presentation: "modal",
           headerShown: false,
         }}
       />

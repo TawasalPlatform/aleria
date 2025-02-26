@@ -38,14 +38,14 @@ export default function TabLayout() {
       <Tabs.Screen
         name="templates/index"
         options={{
-          tabBarButton: () => null,
+          href: null,
         }}
       />
 
       <Tabs.Screen
         name="workflows/pinned"
         options={{
-          tabBarButton: () => null,
+          href: null,
         }}
       />
 

@@ -184,8 +184,6 @@ export function Orb({ className, isDragging, ...props }: OrbProps) {
     if (payload.address) push(`/${payload.address}`);
   });
 
-  console.log({ isConnected });
-
   return (
     <>
       <button

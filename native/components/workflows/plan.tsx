@@ -1,5 +1,9 @@
-import { addStep, executePlan, getWorkflow } from "@/app/workflows/actions";
 import { Button } from "@/components/ui/button";
+import {
+  addStep,
+  executePlan,
+  getWorkflow,
+} from "@/components/workflows/actions";
 import { Check, Plus, RefreshCcw } from "@/lib/icons";
 import { useSocket, useSocketOn } from "@/socket/client";
 import { GeneratedStep, MessageChunk, Step, Workflow } from "@aleria/db";

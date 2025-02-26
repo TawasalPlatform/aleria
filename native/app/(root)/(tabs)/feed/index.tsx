@@ -1,5 +1,5 @@
-import { get } from "@/app/messages/actions";
 import { Chat } from "@/components/chat";
+import { get } from "@/components/chat/actions";
 import { Orb } from "@/components/chat/orb";
 import { useSession } from "@/lib/session/provider";
 import { Message } from "@aleria/db";

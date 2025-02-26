@@ -1,11 +1,11 @@
+import { rules } from "@/components/chat/markdown";
+import { Button } from "@/components/ui/button";
 import {
   deleteWorkflow,
   getWorkflow,
   makeStrategy,
   revertWorkflow,
-} from "@/app/workflows/actions";
-import { rules } from "@/components/chat/markdown";
-import { Button } from "@/components/ui/button";
+} from "@/components/workflows/actions";
 import { useTranslations } from "@/lib/i18n/provider";
 import { Copy, GemIcon, Link2, Trash2, Undo2 } from "@/lib/icons";
 import { copyToClipboard } from "@/lib/utils";

@@ -1,12 +1,12 @@
+import { LiteWorkflowBanner } from "@/components/banners/workflows-lite";
+import { rules } from "@/components/chat/markdown";
+import { HeaderTitle } from "@/components/header-title";
 import {
   deleteWorkflow,
   getWorkflows,
   makeStrategy,
   pinWorkflow,
-} from "@/app/workflows/actions";
-import { LiteWorkflowBanner } from "@/components/banners/workflows-lite";
-import { rules } from "@/components/chat/markdown";
-import { HeaderTitle } from "@/components/header-title";
+} from "@/components/workflows/actions";
 // import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";

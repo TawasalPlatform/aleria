@@ -1,5 +1,3 @@
-"use client";
-
 import { Eye, EyeOff } from "@/lib/icons";
 import { MouseEvent, useState } from "react";
 import { type TextInputProps, View } from "react-native";

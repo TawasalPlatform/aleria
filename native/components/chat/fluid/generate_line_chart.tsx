@@ -1,5 +1,3 @@
-"use client";
-
 import { useFont } from "@shopify/react-native-skia";
 import React, { Fragment } from "react";
 import { View } from "react-native";

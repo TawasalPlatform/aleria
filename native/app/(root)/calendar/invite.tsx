@@ -2,7 +2,7 @@ import {
   generateChatInviteToken,
   getChatWithRights,
   setChatUserRole,
-} from "@/app/chats/actions";
+} from "@/components/chat/actions";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {

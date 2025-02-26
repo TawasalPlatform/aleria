@@ -31,67 +31,55 @@ export default function RootLayout() {
 
               <Stack.Screen
                 name="calendar/[id]"
-                options={{
-                  presentation: "formSheet",
-                  headerShown: false,
-                }}
+                options={{ presentation: "modal" }}
               />
               <Stack.Screen
                 name="calendar/invite"
-                options={{
-                  presentation: "formSheet",
-                  headerShown: false,
-                }}
+                options={{ presentation: "modal" }}
               />
 
               <Stack.Screen
                 name="workflows/create/[id]"
-                options={{
-                  presentation: "formSheet",
-                  headerShown: false,
-                }}
+                options={{ presentation: "modal" }}
               />
 
               <Stack.Screen
                 name="workflows/create/index"
-                options={{
-                  presentation: "formSheet",
-                  headerShown: false,
-                }}
+                options={{ presentation: "modal" }}
               />
 
               <Stack.Screen
                 name="dataroom/[id]"
                 options={{
-                  presentation: "formSheet",
+                  presentation: "modal",
                 }}
               />
 
               <Stack.Screen
                 name="notes/[id]"
                 options={{
-                  presentation: "formSheet",
+                  presentation: "modal",
                 }}
               />
 
               <Stack.Screen
                 name="workflows/[id]/index"
                 options={{
-                  presentation: "formSheet",
+                  presentation: "modal",
                 }}
               />
 
               <Stack.Screen
                 name="settings/index"
                 options={{
-                  presentation: "formSheet",
+                  presentation: "modal",
                 }}
               />
 
               <Stack.Screen
                 name="settings/delete-account"
                 options={{
-                  presentation: "formSheet",
+                  presentation: "modal",
                 }}
               />
             </Stack>

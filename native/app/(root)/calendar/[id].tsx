@@ -1,10 +1,7 @@
-import React from "react";
-
-import { getEvent } from "@/app/calendars/actions";
-import { getChatWithRights } from "@/app/chats/actions";
-import { get } from "@/app/messages/actions";
+import { getEvent } from "@/components/calendar/actions";
 import Recording from "@/components/calendar/recording";
 import { Chat } from "@/components/chat";
+import { get, getChatWithRights } from "@/components/chat/actions";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { Hints } from "@/components/ui/hints";
@@ -14,7 +11,7 @@ import { UserPlus2 } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { Chat as ChatType, Message } from "@aleria/db";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
