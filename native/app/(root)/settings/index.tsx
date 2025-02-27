@@ -1,3 +1,4 @@
+import { NotificationsSettingsItem } from "@/components/settings/notifications-switch";
 import { Text } from "@/components/ui/text";
 import { getEnvironment, urls } from "@/lib/env";
 import { useTranslations } from "@/lib/i18n/provider";
@@ -20,7 +21,6 @@ import {
   View,
 } from "react-native";
 import DeviceInfo from "react-native-device-info";
-import { NotificationsSettingsItem } from "./notifications-switch";
 
 export default function SettingsScreen() {
   const t = useTranslations();

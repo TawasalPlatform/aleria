@@ -1,13 +1,13 @@
-import {
-  deleteStrategy,
-  getStrategies,
-  pinStrategy,
-} from "@/app/workflows/actions";
 import { LiteWorkflowBanner } from "@/components/banners/workflows-lite";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";
 import { Text } from "@/components/ui/text";
+import {
+  deleteStrategy,
+  getStrategies,
+  pinStrategy,
+} from "@/components/workflows/actions";
 import { useTranslations } from "@/lib/i18n/provider";
 import { Plus, Star, StarOff, X } from "@/lib/icons";
 import { useSettings } from "@/lib/settings-provider";

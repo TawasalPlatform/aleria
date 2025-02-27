@@ -380,9 +380,7 @@ function Folder({
                     <View className="flex h-12 w-full flex-row justify-between px-1 pt-[2]">
                       <View className="flex-row items-center gap-2">
                         <Icon kind={doc.kind} runId={doc.runId} isOpen={open} />
-                        <Link
-                          href={`/dataroom/${doc.id}` as Href<string | object>}
-                        >
+                        <Link href={`/dataroom/${doc.id}` as Href}>
                           <Text className="text-foreground text-xl">
                             {reducedName}
                           </Text>

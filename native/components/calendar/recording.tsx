@@ -6,82 +6,14 @@ import { useTranslations } from "@/lib/i18n/provider";
 import { PauseIcon, Play, Podcast, Send, X } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { useSocketOn } from "@/socket/client";
-import { Canvas, Rect } from "@shopify/react-native-skia";
-import {
-  AudioAnalysis,
-  DataPoint,
-  useAudioRecorder,
-} from "@siteed/expo-audio-stream";
-import { Buffer } from "buffer";
-import React, { useEffect, useMemo, useState } from "react";
-import { useWindowDimensions, View } from "react-native";
-
-interface AudioWaveformProps {
-  analysisData?: AudioAnalysis;
-  height: number;
-  barWidth: number;
-  gap: number;
-  barColor?: string;
-}
-
-export const AudioWaveform = ({
-  analysisData,
-  height,
-  barWidth,
-  gap,
-  barColor = "#03FF00",
-}: AudioWaveformProps) => {
-  const { width } = useWindowDimensions();
-  const containerWidth = width - 36;
-
-  const visiblePoints = useMemo(() => {
-    if (!analysisData?.dataPoints?.length) return [];
-
-    const maxVisiblePoints = Math.floor(containerWidth / (barWidth + gap));
-    return analysisData.dataPoints.slice(-maxVisiblePoints);
-  }, [analysisData?.dataPoints, containerWidth, barWidth, gap]);
-
-  const normalizeAmplitude = (point: DataPoint, maxHeight: number) => {
-    const rmsValue = point.features?.rms || 0;
-    const energyValue = point.features?.energy || 0;
-    const rawAmplitude = point.amplitude;
-
-    const value = rmsValue * 0.6 + energyValue * 0.2 + rawAmplitude * 0.2;
-
-    const { min, max } = analysisData?.amplitudeRange || { min: 0, max: 1 };
-    const range = max - min || 1;
-
-    return Math.max(4, ((value - min) / range) * maxHeight);
-  };
-
-  if (!visiblePoints.length) return null;
-
-  return (
-    <Canvas style={{ width: containerWidth, height }}>
-      {visiblePoints.map((point, index) => {
-        const normalizedHeight = normalizeAmplitude(point, height);
-        const x = index * (barWidth + gap);
-        const y = (height - normalizedHeight) / 2;
-
-        return (
-          <Rect
-            key={index}
-            x={x}
-            y={y}
-            width={barWidth}
-            height={normalizedHeight}
-            color={barColor}
-          />
-        );
-      })}
-    </Canvas>
-  );
-};
+import { RecordingPresets, useAudioRecorder } from "expo-audio";
+import React, { useEffect, useState } from "react";
+import { View } from "react-native";
 
 type RecordingStatus =
   | "idle"
+  | "recording"
   | "paused"
-  | "saved"
   | "sending"
   | "sendingSuccess"
   | "transcribed";
@@ -98,17 +30,13 @@ export default function Recording({
   const t = useTranslations();
 
   const {
-    startRecording,
-    stopRecording,
-    pauseRecording,
-    resumeRecording,
-    durationMs,
-    size,
+    record: startRecording,
+    stop: stopRecording,
     isRecording,
-    isPaused,
-    analysisData,
-  } = useAudioRecorder({
-    debug: true,
+    pause,
+    getStatus,
+  } = useAudioRecorder(RecordingPresets.HIGH_QUALITY, (status) => {
+    console.log("Recording status changed", status);
   });
 
   const [status, setStatus] = useState<RecordingStatus>("idle");
@@ -116,7 +44,7 @@ export default function Recording({
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
-    if (isRecording && !isPaused) {
+    if (isRecording) {
       interval = setInterval(() => {
         setRecordingTime((prev) => prev + 1);
       }, 1000);
@@ -126,56 +54,10 @@ export default function Recording({
         clearInterval(interval);
       }
     };
-  }, [isRecording, isPaused]);
+  }, [isRecording]);
 
   const handleStart = async () => {
-    let accumulatedData = new Uint8Array();
-    let lastUploadTime = 0;
-    const UPLOAD_INTERVAL = 5000;
-    const VISUALIZATION_INTERVAL = 10;
-    const POINTS_PER_INTERVAL = 60;
-
-    const startResult = await startRecording({
-      sampleRate: 48000,
-      interval: VISUALIZATION_INTERVAL,
-      enableProcessing: true,
-      pointsPerSecond: POINTS_PER_INTERVAL,
-      algorithm: "rms",
-      features: {
-        rms: true,
-        energy: true,
-      },
-      onAudioStream: async (chunk) => {
-        try {
-          const newData = Buffer.from(chunk.data as string, "base64");
-          const combined = new Uint8Array(
-            accumulatedData.length + newData.length,
-          );
-          combined.set(accumulatedData);
-          combined.set(newData, accumulatedData.length);
-          accumulatedData = combined;
-
-          const currentTime = Date.now();
-          if (currentTime - lastUploadTime >= UPLOAD_INTERVAL) {
-            const res = await fetch(`${urls().upload}/audio/chunks/${chatId}`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/octet-stream",
-              },
-              body: accumulatedData,
-            });
-            const uploaded = await res.text();
-            console.log("upload result", { uploaded });
-
-            accumulatedData = new Uint8Array();
-            lastUploadTime = currentTime;
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      },
-    });
-    return startResult;
+    await startRecording();
   };
 
   const handleSend = async () => {
@@ -208,20 +90,17 @@ export default function Recording({
   };
 
   const togglePauseResume = async () => {
-    try {
-      if (isPaused) {
-        resumeRecording();
-      } else {
-        pauseRecording();
-      }
-    } catch (err) {
-      console.error("Failed to toggle pause", err);
+    if (status === "paused") {
+      setStatus("paused");
+      await pause();
+    } else {
+      await startRecording();
     }
   };
 
   const handleCancel = async () => {
     if (!isRecording) return;
-    await stopRecording();
+    await stop();
     setStatus("idle");
     setRecordingTime(0);
   };
@@ -233,17 +112,17 @@ export default function Recording({
   };
 
   const getStatusText = () => {
-    if (isRecording && !isPaused) return "Recording...";
-    if (isPaused) return "Paused";
+    if (isRecording) return "Recording...";
     if (status === "sending") return "Sending...";
     if (status === "sendingSuccess") return "Transcribing...";
+    if (status === "paused") return "Paused";
     if (status === "transcribed") return "Transcribed";
     return "";
   };
 
   const text = getStatusText();
 
-  const displayControls = isRecording || isPaused;
+  const displayControls = isRecording;
 
   useSocketOn("audio_transcripted", async (data: { chatId: string }) => {
     if (data.chatId === chatId) {
@@ -310,17 +189,6 @@ export default function Recording({
 
       {displayControls && (
         <>
-          {displayControls && (
-            <View className="my-2 flex flex-row items-center justify-center">
-              <AudioWaveform
-                analysisData={analysisData}
-                height={150}
-                barWidth={2}
-                gap={1}
-              />
-            </View>
-          )}
-
           <View className="flex flex-row items-center justify-between gap-2">
             <Button
               className="flex-1 rounded-2xl border-red-400 text-red-500"
@@ -335,7 +203,7 @@ export default function Recording({
               className="flex-1 flex-row items-center rounded-2xl"
               variant="outline"
             >
-              {isPaused ? (
+              {status === "paused" ? (
                 <Play
                   className="text-foreground ltr:pl-0.5 rtl:pr-0.5"
                   size={20}

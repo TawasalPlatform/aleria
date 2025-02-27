@@ -1,4 +1,4 @@
-import { getChatDocs } from "@/app/chats/actions";
+import { getChatDocs } from "@/components/chat/actions";
 import { ChevronForward } from "@/lib/icons";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
@@ -10,7 +10,7 @@ import {
   ingestUrls,
   setDocActive,
   setFolderActive,
-} from "@/app/dataroom/actions";
+} from "@/components/dataroom/actions";
 import { AddLink } from "@/components/dataroom/add-link";
 import {
   Drag,

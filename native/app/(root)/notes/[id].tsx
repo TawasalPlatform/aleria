@@ -1,6 +1,5 @@
-import { getChat } from "@/app/chats/actions";
-import { get } from "@/app/messages/actions";
 import { Chat } from "@/components/chat";
+import { get, getChat } from "@/components/chat/actions";
 import { useTranslations } from "@/lib/i18n/provider";
 import { Chat as ChatType, Message } from "@aleria/db";
 import { Stack, useLocalSearchParams } from "expo-router";

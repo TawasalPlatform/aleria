@@ -4,7 +4,7 @@ import {
   getChats,
   pinChat,
   updateChatName,
-} from "@/app/chats/actions";
+} from "@/components/chat/actions";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";

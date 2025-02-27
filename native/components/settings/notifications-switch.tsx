@@ -15,18 +15,18 @@ export const setNotificationsSettings = async (
 ) => {
   if (settings) {
     return SecureStore.setItemAsync("notifications", JSON.stringify(settings), {
-      keychainAccessible: SecureStore.ALWAYS,
+      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
     });
   } else {
     return SecureStore.deleteItemAsync("notifications", {
-      keychainAccessible: SecureStore.ALWAYS,
+      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
     });
   }
 };
 
 export const getNotificationsSettings = (): NotificationsSettings | null => {
   const value = SecureStore.getItem("notifications", {
-    keychainAccessible: SecureStore.ALWAYS,
+    keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
   });
   return value && JSON.parse(value);
 };

@@ -1,6 +1,6 @@
-import { deleteStep, updateStep } from "@/app/workflows/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { deleteStep, updateStep } from "@/components/workflows/actions";
 import { Check, ChevronDown, ChevronUp, Pen, X } from "@/lib/icons";
 import { GeneratedStep, WorkflowWithSteps } from "@aleria/db";
 import React, { useEffect, useState } from "react";

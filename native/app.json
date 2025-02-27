@@ -50,12 +50,13 @@
         "expo-build-properties",
         {
           "android": {
-            "minSdkVersion": 24
+            "minSdkVersion": 24,
+            "targetSdkVersion": 35
           }
         }
       ],
       "expo-router",
-      "@siteed/expo-audio-stream",
+      "expo-audio",
       "expo-av",
       "expo-font",
       "expo-secure-store",

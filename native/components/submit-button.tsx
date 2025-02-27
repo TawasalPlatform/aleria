@@ -1,5 +1,3 @@
-"use client";
-
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { Loader2 } from "@/lib/icons";
 import { useCallback, useState } from "react";

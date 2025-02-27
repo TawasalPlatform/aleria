@@ -1,4 +1,3 @@
-"use client";
 import { FormatDistanceToNowStrictOptions } from "date-fns";
 import { isObject } from "lodash";
 import React, { ReactNode } from "react";

@@ -2,7 +2,7 @@ import {
   getUserPlan,
   getUserSettings,
   initUserSettings,
-} from "@/app/users/actions";
+} from "@/components/auth/actions";
 import { limits } from "@/lib/limits";
 import { useSocketOn } from "@/socket/client";
 import { Plan, UserSettings } from "@aleria/db";

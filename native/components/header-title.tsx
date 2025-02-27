@@ -7,7 +7,7 @@ import { TouchableOpacity } from "react-native-gesture-handler";
 type Props = {
   className?: string;
   paths: {
-    href?: Href<string> | (() => void);
+    href?: Href | (() => void);
     title: ReactNode;
     className?: string;
   }[];

@@ -1,5 +1,5 @@
 import { api } from "@/lib/hono-client";
-import { Chat, ChatRoles, ChatUser, StrippedDoc } from "@aleria/db";
+import { Chat, ChatRoles, ChatUser, Message, StrippedDoc } from "@aleria/db";
 
 export async function getChat(chatId: string): Promise<Chat | undefined> {
   const res = await api().chats[":chatId"].$get({ param: { chatId } });
@@ -92,4 +92,10 @@ export async function getChatDocs(
   } catch (error) {
     console.log("failed to fetch active docs: ", error);
   }
+}
+
+export async function get({ chatId }: { chatId?: string }): Promise<Message[]> {
+  const res = await api().messages[":chatId?"].$get({ param: { chatId } });
+
+  return (await res.json()).messages as Message[];
 }

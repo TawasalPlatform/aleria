@@ -6,7 +6,7 @@ type Env = "prod" | "stage";
 export const getEnvironment = (): Env => {
   return (
     (SecureStore.getItem("env", {
-      keychainAccessible: SecureStore.ALWAYS,
+      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
     }) as Env) || "prod"
   );
 };
@@ -14,7 +14,7 @@ export const getEnvironment = (): Env => {
 export const toggleEnvironment = () => {
   const target = getEnvironment() === "prod" ? "stage" : "prod";
   SecureStore.setItem("env", target, {
-    keychainAccessible: SecureStore.ALWAYS,
+    keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
   });
   console.log(`Changing environment to ${target}`);
   return target;

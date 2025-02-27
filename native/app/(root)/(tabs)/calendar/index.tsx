@@ -1,4 +1,8 @@
-import { createEvent, getEvents, updateEvent } from "@/app/calendars/actions";
+import {
+  createEvent,
+  getEvents,
+  updateEvent,
+} from "@/components/calendar/actions";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";

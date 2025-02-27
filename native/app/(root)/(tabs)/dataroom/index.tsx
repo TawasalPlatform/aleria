@@ -10,7 +10,7 @@ import {
   moveFolder,
   refreshDatabase,
   renameDoc,
-} from "@/app/dataroom/actions";
+} from "@/components/dataroom/actions";
 import { AddLink } from "@/components/dataroom/add-link";
 import {
   Drag,

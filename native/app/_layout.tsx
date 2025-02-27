@@ -4,7 +4,7 @@ import SpeechToTextProvider from "@/components/voice";
 import { NAV_THEME } from "@/constants/Colors";
 import { UserSettingsProvider } from "@/lib/settings-provider";
 import { useColorScheme } from "@/lib/useColorScheme";
-import { Theme, ThemeProvider } from "@react-navigation/native";
+import { DefaultTheme, Theme, ThemeProvider } from "@react-navigation/native";
 import { PortalHost } from "@rn-primitives/portal";
 import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
@@ -12,9 +12,17 @@ import { Slot } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as React from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import "react-native-reanimated";
+import {
+  configureReanimatedLogger,
+  ReanimatedLogLevel,
+} from "react-native-reanimated";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 export { ErrorBoundary } from "expo-router";
+
+configureReanimatedLogger({
+  level: ReanimatedLogLevel.warn,
+  strict: false,
+});
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -24,14 +32,18 @@ Notifications.setNotificationHandler({
   }),
 });
 
+const fonts = DefaultTheme.fonts;
+
 const LIGHT_THEME: Theme = {
   dark: false,
   colors: NAV_THEME.light,
+  fonts,
 };
 
 const DARK_THEME: Theme = {
   dark: true,
   colors: NAV_THEME.dark,
+  fonts,
 };
 
 export default function Root() {

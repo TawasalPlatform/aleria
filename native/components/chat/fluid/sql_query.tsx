@@ -1,5 +1,3 @@
-"use client";
-
 import { DataTable } from "@/components/ui/data-table";
 import { ChevronForward } from "@/lib/icons";
 import { cn } from "@/lib/utils";

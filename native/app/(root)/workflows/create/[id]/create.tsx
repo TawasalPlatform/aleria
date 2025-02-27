@@ -10,7 +10,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FullWindowOverlay } from "react-native-screens";
 
-import { createWorkflow, getStrategies } from "@/app/workflows/actions";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -21,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { Text } from "@/components/ui/text";
 import { Textarea } from "@/components/ui/textarea";
+import { createWorkflow, getStrategies } from "@/components/workflows/actions";
 import { useTranslations } from "@/lib/i18n/provider";
 import { getSession } from "@/lib/session";
 import { WorkflowStrategy } from "@aleria/db";

@@ -1,6 +1,5 @@
-import { get } from "@/app/messages/actions";
-import { getWorkflow } from "@/app/workflows/actions";
 import { Chat } from "@/components/chat";
+import { get } from "@/components/chat/actions";
 import { Button } from "@/components/ui/button";
 import { Plan } from "@/components/workflows/plan";
 import { GemIcon, Link2, Trash2 } from "@/lib/icons";
@@ -21,8 +20,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 // import { Alert } from "@/components/chat/alert";
 // import { Collab } from "@/components/collab";
 // import { SelectProvider } from "@/lib/chat/select";
-import { getChat, getChatDocs } from "@/app/chats/actions";
+import { getChat, getChatDocs } from "@/components/chat/actions";
 import { Text } from "@/components/ui/text";
+import { getWorkflow } from "@/components/workflows/actions";
 import Sources from "@/components/workflows/sources";
 import { useTranslations } from "@/lib/i18n/provider";
 import { useSocketOn } from "@/socket/client";
