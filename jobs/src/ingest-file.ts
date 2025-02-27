@@ -68,42 +68,47 @@ export const ingestFile = client.defineJob({
       await io.logger.info("segments", { filePath, segments });
 
       for (const segment of segments) {
-        basePath += segment;
-
-        await io.runTask(
-          `insert in db ${name} folder ${basePath}`,
-          async () => {
-            const result = await db
-              .insert(docs)
-              .values({
-                id: nanoid(8),
-                filePath: basePath,
-                kind: "folder",
-                versionId,
-                etag,
-                name: segment,
-                userId,
-                link: basePath,
-              })
-              .onConflictDoNothing()
-              .returning({ id: docs.id, name: docs.name });
-
-            if (result[0]?.id && result[0]?.name) {
-              const { id: folderId, name: folderName } = result[0];
-
-              await db.insert(chats).values({
-                id: folderId,
-                name: folderName,
-                kind: "dataroom",
-                userId,
-              });
-            }
-
-            return result;
-          },
+        await io.logger.debug(
+          `base path compare ${basePath}, ${userId}/${segment}/`,
         );
+        if (basePath !== `${userId}/${segment}/`) {
+          basePath += segment;
 
-        basePath += "/";
+          await io.runTask(
+            `insert in db ${name} folder ${basePath}`,
+            async () => {
+              const result = await db
+                .insert(docs)
+                .values({
+                  id: nanoid(8),
+                  filePath: basePath,
+                  kind: "folder",
+                  versionId,
+                  etag,
+                  name: segment,
+                  userId,
+                  link: basePath,
+                })
+                .onConflictDoNothing()
+                .returning({ id: docs.id, name: docs.name });
+
+              if (result[0]?.id && result[0]?.name) {
+                const { id: folderId, name: folderName } = result[0];
+
+                await db.insert(chats).values({
+                  id: folderId,
+                  name: folderName,
+                  kind: "dataroom",
+                  userId,
+                });
+              }
+
+              return result;
+            },
+          );
+
+          basePath += "/";
+        }
       }
     });
 
