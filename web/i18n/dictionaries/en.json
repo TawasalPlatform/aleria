@@ -222,5 +222,6 @@
   "copyInviteLink": "copy invite link",
   "seatsAvailable": "seats available",
   "users": "users",
-  "seats": "seats"
+  "seats": "seats",
+  "loadingSelectedFile": "loading selected file"
 }

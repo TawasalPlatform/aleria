@@ -222,5 +222,6 @@
   "copyInviteLink": "نسخ رابط الدعوة",
   "seatsAvailable": "المقاعد المتاحة",
   "users": "المستخدمون",
-  "seats": "المقاعد"
+  "seats": "المقاعد",
+  "loadingSelectedFile": "تحميل الملف المحدد"
 }

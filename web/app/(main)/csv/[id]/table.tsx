@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useTranslations } from "@/i18n/provider";
 import { revalidateFeed } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
 import useServerAction from "@/lib/useServerAction";
@@ -120,6 +121,7 @@ export default function Table({ doc }: { doc: StrippedDoc }) {
   const params = new URLSearchParams(searchParams);
   const pathname = usePathname();
   const { replace } = useRouter();
+  const t = useTranslations();
 
   const [columnDefs, setColumnDefs] = useState<ColumndDef>({});
   const [columnTypes, setColumnsTypes] = useState<Column | undefined>();
@@ -188,9 +190,8 @@ export default function Table({ doc }: { doc: StrippedDoc }) {
   if (!parsed || !csv)
     return (
       <div>
-        <p className="flex items-center text-lg font-semibold text-orange-500">
-          <ChevronRight size={20} className="mr-1" /> couldn't open the selected
-          file
+        <p className="flex animate-pulse items-center text-lg font-semibold text-orange-500">
+          {t.loadingSelectedFile}..
         </p>
       </div>
     );
