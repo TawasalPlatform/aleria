@@ -51,6 +51,15 @@ export default async function Appove({
                 pro
               </Label>
             </div>
+            <div className="has-[input:checked]:ring-background flex items-center space-x-2 rounded-sm px-2 text-left align-middle text-xl has-[input:checked]:border-transparent has-[input:checked]:ring-2">
+              <RadioGroupItem className="text-xl" value="ultimate" />
+              <Label
+                htmlFor="ultimate"
+                className="w-full py-1 text-sm font-normal hover:cursor-pointer"
+              >
+                ultimate
+              </Label>
+            </div>
           </RadioGroup>
           <div className="flex items-center gap-2">
             <Label
