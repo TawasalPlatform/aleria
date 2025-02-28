@@ -34,10 +34,6 @@ update_email_status.post("/onboarding", async (c) => {
       await report(
         `email delivery delayed for ${email}\nsubscriptionId: \`${sub?.id}\``,
       );
-      await db
-        .update(subscriptions)
-        .set({ emailBounced: true })
-        .where(eq(subscriptions.id, sub.id));
     }
 
     if (type === "email.bounced" && !sub?.emailBounced) {
