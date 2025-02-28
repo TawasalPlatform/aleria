@@ -46,6 +46,10 @@ export const sendOnboardingEmail = client.defineJob({
     const user = await getUserById(userId);
     const emailsSentCount = Number(subscription?.emailsSentCount);
 
+    if (subscription?.canceled || subscription?.suspended) {
+      return await io.logger.debug("subscription canceled or suspended");
+    }
+
     if (subscription.teamId) {
       return await io.logger.debug("subscription already activated");
     }
