@@ -152,7 +152,7 @@ export default async function Manage({
           </div>
 
           <form action={assignRole} className="flex items-center gap-2">
-            {roles.map(({ role }) => (
+            {roles?.map(({ role }) => (
               <Badge
                 key={role}
                 className="bg-muted text-muted-foreground hover:bg-muted"
