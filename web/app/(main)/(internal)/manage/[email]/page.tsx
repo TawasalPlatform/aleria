@@ -102,12 +102,12 @@ async function changeEmail(formData: FormData) {
   const email = formData.get("email") as string;
   const newEmail = formData.get("newEmail") as string;
 
-  await api().users[":email"].$put({
+  const res = await api().users[":email"].$put({
     param: { email },
     json: { newEmail, host },
   });
 
-  redirect(`/manage/${newEmail}`);
+  if (res.ok) redirect(`/manage/${newEmail}`);
 }
 
 export default async function Manage({

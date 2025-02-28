@@ -17,7 +17,7 @@ import {
 } from "@aleria/db";
 import { sendReport } from "@aleria/ws/src/routes/auth/report";
 import { zValidator } from "@hono/zod-validator";
-import { eq } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -120,6 +120,15 @@ export const users = new Hono()
       const user = c.var.user;
       const { email } = c.req.param();
       const { newEmail, host } = c.req.valid("json");
+
+      const [{ userCount }] = await db
+        .select({ userCount: count() })
+        .from(userSchema)
+        .where(eq(userSchema.email, newEmail));
+
+      if (userCount > 0) {
+        return c.json(`${newEmail} is already reserved`, 401);
+      }
 
       await db
         .update(userSchema)
