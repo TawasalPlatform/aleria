@@ -28,17 +28,6 @@ update_email_status.post("/onboarding", async (c) => {
         .update(subscriptions)
         .set({ emailBounced: true })
         .where(eq(subscriptions.id, sub.id));
-
-      if (sub?.source === "e&") {
-        await resend.emails.send({
-          from: "aleria support <aleria@support.aleria.com>",
-          replyTo: "support@aleria.com",
-          to: ["razabbas@eand.com"],
-          cc: ["raneb@eand.com"],
-          subject: `‼️ email delivery bounced for ${email}`,
-          html: reportMessage.replaceAll("\n", "<br />"),
-        });
-      }
     }
 
     return c.json({ result: "ok" });
