@@ -43,6 +43,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 async function getUserTeams(userId: string) {
@@ -96,13 +97,14 @@ async function assignRole(formData: FormData) {
 
 async function changeEmail(formData: FormData) {
   "use server";
-
+  const headersList = headers();
+  const host = headersList.get("host");
   const email = formData.get("email") as string;
   const newEmail = formData.get("newEmail") as string;
 
   await api().users[":email"].$put({
     param: { email },
-    json: { newEmail },
+    json: { newEmail, host },
   });
 
   redirect(`/manage/${newEmail}`);

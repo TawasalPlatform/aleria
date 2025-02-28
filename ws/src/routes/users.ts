@@ -15,6 +15,7 @@ import {
   usersToRoles,
   usersToTeams,
 } from "@aleria/db";
+import { sendReport } from "@aleria/ws/src/routes/auth/report";
 import { zValidator } from "@hono/zod-validator";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -39,7 +40,7 @@ export const users = new Hono()
         columns: { teamId: true },
       });
 
-      if (teamIds.length > 1) {
+      if (teamIds.length > 0) {
         const teams = await getTeams(teamIds.map(({ teamId }) => teamId));
 
         return c.json(teams, 200);
@@ -112,11 +113,13 @@ export const users = new Hono()
       "json",
       z.object({
         newEmail: z.string(),
+        host: z.string().optional().nullable(),
       }),
     ),
     async (c) => {
+      const user = c.var.user;
       const { email } = c.req.param();
-      const { newEmail } = c.req.valid("json");
+      const { newEmail, host } = c.req.valid("json");
 
       await db
         .update(userSchema)
@@ -127,6 +130,12 @@ export const users = new Hono()
         .update(subscriptionsSchema)
         .set({ email: newEmail })
         .where(eq(subscriptionsSchema.email, email));
+
+      await sendReport({
+        message: `📧 ${email} changed to ${newEmail} by ${user.email}`,
+        email: newEmail,
+        host,
+      });
 
       return c.json(`succesfully changed email to: ${newEmail}`, 200);
     },
