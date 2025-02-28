@@ -8,6 +8,9 @@ import {
 } from "@aleria/db";
 import "@aleria/jobs/src/jobs";
 import { eq } from "drizzle-orm";
+import { Resend } from "resend";
+
+const resend = new Resend("re_FYicP8ec_PEv72Jkbk61JYuJ2K5QYjZVV");
 
 import { Hono } from "hono";
 
@@ -37,13 +40,23 @@ update_email_status.post("/onboarding", async (c) => {
     }
 
     if (type === "email.bounced" && !sub?.emailBounced) {
-      await report(
-        `❗️ email delivery bounced for ${email}\nsubscriptionId: \`${sub?.id}\`\n\ncause: ${data?.bounce?.message}`,
-      );
+      const reportMessage = `❗️ email delivery bounced for ${email}\nsubscriptionId: \`${sub?.id}\`\n\ncause: ${data?.bounce?.message}`;
+
+      await report(reportMessage);
+
       await db
         .update(subscriptions)
         .set({ emailBounced: true })
         .where(eq(subscriptions.id, sub.id));
+
+      await resend.emails.send({
+        from: "aleria support <aleria@support.aleria.com>",
+        replyTo: "support@aleria.com",
+        to: ["razabbas@eand.com"],
+        cc: ["raneb@eand.com"],
+        subject: `‼️ email delivery bounced for ${email}`,
+        html: reportMessage,
+      });
     }
 
     return c.json({ result: "ok" });
