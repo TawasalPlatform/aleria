@@ -24,6 +24,42 @@ export const subscriptions = new Hono()
 
     return c.json(subscription);
   })
+  .get("/:subscriptionID/resend", async (c) => {
+    const { subscriptionID } = c.req.param();
+
+    const [subscription] = await db
+      .select()
+      .from(subs)
+      .where(eq(subs.id, subscriptionID));
+
+    if (!subscription) {
+      return c.json({ message: "Subscription ID not found" }, 404);
+    }
+
+    await db
+      .update(subs)
+      .set({ emailsSentCount: 0 })
+      .where(eq(subs.id, subscriptionID))
+      .returning();
+
+    await fetch(
+      `${process.env.NEXT_PUBLIC_JOBS_API_URL}/onboarding/send-email`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          email: subscription?.email,
+          source: "own",
+          isResent: true,
+        }),
+        headers: {
+          Accept: "application/json",
+        },
+      },
+    );
+
+    return c.json({ message: "onboarding email resent" }, 200);
+  })
+
   .post(
     "/",
     zValidator(
@@ -41,18 +77,13 @@ export const subscriptions = new Hono()
         .values({ email: emailAddress, planId, quantity, source: "e&" })
         .returning();
 
-      const inviteLink = `${process.env.PUBLIC_URL}/onboarding/welcome/${subscription.id}`;
-
       await fetch(
         `${process.env.NEXT_PUBLIC_JOBS_API_URL}/onboarding/send-email`,
         {
           method: "POST",
           body: JSON.stringify({
             email: emailAddress,
-            inviteLink,
-            planId,
             source: "e&",
-            subscriptionId: subscription.id,
           }),
           headers: {
             Accept: "application/json",
@@ -296,5 +327,59 @@ export const subscriptions = new Hono()
       });
 
       return c.json({ message: "Subscription plan successfully changed" }, 200);
+    },
+  )
+  .post(
+    "/:subscriptionID/email",
+    zValidator(
+      "json",
+      z.object({
+        email: z.string(),
+      }),
+    ),
+    async (c) => {
+      const { subscriptionID } = c.req.param();
+      const { email } = c.req.valid("json");
+
+      const [subscription] = await db
+        .select()
+        .from(subs)
+        .where(eq(subs.id, subscriptionID));
+
+      if (!subscription) {
+        return c.json({ message: "Subscription ID not found" }, 404);
+      }
+
+      await db
+        .update(subs)
+        .set({ email, emailsSentCount: 0 })
+        .where(eq(subs.id, subscriptionID))
+        .returning();
+
+      await fetch(
+        `${process.env.NEXT_PUBLIC_JOBS_API_URL}/onboarding/send-email`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            email,
+            source: "own",
+            isResent: true,
+          }),
+          headers: {
+            Accept: "application/json",
+          },
+        },
+      );
+
+      const host = c.req.header("Host");
+      await sendReport({
+        message: `✅ ${subscription.planId} subscription of ${subscription.email} owner changed to ${email}`,
+        host,
+      });
+
+      return c.json(
+        { message: "subscription email successfully changed" },
+        200,
+      );
     },
   );

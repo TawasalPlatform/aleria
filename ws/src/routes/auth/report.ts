@@ -1,13 +1,11 @@
-import { User } from "@aleria/db";
-
 export async function sendReport({
   message,
   host,
-  user,
+  email,
   jobLink,
 }: {
   message: string;
-  user?: User;
+  email?: string;
   host?: string | null;
   jobLink?: string | null;
 }) {
@@ -18,7 +16,7 @@ export async function sendReport({
   const text = host ? message + " from " + host : message;
   formData.append("text", text);
 
-  if (user) {
+  if (email) {
     formData.append(
       "reply_markup",
       JSON.stringify({
@@ -26,7 +24,7 @@ export async function sendReport({
           [
             {
               text: "manage",
-              url: `https://${host}/manage/${user.id}`,
+              url: `https://${host}/manage/${email}`,
             },
           ],
         ],

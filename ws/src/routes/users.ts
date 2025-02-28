@@ -1,14 +1,20 @@
+import { apiLogger } from "@aleria/ws/src/logger";
+import { getTeams } from "@aleria/ws/src/routes/teams/get-teams";
+
 import {
   db,
   deleteAccount,
   getUserPlan,
   getUserSettings,
   initUserSettings,
-  subscriptions,
+  subscriptions as subscriptionsSchema,
   updateUserSettings,
+  UserRoles,
+  users as userSchema,
   UserSettings,
+  usersToRoles,
+  usersToTeams,
 } from "@aleria/db";
-import { apiLogger } from "@aleria/ws/src/logger";
 import { zValidator } from "@hono/zod-validator";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -21,6 +27,28 @@ export const users = new Hono()
     const user = c.var.user;
     return c.json({ status: "ok", user: { ...user, password: undefined } });
   })
+
+  .get(
+    "/:userId/teams",
+
+    async (c) => {
+      const { userId } = c.req.param();
+
+      const teamIds = await db.query.usersToTeams.findMany({
+        where: eq(usersToTeams.userId, userId),
+        columns: { teamId: true },
+      });
+
+      if (teamIds.length > 1) {
+        const teams = await getTeams(teamIds.map(({ teamId }) => teamId));
+
+        return c.json(teams, 200);
+      } else {
+        return c.json({ message: "team not found" }, 404);
+      }
+    },
+  )
+
   .post("/settings", async (c) => {
     const user = c.var.user;
     const settings = await initUserSettings(user.id);
@@ -28,6 +56,30 @@ export const users = new Hono()
 
     return c.json({ status: "ok", settings });
   })
+
+  .post(
+    "/:userId/roles",
+    zValidator(
+      "json",
+      z.object({
+        role: z.custom<UserRoles>(),
+      }),
+    ),
+    async (c) => {
+      const { userId } = c.req.param();
+      const { role } = c.req.valid("json");
+
+      const userRoles = await db
+        .insert(usersToRoles)
+        .values({
+          userId,
+          role,
+        })
+        .returning();
+
+      return c.json(userRoles, 200);
+    },
+  )
   .get("/settings", async (c) => {
     const user = c.var.user;
     const settings = await getUserSettings(user?.id);
@@ -42,20 +94,57 @@ export const users = new Hono()
 
     return c.json({ status: "ok", subscription });
   })
+
+  .get("/:email/subscriptions", async (c) => {
+    const { email } = c.req.param();
+
+    const subscriptions = await db.query.subscriptions.findMany({
+      where: eq(subscriptionsSchema.email, email),
+      with: { team: { with: { users: true } } },
+    });
+
+    return c.json(subscriptions, 200);
+  })
+
+  .put(
+    "/:email",
+    zValidator(
+      "json",
+      z.object({
+        newEmail: z.string(),
+      }),
+    ),
+    async (c) => {
+      const { email } = c.req.param();
+      const { newEmail } = c.req.valid("json");
+
+      await db
+        .update(userSchema)
+        .set({ email: newEmail })
+        .where(eq(userSchema.email, email));
+
+      await db
+        .update(subscriptionsSchema)
+        .set({ email: newEmail })
+        .where(eq(subscriptionsSchema.email, email));
+
+      return c.json(`succesfully changed email to: ${newEmail}`, 200);
+    },
+  )
+
   .get("/subscriptions", async (c) => {
     const user = c.var.user;
 
     const res = await db
       .select()
-      .from(subscriptions)
-      .where(eq(subscriptions.email, user.email));
+      .from(subscriptionsSchema)
+      .where(eq(subscriptionsSchema.email, user.email));
 
     return c.json({
       status: "ok",
       subscriptions: res,
     });
   })
-  .get("/subscriptions")
   .put(
     "/update",
     zValidator(

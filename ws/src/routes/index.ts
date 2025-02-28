@@ -104,6 +104,7 @@ export const routes = app
   .route("/users", users)
   .route("/notifications", notifications)
   .route("/teams", teams)
+  .route("/subscriptions", subscriptions)
 
   .route("/etisalat/v1/subscriptions", subscriptions)
   .route("/etisalat/v1", emailsvalidation);

@@ -117,14 +117,6 @@ export const auth = new Hono()
     }
 
     const roles = await getUserRoles(user.id);
-
-    if (roles.length === 0) {
-      await sendReport({
-        message: `🫵🤣 Tried to login, not whitelisted: ${email}`,
-        host: host || c.req.header("Host"),
-      });
-    }
-
     const token = generateSessionToken();
 
     const userAgent = agent || c.req.header("User-Agent");
@@ -158,7 +150,7 @@ export const auth = new Hono()
 
       await sendReport({
         message: `❓ new waitlist request: ${email}`,
-        user,
+        email: user.email,
         host,
       });
 
@@ -180,7 +172,7 @@ export const auth = new Hono()
 
       await sendReport({
         message: `✅ whitelisted sign up: ${email}`,
-        user,
+        email: user.email,
         host,
       });
 
@@ -346,7 +338,7 @@ export const auth = new Hono()
 
           await sendReport({
             message: `✅🔴 new user ${email} joined team ${team.name} with ${subscription.planId} subscription`,
-            user,
+            email: user.email,
             host,
           });
 
@@ -382,7 +374,7 @@ export const auth = new Hono()
 
             await sendReport({
               message: `✅🔴 new user ${email} joined team ${team.name} with ${subscription.planId} subscription`,
-              user: newUser,
+              email: newUser.email,
               host,
             });
 

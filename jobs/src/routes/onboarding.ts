@@ -6,17 +6,13 @@ import { Hono } from "hono";
 const onboarding = new Hono();
 
 onboarding.post("/send-email", async (c) => {
-  const { email, inviteLink, planId, source, me, subscriptionId, userId } =
-    await c.req.json();
+  const { email, source, me, isResent } = await c.req.json();
 
   const jobRun = await sendOnboardingEmail.invoke({
     email,
-    inviteLink,
-    planId,
     source,
     me,
-    subscriptionId,
-    userId,
+    isResent,
   });
 
   return c.json({ result: "ok", data: jobRun });

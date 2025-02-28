@@ -1,6 +1,6 @@
 "use server";
 
-import { sendReport } from "@/app/(main)/(internal)/manage/[userId]/actions";
+import { sendReport } from "@/app/(main)/(internal)/manage/[email]/actions";
 import { getMe } from "@/app/actions";
 import { db, subscriptions, teams } from "@aleria/db";
 import { eq } from "drizzle-orm";
@@ -22,7 +22,7 @@ export async function subscribeTeam(teamId: string, subscriptionId: string) {
 
   await sendReport(
     `✅🔴 ${subscription.planId} subscription activated by ${subscription.email} for ${team?.name} team with ${subscription.quantity} members`,
-    user,
+    user.email,
   );
 
   redirect(`/teams/${teamId}`);

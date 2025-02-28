@@ -1,6 +1,5 @@
 import {
-  getSubscription,
-  getUserById,
+  getSubByOwner,
   nanoid,
   report,
   updateSentEmailsCount,
@@ -17,13 +16,10 @@ export const sendOnboardingEmail = client.defineJob({
   version: "0.0.0",
   trigger: invokeTrigger({
     schema: z.object({
-      planId: z.string(),
-      source: z.string(),
-      inviteLink: z.string(),
       email: z.string(),
-      subscriptionId: z.string(),
-      userId: z.string().optional(),
+      source: z.string().optional(),
       me: z.string().optional(),
+      isResent: z.boolean().optional(),
     }),
   }),
   onFailure: async (run) => {
@@ -37,14 +33,17 @@ export const sendOnboardingEmail = client.defineJob({
     );
   },
   run: async (payload, io, context) => {
-    const { email, inviteLink, planId, source, me, subscriptionId, userId } =
-      payload;
+    const { email, me, source, isResent } = payload;
     const { organization, project, job, run } = context;
 
-    const jobLink = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
-    const subscription = await getSubscription(subscriptionId);
-    const user = await getUserById(userId);
+    const subscription = await getSubByOwner(email);
     const emailsSentCount = Number(subscription?.emailsSentCount);
+    const inviteLink = `${process.env.PUBLIC_URL}/onboarding/welcome/${subscription?.id}`;
+    const jobLink = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
+
+    if (!subscription) {
+      return await io.logger.debug("subscription not found");
+    }
 
     if (subscription.emailBounced) {
       return await io.logger.debug("onboarding email bounced");
@@ -67,39 +66,39 @@ export const sendOnboardingEmail = client.defineJob({
     }
 
     const res = await io.runTask(`send onboarding invite email`, async () => {
-      return (await sendInvite(email, inviteLink, planId, source)) as any;
+      return (await sendInvite(
+        email,
+        inviteLink,
+        subscription?.planId,
+        source || "own",
+      )) as any;
     });
 
     if (res?.error) {
       throw res?.error;
     }
 
-    if (emailsSentCount === 0) {
+    if (emailsSentCount === 0 && !isResent) {
       await io.runTask("send monitoring report", async () => {
         const message =
           source === "own"
-            ? `✅ approved ${email} with subscription ${planId} and ${subscription.quantity} members by ${me}`
-            : `✅ new e& ${planId} subscription added for ${email} with ${subscription.quantity} members`;
+            ? `✅ approved ${email} with subscription ${subscription?.planId} and ${subscription?.quantity} members by ${me}`
+            : `✅ new e& ${subscription?.planId} subscription added for ${email} with ${subscription?.quantity} members`;
 
         await sendReport({
           message,
           jobLink,
-          user,
+          email,
         });
         return message;
       });
     }
 
-    await updateSentEmailsCount(subscriptionId, emailsSentCount + 1);
+    await updateSentEmailsCount(subscription?.id, emailsSentCount + 1);
 
     await sendOnboardingEmail.invoke(`resend email ${nanoid()}`, {
       email,
-      inviteLink,
-      planId,
-      source,
       me,
-      subscriptionId,
-      userId,
     });
   },
 });

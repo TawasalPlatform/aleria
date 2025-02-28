@@ -92,3 +92,9 @@ export const determineRows = (content: string) => {
   if (contentLength <= 300) return 6;
   return 7;
 };
+
+export function getEmailAbbreviation(email: string): string {
+  const localPart = email.split("@")[0];
+  const cleanedPart = localPart.replace(/[^a-zA-Z0-9]/g, "");
+  return cleanedPart.substring(0, 2);
+}

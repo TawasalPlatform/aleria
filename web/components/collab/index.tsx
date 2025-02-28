@@ -31,7 +31,7 @@ import { Separator } from "@/components/ui/separator";
 import { useTranslations } from "@/i18n/provider";
 import { revalidate } from "@/lib/chat/revalidate";
 import { useSocketOn } from "@/lib/socket/client";
-import { copyToClipboard } from "@/lib/utils";
+import { copyToClipboard, getEmailAbbreviation } from "@/lib/utils";
 
 import { Chat, ChatKind, ChatRoles, ChatUser, User } from "@aleria/db";
 
@@ -46,12 +46,6 @@ type Props = {
   members?: User[];
   owner: User;
 };
-
-function getEmailAbbreviation(email: string): string {
-  const localPart = email.split("@")[0];
-  const cleanedPart = localPart.replace(/[^a-zA-Z0-9]/g, "");
-  return cleanedPart.substring(0, 2);
-}
 
 export function getLinks(inviteToken: string): {
   joinLink: string;

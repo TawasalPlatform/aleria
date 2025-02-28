@@ -110,6 +110,10 @@ export function getUserRoles(userId: string) {
   });
 }
 
+export function getRoleList() {
+  return db.query.userRoles.findMany();
+}
+
 export async function updateUserSettings(
   settings: Partial<UserSettings>,
   userId: string,

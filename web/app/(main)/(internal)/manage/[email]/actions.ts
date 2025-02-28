@@ -1,34 +1,29 @@
 "use server";
 
-import { etisalatApi } from "@/api-client";
+import { api, etisalatApi } from "@/api-client";
 import { getMe } from "@/app/actions";
 import { addSubscription, Subscription, User } from "@aleria/db";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 export async function approveUser(target: User, formData: FormData) {
   const plan = formData.get("plan") as string;
   const quantity = formData.get("quantity") as string;
 
-  const [subscription] = await addSubscription(
-    target.email,
-    plan,
-    Number(quantity),
-    "own",
-  );
-  const inviteLink = `${process.env.PUBLIC_URL}/onboarding/welcome/${subscription.id}`;
+  if (!plan && !quantity) {
+    throw new Error("plan and quantity are required");
+  }
+
+  await addSubscription(target.email, plan, Number(quantity), "own");
   const me = await getMe();
 
   await fetch(`${process.env.NEXT_PUBLIC_JOBS_API_URL}/onboarding/send-email`, {
     method: "POST",
     body: JSON.stringify({
       email: target.email,
-      inviteLink,
-      planId: plan,
       source: "own",
       me: me.email,
-      subscriptionId: subscription.id,
-      userId: target.id,
     }),
     headers: {
       Accept: "application/json",
@@ -66,7 +61,7 @@ export async function reactivateSubscription(target: Subscription) {
   revalidatePath(`/manage/${target.email}`);
 }
 
-export async function sendReport(message: string, user?: User) {
+export async function sendReport(message: string, email?: string) {
   const headersList = headers();
   const host = headersList.get("host");
 
@@ -75,7 +70,7 @@ export async function sendReport(message: string, user?: User) {
   formData.append("chat_id", "-63758");
   formData.append("text", message + " from " + host);
 
-  if (user) {
+  if (email) {
     formData.append(
       "reply_markup",
       JSON.stringify({
@@ -83,7 +78,7 @@ export async function sendReport(message: string, user?: User) {
           [
             {
               text: "manage",
-              url: `https://${host}/manage/${user.id}`,
+              url: `https://${host}/manage/${email}`,
             },
           ],
         ],
@@ -111,4 +106,21 @@ export async function sendReport(message: string, user?: User) {
   } catch (err) {
     console.log(`error sending report to tawasal bot: ${err}`);
   }
+}
+
+export async function changeEmail(target: Subscription, formData: FormData) {
+  const email = formData.get("email") as string;
+
+  await api().subscriptions[":subscriptionID"].email.$post({
+    param: { subscriptionID: target.id },
+    json: { email },
+  });
+
+  redirect(`/manage/${email}`);
+}
+
+export async function resendEmail(target: Subscription) {
+  await api().subscriptions[":subscriptionID"].resend.$get({
+    param: { subscriptionID: target.id },
+  });
 }
