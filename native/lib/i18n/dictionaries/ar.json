@@ -40,9 +40,7 @@
   "saveAsStrategy": "حفظ كاستراتيجية",
 
   "mail": "البريد الإلكتروني",
-  "books": "الكتب",
   "shared": "مشترك",
-  "createBook": "إنشاء كتاب",
   "teams": "الفِرق",
   "connecting": "جارٍ الاتصال...",
   "settings": "الإعدادات",
@@ -103,7 +101,6 @@
   "save": "حفظ",
   "createTitle": "ماذا سنكتب اليوم؟",
   "createButton": "لنكتب قصة جديدة",
-  "createBookButton": "إنشاء كتاب",
   "chapters": "الفصول",
   "subtitle": "إنشاء عنوان لإضافة فصل",
   "commandsPlaceholder": "اكتب '/' للوصول إلى الأوامر",
@@ -140,8 +137,6 @@
   "ImageDescription": "صورة",
 
   "words": "{count} كلمة",
-  "deleteBook": "حذف الكتاب",
-  "deleteBookConfirm": "هل تريد حقًا حذف هذا الكتاب؟",
   "newEvent": "حدث جديد",
   "createEventError": "حدث خطأ في إجراء إنشاء الحدث",
   "today": "اليوم",

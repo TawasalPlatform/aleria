@@ -3,6 +3,5 @@ export const kindToRoute = {
   workflow: "workflows",
   dataroom: "dataroom",
   notes: "notes",
-  books: "books",
   mail: "mail",
 };

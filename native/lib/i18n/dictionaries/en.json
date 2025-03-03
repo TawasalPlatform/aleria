@@ -40,9 +40,7 @@
   "saveAsStrategy": "save as template",
 
   "mail": "mail",
-  "books": "books",
   "shared": "shared",
-  "createBook": "create book",
   "teams": "teams",
   "connecting": "connecting...",
   "settings": "settings",
@@ -103,7 +101,6 @@
   "save": "save",
   "createTitle": "what will we write today?",
   "createButton": "let's write new story",
-  "createBookButton": "create book",
   "chapters": "chapters",
   "subtitle": "create header to add a chapter",
   "commandsPlaceholder": "type '/' for commands",
@@ -140,8 +137,6 @@
   "ImageDescription": "image",
 
   "words": "{count} words",
-  "deleteBook": "delete book",
-  "deleteBookConfirm": "do you really want to delete this book?",
   "newEvent": "new event",
   "createEventError": "create event action returned error",
   "today": "today",

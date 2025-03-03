@@ -3,7 +3,6 @@ import { type SocketClient, type SocketServer } from "./index";
 
 import { onAbort } from "@aleria/ws/src/chats/abort";
 import { validateSessionToken } from "@aleria/ws/src/routes/auth/session";
-import { onBlockGenerate } from "./books/generate";
 import { onMessageInsert } from "./chats/insert";
 import { onMessageSend } from "./chats/send";
 import { wsLogger, type Logger } from "./logger";
@@ -50,8 +49,6 @@ function onConnection(socket: SocketClient) {
 
   socket.on("workflow_plan", onPlan(user, ulogger));
   socket.on("workflow_execute", onExecute(user, ulogger, socket));
-
-  socket.on("generate_book_block", onBlockGenerate(user));
 
   socket.on("disconnect", () => onDisconnect(user, ulogger));
 }

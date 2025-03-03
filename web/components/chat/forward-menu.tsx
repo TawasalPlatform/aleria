@@ -2,7 +2,6 @@
 
 import { Calendar, Folder, Loader2, Star, StarOff } from "lucide-react";
 
-import { whitelist } from "@/app/auth/whitelist";
 import { useTranslations } from "@/i18n/provider";
 import { SelectContext } from "@/lib/chat/select";
 import { useSocket } from "@/lib/socket/client";
@@ -172,29 +171,6 @@ export const ForwardMenu = ({ email, chat, trigger }: Props) => {
               </DropdownMenuPortal>
             </DropdownMenuSub>
           )}
-
-          {email &&
-            whitelist.includes(email) &&
-            !!chatList?.filter((chat) => chat.kind === "books").length && (
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>{t.books}</DropdownMenuSubTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuSubContent className="max-h-screen overflow-x-hidden overflow-y-scroll whitespace-nowrap">
-                    {chatList
-                      ?.filter((chat) => chat.kind === "books")
-                      ?.map(({ id, name }) => (
-                        <DropdownMenuItem
-                          key={id}
-                          className="flex max-w-[250px] items-center gap-2"
-                          onClick={() => forward(id)}
-                        >
-                          {name?.slice(0, 30)}
-                        </DropdownMenuItem>
-                      ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuPortal>
-              </DropdownMenuSub>
-            )}
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

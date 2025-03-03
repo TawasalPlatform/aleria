@@ -1,7 +1,6 @@
 import { models } from "@aleria/db/lib";
 import {
   attendees,
-  books,
   calendars,
   chats,
   docs,
@@ -23,13 +22,7 @@ export type SessionValidationResult =
   | { session: Session & { token: string }; user: UserWithRoles }
   | { session: null; user: null };
 
-export type Menu =
-  | "workflows"
-  | "dataroom"
-  | "calendar"
-  | "notes"
-  | "books"
-  | "mail";
+export type Menu = "workflows" | "dataroom" | "calendar" | "notes" | "mail";
 
 export type Subscription = typeof subscriptions.$inferSelect;
 export type Plan = "lite" | "pro" | "enterprise" | "ultimate";
@@ -43,13 +36,7 @@ export type UserWithRoles = User & {
   roles: UserRoles[];
 };
 
-export type ChatKind =
-  | "dataroom"
-  | "meeting"
-  | "workflow"
-  | "notes"
-  | "books"
-  | "mail";
+export type ChatKind = "dataroom" | "meeting" | "workflow" | "notes" | "mail";
 
 export type DocKind =
   | "file"
@@ -106,7 +93,6 @@ export type Event = typeof events.$inferSelect;
 export type EventInsert = typeof events.$inferInsert;
 export type Attendee = typeof attendees.$inferSelect;
 export type Team = typeof teams.$inferSelect;
-export type Book = typeof books.$inferSelect;
 
 //fixme the type should contain userToTeams additional fields in members
 export type ExtendedTeam = Team & {
@@ -367,25 +353,6 @@ export interface ServerToClientEvents {
     teamId: string;
   }) => void;
 
-  "generate_book-chunk": ({
-    chatId,
-    blockId,
-    acc,
-  }: {
-    chatId: string;
-    blockId: string;
-    acc: string;
-  }) => void;
-  "generate_book-stream-finish": ({
-    acc,
-    blockId,
-    chatId,
-  }: {
-    acc: string;
-    blockId: string;
-    chatId: string;
-  }) => void;
-
   messages_forwarded: (payload: {
     forwardTo: string;
     userId?: string;
@@ -533,16 +500,4 @@ export interface ClientToServerEvents {
   }) => Promise<void>;
 
   workflow_deleted: (payload: { userId: string }) => Promise<void>;
-
-  generate_book_block: ({
-    chatId,
-    block,
-    content,
-    model,
-  }: {
-    chatId: string;
-    block: string;
-    content: string;
-    model: Model;
-  }) => Promise<void>;
 }
