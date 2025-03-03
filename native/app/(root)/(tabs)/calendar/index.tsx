@@ -1,3 +1,4 @@
+import { LiteCalendarBanner } from "@/components/banners/try-calendar";
 import {
   createEvent,
   getEvents,
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useTranslations } from "@/lib/i18n/provider";
 import { ChevronBackwards, ChevronForward } from "@/lib/icons";
+import { useSettings } from "@/lib/settings-provider";
 import { cn } from "@/lib/utils";
 import {
   addDays,
@@ -404,6 +406,7 @@ function Calendar({ events, onCreateEvent, onUpdateEvent }: CalendarProps) {
 
 export default function HomePage() {
   const [events, setEvents] = useState<Event[]>([]);
+  const { plan } = useSettings();
 
   useEffect(() => {
     async function loadEvents() {
@@ -438,6 +441,10 @@ export default function HomePage() {
       ),
     );
   };
+
+  if (plan === "lite" || plan === "pro") {
+    return <LiteCalendarBanner />;
+  }
 
   return (
     <View className="flex-1">

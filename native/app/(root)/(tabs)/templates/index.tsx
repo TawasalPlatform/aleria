@@ -1,4 +1,3 @@
-import { LiteWorkflowBanner } from "@/components/banners/workflows-lite";
 import { HeaderTitle } from "@/components/header-title";
 import { Button } from "@/components/ui/button";
 import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";
@@ -10,7 +9,6 @@ import {
 } from "@/components/workflows/actions";
 import { useTranslations } from "@/lib/i18n/provider";
 import { Plus, Star, StarOff, X } from "@/lib/icons";
-import { useSettings } from "@/lib/settings-provider";
 import { WorkflowStrategy } from "@aleria/db";
 import { useIsFocused } from "@react-navigation/native";
 import { Link, router } from "expo-router";
@@ -36,15 +34,10 @@ function TemplateList({
   onPin: (id: string, isPinned: boolean) => Promise<void>;
 }) {
   const t = useTranslations();
-  const { plan } = useSettings();
   const groupedTemplates = useGroupByDateTitle(
     templates?.filter(({ isPinned }) => !isPinned),
   );
   const pinned = templates?.filter(({ isPinned }) => !!isPinned);
-
-  if (plan === "lite") {
-    return <LiteWorkflowBanner />;
-  }
 
   return (
     <FlatList

@@ -1,12 +1,11 @@
-import { LiteWorkflowBanner } from "@/components/banners/workflows-lite";
-import { rules } from "@/components/chat/markdown";
-import { HeaderTitle } from "@/components/header-title";
 import {
   deleteWorkflow,
   getWorkflows,
   makeStrategy,
   pinWorkflow,
 } from "@/components/workflows/actions";
+import { rules } from "@/components/chat/markdown";
+import { HeaderTitle } from "@/components/header-title";
 // import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";
@@ -26,7 +25,6 @@ import {
   X,
 } from "@/lib/icons";
 import { getSession } from "@/lib/session";
-import { useSettings } from "@/lib/settings-provider";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { useSocketOn } from "@/socket/client";
 import { Message, Step, User, Workflow } from "@aleria/db";
@@ -62,7 +60,6 @@ function WorkflowItem({
   onMakeStrategy: (id: string) => Promise<void>;
 }) {
   const t = useTranslations();
-  const { plan } = useSettings();
 
   const icon = workflow.status ? IconByStatus[workflow.status] : null;
   const isShared = user?.id !== workflow?.userId;
@@ -93,10 +90,6 @@ function WorkflowItem({
       onPress: () => workflow.id && onDelete(workflow.id),
     },
   ];
-
-  if (plan === "lite") {
-    return <LiteWorkflowBanner />;
-  }
 
   return (
     <View className="mb-6">

@@ -29,7 +29,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="workflows/index"
         options={{
-          title: "workflows",
+          title: t.workflows,
           tabBarIcon: ({ color }) => (
             <GalleryHorizontalEnd size={18} stroke={color} />
           ),
@@ -75,7 +75,6 @@ export default function TabLayout() {
           title: t.calendar,
           tabBarIcon: ({ color }) => <Calendar size={18} stroke={color} />,
         }}
-        redirect={plan === "lite" || plan === "pro"}
       />
 
       <Tabs.Screen

@@ -199,5 +199,19 @@
   "yes": "yes",
   "no": "no",
 
+  "aleriaTables": "aleria tables",
+  "oneTouchParsing": "one touch parsing",
+  "sqlQueries": "sql queries",
+  "dataVisualization": "data visualization",
+  "seamlessIntegration": "seamless integration",
+  "upgradeToPro": "upgrade to pro",
+  "sourcesFromDataroom": "sources from dataroom",
+  "selectedToUseInThisWorkflow": "selected to use in this workflow",
+  "isNotIncluded": "is not included",
+  "eventManagement": "event management",
+  "liveMeetingRecording": "live meeting recording",
+  "meetingTranscriptions": "meeting transcriptions",
+  "eventSummarization": "event summarization",
+  "upgradeToEnterprise": "upgrade to enterprise",
   "openThread": "open thread →"
 }

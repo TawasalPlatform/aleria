@@ -1,6 +1,5 @@
 import { DataTable } from "@/components/ui/data-table";
 import { ChevronForward } from "@/lib/icons";
-import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { LoaderOrTitle } from "./loader-or-title";
@@ -38,13 +37,8 @@ export const sql_query = ({
 
       return (
         <View>
-          <View
-            className={cn(
-              "flex-row items-center text-lg font-semibold text-red-700",
-              error.includes("overbroadly") && "text-orange-500",
-            )}
-          >
-            <ChevronForward size={20} className="mr-1" />
+          <View className="flex-row items-center text-lg font-semibold text-orange-500">
+            <ChevronForward size={20} className="text-foreground mr-1" />
             <Text className="text-2xl font-semibold text-red-500">{title}</Text>
           </View>
           <View className="pl-7 pr-4">
