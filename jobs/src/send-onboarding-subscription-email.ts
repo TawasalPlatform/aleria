@@ -10,7 +10,6 @@ import { sendInvite } from "@aleria/ws/src/routes/subscriptions/invite";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import dns from "dns";
 import isValidEmail from "is-valid-email";
-import nodemailer from "nodemailer";
 import util from "util";
 import { z } from "zod";
 
@@ -20,16 +19,6 @@ async function getMXRecords(domain: string): Promise<string[] | null> {
   const records = await resolveMx(domain);
 
   return records.map((record) => record.exchange);
-}
-
-async function checkSMTP(email: string, mxRecord: string): Promise<boolean> {
-  const transporter = nodemailer.createTransport({
-    host: mxRecord,
-    port: 25,
-    secure: false,
-  });
-
-  return await transporter.verify();
 }
 
 export const sendOnboardingEmail = client.defineJob({
