@@ -287,12 +287,13 @@ export function OrbControls() {
 
   if (!isConnected) return null;
 
-  if (isConnecting)
+  if (isConnecting) {
     return (
       <Text className="text-muted-foreground flex-row justify-center py-2 text-center text-xl">
         connecting...
       </Text>
     );
+  }
 
   return (
     <View className="absolute bottom-20 left-0 right-0">
