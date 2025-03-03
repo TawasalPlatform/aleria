@@ -72,6 +72,11 @@ export default async function RootLayout({
         <meta property="og:description" content="curious ai" />
         <meta property="og:site_name" content="aleria" />
         <meta property="og:url" content="https://aleria.com" />
+
+        <meta
+          name="apple-itunes-app"
+          content="app-id=6738992687, app-argument=aleria://feed"
+        ></meta>
       </head>
       <body className={`${cinzel.variable}`}>
         <Providers
