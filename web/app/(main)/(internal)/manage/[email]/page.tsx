@@ -203,222 +203,222 @@ export default async function Manage({
         </form>
       </section>
 
-      {target && (
-        <>
-          <h3 className="mb-2 flex items-center gap-2 text-2xl font-semibold">
-            subscriptions <BadgeDollarSignIcon size={20} className="mt-1" />
-          </h3>
-          <section className="-ml-2 mb-6 flex flex-wrap gap-2">
-            <form className="bg-muted/50 flex flex-col gap-2 rounded-2xl px-3 py-2">
-              <h4 className="text-xl font-semibold">new sub</h4>
+      <>
+        <h3 className="mb-2 flex items-center gap-2 text-2xl font-semibold">
+          subscriptions <BadgeDollarSignIcon size={20} className="mt-1" />
+        </h3>
+        <section className="-ml-2 mb-6 flex flex-wrap gap-2">
+          <form className="bg-muted/50 flex flex-col gap-2 rounded-2xl px-3 py-2">
+            <h4 className="text-xl font-semibold">new sub</h4>
 
-              <div className="flex items-center gap-2">
-                <RadioGroup
-                  name="plan"
-                  required
-                  className="flex overflow-y-auto p-1"
-                >
-                  <div className="has-[input:checked]:ring-background flex items-center space-x-2 rounded-sm px-2 text-left align-middle text-xl has-[input:checked]:border-transparent has-[input:checked]:ring-2">
-                    <RadioGroupItem className="text-xl" value="lite" />
-                    <Label
-                      htmlFor="lite"
-                      className="w-full py-1 font-normal hover:cursor-pointer"
-                    >
-                      lite
-                    </Label>
-                  </div>
-                  <div className="has-[input:checked]:ring-background flex items-center space-x-2 rounded-sm px-2 text-left align-middle text-xl has-[input:checked]:border-transparent has-[input:checked]:ring-2">
-                    <RadioGroupItem className="text-xl" value="pro" />
-                    <Label
-                      htmlFor="pro"
-                      className="w-full py-1 font-normal hover:cursor-pointer"
-                    >
-                      pro
-                    </Label>
-                  </div>
-                  <div className="has-[input:checked]:ring-background flex items-center space-x-2 rounded-sm px-2 text-left align-middle text-xl has-[input:checked]:border-transparent has-[input:checked]:ring-2">
-                    <RadioGroupItem className="text-xl" value="ultimate" />
-                    <Label
-                      htmlFor="ultimate"
-                      className="w-full py-1 font-normal hover:cursor-pointer"
-                    >
-                      ultimate
-                    </Label>
-                  </div>
-                </RadioGroup>
-                <div className="flex items-center gap-2">
-                  <input
-                    id="quantity"
-                    name="quantity"
-                    type="number"
-                    min={1}
-                    className="w-[60px] rounded-md border bg-transparent px-2 py-1 focus:outline-0"
-                    required
-                  />
+            <div className="flex items-center gap-2">
+              <RadioGroup
+                name="plan"
+                required
+                className="flex overflow-y-auto p-1"
+              >
+                <div className="has-[input:checked]:ring-background flex items-center space-x-2 rounded-sm px-2 text-left align-middle text-xl has-[input:checked]:border-transparent has-[input:checked]:ring-2">
+                  <RadioGroupItem className="text-xl" value="lite" />
                   <Label
-                    htmlFor="quantity"
+                    htmlFor="lite"
                     className="w-full py-1 font-normal hover:cursor-pointer"
                   >
-                    quantity
+                    lite
                   </Label>
                 </div>
+                <div className="has-[input:checked]:ring-background flex items-center space-x-2 rounded-sm px-2 text-left align-middle text-xl has-[input:checked]:border-transparent has-[input:checked]:ring-2">
+                  <RadioGroupItem className="text-xl" value="pro" />
+                  <Label
+                    htmlFor="pro"
+                    className="w-full py-1 font-normal hover:cursor-pointer"
+                  >
+                    pro
+                  </Label>
+                </div>
+                <div className="has-[input:checked]:ring-background flex items-center space-x-2 rounded-sm px-2 text-left align-middle text-xl has-[input:checked]:border-transparent has-[input:checked]:ring-2">
+                  <RadioGroupItem className="text-xl" value="ultimate" />
+                  <Label
+                    htmlFor="ultimate"
+                    className="w-full py-1 font-normal hover:cursor-pointer"
+                  >
+                    ultimate
+                  </Label>
+                </div>
+              </RadioGroup>
+              <div className="flex items-center gap-2">
+                <input
+                  id="quantity"
+                  name="quantity"
+                  type="number"
+                  min={1}
+                  className="w-[60px] rounded-md border bg-transparent px-2 py-1 focus:outline-0"
+                  required
+                />
+                <Label
+                  htmlFor="quantity"
+                  className="w-full py-1 font-normal hover:cursor-pointer"
+                >
+                  quantity
+                </Label>
               </div>
+            </div>
+            {target && (
               <SubmitButton formAction={approveUser.bind(null, target)}>
                 create new subscription
               </SubmitButton>
-            </form>
-
-            {subs?.map((sub) => {
-              const {
-                id,
-                cancelReason,
-                quantity,
-                planId,
-                emailsSentCount,
-                emailBounced,
-                source,
-                team,
-                suspended,
-                canceled,
-                createdAt,
-                email,
-                teamId,
-                updatedAt,
-              } = sub;
-              return (
-                <div
-                  className="bg-muted/50 min-w-96 rounded-2xl px-3 py-2"
-                  key={id}
-                >
-                  <div className="flex items-center justify-between">
-                    <h4
-                      className={cn(
-                        "text-destructive mb-1 text-xl font-semibold",
-                        team?.name && "text-primary",
-                      )}
-                    >
-                      {team?.name ? team.name : "no team yet"}
-                    </h4>
-
-                    <h4 className="text-base font-semibold">
-                      <span className="text-muted-foreground">
-                        {team?.users?.length} / {quantity}
-                      </span>{" "}
-                      {planId}
-                    </h4>
-                  </div>
-
-                  <p className="text-muted-foreground text-base">
-                    {emailsSentCount} emails sent{" "}
-                    {emailBounced && "/ email bounced"}
-                  </p>
-
-                  <p className="text-base font-semibold text-red-500">
-                    {suspended && "suspended"}
-                  </p>
-
-                  <p className="text-base font-semibold text-red-500">
-                    {canceled && "canceled: "}
-                    {cancelReason}
-                  </p>
-                  <div className="mt-4 flex justify-between gap-2">
-                    <div className="-ml-2">
-                      {!suspended && !canceled && (
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button
-                              formAction={revokeSubscription.bind(null, sub)}
-                              variant="secondary"
-                              size="sm"
-                              className="hover:text-primary h-7 p-2 hover:bg-transparent"
-                            >
-                              resend onboarding email
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>
-                                resend onboarding email?
-                              </AlertDialogTitle>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>cancel</AlertDialogCancel>
-                              <form action={resendEmail.bind(null, sub)}>
-                                <SubmitButton>resend</SubmitButton>
-                              </form>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      )}
-                      {!suspended && !canceled && (
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              className="hover:text-primary h-7 p-2 hover:bg-transparent hover:text-red-500"
-                            >
-                              revoke
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>
-                                revoke this subscription from user?
-                              </AlertDialogTitle>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>cancel</AlertDialogCancel>
-                              <form action={revokeSubscription.bind(null, sub)}>
-                                <SubmitButton variant="destructive">
-                                  revoke
-                                </SubmitButton>
-                              </form>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      )}
-                    </div>
-
-                    <p className="text-base font-semibold">{source}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </section>
-
-          <h3 className="mb-2 flex items-center gap-2 text-2xl font-semibold">
-            teams <Users2Icon size={20} className="mt-1" />
-          </h3>
-          <section className="-ml-2 mb-6 flex flex-wrap gap-2">
-            {teams?.map(
-              ({
-                id,
-                createdAt,
-                inviteToken,
-                name,
-                ownerId,
-                subscriptionsId,
-                updatedAt,
-                users,
-              }) => (
-                <div
-                  className="bg-muted/50 min-w-52 rounded-2xl px-3 py-2"
-                  key={id}
-                >
-                  <h4 className="mb-2 text-xl font-semibold">{name}</h4>
-
-                  {users.map(({ email, id }) => (
-                    <p className="text-muted-foreground" key={id}>
-                      {email}
-                    </p>
-                  ))}
-                </div>
-              ),
             )}
-          </section>
-        </>
-      )}
+          </form>
+
+          {subs?.map((sub) => {
+            const {
+              id,
+              cancelReason,
+              quantity,
+              planId,
+              emailsSentCount,
+              emailBounced,
+              source,
+              team,
+              suspended,
+              canceled,
+              createdAt,
+              email,
+              teamId,
+              updatedAt,
+            } = sub;
+            return (
+              <div
+                className="bg-muted/50 min-w-96 rounded-2xl px-3 py-2"
+                key={id}
+              >
+                <div className="flex items-center justify-between">
+                  <h4
+                    className={cn(
+                      "text-destructive mb-1 text-xl font-semibold",
+                      team?.name && "text-primary",
+                    )}
+                  >
+                    {team?.name ? team.name : "no team yet"}
+                  </h4>
+
+                  <h4 className="text-base font-semibold">
+                    <span className="text-muted-foreground">
+                      {team?.users?.length} / {quantity}
+                    </span>{" "}
+                    {planId}
+                  </h4>
+                </div>
+
+                <p className="text-muted-foreground text-base">
+                  {emailsSentCount} emails sent{" "}
+                  {emailBounced && "/ email bounced"}
+                </p>
+
+                <p className="text-base font-semibold text-red-500">
+                  {suspended && "suspended"}
+                </p>
+
+                <p className="text-base font-semibold text-red-500">
+                  {canceled && "canceled: "}
+                  {cancelReason}
+                </p>
+                <div className="mt-4 flex justify-between gap-2">
+                  <div className="-ml-2">
+                    {!suspended && !canceled && (
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            formAction={revokeSubscription.bind(null, sub)}
+                            variant="secondary"
+                            size="sm"
+                            className="hover:text-primary h-7 p-2 hover:bg-transparent"
+                          >
+                            resend onboarding email
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>
+                              resend onboarding email?
+                            </AlertDialogTitle>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>cancel</AlertDialogCancel>
+                            <form action={resendEmail.bind(null, sub)}>
+                              <SubmitButton>resend</SubmitButton>
+                            </form>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    )}
+                    {!suspended && !canceled && (
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            className="hover:text-primary h-7 p-2 hover:bg-transparent hover:text-red-500"
+                          >
+                            revoke
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>
+                              revoke this subscription from user?
+                            </AlertDialogTitle>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>cancel</AlertDialogCancel>
+                            <form action={revokeSubscription.bind(null, sub)}>
+                              <SubmitButton variant="destructive">
+                                revoke
+                              </SubmitButton>
+                            </form>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    )}
+                  </div>
+
+                  <p className="text-base font-semibold">{source}</p>
+                </div>
+              </div>
+            );
+          })}
+        </section>
+
+        <h3 className="mb-2 flex items-center gap-2 text-2xl font-semibold">
+          teams <Users2Icon size={20} className="mt-1" />
+        </h3>
+        <section className="-ml-2 mb-6 flex flex-wrap gap-2">
+          {teams?.map(
+            ({
+              id,
+              createdAt,
+              inviteToken,
+              name,
+              ownerId,
+              subscriptionsId,
+              updatedAt,
+              users,
+            }) => (
+              <div
+                className="bg-muted/50 min-w-52 rounded-2xl px-3 py-2"
+                key={id}
+              >
+                <h4 className="mb-2 text-xl font-semibold">{name}</h4>
+
+                {users.map(({ email, id }) => (
+                  <p className="text-muted-foreground" key={id}>
+                    {email}
+                  </p>
+                ))}
+              </div>
+            ),
+          )}
+        </section>
+      </>
     </main>
   );
 }
