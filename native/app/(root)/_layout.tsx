@@ -39,6 +39,14 @@ export default function RootLayout() {
               />
 
               <Stack.Screen
+                name="chats/[id]"
+                options={{
+                  presentation: "transparentModal",
+                  headerShown: false,
+                }}
+              />
+
+              <Stack.Screen
                 name="workflows/create/[id]"
                 options={{ presentation: "modal" }}
               />

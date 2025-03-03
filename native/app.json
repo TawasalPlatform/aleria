@@ -5,7 +5,7 @@
     "version": "1.2.19",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
+    "scheme": "aleria",
     "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/images/splash.png",
@@ -15,6 +15,11 @@
     "ios": {
       "bundleIdentifier": "com.aleria.app",
       "supportsTablet": true,
+      "associatedDomains": [
+        "applinks:aleria.com",
+        "activitycontinuation:aleria.com",
+        "webcredentials:aleria.com"
+      ],
       "entitlements": {
         "aps-environment": "development",
         "keychain-access-groups": [
@@ -29,7 +34,8 @@
         "NSMicrophoneUsageDescription": "You can send voice messages to aleria and she will talk to you back",
         "NSCameraUsageDescription": "Aleria can analyze and describe your photos",
         "NSPhotoLibraryUsageDescription": "Analyze what happens on pictures with aleria"
-      }
+      },
+      "appleTeamId": "6ZHN76RYD6"
     },
     "android": {
       "package": "com.aleria.app",
@@ -37,7 +43,10 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#000000"
       },
-      "permissions": [],
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ],
       "blockedPermissions": []
     },
     "web": {
@@ -55,7 +64,13 @@
           }
         }
       ],
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "origin": "https://aleria.com",
+          "asyncRoutes": true
+        }
+      ],
       "expo-audio",
       "expo-av",
       "expo-font",

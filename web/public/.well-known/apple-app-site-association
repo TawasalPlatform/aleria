@@ -1,0 +1,70 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "6ZHN76RYD6.com.aleria.app"
+        ],
+        "appID": "6ZHN76RYD6.com.aleria.app",
+        "components": [
+          {
+            "/": "/"
+          },
+          {
+            "/": "/calendar"
+          },
+          {
+            "/": "/calendar/*"
+          },
+          {
+            "/": "/chats/*"
+          },
+          {
+            "/": "/dataroom"
+          },
+          {
+            "/": "/dataroom/*"
+          },
+          {
+            "/": "/feed"
+          },
+          {
+            "/": "/notes"
+          },
+          {
+            "/": "/notes/*"
+          },
+          {
+            "/": "/workflows"
+          },
+          {
+            "/": "/workflows/*"
+          }
+        ],
+        "paths": [
+          "/",
+          "/calendar/*",
+          "/calendar",
+          "/chats/*",
+          "/dataroom",
+          "/dataroom/*",
+          "/feed",
+          "/notes",
+          "/notes/*",
+          "/workflows",
+          "/workflows/*"
+        ]
+      }
+    ]
+  },
+  "activitycontinuation": {
+    "apps": [
+      "6ZHN76RYD6.com.aleria.app"
+    ]
+  },
+  "webcredentials": {
+    "apps": [
+      "6ZHN76RYD6.com.aleria.app"
+    ]
+  }
+}
