@@ -1,11 +1,15 @@
 import {
+  db,
   getChatMessages,
   getFeed,
   getMessageById,
   replaceHistory,
+  messages as schema,
 } from "@aleria/db";
+import { sendEvent } from "@aleria/db/send-ws-event";
 import { getMessages, sendMessage } from "@aleria/ws/src/chats/send";
 import { zValidator } from "@hono/zod-validator";
+import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -117,4 +121,38 @@ export const messages = new Hono()
         status: "ok",
       });
     },
-  );
+  )
+  .delete("/:messageId", async (c) => {
+    const messageId = c.req.param("messageId");
+
+    if (!messageId) {
+      return c.json({ status: "error", error: "messageId not provided" }, 400);
+    }
+    const [message] = await db
+      .update(schema)
+      .set({ archived: true })
+      .where(eq(schema.id, messageId))
+      .returning();
+
+    sendEvent({
+      event: "message_removed",
+      payload: {
+        id: messageId,
+        chatId: message.chatId,
+      },
+      userId: c.var.user.id,
+    });
+
+    sendEvent({
+      event: "message_removed",
+      payload: {
+        id: messageId,
+        chatId: message.chatId,
+      },
+      chatId: message.chatId,
+    });
+
+    return c.json({
+      status: "ok",
+    });
+  });
