@@ -22,13 +22,16 @@ export default function DeleteAccount() {
     t.accountDeleteExpensive,
     t.accountDeleteOther,
   ];
+
   const deleteAccount = async () => {
     const res = await api().users["delete-account"].$post();
-    const response = await res.text();
-    console.log(response);
-    signOut();
-    router.replace("/auth/sign-in");
+
+    if (res.ok) {
+      signOut();
+      router.replace("/auth/sign-in");
+    }
   };
+
   const insets = useSafeAreaInsets();
   const contentInsets = {
     top: insets.top,

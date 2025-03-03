@@ -59,12 +59,12 @@ export default function AuthForm(props: {
         onChangeText={(text) => setEmail(text)}
       />
       <SecretInput
-        className="rounded-xl"
+        className="mb-1 rounded-xl"
         placeholder={t.password}
         value={password}
         onChangeText={(text: string) => setPassword(text)}
       />
-      <Link href={`/auth/forgot`} className="text-muted-foreground self-end">
+      <Link href="/auth/forgot" className="text-muted-foreground px-3">
         forgot password?
       </Link>
       <Button
@@ -81,12 +81,12 @@ export default function AuthForm(props: {
       >
         <Text>{props.actionTitle}</Text>
       </Button>
-      {error && <Text className="text-destructive py-2 text-lg">{error}</Text>}
+      {error && (
+        <Text className="text-destructive px-3 py-2 text-lg">{error}</Text>
+      )}
 
       <TouchableOpacity onPress={props.secondaryAction}>
-        <Text className="text-primary text-center text-lg">
-          {props.secondaryTitle}
-        </Text>
+        <Text className="text-center text-lg">{props.secondaryTitle}</Text>
       </TouchableOpacity>
       {isDev() && (
         <Text className="absolute bottom-10 left-0">

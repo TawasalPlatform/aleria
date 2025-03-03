@@ -18,6 +18,8 @@ import {
   MediaStream,
   RTCPeerConnection,
 } from "react-native-webrtc";
+import { Button } from "../ui/button";
+import { Text } from "../ui/text";
 import { OrbAnimation } from "../voice/orb-animation";
 
 // adding listeners to silence debuging errors. well, maybe it will be usefull some time later too?
@@ -259,67 +261,67 @@ export function useOrb(props?: { chatId?: string }) {
 }
 
 export function Orb() {
-  const {
-    connect,
-    disconnect,
-    isConnected,
-    isConnecting,
-    toggleMic,
-    toggleSpeaker,
-    toggleOnlyListen,
-    isMuted,
-    isSpeaker,
-    onlyListen,
-  } = useOrb();
+  const { connect, disconnect, isConnected, isConnecting } = useOrb();
 
   return (
-    <View className="flex-row items-center">
-      {isConnected && (
-        <View className="mr-8 flex-row gap-6">
-          <TouchableOpacity onPress={toggleMic}>
-            {isMuted ? (
-              <MicOff className="text-destructive" />
-            ) : (
-              <Mic className="stroke-primary" />
-            )}
-          </TouchableOpacity>
-          {/* <TouchableOpacity onPress={toggleSpeaker}>
-            <Volume2
-              className={cn(
-                isSpeaker ? "stroke-primary" : "stroke-muted-foreground",
-              )}
-            />
-          </TouchableOpacity> */}
-          <TouchableOpacity onPress={toggleOnlyListen}>
-            {onlyListen ? (
-              <VolumeOff className="text-destructive" />
-            ) : (
-              <Volume2 className="stroke-primary" />
-            )}
-          </TouchableOpacity>
-        </View>
-      )}
-      <View className={cn("h-16 w-16 overflow-hidden rounded-full")}>
-        <TouchableOpacity
-          onPress={isConnected ? disconnect : connect}
-          disabled={isConnecting}
-        >
-          {/* <SimpleLottieAnimation status={isConnected ? "play" : "idle"} /> */}
-          <OrbAnimation status={isConnected ? "play" : "idle"} />
-        </TouchableOpacity>
-      </View>
+    <View className={cn("h-16 w-16 overflow-hidden rounded-full")}>
+      <TouchableOpacity
+        onPress={isConnected ? disconnect : connect}
+        disabled={isConnecting}
+      >
+        <OrbAnimation status={isConnected ? "play" : "idle"} />
+      </TouchableOpacity>
     </View>
   );
 }
 
-// dont remove cause we need it to compare with the lottie sometimes
-const SimpleLottieAnimation = (props: { status: "play" | "idle" }) => {
+export function OrbControls() {
+  const {
+    isConnected,
+    toggleMic,
+    isConnecting,
+    toggleOnlyListen,
+    isMuted,
+    onlyListen,
+  } = useOrb();
+
+  if (!isConnected) return null;
+
+  if (isConnecting)
+    return (
+      <Text className="text-muted-foreground flex-row justify-center py-2 text-center text-xl">
+        connecting...
+      </Text>
+    );
+
   return (
-    <View
-      className={cn(
-        "h-full w-full rounded-full",
-        props.status === "play" ? "bg-primary" : "bg-foreground/50",
-      )}
-    />
+    <View className="absolute bottom-20 left-0 right-0">
+      <View className="flex-row items-center justify-center gap-4 bg-transparent">
+        <Button
+          onPress={toggleMic}
+          className="bg-card h-16 w-16 rounded-full"
+          variant="ghost"
+          size="icon"
+        >
+          {isMuted ? (
+            <MicOff className="text-destructive" size={26} />
+          ) : (
+            <Mic className="stroke-primary" size={26} />
+          )}
+        </Button>
+        <Button
+          onPress={toggleOnlyListen}
+          className="bg-card h-16 w-16 rounded-full"
+          variant="ghost"
+          size="icon"
+        >
+          {onlyListen ? (
+            <VolumeOff className="text-destructive" size={26} />
+          ) : (
+            <Volume2 className="stroke-primary" size={26} />
+          )}
+        </Button>
+      </View>
+    </View>
   );
-};
+}

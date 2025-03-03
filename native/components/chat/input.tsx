@@ -79,7 +79,7 @@ export const ChatInput = ({
         (headerHeight > 0 ? headerHeight + 6 : headerHeight) +
         (chatId ? 74 : 68)
       }
-      className="bg-background my-2 flex w-full flex-col items-start gap-2 px-2"
+      className="bg-background my-2 flex w-full flex-col items-start gap-2"
     >
       {attachments.length > 0 && (
         <ScrollView horizontal>
@@ -103,7 +103,7 @@ export const ChatInput = ({
       )}
       <View
         className={cn(
-          "border-input w-full flex-row items-end rounded-3xl border bg-transparent p-1.5",
+          "w-full flex-row items-end rounded-3xl border border-transparent bg-transparent p-1.5",
           isFocused && "border-primary",
           height < 40 && "rounded-full",
         )}
@@ -126,7 +126,7 @@ export const ChatInput = ({
             blurOnSubmit={false}
             placeholder={placeholder}
             className={cn(
-              "placeholder:text-muted-foreground/60 text-foreground max-h-96 w-auto flex-1 bg-transparent text-lg",
+              "text-foreground max-h-96 w-auto flex-1 bg-transparent text-lg",
               inputValue ? "mb-1" : "mb-1.5",
               I18nManager.isRTL ? "text-right" : "text-left",
             )}
@@ -147,7 +147,7 @@ export const ChatInput = ({
             onPress={() => handleSend(inputValue)}
             className="h-12 w-12 rounded-full"
           >
-            <ChevronForward stroke="#000" size={20} />
+            <ChevronForward stroke="#000" size={24} />
           </Button>
         </View>
       </View>

@@ -93,12 +93,6 @@ export default function SettingsScreen() {
           }}
         />
 
-        <SettingsItem
-          title={t.deleteAccount}
-          value={<ChevronForward className="text-foreground" />}
-          onClick={() => router.navigate("/settings/delete-account")}
-          titleClassName="text-destructive"
-        />
         <Pressable
           onPress={() => {
             setDebugCounter((c) => c + 1);
@@ -107,6 +101,12 @@ export default function SettingsScreen() {
           <Version />
         </Pressable>
         {debugCounter > 5 && <DebugInfo />}
+
+        <SettingsItem
+          title={t.deleteAccount}
+          onClick={() => router.navigate("/settings/delete-account")}
+          titleClassName="text-destructive"
+        />
       </View>
     </View>
   );
@@ -118,7 +118,7 @@ const SettingsTitle = (props: { title: string }) => {
 
 export const SettingsItem = (props: {
   title: string;
-  value: ReactNode;
+  value?: ReactNode;
   titleClassName?: string;
   onClick?: () => void;
 }) => {
@@ -131,16 +131,18 @@ export const SettingsItem = (props: {
         >
           {props.title}
         </Text>
-        <View className="flex-row items-center">
-          {typeof props.value === "string" ? (
-            <>
-              <Text className="text-lg">{props.value}</Text>
-              <ChevronForward className="text-foreground" />
-            </>
-          ) : (
-            props.value
-          )}
-        </View>
+        {props.value && (
+          <View className="flex-row items-center">
+            {typeof props.value === "string" ? (
+              <>
+                <Text className="text-lg">{props.value}</Text>
+                <ChevronForward className="text-foreground" />
+              </>
+            ) : (
+              props.value
+            )}
+          </View>
+        )}
       </View>
       <View className="bg-red h-1 w-5" />
     </TouchableOpacity>

@@ -1,4 +1,5 @@
 import { Eye, EyeOff } from "@/lib/icons";
+import { cn } from "@/lib/utils";
 import { MouseEvent, useState } from "react";
 import { type TextInputProps, View } from "react-native";
 import { Button } from "./ui/button";
@@ -11,19 +12,24 @@ export function SecretInput(props: TextInputProps) {
     e.preventDefault();
     setVisible(!passwordVisible);
   };
+
   return (
     <View className="relative flex-row items-center">
-      <Input {...props} secureTextEntry={!passwordVisible} className="flex-1" />
+      <Input
+        {...props}
+        secureTextEntry={!passwordVisible}
+        className={cn("flex-1", props.className)}
+      />
       <Button
         variant="ghost"
         size="icon"
-        className="absolute right-3"
+        className="absolute right-1"
         onPress={(e: any) => handleShowPassword(e)}
       >
         {passwordVisible ? (
-          <EyeOff size={20} className="text-foreground" />
+          <EyeOff size={20} className="text-muted-foreground" />
         ) : (
-          <Eye size={20} className="text-foreground" />
+          <Eye size={20} className="text-muted-foreground" />
         )}
       </Button>
     </View>

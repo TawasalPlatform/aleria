@@ -98,7 +98,7 @@ function GetCalendarEvents({
   );
 
   return (
-    <section className="flex w-full max-w-[655px] flex-col gap-1 px-3">
+    <section className="flex w-full max-w-[655px] flex-col gap-1">
       <LoaderOrTitle
         loadingTitle="Loading events"
         resultTitle={resultTitle}
@@ -109,10 +109,14 @@ function GetCalendarEvents({
       {Object.entries(groupedEvents).map(([date, events]) => {
         return (
           <>
-            <p className={cn("text-muted-foreground text-sm font-semibold")}>
+            <p
+              className={cn(
+                "text-muted-foreground text-sm font-semibold sm:px-3",
+              )}
+            >
               {date}
             </p>
-            <ul key={date} className={cn("mb-4")}>
+            <ul key={date} className={cn("mb-4 sm:px-3")}>
               {events.map((event) => (
                 <li key={event.id}>
                   <CalendarEvent content={{ result: event }} size="condensed" />

@@ -63,14 +63,14 @@ export function Attach(props: {
         size="icon"
         onPress={handleSelectImage}
         disabled={disabled}
-        className="h-12 w-12 rounded-full"
+        className="mr-1 h-12 w-8"
       >
         {uploading ? (
           <View className="animate-spin">
             <Loader2 size={22} className="text-primary" />
           </View>
         ) : (
-          <ImageIcon className="text-muted-foreground" size={20} />
+          <ImageIcon className="text-muted-foreground/50" size={20} />
         )}
       </Button>
     </>

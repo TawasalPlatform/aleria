@@ -25,7 +25,7 @@ export const getLanguageSettings = (): LanguageSettings | null => {
 };
 
 export const languages = {
-  en: { name: "English", isRTL: false },
+  en: { name: "english", isRTL: false },
   ar: { name: "العربية", isRTL: true },
 } as const;
 

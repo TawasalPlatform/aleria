@@ -39,7 +39,7 @@ function DateTitle({ date, children }: PropsWithChildren<{ date: string }>) {
   if (date === "today") {
     return (
       <>
-        <p className="text-foreground animate-in px-3 text-3xl font-extrabold uppercase md:-ml-3">
+        <p className="text-foreground animate-in text-3xl font-extrabold uppercase sm:px-3 md:-ml-3">
           {t.today}
         </p>
         {children}
@@ -48,7 +48,7 @@ function DateTitle({ date, children }: PropsWithChildren<{ date: string }>) {
   }
 
   return (
-    <p className="text-foreground px-3 text-3xl font-extrabold uppercase md:-ml-3">
+    <p className="text-foreground text-3xl font-extrabold uppercase sm:px-3 md:-ml-3">
       {t.formatDate(date, "EEEE, MMM d")}
     </p>
   );

@@ -20,7 +20,7 @@ export function LoaderOrTitle({
   error,
 }: Props) {
   const className = cn(
-    "px-3 flex gap-1 items-center align-middle text-lg whitespace-pre-wrap max-w-[655px]",
+    "sm:px-3 flex gap-1 items-center align-middle text-lg whitespace-pre-wrap max-w-[655px]",
     !isLoading && "text-primary",
     !error && isLoading && "text-orange-500 animate-pulse",
     error && "text-muted-foreground",

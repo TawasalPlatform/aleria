@@ -10,6 +10,7 @@ import { Text, View } from "react-native";
 function FeedHeader() {
   const session = useSession();
   const name = session?.user?.name;
+
   return (
     <View>
       <View className="flex-row items-center justify-between px-2 py-1">
@@ -19,13 +20,14 @@ function FeedHeader() {
         >
           {name ? `hi, ${name}` : "greetings"}!
         </Text>
+
         <Orb />
       </View>
     </View>
   );
 }
 
-export default function OrbScreen() {
+export default function Feed() {
   const [messages, setMessages] = useState<Message[]>([]);
 
   async function load() {

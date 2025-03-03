@@ -5,6 +5,7 @@ import { router } from "expo-router";
 
 export default function SignIn() {
   const t = useTranslations();
+
   return (
     <AuthForm
       authAction={signIn}

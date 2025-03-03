@@ -14,6 +14,7 @@ import {
   ScrollView,
   View,
 } from "react-native";
+import { OrbControls } from "./orb";
 
 const chatRoles = ["user", "assistant", "reflection"];
 
@@ -211,6 +212,9 @@ export const Chat = ({
           })}
         </View>
       </ScrollView>
+
+      <OrbControls />
+
       <ChatInput
         scrollViewRef={scrollViewRef}
         chatId={chatId}

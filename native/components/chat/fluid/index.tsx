@@ -38,9 +38,9 @@ import { wolfram } from "./wolfram";
 import { workflow_completed } from "./workflow_completed";
 
 const eventClassName =
-  " bg-muted/30 w-max group max-w-[90vw]  flex flex-row gap-1 items-center  rounded-3xl px-3 py-2 ";
+  "w-max group max-w-[90vw]  flex flex-row gap-1 items-center py-2";
 const eventTextClassName =
-  "text-muted-foreground/50 line-clamp-1 text-ellipsis text-sm";
+  "text-muted-foreground/50 line-clamp-1 text-ellipsis";
 
 export const dataroom_uploaded = ({ fileName }: { fileName: string }) => (
   <View className={eventClassName}>

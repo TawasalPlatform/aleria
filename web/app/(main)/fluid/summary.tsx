@@ -49,7 +49,7 @@ export function summary({
   const className = "text-muted-foreground/40 hover:text-primary";
 
   return (
-    <div className={cn("mb-4 text-balance px-3", "md:w-8/12")}>
+    <div className={cn("mb-4 text-balance sm:px-3", "md:w-8/12")}>
       <h4 className="text-muted-foreground dark:text-muted-foreground/50 font-cinzel min-w-full md:text-xl">
         <MessageBox content={content.content} />
       </h4>
