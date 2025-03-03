@@ -13,6 +13,17 @@ export const rules: MarkdownProps["rules"] = {
       {node.content}
     </Text>
   ),
+  // todo: https://github.com/gmsgowtham/react-native-code-highlighter
+  fence: (node, children, parent, styles, inheritedStyles = {}) => (
+    <View className="flex-shrink flex-row" key={node.key}>
+      <Text
+        style={[inheritedStyles, styles.text]}
+        className="prose bg-muted/50 prose-slate text-muted-foreground dark:prose-invert flex-shrink overflow-x-scroll whitespace-pre rounded-xl p-4 font-mono text-xl font-semibold"
+      >
+        {node.content}
+      </Text>
+    </View>
+  ),
   code_inline: (node, children, parent, styles, inheritedStyles = {}) => (
     <Text
       key={node.key}
