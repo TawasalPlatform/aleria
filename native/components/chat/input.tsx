@@ -77,9 +77,9 @@ export const ChatInput = ({
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={
         (headerHeight > 0 ? headerHeight + 6 : headerHeight) +
-        (chatId ? 74 : 68)
+        (chatId ? 70 : 64)
       }
-      className="bg-background my-2 flex w-full flex-col items-start gap-2"
+      className="my-2 flex w-full flex-col items-start gap-2 px-px"
     >
       {attachments.length > 0 && (
         <ScrollView horizontal>

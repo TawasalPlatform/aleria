@@ -1,4 +1,4 @@
-import { Image as ImageIcon, Loader2 } from "@/lib/icons";
+import { Loader2, Paperclip } from "@/lib/icons";
 import { useSettings } from "@/lib/settings-provider";
 import * as FileSystem from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
@@ -70,7 +70,7 @@ export function Attach(props: {
             <Loader2 size={22} className="text-primary" />
           </View>
         ) : (
-          <ImageIcon className="text-muted-foreground/50" size={20} />
+          <Paperclip className="text-muted-foreground/60" size={20} />
         )}
       </Button>
     </>

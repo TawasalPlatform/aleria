@@ -35,6 +35,7 @@ import {
   Mail,
   Mic,
   MicOff,
+  Paperclip,
   PauseIcon,
   Pen,
   Pencil,
@@ -126,6 +127,7 @@ iconWithClassName(Zap);
 iconWithClassName(Volume2);
 iconWithClassName(VolumeOff);
 iconWithClassName(Clipboard);
+iconWithClassName(Paperclip);
 
 export const ChevronForward: Icon = (props: LucideProps) =>
   I18nManager.isRTL ? <ChevronLeft {...props} /> : <ChevronRight {...props} />;
@@ -168,6 +170,7 @@ export {
   Mail,
   Mic,
   MicOff,
+  Paperclip,
   PauseIcon,
   Pen,
   Pencil,
