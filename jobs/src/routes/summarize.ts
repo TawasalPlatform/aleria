@@ -2,7 +2,7 @@ import { summarizeHistoryManually } from "@aleria/jobs/src/summarize-history";
 
 import { Hono } from "hono";
 
-export const summarize = new Hono();
+const summarize = new Hono();
 
 summarize.post("/:userId", async (c) => {
   const userId = c.req.param("userId");
@@ -16,3 +16,5 @@ summarize.post("/:userId", async (c) => {
 
   return c.json({ result: "ok", data: jobRun });
 });
+
+export default summarize;

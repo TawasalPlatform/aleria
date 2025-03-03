@@ -8,7 +8,29 @@ import { client } from "@aleria/jobs/src/trigger";
 import { sendReport } from "@aleria/ws/src/routes/auth/report";
 import { sendInvite } from "@aleria/ws/src/routes/subscriptions/invite";
 import { invokeTrigger } from "@trigger.dev/sdk";
+import dns from "dns";
+import isValidEmail from "is-valid-email";
+import nodemailer from "nodemailer";
+import util from "util";
 import { z } from "zod";
+
+const resolveMx = util.promisify(dns.resolveMx);
+
+async function getMXRecords(domain: string): Promise<string[] | null> {
+  const records = await resolveMx(domain);
+
+  return records.map((record) => record.exchange);
+}
+
+async function checkSMTP(email: string, mxRecord: string): Promise<boolean> {
+  const transporter = nodemailer.createTransport({
+    host: mxRecord,
+    port: 25,
+    secure: false,
+  });
+
+  return await transporter.verify();
+}
 
 export const sendOnboardingEmail = client.defineJob({
   id: "send-onboarding-subscription-email",
@@ -29,36 +51,83 @@ export const sendOnboardingEmail = client.defineJob({
     const jobLink = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
 
     await report(
-      `error sending onboarding email to \`${email}\`: \n ${error} \n link: ${jobLink}`,
+      `error sending onboarding email to \`${email}\`:\n${error}\n\n[job link](${jobLink})`,
     );
   },
   run: async (payload, io, context) => {
     const { email, me, source, isResent } = payload;
     const { organization, project, job, run } = context;
 
+    if (!isValidEmail(email)) {
+      throw new Error("invalid email syntax");
+    }
+
     const subscription = await getSubByOwner(email);
     const emailsSentCount = Number(subscription?.emailsSentCount);
     const inviteLink = `${process.env.PUBLIC_URL}/onboarding/welcome/${subscription?.id}`;
     const jobLink = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
 
+    const mxRecords = await io.runTask(
+      `get mx records for ${email}`,
+      async () => {
+        const domain = email.split("@")[1];
+
+        return await getMXRecords(domain);
+      },
+    );
+
+    if (!mxRecords || mxRecords.length === 0) {
+      throw new Error("no MX records found for the domain");
+    }
+
+    const mailnjoyChecker = await io.runTask(
+      `verify ${email} with Mailnjoy`,
+      async () => {
+        const res = await fetch(
+          "https://api.mailnjoy.com/v1/unitary/?type=simple",
+          {
+            method: "POST",
+            headers: {
+              "mailnjoy-id":
+                "Pa2wkqtKG9otca2xshJion40qiKE5u7gqFPl2Wsbhuz8A2QB3TP6ozT1bKof2vSApQKaNtzBU4RZweMp",
+              "mailnjoy-secret":
+                "LyMUqHdwQ9B9j39RWtWCyVGPFNSBb6a63mqBQUgKSjsl1EI8P8ZJLX24bK3xvsAhmrsHhHWrQ7KoMUmd",
+              "Content-Type": "text/plain",
+            },
+            body: email,
+          },
+        );
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}, ${await res.text()}`);
+        }
+
+        return await res.json();
+      },
+    );
+
+    if (mailnjoyChecker.unitaryCheck.status !== "VALID") {
+      throw new Error("email verification failed via Mailnjoy");
+    }
+
     if (!subscription) {
-      return await io.logger.debug("subscription not found");
+      throw new Error("subscription not found");
     }
 
     if (subscription.emailBounced) {
-      return await io.logger.debug("onboarding email bounced");
+      throw new Error("onboarding email bounced");
     }
+
     if (subscription.canceled || subscription.suspended) {
-      return await io.logger.debug("subscription canceled or suspended");
+      throw new Error("subscription canceled or suspended");
     }
+
     if (subscription.teamId) {
-      return await io.logger.debug("subscription already activated");
+      throw new Error("subscription already activated");
     }
 
     if (emailsSentCount >= 3) {
-      return await report(
-        `🚨 ${email} didn't accept invite after 3 attempts \n ${jobLink}`,
-      );
+      throw new Error("didn't accept invite after 3 attempts");
     }
 
     if (emailsSentCount > 0) {
@@ -90,6 +159,7 @@ export const sendOnboardingEmail = client.defineJob({
           jobLink,
           email,
         });
+
         return message;
       });
     }

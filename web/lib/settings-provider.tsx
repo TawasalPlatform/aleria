@@ -1,7 +1,7 @@
 "use client";
 
 import { getUserSettings, initUserSettings } from "@/app/users/actions";
-import { Plan, UserSettings } from "@aleria/db";
+import { Subscription, UserSettings } from "@aleria/db";
 import { limits } from "@aleria/db/limits";
 import { useSocketOn } from "@aleria/web/lib/socket/client";
 import {
@@ -15,6 +15,7 @@ import {
 interface SettingsContextType {
   settings?: Partial<UserSettings> | null;
   plan?: string | null;
+  subscription?: Subscription | null;
   storageLimit?: number;
   messagesRemained: number | null;
   setRemainedMessages: (count: number) => void;
@@ -28,11 +29,11 @@ export const UserSettingsContext = createContext<SettingsContextType>({
 export const UserSettingsProvider = ({
   children,
   savedSettings,
-  plan,
+  subscription,
 }: {
   children: ReactNode;
   savedSettings?: UserSettings | null;
-  plan?: Plan | null;
+  subscription?: Subscription | null;
 }) => {
   const [settings, setSettings] = useState<UserSettings | undefined | null>(
     savedSettings,
@@ -41,14 +42,14 @@ export const UserSettingsProvider = ({
   const [messagesRemained, setRemainedMessages] = useState<number | null>(null);
 
   useEffect(() => {
-    if (settings && plan) {
-      const storageLimit = limits[plan].storage;
-      const messagesLimit = limits[plan].messages;
+    if (settings && subscription?.planId) {
+      const storageLimit = limits[subscription.planId].storage;
+      const messagesLimit = limits[subscription.planId].messages;
 
       setStorageLimit(storageLimit);
       setRemainedMessages(messagesLimit - Number(settings.messagesUsed));
     }
-  }, [settings, plan]);
+  }, [settings, subscription?.planId]);
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -57,15 +58,23 @@ export const UserSettingsProvider = ({
         setSettings(settings as any);
       } else {
         const initializedSettings = await initUserSettings();
-        setSettings(initializedSettings);
+        setSettings(initializedSettings as UserSettings);
       }
     };
-    if (plan) {
+    if (subscription?.planId) {
       loadSettings();
     }
   }, []);
 
   useSocketOn("dataroom_uploaded", async () => {
+    setSettings((await getUserSettings()) as UserSettings);
+  });
+
+  useSocketOn("limit_exceeded", async () => {
+    setSettings((await getUserSettings()) as UserSettings);
+  });
+
+  useSocketOn("limit_reset", async () => {
     setSettings((await getUserSettings()) as UserSettings);
   });
 
@@ -81,7 +90,8 @@ export const UserSettingsProvider = ({
     <UserSettingsContext.Provider
       value={{
         settings,
-        plan,
+        plan: subscription?.planId,
+        subscription,
         storageLimit,
         messagesRemained,
         setRemainedMessages,

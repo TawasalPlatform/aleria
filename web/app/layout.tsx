@@ -4,7 +4,7 @@ import Providers from "@/app/providers";
 import { auth } from "@/auth";
 import { getTranslation } from "@/i18n";
 import { getTawasal } from "@/twl/tawasal-cookie";
-import { getUserPlan, getUserSettings } from "@aleria/db";
+import { getUserSettings, getUserSubscription } from "@aleria/db";
 import "@xyflow/react/dist/style.css";
 import { ModuleRegistry, provideGlobalGridOptions } from "ag-grid-community";
 import { AllEnterpriseModule, LicenseManager } from "ag-grid-enterprise";
@@ -42,7 +42,7 @@ export default async function RootLayout({
   const session = await auth();
 
   const settings = await getUserSettings(session.user?.id);
-  const plan = await getUserPlan(session.user?.id);
+  const subscription = await getUserSubscription(session.user?.id);
   const translations = await getTranslation(settings?.lang ?? "en");
 
   const { userId } = await getTawasal();
@@ -78,7 +78,7 @@ export default async function RootLayout({
           auth={session}
           settings={settings}
           translations={translations}
-          plan={plan}
+          subscription={subscription}
         >
           {children}
         </Providers>

@@ -20,7 +20,7 @@ export default async function CsvPage({ params }: { params: { id: string } }) {
   const sub = await getUserPlan(user.id);
 
   if (sub === "lite") {
-    return <LiteTablesBanner />;
+    return <LiteTablesBanner user={user} />;
   }
 
   const doc = await getDocById(params.id);

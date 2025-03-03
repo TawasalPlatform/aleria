@@ -12,6 +12,7 @@ import { onMessageEdited } from "./messages/edit";
 import { onForwardMessages } from "./messages/forward";
 import { onMessageReload } from "./messages/reload";
 import { onMessageRemoved } from "./messages/remove";
+import { onUpgradeRequested } from "./subscriptions/upgrade_requested";
 import { onExecute } from "./workflows/execute";
 import { onPlan } from "./workflows/plan";
 
@@ -45,6 +46,7 @@ function onConnection(socket: SocketClient) {
   socket.on("message_insert", onMessageInsert(user, ulogger, socket));
   socket.on("message_send", onMessageSend(user, ulogger, socket));
   socket.on("stop_stream", onAbort(user, ulogger, socket));
+  socket.on("upgrade_requested", onUpgradeRequested(user, ulogger, socket));
 
   socket.on("workflow_plan", onPlan(user, ulogger));
   socket.on("workflow_execute", onExecute(user, ulogger, socket));

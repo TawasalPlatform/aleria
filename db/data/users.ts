@@ -61,10 +61,12 @@ export async function initUserSettings(id?: string) {
 
 export async function updateMessagesLimit(id?: string) {
   if (id) {
-    await db
+    const [updatedSettings] = await db
       .update(userSettings)
       .set({ messagesUsed: sql`${userSettings.messagesUsed} + 1` })
-      .where(eq(userSettings.userId, id));
+      .where(eq(userSettings.userId, id))
+      .returning();
+    return updatedSettings;
   }
 }
 
@@ -86,6 +88,19 @@ export async function getUserPlan(id?: string): Promise<Plan | null> {
   }
 
   return null;
+}
+
+export async function getUserSubscription(id?: string) {
+  if (id) {
+    const [subscription] = (
+      await db
+        .select({ subscription: subscriptions })
+        .from(usersToTeams)
+        .leftJoin(subscriptions, eq(subscriptions.teamId, usersToTeams.teamId))
+        .where(eq(usersToTeams.userId, id))
+    ).map(({ subscription }) => subscription);
+    return subscription;
+  }
 }
 
 export async function getLiteUsers() {

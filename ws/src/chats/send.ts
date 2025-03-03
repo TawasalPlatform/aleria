@@ -10,6 +10,7 @@ import {
   type Model,
   type ServerToClientEvents,
 } from "@aleria/db";
+import { limits } from "@aleria/db/limits";
 import { createChatName } from "@aleria/jobs/src/create-chat-name";
 import { get as getChat } from "@aleria/ws/src/chat/parser";
 import { checkUserAccess } from "@aleria/ws/src/chats/access";
@@ -92,8 +93,21 @@ export async function sendMessage(request: Request) {
     }
   };
 
-  // update used messages in user's settings
-  if (plan) await updateMessagesLimit(user.id);
+  if (plan === "lite" || plan === "pro") {
+    const settings = await updateMessagesLimit(user.id);
+
+    if (settings?.messagesUsed === limits[plan].messages) {
+      await fetch(`${process.env.NEXT_PUBLIC_JOBS_API_URL}/reset-limits`, {
+        method: "POST",
+        body: JSON.stringify({
+          userId: user.id,
+        }),
+        headers: {
+          Accept: "application/json",
+        },
+      });
+    }
+  }
 
   const [message] = await upsertMessage({
     id: incomingMessageId,

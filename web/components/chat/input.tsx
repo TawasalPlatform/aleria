@@ -1,5 +1,6 @@
 "use client";
 
+import { MessagesLimitBanner } from "@/components/banners/messages-limit";
 import { Attach } from "@/components/chat/attach";
 import { AutoTextarea } from "@/components/chat/auto-textarea";
 import { useScroll } from "@/components/chat/use-scroll";
@@ -8,7 +9,7 @@ import { useTranslations } from "@/i18n/provider";
 import { useModel } from "@/lib/model-context";
 import { useSettings } from "@/lib/settings-provider";
 import { useSocket } from "@/lib/socket/client";
-import { Attachment, Chat } from "@aleria/db";
+import { Attachment, Chat, User } from "@aleria/db";
 import { ChevronDown, ChevronRight, ChevronUp, Pause, X } from "lucide-react";
 import Image from "next/image";
 import { FormEvent, useRef, useState } from "react";
@@ -18,11 +19,13 @@ export function Input({
   isStreaming,
   stop,
   chat,
+  user,
 }: {
   chatId?: string;
   isStreaming: boolean;
   stop: () => void;
   chat?: Chat;
+  user?: User;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -30,7 +33,8 @@ export function Input({
   const { model } = useModel();
 
   const { socket } = useSocket();
-  const { messagesRemained, setRemainedMessages } = useSettings();
+  const { messagesRemained, setRemainedMessages, settings, plan } =
+    useSettings();
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const t = useTranslations();
 
@@ -107,83 +111,90 @@ export function Input({
         </Button>
       )}
 
-      <div className="bg-background w-full px-2 pb-6 pt-2 md:bg-transparent md:pb-4">
-        <div className="focus-within:border-primary bg-background z-50 mx-auto mt-auto flex w-full max-w-prose flex-col items-center rounded-3xl border px-1">
-          {attachments.length > 0 && (
-            <div className="flex w-full items-center gap-2 px-2 pt-2">
-              {attachments.map(({ name, preview }, index) => (
-                <div className="group relative rounded-3xl" key={name}>
-                  <Button
-                    className="invisible absolute right-0 h-8 w-8 rounded-full hover:bg-transparent hover:text-red-500 group-hover:visible"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => {
-                      const newAttachments = attachments.filter(
-                        (_, i) => i !== index,
-                      );
-                      setAttachments(newAttachments);
-                    }}
-                  >
-                    <X size={18} className="text-red-500" />
-                  </Button>
-                  <Image
-                    className="max-h-40 rounded-xl object-contain"
-                    src={preview}
-                    alt={name}
-                    width={100}
-                    height={100}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-          <div className="flex w-full items-end pr-0.5">
-            {!process.env.NEXT_PUBLIC_FEATURE_NO_VL ? (
-              <Attach
-                update={setAttachments}
-                disabled={isDisabled}
-                chatId={chatId}
-              />
-            ) : (
-              <div className="w-5" />
-            )}
+      <div className="bg-background flex w-full flex-col gap-3 px-2 pb-6 pt-2 md:bg-transparent md:pb-4">
+        {isDisabled && settings?.limitRenewalAt && (
+          <MessagesLimitBanner
+            limitRenewalAt={settings?.limitRenewalAt}
+            plan={plan}
+            user={user}
+          />
+        )}
 
-            <AutoTextarea
-              ref={textareaRef}
-              placeholder={placeholder}
-              className="placeholder:text-muted-foreground/60 w-full rounded-none border-none bg-transparent px-0"
-              rows={1}
-              autoFocus
-              name="content"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              disabled={isDisabled}
-            />
-            {isStreaming ? (
-              <Button
-                size="icon"
-                type="button"
-                variant="secondary"
-                onClick={(e) => {
-                  e.preventDefault();
-                  stop();
-                }}
-                className="text-muted-foreground/60 hover:text-primary mb-1 shrink-0 rounded-full bg-transparent hover:bg-inherit"
-              >
-                <Pause size={20} />
-              </Button>
-            ) : (
-              <Button
-                type="submit"
-                size="icon"
-                className="text-primary-foreground mb-1.5 h-9 w-9 shrink-0 rounded-full ltr:pl-0.5 rtl:pr-0.5"
-                disabled={isDisabled}
-              >
-                <ChevronRight size={24} />
-              </Button>
+        {!isDisabled && (
+          <div className="focus-within:border-primary bg-background z-50 mx-auto mt-auto flex w-full max-w-prose flex-col items-center rounded-3xl border px-1">
+            {attachments.length > 0 && (
+              <div className="flex w-full items-center gap-2 px-2 pt-2">
+                {attachments.map(({ name, preview }, index) => (
+                  <div className="group relative rounded-3xl" key={name}>
+                    <Button
+                      className="invisible absolute right-0 h-8 w-8 rounded-full hover:bg-transparent hover:text-red-500 group-hover:visible"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => {
+                        const newAttachments = attachments.filter(
+                          (_, i) => i !== index,
+                        );
+                        setAttachments(newAttachments);
+                      }}
+                    >
+                      <X size={18} className="text-red-500" />
+                    </Button>
+                    <Image
+                      className="max-h-40 rounded-xl object-contain"
+                      src={preview}
+                      alt={name}
+                      width={100}
+                      height={100}
+                    />
+                  </div>
+                ))}
+              </div>
             )}
+            <div className="flex w-full items-end pr-0.5">
+              {!process.env.NEXT_PUBLIC_FEATURE_NO_VL ? (
+                <Attach
+                  update={setAttachments}
+                  chatId={chatId}
+                  disabled={isDisabled}
+                />
+              ) : (
+                <div className="w-5" />
+              )}
+              <AutoTextarea
+                ref={textareaRef}
+                placeholder={placeholder}
+                className="placeholder:text-muted-foreground/60 w-full rounded-none border-none bg-transparent px-0"
+                rows={1}
+                autoFocus
+                name="content"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+              />
+              {isStreaming ? (
+                <Button
+                  size="icon"
+                  type="button"
+                  variant="secondary"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    stop();
+                  }}
+                  className="text-muted-foreground/60 hover:text-primary mb-1 shrink-0 rounded-full bg-transparent hover:bg-inherit"
+                >
+                  <Pause size={20} />
+                </Button>
+              ) : (
+                <Button
+                  type="submit"
+                  size="icon"
+                  className="text-primary-foreground mb-1.5 h-9 w-9 shrink-0 rounded-full ltr:pl-0.5 rtl:pr-0.5"
+                >
+                  <ChevronRight size={24} />
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </form>
   );

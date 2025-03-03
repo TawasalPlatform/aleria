@@ -5,7 +5,8 @@ import email from "@aleria/jobs/src/routes/email";
 import images from "@aleria/jobs/src/routes/images";
 import load_url from "@aleria/jobs/src/routes/load-url";
 import onboarding from "@aleria/jobs/src/routes/onboarding";
-import { summarize } from "@aleria/jobs/src/routes/summarize";
+import reset_limits from "@aleria/jobs/src/routes/reset-limits";
+import summarize from "@aleria/jobs/src/routes/summarize";
 import transcript from "@aleria/jobs/src/routes/transcript";
 import transform_csv from "@aleria/jobs/src/routes/transform-csv";
 import update_email_status from "@aleria/jobs/src/routes/update-email-status";
@@ -57,6 +58,7 @@ app.route("/email", email);
 app.route("/transform-csv", transform_csv);
 app.route("/onboarding", onboarding);
 app.route("/update-email-status", update_email_status);
+app.route("/reset-limits", reset_limits);
 
 serve(
   {

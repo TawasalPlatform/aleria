@@ -33,6 +33,8 @@ export const subscriptions = pgTable("subscriptions", {
   canceled: boolean("canceled").default(false),
   cancelReason: text("cancel_reason").$type<"cease" | "cancel">(),
   source: text("source").$type<"e&" | "own">(),
+  upgradeRequested: boolean("upgrade_requested").default(false),
+
   emailsSentCount: integer("emails_sent_counter").default(0),
   emailBounced: boolean("email_bounced").default(false),
 

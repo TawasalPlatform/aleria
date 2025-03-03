@@ -209,6 +209,9 @@ export interface ServerToClientEvents {
     model: Model;
   }) => Promise<void>;
 
+  limit_reset: (payload: { userId: string }) => void;
+  limit_exceeded: (payload: { userId: string }) => void;
+
   chat_name_updated: (payload: {
     userId: string;
     chatId: string;
@@ -446,6 +449,12 @@ export interface ClientToServerEvents {
     model: Model;
     chatKind?: ChatKind | null;
   }) => Promise<void>;
+
+  upgrade_requested: (payload: {
+    owner?: string;
+    plan: string;
+    feature: string;
+  }) => void;
 
   chat_cleared: (payload: {
     chatId?: string | null;

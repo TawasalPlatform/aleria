@@ -1,60 +1,66 @@
-import { db, getLiteUsers, getProUsers, userSettings } from "@aleria/db";
+import { db, getUserById, getUserPlan, report, userSettings } from "@aleria/db";
+import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
-import { cronTrigger } from "@trigger.dev/sdk";
+import { invokeTrigger } from "@trigger.dev/sdk";
 import { eq } from "drizzle-orm";
+import { z } from "zod";
 
-export const resetLiteLimits = client.defineJob({
-  id: "reset-lite-limits",
-  name: "reset lite users messages limit every 3 hours",
-  version: "0.1.0",
-  trigger: cronTrigger({
-    cron: "0 */3 * * *",
+export const resetMessagesLimit = client.defineJob({
+  id: "reset-messages-limit",
+  name: "reset messages limit of user",
+  version: "0.0.1",
+  trigger: invokeTrigger({
+    schema: z.object({
+      userId: z.string(),
+    }),
   }),
-  run: async (payload, io) => {
-    const userIds = await getLiteUsers();
-    await io.logger.debug("resetting limits for users: ", { userIds });
+  onFailure: async (run) => {
+    const { userId } = run.invocation.payload;
+    const error = run.error.message;
 
-    await io.runTask(`scheduled reset of limits for messages`, async () => {
-      const updated = await Promise.all(
-        userIds.map(async ({ id }) => {
-          if (id) {
-            return await db
-              .update(userSettings)
-              .set({ messagesUsed: 0 })
-              .where(eq(userSettings.userId, id))
-              .returning();
-          }
-        }),
-      );
-      return updated as any;
-    });
+    const subscription = await getUserPlan(userId);
+    const user = await getUserById(userId);
+
+    await report(
+      `error resetting limits for user \`${user?.email}\` with plan ${subscription} \n ${error} `,
+    );
   },
-});
-
-export const resetProLimits = client.defineJob({
-  id: "reset-pro-limits",
-  name: "reset pro users messages limit every hour",
-  version: "0.1.0",
-  trigger: cronTrigger({
-    cron: "0 */1 * * *",
-  }),
   run: async (payload, io) => {
-    const userIds = await getProUsers();
-    await io.logger.debug("resetting limits for users: ", { userIds });
+    const { userId } = payload;
+    const subscription = await getUserPlan(userId);
+    const delay = subscription === "lite" ? 3 * 60 * 60 : 60 * 60;
+    const limitRenewalAt = new Date(Date.now() + delay * 1000).toISOString();
 
-    await io.runTask(`scheduled reset of limits for messages`, async () => {
-      const updated = await Promise.all(
-        userIds.map(async ({ id }) => {
-          if (id) {
-            return await db
-              .update(userSettings)
-              .set({ messagesUsed: 0 })
-              .where(eq(userSettings.userId, id))
-              .returning();
-          }
-        }),
-      );
-      return updated as any;
+    await db
+      .update(userSettings)
+      .set({ limitRenewalAt })
+      .where(eq(userSettings.userId, userId))
+      .returning();
+
+    await io.runTask("send event of limit exceeded", async () => {
+      return await sendEvent({
+        event: "limit_exceeded",
+        payload: { userId },
+        userId,
+      });
+    });
+
+    await io.wait("wait for reset", delay);
+
+    await io.runTask(`reset user's messages limit`, async () => {
+      return await db
+        .update(userSettings)
+        .set({ messagesUsed: 0, limitRenewalAt: null })
+        .where(eq(userSettings.userId, userId))
+        .returning();
+    });
+
+    await io.runTask("send event of limit reset", async () => {
+      return await sendEvent({
+        event: "limit_reset",
+        payload: { userId },
+        userId,
+      });
     });
   },
 });

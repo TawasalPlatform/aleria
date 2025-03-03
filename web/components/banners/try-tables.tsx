@@ -1,14 +1,31 @@
 "use client";
 
 import { useTranslations } from "@/i18n/provider";
+import { useSettings } from "@/lib/settings-provider";
+import { useSocket } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
+import { User } from "@aleria/db";
 import { Check } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "../ui/button";
 
-export function LiteTablesBanner() {
+export function LiteTablesBanner({ user }: { user: User }) {
   const t = useTranslations();
   const { theme, systemTheme } = useTheme();
+  const { subscription } = useSettings();
+  const { socket } = useSocket();
+
+  const isOwner = user?.email === subscription?.email;
+
+  function requestUpgrade() {
+    socket?.emit("upgrade_requested", {
+      owner: subscription?.email,
+      plan: "pro",
+      feature: "aleria tables",
+    });
+  }
+
+  const requested = !!subscription?.upgradeRequested;
 
   return (
     <main className="flex flex-1 flex-col items-center justify-around">
@@ -24,11 +41,12 @@ export function LiteTablesBanner() {
           <span className="text-primary">{t.aleriaTables}</span>{" "}
           {t.workflowsNotIncluded} <br /> {t.inCurrentPlan}
         </h1>
+
         <div className="flex flex-col gap-4">
-          <p className="text-primary text-4xl font-semibold">
+          <h2 className="text-primary text-4xl font-semibold">
             {t.aleriaTables}?
-          </p>
-          <ul className="flex flex-col gap-2">
+          </h2>
+          <ul className="mb-4 flex flex-col gap-2">
             <li className="flex items-center gap-3 align-middle">
               <Check size={20} className="text-primary" />
               {t.oneTouchParsing}
@@ -50,9 +68,23 @@ export function LiteTablesBanner() {
               {t.realtimeCollaboration}
             </li>
           </ul>
-          <Button className="mr-auto mt-4 h-9 rounded-3xl py-1">
-            {t.upgradeToPro}
-          </Button>
+          {isOwner ? (
+            <Button
+              className="mr-auto rounded-full"
+              onClick={requestUpgrade}
+              disabled={requested}
+            >
+              {requested ? t.upgradeRequested : t.requestUpgradeFromE}
+            </Button>
+          ) : (
+            <Button
+              className="mr-auto rounded-full"
+              disabled={requested}
+              onClick={requestUpgrade}
+            >
+              {requested ? t.upgradeRequested : t.requestUpgradeFromOwner}
+            </Button>
+          )}
         </div>
       </div>
     </main>

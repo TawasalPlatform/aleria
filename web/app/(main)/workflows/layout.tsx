@@ -8,7 +8,7 @@ export default async function WorkpacesLayout({ children }: PropsWithChildren) {
   const sub = await getUserPlan(user.id);
 
   if (sub === "lite") {
-    return <LiteWorkflowBanner />;
+    return <LiteWorkflowBanner user={user} />;
   }
 
   return children;

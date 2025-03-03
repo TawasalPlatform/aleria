@@ -162,6 +162,7 @@ export function Chat({
                 isStreaming={isStreaming}
                 chatId={chat?.id}
                 stop={stop}
+                user={me}
               />
             )
           )}

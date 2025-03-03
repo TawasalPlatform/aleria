@@ -123,7 +123,7 @@ export function useUserEvents(feed: boolean | undefined) {
     });
 
     useSocketOn("workflow_completed", async () => {
-      await revalidateFeed();
+      revalidateFeed();
     });
 
     useSocketOn(

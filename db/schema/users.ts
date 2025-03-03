@@ -2,7 +2,6 @@ import { relations, sql } from "drizzle-orm";
 import {
   boolean,
   integer,
-  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -11,7 +10,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
-import { ChatRoles, Menu, Model, TeamRoles, UserRoles } from "../types";
+import { ChatRoles, Model, TeamRoles, UserRoles } from "../types";
 
 import { calendars } from "./calendars";
 import { chats } from "./chats";
@@ -85,21 +84,19 @@ export const userRoles = pgTable("user_roles", {
 });
 
 export const userSettings = pgTable("user_settings", {
-  model: text("model").$type<Model>(),
-  menus: jsonb("menus")
-    .notNull()
-    .$type<[Menu, Menu, Menu, Menu, Menu, Menu]>()
-    .default(["workflows", "dataroom", "calendar", "notes", "books", "mail"]),
   userId: uuid("user_id")
     .primaryKey()
     .notNull()
     .references(() => users.id),
-
+  model: text("model").$type<Model>(),
   lang: varchar("lang").default("en"),
-  voiceActivated: boolean("voice_activated").default(false),
   voiceType: text("voice_type").default("female-01"),
   voiceLang: text("voice_lang").default("default"),
   messagesUsed: integer("messages_used").default(0),
+  limitRenewalAt: timestamp("limit_renewal_at", {
+    mode: "string",
+    withTimezone: true,
+  }),
   storageUsed: integer("storage_used").default(0),
 });
 
