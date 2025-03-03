@@ -296,7 +296,7 @@ export function OrbControls() {
   }
 
   return (
-    <View className="absolute bottom-20 left-0 right-0">
+    <View className="absolute bottom-20 left-0 right-0 z-10">
       <View className="flex-row items-center justify-center gap-4 bg-transparent">
         <Button
           onPress={toggleMic}
