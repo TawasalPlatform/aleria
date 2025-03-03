@@ -1,9 +1,12 @@
 import { Text } from "@/components/ui/text";
+import { api } from "@/lib/hono-client";
 import { cn } from "@/lib/utils";
 import { useSocketOn } from "@/socket/client";
 import { ExtendedMessage } from "@aleria/db";
+import Clipboard from "@react-native-clipboard/clipboard";
 import { useState } from "react";
 import { View } from "react-native";
+import ContextMenu from "react-native-context-menu-view";
 import Markdown from "react-native-markdown-display";
 import { Fluid } from "./fluid";
 import { rules } from "./markdown";
@@ -12,6 +15,14 @@ export function getContentWithoutFunctionCall(content: string) {
   const pattern = /<func[\s\S]*/;
 
   return content.replace(pattern, "");
+}
+
+export async function removeMessage(messageId: string) {
+  const res = await api().messages[":messageId"].$delete({
+    param: { messageId },
+  });
+
+  if (res.ok) return;
 }
 
 const chatRoles = ["user", "assistant", "reflection"];
@@ -73,16 +84,33 @@ export function Message({
             {user?.email.split("@")[0]}
           </Text>
         )}
-        <View
-          className={cn(
-            "bg-primary flex max-w-[90vw] flex-col place-self-end overflow-x-auto whitespace-pre-wrap rounded-3xl px-3 py-2",
-            isCollab && "bg-blue-400 text-blue-900",
-          )}
+        <ContextMenu
+          actions={[
+            { title: "copy text", systemIcon: "doc.on.doc" },
+            { title: "delete", systemIcon: "delete.left", destructive: true },
+          ]}
+          onPress={(e) => {
+            switch (e.nativeEvent.index) {
+              case 0:
+                Clipboard.setString(content);
+                break;
+              case 1:
+                removeMessage(message.id);
+                break;
+            }
+          }}
         >
-          <Text className="text-primary-foreground text-xl leading-8">
-            {message.content}
-          </Text>
-        </View>
+          <View
+            className={cn(
+              "bg-primary flex max-w-[90vw] flex-col place-self-end overflow-x-auto whitespace-pre-wrap rounded-3xl px-3 py-2",
+              isCollab && "bg-blue-400 text-blue-900",
+            )}
+          >
+            <Text className="text-primary-foreground text-xl leading-8">
+              {message.content}
+            </Text>
+          </View>
+        </ContextMenu>
       </View>
     );
   }

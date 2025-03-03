@@ -11,7 +11,6 @@ import {
   refreshDatabase,
   renameDoc,
 } from "@/components/dataroom/actions";
-import { AddLink } from "@/components/dataroom/add-link";
 import {
   Drag,
   DragndropContextProvider,
@@ -128,12 +127,11 @@ function DocList({
         </View>
       </View>
       <View className="w-full flex-1 pb-4">
-        <View className="bg-background top-0 z-10">
+        {/* <View className="bg-background top-0 z-10">
           <View className="mb-2 flex flex-col gap-2 px-3">
-            <AddLink folder={chatDoc} onIngestUrls={onIngestUrls} />
-            {/* {docList.length > 0 && <Search />} */}
+            {docList.length > 0 && <Search />}
           </View>
-        </View>
+        </View> */}
 
         {!!storageLimit &&
           !!settings?.storageUsed &&

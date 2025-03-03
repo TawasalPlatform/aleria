@@ -8,6 +8,7 @@ import {
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { getMessages, sendMessage } from "@aleria/ws/src/chats/send";
+import { io } from "@aleria/ws/src/index";
 import { zValidator } from "@hono/zod-validator";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -128,27 +129,15 @@ export const messages = new Hono()
     if (!messageId) {
       return c.json({ status: "error", error: "messageId not provided" }, 400);
     }
+
     const [message] = await db
       .update(schema)
       .set({ archived: true })
       .where(eq(schema.id, messageId))
       .returning();
 
-    sendEvent({
-      event: "message_removed",
-      payload: {
-        id: messageId,
-        chatId: message.chatId,
-      },
-      userId: c.var.user.id,
-    });
-
-    sendEvent({
-      event: "message_removed",
-      payload: {
-        id: messageId,
-        chatId: message.chatId,
-      },
+    io.to(`user-${c.var.user.id}`).emit("message_removed", {
+      id: messageId,
       chatId: message.chatId,
     });
 

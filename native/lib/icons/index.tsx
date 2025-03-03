@@ -10,6 +10,7 @@ import {
   ChevronRight,
   ChevronUp,
   CircleIcon,
+  Clipboard,
   Cloud,
   Copy,
   Database,
@@ -124,6 +125,7 @@ iconWithClassName(GanttChart);
 iconWithClassName(Zap);
 iconWithClassName(Volume2);
 iconWithClassName(VolumeOff);
+iconWithClassName(Clipboard);
 
 export const ChevronForward: Icon = (props: LucideProps) =>
   I18nManager.isRTL ? <ChevronLeft {...props} /> : <ChevronRight {...props} />;
@@ -143,6 +145,7 @@ export {
   ChevronRight,
   ChevronUp,
   CircleIcon,
+  Clipboard,
   Cloud,
   Copy,
   Database,
