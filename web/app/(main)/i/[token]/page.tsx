@@ -48,6 +48,7 @@ async function handleChatJoin(
     })
     .onConflictDoNothing();
 
+  //fixme - onConflictDoNothing but still send event again even if joined
   await sendEvent(
     {
       event: "user_joined",

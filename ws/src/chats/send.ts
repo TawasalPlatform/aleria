@@ -33,13 +33,13 @@ type Request = {
   additionalSysPrompt?: string;
   chatKind?: ChatKind | null;
   user: User;
-  socket?: SocketClient; // deprecated
+  /** @deprecated */
+  socket?: SocketClient;
   attachments?: string[];
   retries?: number;
 };
 
 export const fetchControllers = new Map<string, AbortController>();
-
 export const onMessageSend =
   (user: User, ulogger: Logger, socket: SocketClient) =>
   async (payload: any) => {

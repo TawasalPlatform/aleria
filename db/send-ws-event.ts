@@ -4,6 +4,7 @@ import { SocketEvents } from "@aleria/db";
 // so i moved here send-event so dont need to install pdf shit from jobs
 // in every service
 // @deprecated drop this shit
+/** @deprecated */
 export const sendEvent = async <Event extends keyof SocketEvents>(
   body: {
     event: Event;
