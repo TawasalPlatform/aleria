@@ -56,6 +56,23 @@ export const sendOnboardingEmail = client.defineJob({
     const inviteLink = `${process.env.PUBLIC_URL}/onboarding/welcome/${subscription?.id}`;
     const jobLink = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
 
+    if (emailsSentCount === 0 && !isResent) {
+      await io.runTask("send monitoring report", async () => {
+        const message =
+          source === "own"
+            ? `✅ ${me} created subscription ${subscription?.planId} and ${subscription?.quantity} members for ${email}`
+            : `✅ new e& ${subscription?.planId} subscription added for ${email} with ${subscription?.quantity} members`;
+
+        await sendReport({
+          message,
+          jobLink,
+          email,
+        });
+
+        return message;
+      });
+    }
+
     const mxRecords = await io.runTask(
       `get mx records for ${email}`,
       async () => {
@@ -134,23 +151,6 @@ export const sendOnboardingEmail = client.defineJob({
 
     if (res?.error) {
       throw res?.error;
-    }
-
-    if (emailsSentCount === 0 && !isResent) {
-      await io.runTask("send monitoring report", async () => {
-        const message =
-          source === "own"
-            ? `✅ approved ${email} with subscription ${subscription?.planId} and ${subscription?.quantity} members by ${me}`
-            : `✅ new e& ${subscription?.planId} subscription added for ${email} with ${subscription?.quantity} members`;
-
-        await sendReport({
-          message,
-          jobLink,
-          email,
-        });
-
-        return message;
-      });
     }
 
     await updateSentEmailsCount(subscription?.id, emailsSentCount + 1);
