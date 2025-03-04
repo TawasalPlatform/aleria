@@ -2,6 +2,7 @@
 
 import { deleteFromTeam } from "@/app/(main)/teams/actions";
 import { Alert } from "@/components/chat/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useTranslations } from "@/i18n/provider";
@@ -50,9 +51,7 @@ export const TeamCard = ({
 
                 {member.id !== userId && isOwner && (
                   <div className="flex items-center gap-1">
-                    {!member.active && (
-                      <p className="text-orange-500">invited</p>
-                    )}
+                    {!member.active && <Badge variant="outline">invited</Badge>}
 
                     <Alert
                       btn={
