@@ -25,5 +25,5 @@ export async function subscribeTeam(teamId: string, subscriptionId: string) {
     user.email,
   );
 
-  redirect(`/teams/${teamId}`);
+  redirect(`/teams/${teamId}?skippable=true`);
 }

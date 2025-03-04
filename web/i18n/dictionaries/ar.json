@@ -228,5 +228,6 @@
   "seatsAvailable": "المقاعد المتاحة",
   "users": "المستخدمون",
   "seats": "المقاعد",
-  "loadingSelectedFile": "تحميل الملف المحدد"
+  "loadingSelectedFile": "تحميل الملف المحدد",
+  "inviteLater": "دعوة دعوة لاحقا"
 }

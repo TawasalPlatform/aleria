@@ -8,6 +8,8 @@ import { copyToClipboard } from "@/lib/utils";
 import isValidEmail from "is-valid-email";
 import { uniq } from "lodash";
 import { CheckIcon, ChevronRight, UserPlus2 } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { completeOnboarding } from "./actions";
 
@@ -21,6 +23,8 @@ export function TeamForm({
   const [emails, setEmails] = useState<string[]>([]);
   const t = useTranslations();
   const [copied, setCopied] = useState<boolean>(false);
+  const params = useSearchParams();
+  const skippable = params.get("skippable") === "true";
 
   const handleCopyClick = () => {
     const port = window.location.port ? `:${window.location.port}` : "";
@@ -89,6 +93,19 @@ export function TeamForm({
                 {t.inviteToTeam} {emails.length} {t.members}
                 <ChevronRight size={20} />
               </SubmitButton>
+            )}
+
+            {skippable && emails.length === 0 && (
+              <Button
+                asChild
+                variant="ghost"
+                className="flex items-center gap-1 self-center rounded-full"
+              >
+                <Link href="/feed">
+                  {t.inviteLater}
+                  <ChevronRight size={20} />
+                </Link>
+              </Button>
             )}
           </div>
         </div>

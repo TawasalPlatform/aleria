@@ -228,5 +228,6 @@
   "seatsAvailable": "seats available",
   "users": "users",
   "seats": "seats",
-  "loadingSelectedFile": "loading selected file"
+  "loadingSelectedFile": "loading selected file",
+  "inviteLater": "invite later"
 }

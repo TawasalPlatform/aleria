@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";
 import { Text } from "@/components/ui/text";
 import { useTranslations } from "@/lib/i18n/provider";
-import { Pen, Plus, Star, StarOff, X } from "@/lib/icons";
+import { Pen, Plus, Star, StarOff, User, X } from "@/lib/icons";
 import { Chat } from "@aleria/db";
 import { Link, router } from "expo-router";
 import { groupBy } from "lodash";
@@ -57,9 +57,18 @@ function ChatList({
           ]}
         />
 
-        <Button variant="ghost" size="icon" onPress={onCreateChat}>
-          <Plus className="text-foreground" size={24} />
-        </Button>
+        <View className="flex-row">
+          <Button variant="ghost" size="icon" onPress={onCreateChat}>
+            <Plus className="text-foreground" size={24} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onPress={() => router.navigate("/settings")}
+          >
+            <User className="text-foreground" size={24} />
+          </Button>
+        </View>
       </View>
       <FlatList
         className="flex-1"
