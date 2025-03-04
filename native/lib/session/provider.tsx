@@ -5,7 +5,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import { getSession, Session } from ".";
+import { getSession, Session, setSession as storeSession } from ".";
 import { getMe } from "./actions";
 
 const SessionContext = createContext<Session | null>(null);
@@ -21,7 +21,9 @@ export const SessionProvider = (props: { children: ReactNode }) => {
       getMe()
         .then((user) => {
           console.log("updated user details", user);
-          setSession({ ...session, user });
+          const newSession = { ...session, user, roles: user.roles };
+          setSession(newSession);
+          storeSession(newSession);
         })
         .catch((e) => {
           console.log("cannot refresh user");

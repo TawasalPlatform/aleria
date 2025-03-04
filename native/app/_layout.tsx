@@ -2,6 +2,7 @@
 import "@/app/globals.css";
 import SpeechToTextProvider from "@/components/voice";
 import { NAV_THEME } from "@/constants/Colors";
+import { SessionProvider } from "@/lib/session/provider";
 import { UserSettingsProvider } from "@/lib/settings-provider";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { DefaultTheme, Theme, ThemeProvider } from "@react-navigation/native";
@@ -60,9 +61,11 @@ export default function Root() {
           <UserSettingsProvider>
             <SafeAreaView className={"bg-background flex-1"} edges={["top"]}>
               <GestureHandlerRootView>
-                <StatusBar style={isDarkColorScheme ? "light" : "dark"} />
-                <Slot />
-                <PortalHost />
+                <SessionProvider>
+                  <StatusBar style={isDarkColorScheme ? "light" : "dark"} />
+                  <Slot />
+                  <PortalHost />
+                </SessionProvider>
               </GestureHandlerRootView>
             </SafeAreaView>
           </UserSettingsProvider>

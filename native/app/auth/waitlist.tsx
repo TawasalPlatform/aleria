@@ -1,15 +1,18 @@
 import { SubmitButton } from "@/components/submit-button";
 import { Text } from "@/components/ui/text";
-import { getSession } from "@/lib/session";
 import { signOut } from "@/lib/session/actions";
+import { useSession } from "@/lib/session/provider";
 import { Redirect, router } from "expo-router";
 import { View } from "react-native";
 
 export default function Waitlist() {
-  const user = getSession()?.user;
+  const session = useSession();
 
-  if (!user) {
+  if (!session?.user) {
     return <Redirect href={"/auth/sign-in"} />;
+  }
+  if (session.roles.length > 0) {
+    return <Redirect href={"/"} />;
   }
 
   return (
@@ -18,7 +21,7 @@ export default function Waitlist() {
         <Text className="mb-2 text-center text-2xl font-semibold tracking-tight">
           we added{" "}
           <Text className="text-primary text-2xl font-semibold">
-            {user?.email}
+            {session.user?.email}
           </Text>{" "}
           to waitlist
         </Text>

@@ -1,4 +1,4 @@
-import { User, UserWithRoles } from "@aleria/db";
+import { UserWithRoles } from "@aleria/db";
 import { auth } from "@aleria/ws/src/routes/auth";
 import { validateSessionToken } from "@aleria/ws/src/routes/auth/session";
 import { calendar } from "@aleria/ws/src/routes/calendar";
@@ -18,7 +18,7 @@ import { logger } from "hono/logger";
 
 declare module "hono" {
   interface ContextVariableMap {
-    user: User;
+    user: UserWithRoles;
     bindings: HttpBindings;
   }
 }
