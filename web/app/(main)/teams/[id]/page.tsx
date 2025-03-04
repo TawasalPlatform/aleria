@@ -30,8 +30,8 @@ export default async function SubscriptionSuccess({
   });
 
   return (
-    <div className="relative flex h-[calc(100vh-3rem)] w-full max-w-none grid-cols-[1fr,2fr] flex-col sm:grid sm:gap-10">
-      <div className="bg-muted/30 relative hidden h-full flex-col pl-10 sm:flex">
+    <div className="relative flex h-[calc(100vh-3rem)] w-full max-w-none grid-cols-[1fr,2fr] flex-col md:grid md:gap-10">
+      <div className="bg-muted/30 relative flex-col pb-10 md:flex md:h-full md:pl-10">
         <div className="absolute inset-0" />
         <div className="container relative z-20 pt-6">
           <TeamCard team={team} subscription={subscription} userId={user.id} />

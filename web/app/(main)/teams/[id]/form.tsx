@@ -33,7 +33,7 @@ export function TeamForm({
   const seatsAvailable = subscription?.quantity - users.length;
 
   return (
-    <section className="flex flex-col pt-6">
+    <section className="container flex flex-col pt-6 md:px-5">
       <header className="mb-2 flex gap-2">
         <h1 className="mb-1 text-2xl font-semibold">
           {emails.length > seatsAvailable
