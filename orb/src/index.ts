@@ -23,7 +23,6 @@ import { EventEmitter } from "stream";
 console.log({
   STT_URL: process.env.STT_URL,
   TTS_URL: process.env.TTS_URL,
-  MULTILANG_TTS_URL: process.env.MULTILANG_TTS_URL,
   COMPLETION_URL: process.env.COMPLETION_URL,
 });
 
@@ -60,7 +59,6 @@ app.post("/connect", async (c) => {
     const chunkHandler = getChunkHandler(vad);
 
     const ttsWS = connect(process.env.TTS_URL!, "TTS");
-    // const multilangWS = connect(process.env.MULTILANG_TTS_URL!, "MULTILANG");
     const completionWS = connect(
       process.env.COMPLETION_URL!,
       "COMPLETION",
