@@ -1,5 +1,6 @@
 import "ag-grid-enterprise";
 
+import { AppleMetaTag } from "@/app/meta";
 import Providers from "@/app/providers";
 import { auth } from "@/auth";
 import { getTranslation } from "@/i18n";
@@ -73,10 +74,7 @@ export default async function RootLayout({
         <meta property="og:site_name" content="aleria" />
         <meta property="og:url" content="https://aleria.com" />
 
-        <meta
-          name="apple-itunes-app"
-          content="app-id=6738992687, app-argument=aleria://feed"
-        ></meta>
+        <AppleMetaTag />
       </head>
       <body className={`${cinzel.variable}`}>
         <Providers
