@@ -1,8 +1,8 @@
 import * as SecureStore from "expo-secure-store";
 
-import { User } from "@aleria/db";
+import { User, UserRoles } from "@aleria/db";
 
-export type Session = { token: string; user: User; roles: string[] };
+export type Session = { token: string; user: User; roles: UserRoles[] };
 
 export const setSession = async (session: Session | null) => {
   if (session) {

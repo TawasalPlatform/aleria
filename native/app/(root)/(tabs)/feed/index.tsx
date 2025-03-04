@@ -1,16 +1,18 @@
 import { Chat } from "@/components/chat";
 import { get } from "@/components/chat/actions";
 import { Orb } from "@/components/chat/orb";
+import { getSession } from "@/lib/session";
 import { Message } from "@aleria/db";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 
 function FeedHeader() {
+  const session = getSession();
   return (
     <View className="absolute left-0 right-0 top-2 z-10">
       <View className="flex-row justify-center">
-        <Orb />
+        {session?.roles.includes("orb") && <Orb />}
       </View>
     </View>
   );

@@ -213,7 +213,7 @@ export const Chat = ({
         </View>
       </ScrollView>
 
-      <OrbControls />
+      {session?.roles.includes("orb") && <OrbControls />}
 
       <ChatInput
         scrollViewRef={scrollViewRef}
