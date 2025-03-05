@@ -99,10 +99,12 @@ export const ocrPdfPage = client.defineJob({
       }
     } catch (err) {
       await io.logger.debug(
-        `error using ocr for page ${pageNumber} of ${fileName}`,
+        `error using ocr for page ${pageNumber} of ${fileName}: ${JSON.stringify(err)}`,
       );
 
-      await report(`❓ error using ocr on \`${fileName}\`:\n${err}`);
+      await report(
+        `❓ error using ocr on \`${fileName}\`:\n${JSON.stringify(err)}`,
+      );
 
       return "";
     }
