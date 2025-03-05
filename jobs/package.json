@@ -27,7 +27,7 @@
     "npm-run-all2": "^6.1.2",
     "papaparse": "^5.5.2",
     "pdf-parse": "^1.1.1",
-    "pdf-to-img": "^4.4.0",
+    "pdf-to-img": "4.4.0",
     "pg": "8.10.0",
     "tsx": "^4.7.2",
     "word-extractor": "^1.0.4",

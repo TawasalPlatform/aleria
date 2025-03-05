@@ -24,7 +24,7 @@
     "drizzle-orm": "^0.34.1",
     "googleapis": "^144.0.0",
     "partial-json": "^0.1.7",
-    "pdfjs-dist": "^4.8.69",
+    "pdfjs-dist": "4.2.67",
     "postgres": "^3.4.5",
     "react-pdf": "^9.1.0",
     "tsx": "^4.7.2",
