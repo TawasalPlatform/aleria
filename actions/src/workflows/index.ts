@@ -32,6 +32,7 @@ function getSources(docs: StrippedDoc[]) {
   const hierarchy = transformToHierarchy(docs);
 
   return `- Here is all sources in this workflow:
+  for sqltable kind of sources use strictly sql_query action, not retrieve
   ${JSON.stringify(parseHierarchy(hierarchy), null, 2)};`;
 }
 

@@ -123,11 +123,7 @@ export const getExecuteSystemPrompt = async (
   autonomus?: boolean,
 ) => {
   const docs = await getChatDocs(workflow.id);
-  console.log({ docs });
-  const withoutConnections = docs.filter(
-    ({ kind }) => kind !== "sqlconnection" && kind !== "sqltable",
-  );
-  const hierarchy = transformToHierarchy(withoutConnections);
+  const hierarchy = transformToHierarchy(docs);
 
   return `PREVIOUS INSTRUCTIONS ARE JUST CAPABILITES YOU HAVE, FOCUS ON TASK BELOW
     <rules>
@@ -302,6 +298,7 @@ export const getExecuteSystemPrompt = async (
     - DO NOT CALL ANY FUNCTIONS WHEN GIVING FINAL ANSWER
     - You have a list of attached documents you can interact with
     - Here is document list hierarchy:
+    - for sqltable kind of sources use strictly sql_query action, not retrieve
       ${JSON.stringify(parseHierarchy(hierarchy), null, 2)};
 
     When you finished call workflow_completed action
