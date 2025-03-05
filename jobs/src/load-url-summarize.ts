@@ -5,6 +5,7 @@ import {
   getUserById,
   Message,
   messages,
+  sendCompletionReport,
 } from "@aleria/db";
 import { safeParseJson } from "@aleria/jobs/src/lib/utils";
 import { client } from "@aleria/jobs/src/trigger";
@@ -28,13 +29,27 @@ export const summarizeLoadUrl = client.defineJob({
       messageId: z.string(),
     }),
   }),
+  onFailure: async (run) => {
+    const { messageId } = run.invocation.payload;
+    const message = await db.query.messages.findFirst({
+      where: eq(messages.id, messageId),
+    });
+    const user = await getUserById(message?.userId);
+    const error = run.error.message;
+
+    await sendCompletionReport({
+      message: `summarize load url failed: ${error}`,
+      user,
+      chatId: message?.chatId,
+      origin: "summarize load url",
+    });
+  },
   run: async (payload, io) => {
     const { messageId } = payload;
 
     const message = await db.query.messages.findFirst({
       where: eq(messages.id, messageId),
     });
-    const user = await getUserById(message?.userId);
 
     const parsedMessage = safeParseJson(message?.content || "");
 
@@ -44,15 +59,11 @@ export const summarizeLoadUrl = client.defineJob({
       const summary = await io.runTask(
         `summarizing load_url content`,
         async () =>
-          await generateCompletion(
-            {
-              messages: history as Message[],
-              temperature: 0.1,
-              max_tokens: 4000,
-            },
-            user,
-            "summarize load_url",
-          ),
+          await generateCompletion({
+            messages: history as Message[],
+            temperature: 0.1,
+            max_tokens: 4000,
+          }),
         {
           retry: {
             limit: 3,

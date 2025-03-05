@@ -4,6 +4,7 @@ import {
   db,
   generateCompletion,
   getUserById,
+  sendCompletionReport,
   usersToChats,
   workflows,
 } from "@aleria/db";
@@ -29,8 +30,10 @@ export const create_workflow = createAction<Params, Result>({
   plans: ["pro", "enterprise", "ultimate"],
 
   action: async function (payload) {
+    const { params, userId, model } = payload;
+    const user = await getUserById(userId);
+
     try {
-      const { params, userId, model } = payload;
       const { prompt } = params;
 
       const messages = [
@@ -72,7 +75,6 @@ export const create_workflow = createAction<Params, Result>({
         },
       ];
 
-      const user = await getUserById(userId);
       const title = await generateCompletion(
         {
           messages,
@@ -127,6 +129,13 @@ export const create_workflow = createAction<Params, Result>({
           "don't answer to user question, whole task will be done by workflow in few minutes and you will get result. also don't give id of workflow, it is already rendered in ui.",
       };
     } catch (error: any) {
+      await sendCompletionReport({
+        message: `generate workflow title failed: ${error}`,
+        user,
+        chatId: null,
+        origin: "generate workflow title",
+      });
+
       return {
         error: `error while creating workflow: ${error.message}`,
         instructions: "try different prompt",

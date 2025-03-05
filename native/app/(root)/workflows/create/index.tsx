@@ -64,14 +64,16 @@ const WorkflowCreationFlow = () => {
           : selectedStrategy?.value,
     });
     setPending(false);
-    setWorkflowId(workflow.id);
+    if (workflow) {
+      setWorkflowId(workflow.id);
 
-    router.push({
-      pathname: "/workflows/create/[id]/sources",
-      params: {
-        id: workflow.id,
-      },
-    });
+      router.push({
+        pathname: "/workflows/create/[id]/sources",
+        params: {
+          id: workflow.id,
+        },
+      });
+    }
   };
 
   return (
