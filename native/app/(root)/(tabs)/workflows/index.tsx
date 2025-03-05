@@ -206,7 +206,7 @@ export default function WorkflowsScreen() {
   const { plan } = useSettings();
 
   if (plan === "lite") {
-    return <LiteWorkflowBanner />;
+    return <LiteWorkflowBanner user={session?.user} />;
   }
 
   useEffect(() => {

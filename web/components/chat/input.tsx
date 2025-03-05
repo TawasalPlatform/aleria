@@ -78,15 +78,7 @@ export function Input({
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-          onSubmit(e);
-        }
-      }}
-      className="sticky bottom-0 z-50 flex w-full flex-col items-center"
-    >
+    <div className="sticky bottom-0 z-50 flex w-full flex-col items-center">
       {isBottom ? (
         !isTop && (
           <Button
@@ -121,7 +113,15 @@ export function Input({
         )}
 
         {!isDisabled && (
-          <div className="focus-within:border-primary bg-background z-50 mx-auto mt-auto flex w-full max-w-prose flex-col items-center rounded-3xl border px-1">
+          <form
+            className="focus-within:border-primary bg-background z-50 mx-auto mt-auto flex w-full max-w-prose flex-col items-center rounded-3xl border px-1"
+            onSubmit={onSubmit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                onSubmit(e);
+              }
+            }}
+          >
             {attachments.length > 0 && (
               <div className="flex w-full items-center gap-2 px-2 pt-2">
                 {attachments.map(({ name, preview }, index) => (
@@ -193,9 +193,9 @@ export function Input({
                 </Button>
               )}
             </div>
-          </div>
+          </form>
         )}
       </div>
-    </form>
+    </div>
   );
 }

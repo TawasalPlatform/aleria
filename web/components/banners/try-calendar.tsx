@@ -1,10 +1,10 @@
 "use client";
 
+import { requestUpgrade } from "@/app/(main)/teams/actions";
 import { useTranslations } from "@/i18n/provider";
 import { useSettings } from "@/lib/settings-provider";
-import { useSocket } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
-import { User } from "@aleria/db";
+import { Plan, User } from "@aleria/db";
 import { Check } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "../ui/button";
@@ -12,24 +12,23 @@ import { Button } from "../ui/button";
 export function LiteCalendarBanner({ user }: { user: User }) {
   const t = useTranslations();
   const { theme, systemTheme } = useTheme();
-  const { socket } = useSocket();
   const { subscription } = useSettings();
 
   const isOwner = user?.email === subscription?.email;
-
-  function requestUpgrade() {
-    socket?.emit("upgrade_requested", {
-      owner: subscription?.email,
-      plan: "enterprise",
-      feature: "calendar",
-    });
-  }
-
   const requested = !!subscription?.upgradeRequested;
+
+  const upgradePayload = {
+    owner: subscription?.email,
+    plan: "enterprise" as Plan,
+    feature: "calendar",
+  };
+  const requestTitle =
+    subscription?.source === "e&" ? t.requestUpgradeFromE : t.requestUpgrade;
 
   return (
     <main className="flex flex-1 flex-col items-center justify-around">
-      <div
+      <form
+        action={requestUpgrade.bind(null, upgradePayload)}
         className={cn(
           "flex flex-col gap-7 rounded-3xl bg-cover bg-center bg-no-repeat px-20 py-10 sm:px-24 sm:py-12 md:px-28 md:py-14 lg:px-32 lg:py-16",
           (theme === "dark" ||
@@ -68,24 +67,16 @@ export function LiteCalendarBanner({ user }: { user: User }) {
           </ul>
 
           {isOwner ? (
-            <Button
-              className="mr-auto rounded-full"
-              disabled={requested}
-              onClick={requestUpgrade}
-            >
-              {requested ? t.upgradeRequested : t.requestUpgradeFromE}
+            <Button className="mr-auto rounded-full" disabled={requested}>
+              {requested ? t.upgradeRequested : requestTitle}
             </Button>
           ) : (
-            <Button
-              className="mr-auto rounded-full"
-              disabled={requested}
-              onClick={requestUpgrade}
-            >
+            <Button className="mr-auto rounded-full" disabled={requested}>
               {requested ? t.upgradeRequested : t.requestUpgradeFromOwner}
             </Button>
           )}
         </div>
-      </div>
+      </form>
     </main>
   );
 }

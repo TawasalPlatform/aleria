@@ -5,9 +5,9 @@ import { PropsWithChildren } from "react";
 
 export default async function WorkpacesLayout({ children }: PropsWithChildren) {
   const user = await getMe();
-  const sub = await getUserPlan(user.id);
+  const plan = await getUserPlan(user.id);
 
-  if (sub === "lite") {
+  if (plan === "lite") {
     return <LiteWorkflowBanner user={user} />;
   }
 

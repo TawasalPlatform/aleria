@@ -1,3 +1,4 @@
+import { MessagesLimitBanner } from "@/components/banners/messages-limit";
 import { useTranslations } from "@/lib/i18n/provider";
 import { ChevronForward, X } from "@/lib/icons";
 import { useSettings } from "@/lib/settings-provider";
@@ -36,7 +37,8 @@ export const ChatInput = ({
   const headerHeight = useHeaderHeight();
   const { socket } = useSocket();
   const [inputValue, setInputValue] = useState("");
-  const { messagesRemained, setRemainedMessages, plan } = useSettings();
+  const { messagesRemained, setRemainedMessages, plan, settings } =
+    useSettings();
   const [isFocused, setIsFocused] = useState(false);
 
   const handleSend = async (value: string) => {
@@ -71,6 +73,15 @@ export const ChatInput = ({
   const placeholder = isDisabled
     ? t.sendPlaceholderLimitReached
     : t.sendPlaceholder;
+
+  if (isDisabled && settings?.limitRenewalAt) {
+    return (
+      <MessagesLimitBanner
+        limitRenewalAt={settings?.limitRenewalAt}
+        plan={plan}
+      />
+    );
+  }
 
   return (
     <KeyboardAvoidingView

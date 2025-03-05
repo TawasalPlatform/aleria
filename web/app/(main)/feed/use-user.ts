@@ -118,11 +118,15 @@ export function useUserEvents(feed: boolean | undefined) {
       },
     );
 
-    useSocketOn("new_reflection", async () => {
+    useSocketOn("new_reflection", () => {
       revalidateFeed();
     });
 
-    useSocketOn("workflow_completed", async () => {
+    useSocketOn("workflow_completed", () => {
+      revalidateFeed();
+    });
+
+    useSocketOn("upgrade_requested", () => {
       revalidateFeed();
     });
 

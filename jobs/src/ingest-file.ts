@@ -165,8 +165,8 @@ export const ingestFile = client.defineJob({
     }
 
     //update user's limits
-    const subscription = await getUserPlan(userId);
-    if (size && subscription) {
+    const plan = await getUserPlan(userId);
+    if (size && plan) {
       await io.runTask(`update user's limits ${id}`, async () => {
         await db
           .update(userSettings)

@@ -229,5 +229,6 @@
   "users": "users",
   "seats": "seats",
   "loadingSelectedFile": "loading selected file",
+  "requestUpgrade": "request upgrade",
   "inviteLater": "invite later"
 }

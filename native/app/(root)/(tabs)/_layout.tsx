@@ -7,7 +7,6 @@ import {
   GalleryHorizontalEnd,
   Pencil,
 } from "@/lib/icons";
-import { useSettings } from "@/lib/settings-provider";
 import { Tabs } from "expo-router";
 import React from "react";
 // @ts-ignore
@@ -15,7 +14,6 @@ import Logo from "../../../assets/images/aleria.svg";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
-  const { plan } = useSettings();
   const t = useTranslations();
 
   return (

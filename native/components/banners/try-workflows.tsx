@@ -1,10 +1,24 @@
+import { requestUpgrade } from "@/components/auth/actions";
+import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/lib/i18n/provider";
 import { Check } from "@/lib/icons";
+import { useSettings } from "@/lib/settings-provider";
+import { Plan, User } from "@aleria/db";
 import { Text, View } from "react-native";
-import { Button } from "../ui/button";
 
-export function LiteWorkflowBanner() {
+export function LiteWorkflowBanner({ user }: { user?: User }) {
   const t = useTranslations();
+  const { subscription } = useSettings();
+  const isOwner = user?.email === subscription?.email;
+  const requested = !!subscription?.upgradeRequested;
+
+  const upgradePayload = {
+    owner: subscription?.email,
+    plan: "pro" as Plan,
+    feature: "workflows",
+  };
+  const requestTitle =
+    subscription?.source === "e&" ? t.requestUpgradeFromE : t.requestUpgrade;
 
   return (
     <View className="flex flex-1 items-center justify-around">
@@ -50,9 +64,26 @@ export function LiteWorkflowBanner() {
               </Text>
             </View>
           </View>
-          <Button className="mr-auto mt-4 h-9 rounded-3xl py-1">
-            <Text>{t.upgradeToPro}</Text>
-          </Button>
+
+          {isOwner ? (
+            <Button
+              className="mr-auto mt-4 h-9 rounded-3xl py-1"
+              disabled={requested}
+              onPress={() => requestUpgrade(upgradePayload)}
+            >
+              <Text>{requested ? t.upgradeRequested : requestTitle}</Text>
+            </Button>
+          ) : (
+            <Button
+              className="mr-auto mt-4 h-9 rounded-3xl py-1"
+              disabled={requested}
+              onPress={() => requestUpgrade(upgradePayload)}
+            >
+              <Text>
+                {requested ? t.upgradeRequested : t.requestUpgradeFromOwner}
+              </Text>
+            </Button>
+          )}
         </View>
       </View>
     </View>

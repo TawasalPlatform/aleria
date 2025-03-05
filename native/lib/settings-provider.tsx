@@ -1,11 +1,12 @@
 import {
   getUserPlan,
   getUserSettings,
+  getUserSubscription,
   initUserSettings,
 } from "@/components/auth/actions";
 import { limits } from "@/lib/limits";
 import { useSocketOn } from "@/socket/client";
-import { Plan, UserSettings } from "@aleria/db";
+import { Plan, Subscription, UserSettings } from "@aleria/db";
 
 import {
   createContext,
@@ -20,6 +21,7 @@ import { getSession } from "./session";
 
 interface SettingsContextType {
   settings?: Partial<UserSettings>;
+  subscription?: Subscription | null;
   plan: string | null;
   messagesRemained: number | null;
   storageLimit: number | null;
@@ -32,6 +34,7 @@ export const UserSettingsContext = createContext<SettingsContextType>(
 
 export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [settings, setSettings] = useState<Partial<UserSettings>>();
+  const [subscription, setSubscription] = useState<Subscription>();
   const [plan, setPlan] = useState<Plan | null>(null);
   const [storageLimit, setStorageLimit] = useState<number | null>(null);
   const [messagesRemained, setRemainedMessages] = useState<number | null>(null);
@@ -44,9 +47,17 @@ export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
       }
     };
 
+    const getSubscription = async () => {
+      const userSubscription = await getUserSubscription();
+      if (userSubscription) {
+        setSubscription(userSubscription);
+      }
+    };
+
     const session = getSession();
     if (session) {
       getPlan();
+      getSubscription();
     }
   }, []);
 
@@ -92,6 +103,7 @@ export const UserSettingsProvider = ({ children }: { children: ReactNode }) => {
         messagesRemained,
         setRemainedMessages,
         storageLimit,
+        subscription,
       }}
     >
       {children}

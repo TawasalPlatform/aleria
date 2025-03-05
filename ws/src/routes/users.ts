@@ -6,6 +6,7 @@ import {
   deleteAccount,
   getUserPlan,
   getUserSettings,
+  getUserSubscription,
   initUserSettings,
   subscriptions as subscriptionsSchema,
   updateUserSettings,
@@ -95,7 +96,6 @@ export const users = new Hono()
 
     return c.json({ status: "ok", subscription });
   })
-
   .get("/:email/subscriptions", async (c) => {
     const { email } = c.req.param();
 
@@ -105,6 +105,12 @@ export const users = new Hono()
     });
 
     return c.json(subscriptions, 200);
+  })
+  .get("/subscription", async (c) => {
+    const user = c.var.user;
+    const subscription = await getUserSubscription(user.id);
+
+    return c.json(subscription, 200);
   })
 
   .put(
@@ -149,20 +155,6 @@ export const users = new Hono()
       return c.json(`succesfully changed email to: ${newEmail}`, 200);
     },
   )
-
-  .get("/subscriptions", async (c) => {
-    const user = c.var.user;
-
-    const res = await db
-      .select()
-      .from(subscriptionsSchema)
-      .where(eq(subscriptionsSchema.email, user.email));
-
-    return c.json({
-      status: "ok",
-      subscriptions: res,
-    });
-  })
   .put(
     "/update",
     zValidator(

@@ -47,6 +47,28 @@ export async function getUserSettings(id?: string) {
   }
 }
 
+export async function getUserSubscription(id?: string) {
+  if (id) {
+    const userSubs = (
+      await db
+        .select({ subscription: subscriptions })
+        .from(usersToTeams)
+        .leftJoin(subscriptions, eq(subscriptions.teamId, usersToTeams.teamId))
+        .where(eq(usersToTeams.userId, id))
+    )
+      .map(({ subscription }) => subscription)
+      .filter((subscription) => subscription !== null);
+
+    //get most powerfull sub
+    const sortedSubscriptions = userSubs.sort((a, b) => {
+      const planOrder = Object.keys(limits);
+      //@ts-ignore idk why
+      return planOrder.indexOf(b.planId) - planOrder.indexOf(a.planId);
+    });
+    return sortedSubscriptions.length > 0 ? sortedSubscriptions[0] : null;
+  }
+}
+
 export async function initUserSettings(id?: string) {
   if (id) {
     const [settings] = await db
@@ -88,19 +110,6 @@ export async function getUserPlan(id?: string): Promise<Plan | null> {
   }
 
   return null;
-}
-
-export async function getUserSubscription(id?: string) {
-  if (id) {
-    const [subscription] = (
-      await db
-        .select({ subscription: subscriptions })
-        .from(usersToTeams)
-        .leftJoin(subscriptions, eq(subscriptions.teamId, usersToTeams.teamId))
-        .where(eq(usersToTeams.userId, id))
-    ).map(({ subscription }) => subscription);
-    return subscription;
-  }
 }
 
 export async function getLiteUsers() {

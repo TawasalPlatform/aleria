@@ -392,6 +392,8 @@ export interface ServerToClientEvents {
     docId: string;
     chatId?: string;
   }) => void;
+
+  upgrade_requested: (payload: { userId: string }) => void;
 }
 
 export interface ClientToServerEvents {

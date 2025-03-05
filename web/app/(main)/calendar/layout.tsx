@@ -5,9 +5,9 @@ import { PropsWithChildren } from "react";
 
 export default async function CalendarLayout({ children }: PropsWithChildren) {
   const user = await getMe();
-  const sub = await getUserPlan(user.id);
+  const plan = await getUserPlan(user.id);
 
-  if (sub === "lite" || sub === "pro") {
+  if (plan === "lite" || plan === "pro") {
     return <LiteCalendarBanner user={user} />;
   }
 
