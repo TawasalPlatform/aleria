@@ -55,6 +55,9 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      "expo-asset",
+      "expo-audio",
+      "expo-av",
       [
         "expo-build-properties",
         {
@@ -71,16 +74,23 @@
           "asyncRoutes": true
         }
       ],
-      "expo-audio",
-      "expo-av",
       "expo-font",
-      "expo-secure-store",
       "expo-image-picker",
-      "expo-asset",
+      "expo-secure-store",
+      "expo-router",
       [
-        "expo-font",
+        "./widgets/withLiveActivityIntents",
         {
-          "fonts": ["./assets/fonts/Cinzel_400Regular.ttf"]
+          "intents": ["Intents.swift"]
+        }
+      ],
+      [
+        "react-native-widget-extension",
+        {
+          "frequentUpdates": true,
+          "widgetsFolder": "widgets",
+          "deploymentTarget": "16.2",
+          "groupIdentifier": "group.com.aleria.app"
         }
       ]
     ],

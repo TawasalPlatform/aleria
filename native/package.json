@@ -96,6 +96,7 @@
     "react-native-web": "~0.19.13",
     "react-native-webrtc": "^124.0.5",
     "react-native-webview": "13.12.5",
+    "react-native-widget-extension": "0.0.6",
     "reconnecting-websocket": "^4.4.0",
     "socket.io-client": "^4.8.1",
     "tailwind-merge": "^2.6.0",
@@ -119,5 +120,8 @@
     "react-test-renderer": "18.2.0",
     "typescript": "~5.3.3"
   },
-  "private": true
+  "private": true,
+  "patchedDependencies": {
+    "react-native-widget-extension@0.0.6": "patches/react-native-widget-extension@0.0.6.patch"
+  }
 }

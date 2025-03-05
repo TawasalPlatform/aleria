@@ -45,7 +45,7 @@ export function LiteCalendarBanner() {
             </View>
             <View className="flex-row items-center gap-3 align-middle">
               <Check size={20} className="text-primary" />
-              <Text className="text-xl text-foreground" text-foreground>
+              <Text className="text-foreground text-xl" text-foreground>
                 {t.eventSummarization}
               </Text>
             </View>

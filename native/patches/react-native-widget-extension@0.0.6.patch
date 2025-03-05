@@ -1,0 +1,20 @@
+diff --git a/build/index.js b/build/index.js
+index 4612f4526b4e8ad2dec513760e041940c0c4fe48..82e473298ef48b2213699412007488fb99776447 100644
+--- a/build/index.js
++++ b/build/index.js
+@@ -1,14 +1,3 @@
+ import ReactNativeWidgetExtension from "./ReactNativeWidgetExtensionModule";
+-export function areActivitiesEnabled() {
+-    return ReactNativeWidgetExtension.areActivitiesEnabled();
+-}
+-export function startActivity(...args) {
+-    return ReactNativeWidgetExtension.startActivity(...args);
+-}
+-export function updateActivity(...args) {
+-    return ReactNativeWidgetExtension.updateActivity(...args);
+-}
+-export function endActivity(...args) {
+-    return ReactNativeWidgetExtension.endActivity(...args);
+-}
++export default ReactNativeWidgetExtension;
+ //# sourceMappingURL=index.js.map

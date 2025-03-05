@@ -6,7 +6,6 @@ import {
   replaceHistory,
   messages as schema,
 } from "@aleria/db";
-import { sendEvent } from "@aleria/db/send-ws-event";
 import { getMessages, sendMessage } from "@aleria/ws/src/chats/send";
 import { io } from "@aleria/ws/src/index";
 import { zValidator } from "@hono/zod-validator";

@@ -1,11 +1,11 @@
+import { rules } from "@/components/chat/markdown";
+import { HeaderTitle } from "@/components/header-title";
 import {
   deleteWorkflow,
   getWorkflows,
   makeStrategy,
   pinWorkflow,
 } from "@/components/workflows/actions";
-import { rules } from "@/components/chat/markdown";
-import { HeaderTitle } from "@/components/header-title";
 // import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SwipeableListItem, SwipeAction } from "@/components/ui/swipeable";

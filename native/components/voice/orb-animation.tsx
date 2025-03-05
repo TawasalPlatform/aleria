@@ -7,6 +7,8 @@ export const OrbAnimation = (props: { status: "play" | "idle" }) => {
   const animationProgress = useRef(new Animated.Value(0.5));
 
   useEffect(() => {
+    animationProgress.current.addListener(({ value }) => {});
+
     if (props.status === "idle") {
       const loopIDLE = () => {
         Animated.timing(animationProgress.current, {

@@ -27,10 +27,6 @@ const envKeys = [
 ];
 if (
   envKeys
-    .map((k) => {
-      console.log(k + " " + process.env[k]);
-      return k;
-    })
     .filter((key) => !process.env[key])
     .map((k) => {
       console.error(

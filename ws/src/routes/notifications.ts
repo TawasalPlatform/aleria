@@ -3,6 +3,7 @@ import { apiLogger } from "@aleria/ws/src/logger";
 import { Hono } from "hono";
 
 const logger = apiLogger();
+
 export const notifications = new Hono()
   .post("/register", async (c) => {
     try {
@@ -34,8 +35,6 @@ export const notifications = new Hono()
 
       const request = await c.req.json();
       logger.info("deleting token", { request });
-
-      const { token } = request;
 
       await removePushToken(request.deviceId, user.id);
 

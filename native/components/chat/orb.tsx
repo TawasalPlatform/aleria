@@ -1,3 +1,4 @@
+import { useRestoreState } from "@/hooks/useRestoreState";
 import { urls } from "@/lib/env";
 import { Mic, MicOff, Volume2, VolumeOff } from "@/lib/icons";
 import { getSession } from "@/lib/session";
@@ -8,7 +9,7 @@ import React, {
   PropsWithChildren,
   useCallback,
   useContext,
-  useState,
+  useEffect,
 } from "react";
 import { DeviceEventEmitter, View } from "react-native";
 import { TouchableOpacity } from "react-native-gesture-handler";
@@ -18,6 +19,7 @@ import {
   MediaStream,
   RTCPeerConnection,
 } from "react-native-webrtc";
+import ReactNativeWidgetExtension from "react-native-widget-extension";
 import { Button } from "../ui/button";
 import { Text } from "../ui/text";
 import { OrbAnimation } from "../voice/orb-animation";
@@ -59,16 +61,22 @@ export function OrbProvider({ children }: PropsWithChildren) {
   const turnPassword = process.env.EXPO_PUBLIC_TURN_PASSWORD;
 
   const [permissionResponse, requestPermission] = Audio.usePermissions();
-  const [isConnected, setIsConnected] = useState(false);
-  const [isConnecting, setIsConnecting] = useState(false);
+  const [isConnected, setIsConnected] = useRestoreState("isConnected", false);
+  const [isConnecting, setIsConnecting] = useRestoreState(
+    "isConnecting",
+    false,
+  );
 
-  const [isMuted, setIsMuted] = useState(false);
-  const [isSpeaker, setIsSpeaker] = useState(true);
-  const [onlyListen, setOnlyListen] = useState(false);
+  const [isMuted, setIsMuted] = useRestoreState("isMuted", false);
+  const [isSpeaker, setIsSpeaker] = useRestoreState("isSpeaker", true);
+  const [onlyListen, setOnlyListen] = useRestoreState("onlyListen", false);
 
-  const [datachannel, setDatachannel] = useState<RTCDataChannel>();
   const [peerConnection, setPeerConnection] =
-    useState<RTCPeerConnection | null>(null);
+    useRestoreState<RTCPeerConnection | null>("peerConnection", null);
+  const [datachannel, setDatachannel] = useRestoreState<RTCDataChannel | null>(
+    "datachannel",
+    null,
+  );
 
   const session = getSession();
 
@@ -136,11 +144,13 @@ export function OrbProvider({ children }: PropsWithChildren) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         setIsConnected(true);
         setDatachannel(datachannel);
+        ReactNativeWidgetExtension.startActivity("orbin...", true, true);
       });
       datachannel.addEventListener("close", (event) => {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         setIsConnected(false);
-        setDatachannel(undefined);
+        setDatachannel(null);
+        ReactNativeWidgetExtension.endActivity();
       });
       datachannel.addEventListener("closing", (event) => {
         setIsConnected(false);
@@ -197,8 +207,9 @@ export function OrbProvider({ children }: PropsWithChildren) {
       setIsConnected(false);
       setIsMuted(false);
       setIsSpeaker(true);
-      setOnlyListen(true);
+      setOnlyListen(false);
     }
+    ReactNativeWidgetExtension.endActivity();
   }, [peerConnection]);
 
   const toggleMic = useCallback(() => {
@@ -213,8 +224,9 @@ export function OrbProvider({ children }: PropsWithChildren) {
         track.enabled = !shouldMute;
         console.log(`audio track enabled=${track.enabled}`);
       });
+      ReactNativeWidgetExtension.updateActivity(!shouldMute, !onlyListen);
     }
-  }, [isConnected, isMuted]);
+  }, [isConnected, isMuted, onlyListen]);
 
   const toggleSpeaker = useCallback(() => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -231,8 +243,24 @@ export function OrbProvider({ children }: PropsWithChildren) {
       const shouldOnlyListen = !onlyListen;
       sendMessage("change-settings", { onlyListen: shouldOnlyListen });
       setOnlyListen(shouldOnlyListen);
+      ReactNativeWidgetExtension.updateActivity(!isMuted, !shouldOnlyListen);
     }
-  }, [isConnected, onlyListen, datachannel]);
+  }, [isConnected, isMuted, onlyListen, datachannel]);
+
+  useEffect(() => {
+    const micListener = ReactNativeWidgetExtension.addListener(
+      "ToggleMic",
+      toggleMic,
+    );
+    const speakerListener = ReactNativeWidgetExtension.addListener(
+      "ToggleSpeaker",
+      toggleOnlyListen,
+    );
+    return () => {
+      micListener.remove();
+      speakerListener.remove();
+    };
+  }, [isMuted, onlyListen, toggleMic, toggleOnlyListen]);
 
   return (
     <OrbContext.Provider
