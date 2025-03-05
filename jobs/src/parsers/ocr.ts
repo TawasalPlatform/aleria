@@ -7,7 +7,7 @@ export async function getIdOfImageOfPdfPage(
   page: number,
 ) {
   const { pdf } = await import("pdf-to-img");
-  const document = await pdf(buffer, { scale: 3 });
+  const document = await pdf(buffer);
   const pageBuffer = await document.getPage(page);
   const id = `${nanoid(32)}-page-${page}.png`;
 

@@ -1,3 +1,4 @@
+import { report } from "@aleria/db";
 import { getIdOfImageOfPdfPage } from "@aleria/jobs/src/parsers/ocr";
 import { client } from "@aleria/jobs/src/trigger";
 import { getObjectByName } from "@aleria/upload/src/minio";
@@ -72,13 +73,8 @@ export const ocrPdfPage = client.defineJob({
     try {
       const imageId = await io.runTask(
         `get image id`,
-        async () => {
-          return await getIdOfImageOfPdfPage(
-            file,
-            fileName,
-            Number(pageNumber),
-          );
-        },
+        async () =>
+          await getIdOfImageOfPdfPage(file, fileName, Number(pageNumber)),
         {
           retry: {
             limit: 3,
@@ -91,9 +87,7 @@ export const ocrPdfPage = client.defineJob({
       if (imageId) {
         return await io.runTask(
           `get pdf ocr page`,
-          async () => {
-            return await pool.exec(getOcrByVL, [imageId]);
-          },
+          async () => await pool.exec(getOcrByVL, [imageId]),
           {
             retry: {
               limit: 10,
@@ -107,6 +101,9 @@ export const ocrPdfPage = client.defineJob({
       await io.logger.debug(
         `error using ocr for page ${pageNumber} of ${fileName}`,
       );
+
+      await report(`❓ error using ocr on \`${fileName}\`:\n${err}`);
+
       return "";
     }
   },
