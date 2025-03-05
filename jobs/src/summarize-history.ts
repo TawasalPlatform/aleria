@@ -61,11 +61,22 @@ export const summarizeHistory = client.defineJob({
       chatId: z.string().nullable(),
     }),
   }),
-  run: async (payload, io) => {
-    const system = getSystemPrompt();
-
-    const { messages: previousMessages, userId, chatId } = payload;
+  onFailure: async (run) => {
+    const { userId, chatId } = run.invocation.payload;
     const user = await getUserById(userId);
+    const error = run.error.message;
+
+    await sendCompletionReport({
+      message: `summarize history failed: ${error}`,
+      user,
+      chatId,
+      origin: "summarize history",
+    });
+  },
+  run: async (payload, io) => {
+    const { messages: previousMessages, userId, chatId } = payload;
+
+    const system = getSystemPrompt();
 
     await sendEvent({
       event: "memory_updated",
@@ -127,18 +138,14 @@ export const summarizeHistory = client.defineJob({
       async () => {
         return await Promise.all(
           batches.map(async (batch) => {
-            const summary = await generateCompletion(
-              {
-                messages: [
-                  ...batch.messages,
-                  { role: "system", content: system },
-                ] as Message[],
-                temperature: 0.1,
-                max_tokens: 4000,
-              },
-              user,
-              "summarize history batch",
-            );
+            const summary = await generateCompletion({
+              messages: [
+                ...batch.messages,
+                { role: "system", content: system },
+              ] as Message[],
+              temperature: 0.1,
+              max_tokens: 4000,
+            });
 
             return {
               id: batch.id,
@@ -162,14 +169,7 @@ export const summarizeHistory = client.defineJob({
       summaries.length === 0 ||
       summaries.some((s) => !s.summary)
     ) {
-      await sendCompletionReport({
-        message: "empty summaries returned",
-        user,
-        chatId,
-        origin: "summarize history",
-      });
-
-      throw new Error("can't summarize history");
+      throw new Error("empty summaries returned");
     }
 
     await io.runTask(`update db`, async () => {

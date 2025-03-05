@@ -9,6 +9,7 @@ import {
   getUserById,
   Message,
   messages,
+  sendCompletionReport,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { sendPushToUser } from "@aleria/jobs/src/push";
@@ -53,25 +54,31 @@ export const generateReflection = client.defineJob({
       userId: z.string(),
     }),
   }),
+  onFailure: async (run) => {
+    const { userId } = run.invocation.payload;
+    const user = await getUserById(userId);
+    const error = run.error.message;
+
+    await sendCompletionReport({
+      message: `generate reflection failed: ${error}`,
+      user,
+      origin: "generate reflection job",
+    });
+  },
   run: async (payload, io) => {
     const system = getSystemPrompt();
 
     const { messages: previousMessages, userId } = payload;
     const history = [...previousMessages, { role: "system", content: system }];
-    const user = await getUserById(userId);
 
     const reflection = await io.runTask(
       `generating reflection`,
       async () =>
-        await generateCompletion(
-          {
-            messages: history as Message[],
-            temperature: 0.1,
-            max_tokens: 4000,
-          },
-          user,
-          "generate reflection",
-        ),
+        await generateCompletion({
+          messages: history as Message[],
+          temperature: 0.1,
+          max_tokens: 4000,
+        }),
       {
         retry: {
           limit: 3,

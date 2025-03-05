@@ -3,7 +3,6 @@
 import {
   chats,
   db,
-  generateCompletion,
   GeneratedStep,
   messages,
   Step,
@@ -12,6 +11,7 @@ import {
   workflows,
   workflowStrategies,
 } from "@aleria/db";
+import { generateCompletion, sendCompletionReport } from "@aleria/db/lib";
 
 import logger from "@/lib/logger";
 
@@ -67,8 +67,8 @@ export async function createWorkflow(formData: FormData) {
     throw new Error("You are trying to use empty strategy.");
   }
 
-  const { id } = await db.transaction(async (tx) => {
-    try {
+  try {
+    const { id } = await db.transaction(async (tx) => {
       const messages = [
         {
           role: "system",
@@ -108,14 +108,10 @@ export async function createWorkflow(formData: FormData) {
         },
       ];
 
-      const title = await generateCompletion(
-        {
-          messages,
-          model: "qwen2_5",
-        },
-        user,
-        "generate workflow title",
-      );
+      const title = await generateCompletion({
+        messages,
+        model: "qwen2_5",
+      });
 
       const [workflow] = await tx
         .insert(workflows)
@@ -152,13 +148,18 @@ export async function createWorkflow(formData: FormData) {
         .values({ userId: user.id, chatId: workflow.id, role: "chat" });
 
       return workflow;
-    } catch (error) {
-      logger.error("error while creating workflow: ", { error });
-      throw error;
-    }
-  });
+    });
 
-  redirect(`/workflows/sources/${id}`);
+    redirect(`/workflows/sources/${id}`);
+  } catch (error: any) {
+    await sendCompletionReport({
+      message: `generate completion failed: ${error}`,
+      user,
+      origin: "generate workflow title",
+    });
+    logger.error("error while creating workflow: ", { error });
+    throw error;
+  }
 }
 
 export async function addStep(workflowId: string) {

@@ -1,4 +1,10 @@
-import { db, generateCompletion, getUserById, messages } from "@aleria/db";
+import {
+  db,
+  generateCompletion,
+  getUserById,
+  messages,
+  sendCompletionReport,
+} from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
@@ -54,9 +60,20 @@ export const summarizeAudioTranscript = client.defineJob({
       id: z.string(),
     }),
   }),
+  onFailure: async (run) => {
+    const { userId, chatId } = run.invocation.payload;
+    const user = await getUserById(userId);
+    const error = run.error.message;
+
+    await sendCompletionReport({
+      message: `summarize audio transcript failed: ${error}`,
+      user,
+      chatId,
+      origin: "summarize audio transcript",
+    });
+  },
   run: async (payload, io) => {
     const { transcript, userId, chatId, title, id } = payload;
-    const user = await getUserById(userId);
 
     const historyMessages = [
       { role: "system", content: summarizeAudioTranscriptSystemPrompt },
@@ -66,13 +83,9 @@ export const summarizeAudioTranscript = client.defineJob({
     const summary = await io.runTask(
       `summarizing transcript`,
       async () =>
-        await generateCompletion(
-          {
-            messages: historyMessages,
-          },
-          user,
-          "summarize audio transcript",
-        ),
+        await generateCompletion({
+          messages: historyMessages,
+        }),
       {
         retry: {
           limit: 3,

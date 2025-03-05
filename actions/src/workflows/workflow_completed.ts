@@ -6,6 +6,7 @@ import {
   getUserById,
   getWorkflow,
   messages,
+  sendCompletionReport,
   workflows,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
@@ -59,19 +60,18 @@ export const workflow_completed = createAction<Params, Result>({
   plans: ["pro", "enterprise", "ultimate"],
 
   action: async function (payload) {
+    const { chatId } = payload;
+    if (!chatId) {
+      return {
+        error: "chat ID is required",
+        instructions: "try again with valid chat ID",
+      };
+    }
+    const workflow = await getWorkflow(chatId);
+    const workflowChat = await getChat(chatId);
+    const user = await getUserById(workflowChat?.userId);
+
     try {
-      const { chatId } = payload;
-
-      if (!chatId) {
-        return {
-          error: "chat ID is required",
-          instructions: "try again with valid chat ID",
-        };
-      }
-
-      const workflow = await getWorkflow(chatId);
-      const workflowChat = await getChat(chatId);
-
       if (!workflow || !workflowChat) {
         return {
           error: "workflow or chat not found",
@@ -79,16 +79,8 @@ export const workflow_completed = createAction<Params, Result>({
         };
       }
 
-      const [{ status }] = await db
-        .update(workflows)
-        .set({
-          status: "completed",
-        })
-        .where(eq(workflows.id, chatId))
-        .returning();
-
       // in case of running workflow_completed multiple times
-      if (workflow.status === "completed" && status === "completed") {
+      if (workflow.status === "completed") {
         return {
           error: "workflow already completed",
           instructions: "stop executing actions",
@@ -99,46 +91,38 @@ export const workflow_completed = createAction<Params, Result>({
         where: eq(messages.chatId, chatId),
       });
 
-      const user = await getUserById(workflowChat?.userId);
-      const summary = await generateCompletion(
-        {
-          messages: [
-            ...wsMessages.map(({ content }) => ({
-              content: content || "",
-              role: "user",
-            })),
-            {
-              role: "system",
-              content: getSummarizeSystemPrompt(workflow?.prompt || ""),
-            },
-          ],
-          temperature: 0.1,
-          max_tokens: 16000,
-        },
-        user,
-        "generate workflow summary",
-      );
+      const summary = await generateCompletion({
+        messages: [
+          ...wsMessages.map(({ content }) => ({
+            content: content || "",
+            role: "user",
+          })),
+          {
+            role: "system",
+            content: getSummarizeSystemPrompt(workflow?.prompt || ""),
+          },
+        ],
+        temperature: 0.1,
+        max_tokens: 16000,
+      });
 
-      const tldr = await generateCompletion(
-        {
-          messages: [
-            {
-              role: "system",
-              content: getTldrSystemPrompt(
-                getContentWithoutFunctionCall(summary!),
-              ),
-            },
-          ],
-          temperature: 0.1,
-          max_tokens: 4000,
-        },
-        user,
-        "generate workflow tldr",
-      );
+      const tldr = await generateCompletion({
+        messages: [
+          {
+            role: "system",
+            content: getTldrSystemPrompt(
+              getContentWithoutFunctionCall(summary!),
+            ),
+          },
+        ],
+        temperature: 0.1,
+        max_tokens: 4000,
+      });
 
       const [updatedWs] = await db
         .update(workflows)
         .set({
+          status: "completed",
           result: getContentWithoutFunctionCall(summary!),
           tldr: getContentWithoutFunctionCall(tldr!),
           executeEnd: new Date(Date.now()),
@@ -171,6 +155,13 @@ export const workflow_completed = createAction<Params, Result>({
           "workflow is completed, NO MORE WORK SHOULD BE DONE! <important>do not use any function calls</important>",
       };
     } catch (error: any) {
+      await sendCompletionReport({
+        message: `workflow_completed action failed: ${error}`,
+        user,
+        chatId,
+        origin: "workflow_completed action",
+      });
+
       return {
         error: `error while completing workflow: ${error.message}`,
         instructions: "",

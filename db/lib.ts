@@ -1,5 +1,4 @@
 // this should be a separate npm package named "common" - we have a lot of ts functions we reuse across repo, for now its here
-import { sendCompletionReport } from "./report";
 import { Model, User } from "./types";
 
 export { report, sendCompletionReport } from "./report";
@@ -101,41 +100,29 @@ export async function generateCompletion(
   const model = request.model || "aleria";
   const chatRoles = ["user", "assistant", "system"];
 
-  try {
-    const res = await fetch(`${models[model].url}/v1/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        ...request,
-        messages: request.messages
-          .filter((message) => message.content !== null)
-          .map((message) => ({
-            content: message.content,
-            role: chatRoles.includes(message.role) ? message.role : "tool",
-          })),
-        stream: request.stream ?? false,
-        model: models[model].name,
-      }),
-    });
+  const res = await fetch(`${models[model].url}/v1/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      ...request,
+      messages: request.messages
+        .filter((message) => message.content !== null)
+        .map((message) => ({
+          content: message.content,
+          role: chatRoles.includes(message.role) ? message.role : "tool",
+        })),
+      stream: request.stream ?? false,
+      model: models[model].name,
+    }),
+  });
 
-    const json = await res.json();
+  const json = await res.json();
 
-    console.log({ completionResult: JSON.stringify(json) });
+  console.log({ completionResult: JSON.stringify(json) });
 
-    return json.choices[0].message.content as string;
-  } catch (err: any) {
-    if (err.name !== "AbortError") {
-      await sendCompletionReport({
-        message: `generate completion failed: ${err}`,
-        user,
-        chatId,
-        origin,
-      });
-    }
-    console.error("Error generating completion: ", err);
-  }
+  return json.choices[0].message.content as string;
 }
 
 export function extractChinese(input: string) {

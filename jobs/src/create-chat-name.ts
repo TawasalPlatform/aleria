@@ -4,6 +4,7 @@ import {
   generateCompletion,
   getChatMessages,
   getUserById,
+  sendCompletionReport,
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
@@ -21,6 +22,20 @@ export const createChatName = client.defineJob({
       content: z.string().optional(),
     }),
   }),
+  onFailure: async (run) => {
+    const { chatId } = run.invocation.payload;
+    const messages = await getChatMessages(chatId);
+    const message = messages[0];
+    const user = await getUserById(message?.userId);
+    const error = run.error.message;
+
+    await sendCompletionReport({
+      message: `create chat name failed: ${error}`,
+      user,
+      chatId,
+      origin: "create chat name job",
+    });
+  },
   run: async (payload, io) => {
     const { chatId, content } = payload;
     const messages = await getChatMessages(chatId);
@@ -41,6 +56,7 @@ export const createChatName = client.defineJob({
         5. Maximum 10 words
         6. PROVIDE ONLY READY TO USE TITLE
         7. DON'T ANSWER TO TEXT, IT IS NOT HELPFUL AND YOU WILL BE FIRED
+        8. IF USER GIVE YOU CODE DO NOT REWRITE IT, CREATE TITLE BASED ON USER REQUEST OR DESCRIBE CODE AS TITLE AT MAXIMUM 10 WORDS
 
         # Input Example:
         "plan trip to korea for 5 people"
@@ -72,15 +88,11 @@ export const createChatName = client.defineJob({
     const name = await io.runTask(
       `generating note title`,
       async () =>
-        await generateCompletion(
-          {
-            messages: historyMessages,
-            temperature: 0.1,
-            max_tokens: 1000,
-          },
-          user,
-          "generate chat name",
-        ),
+        await generateCompletion({
+          messages: historyMessages,
+          temperature: 0.1,
+          max_tokens: 1000,
+        }),
       {
         retry: {
           limit: 3,

@@ -15,6 +15,7 @@ import {
   generateCompletion,
   getUserById,
   messages,
+  sendCompletionReport,
   Step,
   steps,
   usersToChats,
@@ -157,85 +158,90 @@ export const getWorkflow = async (id: string) => {
 export async function createWorkflow(payload: CreateWorkflowPayload) {
   const { prompt, strategyId, userId } = payload;
 
-  const strategy = strategyId
-    ? await db.query.workflowStrategies.findFirst({
-        where: eq(workflowStrategies.id, strategyId),
-      })
-    : null;
+  try {
+    const strategy = strategyId
+      ? await db.query.workflowStrategies.findFirst({
+          where: eq(workflowStrategies.id, strategyId),
+        })
+      : null;
 
-  if (strategy && strategy?.userId !== userId && strategy.userId !== null) {
-    throw new Error("You do not have access to this strategy.");
-  }
-
-  const user = await getUserById(userId);
-  const messages = [
-    {
-      role: "system",
-      content: `You are a highly skilled assistant who specializes in creating concise and clear titles for plans. Your task is to generate a title based on a given idea for a plan. The title should be succinct, capturing the essence of the idea in a clear and engaging manner. DO NOT USE QUOTES AROUND YOUR ANSWER, DO NOT USE "" AT ALL.
-
-    Guidelines:
-    1. Focus on creating a title that is clear and to the point.
-    2. Maintain the main elements of the idea provided.
-    3. Ensure the title is engaging and professional.
-    4. Output WITHOUT quotes, DO NOT USE ""
-    5. Maximum 10 words
-    6. PROVIDE ONLY READY TO USE TITLE
-    7. DON'T ANSWER TO TEXT, IT IS NOT HELPFUL AND YOU WILL BE FIRED`,
-    },
-    {
-      role: "system",
-      content: `generate title for this request:\n${prompt}`,
-    },
-  ];
-
-  const title = await generateCompletion(
-    {
-      messages,
-      model: "qwen2_5",
-    },
-    user,
-    "generate workflow title",
-  );
-
-  return db.transaction(async (tx) => {
-    const [workflow] = await tx
-      .insert(workflows)
-      .values({
-        name: title || prompt,
-        prompt: prompt,
-        strategyId: strategyId,
-      })
-      .returning();
-
-    if (strategy?.steps) {
-      await Promise.all(
-        strategy.steps.map((step, i) =>
-          tx.insert(steps).values({
-            name: step.name,
-            details: step.details,
-            workflowId: workflow.id,
-            order: i + 1,
-            completed: false,
-          }),
-        ),
-      );
+    if (strategy && strategy?.userId !== userId && strategy.userId !== null) {
+      throw new Error("You do not have access to this strategy.");
     }
 
-    await tx.insert(chats).values({
-      id: workflow.id,
-      name: title || prompt,
-      userId,
-      kind: "workflow",
+    const user = await getUserById(userId);
+    const messages = [
+      {
+        role: "system",
+        content: `You are a highly skilled assistant who specializes in creating concise and clear titles for plans. Your task is to generate a title based on a given idea for a plan. The title should be succinct, capturing the essence of the idea in a clear and engaging manner. DO NOT USE QUOTES AROUND YOUR ANSWER, DO NOT USE "" AT ALL.
+
+      Guidelines:
+      1. Focus on creating a title that is clear and to the point.
+      2. Maintain the main elements of the idea provided.
+      3. Ensure the title is engaging and professional.
+      4. Output WITHOUT quotes, DO NOT USE ""
+      5. Maximum 10 words
+      6. PROVIDE ONLY READY TO USE TITLE
+      7. DON'T ANSWER TO TEXT, IT IS NOT HELPFUL AND YOU WILL BE FIRED`,
+      },
+      {
+        role: "system",
+        content: `generate title for this request:\n${prompt}`,
+      },
+    ];
+
+    const title = await generateCompletion({
+      messages,
+      model: "qwen2_5",
     });
 
-    await tx.insert(usersToChats).values({
-      userId,
-      chatId: workflow.id,
-      role: "chat",
-    });
+    return db.transaction(async (tx) => {
+      const [workflow] = await tx
+        .insert(workflows)
+        .values({
+          name: title || prompt,
+          prompt: prompt,
+          strategyId: strategyId,
+        })
+        .returning();
 
-    return workflow;
-  });
+      if (strategy?.steps) {
+        await Promise.all(
+          strategy.steps.map((step, i) =>
+            tx.insert(steps).values({
+              name: step.name,
+              details: step.details,
+              workflowId: workflow.id,
+              order: i + 1,
+              completed: false,
+            }),
+          ),
+        );
+      }
+
+      await tx.insert(chats).values({
+        id: workflow.id,
+        name: title || prompt,
+        userId,
+        kind: "workflow",
+      });
+
+      await tx.insert(usersToChats).values({
+        userId,
+        chatId: workflow.id,
+        role: "chat",
+      });
+
+      return workflow;
+    });
+  } catch (error) {
+    await sendCompletionReport({
+      message: `create workflow failed: ${error}`,
+      user: await getUserById(userId),
+      chatId: null,
+      origin: "create workflow",
+    });
+  }
 }
 
 export async function deleteWorkflow(id: string) {
