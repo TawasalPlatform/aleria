@@ -33,7 +33,6 @@ export async function getDocs(userId: string, chatId?: string) {
 export const list_files = createAction<Params, Result>({
   name: "list_files",
   prompt: `Use this function to list all files of user`,
-
   schema: {},
 
   action: async function (payload) {

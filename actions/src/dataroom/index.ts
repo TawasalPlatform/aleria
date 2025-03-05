@@ -19,7 +19,7 @@ import { retrieve } from "@aleria/actions/src/retrieve";
 import { retrieve_by_pages } from "@aleria/actions/src/retrieve_by_pages";
 import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
 import { vision } from "@aleria/actions/src/vision";
-import { getAppDocs, type StrippedDoc } from "@aleria/db";
+import { getAppDocs, Plan, type StrippedDoc } from "@aleria/db";
 import {
   parseHierarchy,
   transformToHierarchy,
@@ -41,7 +41,7 @@ function getSystem(docs: StrippedDoc[], rootFolder: string | null | undefined) {
   ${JSON.stringify(parseHierarchy(hierarchy), null, 2)};`;
 }
 
-export async function getDataroomActionsPrompt(chatId: string) {
+export async function getDataroomActionsPrompt(chatId: string, plan: Plan) {
   const rules = getActionsRules();
   const docs = await getAppDocs(chatId);
   const rootFolder = docs.find(({ id }) => id === chatId);
@@ -49,32 +49,36 @@ export async function getDataroomActionsPrompt(chatId: string) {
   const oldSqlSources = getSqlSources(docs);
 
   const set = [
-    system,
-    rules,
-    get_current_precise_time.definition,
-    new_calendar_event.definition,
-    update_calendar_event.definition,
-    retrieve.definition,
-    retrieve_by_pages.definition,
-    sql_query.definition,
-    oldSqlSources,
-    list_files.definition,
-    change_voice_type.definition,
-    load_url.definition,
-    vision.definition,
-    generate_pie_chart.definition,
-    generate_line_chart.definition,
-    generate_bar_chart.definition,
-    generate_area_chart.definition,
-    generate_bubble_chart.definition,
-    generate_radarArea_chart.definition,
-    generate_sankey_chart.definition,
-    generate_scatter_chart.definition,
-    generate_waterfall_chart.definition,
-    generate_radarArea_chart.definition,
+    get_current_precise_time,
+    new_calendar_event,
+    update_calendar_event,
+    retrieve,
+    retrieve_by_pages,
+    sql_query,
+    list_files,
+    change_voice_type,
+    load_url,
+    vision,
+    generate_pie_chart,
+    generate_line_chart,
+    generate_bar_chart,
+    generate_area_chart,
+    generate_bubble_chart,
+    generate_radarArea_chart,
+    generate_sankey_chart,
+    generate_scatter_chart,
+    generate_waterfall_chart,
+    generate_radarArea_chart,
   ];
+
+  const filteredByPlan = set.map((action) => {
+    if (action.plans?.includes(plan)) {
+      return action.definition;
+    }
+  });
+  const withSystem = [system, rules, oldSqlSources, ...filteredByPlan];
 
   const separator = "\n\n";
 
-  return set.filter((entry) => !!entry).join(separator);
+  return withSystem.filter((entry) => !!entry).join(separator);
 }

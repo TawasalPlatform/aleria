@@ -11,6 +11,7 @@ export const get_calendar_events = createAction<Params, Result>({
   prompt: `list all events in my calendar`,
 
   schema: {},
+  plans: ["enterprise", "ultimate"],
 
   action: async function (payload) {
     const { userId } = payload;

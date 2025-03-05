@@ -22,7 +22,7 @@ import { search } from "@aleria/actions/src/search";
 import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
 import { wolfram } from "@aleria/actions/src/wolfram";
 import { workflow_completed } from "@aleria/actions/src/workflows/workflow_completed";
-import { getChatDocs, StrippedDoc } from "@aleria/db";
+import { getChatDocs, Plan, StrippedDoc } from "@aleria/db";
 import {
   parseHierarchy,
   transformToHierarchy,
@@ -35,43 +35,47 @@ function getSources(docs: StrippedDoc[]) {
   ${JSON.stringify(parseHierarchy(hierarchy), null, 2)};`;
 }
 
-export async function getWorkflowActionPrompt(chatId: string) {
+export async function getWorkflowActionPrompt(chatId: string, plan: Plan) {
   const rules = getActionsRules();
   const docs = await getChatDocs(chatId);
   const oldSqlSources = getSqlSources(docs);
   const sources = getSources(docs);
 
   const set = [
-    sources,
-    generate_image.definition,
-    search.definition,
-    wolfram.definition,
-    list_files.definition,
-    retrieve.definition,
-    sql_query.definition,
-    oldSqlSources,
-    load_url.definition,
-    draft_email.definition,
-    get_current_precise_time.definition,
-    change_voice_type.definition,
-    get_calendar_events.definition,
-    new_calendar_event.definition,
-    update_calendar_event.definition,
-    workflow_completed.definition,
-    generate_pie_chart.definition,
-    generate_line_chart.definition,
-    generate_bar_chart.definition,
-    generate_area_chart.definition,
-    generate_bubble_chart.definition,
-    generate_radarArea_chart.definition,
-    generate_sankey_chart.definition,
-    generate_scatter_chart.definition,
-    generate_waterfall_chart.definition,
-    generate_radarArea_chart.definition,
-    rules,
+    generate_image,
+    search,
+    wolfram,
+    list_files,
+    retrieve,
+    sql_query,
+    load_url,
+    draft_email,
+    get_current_precise_time,
+    change_voice_type,
+    get_calendar_events,
+    new_calendar_event,
+    update_calendar_event,
+    workflow_completed,
+    generate_pie_chart,
+    generate_line_chart,
+    generate_bar_chart,
+    generate_area_chart,
+    generate_bubble_chart,
+    generate_radarArea_chart,
+    generate_sankey_chart,
+    generate_scatter_chart,
+    generate_waterfall_chart,
+    generate_radarArea_chart,
   ];
+
+  const filteredByPlan = set.map((action) => {
+    if (action.plans?.includes(plan)) {
+      return action.definition;
+    }
+  });
+  const withSystem = [sources, rules, oldSqlSources, ...filteredByPlan];
 
   const separator = "\n\n";
 
-  return set.filter((entry) => !!entry).join(separator);
+  return withSystem.filter((entry) => !!entry).join(separator);
 }

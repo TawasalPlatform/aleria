@@ -56,6 +56,7 @@ export const workflow_completed = createAction<Params, Result>({
   prompt: `When you are sure that result of workflow is achieved - call this action`,
 
   schema: {},
+  plans: ["pro", "enterprise", "ultimate"],
 
   action: async function (payload) {
     try {

@@ -3,13 +3,9 @@ import { getCalendarActionsPrompt } from "@aleria/actions/src/calendar";
 import { getDataroomActionsPrompt } from "@aleria/actions/src/dataroom";
 import { getMailActionsPrompt } from "@aleria/actions/src/mail";
 import { getNotesActionPrompt } from "@aleria/actions/src/notes";
-import {
-  getLiteActionsPrompt,
-  getProActionsPrompt,
-} from "@aleria/actions/src/subscriptions";
 import { getSystemPrompt } from "@aleria/actions/src/system";
 import { getWorkflowActionPrompt } from "@aleria/actions/src/workflows";
-import type { ChatKind, Model } from "@aleria/db";
+import type { ChatKind, Model, Plan } from "@aleria/db";
 
 type ChatMessage = {
   role: string;
@@ -19,16 +15,14 @@ type ChatMessage = {
 type BaseRequest = {
   message: ChatMessage;
   messages: ChatMessage[];
+  plan: Plan;
   chatKind?: ChatKind | null;
   attachments?: string[];
   chatId: string | null;
   userId: string;
   model: Model;
   voiceLang?: string | null;
-  plan?: string | null;
 };
-
-type Subscription = "lite" | "pro" | "ultimate" | "enterprise";
 
 const appsActionsPrompts = {
   dataroom: getDataroomActionsPrompt,
@@ -39,35 +33,25 @@ const appsActionsPrompts = {
   default: getActionsSystemPrompt,
 };
 
-const subsActionsPrompts = {
-  lite: getLiteActionsPrompt,
-  pro: getProActionsPrompt,
-  ultimate: getProActionsPrompt,
-  enterprise: getProActionsPrompt,
-};
-
-async function getActionsByAppOrSub({
+async function getActionsByApp({
   chatKind = null,
   chatId = null,
-  subscription = null,
+  plan,
   model,
 }: {
   chatKind?: ChatKind | null;
   chatId?: string | null;
-  subscription?: string | null;
+  plan: Plan;
   model: Model;
 }) {
   if (model === "aleria_th") {
     return;
   }
-  if (subscription) {
-    return await subsActionsPrompts[subscription as Subscription]();
-  }
   if (chatId && chatKind) {
-    return await appsActionsPrompts[chatKind](chatId);
+    return await appsActionsPrompts[chatKind](chatId, plan);
   }
 
-  return await appsActionsPrompts.default();
+  return await appsActionsPrompts.default(plan);
 }
 
 function getUserContent({
@@ -97,21 +81,14 @@ function clearMessages(messages: ChatMessage[], model: Model) {
 }
 
 export async function getMessagesByChatKind(req: BaseRequest) {
-  const {
-    chatKind,
-    chatId,
-    message,
-    attachments,
-    model,
-    plan: subscription,
-    voiceLang,
-  } = req;
+  const { chatKind, chatId, message, attachments, model, plan, voiceLang } =
+    req;
   const { content, role } = message;
 
-  const actions = await getActionsByAppOrSub({
+  const actions = await getActionsByApp({
     chatKind,
     chatId,
-    subscription,
+    plan,
     model,
   });
 

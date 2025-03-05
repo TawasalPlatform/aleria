@@ -7,7 +7,7 @@ import { load_url } from "@aleria/actions/src/load_url";
 import { draft_email } from "@aleria/actions/src/mail/draft_email";
 import { send_email } from "@aleria/actions/src/mail/send_email";
 import { search } from "@aleria/actions/src/search";
-import { getChatMessages } from "@aleria/db";
+import { getChatMessages, Plan } from "@aleria/db";
 import { format } from "date-fns";
 import { getActionsRules } from "..";
 
@@ -24,25 +24,30 @@ async function getSystem(chatId: string) {
   - Current date is ${currentDate}`;
 }
 
-export async function getMailActionsPrompt(chatId: string) {
+export async function getMailActionsPrompt(chatId: string, plan: Plan) {
   const rules = getActionsRules();
   const system = await getSystem(chatId);
 
   const set = [
-    system,
-    rules,
-    draft_email.definition,
-    send_email.definition,
-    get_current_precise_time.definition,
-    get_calendar_events.definition,
-    new_calendar_event.definition,
-    update_calendar_event.definition,
-    list_files.definition,
-    search.definition,
-    load_url.definition,
+    draft_email,
+    send_email,
+    get_current_precise_time,
+    get_calendar_events,
+    new_calendar_event,
+    update_calendar_event,
+    list_files,
+    search,
+    load_url,
   ];
+
+  const filteredByPlan = set.map((action) => {
+    if (action.plans?.includes(plan)) {
+      return action.definition;
+    }
+  });
+  const withSystem = [system, rules, ...filteredByPlan];
 
   const separator = "\n\n";
 
-  return set.filter((entry) => !!entry).join(separator);
+  return withSystem.filter((entry) => !!entry).join(separator);
 }

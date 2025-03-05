@@ -140,6 +140,7 @@ export const sql_query = createAction<Params, Result>({
       "id of database connection or null if no connectionId provided. DO NOT USE DATABASE NAME, ONLY USE CONNECTION ID THAT IS PROVIDED WITH DATABASE",
     query: "your sql query",
   },
+  plans: ["pro", "enterprise", "ultimate"],
 
   action,
 });

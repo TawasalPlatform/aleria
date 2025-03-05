@@ -52,6 +52,7 @@ export const generate_bubble_chart = createAction<Params, Result>({
   },
 
   shots,
+  plans: ["pro", "enterprise", "ultimate"],
 
   action: async function (payload) {
     const { userId, params } = payload;

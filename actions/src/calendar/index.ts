@@ -12,7 +12,7 @@ import { retrieve } from "@aleria/actions/src/retrieve";
 import { search } from "@aleria/actions/src/search";
 import { getCurrentDate } from "@aleria/actions/src/system";
 import { wolfram } from "@aleria/actions/src/wolfram";
-import { getCalendarEvent, type Event } from "@aleria/db";
+import { getCalendarEvent, Plan, type Event } from "@aleria/db";
 
 const getSystem = (event: Event) => {
   return `You are an event observer, tasked with analyzing and summarizing conversations with direct interaction. Your role is to deduce insights and conclusions from the exchanges of others, relying on the information provided within the dialogues.
@@ -42,29 +42,34 @@ const getSystem = (event: Event) => {
   `;
 };
 
-export async function getCalendarActionsPrompt(chatId: string) {
+export async function getCalendarActionsPrompt(chatId: string, plan: Plan) {
   const rules = getActionsRules();
   const event = await getCalendarEvent(chatId);
   const system = getSystem(event);
 
   const set = [
-    system,
-    rules,
-    retrieve.definition,
-    generate_image.definition,
-    search.definition,
-    generate_video.definition,
-    wolfram.definition,
-    load_url.definition,
-    list_files.definition,
-    get_current_precise_time.definition,
-    get_calendar_events.definition,
-    new_calendar_event.definition,
-    update_calendar_event.definition,
-    change_voice_type.definition,
+    retrieve,
+    generate_image,
+    search,
+    generate_video,
+    wolfram,
+    load_url,
+    list_files,
+    get_current_precise_time,
+    get_calendar_events,
+    new_calendar_event,
+    update_calendar_event,
+    change_voice_type,
   ];
+
+  const filteredByPlan = set.map((action) => {
+    if (action.plans?.includes(plan)) {
+      return action.definition;
+    }
+  });
+  const withSystem = [system, rules, ...filteredByPlan];
 
   const separator = "\n\n";
 
-  return set.filter((entry) => !!entry).join(separator);
+  return withSystem.filter((entry) => !!entry).join(separator);
 }

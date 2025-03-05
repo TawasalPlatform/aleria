@@ -1,5 +1,5 @@
 import { getDefinition } from "@aleria/actions/src/utils/getExample";
-import { Model } from "@aleria/db";
+import { Model, Plan } from "@aleria/db";
 
 export type Shot = {
   role: "user" | "assistant";
@@ -39,17 +39,19 @@ export function createAction<Params = never, Result = never>({
   action,
   schema,
   shots,
+  plans = ["lite", "pro", "enterprise", "ultimate"],
 }: {
   action: Action<Params, Result>;
   name: string;
   prompt: string;
   shots?: Shot[];
   schema?: Partial<Serialized<Params>>;
+  plans?: Plan[];
 }) {
   const definition = getDefinition(prompt, {
     name: name,
     params: schema,
   });
 
-  return { run: action, definition, schema, shots };
+  return { run: action, definition, schema, shots, plans };
 }

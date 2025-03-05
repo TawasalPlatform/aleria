@@ -17,6 +17,7 @@ export const change_voice_type = createAction<Params, Result>({
   schema: {
     voice: "female-01 | male-01",
   },
+  plans: ["enterprise", "ultimate"],
 
   action: async function (payload) {
     const { params, userId } = payload;

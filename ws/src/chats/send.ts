@@ -156,7 +156,7 @@ export async function sendMessage(request: Request) {
     chatId,
     userId: user.id,
     model,
-    plan,
+    plan: plan || "lite",
   });
 
   if (messages.length === 1 && chatKind === "notes" && chatId) {

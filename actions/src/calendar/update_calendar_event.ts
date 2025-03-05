@@ -63,6 +63,7 @@ export const update_calendar_event = createAction<Params, Result>({
     docIds: ["document id for event"],
     eventId: "Event id",
   },
+  plans: ["enterprise", "ultimate"],
 
   action: async function (payload) {
     const { params, userId } = payload;

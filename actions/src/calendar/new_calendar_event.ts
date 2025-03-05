@@ -15,6 +15,7 @@ export const new_calendar_event = createAction<Params, Result>({
     startAt: "2024-07-11T14:00:00.000Z",
     endAt: "2024-07-11T16:00:00.000Z",
   },
+  plans: ["enterprise", "ultimate"],
 
   action: async function (
     payload,

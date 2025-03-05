@@ -26,6 +26,7 @@ export const generate_area_chart = createAction<Params, Result>({
     sqlQuery:
       "if you can retrieve data from database, pass sql query as param here",
   },
+  plans: ["pro", "enterprise", "ultimate"],
 
   action: async function (payload) {
     const { userId, params } = payload;

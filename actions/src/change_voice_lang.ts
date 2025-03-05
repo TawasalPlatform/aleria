@@ -17,6 +17,7 @@ export const change_voice_lang = createAction<Params, Result>({
   schema: {
     lang: "default | multilang",
   },
+  plans: ["enterprise", "ultimate"],
 
   action: async function (payload) {
     const { params, userId } = payload;

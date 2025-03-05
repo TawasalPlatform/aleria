@@ -26,6 +26,7 @@ export const create_workflow = createAction<Params, Result>({
   schema: {
     prompt: "user message as is because workflow will plan by itself",
   },
+  plans: ["pro", "enterprise", "ultimate"],
 
   action: async function (payload) {
     try {

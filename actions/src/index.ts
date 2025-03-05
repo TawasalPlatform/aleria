@@ -28,6 +28,7 @@ import { vision } from "@aleria/actions/src/vision";
 import { wolfram } from "@aleria/actions/src/wolfram";
 import { create_workflow } from "@aleria/actions/src/workflows/create_workflow";
 import { workflow_completed } from "@aleria/actions/src/workflows/workflow_completed";
+import { Plan } from "@aleria/db";
 import { go_to } from "./go_to";
 
 const actions = {
@@ -81,34 +82,40 @@ export const getActionsRules = () => {
   Your response is:`;
 };
 
-export async function getActionsSystemPrompt() {
+export async function getActionsSystemPrompt(plan: Plan) {
   const rules = getActionsRules();
 
   const set = [
-    rules,
-    generate_image.definition,
-    search.definition,
-    wolfram.definition,
-    draft_email.definition,
+    generate_image,
+    search,
+    wolfram,
+    draft_email,
     // todo: release mail
-    // get_emails.definition,
-    retrieve.definition,
-    retrieve_by_pages.definition,
-    load_url.definition,
-    list_files.definition,
-    change_voice_type.definition,
-    get_current_precise_time.definition,
-    get_calendar_events.definition,
-    new_calendar_event.definition,
-    update_calendar_event.definition,
-    vision.definition,
-    create_workflow.definition,
-    go_to.definition,
+    // get_emails,
+    retrieve,
+    retrieve_by_pages,
+    load_url,
+    list_files,
+    change_voice_type,
+    get_current_precise_time,
+    get_calendar_events,
+    new_calendar_event,
+    update_calendar_event,
+    vision,
+    create_workflow,
+    go_to,
   ];
+
+  const filteredByPlan = set.map((action) => {
+    if (action.plans?.includes(plan)) {
+      return action.definition;
+    }
+  });
+  const withSystem = [rules, ...filteredByPlan];
 
   const separator = "\n\n";
 
-  return set.filter((entry) => !!entry).join(separator);
+  return withSystem.filter((entry) => !!entry).join(separator);
 }
 
 export default actions;
