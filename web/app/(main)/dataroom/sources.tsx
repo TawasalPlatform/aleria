@@ -165,11 +165,7 @@ export function Sources({ docList, chat, user, members }: Props) {
                   asChild
                   disabled={isStorageExceeded}
                 >
-                  <Upload
-                    userId={user.id}
-                    basePath={chatDoc?.filePath}
-                    chatId={chat?.id}
-                  >
+                  <Upload userId={user.id} chatId={chat?.id}>
                     upload new file
                   </Upload>
                 </Button>

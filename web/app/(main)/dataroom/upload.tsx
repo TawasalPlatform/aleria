@@ -28,7 +28,6 @@ import { bytesToMb, entryToFile, unzip, upload } from "./utils";
 
 export function Upload({
   userId,
-  basePath,
   chatId,
   className,
   labelClassName,
@@ -38,7 +37,6 @@ export function Upload({
   PropsWithChildren & {
     userId: string;
     chatId?: string | undefined;
-    basePath?: string | undefined | null;
     labelClassName?: string;
   }) {
   const t = useTranslations();
@@ -93,7 +91,7 @@ export function Upload({
         chunk.forEach((entry) => updateQueue(entry.name, "uploading"));
 
         //userId this is totally unsafe
-        await upload(chunk, userId, basePath, chatId);
+        await upload(chunk, userId, chatId);
 
         chunk.forEach((entry) => updateQueue(entry.name, "uploaded"));
 

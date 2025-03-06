@@ -40,14 +40,13 @@ app.post("/", async (c) => {
   const formData = await c.req.formData();
 
   const userId = formData.get("userId") as string;
-  const basePath = formData.get("basePath") as string;
   const files = formData.getAll("files") as File[];
   const chatId = formData.get("chatId") as string;
   const title = formData.get("title") as string;
 
-  console.log({ userId, basePath, chatId, files, title });
+  console.log({ userId, chatId, files, title });
 
-  function getFileName(file: File, name: string, title?: string) {
+  function getFilePath(file: File, name: string, title?: string) {
     if (title) return title;
     const prepended = `${nanoid(12)}-${name}`;
     const path = file.name.split("/").slice(0, -1).join("/");
@@ -64,10 +63,7 @@ app.post("/", async (c) => {
         const splittedName = file.name.split("/");
         const name = title ? title : splittedName.slice(-1)[0];
 
-        const fileName = `${getFileName(file, name, title)}`;
-        const filePath = basePath
-          ? `${basePath}/${fileName}`
-          : `${userId}/${fileName}`;
+        const filePath = getFilePath(file, name, title);
 
         const { etag, versionId } = await pool.exec(uploadObjectFile, [
           {

@@ -168,14 +168,12 @@ export async function unzip(
 export async function upload(
   files: File[],
   userId: string,
-  basePath?: string | undefined | null,
   chatId?: string | undefined,
 ) {
   const formData = new FormData();
 
   formData.append("userId", userId);
 
-  if (basePath) formData.append("basePath", basePath);
   if (chatId) formData.append("chatId", chatId);
 
   for (const file of files) {

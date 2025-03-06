@@ -32,20 +32,13 @@ export default async function DataroomApp({
   const chatList = await getChats(user.id);
   const workflows = await getWorkflowsList();
 
-  const chatDoc = docList.find(({ id }) => id === chat?.id);
-
   const team = await getTeam();
 
   return (
     <main className="flex grow flex-col">
       <Header docList={docList} user={user} chat={chat} members={team?.users} />
 
-      <Init
-        docList={docList}
-        user={user}
-        chatId={chat.id}
-        basePath={chatDoc?.filePath}
-      />
+      <Init docList={docList} user={user} chatId={chat.id} />
 
       {docList.length > 1 && (
         <SelectProvider workflows={workflows} chatList={chatList}>

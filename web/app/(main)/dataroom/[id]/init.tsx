@@ -9,12 +9,10 @@ import { Upload } from "../upload";
 export function Init({
   docList,
   user,
-  basePath,
   chatId,
 }: {
   docList: StrippedDoc[];
   user: UserWithRoles;
-  basePath?: string;
   chatId: string;
 }) {
   const t = useTranslations();
@@ -31,7 +29,7 @@ export function Init({
           </h2>
           <div className="flex justify-center">
             {!isStorageExceeded && (
-              <Upload userId={user.id} basePath={basePath} chatId={chatId}>
+              <Upload userId={user.id} chatId={chatId}>
                 {t.uploadFiles}
               </Upload>
             )}
