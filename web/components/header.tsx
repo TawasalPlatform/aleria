@@ -72,15 +72,11 @@ const models: Partial<
     color: "text-blue-500",
     icon: <BadgeAlert size={16} className="text-blue-500" />,
   },
-  aleria_th: {
-    name: "aleria th (experimental)",
+  aleria_thinking: {
+    name: "aleria thinking",
     color: "text-pink-400",
     icon: <BadgeAlert size={16} className="text-pink-400" />,
-  },
-  aleria_thx: {
-    name: "aleria thx (experimental)",
-    color: "text-red-500",
-    icon: <BadgeAlert size={16} className="text-red-500" />,
+    role: "deepthinker",
   },
   aleria_exp: {
     name: "aleria experimental",

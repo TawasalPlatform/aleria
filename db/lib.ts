@@ -29,21 +29,9 @@ export const models = {
     url: `https://api.w.aleria.com`,
     name: "meta-llama/Llama-3.1-405B-Instruct-FP8",
   },
-  aleria_th: {
-    url: `https://api.th.aleria.com`,
-    name: "aleria_th",
-  },
-  aleria_thx: {
-    url: `http://87.120.213.28:8000`,
-    name: "aleria_thx",
-  },
-  aleria_thxl: {
-    url: "http://87.120.213.29:8000",
-    name: "aleria_thxl",
-  },
-  aleria_code: {
-    url: "http://87.120.213.30:8000",
-    name: "aleria_code",
+  aleria_thinking: {
+    url: `https://api.thinking.aleria.com`,
+    name: "aleria_thinking",
   },
   aleria_exp: {
     url: "https://api.thx2.aleria.com",

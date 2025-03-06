@@ -18,7 +18,7 @@ import {
 } from "@aleria/db";
 import { sendReport } from "@aleria/ws/src/routes/auth/report";
 import { zValidator } from "@hono/zod-validator";
-import { count, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 
@@ -82,6 +82,30 @@ export const users = new Hono()
       return c.json(userRoles, 200);
     },
   )
+
+  .delete(
+    "/:userId/roles",
+    zValidator(
+      "json",
+      z.object({
+        role: z.custom<UserRoles>(),
+      }),
+    ),
+    async (c) => {
+      const { userId } = c.req.param();
+      const { role } = c.req.valid("json");
+
+      const userRoles = await db
+        .delete(usersToRoles)
+        .where(
+          and(eq(usersToRoles.userId, userId), eq(usersToRoles.role, role)),
+        )
+        .returning();
+
+      return c.json(userRoles, 200);
+    },
+  )
+
   .get("/settings", async (c) => {
     const user = c.var.user;
     const settings = await getUserSettings(user?.id);
