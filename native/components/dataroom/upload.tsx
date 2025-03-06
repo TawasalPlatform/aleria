@@ -26,7 +26,6 @@ const allowedTypes = [
 
 export function Upload({
   userId,
-  basePath,
   chatId,
   className,
   labelClassName,
@@ -36,7 +35,6 @@ export function Upload({
   PropsWithChildren & {
     userId: string | undefined;
     chatId?: string | undefined;
-    basePath?: string | undefined | null;
     labelClassName?: string;
   }) {
   const t = useTranslations();
@@ -56,7 +54,6 @@ export function Upload({
   const upload = async (
     files: DocumentPicker.DocumentPickerAsset[],
     userId: string,
-    basePath?: string | undefined | null,
     chatId?: string | undefined,
   ) => {
     const baseUrl = process.env.EXPO_PUBLIC_UPLOAD_URL;
@@ -68,7 +65,6 @@ export function Upload({
           fieldName: "files",
           parameters: {
             userId,
-            ...(basePath && { basePath }),
             ...(chatId && { chatId }),
             title: file.name,
           },
@@ -104,7 +100,7 @@ export function Upload({
     for (const chunkFiles of chunks) {
       try {
         chunkFiles.forEach((file) => updateQueue(file.name, "uploading"));
-        await upload(chunkFiles, userId!, basePath, chatId);
+        await upload(chunkFiles, userId!, chatId);
         chunkFiles.forEach((file) => updateQueue(file.name, "uploaded"));
       } catch (error) {
         chunkFiles.forEach((file) => updateQueue(file.name, "errored"));

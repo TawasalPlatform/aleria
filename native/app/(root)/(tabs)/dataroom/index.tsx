@@ -94,7 +94,6 @@ function DocList({
         <View className="flex flex-row gap-1">
           <Upload
             userId={user?.id}
-            basePath={chatDoc?.filePath}
             chatId={chat?.id}
             disabled={!!(availableStorage && availableStorage < 0)}
           />
