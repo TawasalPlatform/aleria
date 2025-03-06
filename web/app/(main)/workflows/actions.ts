@@ -67,6 +67,8 @@ export async function createWorkflow(formData: FormData) {
     throw new Error("You are trying to use empty strategy.");
   }
 
+  let workflowId;
+
   try {
     const { id } = await db.transaction(async (tx) => {
       const messages = [
@@ -150,7 +152,7 @@ export async function createWorkflow(formData: FormData) {
       return workflow;
     });
 
-    redirect(`/workflows/sources/${id}`);
+    workflowId = id;
   } catch (error: any) {
     await sendCompletionReport({
       message: `generate completion failed: ${error}`,
@@ -158,8 +160,9 @@ export async function createWorkflow(formData: FormData) {
       origin: "generate workflow title",
     });
     logger.error("error while creating workflow: ", { error });
-    throw error;
   }
+
+  if (workflowId) redirect(`/workflows/sources/${workflowId}`);
 }
 
 export async function addStep(workflowId: string) {
