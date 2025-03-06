@@ -97,7 +97,9 @@ export const teams = new Hono()
       const subscription = await getSubByOwner(owner);
 
       if (user?.email === owner && subscription) {
-        await report(`${owner} requested upgrade for plan ${plan}`);
+        await report(
+          `${owner} of subscription ${subscription.id} requested upgrade for plan ${plan} to enable ${feature}`,
+        );
 
         await db
           .update(subscriptions)
