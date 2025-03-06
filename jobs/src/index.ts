@@ -1,6 +1,7 @@
 import { report } from "@aleria/db";
 import "@aleria/jobs/src/jobs";
 import generic from "@aleria/jobs/src/routes";
+import complete_workflow from "@aleria/jobs/src/routes/complete-workflow";
 import email from "@aleria/jobs/src/routes/email";
 import images from "@aleria/jobs/src/routes/images";
 import load_url from "@aleria/jobs/src/routes/load-url";
@@ -59,6 +60,7 @@ app.route("/transform-csv", transform_csv);
 app.route("/onboarding", onboarding);
 app.route("/update-email-status", update_email_status);
 app.route("/reset-limits", reset_limits);
+app.route("/complete-workflow", complete_workflow);
 
 serve(
   {
