@@ -21,10 +21,6 @@ export const models = {
     url: `http://87.120.213.30:8000`,
     name: "aleria_voice",
   },
-  qwen2_5: {
-    url: `https://api.r.aleria.com`,
-    name: "Qwen/Qwen2.5-72B-Instruct",
-  },
   llama: {
     url: `https://api.w.aleria.com`,
     name: "meta-llama/Llama-3.1-405B-Instruct-FP8",

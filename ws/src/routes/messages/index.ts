@@ -41,7 +41,6 @@ export const messages = new Hono()
           .enum([
             "aleria",
             "llama",
-            "qwen2_5",
             "aleria_code",
             "aleria_voice",
             "aleria_th",
