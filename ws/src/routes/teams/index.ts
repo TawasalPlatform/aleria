@@ -6,7 +6,6 @@ import {
   getUserByEmail,
   nanoid,
   Plan,
-  report,
   subscriptions,
 } from "@aleria/db";
 import { sendMessage } from "@aleria/ws/src/chats/send";
@@ -17,6 +16,7 @@ import { zValidator } from "@hono/zod-validator";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
+import { sendReport } from "../auth/report";
 
 const logger = apiLogger();
 
@@ -97,9 +97,11 @@ export const teams = new Hono()
       const subscription = await getSubByOwner(owner);
 
       if (user?.email === owner && subscription) {
-        await report(
-          `${owner} of subscription ${subscription.id} requested upgrade for plan ${plan} to enable ${feature}`,
-        );
+        const message = `${owner} of subscription ${subscription.id} requested upgrade for plan ${plan} to enable ${feature}`;
+        await sendReport({
+          message,
+          email: owner,
+        });
 
         await db
           .update(subscriptions)
