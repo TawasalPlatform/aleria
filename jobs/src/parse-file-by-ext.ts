@@ -45,7 +45,7 @@ export const parseFile = client.defineJob({
               );
 
               if (!ocr.ok) {
-                throw Error(ocr.error);
+                return (parsedData[pageNumber] = " ");
               }
 
               parsedData[pageNumber] = ocr.output;
