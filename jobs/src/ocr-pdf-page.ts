@@ -67,7 +67,7 @@ export const ocrPdfPage = client.defineJob({
     const jobLink = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
 
     await report(
-      `❓ error using ocr on \`${fileName}\` \n\n[job link](${jobLink})`,
+      `❓ error using ocr on \`${fileName}\` after 10 retries \n\n[job link](${jobLink})`,
     );
 
     return "";
