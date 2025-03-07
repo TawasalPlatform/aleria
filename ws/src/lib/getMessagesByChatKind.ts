@@ -95,14 +95,10 @@ export async function getMessagesByChatKind(req: BaseRequest) {
     },
   ];
 
-  if (model !== "llama") {
-    const chatRoles = ["user", "assistant", "system"];
+  const chatRoles = ["user", "assistant", "system"];
 
-    return messages.map((message) => ({
-      ...message,
-      role: chatRoles.includes(message.role) ? message.role : "tool",
-    }));
-  }
-
-  return messages;
+  return messages.map((message) => ({
+    ...message,
+    role: chatRoles.includes(message.role) ? message.role : "tool",
+  }));
 }
