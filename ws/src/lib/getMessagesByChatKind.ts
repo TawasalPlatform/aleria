@@ -44,9 +44,6 @@ async function getActionsByApp({
   plan: Plan;
   model: Model;
 }) {
-  if (model === "aleria_th") {
-    return;
-  }
   if (chatId && chatKind) {
     return await appsActionsPrompts[chatKind](chatId, plan);
   }
@@ -67,17 +64,6 @@ function getUserContent({
   }
 
   return content;
-}
-
-function clearMessages(messages: ChatMessage[], model: Model) {
-  if (model.startsWith("aleria_th")) {
-    return [];
-    // return messages.filter(
-    //   ({ role }) => !["assistant_th", "request_reflection"].includes(role),
-    // );
-  }
-
-  return messages;
 }
 
 export async function getMessagesByChatKind(req: BaseRequest) {
@@ -102,7 +88,7 @@ export async function getMessagesByChatKind(req: BaseRequest) {
 
   const messages = [
     system,
-    ...clearMessages(req.messages, model),
+    ...req.messages,
     {
       role,
       content: getUserContent({ content, attachments }),

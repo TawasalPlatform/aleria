@@ -18,7 +18,6 @@ import { extractActionCalls } from "@aleria/ws/src/lib/extracts";
 import { getMessagesByChatKind } from "@aleria/ws/src/lib/getMessagesByChatKind";
 import { wsLogger, type Logger } from "@aleria/ws/src/logger";
 import notifications from "@aleria/ws/src/notifications";
-import { addMilliseconds, parseISO } from "date-fns";
 import { nanoid } from "nanoid";
 import { SocketClient, io } from "../";
 import type { User } from "../socket";
@@ -169,7 +168,7 @@ export async function sendMessage(request: Request) {
     content: "",
     chatId,
     teamId,
-    role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
+    role: "assistant",
     userId: user.id,
     model,
   };
@@ -201,7 +200,7 @@ export async function sendMessage(request: Request) {
         token,
         acc,
         voiceType: settings?.voiceType,
-        role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
+        role: "assistant",
       });
     },
 
@@ -211,7 +210,7 @@ export async function sendMessage(request: Request) {
         content: acc,
         chatId,
         teamId,
-        role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
+        role: "assistant",
         userId: user.id,
         model,
       };
@@ -232,7 +231,7 @@ export async function sendMessage(request: Request) {
         content: completion,
         chatId,
         teamId,
-        role: model.startsWith("aleria_th") ? "assistant_th" : "assistant",
+        role: "assistant",
         userId: user.id,
         model,
       };
@@ -241,93 +240,6 @@ export async function sendMessage(request: Request) {
 
       ulogger.debug("response message", { message });
       emit("message_stream-finish", message);
-
-      if (model.startsWith("aleria_th")) {
-        try {
-          const summaryId = nanoid();
-
-          const summaryMessage = {
-            id: summaryId,
-            content: "",
-            chatId,
-            teamId,
-            role: "assistant",
-            userId: user.id,
-            model: model,
-            timestamp: addMilliseconds(
-              parseISO(message.timestamp),
-              1,
-            ).toISOString(),
-          };
-
-          await upsertMessage(summaryMessage);
-
-          emit("message_new", summaryMessage);
-
-          const thinkingSummary = await getChat({
-            body: {
-              messages: [
-                { role: "assistant", content: completion },
-                {
-                  role: "system",
-                  content:
-                    "extract final specific answer. if here is statement and if it is correct, provide extracted, if not – continue thinking. make sure to save all artifacts such as code or tables. wrap latex into $$ syntax.",
-                },
-              ],
-              max_tokens: 8192,
-              stream: true,
-            },
-            chatId,
-            userId: user.id,
-            user,
-            model,
-            responseMessageId: summaryId,
-            onStart: async (controller) => {
-              emit("message_stream-started", { chatId, id: summaryId });
-            },
-
-            onToken: (token, acc) => {
-              emit("message_stream-chunk", {
-                id: summaryId,
-                chatId,
-                userId: user.id,
-                token,
-                acc,
-                voiceType: settings?.voiceType,
-                role: model.startsWith("aleria_th")
-                  ? "assistant_th"
-                  : "assistant",
-              });
-            },
-
-            onAbort: async (acc) => {
-              const responseMessage = {
-                id: summaryId,
-                content: acc,
-                chatId,
-                teamId,
-                role: model.startsWith("aleria_th")
-                  ? "assistant_th"
-                  : "assistant",
-                userId: user.id,
-                model,
-              };
-
-              emit("message_stream-aborted", {
-                id: summaryId,
-                chatId,
-              });
-
-              await upsertMessage(responseMessage);
-            },
-          });
-
-          await upsertMessage({ ...summaryMessage, content: thinkingSummary });
-          emit("message_stream-finish", summaryMessage);
-        } catch (error) {
-          ulogger.error("error trying request reflection", { error });
-        }
-      }
     } catch (e) {
       ulogger.error("onFinish error: ", { e });
     }

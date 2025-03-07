@@ -21,7 +21,7 @@ import {
   usersToTeams,
 } from "@aleria/db";
 import { format } from "date-fns";
-import { BadgeDollarSignIcon, Plus, Users2Icon } from "lucide-react";
+import { BadgeDollarSignIcon, Plus, Users2Icon, X } from "lucide-react";
 
 import {
   AlertDialog,
@@ -95,6 +95,25 @@ async function assignRole(formData: FormData) {
   revalidatePath(`/manage/${email}`);
 }
 
+async function revokeRole({
+  userId,
+  role,
+  email,
+}: {
+  userId: string;
+  role: UserRoles;
+  email: string;
+}) {
+  "use server";
+
+  await api().users[":userId"].roles.$delete({
+    param: { userId },
+    json: { role },
+  });
+
+  revalidatePath(`/manage/${email}`);
+}
+
 async function changeEmail(formData: FormData) {
   "use server";
   const headersList = headers();
@@ -159,19 +178,38 @@ export default async function Manage({
                 key={role}
                 className="bg-muted text-muted-foreground hover:bg-muted"
               >
-                {role}
+                {role}{" "}
+                <SubmitButton
+                  size="icon"
+                  variant="ghost"
+                  className="h-5 w-5"
+                  formAction={revokeRole.bind(null, {
+                    email,
+                    role,
+                    userId: target.id,
+                  })}
+                >
+                  <X size={14} />
+                </SubmitButton>
               </Badge>
             ))}
-            <Select name="role" required>
+            <Select name="role">
               <SelectTrigger className="h-6 w-max">
                 <SelectValue placeholder="add role" />
               </SelectTrigger>
               <SelectContent>
-                {roleList.map(({ role }) => (
-                  <SelectItem value={role} key={role}>
-                    {role}
-                  </SelectItem>
-                ))}
+                {roleList
+                  .filter(
+                    ({ role }) =>
+                      !roles?.some(
+                        ({ role: assignedRole }) => assignedRole === role,
+                      ),
+                  )
+                  .map(({ role }) => (
+                    <SelectItem value={role} key={role}>
+                      {role}
+                    </SelectItem>
+                  ))}
               </SelectContent>
             </Select>
             <SubmitButton className="h-7 w-7" size="icon" variant="ghost">
@@ -308,6 +346,8 @@ export default async function Manage({
                     {planId}
                   </h4>
                 </div>
+
+                <p className="font-mono">{id}</p>
 
                 <p className="text-muted-foreground text-base">
                   {emailsSentCount} emails sent{" "}
