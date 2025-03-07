@@ -61,8 +61,9 @@ export const ocrPdfPage = client.defineJob({
       fileName: z.string(),
     }),
   }),
-  run: async (payload, io) => {
+  run: async (payload, io, run) => {
     const { filePath, pageNumber, fileName } = payload;
+    const { organization, project, job } = run;
 
     const file = await getObjectByName({
       bucket: "docs",
@@ -100,9 +101,10 @@ export const ocrPdfPage = client.defineJob({
       await io.logger.debug(
         `error using ocr for page ${pageNumber} of ${fileName}: ${JSON.stringify(err)}`,
       );
+      const jobLink = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.run.id}`;
 
       await report(
-        `❓ error using ocr on \`${fileName}\`:\n${JSON.stringify(err)}`,
+        `❓ error using ocr on \`${fileName}\` \n\n[job link](${jobLink})`,
       );
 
       return "";
