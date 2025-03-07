@@ -34,20 +34,6 @@ function getOptionsByModel(
     body,
   };
 
-  if (model === "qwen2_5") {
-    return {
-      ...base,
-      body: JSON.stringify({
-        ...base.body,
-        model: models[model].name,
-        temperature: 0.7,
-        top_p: 0.8,
-        repetition_penalty: 1.05,
-        max_tokens: 4096,
-      }),
-    };
-  }
-
   if (model === "aleria") {
     return {
       ...base,

@@ -192,7 +192,7 @@ export async function createWorkflow(payload: CreateWorkflowPayload) {
 
     const title = await generateCompletion({
       messages,
-      model: "qwen2_5",
+      model: "aleria",
     });
 
     return db.transaction(async (tx) => {

@@ -62,11 +62,6 @@ const models: Partial<
     color: "text-primary",
     icon: <BadgeCheck size={16} className="text-primary" />,
   },
-  qwen2_5: {
-    name: "aleria medium",
-    color: "text-green-700",
-    icon: <BadgeCheck size={16} className="text-green-700" />,
-  },
   llama: {
     name: "aleria big (experimental)",
     color: "text-blue-500",
