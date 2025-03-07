@@ -21,17 +21,9 @@ export const models = {
     url: `http://87.120.213.30:8000`,
     name: "aleria_voice",
   },
-  llama: {
-    url: `https://api.w.aleria.com`,
-    name: "meta-llama/Llama-3.1-405B-Instruct-FP8",
-  },
   aleria_thinking: {
     url: `https://api.thinking.aleria.com`,
     name: "aleria_thinking",
-  },
-  aleria_exp: {
-    url: "https://api.thx2.aleria.com",
-    name: "deepseek-ai/DeepSeek-R1",
   },
 } as const;
 

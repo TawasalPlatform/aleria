@@ -48,6 +48,20 @@ function getOptionsByModel(
     };
   }
 
+  if (model === "aleria_thinking") {
+    return {
+      ...base,
+      body: JSON.stringify({
+        ...base.body,
+        model: models[model].name,
+        temperature: 0.7,
+        top_p: 0.8,
+        repetition_penalty: 1.05,
+        max_tokens: 16384,
+      }),
+    };
+  }
+
   if (model === "aleria_voice") {
     return {
       ...base,
@@ -58,50 +72,6 @@ function getOptionsByModel(
         top_p: 0.8,
         repetition_penalty: 1.05,
         max_tokens: 512,
-      }),
-    };
-  }
-
-  if (model === "llama") {
-    return {
-      ...base,
-      headers: {
-        ...base.headers,
-      },
-      body: JSON.stringify({
-        ...base.body,
-        model: models[model].name,
-        max_tokens: 4096,
-        stop: '["<|eot_id|>"]',
-      }),
-    };
-  }
-
-  if (model === "aleria_exp") {
-    return {
-      ...base,
-      headers: {
-        ...base.headers,
-      },
-      body: JSON.stringify({
-        ...base.body,
-        model: models[model].name,
-        max_tokens: 4096,
-      }),
-    };
-  }
-
-  // fix: remove this shit // everytime we write this it ends up useful lol
-  if (model.startsWith("aleria_th")) {
-    return {
-      ...base,
-      body: JSON.stringify({
-        ...base.body,
-        model,
-        temperature: 0,
-        top_p: 0.8,
-        repetition_penalty: 1,
-        top_k: 20,
       }),
     };
   }
