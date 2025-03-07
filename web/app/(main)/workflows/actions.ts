@@ -112,7 +112,6 @@ export async function createWorkflow(formData: FormData) {
 
       const title = await generateCompletion({
         messages,
-        model: "aleria",
       });
 
       const [workflow] = await tx
