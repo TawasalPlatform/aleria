@@ -23,7 +23,7 @@ export async function getOcrByVL(imageId: string) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "Qwen/Qwen2-VL-72B-Instruct-AWQ",
+        model: "aleria_vision",
         messages: [
           { role: "system", content: systemPrompt },
           {
