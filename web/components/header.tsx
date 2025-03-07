@@ -62,21 +62,11 @@ const models: Partial<
     color: "text-primary",
     icon: <BadgeCheck size={16} className="text-primary" />,
   },
-  llama: {
-    name: "aleria big (experimental)",
-    color: "text-blue-500",
-    icon: <BadgeAlert size={16} className="text-blue-500" />,
-  },
+
   aleria_thinking: {
     name: "aleria thinking",
     color: "text-pink-400",
     icon: <BadgeAlert size={16} className="text-pink-400" />,
-    role: "deepthinker",
-  },
-  aleria_exp: {
-    name: "aleria experimental",
-    color: "text-red-600",
-    icon: <BadgeAlert size={16} className="text-red-600" />,
     role: "deepthinker",
   },
 };

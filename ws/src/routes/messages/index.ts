@@ -3,6 +3,7 @@ import {
   getChatMessages,
   getFeed,
   getMessageById,
+  Model,
   replaceHistory,
   messages as schema,
 } from "@aleria/db";
@@ -37,17 +38,7 @@ export const messages = new Hono()
       "json",
       z.object({
         content: z.string(),
-        model: z
-          .enum([
-            "aleria",
-            "llama",
-            "aleria_code",
-            "aleria_voice",
-            "aleria_th",
-            "aleria_thx",
-            "aleria_thxl",
-          ])
-          .default("aleria"),
+        model: z.custom<Model>().default("aleria"),
         attachments: z.string().array().optional(),
       }),
     ),
