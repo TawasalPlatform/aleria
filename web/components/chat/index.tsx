@@ -7,7 +7,6 @@ import { Fluid } from "@/components/chat/fluid";
 import { getLogo, Hints } from "@/components/chat/hints";
 import { Input } from "@/components/chat/input";
 import { SelectPanel } from "@/components/chat/select-panel";
-import { ThMessage } from "@/components/chat/th-message";
 import { useChat } from "@/components/chat/use-chat";
 import { UserMessage } from "@/components/chat/user-message";
 import { useTranslations } from "@/i18n/provider";
@@ -132,16 +131,7 @@ export function Chat({
                             />
                           )}
 
-                          {["assistant_th"].includes(role) && (
-                            <ThMessage
-                              rights={rights}
-                              key={id}
-                              {...message}
-                              messages={messages}
-                              setMessages={setMessages}
-                              setStreaming={setStreaming}
-                            />
-                          )}
+                          {["assistant_th"].includes(role) && null}
                         </Fragment>
                       );
                     })}

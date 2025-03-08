@@ -69,7 +69,7 @@ export function Attach({
           "mb-1 shrink-0 rounded-full",
           disabled
             ? "text-muted-foreground/50 hover:text-muted-foreground/50 hover:bg-background cursor-not-allowed"
-            : "text-muted-foreground hover:text-primary hover:bg-inherit",
+            : "text-muted-foreground/50 hover:text-primary hover:bg-inherit",
         )}
         type="button"
         asChild

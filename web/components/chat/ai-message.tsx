@@ -1,8 +1,16 @@
 "use client";
 
-import { extractResponseWithoutActions } from "@/lib/extractJsonFields";
 import { useSocket, useSocketOn } from "@/lib/socket/client";
-import { ChatKind, ChatRoles, ExtendedMessage, MessageChunk } from "@aleria/db";
+import {
+  ChatKind,
+  ChatRoles,
+  ExtendedMessage,
+  MessageChunk,
+  Model,
+} from "@aleria/db";
+
+import { getContentSeparatedByThinking } from "@aleria/db/lib";
+
 import {
   Dispatch,
   SetStateAction,
@@ -75,15 +83,9 @@ const mdComponents = {
   },
 };
 
-function getContentWithoutFunctionCall(content: string) {
-  const pattern = /<func[\s\S]*/;
-
-  return content.replace(pattern, "");
-}
-
 export function AiMessage({
   kind,
-  content: initalContent,
+  content: initialContent,
   id,
   setMessages,
   chatId,
@@ -91,6 +93,7 @@ export function AiMessage({
   rights,
   forwardedFromChatId,
   messages,
+  model,
   setStreaming,
 }: ExtendedMessage & {
   kind: ChatKind | undefined | null;
@@ -103,20 +106,30 @@ export function AiMessage({
   const t = useTranslations();
 
   const { socket } = useSocket();
-  const { model } = useModel();
+  const { model: selectedModel } = useModel();
   const { plan } = useSettings();
 
-  const [content, setContent] = useState(
-    getContentWithoutFunctionCall(initalContent || ""),
+  const [thoughts, response] = getContentSeparatedByThinking(
+    model as Model,
+    initialContent!,
   );
+
+  const [thinking, setThinking] = useState(thoughts);
+  const [content, setContent] = useState(response);
 
   useSocketOn(
     "message_stream-chunk",
     (chunk: MessageChunk) => {
       if (chunk.id === id) {
         setStreaming(true);
-        const cleanedContent = getContentWithoutFunctionCall(chunk.acc);
-        setContent(cleanedContent);
+
+        const [thoughts, response] = getContentSeparatedByThinking(
+          model as Model,
+          chunk.acc!,
+        );
+
+        setThinking(thoughts);
+        setContent(response);
       }
     },
     [messages],
@@ -159,7 +172,7 @@ export function AiMessage({
       const payload = {
         chatId,
         messageId: id,
-        model,
+        model: selectedModel,
         chatKind: kind,
         plan,
       };
@@ -216,91 +229,117 @@ export function AiMessage({
   const isSelected = ids.includes(id);
   const forwardOriginLink =
     forwardedFromChatId === "feed" ? "/feed" : `/chats/${forwardedFromChatId}`;
+
   return (
-    extractResponseWithoutActions(content || "").trim() && (
-      <div className="group flex gap-1 md:-ml-3">
-        <div
-          dir="auto"
-          id={id}
-          ref={ref}
+    <>
+      {thinking && (
+        <section
           className={cn(
-            "bg-muted/30 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
-            isSelected && "ds-selected ds-hover",
+            "ring-muted/50 relative max-h-32 min-h-32 max-w-[90vw] overflow-scroll rounded-md px-3 ring md:-ml-3 md:max-w-[655px]",
+            content && "max-h-28 min-h-28",
           )}
         >
-          {forwardOrigin && (
-            <Link
-              href={forwardOriginLink}
-              className={cn("text-primary mb-1 block text-xs")}
-            >
-              forwarded from /{forwardOrigin}
-            </Link>
-          )}
-
-          <Markdown
-            className={cn("prose prose-slate dark:prose-invert")}
-            remarkPlugins={remarkPlugins}
-            rehypePlugins={rehypePlugins}
-            components={mdComponents}
-          >
-            {extractResponseWithoutActions(content || "").trim()}
-          </Markdown>
-        </div>
-
-        <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="hover:text-primary text-muted-foreground/70 md:text-foreground sticky top-11 mt-1 w-4 hover:bg-transparent group-hover:visible md:invisible"
-            >
-              <MoreVerticalIcon size={16} />
-            </Button>
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent
-            className="bg-background w-40"
-            align="start"
-            alignOffset={20}
-            sideOffset={4}
-          >
-            <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
-              {format(timestamp || new Date(), "dd MMM, HH:mm")}
-            </DropdownMenuLabel>
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuItem
-              onClick={() => navigator.clipboard.writeText(content || "")}
-            >
-              <Copy size={14} className="me-2" />
-              {t.copyText}
-            </DropdownMenuItem>
-
-            {rights !== "read" && (
-              <>
-                <DropdownMenuItem onClick={() => reload()}>
-                  <RefreshCcw size={14} className="me-2" />
-                  {t.regenerate}
-                </DropdownMenuItem>
-
-                <DropdownMenuItem
-                  onClick={() => remove()}
-                  className="text-red-500 hover:text-red-500 focus:text-red-500"
-                >
-                  <Trash size={14} className="me-2" />
-                  {t.delete}
-                </DropdownMenuItem>
-
-                <DropdownMenuItem onClick={() => onSelect(id)}>
-                  <CheckCircle2 size={14} className="me-2" />
-                  {t.select}
-                </DropdownMenuItem>
-              </>
+          <div className="absolute bottom-0 left-0 right-0 top-0 bg-gradient-to-b from-[#f9f9f90f] to-[#f9f9f9] dark:from-[#04061200] dark:to-[#040612E6]"></div>
+          <h2 className="bg-background text-muted-foreground sticky top-0 py-2 text-xl font-semibold">
+            internal monologue{!content && "..."}
+          </h2>
+          <p
+            className={cn(
+              "prose prose-slate dark:prose-invert text-muted-foreground pb-2",
             )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    )
+          >
+            {content
+              ? `${thinking.substring(0, 168)}...`
+              : thinking.substring(thinking.length - 200)}
+          </p>
+        </section>
+      )}
+
+      {content && (
+        <div className="group flex gap-1 md:-ml-3">
+          <div
+            dir="auto"
+            id={id}
+            ref={ref}
+            className={cn(
+              "bg-muted/30 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
+              isSelected && "ds-selected ds-hover",
+            )}
+          >
+            {forwardOrigin && (
+              <Link
+                href={forwardOriginLink}
+                className={cn("text-primary mb-1 block text-xs")}
+              >
+                forwarded from /{forwardOrigin}
+              </Link>
+            )}
+
+            <Markdown
+              className={cn("prose prose-slate dark:prose-invert")}
+              remarkPlugins={remarkPlugins}
+              rehypePlugins={rehypePlugins}
+              components={mdComponents}
+            >
+              {content}
+            </Markdown>
+          </div>
+
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="hover:text-primary text-muted-foreground/70 md:text-foreground sticky top-11 mt-1 w-4 hover:bg-transparent group-hover:visible md:invisible"
+              >
+                <MoreVerticalIcon size={16} />
+              </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent
+              className="bg-background w-40"
+              align="start"
+              alignOffset={20}
+              sideOffset={4}
+            >
+              <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
+                {format(timestamp || new Date(), "dd MMM, HH:mm")}
+              </DropdownMenuLabel>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuItem
+                onClick={() => navigator.clipboard.writeText(content || "")}
+              >
+                <Copy size={14} className="me-2" />
+                {t.copyText}
+              </DropdownMenuItem>
+
+              {rights !== "read" && (
+                <>
+                  <DropdownMenuItem onClick={() => reload()}>
+                    <RefreshCcw size={14} className="me-2" />
+                    {t.regenerate}
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem
+                    onClick={() => remove()}
+                    className="text-red-500 hover:text-red-500 focus:text-red-500"
+                  >
+                    <Trash size={14} className="me-2" />
+                    {t.delete}
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem onClick={() => onSelect(id)}>
+                    <CheckCircle2 size={14} className="me-2" />
+                    {t.select}
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      )}
+    </>
   );
 }

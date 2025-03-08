@@ -4,12 +4,14 @@ import {
   getUserById,
   getUserPlan,
   getUserSettings,
+  Message,
   updateMessagesLimit,
   upsertMessage,
   type ChatKind,
   type Model,
   type ServerToClientEvents,
 } from "@aleria/db";
+import { getContentSeparatedByThinking } from "@aleria/db/lib";
 import { limits } from "@aleria/db/limits";
 import { createChatName } from "@aleria/jobs/src/create-chat-name";
 import { get as getChat } from "@aleria/ws/src/chat/parser";
@@ -19,7 +21,7 @@ import { getMessagesByChatKind } from "@aleria/ws/src/lib/getMessagesByChatKind"
 import { wsLogger, type Logger } from "@aleria/ws/src/logger";
 import notifications from "@aleria/ws/src/notifications";
 import { nanoid } from "nanoid";
-import { SocketClient, io } from "../";
+import { io, SocketClient } from "../";
 import type { User } from "../socket";
 
 type Request = {
@@ -60,6 +62,22 @@ export async function getMessages(
   } else {
     return getChatMessages(chatId);
   }
+}
+
+function getRoleAndContent({ role, content, model }: Message) {
+  const [, response] = getContentSeparatedByThinking(
+    model as Model,
+    content!,
+    false,
+    role,
+  );
+
+  console.log({ role, model, content, response });
+
+  return {
+    role,
+    content: response!,
+  };
 }
 
 export async function sendMessage(request: Request) {
@@ -145,10 +163,7 @@ export async function sendMessage(request: Request) {
   const messagesByChatKind = await getMessagesByChatKind({
     messages: messages
       .filter(({ content }) => !!content)
-      .map(({ content, role }) => ({
-        role,
-        content: content!,
-      })),
+      .map(getRoleAndContent),
     message: { role, content },
     attachments,
     chatKind,
@@ -188,7 +203,7 @@ export async function sendMessage(request: Request) {
     model,
     user,
     responseMessageId,
-    onStart: async (controller) => {
+    onStart: async () => {
       emit("message_stream-started", { chatId, id: responseMessageId });
     },
 

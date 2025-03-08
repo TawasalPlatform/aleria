@@ -138,3 +138,55 @@ export function sanitizeForPostgres(value?: string | null) {
     ? value.replace(/[-/() \[\]{}<>@#%&*+=.,;:?!|\\^`~]/g, "_")
     : "_";
 }
+
+export function getContentWithoutFunctionCall(content: string = "") {
+  const pattern = /<func[\s\S]*/;
+
+  return content.replace(pattern, "");
+}
+
+export function extractResponseWithoutActions(input: string): string {
+  const jsonMatches = input?.match(/^\{(.+)?\}$/gm);
+  if (!jsonMatches) {
+    return input;
+  }
+  return jsonMatches.reduce((acc, jsonMatch) => {
+    return acc.replace(jsonMatch, "");
+  }, input);
+}
+
+export function getContentSeparatedByThinking(
+  model: Model,
+  content: string,
+  extractActions: boolean = true,
+  role: string = "assistant",
+) {
+  if (model === "aleria_thinking" && role === "assistant") {
+    const [thoughts, response] = content
+      .replaceAll("<think>", "")
+      .split("</think>");
+
+    // 03:18 am, i know
+    const finalResponse = extractActions
+      ? extractResponseWithoutActions(
+          getContentWithoutFunctionCall(response),
+        ).trim()
+      : response.trim();
+
+    return [
+      extractResponseWithoutActions(
+        getContentWithoutFunctionCall(thoughts),
+      ).trim(),
+
+      finalResponse,
+    ];
+  }
+
+  const finalResponse = extractActions
+    ? extractResponseWithoutActions(
+        getContentWithoutFunctionCall(content),
+      ).trim()
+    : content.trim();
+
+  return [, finalResponse];
+}

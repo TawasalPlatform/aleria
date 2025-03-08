@@ -9,8 +9,16 @@ import { useTranslations } from "@/i18n/provider";
 import { useModel } from "@/lib/model-context";
 import { useSettings } from "@/lib/settings-provider";
 import { useSocket } from "@/lib/socket/client";
-import { Attachment, Chat, User } from "@aleria/db";
-import { ChevronDown, ChevronRight, ChevronUp, Pause, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Attachment, Chat, UserWithRoles } from "@aleria/db";
+import {
+  ChartNoAxesGantt,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  Pause,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import { FormEvent, useRef, useState } from "react";
 
@@ -25,12 +33,12 @@ export function Input({
   isStreaming: boolean;
   stop: () => void;
   chat?: Chat;
-  user?: User;
+  user?: UserWithRoles;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const [inputValue, setInputValue] = useState("");
-  const { model } = useModel();
+  const { model, setModel } = useModel();
 
   const { socket } = useSocket();
   const { messagesRemained, setRemainedMessages, settings, plan } =
@@ -44,9 +52,10 @@ export function Input({
 
   const isDisabled = messagesRemained !== null && messagesRemained <= 0;
 
-  const placeholder = isDisabled
-    ? t.sendPlaceholderLimitReached
-    : t.sendPlaceholder;
+  const placeholder =
+    model === "aleria_thinking"
+      ? t.whatWillWeExploreTogether
+      : t.whatDoYouWantToShareWithMe;
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -56,7 +65,7 @@ export function Input({
     if (textareaRef.current) {
       const payload = {
         chatId,
-        feed: chatId ? false : true,
+        feed: !chatId,
         model,
         content: inputValue,
         role: "user",
@@ -151,6 +160,29 @@ export function Input({
               </div>
             )}
             <div className="flex w-full items-end pr-0.5">
+              {user?.roles.includes("model_selector") && (
+                <>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className={cn(
+                      "mb-1 w-10 shrink-0 rounded-full",
+                      "text-muted-foreground/50 hover:text-primary hover:bg-inherit",
+                      model === "aleria_thinking" && "text-primary",
+                    )}
+                    type="button"
+                    onClick={() => {
+                      if (model === "aleria") setModel("aleria_thinking");
+                      if (model === "aleria_thinking") setModel("aleria");
+                    }}
+                  >
+                    <ChartNoAxesGantt size={18} />
+                  </Button>
+
+                  <hr className="border-muted h-12 border-[0.5px]" />
+                </>
+              )}
+
               {!process.env.NEXT_PUBLIC_FEATURE_NO_VL ? (
                 <Attach
                   update={setAttachments}
@@ -158,7 +190,7 @@ export function Input({
                   disabled={isDisabled}
                 />
               ) : (
-                <div className="w-5" />
+                <div className="w-3" />
               )}
               <AutoTextarea
                 ref={textareaRef}

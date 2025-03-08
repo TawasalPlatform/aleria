@@ -1,7 +1,6 @@
 "use client";
 
 import { signOut } from "@/app/auth/actions";
-import { whitelist } from "@/app/auth/whitelist";
 import { getLogo } from "@/components/chat/hints";
 import { Connecting } from "@/components/connecting";
 import {
@@ -18,7 +17,6 @@ import {
 } from "@/components/ui/menubar";
 import { useTranslations } from "@/i18n/provider";
 import { setLanguage } from "@/i18n/settings";
-import { useModel } from "@/lib/model-context";
 import { useSettings } from "@/lib/settings-provider";
 import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
@@ -29,11 +27,8 @@ import diwan_gov_ae from "@/public/domains/diwan.gov.ae.svg";
 import irh_ae from "@/public/domains/irh.ae.svg";
 import masdar_ae from "@/public/domains/masdar.ae.svg";
 import rakez_com from "@/public/domains/rakez.com.svg";
-import { ExtendedWorkflow, Model, UserRoles, UserWithRoles } from "@aleria/db";
-import { Slot } from "@radix-ui/react-slot";
+import { ExtendedWorkflow, UserWithRoles } from "@aleria/db";
 import {
-  BadgeAlert,
-  BadgeCheck,
   LanguagesIcon,
   LogOut,
   Moon,
@@ -51,44 +46,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 // import { Warning } from "../components/chat/warning";
 
-const models: Partial<
-  Record<
-    Model,
-    { name: string; color: string; icon: JSX.Element; role?: UserRoles }
-  >
-> = {
-  aleria: {
-    name: "aleria",
-    color: "text-primary",
-    icon: <BadgeCheck size={16} className="text-primary" />,
-  },
-
-  aleria_thinking: {
-    name: "aleria thinking",
-    color: "text-pink-400",
-    icon: <BadgeAlert size={16} className="text-pink-400" />,
-    role: "deepthinker",
-  },
-};
-
 const UserMenu = ({ user }: { user: UserWithRoles }) => {
   const t = useTranslations();
   const pathname = usePathname();
 
   const { setTheme } = useTheme();
-  const { model, setModel } = useModel();
   const [logout, isLoading] = useServerAction<void, void>(signOut);
 
   return (
     <MenubarMenu>
       <MenubarTrigger disabled={isLoading} className="px-0">
         <div className="flex items-center gap-1 rounded-full">
-          {models[model] && model !== "aleria" && models[model].icon}
           <User2 className="md:hidden" size={18} />
           <span className="hidden md:inline-block">
             {isLoading ? (
               <span className={cn(isLoading && "animate-pulse")}>
-                Logging out...
+                logging out...
               </span>
             ) : (
               user.email
@@ -104,57 +77,6 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
           {user.email}
         </MenubarItem>
         <MenubarSeparator className="md:hidden" />
-        <MenubarSub>
-          <MenubarSubTrigger>
-            <Sun size={16} className="sensitive-icon me-1 block dark:hidden" />
-            <Moon size={16} className="sensitive-icon me-1 hidden dark:block" />
-            {t.toggleTheme}
-          </MenubarSubTrigger>
-          <MenubarSubContent className="bg-background">
-            <MenubarItem onClick={() => setTheme("light")}>
-              <Sun size={16} className="sensitive-icon me-1" /> {t.themeLight}
-            </MenubarItem>
-            <MenubarItem onClick={() => setTheme("dark")}>
-              <Moon size={16} className="sensitive-icon me-1" /> {t.themeDark}
-            </MenubarItem>
-            <MenubarItem onClick={() => setTheme("system")}>
-              <Settings size={16} className="sensitive-icon me-1" />{" "}
-              {t.themeSystem}
-            </MenubarItem>
-          </MenubarSubContent>
-        </MenubarSub>
-        <MenubarSeparator />
-        {(whitelist.includes(user.email) ||
-          user.roles.includes("model_selector")) && (
-          <>
-            <MenubarSub>
-              <MenubarSubTrigger>
-                <Slot className="me-1">
-                  {models[model] && models[model].icon}
-                </Slot>
-                {models[model] && models[model].name}
-              </MenubarSubTrigger>
-              <MenubarSubContent className="bg-background">
-                {Object.entries(models).map(([name, config]) => {
-                  const shouldShow =
-                    !config.role || user.roles.includes(config.role);
-                  return shouldShow ? (
-                    <MenubarItem
-                      key={name}
-                      onClick={() => setModel(name as Model)}
-                      className={cn(model === name && config.color)}
-                    >
-                      <Slot className="me-1">{config.icon}</Slot>
-                      {config.name}
-                    </MenubarItem>
-                  ) : null;
-                })}
-              </MenubarSubContent>
-            </MenubarSub>
-
-            <MenubarSeparator />
-          </>
-        )}
         <MenubarItem asChild>
           <Link href="/teams">
             <Users2 size={16} className="me-1" />
@@ -176,12 +98,32 @@ const UserMenu = ({ user }: { user: UserWithRoles }) => {
         <MenubarSeparator />
         <MenubarSub>
           <MenubarSubTrigger>
+            <Sun size={16} className="sensitive-icon me-1 block dark:hidden" />
+            <Moon size={16} className="sensitive-icon me-1 hidden dark:block" />
+            {t.theme}
+          </MenubarSubTrigger>
+          <MenubarSubContent className="bg-background">
+            <MenubarItem onClick={() => setTheme("light")}>
+              <Sun size={16} className="sensitive-icon me-1" /> {t.themeLight}
+            </MenubarItem>
+            <MenubarItem onClick={() => setTheme("dark")}>
+              <Moon size={16} className="sensitive-icon me-1" /> {t.themeDark}
+            </MenubarItem>
+            <MenubarItem onClick={() => setTheme("system")}>
+              <Settings size={16} className="sensitive-icon me-1" />{" "}
+              {t.themeSystem}
+            </MenubarItem>
+          </MenubarSubContent>
+        </MenubarSub>
+        <MenubarSeparator />
+        <MenubarSub>
+          <MenubarSubTrigger>
             <LanguagesIcon size={16} className="sensitive-icon me-1" />
             language
           </MenubarSubTrigger>
           <MenubarSubContent className="bg-background">
             <MenubarItem onClick={() => setLanguage("en", pathname)}>
-              English
+              english
             </MenubarItem>
             <MenubarItem onClick={() => setLanguage("ar", pathname)}>
               العربية
