@@ -105,7 +105,7 @@ export function AiMessage({
   setMessages: Dispatch<SetStateAction<ExtendedMessage[]>>;
   rights: ChatRoles;
   isStreaming: boolean;
-  isExpanded: boolean;
+  isExpanded?: boolean;
 }) {
   const t = useTranslations();
 
