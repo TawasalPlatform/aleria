@@ -16,7 +16,7 @@ type Body = {
   userId?: string;
   messages: { role: string; content: string | null }[];
   stream: boolean;
-  max_tokens: number;
+  max_tokens?: number;
 };
 
 function getOptionsByModel(
@@ -38,12 +38,12 @@ function getOptionsByModel(
     return {
       ...base,
       body: JSON.stringify({
-        ...base.body,
         model: models[model].name,
         temperature: 0.7,
         top_p: 0.8,
         repetition_penalty: 1.05,
         max_tokens: 8192,
+        ...base.body,
       }),
     };
   }
@@ -52,12 +52,12 @@ function getOptionsByModel(
     return {
       ...base,
       body: JSON.stringify({
-        ...base.body,
         model: models[model].name,
         temperature: 0.7,
         top_p: 0.8,
         repetition_penalty: 1.05,
-        max_tokens: 16384,
+        max_tokens: 30000,
+        ...base.body,
       }),
     };
   }
@@ -66,18 +66,18 @@ function getOptionsByModel(
     return {
       ...base,
       body: JSON.stringify({
-        ...base.body,
         model: models[model].name,
         temperature: 0.7,
         top_p: 0.8,
         repetition_penalty: 1.05,
         max_tokens: 512,
+        ...base.body,
       }),
     };
   }
 }
 
-function getContent(model: Model, json: any) {
+function getContent(json: any) {
   const content = json.choices[0]?.delta?.content;
 
   if (process.env.NEXT_PUBLIC_EXTRACT_CHINESE) {
@@ -158,7 +158,7 @@ export async function get({
 
           try {
             const json = JSON.parse(chunk);
-            const token = getContent(model, json);
+            const token = getContent(json);
 
             if (json.finish_reason || token === undefined || token === "")
               return acc;

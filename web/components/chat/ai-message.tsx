@@ -49,6 +49,7 @@ import { useSettings } from "@/lib/settings-provider";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import {
+  ChartNoAxesGantt,
   CheckCircle2,
   Copy,
   MoreVerticalIcon,
@@ -240,8 +241,13 @@ export function AiMessage({
           )}
         >
           <div className="absolute bottom-0 left-0 right-0 top-0 bg-gradient-to-b from-[#f9f9f90f] to-[#f9f9f9] dark:from-[#04061200] dark:to-[#040612E6]"></div>
-          <h2 className="bg-background text-muted-foreground sticky top-0 py-2 text-xl font-semibold">
-            internal monologue{!content && "..."}
+          <h2
+            className={cn(
+              "bg-background text-muted-foreground flex items-center gap-1 py-2 text-xl font-semibold",
+              !content && "animate-pulse",
+            )}
+          >
+            <ChartNoAxesGantt size={18} /> internal monologue{!content && "..."}
           </h2>
           <p
             className={cn(

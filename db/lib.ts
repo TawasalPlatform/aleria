@@ -147,9 +147,11 @@ export function getContentWithoutFunctionCall(content: string = "") {
 
 export function extractResponseWithoutActions(input: string): string {
   const jsonMatches = input?.match(/^\{(.+)?\}$/gm);
+
   if (!jsonMatches) {
-    return input;
+    return input || "";
   }
+
   return jsonMatches.reduce((acc, jsonMatch) => {
     return acc.replace(jsonMatch, "");
   }, input);
@@ -168,10 +170,8 @@ export function getContentSeparatedByThinking(
 
     // 03:18 am, i know
     const finalResponse = extractActions
-      ? extractResponseWithoutActions(
-          getContentWithoutFunctionCall(response),
-        ).trim()
-      : response.trim();
+      ? extractResponseWithoutActions(getContentWithoutFunctionCall(response))
+      : response;
 
     return [
       extractResponseWithoutActions(
@@ -183,10 +183,8 @@ export function getContentSeparatedByThinking(
   }
 
   const finalResponse = extractActions
-    ? extractResponseWithoutActions(
-        getContentWithoutFunctionCall(content),
-      ).trim()
-    : content.trim();
+    ? extractResponseWithoutActions(getContentWithoutFunctionCall(content))
+    : content;
 
   return [, finalResponse];
 }

@@ -65,18 +65,28 @@ export async function getMessages(
 }
 
 function getRoleAndContent({ role, content, model }: Message) {
-  const [, response] = getContentSeparatedByThinking(
+  const [thoughts, response] = getContentSeparatedByThinking(
     model as Model,
     content!,
     false,
     role,
   );
 
-  console.log({ role, model, content, response });
+  function getThoughtsOrResponse() {
+    if (
+      model === "aleria_thinking" &&
+      role === "assistant" &&
+      !thoughts?.includes("</think>")
+    ) {
+      return thoughts!;
+    }
+
+    return response!;
+  }
 
   return {
     role,
-    content: response!,
+    content: getThoughtsOrResponse(),
   };
 }
 
@@ -114,6 +124,7 @@ export async function sendMessage(request: Request) {
     const settings = await updateMessagesLimit(user.id);
 
     if (settings?.messagesUsed === limits[plan].messages) {
+      // fixme: why fetch? use invoke job
       await fetch(`${process.env.NEXT_PUBLIC_JOBS_API_URL}/reset-limits`, {
         method: "POST",
         body: JSON.stringify({
@@ -195,7 +206,6 @@ export async function sendMessage(request: Request) {
   const completion = await getChat({
     body: {
       messages: messagesByChatKind,
-      max_tokens: 30000,
       stream: true,
     },
     chatId,
@@ -257,6 +267,19 @@ export async function sendMessage(request: Request) {
       emit("message_stream-finish", message);
     } catch (e) {
       ulogger.error("onFinish error: ", { e });
+    }
+
+    if (model === "aleria_thinking" && !completion.includes("</think>")) {
+      await sendMessage({
+        model,
+        chatId,
+        teamId,
+        chatKind,
+        retries: retries + 1,
+        role: "continue_thinking",
+        content: "",
+        user,
+      });
     }
 
     try {

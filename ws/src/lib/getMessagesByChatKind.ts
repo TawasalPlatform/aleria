@@ -78,7 +78,7 @@ export async function getMessagesByChatKind(req: BaseRequest) {
     model,
   });
 
-  const systemPrompt = getSystemPrompt(model, voiceLang);
+  const systemPrompt = getSystemPrompt(model);
   const actionsWithSystem = `${actions}\n\n\n<rules>\n${systemPrompt}\n</rules>`;
 
   const system = {
