@@ -6,7 +6,7 @@ export const user_attachments = ({
   attachments: string[];
 }) => {
   return (
-    <div className="-mt-1 ms-auto flex items-center gap-2">
+    <div className="-mb-2 -mt-1 ms-auto flex items-center gap-2">
       {attachments?.map((attachment) => (
         <div className="rounded-3xl" key={attachment}>
           <Image

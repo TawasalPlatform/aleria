@@ -13,11 +13,9 @@ type ChatMessage = {
 };
 
 type BaseRequest = {
-  message: ChatMessage;
   messages: ChatMessage[];
   plan: Plan;
   chatKind?: ChatKind | null;
-  attachments?: string[];
   chatId: string | null;
   userId: string;
   model: Model;
@@ -51,25 +49,8 @@ async function getActionsByApp({
   return await appsActionsPrompts.default(plan);
 }
 
-function getUserContent({
-  content,
-  attachments,
-}: {
-  content: string;
-  attachments?: string[];
-}) {
-  if (attachments) {
-    const list = attachments.map((url) => `image_url: ${url}`).join("; ");
-    return content + list;
-  }
-
-  return content;
-}
-
 export async function getMessagesByChatKind(req: BaseRequest) {
-  const { chatKind, chatId, message, attachments, model, plan, voiceLang } =
-    req;
-  const { content, role } = message;
+  const { chatKind, chatId, model, plan } = req;
 
   const actions = await getActionsByApp({
     chatKind,
@@ -86,19 +67,14 @@ export async function getMessagesByChatKind(req: BaseRequest) {
     content: actionsWithSystem,
   };
 
-  const messages = [
-    system,
-    ...req.messages,
-    {
-      role,
-      content: getUserContent({ content, attachments }),
-    },
-  ];
+  const messages = [system, ...req.messages];
 
   const chatRoles = ["user", "assistant", "system"];
 
-  return messages.map((message) => ({
-    ...message,
-    role: chatRoles.includes(message.role) ? message.role : "tool",
-  }));
+  return messages
+    .filter((message) => !!message)
+    .map((message) => ({
+      ...message,
+      role: chatRoles.includes(message.role) ? message.role : "tool",
+    }));
 }

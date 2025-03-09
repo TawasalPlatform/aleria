@@ -137,6 +137,22 @@ export async function sendMessage(request: Request) {
     }
   }
 
+  if (attachments && attachments.length > 0) {
+    const attachMessage = {
+      id: nanoid(),
+      chatId,
+      teamId,
+      role: "user_attachments",
+      userId: user.id,
+      content: JSON.stringify({ attachments }),
+      model,
+    };
+
+    const [message] = await upsertMessage(attachMessage);
+
+    emit("message_new", message);
+  }
+
   const [message] = await upsertMessage({
     id: incomingMessageId,
     chatId,
@@ -154,29 +170,11 @@ export async function sendMessage(request: Request) {
     emit("message_new", message);
   }
 
-  if (attachments && attachments.length > 0) {
-    const attachMessage = {
-      id: nanoid(),
-      chatId,
-      teamId,
-      role: "user_attachments",
-      userId: user.id,
-      content: JSON.stringify({ attachments }),
-      model,
-    };
-
-    const [message] = await upsertMessage(attachMessage);
-
-    emit("message_new", message);
-  }
-
   const messages = (await getMessages(chatId, user.id)) || [];
   const messagesByChatKind = await getMessagesByChatKind({
     messages: messages
       .filter(({ content }) => !!content)
       .map(getRoleAndContent),
-    message: { role, content },
-    attachments,
     chatKind,
     chatId,
     userId: user.id,
@@ -277,7 +275,8 @@ export async function sendMessage(request: Request) {
         chatKind,
         retries: retries + 1,
         role: "continue_thinking",
-        content: "",
+        content:
+          '{ "instructions": "continue exactly where you stopped, you stopped because of technical limitations, just continue words as is, dont overthink it, just continue as is" }',
         user,
       });
     }

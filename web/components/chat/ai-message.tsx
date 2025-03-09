@@ -236,7 +236,7 @@ export function AiMessage({
       {thinking && (
         <section
           className={cn(
-            "ring-muted/50 relative max-h-32 min-h-32 max-w-[90vw] overflow-scroll rounded-md px-3 ring md:-ml-3 md:max-w-[655px]",
+            "ring-muted/50 relative max-h-32 min-h-32 max-w-[90vw] rounded-md px-3 ring md:-ml-3 md:max-w-[655px]",
             content && "max-h-28 min-h-28",
           )}
         >
