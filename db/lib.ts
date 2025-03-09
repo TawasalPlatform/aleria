@@ -159,12 +159,12 @@ export function extractResponseWithoutActions(input: string): string {
 
 export function getContentSeparatedByThinking(
   model: Model,
-  content: string,
+  content: string = "",
   extractActions: boolean = true,
   role: string = "assistant",
 ) {
   if (model === "aleria_thinking" && role === "assistant") {
-    const [thoughts, response] = content
+    const [thoughts, response] = (content || "")
       .replaceAll("<think>", "")
       .split("</think>");
 

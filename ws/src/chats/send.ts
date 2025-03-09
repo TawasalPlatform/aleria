@@ -73,11 +73,7 @@ function getRoleAndContent({ role, content, model }: Message) {
   );
 
   function getThoughtsOrResponse() {
-    if (
-      model === "aleria_thinking" &&
-      role === "assistant" &&
-      !thoughts?.includes("</think>")
-    ) {
+    if (model === "aleria_thinking" && role === "assistant" && !response) {
       return thoughts!;
     }
 
@@ -267,20 +263,6 @@ export async function sendMessage(request: Request) {
       ulogger.error("onFinish error: ", { e });
     }
 
-    if (model === "aleria_thinking" && !completion.includes("</think>")) {
-      await sendMessage({
-        model,
-        chatId,
-        teamId,
-        chatKind,
-        retries: retries + 1,
-        role: "continue_thinking",
-        content:
-          '{ "instructions": "continue exactly where you stopped, you stopped because of technical limitations, just continue words as is, dont overthink it, just continue as is" }',
-        user,
-      });
-    }
-
     try {
       const calls = extractActionCalls(completion, ulogger);
 
@@ -390,6 +372,20 @@ export async function sendMessage(request: Request) {
         content: JSON.stringify({
           error: String(error),
         }),
+        user,
+      });
+    }
+
+    if (model === "aleria_thinking" && !completion.includes("</think>")) {
+      await sendMessage({
+        model,
+        chatId,
+        teamId,
+        chatKind,
+        retries: retries + 1,
+        role: "continue_thinking",
+        content:
+          '{ "instructions": "continue exactly where you stopped, you stopped because of technical limitations, just continue words as is, dont overthink it, just continue as is" }',
         user,
       });
     }
