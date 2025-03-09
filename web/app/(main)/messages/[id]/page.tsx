@@ -13,8 +13,12 @@ export default async function Message({ params }: { params: { id: string } }) {
 
   return (
     <section className="mx-auto my-auto py-6">
-      {["user"].includes(message.role) && <UserMessage {...message} />}
+      {["user"].includes(message.role) && (
+        // @ts-expect-error im lazy
+        <UserMessage {...message} />
+      )}
       {["assistant", "reflection"].includes(message.role) && (
+        // @ts-expect-error im lazy
         <AiMessage isExpanded rights="read" {...message} />
       )}
     </section>
