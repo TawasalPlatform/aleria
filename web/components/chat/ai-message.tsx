@@ -231,121 +231,126 @@ export function AiMessage({
   const forwardOriginLink =
     forwardedFromChatId === "feed" ? "/feed" : `/chats/${forwardedFromChatId}`;
 
-  return (
-    <>
-      {thinking && (
-        <section
+  if (thinking || content) {
+    return (
+      <div className="group flex gap-1 md:-ml-3">
+        <div
+          dir="auto"
+          id={id}
+          ref={ref}
           className={cn(
-            "ring-muted/50 relative max-h-32 min-h-32 max-w-[90vw] overflow-hidden rounded-md px-3 ring md:-ml-3 md:max-w-[655px]",
-            content && "max-h-28 min-h-28",
+            "bg-muted/30 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
+            isSelected && "ds-selected ds-hover",
           )}
         >
-          <div className="absolute bottom-0 left-0 right-0 top-0 bg-gradient-to-b from-[#f9f9f90f] to-[#f9f9f9] dark:from-[#04061200] dark:to-[#040612E6]"></div>
-          <h2
-            className={cn(
-              "bg-background text-muted-foreground flex items-center gap-1 py-2 text-xl font-semibold",
-              !content && "animate-pulse",
-            )}
-          >
-            <ChartNoAxesGantt size={18} /> internal monologue{!content && "..."}
-          </h2>
-          <p
-            className={cn(
-              "prose prose-slate dark:prose-invert text-muted-foreground pb-2",
-            )}
-          >
-            {content
-              ? `${thinking.substring(0, 168)}...`
-              : thinking.substring(thinking.length - 200)}
-          </p>
-        </section>
-      )}
-
-      {content?.trim() && (
-        <div className="group flex gap-1 md:-ml-3">
-          <div
-            dir="auto"
-            id={id}
-            ref={ref}
-            className={cn(
-              "bg-muted/30 flex w-max max-w-[90vw] flex-col overflow-x-auto rounded-3xl px-3 py-2 md:max-w-[655px]",
-              isSelected && "ds-selected ds-hover",
-            )}
-          >
-            {forwardOrigin && (
-              <Link
-                href={forwardOriginLink}
-                className={cn("text-primary mb-1 block text-xs")}
-              >
-                forwarded from /{forwardOrigin}
-              </Link>
-            )}
-
-            <Markdown
-              className={cn("prose prose-slate dark:prose-invert")}
-              remarkPlugins={remarkPlugins}
-              rehypePlugins={rehypePlugins}
-              components={mdComponents}
-            >
-              {content}
-            </Markdown>
-          </div>
-
-          <DropdownMenu modal={false}>
-            <DropdownMenuTrigger asChild>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="hover:text-primary text-muted-foreground/70 md:text-foreground sticky top-11 mt-1 w-4 hover:bg-transparent group-hover:visible md:invisible"
-              >
-                <MoreVerticalIcon size={16} />
-              </Button>
-            </DropdownMenuTrigger>
-
-            <DropdownMenuContent
-              className="bg-background w-40"
-              align="start"
-              alignOffset={20}
-              sideOffset={4}
-            >
-              <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
-                {format(timestamp || new Date(), "dd MMM, HH:mm")}
-              </DropdownMenuLabel>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem
-                onClick={() => navigator.clipboard.writeText(content || "")}
-              >
-                <Copy size={14} className="me-2" />
-                {t.copyText}
-              </DropdownMenuItem>
-
-              {rights !== "read" && (
-                <>
-                  <DropdownMenuItem onClick={() => reload()}>
-                    <RefreshCcw size={14} className="me-2" />
-                    {t.regenerate}
-                  </DropdownMenuItem>
-
-                  <DropdownMenuItem
-                    onClick={() => remove()}
-                    className="text-red-500 hover:text-red-500 focus:text-red-500"
-                  >
-                    <Trash size={14} className="me-2" />
-                    {t.delete}
-                  </DropdownMenuItem>
-
-                  <DropdownMenuItem onClick={() => onSelect(id)}>
-                    <CheckCircle2 size={14} className="me-2" />
-                    {t.select}
-                  </DropdownMenuItem>
-                </>
+          {thinking && (
+            <section
+              className={cn(
+                "ring-muted/50 relative -mx-3 -mb-1 -mt-2 max-h-32 min-h-32 max-w-[90vw] overflow-hidden rounded-3xl px-3 ring ring-inset md:max-w-[655px]",
+                content && "mb-1 max-h-28 min-h-28",
               )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+            >
+              <div className="absolute bottom-0 left-0 right-0 top-0 bg-gradient-to-b from-[#f9f9f90f] to-[#FBFBFB] dark:from-[#04061200] dark:to-[#0B0B0B]"></div>
+              <h2
+                className={cn(
+                  "text-muted-foreground flex items-center gap-1 pb-1 pt-3 text-xl font-semibold",
+                  !content && "animate-pulse",
+                )}
+              >
+                <ChartNoAxesGantt size={18} /> internal monologue
+                {!content && "..."}
+              </h2>
+              <p
+                className={cn(
+                  "prose prose-slate dark:prose-invert text-muted-foreground pb-2",
+                )}
+              >
+                {content
+                  ? `${thinking.substring(0, 168)}...`
+                  : thinking.substring(thinking.length - 200)}
+              </p>
+            </section>
+          )}
+
+          {content?.trim() && (
+            <>
+              {forwardOrigin && (
+                <Link
+                  href={forwardOriginLink}
+                  className={cn("text-primary mb-1 block text-xs")}
+                >
+                  forwarded from /{forwardOrigin}
+                </Link>
+              )}
+
+              <Markdown
+                className={cn("prose prose-slate dark:prose-invert")}
+                remarkPlugins={remarkPlugins}
+                rehypePlugins={rehypePlugins}
+                components={mdComponents}
+              >
+                {content}
+              </Markdown>
+            </>
+          )}
         </div>
-      )}
-    </>
-  );
+
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="hover:text-primary text-muted-foreground/70 md:text-foreground sticky top-11 mt-1 w-4 hover:bg-transparent group-hover:visible md:invisible"
+            >
+              <MoreVerticalIcon size={16} />
+            </Button>
+          </DropdownMenuTrigger>
+
+          <DropdownMenuContent
+            className="bg-background w-40"
+            align="start"
+            alignOffset={20}
+            sideOffset={4}
+          >
+            <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
+              {format(timestamp || new Date(), "dd MMM, HH:mm")}
+            </DropdownMenuLabel>
+
+            <DropdownMenuSeparator />
+
+            <DropdownMenuItem
+              onClick={() => navigator.clipboard.writeText(content || "")}
+            >
+              <Copy size={14} className="me-2" />
+              {t.copyText}
+            </DropdownMenuItem>
+
+            {rights !== "read" && (
+              <>
+                <DropdownMenuItem onClick={() => reload()}>
+                  <RefreshCcw size={14} className="me-2" />
+                  {t.regenerate}
+                </DropdownMenuItem>
+
+                <DropdownMenuItem
+                  onClick={() => remove()}
+                  className="text-red-500 hover:text-red-500 focus:text-red-500"
+                >
+                  <Trash size={14} className="me-2" />
+                  {t.delete}
+                </DropdownMenuItem>
+
+                <DropdownMenuItem onClick={() => onSelect(id)}>
+                  <CheckCircle2 size={14} className="me-2" />
+                  {t.select}
+                </DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    );
+  }
+
+  return null;
 }
