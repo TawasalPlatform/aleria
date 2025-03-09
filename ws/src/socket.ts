@@ -42,7 +42,7 @@ function onConnection(socket: SocketClient) {
   socket.on("forward_messages", onForwardMessages(user, ulogger, socket));
   socket.on("chat_cleared", onChatCleared(user, ulogger));
   socket.on("message_insert", onMessageInsert(user, ulogger, socket));
-  socket.on("message_send", onMessageSend(user, ulogger, socket));
+  socket.on("message_send", onMessageSend(user));
   socket.on("stop_stream", onAbort(user, ulogger, socket));
 
   socket.on("workflow_plan", onPlan(user, ulogger));
