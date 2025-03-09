@@ -11,7 +11,10 @@ import {
   type Model,
   type ServerToClientEvents,
 } from "@aleria/db";
-import { getContentSeparatedByThinking } from "@aleria/db/lib";
+import {
+  getContentSeparatedByThinking,
+  sendCompletionReport,
+} from "@aleria/db/lib";
 import { limits } from "@aleria/db/limits";
 import { createChatName } from "@aleria/jobs/src/create-chat-name";
 import { get as getChat } from "@aleria/ws/src/chat/parser";
@@ -41,17 +44,37 @@ type Request = {
 };
 
 export const fetchControllers = new Map<string, AbortController>();
-export const onMessageSend =
-  (user: User, ulogger: Logger, socket: SocketClient) =>
-  async (payload: any) => {
-    try {
-      notifications.newMessage(payload, user);
+export const onMessageSend = (user: User) => async (payload: any) => {
+  try {
+    notifications.newMessage(payload, user);
 
-      await sendMessage({ ...payload, userId: user.id, user });
+    await sendMessage({ ...payload, userId: user.id, user });
+  } catch (e: any) {
+    try {
+      const json = JSON.parse(e.message as string);
+
+      if (
+        json.code === 400 &&
+        json.message.includes("maximum context length is")
+      ) {
+        await sendMessage({
+          user,
+          chatId: payload.chatId,
+          role: "context_overload",
+          content:
+            '{ "instructions": "suggest to clean up not used messages" }',
+        });
+      }
     } catch (e) {
-      ulogger.error(`message:send error:`, { e });
+      await sendCompletionReport({
+        message: `generate completion failed: ${e}`,
+        user,
+        chatId: payload.chatId,
+        origin: "chat",
+      });
     }
-  };
+  }
+};
 
 export async function getMessages(
   chatId: string | null | undefined,

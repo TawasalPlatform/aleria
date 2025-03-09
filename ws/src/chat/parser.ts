@@ -186,7 +186,7 @@ export async function get({
       });
     }
 
-    logger.error("cannot fetch response", { error });
+    throw error;
   } finally {
     fetchControllers.delete(`${chatId || "feed"}:${responseMessageId}`);
   }
