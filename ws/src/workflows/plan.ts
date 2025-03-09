@@ -102,7 +102,7 @@ export async function createPlan({
     },
     userId,
     chatId: workflowId,
-    model,
+    model: "aleria",
     user,
     onToken: (token, acc) => {
       emit("workflow_plan_stream-chunk", {
@@ -154,6 +154,7 @@ export const onPlanAndExecute = async (payload: ExecutePayload) => {
     payload,
     userId: payload.userId,
   });
+
   await executePlan({
     payload,
     userId: payload.userId,

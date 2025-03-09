@@ -261,7 +261,7 @@ export function AiMessage({
         </section>
       )}
 
-      {content && (
+      {content?.trim() && (
         <div className="group flex gap-1 md:-ml-3">
           <div
             dir="auto"
