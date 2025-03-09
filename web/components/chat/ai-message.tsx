@@ -53,6 +53,7 @@ import {
   CheckCircle2,
   Copy,
   MoreVerticalIcon,
+  MoveUpRight,
   RefreshCcw,
   Trash,
 } from "lucide-react";
@@ -96,6 +97,7 @@ export function AiMessage({
   messages,
   model,
   setStreaming,
+  isExpanded,
 }: ExtendedMessage & {
   kind: ChatKind | undefined | null;
   messages: ExtendedMessage[];
@@ -103,6 +105,7 @@ export function AiMessage({
   setMessages: Dispatch<SetStateAction<ExtendedMessage[]>>;
   rights: ChatRoles;
   isStreaming: boolean;
+  isExpanded: boolean;
 }) {
   const t = useTranslations();
 
@@ -246,11 +249,14 @@ export function AiMessage({
           {thinking && (
             <section
               className={cn(
-                "ring-muted/50 relative -mx-3 -mb-1 -mt-2 max-h-32 min-h-32 max-w-[90vw] overflow-hidden rounded-3xl px-3 ring ring-inset md:max-w-[655px]",
+                "ring-muted/50 relative -mx-3 -mb-1 -mt-2 max-h-32 min-h-32 overflow-hidden rounded-3xl px-3 ring ring-inset md:max-w-[655px]",
                 content && "mb-1 max-h-28 min-h-28",
+                isExpanded && "h-auto max-h-none pb-2",
               )}
             >
-              <div className="absolute bottom-0 left-0 right-0 top-0 bg-gradient-to-b from-[#f9f9f90f] to-[#FBFBFB] dark:from-[#04061200] dark:to-[#0B0B0B]"></div>
+              {!isExpanded && (
+                <div className="absolute bottom-0 left-0 right-0 top-0 bg-gradient-to-b from-[#f9f9f90f] to-[#FBFBFB] dark:from-[#04061200] dark:to-[#0B0B0B]"></div>
+              )}
               <h2
                 className={cn(
                   "text-muted-foreground flex items-center gap-1 pb-1 pt-3 text-xl font-semibold",
@@ -260,15 +266,33 @@ export function AiMessage({
                 <ChartNoAxesGantt size={18} /> internal monologue
                 {!content && "..."}
               </h2>
-              <p
-                className={cn(
-                  "prose prose-slate dark:prose-invert text-muted-foreground pb-2",
-                )}
-              >
-                {content
-                  ? `${thinking.substring(0, 168)}...`
-                  : thinking.substring(thinking.length - 200)}
-              </p>
+              {/* i know i know */}
+              {isExpanded ? (
+                <Markdown
+                  className={cn("prose prose-slate dark:prose-invert")}
+                  remarkPlugins={remarkPlugins}
+                  rehypePlugins={rehypePlugins}
+                  components={mdComponents}
+                >
+                  {thinking}
+                </Markdown>
+              ) : content ? (
+                <p
+                  className={cn(
+                    "prose prose-slate dark:prose-invert text-muted-foreground pb-2",
+                  )}
+                >
+                  {thinking.substring(0, 168)}...
+                </p>
+              ) : (
+                <p
+                  className={cn(
+                    "prose prose-slate dark:prose-invert text-muted-foreground pb-2",
+                  )}
+                >
+                  {thinking.substring(thinking.length - 200)}
+                </p>
+              )}
             </section>
           )}
 
@@ -323,6 +347,13 @@ export function AiMessage({
             >
               <Copy size={14} className="me-2" />
               {t.copyText}
+            </DropdownMenuItem>
+
+            <DropdownMenuItem asChild>
+              <Link href={`/messages/${id}`} className="cursor-pointer">
+                <MoveUpRight size={14} className="me-2" />
+                {t.open}
+              </Link>
             </DropdownMenuItem>
 
             {rights !== "read" && (

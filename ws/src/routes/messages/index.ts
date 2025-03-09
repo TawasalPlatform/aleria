@@ -57,6 +57,20 @@ export const messages = new Hono()
     },
   )
 
+  // double messages because we have already /:chatId lol ↑
+  .get("/messages/:messageId", async (c) => {
+    const messageId = c.req.param("messageId");
+    const message = await getMessageById(messageId);
+
+    if (!message) {
+      return c.json({ status: "error", error: "message not found" }, 404);
+    }
+
+    console.log({ message });
+
+    return c.json({ message });
+  })
+
   .put(
     "/:messageId",
     zValidator(

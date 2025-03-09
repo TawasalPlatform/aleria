@@ -230,5 +230,6 @@
   "seats": "seats",
   "loadingSelectedFile": "loading selected file",
   "requestUpgrade": "request upgrade",
-  "inviteLater": "invite later"
+  "inviteLater": "invite later",
+  "open": "open"
 }

@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { cn, determineRows } from "@/lib/utils";
 import { ChatKind, ChatRoles, ExtendedMessage } from "@aleria/db";

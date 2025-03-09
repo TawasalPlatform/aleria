@@ -45,6 +45,8 @@ type Request = {
 
 export const fetchControllers = new Map<string, AbortController>();
 export const onMessageSend = (user: User) => async (payload: any) => {
+  const ulogger = wsLogger(user) as Logger;
+
   try {
     notifications.newMessage(payload, user);
 
@@ -65,7 +67,9 @@ export const onMessageSend = (user: User) => async (payload: any) => {
             '{ "instructions": "suggest to clean up not used messages" }',
         });
       }
-    } catch (e) {
+    } catch (e: any) {
+      ulogger.error("error trying to parse json", e);
+
       await sendCompletionReport({
         message: `generate completion failed: ${e}`,
         user,
