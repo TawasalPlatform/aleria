@@ -1,11 +1,12 @@
 import { datalake, db } from "@aleria/db";
 import { client } from "@aleria/jobs/src/trigger";
 import { cronTrigger } from "@trigger.dev/sdk";
+import postgres from "postgres";
 
 export const subscriptionsTransfer = client.defineJob({
   id: "subscriptions-transfer",
   name: "transfering subscriptions from db to datalake",
-  version: "0.0.1",
+  version: "0.0.2",
   trigger: cronTrigger({
     // every hour
     cron: "0 * * * *",
@@ -17,37 +18,56 @@ export const subscriptionsTransfer = client.defineJob({
     );
 
     await io.runTask(
-      "creating subscriptions schema",
+      "creating subscriptions replica database",
       async () =>
-        await datalake.createTable(
-          "subscriptions",
-          `
-            id TEXT,
-            "planId" TEXT,
-            quantity integer,
-            "teamId" TEXT,
-            suspended TEXT,
-            canceled TEXT,
-            "cancelReason" TEXT,
-            source TEXT,
-            "upgradeRequested" bool,
-            "emailsSentCount" integer,
-            "emailBounced" bool,
-            "createdAt" timestamp,
-            "updatedAt" timestamp
-          `,
-        ),
+        await datalake.sql`
+        DO $$ 
+          BEGIN
+          IF NOT EXISTS (SELECT FROM pg_database WHERE datname = 'subscriptions_replica') THEN
+              CREATE DATABASE subscriptions_replica;
+          END IF;
+        END $$;
+      `,
+    );
+
+    const sql = postgres(
+      datalake.getPublicConnectionString(
+        process.env.DATALAKE_DB_USER!,
+        process.env.DATALAKE_DB_PASS!,
+        "subscriptions_replica",
+      ),
+    );
+
+    await io.runTask(
+      "creating subscriptions table",
+      async () =>
+        await sql`CREATE TABLE IF NOT EXISTS subscriptions (
+          id TEXT,
+          "planId" TEXT,
+          quantity integer,
+          "teamId" TEXT,
+          suspended TEXT,
+          canceled TEXT,
+          "cancelReason" TEXT,
+          source TEXT,
+          "upgradeRequested" bool,
+          "emailsSentCount" integer,
+          "emailBounced" bool,
+          "createdAt" timestamp,
+          "updatedAt" timestamp
+        )
+      `,
     );
 
     await io.runTask(
       "deleting subscriptions from datalake",
-      async () => await datalake.sql`DELETE FROM subscriptions`,
+      async () => await sql`DELETE FROM subscriptions`,
     );
 
     await io.runTask(
       "inserting subscriptions to datalake",
       async () =>
-        await datalake.sql`
+        await sql`
           INSERT INTO subscriptions
           ${datalake.sql(
             subscriptions,

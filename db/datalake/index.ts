@@ -60,7 +60,7 @@ export const revokeAccess = async (userId: string, schema: string) => {
 };
 
 export const createSchema = async (name: string) => {
-  await sql`CREATE SCHEMA IF NOT EXISTS ${sql.unsafe(name)}`;
+  return await sql`CREATE SCHEMA IF NOT EXISTS ${sql.unsafe(name)}`;
 };
 
 export const createTable = async (
