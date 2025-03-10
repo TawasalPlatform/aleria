@@ -15,6 +15,7 @@ export * from "@aleria/jobs/src/reset-limits";
 export * from "@aleria/jobs/src/save-gmail-attachment";
 export * from "@aleria/jobs/src/save-gmail-message";
 export * from "@aleria/jobs/src/send-onboarding-subscription-email";
+export * from "@aleria/jobs/src/subscription-transfer";
 export * from "@aleria/jobs/src/summarize-audio-transcript";
 export * from "@aleria/jobs/src/summarize-history";
 export * from "@aleria/jobs/src/transcript-audio-file";
