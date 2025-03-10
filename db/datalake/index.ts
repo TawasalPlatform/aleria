@@ -67,7 +67,7 @@ export const createTable = async (
   sanitizedTableName: string,
   formattedColumns: string,
 ) => {
-  await sql`CREATE TABLE IF NOT EXISTS ${sql.unsafe(sanitizedTableName)} (${sql.unsafe(formattedColumns)})`;
+  return await sql`CREATE TABLE IF NOT EXISTS ${sql.unsafe(sanitizedTableName)} (${sql.unsafe(formattedColumns)})`;
 };
 
 export function getPublicConnectionString(
