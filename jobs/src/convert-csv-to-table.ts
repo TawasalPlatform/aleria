@@ -219,7 +219,7 @@ export const convertCsvToTable = client.defineJob({
       () => getRowCount(doc?.link, delimiter),
     );
 
-    const withoutExt = path.parse(tableName).name;
+    const withoutExt = path.parse(tableName).name.toLowerCase();
 
     const sanitzedTableName = await io.runTask(`sanitzedTableName`, async () =>
       sanitizeForPostgres(withoutExt),
