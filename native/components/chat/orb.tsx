@@ -222,7 +222,7 @@ export function OrbProvider({ children }: PropsWithChildren) {
         const track = sender.track;
         if (!track) return;
         track.enabled = !shouldMute;
-        console.log(`audio track enabled=${track.enabled}`);
+        console.log(`audio sender track enabled=${track.enabled}`);
       });
       ReactNativeWidgetExtension.updateActivity(!shouldMute, !onlyListen);
     }
@@ -232,7 +232,14 @@ export function OrbProvider({ children }: PropsWithChildren) {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     if (isConnected) {
       const shouldSpeak = !isSpeaker;
-      InCallManager.setForceSpeakerphoneOn(shouldSpeak);
+      // toggling speaker will toggke between speaker and earpiece, keeping it here, might be useful
+      // InCallManager.setForceSpeakerphoneOn(shouldSpeak);
+      peerConnection?.getReceivers().forEach((receiver) => {
+        const track = receiver.track;
+        if (!track) return;
+        track.enabled = !shouldSpeak;
+        console.log(`audio receiver track enabled=${track.enabled}`);
+      });
       setIsSpeaker(shouldSpeak);
     }
   }, [isConnected, isSpeaker, datachannel]);
@@ -308,9 +315,9 @@ export function OrbControls() {
     isConnected,
     toggleMic,
     isConnecting,
-    toggleOnlyListen,
+    toggleSpeaker,
     isMuted,
-    onlyListen,
+    isSpeaker,
   } = useOrb();
 
   if (!isConnected) return null;
@@ -339,12 +346,12 @@ export function OrbControls() {
           )}
         </Button>
         <Button
-          onPress={toggleOnlyListen}
+          onPress={toggleSpeaker}
           className="bg-card h-16 w-16 rounded-full"
           variant="ghost"
           size="icon"
         >
-          {onlyListen ? (
+          {isSpeaker ? (
             <VolumeOff className="text-destructive" size={26} />
           ) : (
             <Volume2 className="stroke-primary" size={26} />
