@@ -38,6 +38,9 @@ function getSystem(docs: StrippedDoc[], rootFolder: string | null | undefined) {
   - The root folder is \`${rootFolder}\`, use it when creating new folders, moving or copying files.
 
   - Here is all sources in this \`${rootFolder}\` hierarchy:
+  - For sqltable kind of sources use strictly sql_query action, not retrieve
+  - Never use retrieve for .csv files
+
   ${JSON.stringify(parseHierarchy(hierarchy), null, 2)};`;
 }
 

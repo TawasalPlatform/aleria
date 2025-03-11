@@ -219,8 +219,10 @@ export const convertCsvToTable = client.defineJob({
       () => getRowCount(doc?.link, delimiter),
     );
 
+    const withoutExt = path.parse(tableName).name;
+
     const sanitzedTableName = await io.runTask(`sanitzedTableName`, async () =>
-      sanitizeForPostgres(tableName),
+      sanitizeForPostgres(withoutExt),
     );
 
     const dbUserName = await io.runTask(`datalake userName`, async () =>
@@ -327,7 +329,7 @@ export const convertCsvToTable = client.defineJob({
 
       return await db.insert(docs).values({
         id: tableId,
-        name: `${sanitzedTableName}`,
+        name: sanitzedTableName,
         filePath: docPath,
         kind: "sqltable" as const,
         userId: userId,

@@ -33,6 +33,7 @@ function getSources(docs: StrippedDoc[]) {
 
   return `- Here is all sources in this workflow:
   for sqltable kind of sources use strictly sql_query action, not retrieve
+  - Never use retrieve for .csv files
   ${JSON.stringify(parseHierarchy(hierarchy), null, 2)};`;
 }
 

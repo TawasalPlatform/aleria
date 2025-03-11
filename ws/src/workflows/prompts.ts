@@ -299,6 +299,7 @@ export const getExecuteSystemPrompt = async (
     - You have a list of attached documents you can interact with
     - Here is document list hierarchy:
     - for sqltable kind of sources use strictly sql_query action, not retrieve
+    - Never use retrieve for .csv files
       ${JSON.stringify(parseHierarchy(hierarchy), null, 2)};
 
     When you finished call workflow_completed action
