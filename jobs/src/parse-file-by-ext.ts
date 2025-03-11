@@ -1,3 +1,4 @@
+import { report } from "@aleria/db";
 import { ocrPdfPage } from "@aleria/jobs/src/ocr-pdf-page";
 import { getParserByExt } from "@aleria/jobs/src/parsers";
 import { client } from "@aleria/jobs/src/trigger";
@@ -17,6 +18,17 @@ export const parseFile = client.defineJob({
       ext: z.string(),
     }),
   }),
+  onFailure: async (run) => {
+    const { organization, project, job } = run;
+    const { fileName } = run.invocation.payload;
+    const error = run.error.message;
+
+    const jobLink = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
+
+    await report(
+      `❓ file ${fileName} parsing failed \n error: \`${error}\`\n\n[job link](${jobLink})`,
+    );
+  },
   run: async (payload, io) => {
     const { filePath, id, ext, fileName } = payload;
 
