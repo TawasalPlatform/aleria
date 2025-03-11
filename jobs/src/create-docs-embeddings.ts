@@ -1,4 +1,4 @@
-import { db, docs } from "@aleria/db";
+import { db, docs, report } from "@aleria/db";
 import { client } from "@aleria/jobs/src/trigger";
 import { generateEmbedding } from "@aleria/web/lib/generate-embedding";
 import { invokeTrigger } from "@trigger.dev/sdk";
@@ -23,6 +23,15 @@ export const createDocsEmbeddings = client.defineJob({
       })
       .array(),
   }),
+  onFailure: async (run) => {
+    const { organization, project, job } = run;
+    const error = run.error.message;
+    const jobLink = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
+
+    await report(
+      `❓ generate embedding failed \n error: \`${error}\`\n\n[job link](${jobLink})`,
+    );
+  },
   run: async (payload, io) => {
     const texts = payload.map((i) => i.content);
 

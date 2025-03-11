@@ -1,4 +1,4 @@
-import { db, docs, nanoid } from "@aleria/db";
+import { db, docs, getDocById, nanoid, report } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
 import { invokeTrigger } from "@trigger.dev/sdk";
@@ -15,10 +15,20 @@ export const datalakeRefreshConnection = client.defineJob({
       docId: z.string(),
     }),
   }),
+  onFailure: async (run) => {
+    const { organization, project, job } = run;
+    const { docId } = run.invocation.payload;
+    const error = run.error.message;
+
+    const doc = await getDocById(docId);
+    const jobLink = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
+
+    await report(
+      `❓ database ${doc?.name} connections refresh failed \n error: \`${error}\`\n\n[job link](${jobLink})`,
+    );
+  },
   run: async (payload, io) => {
-    const connectionDoc = await db.query.docs.findFirst({
-      where: eq(docs.id, payload.docId),
-    });
+    const connectionDoc = await getDocById(payload.docId);
 
     const databaseURL = connectionDoc?.summary;
     const userId = connectionDoc?.userId;

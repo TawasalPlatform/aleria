@@ -237,10 +237,11 @@ export function OrbProvider({ children }: PropsWithChildren) {
       peerConnection?.getReceivers().forEach((receiver) => {
         const track = receiver.track;
         if (!track) return;
-        track.enabled = !shouldSpeak;
+        track.enabled = shouldSpeak;
         console.log(`audio receiver track enabled=${track.enabled}`);
       });
       setIsSpeaker(shouldSpeak);
+      ReactNativeWidgetExtension.updateActivity(!isMuted, shouldSpeak);
     }
   }, [isConnected, isSpeaker, datachannel]);
 
@@ -261,13 +262,13 @@ export function OrbProvider({ children }: PropsWithChildren) {
     );
     const speakerListener = ReactNativeWidgetExtension.addListener(
       "ToggleSpeaker",
-      toggleOnlyListen,
+      toggleSpeaker,
     );
     return () => {
       micListener.remove();
       speakerListener.remove();
     };
-  }, [isMuted, onlyListen, toggleMic, toggleOnlyListen]);
+  }, [isMuted, onlyListen, toggleMic, toggleSpeaker]);
 
   return (
     <OrbContext.Provider
@@ -352,9 +353,9 @@ export function OrbControls() {
           size="icon"
         >
           {isSpeaker ? (
-            <VolumeOff className="text-destructive" size={26} />
-          ) : (
             <Volume2 className="stroke-primary" size={26} />
+          ) : (
+            <VolumeOff className="text-destructive" size={26} />
           )}
         </Button>
       </View>

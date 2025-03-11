@@ -1,4 +1,11 @@
-import { db, getCalendarEvent, messages, nanoid } from "@aleria/db";
+import {
+  db,
+  getCalendarEvent,
+  getUserById,
+  messages,
+  nanoid,
+  report,
+} from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
 import { getObjectByName, listObjects } from "@aleria/upload/src/minio";
@@ -72,6 +79,20 @@ export const transcriptAudio = client.defineJob({
       userId: z.string(),
     }),
   }),
+  onFailure: async (run) => {
+    const { organization, project, job } = run;
+    const { chatId, userId } = run.invocation.payload;
+    const error = run.error.message;
+
+    const user = await getUserById(userId);
+    const event = await getCalendarEvent(chatId);
+
+    const jobLink = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
+
+    await report(
+      `❓ transcript of event ${event.title} of user ${user?.email} failed \n error: \`${error}\`\n\n[job link](${jobLink})`,
+    );
+  },
   run: async (payload, io) => {
     const { chatId, userId } = payload;
 

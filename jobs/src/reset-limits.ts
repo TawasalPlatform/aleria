@@ -22,7 +22,7 @@ export const resetMessagesLimit = client.defineJob({
     const user = await getUserById(userId);
 
     await report(
-      `error resetting limits for user \`${user?.email}\` with plan ${subscription} \n ${error} `,
+      `❓ error resetting limits for user \`${user?.email}\` with plan ${subscription} \n ${error} `,
     );
   },
   run: async (payload, io) => {
