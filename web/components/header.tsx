@@ -166,25 +166,23 @@ export function Header({
           isWithLogo && "grid-cols-2 md:grid-cols-3",
         )}
       >
-        <div className="relative flex items-center gap-1">
-          {!isWithLogo && (
-            <>
-              <Link
-                href="/feed"
-                className={cn(
-                  "hidden md:inline-block",
-                  "text-sm font-medium",
-                  pathname === "/feed" && "text-primary",
-                )}
-              >
-                aleria
-              </Link>
-              <Link className="pl-4 md:hidden" href="/feed">
-                <Image src={getLogo(user)} height={20} width={20} alt="logo" />
-              </Link>
-            </>
-          )}
-        </div>
+        {!isWithLogo && (
+          <div className="relative flex items-center gap-1">
+            <Link
+              href="/feed"
+              className={cn(
+                "hidden md:inline-block",
+                "text-sm font-medium",
+                pathname === "/feed" && "text-primary",
+              )}
+            >
+              aleria
+            </Link>
+            <Link className="pl-4 md:hidden" href="/feed">
+              <Image src={getLogo(user)} height={20} width={20} alt="logo" />
+            </Link>
+          </div>
+        )}
         <Menubar
           className={cn(
             "space-x-0 rounded-none border-none bg-transparent pl-0 text-center",
