@@ -33,7 +33,8 @@
       "infoPlist": {
         "NSMicrophoneUsageDescription": "You can send voice messages to aleria and she will talk to you back",
         "NSCameraUsageDescription": "Aleria can analyze and describe your photos",
-        "NSPhotoLibraryUsageDescription": "Analyze what happens on pictures with aleria"
+        "NSPhotoLibraryUsageDescription": "Analyze what happens on pictures with aleria",
+        "UIBackgroundModes": ["audio", "voip"]
       },
       "appleTeamId": "6ZHN76RYD6"
     },
