@@ -17,6 +17,7 @@ import { getActionsRules } from "@aleria/actions/src/index";
 import { load_url } from "@aleria/actions/src/load_url";
 import { retrieve } from "@aleria/actions/src/retrieve";
 import { retrieve_by_pages } from "@aleria/actions/src/retrieve_by_pages";
+import { search } from "@aleria/actions/src/search";
 import { getSqlSources, sql_query } from "@aleria/actions/src/sql_query";
 import { vision } from "@aleria/actions/src/vision";
 import { getAppDocs, Plan, type StrippedDoc } from "@aleria/db";
@@ -61,6 +62,7 @@ export async function getDataroomActionsPrompt(chatId: string, plan: Plan) {
     list_files,
     change_voice_type,
     load_url,
+    search,
     vision,
     generate_pie_chart,
     generate_line_chart,
