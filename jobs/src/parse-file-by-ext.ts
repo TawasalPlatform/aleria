@@ -50,7 +50,7 @@ export const parseFile = client.defineJob({
       if (ext === ".pdf") {
         await Promise.all(
           Object.keys(parsedData).map(async (pageNumber) => {
-            if (parsedData[pageNumber].replace("\n", "").length < 30) {
+            if (parsedData[pageNumber].replace("\n", "").length < 120) {
               const ocr = await ocrPdfPage.invokeAndWaitForCompletion(
                 `ocr content of file ${id} page ${pageNumber}`,
                 { filePath, fileName, pageNumber },
