@@ -9,7 +9,7 @@ type Result = {
 }[];
 
 type Params = {
-  pageNumber: string;
+  pageNumbers: string;
 };
 
 type Props = {
@@ -24,7 +24,7 @@ export const retrieve_by_pages = ({
   content: { result, error, params },
 }: Props) => {
   const isLoading = !result && !error;
-  const loadingTitle = `Retrieving page ${params.pageNumber}`;
+  const loadingTitle = `Retrieving page ${params.pageNumbers}`;
 
   return (
     <div className="flex w-full max-w-[655px]">

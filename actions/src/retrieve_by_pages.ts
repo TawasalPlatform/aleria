@@ -64,7 +64,7 @@ function getQueryParams(
 ) {
   const pages = Array.from({ length: to - from + 1 }, (_, i) => from + i);
   const filters = pages.map((page) => like(docs.name, `${page} page of%`));
-
+  
   if (docName && filters.length > 0) {
     return and(
       like(docs.name, `%${docName}`),
@@ -112,8 +112,12 @@ export const retrieve_by_pages = createAction<Params, Result[]>({
           const nTo = Number(to);
 
           const docIds = await getDocIds(userId, chatId);
-          const queryParams = getQueryParams(nFrom, nTo, params, docIds);
+          logger.debug("retrieve by pages → docids", {
+            docIds,
+          });
 
+          const queryParams = getQueryParams(nFrom, nTo, params, docIds);
+          console.debug(JSON.stringify({ queryParams }))
           const result = (await db.query.docs.findMany({
             where: queryParams,
             columns: {
