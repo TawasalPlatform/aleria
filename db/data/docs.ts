@@ -92,7 +92,10 @@ export async function getUserDocs(
       await db
         .select({ docs })
         .from(usersToChats)
-        .innerJoin(docs, eq(docs.id, usersToChats.chatId))
+        .innerJoin(
+          docs,
+          and(eq(docs.id, usersToChats.chatId), eq(docs.archived, false)),
+        )
         .where(eq(usersToChats.userId, userId))
     ).map(({ docs }) => docs);
 
