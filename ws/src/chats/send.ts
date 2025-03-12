@@ -387,20 +387,29 @@ export async function sendMessage(request: Request) {
       });
 
       ulogger.debug("executed actions in chat " + chatId, { calls });
-    } catch (error) {
+    } catch (error: any) {
       ulogger.error("error trying to extract action params", { error });
-
-      await sendMessage({
-        model,
-        chatId,
-        teamId,
-        role: "error",
-        retries: retries + 1,
-        content: JSON.stringify({
-          error: String(error),
-        }),
-        user,
-      });
+      if (error.message.includes("maximum context length is")) {
+        await sendMessage({
+          user,
+          chatId,
+          role: "context_overload",
+          content:
+            '{ "instructions": "suggest to clean up not used messages" }',
+        });
+      } else {
+        await sendMessage({
+          model,
+          chatId,
+          teamId,
+          role: "error",
+          retries: retries + 1,
+          content: JSON.stringify({
+            error: String(error),
+          }),
+          user,
+        });
+      }
     }
 
     if (model === "aleria_thinking" && !completion.includes("</think>")) {
