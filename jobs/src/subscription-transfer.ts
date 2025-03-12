@@ -6,10 +6,10 @@ import postgres from "postgres";
 export const subscriptionsTransfer = client.defineJob({
   id: "subscriptions-transfer",
   name: "transfering subscriptions from db to datalake",
-  version: "0.0.2",
+  version: "0.0.3",
   trigger: cronTrigger({
-    // every hour
-    cron: "0 * * * *",
+    // every minute
+    cron: "* * * * *",
   }),
   run: async (payload, io) => {
     const subscriptions = await io.runTask(

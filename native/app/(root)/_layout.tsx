@@ -26,6 +26,13 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
 
             <Stack.Screen
+              name="config"
+              options={{
+                title: "OnPrem Config",
+                presentation: "modal",
+              }}
+            />
+            <Stack.Screen
               name="calendar/[id]"
               options={{ presentation: "modal" }}
             />
