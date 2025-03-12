@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.aleria.app",
+      "sha256_cert_fingerprints": [
+        "98:15:60:29:83:95:30:56:CF:76:5A:F0:96:22:E0:6A:62:3A:25:96:FD:9E:89:C9:94:EB:00:26:60:12:14:43"
+      ]
+    }
+  }
+]
