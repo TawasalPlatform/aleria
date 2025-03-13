@@ -2,9 +2,9 @@
   "expo": {
     "name": "aleria",
     "slug": "aleria",
-    "version": "1.2.20",
+    "version": "1.2.21",
     "orientation": "portrait",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "icon": "./assets/images/icon.png",
     "scheme": "aleria",
     "userInterfaceStyle": "automatic",
