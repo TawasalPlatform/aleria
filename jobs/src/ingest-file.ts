@@ -250,7 +250,7 @@ export const ingestFile = client.defineJob({
               kind: "chunk" as "chunk",
               parentDocId: parentId,
               userId,
-              filePath: `${path}/${i + 1} page of ${name}`,
+              filePath: `${filePath}/${i + 1} page`,
               link: filePath,
             })),
       );

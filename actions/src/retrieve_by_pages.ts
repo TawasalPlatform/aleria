@@ -117,6 +117,7 @@ export const retrieve_by_pages = createAction<Params, Result[]>({
           });
 
           const queryParams = getQueryParams(nFrom, nTo, params, docIds);
+          console.debug(JSON.stringify({ queryParams }))
           const result = (await db.query.docs.findMany({
             where: queryParams,
             columns: {
