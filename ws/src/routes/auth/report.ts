@@ -24,7 +24,7 @@ export async function sendReport({
           [
             {
               text: "manage",
-              url: `https://${host}/manage/${email}`,
+              url: `${process.env.PUBLIC_URL}/manage/${email}`,
             },
           ],
         ],
