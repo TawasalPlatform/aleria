@@ -1,4 +1,4 @@
-import useStoredState from "@/hooks/useStoredState";
+import { useStoredState } from "@/hooks/useStoredState";
 import * as NavigationBar from "expo-navigation-bar";
 import { useEffect } from "react";
 import {
@@ -17,6 +17,7 @@ export function useColorScheme() {
 
   useEffect(() => {
     // resetting to system by default, since user might have changed it in the past
+    // this behaviour is to temporarly disabled scheme switch
     Appearance.setColorScheme(null);
   }, []);
 

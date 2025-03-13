@@ -6,7 +6,7 @@ import { Redirect, router } from "expo-router";
 import { View } from "react-native";
 
 export default function Waitlist() {
-  const session = useSession();
+  const { session } = useSession();
 
   if (!session?.user) {
     return <Redirect href={"/auth/sign-in"} />;

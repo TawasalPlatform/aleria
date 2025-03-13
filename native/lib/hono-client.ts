@@ -6,9 +6,9 @@ const { hc } = require("hono/dist/client") as typeof import("hono/client");
 export const api = () => {
   const apiURL = urls().api;
 
-  console.log(`api url is ${apiURL}`);
+  const headers = authHeaders();
   const client = hc<RoutesType>(`${apiURL}/`, {
-    headers: authHeaders(),
+    headers,
   });
 
   return client;

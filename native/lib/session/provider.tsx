@@ -1,17 +1,18 @@
-import {
-  createContext,
-  ReactNode,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
-import { getSession, Session, setSession as storeSession } from ".";
+import { useStoredObject } from "@/hooks/useStoredState";
+import { createContext, ReactNode, useContext, useEffect } from "react";
+import { Session } from ".";
 import { getMe } from "./actions";
 
-const SessionContext = createContext<Session | null>(null);
+const SessionContext = createContext<{
+  session: Session | undefined;
+  setSession: (session: Session | undefined) => void;
+}>({
+  session: undefined,
+  setSession: () => {},
+});
 
 export const SessionProvider = (props: { children: ReactNode }) => {
-  const [session, setSession] = useState(getSession());
+  const [session, setSession] = useStoredObject<Session>("session");
 
   useEffect(() => {
     if (!session) {
@@ -23,10 +24,9 @@ export const SessionProvider = (props: { children: ReactNode }) => {
           console.log("updated user details", user);
           const newSession = { ...session, user, roles: user.roles };
           setSession(newSession);
-          storeSession(newSession);
         })
         .catch((e) => {
-          console.log("cannot refresh user");
+          console.log("cannot refresh user", e);
         });
     };
 
@@ -34,7 +34,7 @@ export const SessionProvider = (props: { children: ReactNode }) => {
   }, []);
 
   return (
-    <SessionContext.Provider value={session}>
+    <SessionContext.Provider value={{ session, setSession }}>
       {props.children}
     </SessionContext.Provider>
   );

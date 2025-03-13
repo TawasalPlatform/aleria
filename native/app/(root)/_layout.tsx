@@ -8,7 +8,7 @@ import { Redirect, Stack } from "expo-router";
 import "react-native-reanimated";
 
 export default function RootLayout() {
-  const session = useSession();
+  const { session } = useSession();
 
   if (!session) {
     return <Redirect href="/auth/sign-in" />;

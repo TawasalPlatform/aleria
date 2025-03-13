@@ -10,7 +10,7 @@ export const signIn = async (email: string, password: string) => {
   if (res.status === 200) {
     const session = await res.json();
     console.log("sign-in success", session);
-    await setSession(session);
+    setSession(session);
     if (session.roles.length > 0) {
       router.replace("/");
     } else {

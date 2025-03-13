@@ -1,4 +1,4 @@
-import * as SecureStore from "expo-secure-store";
+import storage from "@/lib/store";
 
 import { Switch } from "@/components/ui/switch";
 import { getDeviceId } from "@/lib/device";
@@ -14,20 +14,14 @@ export const setNotificationsSettings = async (
   settings: NotificationsSettings | null,
 ) => {
   if (settings) {
-    return SecureStore.setItemAsync("notifications", JSON.stringify(settings), {
-      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
-    });
+    return storage.setItem("notifications", JSON.stringify(settings));
   } else {
-    return SecureStore.deleteItemAsync("notifications", {
-      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
-    });
+    return storage.deleteItem("notifications");
   }
 };
 
 export const getNotificationsSettings = (): NotificationsSettings | null => {
-  const value = SecureStore.getItem("notifications", {
-    keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
-  });
+  const value = storage.getItem("notifications");
   return value && JSON.parse(value);
 };
 

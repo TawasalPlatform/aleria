@@ -1,16 +1,12 @@
-import * as SecureStore from "expo-secure-store";
+import storage from "@/lib/store";
 
 const randomString = () => Math.random().toString(36).substr(2, 9);
 
 export function getDeviceId() {
-  const storedDeviceID = SecureStore.getItem("device-id", {
-    keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
-  });
+  const storedDeviceID = storage.getItem("device-id");
   if (!storedDeviceID) {
     const newDeviceID = randomString();
-    SecureStore.setItem("device-id", newDeviceID, {
-      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
-    });
+    storage.setItem("device-id", newDeviceID);
     return newDeviceID;
   }
   return storedDeviceID;

@@ -27,13 +27,11 @@ function useGroupByDateTitle(chats: Chat[]) {
 
 function ChatList({
   chats,
-  onCreateChat,
   onDeleteChat,
   onUpdateName,
   onPin,
 }: {
   chats: Chat[];
-  onCreateChat: () => Promise<void>;
   onDeleteChat: (chatId: string) => Promise<void>;
   onUpdateName: (chatId: string, name: string) => Promise<void>;
   onPin: (chatId: string) => Promise<void>;
@@ -47,114 +45,90 @@ function ChatList({
   const [editingId, setEditingId] = useState<string | null>(null);
 
   return (
-    <>
-      <View className="mb-2 flex w-full flex-row items-center justify-between px-3">
-        <HeaderTitle
-          paths={[
-            {
-              title: t.notes,
-            },
-          ]}
-        />
-
-        <View className="flex-row">
-          <Button variant="ghost" size="icon" onPress={onCreateChat}>
-            <Plus className="text-foreground" size={24} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onPress={() => router.navigate("/settings")}
-          >
-            <User className="text-foreground" size={24} />
-          </Button>
-        </View>
-      </View>
-      <FlatList
-        className="flex-1"
-        data={Object.entries({ pinned: pinned, ...groupedChats })}
-        renderItem={({ item: [key, chats] }) => {
-          return (
-            <View className="mb-6">
-              <View className="-mx-1 mb-1 flex flex-row items-center gap-1">
-                {key === "pinned" ? (
-                  <>
-                    <Star stroke="#eab308" size={20} />
-                    <Text className="text-xl font-semibold text-yellow-500">
-                      {t.pinned}
-                    </Text>
-                  </>
-                ) : (
-                  <Text className="text-muted-foreground text-xl font-semibold">
-                    {key}
+    <FlatList
+      className="flex-1"
+      data={Object.entries({ pinned: pinned, ...groupedChats })}
+      renderItem={({ item: [key, chats] }) => {
+        return (
+          <View className="mb-6">
+            <View className="-mx-1 mb-1 flex flex-row items-center gap-1">
+              {key === "pinned" ? (
+                <>
+                  <Star stroke="#eab308" size={20} />
+                  <Text className="text-xl font-semibold text-yellow-500">
+                    {t.pinned}
                   </Text>
-                )}
-              </View>
-              {chats.map((chat) => {
-                const handleEdit = () => {
-                  setEditingId(chat.id);
-                };
-
-                const handlePin = () => {
-                  onPin(chat.id);
-                };
-
-                const handleDelete = () => {
-                  onDeleteChat(chat.id);
-                };
-
-                const actions: SwipeAction[] = [
-                  {
-                    icon: <Pen className="text-white" size={18} />,
-                    backgroundColor: "#3B82F6",
-                    onPress: handleEdit,
-                  },
-                  {
-                    icon: chat.isPinned ? (
-                      <StarOff className="text-white" size={18} />
-                    ) : (
-                      <Star className="text-white" size={18} />
-                    ),
-                    backgroundColor: "#EAB308",
-                    onPress: handlePin,
-                  },
-                  {
-                    icon: <X className="text-white" size={18} />,
-                    backgroundColor: "#EF4444",
-                    onPress: handleDelete,
-                  },
-                ];
-
-                return (
-                  <SwipeableListItem
-                    key={chat.id}
-                    id={chat.id}
-                    content={
-                      <Link
-                        href={`/notes/${chat.id}`}
-                        className="text-foreground mt-[2] line-clamp-1 flex-1 text-ellipsis text-left text-xl"
-                      >
-                        {chat.name}
-                      </Link>
-                    }
-                    actions={actions}
-                    isEditable
-                    initialValue={chat.name as string}
-                    onUpdate={async (id, value) => {
-                      await onUpdateName(id, value);
-                      setEditingId(null);
-                    }}
-                    isEditing={editingId === chat.id}
-                    onEditStart={() => setEditingId(chat.id)}
-                  />
-                );
-              })}
+                </>
+              ) : (
+                <Text className="text-muted-foreground text-xl font-semibold">
+                  {key}
+                </Text>
+              )}
             </View>
-          );
-        }}
-        contentContainerClassName="px-4"
-      />
-    </>
+            {chats.map((chat) => {
+              const handleEdit = () => {
+                setEditingId(chat.id);
+              };
+
+              const handlePin = () => {
+                onPin(chat.id);
+              };
+
+              const handleDelete = () => {
+                onDeleteChat(chat.id);
+              };
+
+              const actions: SwipeAction[] = [
+                {
+                  icon: <Pen className="text-white" size={18} />,
+                  backgroundColor: "#3B82F6",
+                  onPress: handleEdit,
+                },
+                {
+                  icon: chat.isPinned ? (
+                    <StarOff className="text-white" size={18} />
+                  ) : (
+                    <Star className="text-white" size={18} />
+                  ),
+                  backgroundColor: "#EAB308",
+                  onPress: handlePin,
+                },
+                {
+                  icon: <X className="text-white" size={18} />,
+                  backgroundColor: "#EF4444",
+                  onPress: handleDelete,
+                },
+              ];
+
+              return (
+                <SwipeableListItem
+                  key={chat.id}
+                  id={chat.id}
+                  content={
+                    <Link
+                      href={`/notes/${chat.id}`}
+                      className="text-foreground mt-[2] line-clamp-1 flex-1 text-ellipsis text-left text-xl"
+                    >
+                      {chat.name}
+                    </Link>
+                  }
+                  actions={actions}
+                  isEditable
+                  initialValue={chat.name as string}
+                  onUpdate={async (id, value) => {
+                    await onUpdateName(id, value);
+                    setEditingId(null);
+                  }}
+                  isEditing={editingId === chat.id}
+                  onEditStart={() => setEditingId(chat.id)}
+                />
+              );
+            })}
+          </View>
+        );
+      }}
+      contentContainerClassName="px-4"
+    />
   );
 }
 
@@ -221,10 +195,31 @@ export default function NotesScreen() {
   return (
     <SafeAreaView className="bg-background flex-1">
       <View className="flex-1">
+        <View className="mb-2 flex w-full flex-row items-center justify-between px-3">
+          <HeaderTitle
+            paths={[
+              {
+                title: t.notes,
+              },
+            ]}
+          />
+
+          <View className="flex-row">
+            <Button variant="ghost" size="icon" onPress={handleCreateChat}>
+              <Plus className="text-foreground" size={24} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onPress={() => router.navigate("/settings")}
+            >
+              <User className="text-foreground" size={24} />
+            </Button>
+          </View>
+        </View>
         {chats && (
           <ChatList
             chats={chats}
-            onCreateChat={handleCreateChat}
             onDeleteChat={handleDeleteChat}
             onUpdateName={handleUpdateName}
             onPin={handlePin}

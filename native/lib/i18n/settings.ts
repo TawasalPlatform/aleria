@@ -1,4 +1,4 @@
-import * as SecureStore from "expo-secure-store";
+import storage from "@/lib/store";
 import { getTranslation } from ".";
 
 type LanguageSettings = { lang: "ar" | "en" };
@@ -7,20 +7,14 @@ export const setLanguageSettings = async (
   settings: LanguageSettings | null,
 ) => {
   if (settings) {
-    return SecureStore.setItemAsync("language", JSON.stringify(settings), {
-      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
-    });
+    return storage.setItem("language", JSON.stringify(settings));
   } else {
-    return SecureStore.deleteItemAsync("language", {
-      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
-    });
+    return storage.deleteItem("language");
   }
 };
 
 export const getLanguageSettings = (): LanguageSettings | null => {
-  const value = SecureStore.getItem("language", {
-    keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
-  });
+  const value = storage.getItem("language");
   return value && JSON.parse(value);
 };
 

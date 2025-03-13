@@ -1,22 +1,42 @@
-import * as SecureStore from "expo-secure-store";
-import { useState } from "react";
+import storage from "@/lib/store";
+import { useEffect, useState } from "react";
 
-export default function useStoredState<T extends string = string>(
+export function useStoredState<T extends string = string>(
   key: string,
   defaultValue: T,
 ) {
   const [value, setValue] = useState<T>(
-    (SecureStore.getItem(key, {
-      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
-    }) as T) || defaultValue,
+    (storage.getItem(key) as T) || defaultValue,
   );
 
-  const setStoredValue = (newValue: T) => {
-    setValue(newValue);
-    SecureStore.setItem(key, newValue, {
-      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
-    });
+  const setStoredValue = (newValue?: T) => {
+    if (newValue !== undefined) {
+      storage.setItem(key, newValue);
+    } else {
+      storage.deleteItem(key);
+    }
   };
 
+  useEffect(() => {
+    const listener = storage.listen(key, (newValue) => {
+      setValue(newValue as T);
+    });
+
+    return listener.remove;
+  }, []);
+
   return [value, setStoredValue] as const;
+}
+
+export function useStoredObject<T extends any>(key: string, defaultValue?: T) {
+  const [value, setValue] = useStoredState<string>(
+    key,
+    JSON.stringify(defaultValue),
+  );
+
+  return [
+    value && JSON.parse(value),
+    (newValue?: T) =>
+      setValue(newValue !== undefined ? JSON.stringify(newValue) : undefined),
+  ] as const;
 }

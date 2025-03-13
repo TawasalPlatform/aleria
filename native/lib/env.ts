@@ -1,33 +1,22 @@
-import * as SecureStore from "expo-secure-store";
+import storage from "@/lib/store";
 import DeviceInfo from "react-native-device-info";
-import { MMKV } from "react-native-mmkv";
 
 type Env = "prod" | "stage";
 
-export const storage = new MMKV({
-  id: "env",
-});
-
 export const getEnvironment = (): Env => {
-  return (
-    (SecureStore.getItem("env", {
-      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
-    }) as Env) || "prod"
-  );
+  return (storage.getItem("env") as Env) || "prod";
 };
 
 export const toggleEnvironment = () => {
   const target = getEnvironment() === "prod" ? "stage" : "prod";
-  SecureStore.setItem("env", target, {
-    keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
-  });
+  storage.setItem("env", target);
   console.log(`Changing environment to ${target}`);
   return target;
 };
 
 export const urls = () => {
   const prod = getEnvironment() === "prod";
-  const stored = JSON.parse(storage.getString("urls") ?? "{}");
+  const stored = JSON.parse(storage.getItem("urls") ?? "{}");
 
   return {
     www: prod
@@ -71,10 +60,10 @@ export const urls = () => {
       jobs: string;
       orb: string;
     }) => {
-      storage.set("urls", JSON.stringify(urls));
+      storage.setItem("urls", JSON.stringify(urls));
     },
     reset: () => {
-      storage.delete("urls");
+      storage.deleteItem("urls");
     },
   };
 };
