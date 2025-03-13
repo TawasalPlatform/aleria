@@ -49,7 +49,7 @@ export const ingestCsv = client.defineJob({
     const jobLink = `${process.env.NEXT_PUBLIC_TRIGGER_API_URL}/orgs/${organization.slug}/projects/${project.slug}/jobs/${job.id}/runs/${run.id}`;
 
     await report(
-      `❓ csv ${name} of user ${user} ingest failed \n error: \`${error}\`\n\n[job link](${jobLink})`,
+      `❓ csv ${name} of user ${user?.email} ingest failed \n error: \`${error}\`\n\n[job link](${jobLink})`,
     );
   },
   run: async (payload, io) => {

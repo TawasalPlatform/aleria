@@ -41,7 +41,6 @@ export const createChatName = client.defineJob({
     const messages = await getChatMessages(chatId);
     const message = messages[0];
     const { userId } = message;
-    const user = await getUserById(message?.userId);
 
     const historyMessages = [
       {
