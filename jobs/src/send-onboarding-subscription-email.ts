@@ -31,6 +31,7 @@ export const sendOnboardingEmail = client.defineJob({
       source: z.string().optional(),
       me: z.string().optional(),
       isResent: z.boolean().optional(),
+      bypassMailnjoy: z.boolean().optional(),
     }),
   }),
   onFailure: async (run) => {
@@ -44,7 +45,7 @@ export const sendOnboardingEmail = client.defineJob({
     );
   },
   run: async (payload, io, context) => {
-    const { email, me, source, isResent } = payload;
+    const { email, me, source, isResent, bypassMailnjoy } = payload;
     const { organization, project, job, run } = context;
 
     if (!isValidEmail(email)) {
@@ -86,34 +87,36 @@ export const sendOnboardingEmail = client.defineJob({
       throw new Error("no MX records found for the domain");
     }
 
-    const mailnjoyChecker = await io.runTask(
-      `verify ${email} with Mailnjoy`,
-      async () => {
-        const res = await fetch(
-          "https://api.mailnjoy.com/v1/unitary/?type=simple",
-          {
-            method: "POST",
-            headers: {
-              "mailnjoy-id":
-                "Pa2wkqtKG9otca2xshJion40qiKE5u7gqFPl2Wsbhuz8A2QB3TP6ozT1bKof2vSApQKaNtzBU4RZweMp",
-              "mailnjoy-secret":
-                "LyMUqHdwQ9B9j39RWtWCyVGPFNSBb6a63mqBQUgKSjsl1EI8P8ZJLX24bK3xvsAhmrsHhHWrQ7KoMUmd",
-              "Content-Type": "text/plain",
+    if (!bypassMailnjoy) {
+      const mailnjoyChecker = await io.runTask(
+        `verify ${email} with Mailnjoy`,
+        async () => {
+          const res = await fetch(
+            "https://api.mailnjoy.com/v1/unitary/?type=simple",
+            {
+              method: "POST",
+              headers: {
+                "mailnjoy-id":
+                  "Pa2wkqtKG9otca2xshJion40qiKE5u7gqFPl2Wsbhuz8A2QB3TP6ozT1bKof2vSApQKaNtzBU4RZweMp",
+                "mailnjoy-secret":
+                  "LyMUqHdwQ9B9j39RWtWCyVGPFNSBb6a63mqBQUgKSjsl1EI8P8ZJLX24bK3xvsAhmrsHhHWrQ7KoMUmd",
+                "Content-Type": "text/plain",
+              },
+              body: email,
             },
-            body: email,
-          },
-        );
+          );
 
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}, ${await res.text()}`);
-        }
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}, ${await res.text()}`);
+          }
 
-        return await res.json();
-      },
-    );
+          return await res.json();
+        },
+      );
 
-    if (mailnjoyChecker.unitaryCheck.status !== "VALID") {
-      throw new Error("email verification failed via Mailnjoy");
+      if (mailnjoyChecker.unitaryCheck.status !== "VALID") {
+        throw new Error("email verification failed via Mailnjoy");
+      }
     }
 
     if (!subscription) {
