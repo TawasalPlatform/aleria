@@ -1,4 +1,4 @@
-import x from "@/routes/x";
+import x from "@aleria/ws/src/routes/x";
 import { UserWithRoles } from "@aleria/db";
 import { auth } from "@aleria/ws/src/routes/auth";
 import { validateSessionToken } from "@aleria/ws/src/routes/auth/session";
