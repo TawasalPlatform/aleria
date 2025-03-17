@@ -147,7 +147,7 @@ export const completeWorkflow = client.defineJob({
 
     const result = {
       message: "workflow completed successfully",
-      name: updatedWs.name,
+      name: updatedWs?.name,
       summary: getContentWithoutFunctionCall(summary),
       tldr: getContentWithoutFunctionCall(tldr),
       chatId: workflow?.id,
