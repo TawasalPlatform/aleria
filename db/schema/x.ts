@@ -1,4 +1,3 @@
-import { WorkflowStatus } from "@aleria/db/types";
 import { actionsDef, triggersDef } from "../x";
 
 import { relations } from "drizzle-orm";
@@ -14,6 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
 import { teams } from "./teams";
+import { WorkflowStatus } from "..";
 
 export const runs = pgTable("runs", {
   id: text("id")

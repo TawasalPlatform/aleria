@@ -1,4 +1,4 @@
-import { actionsDef, triggersDef } from "@aleria/db/lib";
+import { actionsDef, triggersDef } from "@aleria/db/x";
 
 export const generateSystem = `
 You are a JSON generator tasked with converting natural language descriptions of processes into a graph representation using nodes and edges.
