@@ -94,6 +94,7 @@ export async function get({
   chatId,
   onStart,
   onToken,
+  onFinish,
   onAbort,
   user,
   responseMessageId,
@@ -104,6 +105,7 @@ export async function get({
   chatId?: string | null;
   onStart?: (controller: AbortController) => void;
   onToken?: (token: string, acc: string) => void;
+  onFinish?: (acc: string) => void;
   onAbort?: (acc: string) => void;
   user?: Partial<User>;
   responseMessageId?: string;
@@ -152,6 +154,7 @@ export async function get({
 
       if (done) {
         finished = true;
+        onFinish?.(acc);
       } else {
         cleaned.split("\n").forEach((chunk) => {
           if (!chunk) return;

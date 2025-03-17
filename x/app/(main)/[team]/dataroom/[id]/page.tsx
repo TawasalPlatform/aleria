@@ -1,0 +1,57 @@
+import { Header } from "@/app/(main)/[team]/dataroom/[id]/header";
+import { getChat, getMe } from "@/app/actions";
+import { Chat } from "@/components/chat";
+import { Hints } from "@/components/chat/hints";
+import { SelectProvider } from "@/lib/chat/select";
+import { getAppDocs, getChatMessages, getChats } from "@aleria/db";
+import { Upload } from "../upload";
+
+export default async function DataroomApp(props: {
+  params: Promise<{ id: string }>;
+}) {
+  const params = await props.params;
+  const user = await getMe();
+  const chat = await getChat(params.id);
+  const messages = await getChatMessages(params.id);
+
+  const docList = await getAppDocs(params.id);
+  const chatList = await getChats(user.id);
+
+  const chatDoc = docList.find(({ id }) => id === chat?.id);
+
+  return (
+    <main className="flex grow flex-col">
+      <Header docList={docList} user={user} chat={chat} />
+
+      {docList.length === 1 && (
+        <Hints className="w-2/4">
+          <h2 className="mb-2 text-center text-2xl font-semibold">
+            let's start with some sources
+          </h2>
+          <div className="flex justify-center">
+            <Upload userId={user.id} basePath={chatDoc?.filePath}>
+              upload files
+            </Upload>
+            {/* <Button
+              variant="ghost"
+              className="hover:bg-background hover:text-primary flex gap-1"
+            >
+              <Database size={18} /> new database
+            </Button> */}
+          </div>
+        </Hints>
+      )}
+
+      {docList.length > 1 && (
+        <SelectProvider chatList={chatList}>
+          <Chat
+            rights={chat.rights}
+            chat={chat}
+            user={user}
+            initialMessages={messages}
+          />
+        </SelectProvider>
+      )}
+    </main>
+  );
+}

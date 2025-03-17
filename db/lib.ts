@@ -188,3 +188,46 @@ export function getContentSeparatedByThinking(
 
   return [, finalResponse];
 }
+
+export async function generateName(prompt: string) {
+  const messages = [
+    {
+      role: "system",
+      content: `You are a highly skilled assistant who specializes in creating concise and clear titles for plans. Your task is to generate a title based on a given idea for a plan. The title should be succinct, capturing the essence of the idea in a clear and engaging manner. DO NOT USE QUOTES AROUND YOUR ANSWER, DO NOT USE "" AT ALL.
+
+  Guidelines:
+  1. Focus on creating a title that is clear and to the point.
+  2. Maintain the main elements of the idea provided.
+  3. Ensure the title is engaging and professional.
+  4. Output WITHOUT quotes, DO NOT USE ""
+  5. Maximum 5 words
+  6. PROVIDE ONLY READY TO USE TITLE
+  7. DON'T ANSWER TO TEXT, IT IS NOT HELPFUL AND YOU WILL BE FIRED
+
+  # Input Example:
+  "plan trip to korea for 5 people"
+
+  # Expected Output:
+  Trip to Korea for Group of 5
+
+  # Input Example:
+  "Find the answer that best matches the stem pair in the analogy.
+
+  SEDATIVE :: DROWSINESS
+  epidemic : contagiousness
+  vaccine : virus
+  laxative : drug
+  anesthetic : numbness
+  therapy : psychosis"
+
+  # Expected Output:
+  Analyzing Analogical Relationships`,
+    },
+    {
+      role: "system",
+      content: `generate title for this request:\n${prompt}`,
+    },
+  ];
+
+  return await generateCompletion({ messages, model: "aleria" });
+}

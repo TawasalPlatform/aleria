@@ -1,0 +1,114 @@
+import { revalidateFeed } from "@/lib/chat/revalidate";
+import { useSocketOn } from "@/lib/socket/client";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+
+export function useUserEvents(feed: boolean | undefined) {
+  const router = useRouter();
+
+  if (feed) {
+    useSocketOn("dataroom_summarized", async (payload) => {
+      console.log("summarized file event with payload: ", { payload });
+
+      revalidateFeed();
+    });
+
+    useSocketOn("dataroom_uploaded", async (payload) => {
+      console.log("uploaded file event with payload: ", { payload });
+
+      revalidateFeed();
+    });
+
+    useSocketOn("connections_updated", async () => {
+      revalidateFeed();
+    });
+
+    useSocketOn(
+      "user_joined",
+      async (payload: { email: string; userId: string; chatId?: string }) => {
+        console.log("user joined: ", { payload });
+
+        revalidateFeed();
+      },
+    );
+
+    useSocketOn("memory_updated", async (payload) => {
+      console.log("updated memory event with payload: ", { payload });
+
+      if (payload.status === "success") {
+        toast.success("Memory updated");
+      }
+
+      if (payload.status === "error") {
+        toast.error("Error updating memory");
+      }
+      revalidateFeed();
+    });
+
+    useSocketOn("expand_history", async (payload) => {
+      console.log("expanded history event with payload: ", { payload });
+      revalidateFeed();
+    });
+
+    useSocketOn("shrink_history", async (payload) => {
+      console.log("shrink history event with payload: ", { payload });
+      revalidateFeed();
+    });
+
+    useSocketOn("chart_changed", async (payload) => {
+      console.log("change chart type event with payload: ", { payload });
+      revalidateFeed();
+    });
+
+    useSocketOn("chat_cleared", async (payload) => {
+      if (payload?.chatId === null) {
+        console.log("clear history event with payload: ", { payload });
+
+        toast.info("Messages have been deleted");
+        revalidateFeed();
+      }
+    });
+
+    useSocketOn("message_removed", async (payload) => {
+      console.log("message removed: ", { payload });
+
+      revalidateFeed();
+    });
+
+    useSocketOn("dataroom_open", async (payload) => {
+      console.log("dataroom app opened: ", { payload });
+
+      router.push("/dataroom");
+    });
+
+    useSocketOn(
+      "email_sent",
+      async (payload: { to_email: string; chatId: string | null }) => {
+        if (!payload?.chatId) {
+          toast.success(
+            `Email has been successfully sent to ${payload?.to_email}`,
+          );
+          revalidateFeed();
+        }
+      },
+    );
+
+    useSocketOn("new_reflection", async () => {
+      revalidateFeed();
+    });
+
+    useSocketOn(
+      "messages_forwarded",
+      async (payload: { forwardTo: string }) => {
+        console.log(
+          `messages forwarded to: ${payload.forwardTo}, redirecting..`,
+        );
+        const targetLink =
+          payload?.forwardTo === "feed"
+            ? "/feed"
+            : `/chats/${payload?.forwardTo}`;
+        router.push(targetLink);
+      },
+    );
+  }
+}

@@ -27,6 +27,10 @@
       "import": "./lib.ts",
       "require": "./lib.ts"
     },
+    "./x": {
+      "import": "./x.ts",
+      "require": "./x.ts"
+    },
     "./limits": {
       "import": "./limits.ts",
       "require": "./limits.ts"

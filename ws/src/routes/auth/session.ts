@@ -4,6 +4,7 @@ import {
   sessions,
   SessionValidationResult,
   users,
+  userSettings,
   type Session,
 } from "@aleria/db";
 import { sha256 } from "@oslojs/crypto/sha2";
@@ -60,6 +61,10 @@ export async function validateSessionToken(
   const { user, session } = result[0];
 
   const roles = await getUserRoles(user.id);
+  const [settings] = await db
+    .select()
+    .from(userSettings)
+    .where(eq(userSettings.userId, user.id));
 
   if (Date.now() >= session.expiresAt.getTime()) {
     await db.delete(sessions).where(eq(sessions.id, session.id));
@@ -80,7 +85,7 @@ export async function validateSessionToken(
 
   return {
     session: { ...session, token },
-    user: { ...user, roles: roles?.map(({ role }) => role) },
+    user: { ...user, settings, roles: roles?.map(({ role }) => role) },
   };
 }
 
