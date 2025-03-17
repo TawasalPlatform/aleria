@@ -1,4 +1,4 @@
-import { validateSessionToken } from "@aleria/api/src/routes/auth/session";
+import { validateSessionToken } from "@aleria/ws/src/routes/auth/session";
 import { SessionValidationResult } from "@aleria/db";
 import { cookies } from "next/headers";
 
