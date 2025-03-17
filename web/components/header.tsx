@@ -147,7 +147,6 @@ export function Header({
 }) {
   const t = useTranslations();
   const pathname = usePathname();
-  const { plan } = useSettings();
 
   const [, domain] = user.email.split("@");
   const isWithLogo =
@@ -159,7 +158,7 @@ export function Header({
     domain === "diwan.gov.ae";
 
   return (
-    <header className="bg-background fixed left-0 right-0 top-0 z-50">
+    <header className="bg-background fixed left-0 right-0 top-0 z-50 h-10">
       <div
         className={cn(
           "grid w-screen grid-cols-3 items-center justify-between md:container md:px-5",
