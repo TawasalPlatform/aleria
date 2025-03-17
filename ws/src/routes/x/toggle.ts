@@ -1,5 +1,5 @@
 import { db, generateCompletion, nodes } from "@aleria/db";
-import { cronQueue } from "@aleria/ws/src/routes/workflows/jobs/cron";
+import { cronQueue } from "@aleria/ws/src/routes/x/jobs/cron";
 import { zValidator } from "@hono/zod-validator";
 import { and, eq, like } from "drizzle-orm";
 import { Hono } from "hono";

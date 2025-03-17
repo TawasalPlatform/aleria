@@ -1,5 +1,5 @@
 import { redis, Run, User } from "@aleria/db";
-import { createRunAndExecute } from "@aleria/ws/src/routes/workflows/runs";
+import { createRunAndExecute } from "@aleria/ws/src/routes/x/runs";
 import { Queue, Worker } from "bullmq";
 import z from "zod";
 

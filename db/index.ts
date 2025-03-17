@@ -12,5 +12,6 @@ export * from "./schema";
 export { nanoid } from "./nanoid";
 
 export * as datalake from "./datalake";
+export * as redis from "./redis";
 
 export * from "./types";
