@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+@config '../tailwind.config.js';
+
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+}
+
+@utility scrollbar-hide {
+  /* For Webkit-based browsers (Chrome, Safari and Opera) */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* For IE, Edge and Firefox */
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
+}
+
+@utility placeholder-cursor-left {
+  &::placeholder {
+    text-align: center;
+  }
+
+  &:placeholder-shown {
+    text-align: left;
+  }
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 120 100% 50%;
+    --primary-foreground: 145 80% 10%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 120 100% 50%;
+    --notification: 153 69 42%;
+    --radius: 1rem;
+  }
+
+  .dark {
+    --background: 0 0% 0%;
+    --foreground: 0 0% 95%;
+    --card: 0 0% 0%;
+    --card-foreground: 0 0% 95%;
+    --popover: 0 0% 0%;
+    --popover-foreground: 0 0% 95%;
+    --primary: 120 100% 50%;
+    --primary-foreground: 144.9 80.4% 10%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 12 6.5% 15.1%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 85.7% 97.3%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 142.4 71.8% 29.2%;
+    --notification: 153 69 42%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+a,
+button,
+input {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+input,
+textarea,
+button,
+select,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+code {
+  background: none !important;
+  text-shadow: none !important;
+}
+
+.font-cinzel {
+  font-family: var(--font-cinzel);
+}
+
+[dir="rtl"]
+  svg.lucide:not(
+    .sensitive-icon,
+    .lucide-check,
+    .lucide-badge-check,
+    .lucide-check-circle2,
+    .lucide-loader2
+  ) {
+  transform: scaleX(-1);
+}
+
+.ds-selected,
+.ds-hover {
+  @apply ring-primary w-fit rounded-3xl opacity-70 ring-2;
+
+  &.user-message {
+    @apply ring-primary bg-primary/70 ring-2;
+  }
+}
+
+[contenteditable]:focus,
+[contenteditable]:active {
+  outline: 0px solid transparent;
+
+  @apply ring-primary rounded-sm ring-1 ring-inset;
+}
+
+@theme {
+  --animate-fadeIn: fadeIn 1s ease-in-out forwards;
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+    }
+    ,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  --animate-typing: typing 2s steps(6), blink 1s infinite;
+  @keyframes typing {
+    from {
+      width: 0;
+    }
+    to {
+      width: 6ch;
+    }
+  }
+
+  @keyframes blink {
+    from {
+      border-right-color: transparent;
+    }
+    to {
+      border-right-color: black;
+    }
+  }
+}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2374" height="804" fill="none">
+  <g clip-path="url(#a)">
+    <g filter="url(#b)">
+      <path fill="#FFF855" d="M1261.84 223.303c-344.493 23.101-478.908 236.246-503.053 339.93l1303.743-87.424c-123.36-93.794-456.19-275.606-800.69-252.506Z"/>
+      <path fill="#FF7586" d="M1437.75 149.267c-336.13-38.068-714.042 173.286-860.985 283.721L1848.82 577.057c3.03-126.735-74.95-389.722-411.07-427.79Z"/>
+      <path fill="#8874FF" d="M1116.35 251.948c-520.778 0-849.256 192-948.397 288H2138.82c-123.84-96-501.7-288-1022.47-288Z"/>
+      <path fill="#3F0" d="M785.474 242.92c-437.903 33.11-621.006 251.838-657.819 357.064L1784.89 474.679C1634.21 383.63 1223.38 209.81 785.474 242.92Z"/>
+    </g>
+    <g filter="url(#c)">
+      <path fill="#FFF855" d="M1271.35 175.513C928.281 204.38 806.384 445.261 788.319 562.094L2086.65 452.845c-128.82-104.472-472.23-306.2-815.3-277.332Z"/>
+      <path fill="#FF7586" d="M1420.94 138.801C1082.66 98.792 717.206 339.697 576.765 465.15L1856.98 616.563c-4.39-142.583-97.76-437.753-436.04-477.762Z"/>
+      <path fill="#8874FF" d="M1094.44 161.268c-536.261 4.488-861.591 255.25-957.224 380.071l2029.464-16.985C2032.71 401.456 1630.7 156.78 1094.44 161.268Z"/>
+      <path fill="#6CFD48" d="M1698.4 186.969c-338.23-42.846-800.536 204.275-989.412 333.191L1989 682.313c44.06-147.262 47.62-452.497-290.6-495.344Z"/>
+    </g>
+  </g>
+  <defs>
+    <filter id="b" width="2411.16" height="855.244" x="-72.345" y="-55.26" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+      <feGaussianBlur result="effect1_foregroundBlur_133_120" stdDeviation="100"/>
+    </filter>
+    <filter id="c" width="2229.47" height="747.941" x="37.216" y="34.372" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+      <feGaussianBlur result="effect1_foregroundBlur_133_120" stdDeviation="50"/>
+    </filter>
+    <clipPath id="a">
+      <path fill="#fff" d="M0 0h2374v804H0z"/>
+    </clipPath>
+  </defs>
+</svg>

@@ -1,3 +1,4 @@
+import x from "@/routes/x";
 import { UserWithRoles } from "@aleria/db";
 import { auth } from "@aleria/ws/src/routes/auth";
 import { validateSessionToken } from "@aleria/ws/src/routes/auth/session";
@@ -105,6 +106,7 @@ export const routes = app
   .route("/notifications", notifications)
   .route("/teams", teams)
   .route("/subscriptions", subscriptions)
+  .route("/x", x)
 
   .route("/etisalat/v1/subscriptions", subscriptions)
   .route("/etisalat/v1", emailsvalidation);

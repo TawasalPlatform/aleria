@@ -4,9 +4,12 @@ import {
   calendars,
   chats,
   docs,
+  edges,
   events,
   messages,
+  nodes,
   pushTokens,
+  runs,
   sessions,
   steps,
   subscriptions,
@@ -18,11 +21,72 @@ import {
   workflowStrategies,
 } from "./schema";
 
+import { actionsDef, triggersDef } from "@aleria/db/x";
+
+export type Edge = typeof edges.$inferSelect;
+export type Node = typeof nodes.$inferSelect;
+export type Run = typeof runs.$inferSelect;
+
+export type NodeType = "action" | "trigger" | "data" | "decide" | "branch";
+
 export type SessionValidationResult =
-  | { session: Session & { token: string }; user: UserWithRoles }
+  | {
+      session: Session & { token: string };
+      user: UserWithRoles;
+    }
   | { session: null; user: null };
 
 export type Menu = "workflows" | "dataroom" | "calendar" | "notes" | "mail";
+
+type HasSchema<T> = T extends { schema: infer S } ? S : never;
+
+export type ActionNames = keyof typeof actionsDef;
+type ActionsDefSchema<T extends ActionNames> = HasSchema<
+  (typeof actionsDef)[T]
+>;
+
+type AllActionsDefData = {
+  [K in ActionNames]: ActionsDefSchema<K>;
+}[ActionNames];
+
+type UnionToIntersection<U> = (U extends any ? (k: U) => void : never) extends (
+  k: infer I,
+) => void
+  ? I
+  : never;
+
+type KeysOfUnion<T> = T extends any ? keyof T : never;
+
+type AllActionKeys = KeysOfUnion<AllActionsDefData>;
+
+export type UniqueActionSchemaKeys = UnionToIntersection<{
+  [K in AllActionKeys]: K;
+}>[AllActionKeys];
+
+export type ActionParams = {
+  [K in UniqueActionSchemaKeys]: any;
+};
+
+/////////////
+
+export type TriggerNames = keyof typeof triggersDef;
+type TriggerDefSchema<T extends TriggerNames> = HasSchema<
+  (typeof triggersDef)[T]
+>;
+
+type AllTriggerDefData = {
+  [K in TriggerNames]: TriggerDefSchema<K>;
+}[TriggerNames];
+
+type AllTriggerKeys = KeysOfUnion<AllTriggerDefData>;
+
+export type UniqueTriggerSchemaKeys = UnionToIntersection<{
+  [K in AllTriggerKeys]: K;
+}>[AllTriggerKeys];
+
+export type TriggerParams = {
+  [K in UniqueTriggerSchemaKeys]: any;
+};
 
 export type Subscription = typeof subscriptions.$inferSelect;
 export type Plan = "lite" | "pro" | "enterprise" | "ultimate";
@@ -34,6 +98,7 @@ export type UserSettings = typeof userSettings.$inferSelect;
 
 export type UserWithRoles = User & {
   roles: UserRoles[];
+  settings: UserSettings;
 };
 
 export type ChatKind = "dataroom" | "meeting" | "workflow" | "notes" | "mail";
@@ -358,6 +423,9 @@ export interface ServerToClientEvents {
     userId?: string;
     chatId?: string;
   }) => void;
+
+  "flow-stream-chunk": (payload: MessageChunk) => void;
+  "flow-stream-finish": (payload: { parentId: string; acc: string }) => void;
 
   workflow_completed: ({
     prompt,
