@@ -17,7 +17,7 @@ export default function ChatPage() {
       try {
         const chat = await getChat(id);
         const chatKind = chat?.kind;
-        if (!chatKind || chatKind === "mail") {
+        if (!chatKind || chatKind === "mail" || chatKind === "docx") {
           router.back();
           return;
         }
