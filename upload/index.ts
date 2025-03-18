@@ -1,4 +1,3 @@
-import { nanoid } from "@aleria/db";
 import { ingestCsv } from "@aleria/jobs/src/ingest-csv";
 import { ingestFile } from "@aleria/jobs/src/ingest-file";
 import { ingestXlsx } from "@aleria/jobs/src/ingest-xlsx";
@@ -10,6 +9,13 @@ import { cors } from "hono/cors";
 import path from "path";
 import workerpool from "workerpool";
 import audio from "./audio";
+
+import { customAlphabet } from "nanoid";
+
+export const nanoid = customAlphabet(
+  "ABCDEGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuwxyz",
+  7,
+);
 
 const logger = createLogger("upload");
 const app = new Hono();

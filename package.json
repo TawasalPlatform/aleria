@@ -25,6 +25,7 @@
     "drizzle-orm": "^0.34.1",
     "googleapis": "^144.0.0",
     "hono": "^4.6.16",
+    "nanoid": "^5.1.4",
     "node-sql-parser": "^5.3.7",
     "partial-json": "^0.1.7",
     "pdfjs-dist": "4.2.67",
