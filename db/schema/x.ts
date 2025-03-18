@@ -12,8 +12,8 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
-import { teams } from "./teams";
 import { WorkflowStatus } from "..";
+import { teams } from "./teams";
 
 export const runs = pgTable("runs", {
   id: text("id")

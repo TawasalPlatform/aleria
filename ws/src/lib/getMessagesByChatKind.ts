@@ -1,10 +1,13 @@
-import { getActionsSystemPrompt } from "@aleria/actions/src";
-import { getCalendarActionsPrompt } from "@aleria/actions/src/calendar";
-import { getDataroomActionsPrompt } from "@aleria/actions/src/dataroom";
-import { getMailActionsPrompt } from "@aleria/actions/src/mail";
-import { getNotesActionPrompt } from "@aleria/actions/src/notes";
-import { getSystemPrompt } from "@aleria/actions/src/system";
-import { getWorkflowActionPrompt } from "@aleria/actions/src/workflows";
+import { getCalendarActionsPrompt } from "@aleria/ws/src/actions/calendar";
+import { getDataroomActionsPrompt } from "@aleria/ws/src/actions/dataroom";
+import { getDocxActionsPrompt } from "@aleria/ws/src/actions/docx";
+import { getMailActionsPrompt } from "@aleria/ws/src/actions/mail";
+import { getNotesActionPrompt } from "@aleria/ws/src/actions/notes";
+import { getWorkflowActionPrompt } from "@aleria/ws/src/actions/workflows";
+
+import { getActionsSystemPrompt } from "@aleria/ws/src/actions";
+import { getSystemPrompt } from "@aleria/ws/src/actions/system";
+
 import type { ChatKind, Model, Plan } from "@aleria/db";
 
 type ChatMessage = {
@@ -28,6 +31,7 @@ const appsActionsPrompts = {
   workflow: getWorkflowActionPrompt,
   notes: getNotesActionPrompt,
   mail: getMailActionsPrompt,
+  docx: getDocxActionsPrompt,
   default: getActionsSystemPrompt,
 };
 

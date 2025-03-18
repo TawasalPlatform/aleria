@@ -27,6 +27,8 @@ import { nanoid } from "nanoid";
 import { io, SocketClient } from "../";
 import type { User } from "../socket";
 
+import actionList, { Action } from "@aleria/ws/src/actions";
+
 type Request = {
   id?: string | null;
   chatId: string | null | undefined;
@@ -53,6 +55,7 @@ export const onMessageSend = (user: User) => async (payload: any) => {
     await sendMessage({ ...payload, userId: user.id, user });
   } catch (e: any) {
     try {
+      console.log(e);
       const json = JSON.parse(e.message as string);
 
       if (
@@ -299,6 +302,8 @@ export async function sendMessage(request: Request) {
 
       await Promise.all(
         calls.map(async ({ name, params }) => {
+          if (name === "update") return;
+
           const actionMessageId = nanoid();
 
           emit("message_stream-started", { id: actionMessageId });
@@ -324,20 +329,13 @@ export async function sendMessage(request: Request) {
           const controller = new AbortController();
 
           try {
-            const response = await fetch(`${process.env.ACTIONS_URL}/${name}`, {
-              signal: controller.signal,
-              method: "post",
-              body: JSON.stringify({
-                params,
-                userId: user.id,
-                chatId,
-                chatKind,
-                actionMessageId,
-                model,
-              }),
-              headers: {
-                Accept: "application/json",
-              },
+            const response = await actionList[name as Action].run({
+              params,
+              userId: user.id,
+              chatId,
+              chatKind,
+              actionMessageId,
+              model,
             });
 
             fetchControllers.set(
@@ -345,21 +343,12 @@ export async function sendMessage(request: Request) {
               controller,
             );
 
-            const { result, instructions, error } = await response.json();
-            ulogger.debug("action call result: ", {
-              result,
-              instructions,
-              error,
-            });
-
             const [updatedMessage] = await upsertMessage({
               id: actionMessageId,
               content: JSON.stringify({
                 name,
                 params,
-                result,
-                instructions,
-                error,
+                ...response,
                 requestId: responseMessageId,
               }),
               role: name,

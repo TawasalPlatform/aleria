@@ -1,5 +1,5 @@
-import { validateSessionToken } from "@aleria/ws/src/routes/auth/session";
 import { SessionValidationResult } from "@aleria/db";
+import { validateSessionToken } from "@aleria/ws/src/routes/auth/session";
 import { cookies } from "next/headers";
 
 import { cache } from "react";

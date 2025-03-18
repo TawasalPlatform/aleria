@@ -123,13 +123,13 @@ services:
     network_mode: host
 
   ###
-  ### ACTIONS
+  ### BROWSER
   ###
-  aleria-actions:
+  browser:
     restart: always
     build:
       context: .
-      dockerfile: ./actions/Dockerfile
+      dockerfile: ./browser/Dockerfile
     env_file:
       - .env
     networks:

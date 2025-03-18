@@ -1,8 +1,4 @@
 import {
-  getCurrentDate,
-  getSystemPrompt as getSystem,
-} from "@aleria/actions/src/system";
-import {
   db,
   generateCompletion,
   getMessagesWithSummaries,
@@ -14,6 +10,10 @@ import {
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { sendPushToUser } from "@aleria/jobs/src/push";
 import { client } from "@aleria/jobs/src/trigger";
+import {
+  getCurrentDate,
+  getSystemPrompt as getSystem,
+} from "@aleria/ws/src/actions/system";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
 import { chunk } from "lodash";
 import z from "zod";

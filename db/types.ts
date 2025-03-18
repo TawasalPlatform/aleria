@@ -101,7 +101,19 @@ export type UserWithRoles = User & {
   settings: UserSettings;
 };
 
-export type ChatKind = "dataroom" | "meeting" | "workflow" | "notes" | "mail";
+export type Update = {
+  pattern: string;
+  replacement: string;
+  multiple?: string;
+};
+
+export type ChatKind =
+  | "dataroom"
+  | "meeting"
+  | "workflow"
+  | "notes"
+  | "mail"
+  | "docx";
 
 export type DocKind =
   | "file"

@@ -9,8 +9,8 @@ import {
   setSessionTokenCookie,
 } from "@/auth";
 import { ip, userAgent } from "@/lib/request";
-import { invalidateSession } from "@aleria/ws/src/routes/auth/session";
 import { db, getUserByEmail, users } from "@aleria/db";
+import { invalidateSession } from "@aleria/ws/src/routes/auth/session";
 import { compare, genSaltSync, hashSync } from "bcrypt-ts";
 import { parseISO } from "date-fns";
 import { eq } from "drizzle-orm";

@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/menubar";
 import { useTranslations } from "@/i18n/provider";
 import { setLanguage } from "@/i18n/settings";
-import { useSettings } from "@/lib/settings-provider";
 import useServerAction from "@/lib/useServerAction";
 import { cn } from "@/lib/utils";
 import aleria from "@/public/aleria.svg";

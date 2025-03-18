@@ -23,9 +23,7 @@ export function AiMessage({
   message: ExtendedMessage;
   messages: ExtendedMessage[];
 }) {
-  const [content, setContent] = useState(
-    getContentWithoutFunctionCall(message.content || ""),
-  );
+  const [content, setContent] = useState(message.content || "");
 
   useSocketOn(
     "message_stream-chunk",

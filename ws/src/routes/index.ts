@@ -1,4 +1,3 @@
-import x from "@aleria/ws/src/routes/x";
 import { UserWithRoles } from "@aleria/db";
 import { auth } from "@aleria/ws/src/routes/auth";
 import { validateSessionToken } from "@aleria/ws/src/routes/auth/session";
@@ -11,6 +10,7 @@ import { subscriptions } from "@aleria/ws/src/routes/subscriptions";
 import { teams } from "@aleria/ws/src/routes/teams";
 import { users } from "@aleria/ws/src/routes/users";
 import { workflows } from "@aleria/ws/src/routes/workflows";
+import x from "@aleria/ws/src/routes/x";
 import { HttpBindings } from "@hono/node-server/.";
 import { Hono } from "hono";
 import { bearerAuth } from "hono/bearer-auth";

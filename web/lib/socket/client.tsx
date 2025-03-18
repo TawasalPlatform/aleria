@@ -102,15 +102,12 @@ export const useSocketOn = <Event extends keyof ServerToClientEvents>(
 ) => {
   const { socket } = useContext(SocketContext);
 
-  useEffect(
-    () => {
-      socket?.on(event, callback as any);
-      return () => {
-        socket?.off(event);
-      };
-    },
-    deps ? [socket, ...deps] : [socket],
-  );
+  useEffect(() => {
+    socket?.on(event, callback as any);
+    return () => {
+      // socket?.off(event);
+    };
+  }, [socket, ...(deps || [])]);
 };
 
 export const useSocket = () => {

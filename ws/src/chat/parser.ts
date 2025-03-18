@@ -110,7 +110,8 @@ export async function get({
   user?: Partial<User>;
   responseMessageId?: string;
 }) {
-  const url = `${models[model].url || process.env.API_URL!}/v1/chat/completions`;
+  console.log(models, model);
+  const url = `${models[model]?.url || process.env.API_URL!}/v1/chat/completions`;
   let acc = "";
 
   try {

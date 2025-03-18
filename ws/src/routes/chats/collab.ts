@@ -5,8 +5,8 @@ import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 
-import { getDocs } from "@aleria/actions/src/dataroom/list_files";
 import { chats as chatsSchema, datalake } from "@aleria/db";
+import { getDocs } from "@aleria/ws/src/actions/dataroom/list_files";
 
 export default new Hono()
   .post(

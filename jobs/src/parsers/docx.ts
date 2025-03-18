@@ -1,6 +1,8 @@
 export const parseDocx = async (file: Blob) => {
   const mammoth = (await import("mammoth")).default;
+  const TurndownService = (await import("turndown")).default;
   const { chunk } = (await import("lodash")).default;
+  const turndownService = new TurndownService();
 
   try {
     const arrayBuffer = await file.arrayBuffer();
@@ -9,9 +11,10 @@ export const parseDocx = async (file: Blob) => {
       buffer: Buffer.from(arrayBuffer),
     };
 
-    const result = await mammoth.extractRawText(options);
+    const markup = await mammoth.convertToHtml(options);
+    const markdown = turndownService.turndown(markup.value);
 
-    const pages = chunk(result.value.split(""), 4444);
+    const pages = chunk(markdown.split(""), 4444);
     return pages.map((page) => page.join(""));
   } catch (error: any) {
     console.error("Error parsing DOCX:", error);

@@ -14,7 +14,7 @@ import {
 
 import { and, asc, eq } from "drizzle-orm";
 
-import { getSystemPrompt } from "@aleria/actions/src/system";
+import { getSystemPrompt } from "@aleria/ws/src/actions/system";
 import { get as getChat } from "@aleria/ws/src/chat/parser";
 import { io } from "@aleria/ws/src/index";
 

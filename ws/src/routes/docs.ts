@@ -1,6 +1,8 @@
 import {
   createNewFolder,
+  db,
   deleteDoc,
+  docs as docsSchema,
   editDocumentName,
   getAppDocs,
   getDocById,
@@ -14,6 +16,7 @@ import {
 import { onDataroomSyncDatabase } from "@aleria/ws/src/dataroom/database";
 import { apiLogger } from "@aleria/ws/src/logger";
 import { zValidator } from "@hono/zod-validator";
+import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import * as Minio from "minio";
 import { z } from "zod";
@@ -29,6 +32,31 @@ export const minio = new Minio.Client({
 const logger = apiLogger();
 
 export const docs = new Hono()
+
+  .put(
+    "/:docId",
+    zValidator(
+      "json",
+      z.object({
+        content: z.string(),
+      }),
+    ),
+    async (c) => {
+      const user = c.var.user;
+      const { docId } = c.req.param();
+      const { content } = c.req.valid("json");
+
+      const [doc] = await db
+        .update(docsSchema)
+        .set({ rawData: content })
+        .where(eq(docsSchema.id, docId))
+        .returning();
+
+      console.log({ doc });
+
+      return c.json({ message: `doc ${doc?.name} contents is updated` }, 200);
+    },
+  )
 
   .get("/", async (c) => {
     const user = c.var.user;

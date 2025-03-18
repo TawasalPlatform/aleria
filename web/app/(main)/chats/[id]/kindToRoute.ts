@@ -4,4 +4,5 @@ export const kindToRoute = {
   dataroom: "dataroom",
   notes: "notes",
   mail: "mail",
+  docx: "docx",
 };

@@ -174,6 +174,19 @@ export const ingestFile = client.defineJob({
       );
     }
 
+    if (ext === ".docx" || ext === ".doc") {
+      await io.runTask(
+        `create docx chat for ${name}`,
+        async () =>
+          await db.insert(chats).values({
+            id: result.id,
+            name,
+            kind: "docx",
+            userId,
+          }),
+      );
+    }
+
     if (!parseableExtensions.includes(ext)) {
       throw Error("we can process only " + parseableExtensions.join(", "));
     }
@@ -262,6 +275,15 @@ export const ingestFile = client.defineJob({
             id: docs.id,
             content: docs.rawData!,
           });
+
+          if (ext === ".docx" || ext === ".doc") {
+            // put all rawData to doc for edit
+            const content = inserted.map((chunk) => chunk.content).join("");
+            await db
+              .update(docs)
+              .set({ rawData: content })
+              .where(eq(docs.id, result.id));
+          }
 
           return await Promise.all(inserted);
         },

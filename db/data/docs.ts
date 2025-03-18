@@ -123,7 +123,7 @@ export async function getDocById(docId: string) {
 export async function getChunksByName(
   docName: string,
   userId: string,
-  chatId?: string,
+  chatId?: string | null,
 ) {
   if (chatId) {
     const chat = await db.query.chats.findFirst({

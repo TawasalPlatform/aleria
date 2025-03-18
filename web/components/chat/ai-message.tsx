@@ -35,8 +35,6 @@ import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 
-import { PluggableList } from "react-markdown/lib";
-
 import { CodeBlock, Pre } from "@/components/chat/code-block";
 import { useTranslations } from "@/i18n/provider";
 
@@ -63,11 +61,11 @@ export const remarkPlugins = [
   remarkGfm,
   // remarkCitePlugin,
   [remarkMath, { singleDollarTextMath: false }],
-] as PluggableList;
+] as any;
 
 export const rehypePlugins = [
   [rehypeKatex, { throwOnError: false, strict: "ignore" }],
-] as PluggableList;
+] as any;
 
 const mdComponents = {
   pre: Pre,
@@ -144,6 +142,7 @@ export function AiMessage({
     (payload: ExtendedMessage) => {
       if (payload.chatId === chatId || payload.chatId === null) {
         setStreaming(false);
+
         revalidate(`/${kindToRoute[kind as ChatKind]}/${payload.chatId}`);
       }
     },

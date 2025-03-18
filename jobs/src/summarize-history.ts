@@ -1,4 +1,3 @@
-import { getSystemPrompt as getSystem } from "@aleria/actions/src/system";
 import {
   chats,
   db,
@@ -14,6 +13,7 @@ import {
 } from "@aleria/db";
 import { sendEvent } from "@aleria/db/send-ws-event";
 import { client } from "@aleria/jobs/src/trigger";
+import { getSystemPrompt as getSystem } from "@aleria/ws/src/actions/system";
 import { cronTrigger, invokeTrigger } from "@trigger.dev/sdk";
 import { eq, inArray } from "drizzle-orm";
 import { chunk } from "lodash";

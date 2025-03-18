@@ -96,7 +96,7 @@ export const useSocketOn = <Event extends keyof ServerToClientEvents>(
     () => {
       socket?.on(event, callback as any);
       return () => {
-        socket?.off(event);
+        // socket?.off(event);
       };
     },
     deps ? [socket, ...deps] : [socket],

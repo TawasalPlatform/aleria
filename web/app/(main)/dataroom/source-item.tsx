@@ -131,23 +131,34 @@ function File({ node, chatId, userId }: Props) {
             ) : (
               <div className="flex w-full justify-between">
                 <PopoverTrigger asChild>
-                  <button className={buttonClassName} ref={drag as any}>
-                    <Icon kind={doc.kind} runId={doc.runId} />
-                    <span title={doc.name} className="line-clamp-1">
-                      {doc.name}
-                    </span>
-                    {doc.kind === "csv" && userId === doc.userId && (
-                      <Button
-                        size="sm"
-                        className="ml-1 h-auto px-2 py-px"
-                        asChild
-                      >
-                        <Link href={`/csv/${doc.id}`}>
-                          convert to aleria table <ChevronRight size={18} />
-                        </Link>
-                      </Button>
-                    )}
-                  </button>
+                  {ext === ".docx" || ext === ".doc" ? (
+                    <Link href={`/docx/${doc.id}`}>
+                      <button className={buttonClassName} ref={drag as any}>
+                        <Icon kind={doc.kind} runId={doc.runId} />
+                        <span title={doc.name} className="line-clamp-1">
+                          {doc.name}
+                        </span>
+                      </button>
+                    </Link>
+                  ) : (
+                    <button className={buttonClassName} ref={drag as any}>
+                      <Icon kind={doc.kind} runId={doc.runId} />
+                      <span title={doc.name} className="line-clamp-1">
+                        {doc.name}
+                      </span>
+                      {doc.kind === "csv" && userId === doc.userId && (
+                        <Button
+                          size="sm"
+                          className="ml-1 h-auto px-2 py-px"
+                          asChild
+                        >
+                          <Link href={`/csv/${doc.id}`}>
+                            convert to aleria table <ChevronRight size={18} />
+                          </Link>
+                        </Button>
+                      )}
+                    </button>
+                  )}
                 </PopoverTrigger>
 
                 {doc.userId == userId && (

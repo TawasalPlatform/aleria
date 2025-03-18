@@ -23,7 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { Result } from "@aleria/actions/src/generate_bar_chart";
+import { Result } from "@aleria/ws/src/actions/generate_bar_chart";
 import {
   AgCartesianAxisOptions,
   AgCartesianChartOptions,

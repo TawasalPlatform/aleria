@@ -1,4 +1,3 @@
-import { getSystemPrompt as getSystem } from "@aleria/actions/src/system";
 import {
   db,
   generateCompletion,
@@ -9,6 +8,7 @@ import {
 } from "@aleria/db";
 import { safeParseJson } from "@aleria/jobs/src/lib/utils";
 import { client } from "@aleria/jobs/src/trigger";
+import { getSystemPrompt as getSystem } from "@aleria/ws/src/actions/system";
 import { invokeTrigger } from "@trigger.dev/sdk";
 import { eq } from "drizzle-orm";
 import z from "zod";
