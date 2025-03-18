@@ -167,12 +167,12 @@ services:
     env_file:
       - .env
     ports:
-      - 127.0.0.1:1111-1160:1111
+      - 127.0.0.1:1111-1120:1111
     networks:
       - aleria
     deploy:
       mode: replicated
-      replicas: 5
+      replicas: 10
 
   triggerdotdev:
     image: ghcr.io/triggerdotdev/trigger.dev:latest
