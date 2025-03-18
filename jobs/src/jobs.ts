@@ -4,6 +4,7 @@ export * from "@aleria/jobs/src/generate-reflections";
 export * from "@aleria/jobs/src/gmail-download-messages";
 export * from "@aleria/jobs/src/ingest-csv";
 export * from "@aleria/jobs/src/ingest-file";
+export * from "@aleria/jobs/src/ingest-xlsx";
 export * from "@aleria/jobs/src/load-url-summarize";
 export * from "@aleria/jobs/src/ocr-pdf-page";
 export * from "@aleria/jobs/src/parse-file-by-ext";

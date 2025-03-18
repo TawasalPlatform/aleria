@@ -318,12 +318,19 @@ export interface ServerToClientEvents {
   file_deleted: (payload: { chatId?: string; userId?: string }) => void;
 
   connections_updated: (payload: { userId: string }) => void;
+
   csv_error: (payload: {
     userId: string;
     error: string;
     docId: string;
     tableName: string;
     columns: string;
+  }) => void;
+
+  xlsx_error: (payload: {
+    userId: string;
+    error: string;
+    name: string;
   }) => void;
 
   open_file: (payload: { fileName: string }) => void;

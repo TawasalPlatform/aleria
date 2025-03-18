@@ -45,6 +45,7 @@ export { summary } from "./summary";
 export { vision } from "./vision";
 export { wolfram } from "./wolfram";
 export { workflow_completed } from "./workflow_completed";
+export { xlsx_error } from "./xlsx_error";
 
 AgChartsEnterprise.setLicenseKey(key);
 

@@ -1,6 +1,7 @@
 import { nanoid } from "@aleria/db";
 import { ingestCsv } from "@aleria/jobs/src/ingest-csv";
 import { ingestFile } from "@aleria/jobs/src/ingest-file";
+import { ingestXlsx } from "@aleria/jobs/src/ingest-xlsx";
 import { uploadObjectFile, uploadObjectStream } from "@aleria/upload/src/minio";
 import { createLogger } from "@aleria/ws/logger";
 import { serve } from "@hono/node-server";
@@ -82,6 +83,17 @@ app.post("/", async (c) => {
           file,
           entry,
         });
+
+        if (ext === ".xlsx" || ext === ".xls") {
+          await ingestXlsx.invoke({
+            userId,
+            filePath,
+            chatId,
+            name: file.name,
+          });
+
+          return true;
+        }
 
         if (ext === ".csv") {
           await ingestCsv.invoke({
