@@ -2,7 +2,7 @@
   "name": "@aleria",
   "dependencies": {
     "@ag-grid-community/theming": "^32.3.3",
-    "@aleria/actions": "*",
+    "@aleria/browser": "*",
     "@aleria/db": "*",
     "@aleria/jobs": "*",
     "@aleria/orb": "*",
@@ -19,17 +19,18 @@
     "ag-charts-react": "^10.3.3",
     "ag-grid-enterprise": "^33.0.4",
     "ag-grid-react": "^33.0.4",
+    "bullmq": "^5.43.1",
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",
     "drizzle-orm": "^0.34.1",
     "googleapis": "^144.0.0",
+    "hono": "^4.6.16",
     "partial-json": "^0.1.7",
     "pdfjs-dist": "4.2.67",
     "postgres": "^3.4.5",
     "react-pdf": "^9.1.0",
     "tsx": "^4.7.2",
     "turndown": "^7.2.0",
-    "hono": "^4.6.16",
     "zod": "^3.23.8"
   },
   "devDependencies": {
@@ -57,7 +58,7 @@
     "jobs",
     "web",
     "ws",
-    "actions",
+    "browser",
     "upload",
     "orb"
   ],

@@ -1,5 +1,5 @@
 {
-  "name": "@aleria/actions",
+  "name": "@aleria/browser",
   "scripts": {
     "build": "tsc",
     "dev": "tsx watch --env-file=../.env ./index.ts",
