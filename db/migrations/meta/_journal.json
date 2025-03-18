@@ -127,6 +127,13 @@
       "when": 1741015299206,
       "tag": "0017_outgoing_william_stryker",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1742286186318,
+      "tag": "0018_futuristic_sandman",
+      "breakpoints": true
     }
   ]
 }
