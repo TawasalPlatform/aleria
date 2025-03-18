@@ -27,7 +27,6 @@ RUN cd /temp/dev && npm install --verbose
 FROM zenika/alpine-chrome:with-playwright AS release
 WORKDIR /app
 
-COPY --from=install /temp/dev/browser/node_modules browser/node_modules
 COPY --from=install /temp/dev/node_modules node_modules
 COPY . .
 
