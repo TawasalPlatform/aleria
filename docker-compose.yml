@@ -172,7 +172,7 @@ services:
       - aleria
     deploy:
       mode: replicated
-      replicas: 50
+      replicas: 5
 
   triggerdotdev:
     image: ghcr.io/triggerdotdev/trigger.dev:latest
