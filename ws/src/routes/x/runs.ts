@@ -345,6 +345,7 @@ ${JSON.stringify(params)}
       const controller = new AbortController();
 
       try {
+        //fix merged actions
         const response = await fetch(`${process.env.ACTIONS_URL}/${name}`, {
           signal: controller.signal,
           method: "post",

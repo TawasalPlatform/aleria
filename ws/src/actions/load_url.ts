@@ -29,7 +29,7 @@ export const load_url = createAction<Params, Result>({
     const { params, actionMessageId } = payload;
 
     try {
-      const result = await fetch(`${process.env.ACTIONS_URL}`, {
+      const result = await fetch(`${process.env.BROWSER_URL}`, {
         method: "POST",
         body: JSON.stringify({ url: params.url }),
       });
