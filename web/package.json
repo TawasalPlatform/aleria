@@ -47,6 +47,7 @@
     "@tiptap/starter-kit": "^2.11.5",
     "@trigger.dev/react": "^2.3.18",
     "@types/d3-hierarchy": "^3.1.7",
+    "@types/turndown": "^5.0.5",
     "@types/ua-parser-js": "^0.7.39",
     "@xyflow/react": "^12.3.5",
     "@yoopta/accordion": "^4.7.0",
