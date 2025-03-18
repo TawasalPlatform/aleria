@@ -179,8 +179,9 @@ export async function get({
 
     return acc;
   } catch (error: any) {
-    if (error.name === "AbortError" && onAbort) {
-      onAbort(acc);
+    if (error.name === "AbortError") {
+      console.log("ON ABORT");
+      onAbort?.(acc);
     } else {
       await sendCompletionReport({
         message: `generate completion failed: ${error}`,
@@ -190,7 +191,7 @@ export async function get({
       });
     }
 
-    throw error;
+    logger.error("cannot fetch response", { error });
   } finally {
     fetchControllers.delete(`${chatId || "feed"}:${responseMessageId}`);
   }

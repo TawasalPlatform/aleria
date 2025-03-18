@@ -21,8 +21,12 @@ export const models = {
     url: `http://87.120.213.30:8000`,
     name: "aleria_voice",
   },
+  // aleria_thinking: {
+  //   url: `http://87.120.213.185:8000`,
+  //   name: "aleria_thinking",
+  // },
   aleria_thinking: {
-    url: `http://87.120.213.185:8000`,
+    url: `https://api.thinking.aleria.com`,
     name: "aleria_thinking",
   },
 } as const;

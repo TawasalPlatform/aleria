@@ -45,7 +45,6 @@ export function AuthForm({
           <Image src={logo} width={22} height={24} alt="Aleria" />
           <TextLogo className="fill-white" height={18} />
         </Link>
-
         <h1 className="hidden text-center text-2xl font-semibold tracking-tight md:block">
           {title}
         </h1>
@@ -92,13 +91,15 @@ export function AuthForm({
             )}
           </div>
         </form>
-        {formState?.status === "error" && (
-          <Button variant="link" asChild>
-            <Link href={`/auth/forgot`}>forgot password?</Link>
-          </Button>
-        )}
         <Button variant="link" asChild>
           <Link href={`/auth/${secondaryLink}`}>{secondaryAction}</Link>
+        </Button>
+        <Button
+          variant="link"
+          className="text-muted-foreground hover:text-primary h-10"
+          asChild
+        >
+          <Link href={`/auth/forgot`}>forgot password?</Link>
         </Button>
       </div>
     </div>

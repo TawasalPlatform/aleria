@@ -86,11 +86,9 @@ export function AuthForm({
         <Button variant="link" asChild>
           <Link href={`/auth/${secondaryLink}`}>{secondaryAction}</Link>
         </Button>
-        {formState.status !== "" && (
-          <Button variant="link" asChild>
-            <Link href={`/auth/forgot`}>forgot password?</Link>
-          </Button>
-        )}
+        <Button variant="link" asChild>
+          <Link href={`/auth/forgot`}>forgot password?</Link>
+        </Button>
         {/* <Button
           variant="link"
           onClick={async () =>
