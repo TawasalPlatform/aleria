@@ -7,7 +7,6 @@ import { View } from "react-native";
 import { Button } from "../ui/button";
 
 export function Attach(props: {
-  disabled: boolean;
   maxLimit: number;
   update: Dispatch<SetStateAction<string[]>>;
 }) {
