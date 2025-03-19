@@ -52,8 +52,7 @@ export function Attach(props: {
 
   const isStorageExceeded =
     Number(settings?.storageUsed) >= Number(storageLimit);
-  const disabled =
-    props.maxLimit === 0 || uploading || isStorageExceeded || props.disabled;
+  const disabled = props.maxLimit === 0 || uploading || isStorageExceeded;
 
   return (
     <>
