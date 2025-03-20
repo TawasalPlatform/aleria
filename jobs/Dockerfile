@@ -18,7 +18,7 @@ FROM base AS release
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 hono
 
-RUN apk --no-cache add imagemagick
+RUN apk --no-cache add imagemagick ghostscript
 
 COPY --from=install /temp/dev/jobs/node_modules* jobs/node_modules
 COPY --from=install /temp/dev/node_modules node_modules
