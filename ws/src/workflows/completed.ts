@@ -7,7 +7,8 @@ export type Payload = {
   elapsedSeconds: number;
   prompt?: string | null;
   title?: string;
-  result?: string;
+  summary?: string;
+  tldr?: string;
   userId?: string | null;
   chatId?: string;
   plan?: Step[] | undefined;
@@ -19,13 +20,15 @@ export const onCompleted = async (result: Payload) => {
 
   try {
     const user = await getUserById(result.userId);
+    const { summary, ...rest } = result;
+
     if (user) {
       await sendMessage({
         id: nanoid(),
         role: "workflow_completed",
         chatId: null,
         content: JSON.stringify({
-          result,
+          result: rest,
         }),
         user,
       });
