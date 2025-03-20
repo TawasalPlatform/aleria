@@ -7,6 +7,7 @@ export const subscriptionsTransfer = client.defineJob({
   id: "subscriptions-transfer",
   name: "transfering subscriptions from db to datalake",
   version: "0.0.3",
+  enabled: process.env.PUBLIC_URL === "https://aleria.com",
   trigger: cronTrigger({
     // every minute
     cron: "* * * * *",

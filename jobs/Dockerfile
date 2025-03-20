@@ -9,16 +9,6 @@ RUN mkdir -p /temp/dev
 COPY jobs/package.json /temp/dev/jobs/
 COPY db/package.json /temp/dev/db/
 COPY package.json package-lock.json* /temp/dev/
-# since we have shared node_modules so canvas from jobs
-# must be installed in every service
-# cyka
-RUN apk add --no-cache \
-  build-base \
-  cairo-dev \
-  pango-dev \
-  jpeg-dev \
-  giflib-dev \
-  librsvg-dev
 
 ENV NODE_ENV=production
 RUN cd /temp/dev && npm install --verbose
@@ -28,13 +18,7 @@ FROM base AS release
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 hono
 
-RUN apk add --no-cache \
-  build-base \
-  cairo-dev \
-  pango-dev \
-  jpeg-dev \
-  giflib-dev \
-  librsvg-dev
+RUN apk --no-cache add imagemagick
 
 COPY --from=install /temp/dev/jobs/node_modules* jobs/node_modules
 COPY --from=install /temp/dev/node_modules node_modules

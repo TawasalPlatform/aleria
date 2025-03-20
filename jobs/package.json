@@ -3,7 +3,7 @@
   "scripts": {
     "dev": "run-p dev:node dev:trigger",
     "dev:node": "cross-env NODE_ENV=develop tsx watch --env-file=../.env ./src/index.ts",
-    "dev:trigger": "npx @trigger.dev/cli@2.3.18 dev -p 4444 --client-id=$(cat ../.env | grep TRIGGER_PROJECT_ID | cut -d'=' -f2) --env-file=../.env",
+    "dev:trigger": "npx @trigger.dev/cli@2.3.18 dev -H localhost -p 4444 --client-id=$(cat ../.env | grep TRIGGER_PROJECT_ID | cut -d'=' -f2) --env-file=../.env",
     "start": "tsx --env-file=../.env ./src/index.ts",
     "test:push": "tsx ./test/push.ts"
   },
@@ -13,9 +13,11 @@
     "@kenjiuno/msgreader": "^1.22.0-beta4",
     "@trigger.dev/hono": "^2.3.18",
     "@trigger.dev/sdk": "^2.3.18",
+    "@types/cross-spawn": "^6.0.6",
     "@xmldom/xmldom": "^0.8.10",
     "apn": "^2.2.0",
     "cross-env": "^7.0.3",
+    "cross-spawn": "^7.0.6",
     "date-fns": "^3.0.6",
     "dotenv": "^16.4.5",
     "hono": "^3.12.12",
@@ -27,7 +29,6 @@
     "npm-run-all2": "^6.1.2",
     "papaparse": "^5.5.2",
     "pdf-parse": "^1.1.1",
-    "pdf-to-img": "4.4.0",
     "pg": "8.10.0",
     "tsx": "^4.7.2",
     "word-extractor": "^1.0.4",

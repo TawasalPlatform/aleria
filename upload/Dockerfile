@@ -7,16 +7,6 @@ FROM base AS install
 RUN mkdir -p /temp/dev
 
 COPY package.json package-lock.json* /temp/dev/
-# since we have shared node_modules so canvas from jobs
-# must be installed in every service
-# cyka
-RUN apk add --no-cache \
-  build-base \
-  cairo-dev \
-  pango-dev \
-  jpeg-dev \
-  giflib-dev \
-  librsvg-dev
 
 ENV NODE_ENV=production
 RUN cd /temp/dev && npm install --verbose

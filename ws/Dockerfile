@@ -8,16 +8,7 @@ RUN mkdir -p /temp/dev
 
 COPY ws/package.json /temp/dev/ws/
 COPY package.json package-lock.json* /temp/dev/
-# since we have shared node_modules so canvas from jobs
-# must be installed in every service
-# cyka
-RUN apk add --no-cache \
-  build-base \
-  cairo-dev \
-  pango-dev \
-  jpeg-dev \
-  giflib-dev \
-  librsvg-dev
+
 
 RUN cd /temp/dev && npm install --verbose
 

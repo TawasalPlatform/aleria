@@ -54,6 +54,7 @@ export const ocrPdfPage = client.defineJob({
   id: "ocr-pdf-page",
   name: "ocr pdf page",
   version: "4.0.0",
+  concurrencyLimit: 50,
   trigger: invokeTrigger({
     schema: z.object({
       filePath: z.string(),
