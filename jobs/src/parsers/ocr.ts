@@ -14,7 +14,7 @@ async function convertPdfPageToPng(
     const convert = spawn("magick", [
       "-density",
       "300",
-      `pdf:-[${page}]`,
+      `pdf:-[${page - 1}]`,
       "png:-",
     ]);
 
