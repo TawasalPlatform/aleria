@@ -337,6 +337,7 @@ volumes:
   minio_data:
   triggerdotdev_data:
   metabase_data:
+  dragonfly_data:
 
 networks:
   aleria:
