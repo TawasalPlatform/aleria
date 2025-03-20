@@ -1,5 +1,5 @@
 import { report } from "@aleria/db";
-import { ocrPdfPage } from "@aleria/jobs/src/ocr-pdf-page";
+// import { ocrPdfPage } from "@aleria/jobs/src/ocr-pdf-page";
 import { getParserByExt } from "@aleria/jobs/src/parsers";
 import { client } from "@aleria/jobs/src/trigger";
 import { getObjectByName } from "@aleria/upload/src/minio";
@@ -46,26 +46,26 @@ export const parseFile = client.defineJob({
     await io.logger.debug(`parsed data by pages: `, parsedData);
 
     // todo move this to pdf parser
-    if (!process.env.NEXT_PUBLIC_FEATURE_NO_VL) {
-      if (ext === ".pdf") {
-        await Promise.all(
-          Object.keys(parsedData).map(async (pageNumber) => {
-            if (parsedData[pageNumber].replace("\n", "").length < 120) {
-              const ocr = await ocrPdfPage.invokeAndWaitForCompletion(
-                `ocr content of file ${id} page ${pageNumber}`,
-                { filePath, fileName, pageNumber },
-              );
+    // if (!process.env.NEXT_PUBLIC_FEATURE_NO_VL) {
+    //   if (ext === ".pdf") {
+    //     await Promise.all(
+    //       Object.keys(parsedData).map(async (pageNumber) => {
+    //         if (parsedData[pageNumber].replace("\n", "").length < 120) {
+    //           const ocr = await ocrPdfPage.invokeAndWaitForCompletion(
+    //             `ocr content of file ${id} page ${pageNumber}`,
+    //             { filePath, fileName, pageNumber },
+    //           );
 
-              if (!ocr.ok) {
-                return (parsedData[pageNumber] = " ");
-              }
+    //           if (!ocr.ok) {
+    //             return (parsedData[pageNumber] = " ");
+    //           }
 
-              parsedData[pageNumber] = ocr.output;
-            }
-          }),
-        );
-      }
-    }
+    //           parsedData[pageNumber] = ocr.output;
+    //         }
+    //       }),
+    //     );
+    //   }
+    // }
 
     return parsedData;
   },
