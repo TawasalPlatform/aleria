@@ -1,27 +1,8 @@
 "use client";
 
-import { useSocket, useSocketOn } from "@/lib/socket/client";
-import {
-  ChatKind,
-  ChatRoles,
-  ExtendedMessage,
-  MessageChunk,
-  Model,
-} from "@aleria/db";
-
-import { getContentSeparatedByThinking } from "@aleria/db/lib";
-
-import {
-  Dispatch,
-  SetStateAction,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import Markdown from "react-markdown";
-export { type MessageChunk } from "@aleria/db";
-
+import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRoute";
+import { CodeBlock, Pre } from "@/components/chat/code-block";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,23 +11,30 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-import rehypeKatex from "rehype-katex";
-import remarkGfm from "remark-gfm";
-import remarkMath from "remark-math";
-
-import { CodeBlock, Pre } from "@/components/chat/code-block";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useTranslations } from "@/i18n/provider";
-
-import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRoute";
-import { Button } from "@/components/ui/button";
 import { revalidate } from "@/lib/chat/revalidate";
 import { SelectContext } from "@/lib/chat/select";
 import { useModel } from "@/lib/model-context";
 import { useSettings } from "@/lib/settings-provider";
+import { useSocket, useSocketOn } from "@/lib/socket/client";
 import { cn } from "@/lib/utils";
+import {
+  ChatKind,
+  ChatRoles,
+  ExtendedMessage,
+  MessageChunk,
+  Model,
+} from "@aleria/db";
+import { getContentSeparatedByThinking } from "@aleria/db/lib";
 import { format } from "date-fns";
 import {
+  Asterisk,
   ChartNoAxesGantt,
   CheckCircle2,
   Copy,
@@ -56,10 +44,22 @@ import {
   Trash,
 } from "lucide-react";
 import Link from "next/link";
+import {
+  Dispatch,
+  SetStateAction,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import Markdown, { Components } from "react-markdown";
+import rehypeKatex from "rehype-katex";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+export { type MessageChunk } from "@aleria/db";
 
 export const remarkPlugins = [
   remarkGfm,
-  // remarkCitePlugin,
   [remarkMath, { singleDollarTextMath: false }],
 ] as any;
 
@@ -81,7 +81,43 @@ const mdComponents = {
       />
     );
   },
-};
+  a: ({ node, children }) => {
+    const isInternalLink = (node?.properties.href as string)?.startsWith(
+      process.env.NEXT_PUBLIC_URL!,
+    );
+
+    const link = isInternalLink ? (
+      <Link href={node?.properties.href as string}>{children}</Link>
+    ) : (
+      <a href={node?.properties.href as string} target="_blank">
+        {children}
+      </a>
+    );
+
+    if (node?.properties.title) {
+      return (
+        <TooltipProvider delayDuration={0}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <sup className="text-primary cursor-pointer">
+                <Asterisk className="-ml-1 -mt-2 inline" size={12} />
+              </sup>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-sm" align="start">
+              <i>"{node?.properties.title}"</i>
+              <br />
+              {node?.properties.caption}
+              <br />
+              {link}
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      );
+    }
+
+    return link;
+  },
+} as Components;
 
 export function AiMessage({
   kind,

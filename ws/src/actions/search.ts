@@ -83,7 +83,11 @@ export const search = createAction<Params, Result>({
         }),
       );
 
-      return { result };
+      return {
+        result,
+        instructions:
+          'when you paraphrase text, include original text in [link description](original link "original exact quote you used word by word symbol by symbol, not title of website") right after word by inline. it will be used as a reference for the user, so inline it in your text, dont list as separate bullet points',
+      };
     } catch (error: any) {
       logger.debug("search online error: ", { error });
 
