@@ -205,20 +205,22 @@ services:
       - aleria
 
   ###
-  ### CLICKHOUSE AND MINIO
+  ### DRAGONFLY AND MINIO
   ###
-  clickhouse:
-    image: clickhouse/clickhouse-server
+  dragonfly:
+    image: "docker.dragonflydb.io/dragonflydb/dragonfly"
     restart: always
+    command: dragonfly --logtostderr --lock_on_hashtags
+    ulimits:
+      memlock: -1
     ports:
-      - 127.0.0.1:8123:8123
-    env_file:
-      - .env
-    shm_size: "2gb"
+      - "6379:6379"
+    # For better performance, consider `host` mode instead `port` to avoid docker NAT.
+    # `host` mode is NOT currently supported in Swarm Mode.
+    # https://docs.docker.com/compose/compose-file/compose-file-v3/#network_mode
+    # network_mode: "host"
     volumes:
-      - clickhouse_data:/var/lib/clickhouse
-      - ./users.xml:/etc/clickhouse-server/users.d/default.xml
-      - /tmp/ch-logs:/var/log/clickhouse-server
+      - dragonfly_data:/data
     networks:
       - aleria
 

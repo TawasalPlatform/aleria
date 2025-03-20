@@ -1,4 +1,3 @@
-import invoke from "@aleria/jobs/src/invoke";
 import { createAction } from "@aleria/ws/src/actions/utils/create";
 import TurndownService from "turndown";
 
@@ -49,9 +48,6 @@ export const load_url = createAction<Params, Result>({
         instructions:
           "write a brief error message for the user, DO NOT EXPOSE technical details",
       };
-    } finally {
-      const response = invoke.summarizeLoadUrl({ messageId: actionMessageId });
-      console.debug("summarize load url result: ", response);
     }
   },
 });
