@@ -4,7 +4,7 @@ import { Model, User } from "./types";
 export { report, sendCompletionReport } from "./report";
 
 export const imagesExts = [".png", ".gif", ".jpg", ".jpeg"];
-export const tablesExts = [".csv", ".xlsx", ".xls"];
+export const tablesExts = [".csv"];
 export const documentsExts = [".pdf", ".docx", ".doc", ".txt", ".html"];
 export const archivesExts = [".zip"];
 export const uploadableExts = [
