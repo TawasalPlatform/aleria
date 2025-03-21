@@ -1,6 +1,5 @@
 "use client";
 
-import { kindToRoute } from "@/app/(main)/chats/[id]/kindToRoute";
 import { CodeBlock, Pre } from "@/components/chat/code-block";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +17,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useTranslations } from "@/i18n/provider";
-import { revalidate } from "@/lib/chat/revalidate";
 import { SelectContext } from "@/lib/chat/select";
 import { useModel } from "@/lib/model-context";
 import { useSettings } from "@/lib/settings-provider";
@@ -181,17 +179,17 @@ export function AiMessage({
     [messages],
   );
 
-  useSocketOn(
-    "message_stream-finish",
-    (payload: ExtendedMessage) => {
+  useEffect(() => {
+    socket?.on("message_stream-finish", (payload: ExtendedMessage) => {
       if (payload.chatId === chatId || payload.chatId === null) {
         setStreaming(false);
-
-        revalidate(`/${kindToRoute[kind as ChatKind]}/${payload.chatId}`);
       }
-    },
-    [messages],
-  );
+    });
+
+    return () => {
+      socket?.off("message_stream-finish");
+    };
+  }, []);
 
   useSocketOn(
     "message_stream-aborted",
