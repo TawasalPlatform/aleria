@@ -95,6 +95,8 @@ const mdComponents = {
     );
 
     if (node?.properties.title) {
+      const domain = new URL(node?.properties.href).hostname;
+
       return (
         <TooltipProvider delayDuration={0}>
           <Tooltip>
@@ -104,11 +106,17 @@ const mdComponents = {
               </sup>
             </TooltipTrigger>
             <TooltipContent className="max-w-sm" align="start">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <i>"{node?.properties.title}"</i>
               <br />
               {node?.properties.caption}
               <br />
-              {link}
+              {link}{" "}
+              <img
+                src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
+                alt="source"
+                className="m-0 ml-1 inline-block h-4 w-4 rounded-sm"
+              />
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
