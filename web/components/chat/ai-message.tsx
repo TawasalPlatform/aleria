@@ -95,7 +95,7 @@ const mdComponents = {
     );
 
     if (node?.properties.title) {
-      const domain = new URL(node?.properties.href).hostname;
+      const domain = new URL(node?.properties.href?.toString() || "").hostname;
 
       return (
         <TooltipProvider delayDuration={0}>

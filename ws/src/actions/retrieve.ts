@@ -113,7 +113,7 @@ export const retrieve = createAction<Params, Result>({
         result: {
           files: documents.map((doc) => ({
             name: doc.name,
-            path: `${process.env.PUBLIC_URL}/chats/${chatId}#${doc.name.replaceAll(" ", "-")}`,
+            path: `${process.env.PUBLIC_URL}/chats/${chatId}#${(doc?.name || "").replaceAll(" ", "-")}`,
             rawData: doc.rawData,
           })),
           instructions:
