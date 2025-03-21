@@ -131,8 +131,7 @@
     "turndown-plugin-gfm": "^1.0.2",
     "ua-parser-js": "^1.0.38",
     "unified": "^11.0.5",
-    "vaul": "^0.9.0",
-    "zod": "3.22.3"
+    "vaul": "^0.9.0"
   },
   "devDependencies": {
     "@types/file-saver": "^2.0.7",
