@@ -117,7 +117,7 @@ export const retrieve = createAction<Params, Result>({
             rawData: doc.rawData,
           })),
           instructions:
-            'include original text in [doc name (exact as provided – with page number etc)](original link "original exact quote you used word by word symbol by symbol, not title of website") right after word by inline. it will be used as a reference for the user, so inline it in your text, dont list as separate bullet points. ALWAYS INLINE LITTLE EXACT QUOTES WHERE YOU REFERENCED, NEVER DUMP RAWDATA AT ONCE',
+            'include original text in [doc name (exact as provided – with page number etc)](original link "original exact quote you used word by word symbol by symbol, not title of website") right after word by inline. it will be used as a reference for the user, so inline it in your text, dont list as separate bullet points. ALWAYS INLINE LITTLE EXACT QUOTES WHERE YOU REFERENCED, NEVER DUMP RAWDATA AT ONCE. YOU NEED TO PUT QUOTE AS ALT FOR THE LINK, YOUR RESPONSE MUST BE RESPONSE NOT QUOTATIONS. IT IS IMPORTANT FOR CORRECT INTERFACE RENDERING',
         },
       };
     } catch (error: any) {
