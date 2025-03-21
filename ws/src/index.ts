@@ -3,6 +3,7 @@ import {
   type InterServerEvents,
   type ServerToClientEvents,
   type SocketData,
+  report,
 } from "@aleria/db";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
@@ -51,7 +52,14 @@ app.notFound((c) => {
   if (c.req.path.startsWith("/api")) {
     return c.json({ message: "not found" }, 404);
   }
+
   return c.text("not found", 404);
+});
+
+app.onError(async (err, c) => {
+  await report(`zyn api unhandled ${err.message}\n\n${JSON.stringify(err)}`);
+
+  return c.text("internal server error", 500);
 });
 
 const port = process.env.WS_PORT || 4445;
