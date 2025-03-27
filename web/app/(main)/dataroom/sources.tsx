@@ -188,7 +188,6 @@ export function Sources({ docList, chat, user, members }: Props) {
                   owner={user}
                   users={chat.usersToChats}
                   chat={chat}
-                  members={members}
                   asChild
                 >
                   <Button

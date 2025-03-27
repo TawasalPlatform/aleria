@@ -1,4 +1,3 @@
-import { getTeam } from "@/app/(main)/teams/data";
 import { Workflow } from "@/app/(main)/workflows/[id]/workflow";
 import WorkflowResult from "@/app/(main)/workflows/result";
 import { getChat, getMe, getWorkflowsList } from "@/app/actions";
@@ -41,8 +40,6 @@ export default async function WorkflowPage({
   const chatList = await getChats(user.id);
   const workflows = await getWorkflowsList();
 
-  const team = await getTeam();
-
   return (
     workflow &&
     chat && (
@@ -54,7 +51,6 @@ export default async function WorkflowPage({
         sources={sources}
         chatList={chatList}
         workflows={workflows}
-        members={team?.users}
       />
     )
   );

@@ -39,11 +39,13 @@ import { Copy, PlusIcon, RefreshCw, X } from "lucide-react";
 import { PropsWithChildren, useMemo } from "react";
 import { toast } from "sonner";
 
+import { Team, usersToTeams } from "@aleria/db";
+import { useState } from "react";
+
 type Props = {
   chat: Chat;
   asChild?: boolean;
   users: ChatUser[];
-  members?: User[];
   owner: User;
 };
 
@@ -62,13 +64,51 @@ export function getLinks(inviteToken: string): {
   return { joinLink: "", displayLink: "" };
 }
 
+function useTeam(id?: string) {
+  const [team, setTeam] = useState<
+    | (Team & {
+        users: (typeof usersToTeams.$inferSelect & User)[];
+      })
+    | null
+  >(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  const fetchTeams = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const response = await fetch(`${process.env.NEXT_PUBLIC_WS_URL!}/teams`, {
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        const teamData = await response.json();
+        setTeam(
+          teamData as Team & {
+            users: (typeof usersToTeams.$inferSelect & User)[];
+          },
+        );
+      }
+    } catch (err) {
+      console.error("Failed to fetch team:", err);
+      setError(err as Error);
+      setTeam(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { team, loading, error, fetch: fetchTeams };
+}
+
 export function Collab({
-  chat,
   children,
   asChild,
-  users,
+  chat,
   owner,
-  members,
+  users,
 }: PropsWithChildren<Props>) {
   const t = useTranslations();
 
@@ -83,14 +123,16 @@ export function Collab({
 
   const { joinLink, displayLink } = getLinks(chat.inviteToken!);
 
+  const { error, loading, team, fetch } = useTeam();
+
   const filteredMembers = useMemo(() => {
-    return members?.filter(
+    return team?.users?.filter(
       ({ id }) => owner.id !== id && !users?.some((user) => user.userId === id),
     );
-  }, [members, owner, users]);
+  }, [team, owner, users]);
 
   return (
-    <Popover>
+    <Popover onOpenChange={fetch}>
       <PopoverTrigger asChild={asChild}>{children}</PopoverTrigger>
       <PopoverContent
         side="left"

@@ -40,7 +40,6 @@ export default new Hono().get(
   async (c) => {
     const user = c.var.user;
     const { id } = c.req.param();
-
     if (id) {
       const team = await getTeamById(id);
       return c.json(team, 200);

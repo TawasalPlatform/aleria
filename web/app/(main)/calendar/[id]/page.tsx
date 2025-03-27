@@ -1,6 +1,5 @@
 import { Header } from "@/app/(main)/calendar/[id]/header";
 import { Recording } from "@/app/(main)/calendar/[id]/recording";
-import { getTeam } from "@/app/(main)/teams/data";
 import { getChat, getMe, getWorkflowsList } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { getLogo, Hints } from "@/components/chat/hints";
@@ -28,8 +27,6 @@ export default async function CalendarEvent({
   const chatList = await getChats(user.id);
   const workflows = await getWorkflowsList();
 
-  const team = await getTeam();
-
   return (
     <main className="flex grow flex-col">
       <Header
@@ -38,7 +35,6 @@ export default async function CalendarEvent({
         chat={chat}
         activeDocs={chatDocs}
         docList={docList}
-        members={team?.users}
       />
 
       {messages.length === 0 && (

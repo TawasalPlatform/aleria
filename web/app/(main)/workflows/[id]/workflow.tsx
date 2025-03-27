@@ -8,7 +8,6 @@ import {
   ExtendedMessage,
   Step,
   StrippedDoc,
-  User,
   UserWithRoles,
 } from "@aleria/db";
 
@@ -50,7 +49,6 @@ export function Workflow({
   user,
   chatList,
   workflows,
-  members,
 }: {
   workflow: WorkflowType & { steps: Step[] };
   sources: StrippedDoc[];
@@ -59,7 +57,6 @@ export function Workflow({
   messages: ExtendedMessage[];
   workflows?: WorkflowType[];
   chatList?: ChatType[];
-  members?: User[];
 }) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const t = useTranslations();
@@ -136,7 +133,6 @@ export function Workflow({
                   owner={user}
                   users={chat.usersToChats}
                   chat={chat}
-                  members={members}
                   asChild
                 >
                   <Button

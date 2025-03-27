@@ -13,7 +13,6 @@
     "@kenjiuno/msgreader": "^1.22.0-beta4",
     "@trigger.dev/hono": "^2.3.18",
     "@trigger.dev/sdk": "^2.3.18",
-    "@types/cross-spawn": "^6.0.6",
     "@xmldom/xmldom": "^0.8.10",
     "apn": "^2.2.0",
     "cross-env": "^7.0.3",
@@ -35,6 +34,7 @@
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.1/xlsx-0.20.1.tgz"
   },
   "devDependencies": {
+    "@types/cross-spawn": "^6.0.6",
     "@types/lodash": "^4.14.202",
     "@types/nodemailer": "^6.4.15",
     "@types/uuid": "^9.0.7",
