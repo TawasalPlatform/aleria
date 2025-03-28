@@ -1,9 +1,9 @@
 import { Editor } from "@/app/(main)/docx/[id]/editor";
 import { Header } from "@/app/(main)/notes/header";
-import { getChat, getMe, getWorkflowsList } from "@/app/actions";
+import { getChat, getMe } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
-import { getChatMessages, getChats, getDocById } from "@aleria/db";
+import { getChatMessages, getDocById } from "@aleria/db";
 import { Metadata } from "next/types";
 
 function unescapeNewlines(input: string): string {
@@ -26,8 +26,6 @@ export default async function DocxPage({ params }: { params: { id: string } }) {
   const user = await getMe();
   const chat = await getChat(params.id);
   const initialMessages = await getChatMessages(params.id);
-  const chatList = await getChats(user.id);
-  const workflows = await getWorkflowsList();
   const doc = await getDocById(params.id);
 
   return (

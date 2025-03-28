@@ -29,7 +29,7 @@ type Props = {
 
 export const ForwardMenu = ({ email, chat, trigger }: Props) => {
   const t = useTranslations();
-  const { ids, cancel, chatList } = useContext(SelectContext);
+  const { ids, cancel } = useContext(SelectContext);
   const { socket } = useSocket();
 
   const forward = (forwardTo: string | undefined) => {

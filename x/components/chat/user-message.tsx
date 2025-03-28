@@ -54,16 +54,8 @@ export function UserMessage({
   const { model } = useModel();
   const t = useTranslations();
 
-  const {
-    ds,
-    setSelecting,
-    setIds,
-    isSelecting,
-    ids,
-    onSelect,
-    toggleMsg,
-    chatList,
-  } = useContext(SelectContext);
+  const { ds, setSelecting, setIds, isSelecting, ids, onSelect, toggleMsg } =
+    useContext(SelectContext);
   const ref = useRef(null);
 
   useEffect(() => {

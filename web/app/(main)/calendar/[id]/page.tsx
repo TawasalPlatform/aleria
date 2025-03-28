@@ -1,6 +1,6 @@
 import { Header } from "@/app/(main)/calendar/[id]/header";
 import { Recording } from "@/app/(main)/calendar/[id]/recording";
-import { getChat, getMe, getWorkflowsList } from "@/app/actions";
+import { getChat, getMe } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { getLogo, Hints } from "@/components/chat/hints";
 import { SelectProvider } from "@/lib/chat/select";
@@ -8,7 +8,6 @@ import {
   getCalendarEvent,
   getChatDocs,
   getChatMessages,
-  getChats,
   getUserDocs,
 } from "@aleria/db";
 
@@ -24,8 +23,6 @@ export default async function CalendarEvent({
 
   const docList = await getUserDocs(user.id);
   const chatDocs = await getChatDocs(params.id);
-  const chatList = await getChats(user.id);
-  const workflows = await getWorkflowsList();
 
   return (
     <main className="flex grow flex-col">

@@ -47,16 +47,12 @@ export function Workflow({
   chat,
   messages,
   user,
-  chatList,
-  workflows,
 }: {
   workflow: WorkflowType & { steps: Step[] };
   sources: StrippedDoc[];
   user: UserWithRoles;
   chat: ChatType & { rights: ChatRoles };
   messages: ExtendedMessage[];
-  workflows?: WorkflowType[];
-  chatList?: ChatType[];
 }) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const t = useTranslations();

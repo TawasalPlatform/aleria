@@ -1,12 +1,7 @@
 import { Workflow } from "@/app/(main)/workflows/[id]/workflow";
 import WorkflowResult from "@/app/(main)/workflows/result";
-import { getChat, getMe, getWorkflowsList } from "@/app/actions";
-import {
-  getChatDocs,
-  getChatMessages,
-  getChats,
-  getWorkflow,
-} from "@aleria/db";
+import { getChat, getMe } from "@/app/actions";
+import { getChatDocs, getChatMessages, getWorkflow } from "@aleria/db";
 import { Metadata } from "next";
 
 export async function generateMetadata({
@@ -37,9 +32,6 @@ export default async function WorkflowPage({
   const chat = await getChat(workflowId);
   const messages = await getChatMessages(workflowId);
 
-  const chatList = await getChats(user.id);
-  const workflows = await getWorkflowsList();
-
   return (
     workflow &&
     chat && (
@@ -49,8 +41,6 @@ export default async function WorkflowPage({
         messages={messages}
         workflow={workflow}
         sources={sources}
-        chatList={chatList}
-        workflows={workflows}
       />
     )
   );

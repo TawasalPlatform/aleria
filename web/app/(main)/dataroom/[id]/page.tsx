@@ -1,8 +1,8 @@
 import { Header } from "@/app/(main)/dataroom/[id]/header";
-import { getChat, getMe, getWorkflowsList } from "@/app/actions";
+import { getChat, getMe } from "@/app/actions";
 import { Chat } from "@/components/chat";
 import { SelectProvider } from "@/lib/chat/select";
-import { getAppDocs, getChatMessages, getChats } from "@aleria/db";
+import { getAppDocs, getChatMessages } from "@aleria/db";
 import { Metadata } from "next";
 import { Init } from "./init";
 
@@ -28,8 +28,6 @@ export default async function DataroomApp({
   const messages = await getChatMessages(params.id);
 
   const docList = await getAppDocs(params.id);
-  const chatList = await getChats(user.id);
-  const workflows = await getWorkflowsList();
 
   return (
     <main className="flex grow flex-col">

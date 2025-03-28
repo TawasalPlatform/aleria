@@ -58,16 +58,8 @@ export function UserMessage({
   const { model } = useModel();
   const t = useTranslations();
 
-  const {
-    ds,
-    setSelecting,
-    setIds,
-    isSelecting,
-    ids,
-    onSelect,
-    toggleMsg,
-    chatList,
-  } = useContext(SelectContext);
+  const { ds, setSelecting, setIds, isSelecting, ids, onSelect, toggleMsg } =
+    useContext(SelectContext);
   const ref = useRef(null);
 
   useEffect(() => {
@@ -89,11 +81,6 @@ export function UserMessage({
 
     return () => ds.unsubscribe("DS:end", undefined, subscriber!);
   }, [ds, id, content, setIds, setSelecting]);
-
-  const forwardOrigin =
-    forwardedFromChatId === "feed"
-      ? "feed"
-      : chatList?.find(({ id }) => id === forwardedFromChatId)?.name;
 
   const [editing, setEditing] = useState(false);
   const [editedContent, setEditedContent] = useState<string>(content || "");
@@ -238,7 +225,7 @@ export function UserMessage({
               isSelected && "ds-selected ds-hover",
             )}
           >
-            {forwardOrigin && (
+            {forwardOriginLink && (
               <Link
                 href={forwardOriginLink}
                 className={cn(
@@ -246,7 +233,7 @@ export function UserMessage({
                   isCollab && "items-start pe-0 ps-1 text-left",
                 )}
               >
-                forwarded from /{forwardOrigin}
+                forwarded
               </Link>
             )}
 

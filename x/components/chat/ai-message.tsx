@@ -178,8 +178,7 @@ export function AiMessage({
     }
   };
 
-  const { ds, setSelecting, ids, setIds, onSelect, chatList } =
-    useContext(SelectContext);
+  const { ds, setSelecting, ids, setIds, onSelect } = useContext(SelectContext);
 
   const ref = useRef(null);
 

@@ -241,8 +241,7 @@ export function AiMessage({
     }
   };
 
-  const { ds, setSelecting, ids, setIds, onSelect, chatList } =
-    useContext(SelectContext);
+  const { ds, setSelecting, ids, setIds, onSelect } = useContext(SelectContext);
 
   const ref = useRef(null);
 
@@ -265,11 +264,6 @@ export function AiMessage({
 
     return () => ds.unsubscribe("DS:end", undefined, subscriber!);
   }, [ds, id, content, setIds, setSelecting]);
-
-  const forwardOrigin =
-    forwardedFromChatId === "feed"
-      ? "feed"
-      : chatList?.find(({ id }) => id === forwardedFromChatId)?.name;
 
   const isSelected = ids.includes(id);
   const forwardOriginLink =
@@ -339,12 +333,12 @@ export function AiMessage({
 
           {content?.trim() && (
             <>
-              {forwardOrigin && (
+              {forwardOriginLink && (
                 <Link
                   href={forwardOriginLink}
                   className={cn("text-primary mb-1 block text-xs")}
                 >
-                  forwarded from /{forwardOrigin}
+                  forwarded
                 </Link>
               )}
 
