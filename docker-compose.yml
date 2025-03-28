@@ -296,44 +296,9 @@ services:
     networks:
       - public-metabase
 
-      ###
-      ### ALERIA ID
-      ###
-
-      # zitadel:
-      #   restart: "always"
-      #   networks:
-      #     - "zitadel"
-      #   image: "ghcr.io/zitadel/zitadel:latest"
-      #   command: 'start-from-init --masterkey "${ZITADEL_MASTERKEY}" --tlsMode disabled'
-      #   env_file:
-      #      - .env
-  #   depends_on:
-  #     zitadel-db:
-  #       condition: "service_healthy"
-  #   ports:
-  #     - "8080:8080"
-
-  # zitadel-db:
-  #   restart: "always"
-  #   image: postgres:16-alpine
-  #   environment:
-  #     - POSTGRES_USER=${ZITADEL_DATABASE_POSTGRES_ADMIN_USERNAME}
-  #     - POSTGRES_PASSWORD=${ZITADEL_DATABASE_POSTGRES_ADMIN_PASSWORD}
-  #     - POSTGRES_DB=${ZITADEL_DATABASE_POSTGRES_DATABASE}
-  #   networks:
-  #     - "zitadel"
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pg_isready", "-d", "zitadel", "-U", "postgres"]
-  #     interval: "10s"
-  #     timeout: "30s"
-  #     retries: 5
-  #     start_period: "20s"
-
 volumes:
   db_data:
   datalake_data:
-  clickhouse_data:
   minio_data:
   triggerdotdev_data:
   metabase_data:
@@ -343,8 +308,6 @@ networks:
   aleria:
     driver: bridge
   metabase:
-    driver: bridge
-  zitadel:
     driver: bridge
   public-metabase:
     driver: bridge

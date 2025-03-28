@@ -7,8 +7,7 @@
     "migrate": "node ./migrate.mjs",
     "create-migration": "npx drizzle-kit check && npx drizzle-kit generate",
     "drop-migration": "npx drizzle-kit drop",
-    "db-push": "drizzle-kit push",
-    "clickhouse-migrate": "tsx --env-file=../.env ./clickhouse/migrate"
+    "db-push": "drizzle-kit push"
   },
   "exports": {
     ".": {
@@ -18,10 +17,6 @@
     "./client": {
       "import": "./client.ts",
       "require": "./client.ts"
-    },
-    "./clickhouse": {
-      "import": "./clickhouse/index.ts",
-      "require": "./clickhouse/index.ts"
     },
     "./lib": {
       "import": "./lib.ts",
@@ -46,9 +41,7 @@
     "."
   ],
   "dependencies": {
-    "@clickhouse/client": "^1.4.0",
     "bcrypt-ts": "^5.0.2",
-    "clickhouse-migrations": "^1.0.1",
     "dotenv": "^16.4.5",
     "form-data": "^4.0.1",
     "lodash": "^4.17.21",

@@ -1,5 +1,3 @@
-import { insert } from "./actions";
-
 type Level = "debug" | "info" | "error" | "log";
 const log = (
   domain: string,
@@ -8,12 +6,6 @@ const log = (
   args: object = {},
 ) => {
   console[level](`[${level}] ${domain}: ${message}`, args);
-
-  insert({
-    message,
-    domain,
-    extra: { level, args },
-  });
 };
 
 export const createLogger = (domain: string) => {
@@ -33,6 +25,6 @@ export const createLogger = (domain: string) => {
   };
 };
 
-const logger = createLogger("aleria-web");
+const logger = createLogger("web");
 
 export default logger;

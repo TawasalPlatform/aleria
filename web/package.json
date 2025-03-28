@@ -7,8 +7,7 @@
     "build": "next build",
     "start": "npm run migrate && next start",
     "lint": "next lint",
-    "migrate": "npm run migrate -w @aleria/db",
-    "migrate:ch": "npm run clickhouse-migrate -w @aleria/db"
+    "migrate": "npm run migrate -w @aleria/db"
   },
   "dependencies": {
     "@ag-grid-community/theming": "^32.3.3",

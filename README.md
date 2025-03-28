@@ -8,10 +8,10 @@ cp env.local.example .env
 
 [orbstack.dev](https://orbstack.dev/)
 
-## trigger, postgres, clickhouse, minio
+## trigger, postgres, minio
 
 ```bash
-# start clickhouse, triggerdev, minio, postgres with exposed 5432
+# start triggerdev, minio, postgres with exposed 5432
 docker compose -f docker-compose-dev.yml up -d
 ```
 

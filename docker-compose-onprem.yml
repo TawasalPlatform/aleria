@@ -185,24 +185,8 @@ services:
       - aleria
 
   ###
-  ### CLICKHOUSE AND MINIO
+  ### MINIO
   ###
-  clickhouse:
-    image: clickhouse/clickhouse-server
-    platform: linux/amd64
-    restart: always
-    ports:
-      - 8123:8123
-    env_file:
-      - .env
-    shm_size: "2gb"
-    volumes:
-      - clickhouse_data:/var/lib/clickhouse
-      - ./users.xml:/etc/clickhouse-server/users.d/default.xml
-      - /tmp/ch-logs:/var/log/clickhouse-server
-    networks:
-      - aleria
-
   minio:
     image: quay.io/minio/minio
     platform: linux/amd64
@@ -247,43 +231,8 @@ services:
     networks:
       - metabase
 
-      ###
-      ### ALERIA ID
-      ###
-
-      # zitadel:
-      #   restart: "always"
-      #   networks:
-      #     - "zitadel"
-      #   image: "ghcr.io/zitadel/zitadel:latest"
-      #   command: 'start-from-init --masterkey "${ZITADEL_MASTERKEY}" --tlsMode disabled'
-      #   env_file:
-      #      - .env
-  #   depends_on:
-  #     zitadel-db:
-  #       condition: "service_healthy"
-  #   ports:
-  #     - "8080:8080"
-
-  # zitadel-db:
-  #   restart: "always"
-  #   image: postgres:16-alpine
-  #   environment:
-  #     - POSTGRES_USER=${ZITADEL_DATABASE_POSTGRES_ADMIN_USERNAME}
-  #     - POSTGRES_PASSWORD=${ZITADEL_DATABASE_POSTGRES_ADMIN_PASSWORD}
-  #     - POSTGRES_DB=${ZITADEL_DATABASE_POSTGRES_DATABASE}
-  #   networks:
-  #     - "zitadel"
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pg_isready", "-d", "zitadel", "-U", "postgres"]
-  #     interval: "10s"
-  #     timeout: "30s"
-  #     retries: 5
-  #     start_period: "20s"
-
 volumes:
   db_data:
-  clickhouse_data:
   minio_data:
   triggerdotdev_data:
 
@@ -291,6 +240,4 @@ networks:
   aleria:
     driver: bridge
   metabase:
-    driver: bridge
-  zitadel:
     driver: bridge
