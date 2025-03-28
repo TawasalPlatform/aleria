@@ -225,7 +225,7 @@ export function UserMessage({
               isSelected && "ds-selected ds-hover",
             )}
           >
-            {forwardOriginLink && (
+            {forwardedFromChatId && (
               <Link
                 href={forwardOriginLink}
                 className={cn(

@@ -333,7 +333,7 @@ export function AiMessage({
 
           {content?.trim() && (
             <>
-              {forwardOriginLink && (
+              {forwardedFromChatId && (
                 <Link
                   href={forwardOriginLink}
                   className={cn("text-primary mb-1 block text-xs")}
