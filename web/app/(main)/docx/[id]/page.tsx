@@ -34,7 +34,7 @@ export default async function DocxPage({ params }: { params: { id: string } }) {
     <main className="flex grow flex-col gap-3 md:h-full md:flex-row">
       <section className="bg-background z-10 flex grow flex-col md:static md:basis-1/3">
         <Header chat={chat} />
-        <SelectProvider workflows={workflows} chatList={chatList}>
+        <SelectProvider>
           <Chat
             rights={chat.rights}
             chat={chat}

@@ -27,7 +27,7 @@ export default async function ChatPage({ params }: { params: { id: string } }) {
   return (
     <section className="bg-background z-10 flex grow flex-col md:static md:basis-3/4">
       <Header chat={chat} />
-      <SelectProvider workflows={workflows} chatList={chatList}>
+      <SelectProvider>
         <Chat
           rights={chat.rights}
           chat={chat}

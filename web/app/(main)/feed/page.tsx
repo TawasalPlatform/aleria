@@ -12,7 +12,7 @@ export default async function Feed() {
   const workflows = await getWorkflowsList();
 
   return (
-    <SelectProvider workflows={workflows} chatList={chatList}>
+    <SelectProvider>
       <Chat
         feed
         rights="chat"

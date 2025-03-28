@@ -44,7 +44,7 @@ export default async function CalendarEvent({
       )}
 
       {messages && messages.length > 0 && chat && (
-        <SelectProvider workflows={workflows} chatList={chatList}>
+        <SelectProvider>
           <Chat
             rights={chat.rights}
             chat={chat}

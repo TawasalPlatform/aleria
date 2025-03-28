@@ -1,11 +1,10 @@
 "use client";
 
+import { summarizeHistoryManually } from "@/app/(main)/notes/actions";
 import { Alert } from "@/components/chat/alert";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Forward, Minimize2, Trash2, X } from "lucide-react";
-
-import { summarizeHistoryManually } from "@/app/(main)/notes/actions";
-import { ForwardMenu } from "@/components/chat/forward-menu";
+import { CheckCircle2, Minimize2, Trash2, X } from "lucide-react";
+// import { ForwardMenu } from "@/components/chat/forward-menu";
 import { useTranslations } from "@/i18n/provider";
 import { SelectContext } from "@/lib/chat/select";
 import { useSocket } from "@/lib/socket/client";
@@ -70,7 +69,7 @@ export const SelectPanel = ({ user, chat, messages }: Props) => {
           <Minimize2 size={18} />
           <span className="hidden md:inline">{t.summarize}</span>
         </Button>
-        <ForwardMenu
+        {/* <ForwardMenu
           trigger={
             <Button
               disabled={ids.length < 1}
@@ -83,7 +82,7 @@ export const SelectPanel = ({ user, chat, messages }: Props) => {
           }
           email={user?.email}
           chat={chat}
-        />
+        /> */}
       </div>
       <p className="text-muted-foreground basis-1/3 text-center text-sm">
         {ids.length > 0 && (

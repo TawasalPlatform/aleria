@@ -202,7 +202,7 @@ export function Workflow({
         <section className="bg-background z-0 flex grow flex-col md:basis-2/3">
           {workflow.steps.length > 0 &&
             ["executing", "completed"].includes(workflow.status || "") && (
-              <SelectProvider chatList={chatList} workflows={workflows}>
+              <SelectProvider>
                 <Chat
                   rights={chat.rights}
                   chat={chat}

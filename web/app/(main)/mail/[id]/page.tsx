@@ -52,7 +52,7 @@ export default async function MailApp(props: {
       </div>
       <div className="bg-background z-0 flex grow flex-col md:basis-2/3">
         {chat && (
-          <SelectProvider workflows={workflows} chatList={chats}>
+          <SelectProvider>
             <Chat
               rights={chat.rights}
               chat={chat}

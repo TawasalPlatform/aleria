@@ -38,7 +38,7 @@ export default async function DataroomApp({
       <Init docList={docList} user={user} chatId={chat.id} />
 
       {docList.length > 1 && (
-        <SelectProvider workflows={workflows} chatList={chatList}>
+        <SelectProvider>
           <Chat
             rights={chat.rights}
             chat={chat}
