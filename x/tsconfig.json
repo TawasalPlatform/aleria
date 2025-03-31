@@ -32,6 +32,6 @@
     "**/*.tsx",
     ".next/types/**/*.ts"
   ],
-  "references": [{ "path": "../api" }],
+  "references": [{ "path": "../ws" }],
   "exclude": ["node_modules"]
 }

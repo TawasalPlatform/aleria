@@ -1,4 +1,4 @@
-name: actions
+name: browser
 
 on:
   pull_request:
@@ -15,4 +15,4 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Build project
-        run: cd actions && npx tsc
+        run: cd browser && npx tsc

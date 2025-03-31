@@ -26,7 +26,7 @@ import { FolderPlus } from "@/lib/icons";
 import { getSession } from "@/lib/session";
 import { useSettings } from "@/lib/settings-provider";
 import { useSocketOn } from "@/socket/client";
-import { Chat, StrippedDoc, User } from "@aleria/db";
+import type { Chat, StrippedDoc, User } from "@aleria/db";
 import { useEffect, useState } from "react";
 
 type Props = {

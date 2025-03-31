@@ -1,4 +1,4 @@
-import { type RoutesType } from "@aleria/api/src/routes/index";
+import { type RoutesType } from "@aleria/ws/src/routes/index";
 
 import { hc } from "hono/client";
 import { cookies } from "next/headers";
