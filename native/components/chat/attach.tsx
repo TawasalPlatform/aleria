@@ -18,7 +18,7 @@ export function Attach(props: {
     await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: "images",
       allowsMultipleSelection: true,
       selectionLimit: props.maxLimit,
     });

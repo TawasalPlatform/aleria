@@ -1,3 +1,4 @@
+import Logo from "@/assets/images/aleria.svg";
 import { Colors } from "@/constants/Colors";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { useTranslations } from "@/lib/i18n/provider";
@@ -9,8 +10,6 @@ import {
 } from "@/lib/icons";
 import { Tabs } from "expo-router";
 import React from "react";
-// @ts-ignore
-import Logo from "../../../assets/images/aleria.svg";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -33,19 +32,9 @@ export default function TabLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="templates/index"
-        options={{
-          href: null,
-        }}
-      />
+      <Tabs.Screen name="templates/index" options={{ href: null }} />
 
-      <Tabs.Screen
-        name="workflows/pinned"
-        options={{
-          href: null,
-        }}
-      />
+      <Tabs.Screen name="workflows/pinned" options={{ href: null }} />
 
       <Tabs.Screen
         name="dataroom/index"
@@ -62,6 +51,7 @@ export default function TabLayout() {
         options={{
           title: "aleria",
           tabBarIcon: ({ color }) => (
+            // @ts-ignore
             <Logo width={18} height={18} fill={color} />
           ),
         }}

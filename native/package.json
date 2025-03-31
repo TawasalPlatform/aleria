@@ -73,7 +73,7 @@
     "ffmpeg-kit-react-native": "^6.0.2",
     "fft-js": "^0.0.12",
     "fft.js": "^4.0.4",
-    "hono": "4.6.19",
+    "hono": "4.7.5",
     "lottie-react-native": "7.1.0",
     "lucide-react-native": "^0.475.0",
     "nativewind": "^4.1.23",
@@ -101,6 +101,7 @@
     "reconnecting-websocket": "^4.4.0",
     "socket.io-client": "^4.8.1",
     "tailwind-merge": "^2.6.0",
+    "tailwindcss": "^3.4.17",
     "tailwindcss-animate": "^1.0.7",
     "transformers": "^3.1.0",
     "victory-native": "^41.16.1"
